@@ -196,6 +196,17 @@
       "spec": "DellPowerEdgeXE7745/initial_spec.md"
     },
     {
+      "name": "DellPowerEdgeXE8812",
+      "directory": "DellPowerEdgeXE8812",
+      "family": "rack",
+      "status": "built",
+      "description": "A fanless Vera Rubin NVL4 rack: every watt leaves in liquid, and the NVLink domain stops at four GPUs.",
+      "backendPort": 8051,
+      "frontendPort": 5224,
+      "traceEndpoint": "/api/poweron",
+      "spec": null
+    },
+    {
       "name": "DellPowerEdgeXE9680",
       "directory": "DellPowerEdgeXE9680",
       "family": "server",
@@ -214,6 +225,17 @@
       "description": "A GB200 NVL72 rack whose fabric fuses 72 GPUs into one domain.",
       "backendPort": 8008,
       "frontendPort": 5181,
+      "traceEndpoint": "/api/poweron",
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeXE9785L",
+      "directory": "DellPowerEdgeXE9785L",
+      "family": "server",
+      "status": "built",
+      "description": "Eight AMD GPUs wired pair by pair, 28 links and no switch \u2014 and 2.3 TB of HBM in one box.",
+      "backendPort": 8050,
+      "frontendPort": 5223,
       "traceEndpoint": "/api/poweron",
       "spec": null
     },
@@ -306,6 +328,17 @@
       "spec": null
     },
     {
+      "name": "DellPowerSwitchZ9964F",
+      "directory": "DellPowerSwitchZ9964F",
+      "family": "network",
+      "status": "built",
+      "description": "A 512-port switch that builds in two tiers what a 256-port switch needs three for.",
+      "backendPort": 8052,
+      "frontendPort": 5225,
+      "traceEndpoint": "/api/fabric",
+      "spec": null
+    },
+    {
       "name": "DellPrivateCloud",
       "directory": "DellPrivateCloud",
       "family": "platform",
@@ -314,6 +347,17 @@
       "backendPort": 8025,
       "frontendPort": 5198,
       "traceEndpoint": "/api/cloud",
+      "spec": null
+    },
+    {
+      "name": "DellProMaxGB300",
+      "directory": "DellProMaxGB300",
+      "family": "client",
+      "status": "built",
+      "description": "A deskside superchip whose two memories are one address space, so a model bigger than the GPU's runs with nothing copied.",
+      "backendPort": 8049,
+      "frontendPort": 5222,
+      "traceEndpoint": "/api/inference",
       "spec": null
     },
     {
@@ -358,6 +402,17 @@
       "backendPort": 8006,
       "frontendPort": 5179,
       "traceEndpoint": "/api/firstrun",
+      "spec": null
+    },
+    {
+      "name": "DellXPS14",
+      "directory": "DellXPS14",
+      "family": "client",
+      "status": "built",
+      "description": "A thin laptop's day on battery: the big cores sleep, and the low-power island carries the light work.",
+      "backendPort": 8053,
+      "frontendPort": 5226,
+      "traceEndpoint": "/api/day",
       "spec": null
     },
     {

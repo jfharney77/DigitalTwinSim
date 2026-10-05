@@ -1,0 +1,112 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Lid opens — the embedded controller wakes the SoC"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=idle",
+      "name": "phase-idle",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Desktop idle — the big cores sleep",
+        "P-cores awake"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Compile at PL2"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell XPS 14 (2026) · Core Ultra Series 3",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Low-power island and scheduling",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The big cores sleep",
+        "A thin laptop and a fixed budget"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/big-cores-sleep",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Desktop idle — the big cores sleep",
+        "P-cores awake reads zero."
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

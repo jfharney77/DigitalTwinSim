@@ -41,8 +41,10 @@ pytest:
           - DellNativeEdge
           - DellPowerEdgeR760
           - DellPowerEdgeR760Thermal
+          - DellPowerEdgeXE8812
           - DellPowerEdgeXE9680
           - DellPowerEdgeXE9712
+          - DellPowerEdgeXE9785L
           - DellPowerFlex
           - DellPowerMax
           - DellPowerProtect
@@ -51,10 +53,13 @@ pytest:
           - DellPowerStoreElite
           - DellPowerSwitchE3200
           - DellPowerSwitchSN6000
+          - DellPowerSwitchZ9964F
           - DellPrivateCloud
+          - DellProMaxGB300
           - DellProMaxPlus
           - DellQuantumX800
           - DellVxRail
+          - DellXPS14
           - GPU
           - PhysicsAIFactory
           - PhysicsCDU

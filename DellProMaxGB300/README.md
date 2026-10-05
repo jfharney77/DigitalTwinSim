@@ -1,0 +1,96 @@
+# DellProMaxGB300 — deskside Grace Blackwell workstation digital twin
+
+Same architecture as the other twins in this repo, applied to the **Dell Pro
+Max with GB300**: a deskside AI workstation built on the NVIDIA GB300 Grace
+Blackwell Ultra Desktop Superchip — a 72-core Grace CPU (Arm Neoverse V2) with
+496 GB of LPDDR5X and a Blackwell Ultra GPU with 252 GB of HBM3e, joined by
+NVLink-C2C (900 GB/s, cache-coherent), with a ConnectX-8 SuperNIC
+(2 × 400 Gb/s), a 1,600 W supply and Dell's MaxCool liquid loop. Dell
+announced it at GTC in March 2025 and began shipping it to select customers in
+March 2026 ("first OEM to ship", Dell's release).
+
+The one idea: **one coherent memory.** The CPU's LPDDR5X and the GPU's HBM3e
+form a single 748 GB cache-coherent address space, so a model larger than the
+GPU's HBM is mapped once and runs with no explicit host-to-device copy and no
+PCIe crossing between CPU memory and GPU memory. The hero counter,
+`explicitCopiesGb`, exists to be zero. It is the deliberate counterpoint to
+`DellProMaxPlus/` (weights cross PCIe exactly once into a discrete card's
+memory) and to any PCIe GPU workstation (which must stream whatever does not
+fit). The copy is honest about the limit: HBM3e (7.1 TB/s) is still about
+eighteen times faster than LPDDR5X (396 GB/s), so placement matters for speed,
+not for correctness or fit.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{DeskView,AnatomyPage,
+           CatalogPage,UseCasePage,InferenceControls,InferenceCounters,LevelControl}.tsx
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8049 background, frontend :5222
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8049`. Trace endpoint is
+  `GET /api/inference` returning `InferenceResponse`. Pages: `/` (trace),
+  `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`, plus
+  `#phase=<name>` / `#step=N` deep links.
+
+Phases: `off → power → post → boot → map → prefill → decode → sustained`.
+
+Key invariants (enforced in `backend/tests/`):
+
+- **Zero explicit copies** — `explicitCopiesGb` is 0 on every step (the model
+  field is constrained to zero as well).
+- **Reach is set by the platform** — `coherentMemoryGb` is 0 until POST
+  trains both pools and the C2C link, then exactly 748 (496 + 252), before any
+  model exists.
+- **The model is larger than HBM and resident anyway** — from the map on, the
+  illustrative ~480 GB model sits 220 GB in HBM3e and 260 GB in LPDDR5X, each
+  share within its pool, and the placement never changes.
+- **Read once** — `storageReadGb` jumps to the model size at the map and never
+  grows.
+- **Reading the model off disk is the longest stage** (unique max
+  `cycleCost`) — coherence removes the copy after the read, never the read.
+- **PCIe is quiet while tokens flow** — no PCIe-row region lights during
+  prefill/decode/sustained; the GPU, both memories and the link do.
+- **The CPU's memory works for the GPU while the CPU rests** — LPDDR5X lit,
+  Grace cores dark, during generation.
+- **Data moves as loads, not copies** — `c2cGbps` is nonzero exactly during
+  generation and never above LPDDR5X's 396 GB/s.
+- **Placement matters for speed, not fit** — the LPDDR5X share is ~20% of each
+  token's bytes and ~82% of its time; an all-LPDDR5X placement still runs,
+  about four times slower (`decode_rate()` in `engine.py`).
+- **Power stays under the 1,600 W supply** and peaks at prefill; coolant moves
+  before silicon draws power.
+- **Geometry carries the lesson** — one address-space band is the only shape
+  spanning both memories; the memories are drawn in proportion to capacity;
+  NVLink-C2C sits between the chips; PCIe sits below the superchip, never
+  between its halves.
+
+The signature tour step is `one-address-space` (trace cursor 4, the map).
+
+Honest labels: capacities, bandwidths, the 20 PFLOPS FP4 figure (Dell's), the
+1,600 W supply and the configuration are sourced; the model, its placement,
+tokens/s, wattages and timings are illustrative. NVIDIA's March 2025
+announcement quoted 784 GB (up to 288 GB HBM3e); the shipping specification is
+748 GB (252 GB HBM3e), which this twin uses. Dell's spec lists Ubuntu Pro 24.04
+LTS with NVIDIA AI Developer Tools; hands-on coverage called it DGX OS. Dell's
+MaxCool "five times more efficient" and "up to 1 trillion parameters" are
+Dell's claims.
+
+Sources:
+
+- Dell, Pro Max with NVIDIA AI developer page — https://www.dell.com/en-us/learn/lp/dell-pro-max-nvidia-ai-dev
+- Dell, Pro Max with GB300 (FCT6263) tech specs — https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromaxwithgb300fct6263
+- Dell newsroom, first to ship a GB300 desktop (March 16, 2026) — https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~03~dell-technologies-first-to-ship-nvidia-gb300-desktop-for-autonomous-ai-agents-with-nvidia-openshell.htm
+- Dell, GTC announcement (March 18, 2025) — https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-accelerates-enterprise-ai-innovation-pc-data
+- NVIDIA, DGX Station — https://www.nvidia.com/en-us/products/workstations/dgx-station/
+- HotHardware, Dell Pro Max GB300 hands-on — https://hothardware.com/news/dell-pro-max-gb300-hands-on
+- ServeTheHome, DGX Station systems available — https://www.servethehome.com/nvidia-dgx-station-systems-available-at-last-gb300-gb200-workstations-for-your-desktop/
+
+Cross-references: `DellProMaxPlus/` (the discrete-card counterpoint),
+`DellPowerEdgeXE9712/` (the rack-scale GB300 NVL72 this machine's
+architecture matches), `GPU/` (decode is its memory-bound roofline regime),
+`DellPowerSwitchSN6000/` and `DellQuantumX800/` (where ConnectX-8 usually
+lives), `DellIR7000/` (liquid cooling at facility scale).

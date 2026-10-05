@@ -1,0 +1,128 @@
+// Wire types for the Pro Max with GB300 visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "addressspace"
+  | "cpumemory"
+  | "gpumemory"
+  | "cpu"
+  | "c2c"
+  | "gpu"
+  | "pcie"
+  | "storage"
+  | "display"
+  | "network"
+  | "cooling"
+  | "power";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface DeskRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface DeskAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: DeskRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type InferencePhase =
+  | "off"
+  | "power"
+  | "post"
+  | "boot"
+  | "map"
+  | "prefill"
+  | "decode"
+  | "sustained";
+
+export interface InferenceState {
+  step: number;
+  phase: InferencePhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  powerWatts: number;
+  coherentMemoryGb: number;
+  weightsHbmGb: number;
+  weightsLpddrGb: number;
+  explicitCopiesGb: number;
+  storageReadGb: number;
+  // Pinned alias in models.py: to_camel would produce "c2CGbps".
+  c2cGbps: number;
+  tokensPerSecond: number;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+export interface InferenceResponse {
+  trace: InferenceState[];
+  // Leveled landing prose for the trace page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

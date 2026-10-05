@@ -1,0 +1,181 @@
+"""Data models for the Dell Pro Max with GB300 digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, coherentMemoryGb, weightsHbmGb,
+explicitCopiesGb, ...), so the React frontend can consume responses
+directly. One field camelizes ambiguously: ``c2c_gbps`` would become
+``c2CGbps`` under ``to_camel``, so it is pinned to ``c2cGbps`` with
+``camel(...)`` — check frontend/src/types.ts by hand if you add another
+(see CLAUDE.md's cross-cutting gotcha).
+
+The subject is a deskside AI workstation built on the NVIDIA GB300 Grace
+Blackwell Ultra Desktop Superchip: a 72-core Grace CPU with 496 GB of
+LPDDR5X and a Blackwell Ultra GPU with 252 GB of HBM3e, joined by
+NVLink-C2C into one cache-coherent address space (748 GB as shipped). The
+one idea is **one coherent memory**: a model bigger than the GPU's HBM is
+mapped once into that single space and runs with no explicit host-to-device
+copy. The hero counter ``explicitCopiesGb`` exists to be zero.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel, camel
+
+RegionKind = Literal[
+    "addressspace",  # the one coherent address space both memories form
+    "cpumemory",     # 496 GB LPDDR5X on SOCAMM modules, the big slow pool
+    "gpumemory",     # 252 GB HBM3e stacked beside the GPU, the small fast pool
+    "cpu",           # the 72-core Grace CPU (Arm Neoverse V2)
+    "c2c",           # NVLink-C2C: the chip-to-chip link that makes it coherent
+    "gpu",           # the Blackwell Ultra GPU
+    "pcie",          # the PCIe lanes off the CPU — peripherals only
+    "storage",       # four M.2 NVMe SSDs
+    "display",       # the small RTX PRO card that drives the monitors
+    "network",       # ConnectX-8 SuperNIC, two 400 Gb/s ports
+    "cooling",       # Dell MaxCool custom liquid loop
+    "power",         # the 1,600 W supply
+]
+
+# Phases, in order. Power and memory come up, the OS boots from NVMe, the
+# model is mapped into the one address space (the long stage: a disk read),
+# then the prompt is processed and tokens stream.
+InferencePhase = Literal[
+    "off",        # on the floor beside a desk, dark
+    "power",      # PSU energizes, the liquid loop's pump starts
+    "post",       # firmware trains both memories and the NVLink-C2C link
+    "boot",       # Ubuntu with NVIDIA's AI developer stack boots from NVMe
+    "map",        # the model is read from disk into the unified space
+    "prefill",    # the prompt is processed — compute-bound, the power peak
+    "decode",     # tokens stream; the GPU reads both pools with plain loads
+    "sustained",  # an hour later: nothing paged, nothing copied, same rate
+]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class DeskRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class DeskAnatomy(CamelModel):
+    """The workstation drawn as a block map. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[DeskRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class InferenceState(CamelModel):
+    """One step of the trace; pure data the renderer consumes."""
+
+    step: int
+    phase: InferencePhase
+    label: str
+    description: str
+    # Region ids lit at this step.
+    active_regions: list[str]
+    # Whole-machine draw in watts; the supply is rated 1,600 W.
+    power_watts: int
+    # Memory the GPU can address with ordinary loads: 0 until firmware has
+    # trained both pools and the C2C link, then 748 (496 + 252).
+    coherent_memory_gb: int
+    # Model weights resident in each pool. Their sum is larger than the HBM
+    # alone could hold — that is the point — and placement never changes
+    # after the map.
+    weights_hbm_gb: int
+    weights_lpddr_gb: int
+    # Bytes moved by an explicit host-to-device copy. Exists to be zero.
+    explicit_copies_gb: int = Field(ge=0, le=0)
+    # Bytes read from the NVMe drives so far: the model is read once.
+    storage_read_gb: int
+    # GPU loads crossing NVLink-C2C to reach LPDDR5X-resident weights, GB/s.
+    # Data does move — as reads by the GPU, not as copies — and never faster
+    # than LPDDR5X can supply it.
+    c2c_gbps: int = camel("c2cGbps")
+    # Generated tokens per second (illustrative).
+    tokens_per_second: int
+    # Illustrative wall-clock seconds since the power button.
+    elapsed_seconds: int
+    # UI dwell ticks; the long stage (reading the model off disk) gets more.
+    cycle_cost: int = 1
+
+
+class InferenceResponse(CamelModel):
+    trace: list[InferenceState]
+    # The trace page's landing prose, leveled like every other block of text
+    # (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to the product; spell
+    # out Dell and NVIDIA jargon (NVLink-C2C, HBM, SOCAMM, ...) on first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Regions this category lives in (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

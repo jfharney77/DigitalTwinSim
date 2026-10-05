@@ -127,6 +127,18 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
     "PhysicsAIFactory": ("rack", "built",
             "The capstone: six coupled subsystems, and GPUs idle because data did not arrive."),
 
+    # --- built September 2026: five recent products ---------------------------
+    "DellProMaxGB300": ("client", "built",
+            "A deskside superchip whose two memories are one address space, so a model bigger than the GPU's runs with nothing copied."),
+    "DellPowerEdgeXE9785L": ("server", "built",
+            "Eight AMD GPUs wired pair by pair, 28 links and no switch — and 2.3 TB of HBM in one box."),
+    "DellPowerEdgeXE8812": ("rack", "built",
+            "A fanless Vera Rubin NVL4 rack: every watt leaves in liquid, and the NVLink domain stops at four GPUs."),
+    "DellPowerSwitchZ9964F": ("network", "built",
+            "A 512-port switch that builds in two tiers what a 256-port switch needs three for."),
+    "DellXPS14": ("client", "built",
+            "A thin laptop's day on battery: the big cores sleep, and the low-power island carries the light work."),
+
     # --- the composition layer ------------------------------------------------
     "compose": ("composition", "built",
             "Two engines at once: one twin's trace becomes another's scenario, with an identity asserted across the seam."),

@@ -56,6 +56,11 @@
    "proxyDefault": 8030,
    "backend": 8030
   },
+  "DellPowerEdgeXE8812": {
+   "frontend": 5224,
+   "proxyDefault": 8051,
+   "backend": 8051
+  },
   "DellPowerEdgeXE9680": {
    "frontend": 5201,
    "proxyDefault": 8028,
@@ -65,6 +70,11 @@
    "frontend": 5181,
    "proxyDefault": 8008,
    "backend": 8008
+  },
+  "DellPowerEdgeXE9785L": {
+   "frontend": 5223,
+   "proxyDefault": 8050,
+   "backend": 8050
   },
   "DellPowerFlex": {
    "frontend": 5189,
@@ -106,10 +116,20 @@
    "proxyDefault": 8012,
    "backend": 8012
   },
+  "DellPowerSwitchZ9964F": {
+   "frontend": 5225,
+   "proxyDefault": 8052,
+   "backend": 8052
+  },
   "DellPrivateCloud": {
    "frontend": 5198,
    "proxyDefault": 8025,
    "backend": 8025
+  },
+  "DellProMaxGB300": {
+   "frontend": 5222,
+   "proxyDefault": 8049,
+   "backend": 8049
   },
   "DellProMaxPlus": {
    "frontend": 5186,
@@ -125,6 +145,11 @@
    "frontend": 5179,
    "proxyDefault": 8006,
    "backend": 8006
+  },
+  "DellXPS14": {
+   "frontend": 5226,
+   "proxyDefault": 8053,
+   "backend": 8053
   },
   "GPU": {
    "frontend": 5173,
