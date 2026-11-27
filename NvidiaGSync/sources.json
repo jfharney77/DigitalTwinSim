@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://blogs.nvidia.com/blog/mediatek-g-sync-displays/",
+  "label": "NVIDIA Blog — NVIDIA, MediaTek to bring G-SYNC display technologies to more gamers (20 August 2024: G-SYNC in the scaler, no separate module)",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://tftcentral.co.uk/articles/nvidia-g-sync-pulsar-explored-a-new-standard-for-monitor-motion-blur-reduction",
+  "label": "TFTCentral — NVIDIA G-SYNC Pulsar explored (ten backlight segments, compensation pulse, 90 fps default and 75 fps setting, variable overdrive, module moved to MediaTek scalers)",
+  "publisher": "tftcentral.co.uk",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-ces-2019-announcements/",
+  "label": "NVIDIA — G-SYNC Compatible monitors (20 March 2019: 2.4:1 range requirement, 1 Hz to maximum for G-SYNC processors, over 300 tests, G-SYNC since 2013)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-compatible-validation/",
+  "label": "NVIDIA — G-SYNC Compatible testing, phase 1 (27 May 2019: 503 monitors tested, 28 passed, 273 failed on range)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-pulsar-gaming-monitors-available-january-7-2026/",
+  "label": "NVIDIA — G-SYNC Pulsar gaming monitors available January 7, 2026 (models, 360 Hz, $599, 25% pulse, 90 FPS default floor, MediaTek scalers)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/",
+  "label": "NVIDIA — G-SYNC monitors product page (the tiers as NVIDIA describes them today; Pulsar as variable-frequency backlight strobing)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

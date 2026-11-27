@@ -1,0 +1,113 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "airflow",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table"
+      ],
+      "text": [
+        "Telemetry",
+        "On the desk, switched off",
+        "The same case, other fan layouts"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=peak",
+      "name": "phase-peak",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Peak — card at its limit, seven fans in, none out"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Peak — card at its limit, seven fans in, none out"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Alienware Area-51 Desktop · positive-pressure full tower",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Airflow design",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Every fan blows in",
+        "A case, drawn by where its air goes"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/every-fan-blows-in",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Peak — card at its limit, seven fans in, none out",
+        "Every fan blows in"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

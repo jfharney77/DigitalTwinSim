@@ -1,0 +1,129 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "sign-in",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Signed in with a password, no fingerprint enrolled",
+        "Same finger, other designs",
+        "What is where"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=match",
+      "name": "phase-match",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Matched inside the chip, against a template that never leaves",
+        "Nothing crosses the link at this step",
+        "credential bytes on the host"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Malware with full host privileges reads memory and the drive",
+        "Found by the malware",
+        "HOST — COMPROMISED"
+      ]
+    },
+    {
+      "hash": "#phase=limits",
+      "name": "phase-limits",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "What the boundary does not promise — the ReVault flaws",
+        "DSA-2025-053"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell SafeID with ControlVault",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "ControlVault firmware state",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The secret never crosses",
+        "Two sides of one boundary"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-secret-never-crosses",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The secret never crosses",
+        "Matched inside the chip, against a template that never leaves"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

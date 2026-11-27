@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://intel.com/content/dam/www/central-libraries/us/en/documents/2023-09/thunderbolt-5-technology-brief.pdf",
+  "label": "Intel — Thunderbolt 5 technology brief (80 Gb/s, 120 Gb/s Bandwidth Boost, 64 Gb/s PCIe, up to 240 W)",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://thunderboltlaptop.com/dell-pro-thunderbolt-5-smart-dock-sd25tb5-review/",
+  "label": "Thunderbolt Laptop — SD25TB5 review (ports front and rear, fan, measured contracts, management tools)",
+  "publisher": "thunderboltlaptop.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-my/shop/dell-pro-thunderbolt-5-smart-dock-sd25tb5/apd/210-bsjc/docks",
+  "label": "Dell — Dell Pro Thunderbolt 5 Smart Dock SD25TB5 product page (330 W adapter; 300 W Dell / 240 W non-Dell; ports; management features)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/en-us/videos/videoplayer/how-to-update-the-dell-pro-smart-docks/6372064757112",
+  "label": "Dell support video — How to update the Dell Pro Smart Docks (over-the-air firmware, firmware policies)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000143263/what-is-mac-address-pass-through",
+  "label": "Dell KB 000143263 — What is MAC Address Pass-through",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000315595/dell-device-management-console",
+  "label": "Dell KB 000315595 — Dell Device Management Console (central management of Dell Pro Smart Docks, peripherals and monitors)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/electronics-and-accessories/technical-support/dell_docking_compatibility_guide.pdf",
+  "label": "Dell Docking Compatibility Guide",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/news/thunderbolt-5-debuts-120-gbps-speed-is-three-times-faster-than-previous-gen",
+  "label": "Tom's Hardware — Thunderbolt 5 debuts (lane arrangement, Bandwidth Boost)",
+  "publisher": "tomshardware.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf",
+  "label": "USB Promoter Group — USB Power Delivery Revision 3.1 announcement (240 W; 28, 36 and 48 V fixed voltages)",
+  "publisher": "usb.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

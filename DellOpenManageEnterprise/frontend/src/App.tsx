@@ -1,0 +1,425 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchAnatomy, fetchBaseline, fetchTour } from "./api";
+import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { CatalogPage } from "./components/CatalogPage";
+import { UseCasePage } from "./components/UseCasePage";
+import { FleetView } from "./components/FleetView";
+import { FleetTable } from "./components/FleetTable";
+import { BaselineControls } from "./components/BaselineControls";
+import { BaselineCounters } from "./components/BaselineCounters";
+import { LevelControl } from "./components/LevelControl";
+import { useLevel } from "./level";
+import { TourPlayer } from "@twinsim/twin-ui";
+import type { TourResponse } from "@twinsim/twin-ui";
+import type {
+  BaselineInfo,
+  BaselineState,
+  ConsoleAnatomy,
+  RegionKind,
+} from "./types";
+
+const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
+
+type Page = "baseline" | "anatomy" | "components" | "usecases" | "tour";
+
+function pageFromHash(): Page {
+  const h = window.location.hash;
+  if (h.startsWith("#anatomy")) return "anatomy";
+  if (h.startsWith("#components")) return "components";
+  if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#tour")) return "tour";
+  return "baseline";
+}
+
+const PAGE_HASH: Record<Page, string> = {
+  baseline: "",
+  anatomy: "anatomy",
+  components: "components",
+  usecases: "usecases",
+  tour: "tour",
+};
+
+// Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
+function tourStepFromHash(): string | null {
+  const m = window.location.hash.match(/^#tour\/([a-z0-9-]+)$/i);
+  return m ? m[1] : null;
+}
+
+// #step=N / #phase=<name> deep-links start playback at a chosen step; both
+// fall through pageFromHash() and land on the default page.
+function initialStepFromHash(states: { phase: string }[]): number | null {
+  if (states.length === 0) return null;
+  const h = window.location.hash;
+  const step = h.match(/^#step=(\d+)$/);
+  if (step) return Math.min(Number(step[1]), states.length - 1);
+  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  if (phase) {
+    const i = states.findIndex((s) => s.phase === phase[1]);
+    return i >= 0 ? i : null;
+  }
+  return null;
+}
+
+export function App() {
+  // Deep-linkable pages: /#anatomy, /#components, /#usecases.
+  const [page, setPage] = useState<Page>(pageFromHash);
+  useEffect(() => {
+    // Only overwrite the hash for top-level switches; the landing page is
+    // checked explicitly, since every hash starts with "#" + "".
+    const want = PAGE_HASH[page];
+    const h = window.location.hash;
+    const onPage = want
+      ? h.startsWith(`#${want}`)
+      : !/^#(anatomy|components|usecases|tour)/.test(h);
+    if (!onPage) window.location.hash = want;
+    document.body.classList.add("dell-body");
+  }, [page]);
+
+  const [anatomy, setAnatomy] = useState<ConsoleAnatomy | null>(null);
+  const [trace, setTrace] = useState<BaselineState[]>([]);
+  const [baseline, setBaseline] = useState<BaselineInfo | null>(null);
+  const [intro, setIntro] = useState<{ title: string; body: string } | null>(
+    null,
+  );
+  const [cursor, setCursor] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [speed, setSpeed] = useState(8);
+  const [regionId, setRegionId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tour, setTour] = useState<TourResponse | null>(null);
+  const [tourError, setTourError] = useState<string | null>(null);
+  const tourStart = useRef<string | null>(tourStepFromHash());
+  const level = useLevel();
+
+  const timer = useRef<number | null>(null);
+  const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
+  // Apply the #step=/#phase= deep-link only on the first load — a
+  // reading-level refetch must not yank the cursor back.
+  const hashApplied = useRef(false);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+  const traceRef = useRef<BaselineState[]>([]);
+  traceRef.current = trace;
+
+  const stop = useCallback(() => {
+    if (timer.current !== null) {
+      clearInterval(timer.current);
+      timer.current = null;
+    }
+    setRunning(false);
+  }, []);
+
+  // The trace is pure data from the backend engine; fetch it once and play
+  // it back here — the clock lives in the frontend, never in the engine.
+  useEffect(() => {
+    Promise.all([fetchAnatomy(), fetchBaseline()])
+      .then(([an, po]) => {
+        setAnatomy(an);
+        setTrace(po.trace);
+        setBaseline(po.baseline);
+        setIntro({ title: po.introTitle, body: po.intro });
+        if (!hashApplied.current) {
+          hashApplied.current = true;
+          const s = initialStepFromHash(po.trace);
+          if (s !== null) setCursor(s);
+        }
+      })
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The tour is fetched the first time its page opens, and again when the
+  // reading level changes (the narration is leveled prose).
+  const tourWanted = page === "tour" || tour !== null;
+  useEffect(() => {
+    if (!tourWanted) return;
+    fetchTour()
+      .then(setTour)
+      .catch((e) => setTourError(String(e)));
+  }, [level, tourWanted]);
+
+  const state = trace[cursor] ?? null;
+  const done = cursor >= trace.length - 1 && trace.length > 0;
+
+  const run = useCallback(() => {
+    if (timer.current !== null || trace.length === 0) return;
+    setCursor((c) => (c >= trace.length - 1 ? 0 : c));
+    setRunning(true);
+    dwell.current = 0;
+    const tick = () => {
+      // Linger on long stages (the maintenance-window reboots) so their
+      // real-world cost is visible.
+      if (dwell.current > 1) {
+        dwell.current -= 1;
+        return;
+      }
+      setCursor((c) => {
+        const next = c + 1;
+        if (next >= trace.length - 1) {
+          stop();
+          return trace.length - 1;
+        }
+        dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        return next;
+      });
+    };
+    const ms = Math.max(40, 600 / speedRef.current);
+    timer.current = window.setInterval(tick, ms);
+  }, [trace, stop]);
+
+  const step = useCallback(() => {
+    stop();
+    setCursor((c) => Math.min(c + 1, trace.length - 1));
+  }, [trace, stop]);
+
+  const reset = useCallback(() => {
+    stop();
+    setCursor(0);
+  }, [stop]);
+
+  // In-app hash changes (the use-case page's "Go deeper" buttons), the back
+  // button, and a #step=/#phase= link typed into an open tab all change the
+  // hash without remounting the app.
+  useEffect(() => {
+    const onHash = () => {
+      setPage(pageFromHash());
+      const start = initialStepFromHash(traceRef.current);
+      if (start !== null) {
+        stop();
+        setCursor(start);
+      }
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [stop]);
+
+  // Retune the interval live when speed changes mid-run.
+  useEffect(() => {
+    if (timer.current === null) return;
+    stop();
+    run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
+
+  // Host regions down for a planned reboot and iDRAC regions holding a
+  // queued update, both read from the current trace step.
+  const rebooting = new Set(
+    (state?.devices ?? [])
+      .filter((d) => d.power === "rebooting")
+      .map((d) => d.hostRegion),
+  );
+  const staged = new Set(
+    (state?.devices ?? [])
+      .filter((d) => d.components.some((c) => c.staged !== null))
+      .map((d) => d.idracRegion),
+  );
+
+  const selectedRegion =
+    anatomy?.regions.find((r) => r.id === regionId) ?? null;
+  const kinds = anatomy
+    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
+    : [];
+
+  return (
+    <div className="app dell">
+      <header>
+        <h1>OpenManage Enterprise</h1>
+        <nav className="nav">
+          <button
+            className={page === "baseline" ? "active" : ""}
+            onClick={() => setPage("baseline")}
+          >
+            One baseline
+          </button>
+          <button
+            className={page === "anatomy" ? "active" : ""}
+            onClick={() => setPage("anatomy")}
+          >
+            The console and the fleet
+          </button>
+          <button
+            className={page === "components" ? "active" : ""}
+            onClick={() => setPage("components")}
+          >
+            Capabilities
+          </button>
+          <button
+            className={page === "usecases" ? "active" : ""}
+            onClick={() => setPage("usecases")}
+          >
+            Use cases
+          </button>
+          <button
+            className={page === "tour" ? "active" : ""}
+            onClick={() => setPage("tour")}
+          >
+            Guided tour
+          </button>
+        </nav>
+        {page === "baseline" && (
+          <span className="sub">
+            {state ? state.label : "—"}
+          </span>
+        )}
+        <LevelControl />
+      </header>
+
+      {page === "anatomy" && <AnatomyPage />}
+      {page === "components" && <CatalogPage />}
+      {page === "usecases" && <UseCasePage />}
+
+      {page === "tour" && (
+        <div className="tour-page">
+          {(tourError || error) && (
+            <div className="mini an-error">{tourError ?? error}</div>
+          )}
+          {tour && anatomy && (
+            <TourPlayer
+              tour={tour.tour}
+              layers={tour.layers}
+              bounds={{ width: tour.mapWidth, height: tour.mapHeight }}
+              // FleetView draws 105 x 75: the map plus margins and labels.
+              stageAspect={105 / 75}
+              regions={anatomy.regions}
+              initialStepId={tourStart.current}
+              onStepChange={(id) => {
+                tourStart.current = id;
+                window.history.replaceState(null, "", `#tour/${id}`);
+              }}
+              onTraceCursor={(i) => {
+                // The tour drives the same cursor the baseline page plays.
+                stop();
+                setCursor(i);
+              }}
+              renderStage={(stage) => (
+                <FleetView
+                  anatomy={anatomy}
+                  active={stage.lit}
+                  selected={regionId}
+                  onSelect={(id) => {
+                    setRegionId(id);
+                    if (id) stage.onRegionClick(id);
+                  }}
+                  camera={stage.viewBox}
+                  regionLook={stage.regionLook}
+                  rebooting={rebooting}
+                  staged={staged}
+                />
+              )}
+              aside={
+                <>
+                  {state && (
+                    <p className="tour-trace">
+                      Baseline trace: <strong>{state.label}</strong> · out of
+                      baseline by the console's count{" "}
+                      {state.devicesOutOfBaseline ?? "—"} · on the servers{" "}
+                      {state.devicesActuallyDrifted ?? "—"} · planned reboots{" "}
+                      {state.plannedReboots} · unplanned{" "}
+                      {state.unplannedReboots} · serving{" "}
+                      {state.serversServing} / {state.devices.length}
+                    </p>
+                  )}
+                  {selectedRegion && (
+                    <div>
+                      <h2>{selectedRegion.label}</h2>
+                      <p className="tour-trace">{selectedRegion.description}</p>
+                    </div>
+                  )}
+                </>
+              }
+            />
+          )}
+        </div>
+      )}
+
+      {page === "baseline" && (
+        <>
+          <div className="an-hero">
+            <h2>{intro?.title ?? ""}</h2>
+            <p>{intro?.body ?? ""}</p>
+            <button
+              className="primary poweron-tour-link"
+              onClick={() => setPage("tour")}
+            >
+              Guided tour
+            </button>
+          </div>
+          <div className="stage">
+            <div className="an-card">
+              {error && <div className="mini an-error">{error}</div>}
+              {anatomy && (
+                <FleetView
+                  anatomy={anatomy}
+                  active={new Set(state?.activeRegions ?? [])}
+                  selected={regionId}
+                  onSelect={setRegionId}
+                  rebooting={rebooting}
+                  staged={staged}
+                />
+              )}
+              {state && (
+                <div className="poweron-desc">
+                  <strong>{state.label}.</strong> {state.description}
+                </div>
+              )}
+              {state && baseline && (
+                <FleetTable state={state} baseline={baseline} />
+              )}
+              <div className="mini an-hint">
+                Highlighted blocks are the parts doing work at this step. The
+                band near the top is the console; the green lines beneath it
+                are the management network, which ends at each server's
+                iDRAC. The dashed lines at the bottom are the data path from
+                each server to the service it carries, and the console is
+                not on them. A green dot on an iDRAC means an update is
+                waiting in its job queue. A server drawn dashed in amber is
+                down for its planned reboot. Click a block to pin what it
+                is; the full map lives under The console and the fleet.
+              </div>
+            </div>
+          </div>
+
+          <aside className="controls">
+            <BaselineControls
+              speed={speed}
+              running={running}
+              done={done}
+              phaseLabel={state?.label ?? "—"}
+              onSpeed={setSpeed}
+              onRun={run}
+              onPause={stop}
+              onStep={step}
+              onReset={reset}
+            />
+            <BaselineCounters
+              state={state}
+              stepIndex={cursor}
+              stepCount={trace.length}
+            />
+            {selectedRegion && (
+              <section className="an-panel">
+                <h2>{selectedRegion.label}</h2>
+                <p className="an-desc">{selectedRegion.description}</p>
+              </section>
+            )}
+            {anatomy && (
+              <section className="legend an-panel">
+                <h2>Blocks</h2>
+                {kinds.map((k) => (
+                  <span key={k}>
+                    <i
+                      style={{
+                        background: KIND_SWATCH[k],
+                        border: "1px solid var(--sm-edge)",
+                      }}
+                    />
+                    {KIND_LABEL[k]}
+                  </span>
+                ))}
+              </section>
+            )}
+          </aside>
+        </>
+      )}
+    </div>
+  );
+}

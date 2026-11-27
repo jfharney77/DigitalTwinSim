@@ -1,0 +1,111 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "frame",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Running, safety chain armed"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=stop",
+      "name": "phase-stop",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Safe stop asserted with the AI stack hung"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The frame reaches the display: glass to glass"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA IGX Thor · industrial and medical edge computer with a separate safety path",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Functional Safety Island",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Safety off the AI path",
+        "Two paths on one board"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/safety-off-the-ai-path",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Safe stop asserted with the AI stack hung",
+        "The part that decides is not the part that failed."
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

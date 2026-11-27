@@ -1,0 +1,204 @@
+"""Data models for the NVIDIA Multi-Instance GPU (MIG) digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, instancePhases, neighboursDisturbed,
+cfNeighboursDisturbed, ...), so the React frontend can consume responses
+directly. None of the fields here camelize ambiguously, so no explicit
+aliases are needed. If you add one that does, pin it with
+``Field(alias=...)`` and check frontend/src/types.ts by hand (see CLAUDE.md).
+
+The subject is MIG on one NVIDIA H100 80 GB: a GPU cut into GPU instances,
+each with its own share of the streaming multiprocessors (SMs), its own
+memory slices, its own L2 cache banks and its own copy and decode engines.
+Power delivery, the heat sink, the host link and the driver that programs
+the partition stay shared. It is the GPU-sized version of the
+DellPowerEdgeC6600 twin's argument (a shared plant, isolated tenants), and
+the opposite of the PhysicsMX7000 app, where a noisy neighbour is felt by
+everyone.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel
+
+RegionKind = Literal[
+    "compute",   # one instance's SM slices
+    "cache",     # one instance's L2 cache banks
+    "memory",    # one instance's memory slices (capacity and bandwidth)
+    "engine",    # one instance's copy, decode and JPEG engines
+    "host",      # the PCIe link to the host: shared
+    "power",     # the GPU's power delivery: shared
+    "cooling",   # the one heat sink or cold plate: shared
+    "control",   # the driver's MIG configuration: shared, not in a data path
+]
+
+#: The kinds every instance shares. Every other kind must belong to exactly
+#: one instance.
+PLANT_KINDS = ("host", "power", "cooling", "control")
+
+SlicePhase = Literal[
+    "whole",      # one GPU, MIG mode off
+    "enable",     # workloads drained, MIG mode on, nothing created yet
+    "partition",  # GPU instances created from profiles at fixed placements
+    "running",    # four tenants, four workloads
+    "saturate",   # instance 2 asks for 2.5x its slice: the long stage
+    "fault",      # instance 2's application faults; the others carry on
+    "recover",    # instance 2's application restarts inside its instance
+    "steady",     # four instances serving again
+]
+
+#: What one GPU instance is doing. Each has its own value on every step.
+InstancePhase = Literal["none", "created", "running", "saturated", "faulted"]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class GpuRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    # How much of the GPU this block is, in the units NVIDIA's profile table
+    # uses: sevenths of the SMs, eighths of the memory, eighths of the L2
+    # cache. Zero where the unit does not apply. The engine's ledger is
+    # summed from these, and tests pin the drawn widths to them.
+    sm_slices: int = 0
+    memory_slices: int = 0
+    l2_eighths: int = 0
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class GpuAnatomy(CamelModel):
+    """The GPU map, annotated. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[GpuRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class SliceState(CamelModel):
+    """One step of the GPU's story; pure data the renderer consumes.
+
+    Work is counted in units: one unit is one hundredth of one SM slice, so
+    the GPU in MIG mode has 700. The ``cf_`` fields are the counterfactual:
+    the same GPU and the same demand under time-slicing instead of MIG."""
+
+    step: int
+    phase: SlicePhase
+    label: str
+    description: str
+    # Region ids in the GPU map lit up at this step.
+    active_regions: list[str]
+    mig_enabled: bool
+    # What each of the four GPU instances is doing, instance 1 first.
+    instance_phases: list[InstancePhase] = Field(min_length=4, max_length=4)
+    # Processes each tenant is running.
+    processes: list[int] = Field(min_length=4, max_length=4)
+    # Work each tenant asks for, and what its instance delivers.
+    demand_units: list[int] = Field(min_length=4, max_length=4)
+    delivered_units: list[int] = Field(min_length=4, max_length=4)
+    delivered_total: int
+    # The same demand under time-slicing: one equal share of time per process.
+    cf_delivered_units: list[int] = Field(min_length=4, max_length=4)
+    cf_delivered_total: int
+    # Tenants other than instance 2 delivering less than they asked for and
+    # less than their own instance's size. Computed. Exists to be zero.
+    neighbours_disturbed: int = Field(ge=0)
+    # The same count under time-slicing. It is not zero.
+    cf_neighbours_disturbed: int = Field(ge=0)
+    # Idle capacity in one instance that unmet demand in another could have
+    # used, as a percentage of the GPU. The honest cost of the walls.
+    idle_capacity_stranded_percent: float = Field(ge=0, le=100)
+    cf_idle_capacity_stranded_percent: float = Field(ge=0, le=100)
+    # The ledger, summed from the map. Allocated + free is 8 and 7 exactly.
+    memory_slices_allocated: int = Field(ge=0, le=8)
+    memory_slices_free: int = Field(ge=0, le=8)
+    sm_slices_allocated: int = Field(ge=0, le=7)
+    sm_slices_free: int = Field(ge=0, le=7)
+    # Nominal memory of each instance, from its profile name, in GB.
+    instance_memory_gb: list[int] = Field(min_length=4, max_length=4)
+    memory_gb_allocated: int
+    # One power budget for the whole GPU, in watts (illustrative).
+    gpu_watts: int
+    # Illustrative wall-clock seconds since the story began.
+    elapsed_seconds: int
+    # UI dwell ticks; the long stage (the saturated instance) gets more.
+    cycle_cost: int = 1
+
+
+class SliceResponse(CamelModel):
+    trace: list[SliceState]
+    # The landing page's prose, leveled like every other block of text in
+    # the app (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to GPU sharing; spell
+    # out the vocabulary (SM, GPU instance, compute instance, MPS, ...) on
+    # first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Map regions this category lives in (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

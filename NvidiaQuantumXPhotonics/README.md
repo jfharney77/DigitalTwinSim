@@ -1,0 +1,256 @@
+# NvidiaQuantumXPhotonics — NVIDIA co-packaged-optics switch twin
+
+A narrative digital twin of NVIDIA's co-packaged-optics (CPO) switches:
+**Quantum-X Photonics** (InfiniBand) and **Spectrum-X Ethernet Photonics**.
+The twin is built on the Quantum-X Photonics **Q3450-LD**, because it is the
+one that is shipping and the one whose internals NVIDIA has published. The
+Ethernet models, SN6810 and SN6800, are named throughout and carried in the
+catalog.
+
+## The one idea
+
+**The pluggable transceiver is deleted.** In an ordinary switch each port's
+electrical-to-optical conversion happens in a module pushed into a cage at
+the faceplate. The module has its own lasers and a DSP (digital signal
+processor) that rebuilds a signal which has crossed 14 to 16 inches of
+circuit board. In a co-packaged switch the optical engine sits on the switch
+package beside the ASIC, under half an inch away; the laser light comes from
+shared external laser source (ELS) modules in the faceplate; and the
+faceplate itself is passive fibre connectors.
+
+The idea is carried three ways:
+
+- **Hero counter:** `pluggableTransceivers`, which exists to be 0 on every
+  step, beside `cfPluggableTransceivers` (72). Both come from one function,
+  `transceivers_in(path, ports)`, applied to two path descriptions. The real
+  path has no cage in it; the pluggable path has one, and needs a twin-port
+  module for every two ports, which is how the Quantum-X800 Q3400-RA
+  presents the same 144 ports.
+- **Geometry:** the six optical sub-assemblies are drawn touching the ASIC;
+  the lasers are at the faceplate; and two dashed ghost regions mark what is
+  not built: a board trace at least 28 times longer than the ASIC-to-engine
+  gap, and the cages in the faceplate column.
+- **Signature tour step:** `transceiver-deleted`, pinned to the trace step
+  "Out through the faceplate: 0 transceivers, not 72".
+
+The honest cost is serviceability, and it is the longest stage. A failed
+laser module reaches eight ports and is replaced at the faceplate with the
+switch powered, by a procedure NVIDIA's manual routes through its own
+service. A failed optical sub-assembly reaches six ports and has no
+documented field repair.
+
+## Run
+
+- `./scripts/start_all.sh` (backend :8101 background, frontend :5274
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend build: `cd frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8101` (`API_TARGET` overrides).
+- Trace endpoint: `GET /api/lightpath` → `LightpathResponse` (trace +
+  `arithmetic` + leveled intro). Also `/api/anatomy`, `/api/catalog`,
+  `/api/usecases`, `/api/tour`, `/api/levels`, `/api/health`.
+- Pages: `/` (light path), `#anatomy`, `#components`, `#usecases`, `#tour`,
+  and `#phase=<name>` / `#step=N` deep links.
+
+## The trace
+
+Phase order, one step each:
+`dark → power → light → serdes → modulate → faceplate → link → ledger →
+laserswap → enginefault → steady`.
+
+## Invariants (backend/tests)
+
+Engine (`test_engine.py`, with `assert_trace_invariants`,
+`assert_deterministic`, `assert_engine_is_pure` on a full `TraceProfile`):
+
+- **No step has a pluggable transceiver**: 0 on every step, 72 in the
+  counterfactual on every step, both computed from the path model.
+- **The published counts balance exactly**, no tolerance: 4 packages × 6
+  sub-assemblies × 3 engines = 72 engines; × 8 lanes = 576 = 144 ports × 4;
+  18 ELS × 8 = 144 lasers = 72 engines × 2 inputs; 18 × 32 = 576; 324
+  fibres per package; 72 × 1.6 Tb/s = 115.2 Tb/s.
+- **The laser ratio reproduces NVIDIA's "4x fewer"** (576 / 144) under the
+  stated one-laser-per-lane assumption.
+- **The loss difference is NVIDIA's 63**: 22 dB − 4 dB = 18 dB = 10^1.8.
+- **The power ledger closes in integers**: 72 × 9 W = 648 W, 72 × 30 W =
+  2,160 W, 1,512 W saved; Lambda's 3,050 W whole-switch difference =
+  1,512 W + 1,538 W not itemised.
+- **Blast radius is arithmetic on the counts**: 8 ports per ELS, 6 per
+  sub-assembly, 2 per pluggable module; each divides 144 exactly.
+- **The laser step follows the hardware manual**: one laser per MPO
+  connector, system powered, 30-minute limit, NVIDIA service; the
+  sub-assembly step names the documented replaceable units (laser modules
+  and fans) and keeps "reading".
+- **Light comes before any bit**; no port is up before the `link` phase;
+  ports up + ports down = 144 from then on.
+- **Exactly one step has no faceplate repair** (`enginefault`), and it holds
+  the unique maximum `cycleCost`, strictly above the laser swap.
+- **Ghosts light only where the counterfactual is compared**: the trace on
+  `serdes`, the cages on `faceplate` and `ledger`; the steady state lights
+  every real region and no ghost.
+- Sub-assemblies light as a set, except the one that fails.
+- The ledger step names NVIDIA, Lambda and the twin, and says "not itemised".
+
+Anatomy (`test_anatomy.py`): no real region is a cage, module or DSP; every
+sub-assembly within one unit of the ASIC and at least 20 times further from
+the faceplate; the ghost trace ≥ 28 × the package gap, running from the
+package to the ghost cages; connectors, ghost cages and lasers share the
+faceplate column; lasers at the faceplate, not on the package; only fibre
+and ghosts between package and faceplate; the engine's region lists equal
+the map's.
+
+Tour (`test_tour.py`): `assert_tour_invariants`; the signature step's cursor
+is the faceplate step and lights exactly its regions; the longest stage has
+a beat whose narration labels the chassis repair as an assumption at every
+level; ghosts are lit only on beats whose trace step lights them; vendor
+claims carry the vendor's name.
+
+## Where research changed the brief
+
+- **Which product.** The directory was first named for Spectrum-X Photonics
+  and was renamed `NvidiaQuantumXPhotonics`, because the twin is built on
+  Quantum-X Photonics (the old name still resolves as an alias). NVIDIA has published the
+  Q3450-LD's engine, sub-assembly, fibre and laser counts, Lambda has
+  published a teardown and whole-switch power, and it has been shipping
+  since early 2026. For the Ethernet models NVIDIA gives engine and ELS
+  counts and little else.
+- **The counterfactual is 72 modules, not 144.** The pluggable switch with
+  the same ASIC, the Q3400-RA, presents 144 ports over 72 OSFP cages with
+  twin-port 1.6 Tb/s modules. `cfPluggableTransceivers` is `ports / 2`.
+- **Serviceability is less simple than "the engine is not swappable".**
+  NVIDIA says the Quantum-X optical sub-assembly mates through a socket,
+  and APNIC's review says faulty ones are replaced at manufacturing test.
+  No source describes a field swap, and Lambda describes everything but the
+  lasers as inside the sealed package. On Spectrum-X Photonics the engines
+  are solder-reflowed. The twin models the fault as a chassis repair and
+  labels that as its own reading in the trace, the tour and the catalog.
+- **A failed laser reaches further than the brief implied.** One ELS lights
+  32 lanes, eight ports. That is the blast-radius half of the cost and has
+  its own step before the sub-assembly fault.
+- **The laser swap is not a transceiver swap** (verification pass,
+  November 25, 2026). NVIDIA's hardware manual lets the system stay
+  powered, but the procedure needs an extraction tool and a scope
+  inspection and cleaning of the ELSFP connector, limits the empty slot to
+  30 minutes, and tells owners to go through NVIDIA service. The earlier
+  "slides out like a transceiver" wording is gone. See `VERIFICATION.md`.
+- **The transceiver is deleted from the switch, not the link.** NVIDIA's
+  network adapters keep pluggables (The Register, on ConnectX-9). The trace
+  and the catalog say so.
+- **NVIDIA's own claims disagree with each other in small ways**, and the
+  twin does not smooth them: 63x signal integrity in the press release and
+  64x in a blog caption; 3.5x power efficiency at launch and 5x in
+  August 2026 coverage; 30 W / 9 W per interface is a ratio of 3.3.
+
+## Shipping status
+
+As of November 25, 2026:
+
+- Quantum-X Photonics Q3450-LD: NVIDIA said "later in 2025" at GTC 2025,
+  then "early 2026". Lambda published a teardown of an engineering sample
+  on June 1, 2026, and Glenn Lockwood's notes record it in production at
+  Lambda that month. On November 16, 2026, at SC26, Lambda and NVIDIA
+  announced it running across more than 10,000 Blackwell Ultra GPUs at
+  Lambda's Quebec campus (read in GCN's report of November 18; the press
+  release itself and DCD's and SDxCentral's reports returned 403).
+- Spectrum-X Ethernet Photonics SN6810 / SN6800: NVIDIA listed the second
+  half of 2026. StorageReview reported "full production" on August 15, 2026
+  and names early adopters of the co-packaged fabric (CoreWeave, Lambda,
+  Oracle, Microsoft, IBM, Nebius). NVIDIA's SN6000 hardware manual
+  (revision 1.4, November 2026) lists the SN6810-LD and SN6800-LD with
+  ordering numbers and an ELS replacement procedure. No NVIDIA
+  general-availability notice and no described deployment of either model
+  was found, so "shipping" is not confirmed for them.
+
+## Sourced / the twin's arithmetic / illustrative / unpublished
+
+**Sourced (NVIDIA unless noted):** 144 × 800 Gb/s, 115.2 Tb/s, four ASICs
+at 28.8 Tb/s, six sub-assemblies per ASIC, three 1.6 Tb/s engines per
+sub-assembly, 8 + 8 + 2 fibres per engine, socketed sub-assemblies, 18 ELS
+of eight lasers, one ELS per 32 lanes, ELS field-replaceable; 14–16 in
+against under half an inch; about 22 dB against about 4 dB; often 30 W
+against as low as 9 W per interface; DSP more than half of a module's
+power; the claims 3.5x, 63x, 10x, 1.3x and 4x. Lambda: 4U, 144 MPO, 48 V
+busbar, four coolant connections on two loops, 3.95 kW against 7.0 kW, the
+cluster sizing table. APNIC: 324 fibres per package, replacement at
+manufacturing test. NVIDIA's XDR switch hardware manual, v1.6 (opened
+November 25, 2026): Q3400-RA 144 ports over 72 OSFP cages, two ports per
+cage, 7,000 W maximum with active cables and 2,900 W typical with passive
+cables; Q3450-LD 144 MPO-12 connectors, 4.3 kW maximum, 40 to 60 V busbar,
+four UQD04 coolant ports on two parallel loops, PG25 at 4.3 l/min, two
+fans; 18 ELS of eight Class 4 lasers, each laser mapped to one MPO
+connector; the ELS replacement procedure (system powered, extraction tool,
+connector inspection and cleaning, 30-minute limit, NVIDIA service); the
+replaceable units documented for the Q3450 are the ELS and the fans; the
+pluggable transceivers NVIDIA lists for the far end of a Q3450-LD link.
+GCN: more than 10,000 GPUs at Lambda, 36 °C against 51 °C median optics
+temperature. NVIDIA's SN6000 manual: SN6810-LD 2U with 128 MMC-16 and one
+QSFP112; SN6800-LD 5U with 512 MMC-16, four QSFP112 and 64 ELS.
+
+**The twin's arithmetic, labelled as such:** 72 interfaces × 9 W and
+× 30 W (and reading "interface" as 1.6 Tb/s); 576 pluggable lasers at one
+per lane; 18 dB as a ratio of 63; 1,538 W of Lambda's difference not
+itemised; ports lost per sub-assembly fault (6) and per module (2), with
+8 per laser module now following the manual's laser-to-connector mapping;
+module counts in the use cases.
+
+**Illustrative:** every elapsed time and dwell; the 90-day and 180-day
+spacing of the two faults; the map's geometry (one package of four drawn in
+full, a logical layout and not a board).
+
+**Unpublished, and said to be:** any field procedure for an optical
+sub-assembly (the manual has none); whether surviving lasers can cover for
+a failed ELS on this switch (the manual describes no sparing and maps each
+laser to one connector); the baseline behind every NVIDIA multiplier; where
+the rest of the whole-switch power saving goes; how the four ASICs are
+wired together inside the chassis; per-engine or per-ELS watts (the manual
+gives only the whole-switch maximum).
+
+## Sources
+
+Opened and read: NVIDIA newsroom (Mar 18, 2025); NVIDIA Technical Blog
+posts of Mar 27, Aug 18 and Aug 26, 2025; Lambda's teardown post (June 1,
+2026, via lambda.com); APNIC Blog, Sharada Yeluri (May 7, 2025; the first
+100,000 characters); The Register (Nov 22, 2025); StorageReview (Aug 15,
+2026); Glenn Lockwood's notes page.
+
+Opened in the verification pass of November 25, 2026 (details in
+`VERIFICATION.md`): NVIDIA's Q32xx and Q34xx XDR 800Gb/s InfiniBand Switch
+Systems User Manual, v1.6 (last updated November 24, 2026), now at
+`networking-docs.nvidia.com/xdrswitcheshw/1.6/` — the Introduction,
+Specifications, Interfaces, Installation, Cable Installation, Initial
+Power On, FRU Replacements, Liquid-Cooling System, Troubleshooting,
+Accessory and Replacement Parts, Thermal Threshold Definitions, Document
+Revision History and "ELS Replacement Procedure for Q3450-LD Systems"
+pages; NVIDIA's Spectrum-6 SN6000 hardware manual (Introduction, Ordering
+Information, Document Revision History); GCN (Nov 18, 2026) on Lambda's
+deployment; Lambda's November 20, 2025 press release (via Yahoo Finance);
+NVIDIA's blog of July 21, 2026 on Spectrum-6; NVIDIA Technical Blog of
+Jan 6, 2026 on Spectrum-X Ethernet Photonics. All were read through a
+page-summarising fetch tool, so quotations are short and figures were
+taken as that tool reported them.
+
+Read second-hand (search excerpts only): Data Center Dynamics, SDxCentral
+and HPCwire on Lambda's November 2026 deployment; Network World on
+hot-swappable laser modules (not used for any figure).
+
+Could not be opened: Data Center Dynamics' reports on Lambda, both the
+June 2026 one and "Lambda deploys Nvidia Photonics switches at QScale data
+center" (HTTP 403 again); SDxCentral and HPCwire on the same announcement
+(HTTP 403); the last 18,000 characters of the manual's Safety Warnings
+page returned only translated boilerplate.
+
+Opened and not relied on: a CASRAI page describing a Lambda deployment
+across 10,000 GPUs. GCN's report now corroborates its main claim, and the
+twin cites GCN.
+
+## Cross-references
+
+- `DellQuantumX800/` — the pluggable Quantum-X800 fabric; its Q3400-RA is
+  this twin's counterfactual.
+- `DellPowerSwitchSN6000/` — Spectrum-6 Ethernet and losslessness under
+  congestion; its catalog names co-packaged optics as an option, and this
+  twin is what that option is.
+- `DellPowerSwitchSN6600/` — liquid-cooled Spectrum-6 switches on the
+  coolant loop; that twin follows the coolant, this one the light.
+- `DellPowerSwitchZ9964F/` — radix and tier count; its link-end arithmetic
+  counts the modules a pluggable fabric spends between switches.

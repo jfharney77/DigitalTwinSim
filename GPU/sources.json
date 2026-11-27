@@ -1,0 +1,288 @@
+[
+ {
+  "url": "https://chipsandcheese.com/p/amds-cdna-3-compute-architecture",
+  "label": "Chips and Cheese: MI300 — chiplets to the max",
+  "publisher": "chipsandcheese.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://chipsandcheese.com/p/blackwell-nvidias-massive-gpu",
+  "label": "Chips and Cheese: RTX 5090 analysis",
+  "publisher": "chipsandcheese.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://chipsandcheese.com/p/microbenchmarking-amds-rdna-3-graphics-architecture",
+  "label": "Chips and Cheese: RDNA 3 chiplet analysis",
+  "publisher": "chipsandcheese.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://chipsandcheese.com/p/nvidias-b200-keeping-the-cuda-juggernaut",
+  "label": "Chips and Cheese: NVIDIA's B200 analysis",
+  "publisher": "chipsandcheese.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/",
+  "label": "NVIDIA blog: Inside Blackwell Ultra (SM / GPC / HBM3e figures)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/",
+  "label": "NVIDIA blog: Ampere Architecture In-Depth (die diagram)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-blackwell-ultra-for-the-era-of-ai-reasoning/",
+  "label": "NVIDIA blog: Blackwell Ultra for the Era of AI Reasoning",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/",
+  "label": "NVIDIA blog: Hopper Architecture In-Depth (die diagram)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Blackwell_(microarchitecture",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Blackwell_(microarchitecture)",
+  "label": "Wikipedia: Blackwell (microarchitecture)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+  "label": "NVIDIA Ada GPU Architecture Whitepaper (die diagram)",
+  "publisher": "images.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+  "label": "NVIDIA RTX Blackwell GPU Architecture Whitepaper",
+  "publisher": "images.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://resources.nvidia.com/en-us-blackwell-architecture",
+  "label": "NVIDIA Blackwell Architecture Technical Overview",
+  "publisher": "resources.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://resources.nvidia.com/en-us-tensor-core",
+  "label": "NVIDIA H100 Architecture Whitepaper",
+  "publisher": "resources.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/RTX_3060_12GB_GDDR6_with_GA104.png",
+  "label": "Inobump · CC0 · Wikimedia Commons",
+  "publisher": "upload.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb",
+  "label": null,
+  "publisher": "upload.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf",
+  "label": "AMD CDNA 3 Architecture Whitepaper",
+  "publisher": "amd.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/technologies/rdna",
+  "label": "AMD RDNA 3 technology page",
+  "publisher": "amd.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/nvidia-ampere-architecture-whitepaper.pdf",
+  "label": "NVIDIA A100 / Ampere Architecture Whitepaper",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
+  "label": "NVIDIA Blackwell Ultra (GB300) page",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/gpu-specs/amd-navi-31.g998",
+  "label": "TechPowerUp GPU DB: Navi 31 (die shot)",
+  "publisher": "techpowerup.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/gpu-specs/nvidia-ad102.g1005",
+  "label": "TechPowerUp GPU DB: AD102 (die shot)",
+  "publisher": "techpowerup.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/gpu-specs/nvidia-ga100.g931",
+  "label": "TechPowerUp GPU DB: GA100 (die shot)",
+  "publisher": "techpowerup.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/gpu-specs/nvidia-gb202.g1072",
+  "label": "TechPowerUp GPU DB: GB202",
+  "publisher": "techpowerup.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/gpu-specs/nvidia-gh100.g1011",
+  "label": "TechPowerUp GPU DB: GH100 (die shot)",
+  "publisher": "techpowerup.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/gpu-specs/radeon-instinct-mi300x.c4179",
+  "label": "TechPowerUp GPU DB: MI300X",
+  "publisher": "techpowerup.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

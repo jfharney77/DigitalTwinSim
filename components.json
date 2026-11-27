@@ -9,28 +9,6 @@
   ],
   "components": [
     {
-      "name": "DellAIDataPlatform",
-      "directory": "DellAIDataPlatform",
-      "family": "management",
-      "status": "scaffold",
-      "description": "Spec only: the AI data platform pipeline.",
-      "backendPort": null,
-      "frontendPort": null,
-      "traceEndpoint": null,
-      "spec": "DellAIDataPlatform/initial_spec.md"
-    },
-    {
-      "name": "DellAPEX",
-      "directory": "DellAPEX",
-      "family": "platform",
-      "status": "scaffold",
-      "description": "Spec only: consumption-model infrastructure.",
-      "backendPort": null,
-      "frontendPort": null,
-      "traceEndpoint": null,
-      "spec": "DellAPEX/initial_spec.md"
-    },
-    {
       "name": "DellAlienware",
       "directory": "DellAlienware",
       "family": "client",
@@ -39,18 +17,35 @@
       "backendPort": 8003,
       "frontendPort": 5176,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": "DellAlienware/initial_spec.md"
     },
     {
-      "name": "DellAutomationStudio",
-      "directory": "DellAutomationStudio",
-      "family": "management",
-      "status": "scaffold",
-      "description": "Spec only: infrastructure automation.",
-      "backendPort": null,
-      "frontendPort": null,
-      "traceEndpoint": null,
-      "spec": "DellAutomationStudio/initial_spec.md"
+      "name": "DellAlienwareArea51",
+      "directory": "DellAlienwareArea51",
+      "family": "client",
+      "status": "built",
+      "description": "A full-tower gaming desktop whose seven fans all blow in: the case is pressurised, heated air leaves through fanless rear vents, and intake equals exhaust on every step.",
+      "backendPort": 8090,
+      "frontendPort": 5263,
+      "traceEndpoint": "/api/airflow",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellAlienwareOLED39",
+      "directory": "DellAlienwareOLED39",
+      "family": "client",
+      "status": "built",
+      "description": "An OLED monitor's session: every pixel is its own light, black costs nothing, and each pixel wears with the light it has emitted.",
+      "backendPort": 8071,
+      "frontendPort": 5244,
+      "traceEndpoint": "/api/session",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellCircularDesign",
@@ -61,6 +56,8 @@
       "backendPort": 8024,
       "frontendPort": 5197,
       "traceEndpoint": "/api/lifecycle",
+      "aliases": [],
+      "decision": null,
       "spec": "DellCircularDesign/initial_spec.md"
     },
     {
@@ -72,7 +69,22 @@
       "backendPort": 8007,
       "frontendPort": 5180,
       "traceEndpoint": "/api/pipeline",
+      "aliases": [],
+      "decision": null,
       "spec": "DellCloudIQ/initial_spec.md"
+    },
+    {
+      "name": "DellConnectrixDCX7",
+      "directory": "DellConnectrixDCX7",
+      "family": "network",
+      "status": "built",
+      "description": "A Fibre Channel director where a host must log in before it can speak, and may speak only to what it was zoned with.",
+      "backendPort": 8059,
+      "frontendPort": 5232,
+      "traceEndpoint": "/api/fabric",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellCyberDetect",
@@ -83,6 +95,34 @@
       "backendPort": 8019,
       "frontendPort": 5192,
       "traceEndpoint": "/api/detect",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellDataLakehouse",
+      "directory": "DellDataLakehouse",
+      "family": "platform",
+      "status": "built",
+      "description": "A federated query that travels to the data: two sources filter for themselves, one ships everything, and nothing is copied first.",
+      "backendPort": 8058,
+      "frontendPort": 5231,
+      "traceEndpoint": "/api/query",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellDesksideAgenticAI",
+      "directory": "DellDesksideAgenticAI",
+      "family": "platform",
+      "status": "built",
+      "description": "An agent's task on a workstation under policy: a tool call is refused, no token goes to a cloud, and the queue is the price.",
+      "backendPort": 8069,
+      "frontendPort": 5242,
+      "traceEndpoint": "/api/agent",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -94,6 +134,8 @@
       "backendPort": 8011,
       "frontendPort": 5184,
       "traceEndpoint": "/api/datapath",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -105,6 +147,8 @@
       "backendPort": 8022,
       "frontendPort": 5195,
       "traceEndpoint": "/api/access",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -116,6 +160,8 @@
       "backendPort": 8004,
       "frontendPort": 5177,
       "traceEndpoint": "/api/bringup",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -127,6 +173,8 @@
       "backendPort": 8009,
       "frontendPort": 5182,
       "traceEndpoint": "/api/thermal",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -138,6 +186,12 @@
       "backendPort": null,
       "frontendPort": null,
       "traceEndpoint": null,
+      "aliases": [],
+      "decision": {
+        "date": "2026-11-25",
+        "decision": "keep",
+        "why": "PhysicsResilience has an MDR personality, but a managed service's hand-off between customer and analyst has no narrative twin. Build after DellSecureConnectGateway's pattern."
+      },
       "spec": "DellMDR/initial_spec.md"
     },
     {
@@ -149,18 +203,91 @@
       "backendPort": 8014,
       "frontendPort": 5187,
       "traceEndpoint": "/api/onboard",
+      "aliases": [],
+      "decision": null,
       "spec": "DellNativeEdge/initial_spec.md"
     },
     {
       "name": "DellObjectScale",
       "directory": "DellObjectScale",
       "family": "storage",
-      "status": "scaffold",
-      "description": "Spec only: object storage at scale.",
-      "backendPort": null,
-      "frontendPort": null,
-      "traceEndpoint": null,
+      "status": "built",
+      "description": "An object's life in a bucket with no directories: the whole key is hashed once at 1 object and at 120 million, listing reads every key a thousand at a time, and a metadata search reads only what matches.",
+      "backendPort": 8018,
+      "frontendPort": 5191,
+      "traceEndpoint": "/api/object",
+      "aliases": [],
+      "decision": {
+        "date": "2026-11-25",
+        "decision": "build",
+        "why": "Object storage is the one storage idea no built twin carries; built from its spec in November 2026."
+      },
       "spec": "DellObjectScale/initial_spec.md"
+    },
+    {
+      "name": "DellOpenManageEnterprise",
+      "directory": "DellOpenManageEnterprise",
+      "family": "management",
+      "status": "built",
+      "description": "A firmware baseline's life across a fleet: drift is computed from inventory, staged, and closed at a reboot window somebody chose.",
+      "backendPort": 8072,
+      "frontendPort": 5245,
+      "traceEndpoint": "/api/baseline",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPERC13",
+      "directory": "DellPERC13",
+      "family": "storage",
+      "status": "built",
+      "description": "A RAID controller's write through a power cut: acknowledged from cache, saved to flash on stored energy, and replayed when power returns.",
+      "backendPort": 8073,
+      "frontendPort": 5246,
+      "traceEndpoint": "/api/write",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeC6600",
+      "directory": "DellPowerEdgeC6600",
+      "family": "server",
+      "status": "built",
+      "description": "Four sleds in 2U that share two power supplies and four fans and nothing else \u2014 one faults, and three never notice.",
+      "backendPort": 8056,
+      "frontendPort": 5229,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeM9825",
+      "directory": "DellPowerEdgeM9825",
+      "family": "rack",
+      "status": "built",
+      "description": "A CPU-only liquid-cooled rack: 36,864 cores online only because the power shelves and the coolant can both pay for them.",
+      "backendPort": 8055,
+      "frontendPort": 5228,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeMX7000",
+      "directory": "DellPowerEdgeMX7000",
+      "family": "server",
+      "status": "built",
+      "description": "A sled is replaced in a running modular chassis: the profile and its MAC addresses and WWNs belong to the slot, so the new sled logs in as the old one and nothing is re-entered.",
+      "backendPort": 8079,
+      "frontendPort": 5252,
+      "traceEndpoint": "/api/replace",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerEdgeR760",
@@ -171,6 +298,8 @@
       "backendPort": 8001,
       "frontendPort": 5174,
       "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
       "spec": "DellPowerEdgeR760/initial_spec.md"
     },
     {
@@ -182,18 +311,74 @@
       "backendPort": 8030,
       "frontendPort": 5203,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
-      "name": "DellPowerEdgeXE7745",
-      "directory": "DellPowerEdgeXE7745",
+      "name": "DellPowerEdgeR770",
+      "directory": "DellPowerEdgeR770",
       "family": "server",
-      "status": "scaffold",
-      "description": "Spec only: the PCIe-GPU AI server.",
-      "backendPort": null,
-      "frontendPort": null,
-      "traceEndpoint": null,
-      "spec": "DellPowerEdgeXE7745/initial_spec.md"
+      "status": "built",
+      "description": "A 2U Xeon 6 server built from standard modules: the management card wakes alone and verifies the firmware before the processor board gets power.",
+      "backendPort": 8054,
+      "frontendPort": 5227,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeR7725",
+      "directory": "DellPowerEdgeR7725",
+      "family": "server",
+      "status": "built",
+      "description": "A 2U AMD server whose 24 DIMM slots are full: CXL cards add memory the OS sees as a processor-less node, and placement decides speed, not fit.",
+      "backendPort": 8067,
+      "frontendPort": 5240,
+      "traceEndpoint": "/api/memory",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeR9810",
+      "directory": "DellPowerEdgeR9810",
+      "family": "server",
+      "status": "built",
+      "description": "A single-socket 2U server, announced for 2027: sixteen memory channels and every card hang off one processor, so no memory access can cross a socket boundary.",
+      "backendPort": 8075,
+      "frontendPort": 5248,
+      "traceEndpoint": "/api/placement",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeR9825",
+      "directory": "DellPowerEdgeR9825",
+      "family": "server",
+      "status": "built",
+      "description": "One 3U server takes over a row of thirteen: the sum is checked first, every workload restarts once, and no old server is switched off until it is empty.",
+      "backendPort": 8074,
+      "frontendPort": 5247,
+      "traceEndpoint": "/api/consolidate",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeT560",
+      "directory": "DellPowerEdgeT560",
+      "family": "server",
+      "status": "built",
+      "description": "A two-socket tower beside a desk for one office day: one wall socket and a person within earshot are the limits, and the quiet build asks nothing else of the building.",
+      "backendPort": 8077,
+      "frontendPort": 5250,
+      "traceEndpoint": "/api/office",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerEdgeXE8812",
@@ -204,6 +389,8 @@
       "backendPort": 8051,
       "frontendPort": 5224,
       "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -215,6 +402,21 @@
       "backendPort": 8028,
       "frontendPort": 5201,
       "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeXE9685L",
+      "directory": "DellPowerEdgeXE9685L",
+      "family": "server",
+      "status": "built",
+      "description": "A 4U liquid-cooled 8-GPU server for a standard 19-inch rack: cold plates take 70% of the heat, twelve fans take the rest, and twelve of them still leave about 47 kW in air.",
+      "backendPort": 8076,
+      "frontendPort": 5249,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -226,6 +428,21 @@
       "backendPort": 8008,
       "frontendPort": 5181,
       "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeXE9780",
+      "directory": "DellPowerEdgeXE9780",
+      "family": "server",
+      "status": "built",
+      "description": "An air-cooled 8-GPU server whose per-GPU network ports sit on the GPU board, so no PCIe slot is spent on GPU networking.",
+      "backendPort": 8066,
+      "frontendPort": 5239,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -237,6 +454,34 @@
       "backendPort": 8050,
       "frontendPort": 5223,
       "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeXR8720t",
+      "directory": "DellPowerEdgeXR8720t",
+      "family": "edge",
+      "status": "built",
+      "description": "A Cloud RAN distributed unit in one sled: the accelerator is in the processor, the fronthaul ports are on its face, and no sector goes on air before the clock locks.",
+      "backendPort": 8065,
+      "frontendPort": 5238,
+      "traceEndpoint": "/api/cellsite",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerEdgeXR9700",
+      "directory": "DellPowerEdgeXR9700",
+      "family": "edge",
+      "status": "built",
+      "description": "A sealed outdoor server at the cell site: no outside air ever passes through it, and the weather is its only heat sink.",
+      "backendPort": 8064,
+      "frontendPort": 5237,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -248,6 +493,8 @@
       "backendPort": 8016,
       "frontendPort": 5189,
       "traceEndpoint": "/api/cluster",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -259,6 +506,8 @@
       "backendPort": 8005,
       "frontendPort": 5178,
       "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
       "spec": "DellPowerMax/initial_spec.md"
     },
     {
@@ -270,6 +519,34 @@
       "backendPort": 8010,
       "frontendPort": 5183,
       "traceEndpoint": "/api/lifecycle",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerProtectOne",
+      "directory": "DellPowerProtectOne",
+      "family": "resilience",
+      "status": "built",
+      "description": "A protection policy written once on one control plane: it makes its own storage, and nobody carries a setting between two consoles.",
+      "backendPort": 8057,
+      "frontendPort": 5230,
+      "traceEndpoint": "/api/policy",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerRack",
+      "directory": "DellPowerRack",
+      "family": "rack",
+      "status": "built",
+      "description": "Three factory-integrated racks from order to production: every connection inside a rack is made and tested at the factory, and the site lands only power, coolant and uplinks at the rack's edge.",
+      "backendPort": 8080,
+      "frontendPort": 5253,
+      "traceEndpoint": "/api/delivery",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -281,7 +558,50 @@
       "backendPort": 8023,
       "frontendPort": 5196,
       "traceEndpoint": "/api/namespace",
+      "aliases": [],
+      "decision": null,
       "spec": "DellPowerScale/initial_spec.md"
+    },
+    {
+      "name": "DellPowerScaleAzure",
+      "directory": "DellPowerScaleAzure",
+      "family": "storage",
+      "status": "built",
+      "description": "OneFS on Azure virtual machines: the same file system with the hardware deleted, and a first sync the link decides.",
+      "backendPort": 8063,
+      "frontendPort": 5236,
+      "traceEndpoint": "/api/extend",
+      "aliases": [
+        "DellAPEXFileAzure"
+      ],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerScaleCybersecurity",
+      "directory": "DellPowerScaleCybersecurity",
+      "family": "resilience",
+      "status": "built",
+      "description": "One ransomware incident on a live scale-out NAS: the stolen account is denied on every share while everyone else keeps working, and the files it encrypted before the lock are counted.",
+      "backendPort": 8085,
+      "frontendPort": 5258,
+      "traceEndpoint": "/api/incident",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerScaleMetadataIQ",
+      "directory": "DellPowerScaleMetadataIQ",
+      "family": "storage",
+      "status": "built",
+      "description": "A metadata index built off the cluster: three PowerScale clusters export what changed on a schedule, and a question about a billion files is answered without opening a directory on any of them.",
+      "backendPort": 8084,
+      "frontendPort": 5257,
+      "traceEndpoint": "/api/index",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerStore",
@@ -292,6 +612,8 @@
       "backendPort": 8002,
       "frontendPort": 5175,
       "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
       "spec": "DellPowerStore/initial_spec.md"
     },
     {
@@ -303,6 +625,8 @@
       "backendPort": 8047,
       "frontendPort": 5220,
       "traceEndpoint": "/api/join",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -314,6 +638,21 @@
       "backendPort": 8005,
       "frontendPort": 5178,
       "traceEndpoint": "/api/boot",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerSwitchS5448F",
+      "directory": "DellPowerSwitchS5448F",
+      "family": "network",
+      "status": "built",
+      "description": "A pair of top-of-rack leaves that every server sees as one switch: either can be reloaded for an upgrade and no server's bond goes down, at the price of half the rack's capacity while it is out.",
+      "backendPort": 8082,
+      "frontendPort": 5255,
+      "traceEndpoint": "/api/pair",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -325,6 +664,21 @@
       "backendPort": 8012,
       "frontendPort": 5185,
       "traceEndpoint": "/api/fabric",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerSwitchSN6600",
+      "directory": "DellPowerSwitchSN6600",
+      "family": "network",
+      "status": "built",
+      "description": "A rack of eight fanless switches on the coolant loop: the pipes are flooded and checked before the busbar goes live, links come up last, and every watt leaves in liquid.",
+      "backendPort": 8081,
+      "frontendPort": 5254,
+      "traceEndpoint": "/api/bringup",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -336,6 +690,8 @@
       "backendPort": 8052,
       "frontendPort": 5225,
       "traceEndpoint": "/api/fabric",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -347,6 +703,47 @@
       "backendPort": 8025,
       "frontendPort": 5198,
       "traceEndpoint": "/api/cloud",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPro14Premium",
+      "directory": "DellPro14Premium",
+      "family": "client",
+      "status": "built",
+      "description": "A commercial laptop repaired where it sits: Windows will not boot, and IT reaches the management engine over home Wi-Fi to power it on, see the screen below the OS and fix it \u2014 on AC and known Wi-Fi only, never over the 5G modem.",
+      "backendPort": 8091,
+      "frontendPort": 5264,
+      "traceEndpoint": "/api/repair",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPro5Micro",
+      "directory": "DellPro5Micro",
+      "family": "client",
+      "status": "built",
+      "description": "A litre-sized desktop built from laptop parts: the power supply is a brick outside the box, its 90 W rating is the budget for everything including the USB ports, and one blower holds sustained work to 95% of burst.",
+      "backendPort": 8092,
+      "frontendPort": 5265,
+      "traceEndpoint": "/api/workday",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellProMaxGB10",
+      "directory": "DellProMaxGB10",
+      "family": "client",
+      "status": "built",
+      "description": "Two small workstations on one cable run a model neither can hold alone: the pool doubles, the address spaces stay two, and the pair is slower per token.",
+      "backendPort": 8068,
+      "frontendPort": 5241,
+      "traceEndpoint": "/api/pair",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -358,6 +755,8 @@
       "backendPort": 8049,
       "frontendPort": 5222,
       "traceEndpoint": "/api/inference",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -369,6 +768,60 @@
       "backendPort": 8013,
       "frontendPort": 5186,
       "traceEndpoint": "/api/inference",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellProMaxTowerT2",
+      "directory": "DellProMaxTowerT2",
+      "family": "client",
+      "status": "built",
+      "description": "A tower's power supply is chosen at purchase, and its rating decides which graphics cards the machine can ever run.",
+      "backendPort": 8061,
+      "frontendPort": 5234,
+      "traceEndpoint": "/api/budget",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellProPrecision5",
+      "directory": "DellProPrecision5",
+      "family": "client",
+      "status": "built",
+      "description": "A mobile workstation's memory upgrade: the LPDDR5X is on a screwed-down LPCAMM2 module beside the processor, so the module comes out and the mainboard stays.",
+      "backendPort": 8093,
+      "frontendPort": 5266,
+      "traceEndpoint": "/api/upgrade",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellProPrecision7R1",
+      "directory": "DellProPrecision7R1",
+      "family": "client",
+      "status": "built",
+      "description": "A 1U rack workstation's session from a desk somewhere else: only pixels and input cross the link, and the GPU, the project data, the watts and the fan noise stay in the rack.",
+      "backendPort": 8078,
+      "frontendPort": 5251,
+      "traceEndpoint": "/api/session",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellProRugged14",
+      "directory": "DellProRugged14",
+      "family": "client",
+      "status": "built",
+      "description": "A rugged laptop's shift on hot-swapped batteries: either pack can be pulled while the other carries the load, and the machine never turns off.",
+      "backendPort": 8070,
+      "frontendPort": 5243,
+      "traceEndpoint": "/api/shift",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -380,6 +833,60 @@
       "backendPort": 8029,
       "frontendPort": 5202,
       "traceEndpoint": "/api/fabric",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellSafeBIOS",
+      "directory": "DellSafeBIOS",
+      "family": "resilience",
+      "status": "built",
+      "description": "A PC's firmware checked from outside the PC: the device measures its BIOS, Dell's cloud holds the reference and decides, and a tampered image that reports itself healthy still fails.",
+      "backendPort": 8087,
+      "frontendPort": 5260,
+      "traceEndpoint": "/api/verify",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellSafeID",
+      "directory": "DellSafeID",
+      "family": "resilience",
+      "status": "built",
+      "description": "A fingerprint sign-in on a PC with a separate security chip: the template is stored and matched off the host, the operating system gets only an answer, and malware that owns the host finds no credential.",
+      "backendPort": 8088,
+      "frontendPort": 5261,
+      "traceEndpoint": "/api/signin",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellSecureConnectGateway",
+      "directory": "DellSecureConnectGateway",
+      "family": "management",
+      "status": "built",
+      "description": "One failed drive's path to Dell support and back: every connection across the customer's firewall is opened by the gateway, and a remote session rides a tunnel the gateway dialled after the customer's policy approved it.",
+      "backendPort": 8086,
+      "frontendPort": 5259,
+      "traceEndpoint": "/api/support",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellSmartFabricManager",
+      "directory": "DellSmartFabricManager",
+      "family": "management",
+      "status": "built",
+      "description": "A fabric intent's life on a SONiC fabric manager: nine values become every switch's configuration, the cabling is checked against the blueprint, and a crossed pair is caught before anything is pushed.",
+      "backendPort": 8083,
+      "frontendPort": 5256,
+      "traceEndpoint": "/api/intent",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -391,7 +898,52 @@
       "backendPort": null,
       "frontendPort": null,
       "traceEndpoint": null,
+      "aliases": [],
+      "decision": {
+        "date": "2026-11-25",
+        "decision": "keep",
+        "why": "PhysicsLifecycle carries its numbers and the XR8720t and XR9700 twins its hardware, but no narrative twin tells the Open RAN block story. Build when a telecom round is planned."
+      },
       "spec": "DellTelecomBlocks/initial_spec.md"
+    },
+    {
+      "name": "DellThinClient",
+      "directory": "DellThinClient",
+      "family": "client",
+      "status": "built",
+      "description": "A thin client's session from power on to power cut: the work is kept across the link, and the device holds nothing of yours.",
+      "backendPort": 8062,
+      "frontendPort": 5235,
+      "traceEndpoint": "/api/session",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellThunderboltDock",
+      "directory": "DellThunderboltDock",
+      "family": "client",
+      "status": "built",
+      "description": "A Thunderbolt 5 dock's single plug-in: one cable, and the handshake on it decides whether the laptop gets 100, 240 or 300 W.",
+      "backendPort": 8060,
+      "frontendPort": 5233,
+      "traceEndpoint": "/api/dock",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellUltraSharp52",
+      "directory": "DellUltraSharp52",
+      "family": "client",
+      "status": "built",
+      "description": "A 52-inch 6K monitor that is the desk's hub: four computers share one panel and one keyboard with no dock, and the regions always sum to the panel's 15,728,640 pixels.",
+      "backendPort": 8089,
+      "frontendPort": 5262,
+      "traceEndpoint": "/api/desk",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellVxRail",
@@ -402,6 +954,8 @@
       "backendPort": 8006,
       "frontendPort": 5179,
       "traceEndpoint": "/api/firstrun",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -413,6 +967,8 @@
       "backendPort": 8053,
       "frontendPort": 5226,
       "traceEndpoint": "/api/day",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -424,7 +980,273 @@
       "backendPort": 8000,
       "frontendPort": 5173,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": "GPU/initial_spec.md"
+    },
+    {
+      "name": "NvidiaBlueField3",
+      "directory": "NvidiaBlueField3",
+      "family": "network",
+      "status": "built",
+      "description": "A bare-metal tenant's life on a server whose network card is a second computer: the DPU boots first, the operator's policy lives on its Arm cores and hardware pipeline, and root on the host makes six attempts on it and changes nothing \u2014 in Zero Trust mode, not in the mode the card ships in.",
+      "backendPort": 8099,
+      "frontendPort": 5272,
+      "traceEndpoint": "/api/tenant",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaConnectX8",
+      "directory": "NvidiaConnectX8",
+      "family": "network",
+      "status": "built",
+      "description": "A network adapter's one transfer between two GPU servers: the kernel pins the memory and builds the connection, then steps aside, and 64 GB goes from GPU memory to GPU memory with no copy through host RAM and no system call per message.",
+      "backendPort": 8100,
+      "frontendPort": 5273,
+      "traceEndpoint": "/api/transfer",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaDLSS",
+      "directory": "NvidiaDLSS",
+      "family": "accelerator",
+      "status": "built",
+      "description": "One second of 4K at 240 Hz as an exact pixel ledger: a quarter of the pixels in a quarter of the frames are rendered, the other fifteen sixteenths are inferred, and input is still read only once per rendered frame.",
+      "backendPort": 8106,
+      "frontendPort": 5279,
+      "traceEndpoint": "/api/pixels",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaDRIVEHyperion",
+      "directory": "NvidiaDRIVEHyperion",
+      "family": "edge",
+      "status": "built",
+      "description": "A driverless car's two computers on one drive: the one in charge faults at 90 km/h, the other was already computing and takes over after a 120 ms hold, and it stops the car instead of finishing the trip.",
+      "backendPort": 8097,
+      "frontendPort": 5270,
+      "traceEndpoint": "/api/drive",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaGSync",
+      "directory": "NvidiaGSync",
+      "family": "client",
+      "status": "built",
+      "description": "A stretch of 68 uneven frames shown three ways: a fixed refresh tears them or makes them wait, variable refresh does neither inside the panel's range, and below the minimum the display repeats frames while above the maximum the old trade returns.",
+      "backendPort": 8105,
+      "frontendPort": 5278,
+      "traceEndpoint": "/api/frames",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaGeForceNOW",
+      "directory": "NvidiaGeForceNOW",
+      "family": "platform",
+      "status": "built",
+      "description": "A cloud-gaming stream followed one click at a time: seven stages from input to photon sum exactly to the round trip, the network spends more than half of it, and when the path narrows the stream gives up resolution to keep its frames on time.",
+      "backendPort": 8108,
+      "frontendPort": 5281,
+      "traceEndpoint": "/api/stream",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaGeForceRTX5090",
+      "directory": "NvidiaGeForceRTX5090",
+      "family": "client",
+      "status": "built",
+      "description": "A graphics card fed by one 16-pin connector: two sense pins state the cable's limit before the card draws through it, the connector never carries more than that, and nothing on the card checks how six 12 V pins share the load.",
+      "backendPort": 8094,
+      "frontendPort": 5267,
+      "traceEndpoint": "/api/power",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaGraceCPU",
+      "directory": "NvidiaGraceCPU",
+      "family": "server",
+      "status": "built",
+      "description": "A CPU-only server processor whose memory is on the module: no DIMM slots and a fifth of the memory watts by NVIDIA's claim, so 33 nodes fit a rack budget that holds 27 with DIMMs, and a memory fault costs the whole module.",
+      "backendPort": 8102,
+      "frontendPort": 5275,
+      "traceEndpoint": "/api/watts",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaIGX",
+      "directory": "NvidiaIGX",
+      "family": "edge",
+      "status": "built",
+      "description": "An industrial and medical edge computer follows one video frame from camera to display, then its AI stack hangs: a safety island on the same chip and a separate safety microcontroller stop the machine anyway, at the price of a heartbeat timeout.",
+      "backendPort": 8098,
+      "frontendPort": 5271,
+      "traceEndpoint": "/api/frame",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaJetsonAGXThor",
+      "directory": "NvidiaJetsonAGXThor",
+      "family": "edge",
+      "status": "built",
+      "description": "A robot's control cycle as a time ledger: sensors in, a vision-language-action model on the module's own GPU, commands out, all inside one 50 ms period with no network hop \u2014 and the same cycle offloaded to a faster remote GPU finishes late.",
+      "backendPort": 8095,
+      "frontendPort": 5268,
+      "traceEndpoint": "/api/loop",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaJetsonOrinNanoSuper",
+      "directory": "NvidiaJetsonOrinNanoSuper",
+      "family": "edge",
+      "status": "built",
+      "description": "A $249 edge AI kit whose \"Super\" upgrade was a software update: one command moves the same module from a 15 W to a 25 W power mode, the same model runs faster on an unchanged parts list, and the 8 GB of shared memory still decides which models fit.",
+      "backendPort": 8096,
+      "frontendPort": 5269,
+      "traceEndpoint": "/api/powermode",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaKyber800VDC",
+      "directory": "NvidiaKyber800VDC",
+      "family": "facility",
+      "status": "built",
+      "description": "One megawatt's path from the grid to a GPU at 800 V DC, announced and not yet in volume service: the only AC-to-DC conversion is in the facility, the rack busbar carries 1,250 A where 54 V would need about 18,519 A, and every stage's loss is a ledger row that closes exactly.",
+      "backendPort": 8103,
+      "frontendPort": 5276,
+      "traceEndpoint": "/api/powerpath",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaMIG",
+      "directory": "NvidiaMIG",
+      "family": "accelerator",
+      "status": "built",
+      "description": "One H100 cut into four GPU instances in hardware: one tenant saturates its slice and then faults, the other three never change, and the idle capacity next door cannot be lent \u2014 shown beside the same demand under time-slicing.",
+      "backendPort": 8109,
+      "frontendPort": 5282,
+      "traceEndpoint": "/api/slice",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaNIM",
+      "directory": "NvidiaNIM",
+      "family": "platform",
+      "status": "built",
+      "description": "One model's container from `docker run` to ready on two hosts: the image carries a manifest and no weights, picks a profile after it sees the GPUs, downloads it once into a host cache, and the application's request never changes.",
+      "backendPort": 8110,
+      "frontendPort": 5283,
+      "traceEndpoint": "/api/startup",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaOmniverse",
+      "directory": "NvidiaOmniverse",
+      "family": "platform",
+      "status": "built",
+      "description": "An OpenUSD stage composed from three tools' layers and a reviewer's override: the stronger opinion wins when the stage is read, no weaker file is rewritten, and muting the override brings the earlier value back.",
+      "backendPort": 8113,
+      "frontendPort": 5286,
+      "traceEndpoint": "/api/compose",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaQuantumXPhotonics",
+      "directory": "NvidiaQuantumXPhotonics",
+      "family": "network",
+      "status": "built",
+      "description": "A co-packaged-optics switch with nothing plugged into its front: the optical engine sits beside the ASIC, the lasers stay in the faceplate, and the one repair that used to be a module swap is now inside the chassis.",
+      "backendPort": 8101,
+      "frontendPort": 5274,
+      "traceEndpoint": "/api/lightpath",
+      "aliases": [
+        "NvidiaSpectrumXPhotonics"
+      ],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaReflex",
+      "directory": "NvidiaReflex",
+      "family": "client",
+      "status": "built",
+      "description": "One mouse click's journey to photons as a millisecond ledger: when the GPU is the bottleneck Reflex makes the CPU wait before it samples input, so the frame never stands in the render queue, and the frame rate does not rise.",
+      "backendPort": 8107,
+      "frontendPort": 5280,
+      "traceEndpoint": "/api/click",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaRunAI",
+      "directory": "NvidiaRunAI",
+      "family": "management",
+      "status": "built",
+      "description": "One day on a GPU pool shared by three teams: idle quota is lent to interruptible work and reclaimed within a minute when its owner asks, no GPU sits idle while a job that fits waits, and the borrower loses what it did since its last checkpoint.",
+      "backendPort": 8112,
+      "frontendPort": 5285,
+      "traceEndpoint": "/api/schedule",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaTriton",
+      "directory": "NvidiaTriton",
+      "family": "platform",
+      "status": "built",
+      "description": "One arrival sequence served two ways from one model: the dynamic batcher holds a request up to 2 ms so several run as one batch, nothing is dropped and no request is held past the delay, and a lone request pays the wait for nothing.",
+      "backendPort": 8111,
+      "frontendPort": 5284,
+      "traceEndpoint": "/api/batch",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "NvidiaVeraRubinNVL72",
+      "directory": "NvidiaVeraRubinNVL72",
+      "family": "rack",
+      "status": "built",
+      "description": "One compute tray of NVIDIA's Vera Rubin NVL72 rack, assembled and then serviced: every module blind-mates to a midplane, no cable is inside the tray, and the same modules wired the older way would need 38.",
+      "backendPort": 8104,
+      "frontendPort": 5277,
+      "traceEndpoint": "/api/assemble",
+      "aliases": [
+        "NvidiaVeraRubinNVL144"
+      ],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "PhysicsAIFactory",
@@ -435,6 +1257,8 @@
       "backendPort": 8046,
       "frontendPort": 5219,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -446,6 +1270,8 @@
       "backendPort": 8043,
       "frontendPort": 5216,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -457,6 +1283,8 @@
       "backendPort": 8031,
       "frontendPort": 5204,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -468,6 +1296,8 @@
       "backendPort": 8032,
       "frontendPort": 5205,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -479,6 +1309,8 @@
       "backendPort": 8037,
       "frontendPort": 5210,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -490,6 +1322,8 @@
       "backendPort": 8042,
       "frontendPort": 5215,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -501,6 +1335,8 @@
       "backendPort": 8045,
       "frontendPort": 5218,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -512,6 +1348,8 @@
       "backendPort": 8034,
       "frontendPort": 5207,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -523,6 +1361,8 @@
       "backendPort": 8035,
       "frontendPort": 5208,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -534,6 +1374,8 @@
       "backendPort": 8038,
       "frontendPort": 5211,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -545,6 +1387,8 @@
       "backendPort": 8041,
       "frontendPort": 5214,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -556,6 +1400,8 @@
       "backendPort": 8039,
       "frontendPort": 5212,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -567,6 +1413,8 @@
       "backendPort": 8044,
       "frontendPort": 5217,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -578,6 +1426,8 @@
       "backendPort": 8036,
       "frontendPort": 5209,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -589,6 +1439,8 @@
       "backendPort": 8033,
       "frontendPort": 5206,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -600,6 +1452,8 @@
       "backendPort": 8040,
       "frontendPort": 5213,
       "traceEndpoint": "/api/simulate",
+      "aliases": [],
+      "decision": null,
       "spec": null
     },
     {
@@ -611,7 +1465,77 @@
       "backendPort": 8048,
       "frontendPort": 5221,
       "traceEndpoint": "/api/run",
+      "aliases": [],
+      "decision": null,
       "spec": null
+    },
+    {
+      "name": "DellAIDataPlatform",
+      "directory": "archive/DellAIDataPlatform",
+      "family": "management",
+      "status": "archived",
+      "description": "Archived spec: the AI data platform pipeline.",
+      "backendPort": null,
+      "frontendPort": null,
+      "traceEndpoint": null,
+      "aliases": [],
+      "decision": {
+        "date": "2026-11-25",
+        "decision": "archive",
+        "why": "DellDataLakehouse is the product Dell now titles AI Data Platform, and PhysicsData carries the pipeline."
+      },
+      "spec": "archive/DellAIDataPlatform/initial_spec.md"
+    },
+    {
+      "name": "DellAPEX",
+      "directory": "archive/DellAPEX",
+      "family": "platform",
+      "status": "archived",
+      "description": "Archived spec: consumption-model infrastructure.",
+      "backendPort": null,
+      "frontendPort": null,
+      "traceEndpoint": null,
+      "aliases": [],
+      "decision": {
+        "date": "2026-11-25",
+        "decision": "archive",
+        "why": "The consumption crossover is PhysicsFleet's APEX personality; DellPowerScaleAzure is the built APEX-era twin."
+      },
+      "spec": "archive/DellAPEX/initial_spec.md"
+    },
+    {
+      "name": "DellAutomationStudio",
+      "directory": "archive/DellAutomationStudio",
+      "family": "management",
+      "status": "archived",
+      "description": "Archived spec: infrastructure automation.",
+      "backendPort": null,
+      "frontendPort": null,
+      "traceEndpoint": null,
+      "aliases": [],
+      "decision": {
+        "date": "2026-11-25",
+        "decision": "archive",
+        "why": "PhysicsFleet carries its arithmetic, and DellOpenManageEnterprise and DellSmartFabricManager are the built declared-intent twins."
+      },
+      "spec": "archive/DellAutomationStudio/initial_spec.md"
+    },
+    {
+      "name": "DellPowerEdgeXE7745",
+      "directory": "archive/DellPowerEdgeXE7745",
+      "family": "server",
+      "status": "archived",
+      "description": "Archived spec: the PCIe-GPU AI server.",
+      "backendPort": null,
+      "frontendPort": null,
+      "traceEndpoint": null,
+      "aliases": [],
+      "decision": {
+        "date": "2026-11-25",
+        "decision": "archive",
+        "why": "Covered by the XE7745 personality in PhysicsCompute and by the XE9680, XE9780 and XE9785L twins."
+      },
+      "spec": "archive/DellPowerEdgeXE7745/initial_spec.md"
     }
   ]
 }

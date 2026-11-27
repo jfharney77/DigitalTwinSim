@@ -1,0 +1,231 @@
+# DellSafeBIOS — off-host firmware verification digital twin
+
+A narrative twin of **Dell SafeBIOS**, the BIOS and firmware protections on
+Dell commercial PCs (part of Dell Trusted Workspace), and in particular of the
+**off-host BIOS verification** performed with the **Dell Trusted Device**
+application.
+
+## The one idea
+
+**The firmware cannot vouch for itself.** Code that has been altered can alter
+what it reports, so a health report produced by the firmware proves nothing
+about the firmware. SafeBIOS therefore keeps two things off the machine: the
+*reference* (known-good measurements, held in Dell's cloud) and the *decision*
+(the comparison, run in Dell's cloud). The device supplies a measurement and
+waits for a verdict.
+
+The trace runs a clean check, alters the modelled firmware, shows the
+machine's own report still reading healthy next to a stale pass, runs the next
+scheduled check (which fails off the device), captures the altered image for
+forensics, and tells the fleet console.
+
+Hero counter: **`verdictsDecidedOnHost`, which exists to be 0.** It is derived
+from where each verdict was decided, and a test checks the engine's idea of
+"on the device" against the map's geometry.
+
+This is the repo's second adversarial twin, after `DellCyberDetect/`. Its
+central invariant holds because something is being fooled, so the test asserts
+both halves: tampering demonstrably present **and** the local self-report
+green.
+
+### Where the research changed the brief
+
+- **The measurement is taken on the host.** The suggested framing was "the
+  verdict comes from outside the thing being judged". That holds for the
+  reference and the comparison. It does not hold for the measurement, which is
+  taken by an agent running in Windows on the device, above the firmware it
+  reads. Dell does not publish how the agent reads the image. The twin says
+  this in the overview, the agent's description, the trace and the tour, and a
+  test pins it.
+- **There is no Dell feature called a local self-report.** The "self-report"
+  in the trace is the twin's stand-in for everything the machine says about
+  its own firmware (on-device checks, status, a normal boot). The attack that
+  patches it is illustrative.
+- **Detection is on a schedule.** Dell's default is one BIOS verification
+  every 24 hours, so the honest longest stage is the wait between the
+  alteration and the next check, not the check itself. The trace uses the
+  documented interval as the worst case; whether a given version also checks
+  at each startup was not confirmed.
+- **No connection, no verdict.** Dell documents a network error (code 13) and
+  no image capture when its cloud cannot be reached. The comparison function
+  models that, and a test asserts offline is never a pass.
+
+## Run
+
+```
+./DellSafeBIOS/scripts/start_all.sh     # backend :8087, frontend :5260
+./DellSafeBIOS/scripts/stop_all.sh
+```
+
+- Backend tests: `cd DellSafeBIOS/backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend build: `cd DellSafeBIOS/frontend && npm run build`
+- Vite proxies `/api` to `http://localhost:8087`. The trace endpoint is
+  `GET /api/verify`, returning `VerifyResponse`. Pages: `/` (verification
+  trace), `#anatomy`, `#components`, `#usecases`, `#tour` and
+  `#tour/<stepId>`; `#phase=<name>` and `#step=N` deep links.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{TrustView,AnatomyPage,CatalogPage,UseCasePage,VerifyControls,VerifyCounters,LevelControl}.tsx
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+## The model
+
+`engine.py` is pure (AST-checked) and computes its numbers:
+
+- The BIOS image is five named blocks, 544 bytes in all. `measure()` is a real
+  SHA-512 over them (`hashlib` is arithmetic, not IO).
+- `REFERENCE` is the measurement of the released image.
+- `off_host_check(measured, reference, online)` is the only function that
+  returns a verdict.
+- `self_report(image)` runs the image's own status block: untouched, it tells
+  the truth; patched, it says healthy.
+- `differing_bytes(image)` is ground truth.
+
+Phase order: `idle → measure → send → compare → verdict → tamper → selfreport
+→ remeasure → mismatch → capture → notify` (11 steps).
+
+## Invariants (`backend/tests/`)
+
+Engine (`test_engine.py`):
+
+- **No verdict is ever decided on the host**: `verdictsDecidedOnHost == 0` on
+  every step; every verdict's decider is `verifier`; `DEVICE_SIDE` equals the
+  regions the map draws left of the device's edge; the counter is shown to
+  catch a verdict decided by `self-check` or the agent.
+- **The adversarial invariant, both halves**: on the `selfreport` step, and on
+  every step from the alteration to detection, `tamperedBytes > 0` **and**
+  `localSelfReport == "healthy"` **and** the verdict on record is a stale pass.
+- **A patched reporter says healthy whatever is true**: an implant alone makes
+  the honest status block report unhealthy; the modelled attack patches the
+  block too, and its report is indistinguishable from the clean image's.
+- **The self-report never changes; only the off-host verdict does.**
+- **Every verdict is the comparison recomputed**: the measurement is a real
+  SHA-512, one changed byte flips the verdict, and the verdict agrees with
+  ground truth at the moment it is issued.
+- **No connection is no verdict, never a pass** (code 13).
+- **A measurement crosses the edge before every verdict.**
+- **The reference lights only to compare**, always with the verifier and never
+  beside a device region other than the result record.
+- **The self-check never feeds the record or the console.**
+- **Capture and alert follow the failed verdict and nothing else**, evidence
+  first; the clean check alerts nobody.
+- **Detection is not repair**: the firmware is still altered at the end.
+- **The blind window is the unique longest stage** (`cycleCost`), and the
+  longest in illustrative minutes.
+- **Detection waits for the schedule and is bounded by it**: the second check
+  runs 24 h after the first; the alteration goes unseen for a nonzero time not
+  exceeding the interval.
+
+Map (`test_anatomy.py`):
+
+- The reference, the verifier and the console are strictly right of the
+  device's edge; every device region strictly left.
+- Nothing crosses except through the edge (it spans the full height and is
+  the only region in the gap).
+- The firmware sits below the operating-system layer.
+- The self-check is in the same row as the image it judges; the off-host
+  comparison shares no horizontal extent with it.
+- The image is the biggest thing on the device.
+- One region of each kind; the off-host column reads reference, verdict,
+  console.
+
+Tour (`test_tour.py`): shared invariants via
+`twinkit.testing.assert_tour_invariants`; signature step
+**`verdict-from-outside`** pins the trace step "The comparison fails, off the
+device" (fail, self-report healthy, tampering present, decided by the
+verifier) and frames both sides of the edge; the longest stage has a beat; the
+measuring beat says at every level that the measurement is taken on the
+device.
+
+## Sourced, illustrative, unpublished
+
+**Sourced from Dell** (URLs in `anatomy.py` `sources`):
+
+- SafeBIOS is included with Dell commercial PCs; the Trusted Device
+  application is a free download. On-device features: UEFI Secure Boot,
+  cryptographically verified boot, authenticated updates, BIOS passwords, TCG
+  measured boot, BIOS recovery (data sheet, document dated March 2026).
+- Off-host verification compares the BIOS against known-good measurements
+  held in Dell's cloud, "instead of relying only on local copies"; SHA-512 on
+  supported platforms since Trusted Device 7.2; Intel ME firmware compared
+  with hashes stored off-host; the same for AMD Security Processor firmware;
+  image capture when off-host verification fails (solution brief).
+- BIOS verification every 24 hours by default; results in the registry, the
+  Windows event log, Trusted Device logs and dashboard. Image capture from
+  memory (`.bv`) on a failed check or from the EFI partition (`.rcv`), signed,
+  kept 200 days, exportable. BIOS attributes collected every 12 hours. Intel
+  ME verified after install, at startup and every 24 hours. HTTPS 443 hosts
+  and certificate pinning (Installation and Administrator Guide v8.1).
+- Return codes 0 (pass), 1 (fail), 13 (network error) for versions through
+  6.0; the command-line tool deprecated from 6.1 (support article 000130811).
+- Network error 13 and no image capture without connectivity; a security
+  assessment 15 minutes after Windows startup (support article 000225839).
+- Platforms, Windows 11, Intune and CrowdStrike integrations (support article
+  000126098); Carbon Black and Splunk (Dell blog, October 2023); Boot Guard,
+  BIOS Guard and Indicators of Attack (Dell blog, August 2023).
+
+Dell's words, labelled as Dell's in the copy: "unique to Dell",
+"quantum-resistant".
+
+**Illustrative (the twin's own)**: the attack (an implant plus a patched
+status block) and how it got write access to flash; the image model, its
+block names, 544 bytes and 54 altered bytes; every timing other than the
+24-hour interval and the 15-minute delay; the notion of a single firmware
+"self-report"; the three use cases, their fleet sizes and outcomes.
+
+**Unpublished by Dell, and said to be so in the copy**: how the agent reads
+the BIOS image (and so whether an implant could feed it the original bytes);
+how the known-good store is organised and protected; how the returned verdict
+is protected (a documented return code for a "tampered" result implies that it
+is); the weighting of the Security Risk Protection Score; a scoring model for
+Indicators of Attack; whether BIOS verification also runs at every startup in
+current versions.
+
+**Availability**: shipping. Trusted Device guide v8.1 was the current version
+read (copyright 2026); Dell's support article gives affected versions as 1.0
+and later.
+
+**Sources that could not be opened**:
+
+- `https://dl.dell.com/topicspdf/dtd_tech_advis_en-us.pdf` (Trusted Device
+  technical advisories; HTTP 403). The Secured Component Verification wording
+  attributed to the advisories comes from a search-result excerpt.
+- `https://www.dell.com/support/manuals/en-us/trusted-device/trusted_device`
+  (HTTP 404; the `en-cr` edition of the same guide opened).
+- `https://manualzz.com/doc/53669319/dell-trusted-device-security-owner-s-manual`
+  (third-party mirror; HTTP 403).
+- Principled Technologies' comparison of OEM security features (seen only as
+  a search-result excerpt; not used as a source).
+- Dell's Trusted Device and Microsoft Intune quick-start guide (not opened;
+  the Intune description comes from the support article and blog).
+
+The two Dell PDFs (data sheet and solution brief) were downloaded and their
+text extracted locally; some passages use an embedded font encoding that did
+not decode, so only clearly legible passages are quoted directly.
+
+One inconsistency between Dell sources is left unresolved: the support article
+for versions through 6.0 gives return code 0 for a pass and 1 for a fail,
+while a reading of the v8.1 guide's BIOS Verification page describes results
+recorded as "Pass (1) or Fail (0)". The twin's `resultCode` follows the
+support article and labels it as applying to those versions.
+
+## Cross-references
+
+- `DellPowerEdgeR770/` and `DellIDRAC/`: on a server the same question is
+  answered inside the box, by a separate management chip with its own root of
+  trust that checks host firmware before the host has power. A laptop has no
+  management controller of that kind, so here the outside party is a service.
+- `DellCyberDetect/`: the adversarial pattern (a signal that reads fine while
+  damage is present), applied there to data and here to firmware.
+- `DellNativeEdge/`: attestation before a device is allowed to become
+  anything.
+- `DellFortZero/`: the device pillar; a failed verification is the device
+  signal a zero-trust policy consumes.
+- `DellThinClient/`: an endpoint that keeps nothing local still has firmware.
+- `DellSafeID/` (sibling, built in parallel): credentials kept on a separate
+  chip in the machine. This twin does not depend on its contents.
+
+No product photos ship. The one visual, `frontend/public/safebios-offhost.svg`,
+is a schematic drawn for this project and credited as such.

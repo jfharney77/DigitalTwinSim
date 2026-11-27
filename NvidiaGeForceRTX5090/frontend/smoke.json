@@ -1,0 +1,114 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "power",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Seated in the slot, no cable yet",
+        "Every sense code, the same card",
+        "The same total, shared two ways"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=sense",
+      "name": "phase-sense",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The sense pins are read — the limit exists before the load"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Full power — 575 W, and the connector is under its limit"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA GeForce RTX 5090 · graphics card",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Cable sense code",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The sense pins set the limit",
+        "A graphics card, drawn by where its power comes in"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/sense-pins-set-the-limit",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The sense pins are read — the limit exists before the load",
+        "The sense pins set the limit"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

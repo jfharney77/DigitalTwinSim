@@ -1,0 +1,98 @@
+[
+ {
+  "url": "https://blocksandfiles.com/2025/09/24/dell-refreshes-power-storage/",
+  "label": "Dell refreshes storage lines (Blocks & Files, September 2025 — October 2025 availability)",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Dell_Technologies_PowerFlex",
+  "label": "Dell Technologies PowerFlex (Wikipedia — the 3 to 2,000+ node, 240 million IOPS figures)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/end-storage-tradeoffs-at-scale-with-powerflex/",
+  "label": "End storage tradeoffs at scale with PowerFlex (Dell blog, September 2025)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/powerflex/sf/powerflex",
+  "label": "Dell PowerFlex — software-defined infrastructure",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-45x/rebuild",
+  "label": "Dell PowerFlex 4.5.x technical overview — rebuild",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-5x/powerflex-erasure-coding?guid=guid-ef733bab-fe61-4c70-a063-41886438868a&lang=en-us",
+  "label": "Dell PowerFlex 5.0.x technical overview — erasure coding (2+2, 8+2)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/powerflex-5-0-specification-sheet.pdf",
+  "label": "Dell PowerFlex 5.0 specification sheet (system limits, node minimums, greenfield only)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.wwt.com/blog/introducing-dell-powerflex-5-dot-0-ultra-a-new-era-in-software-defined-storage",
+  "label": "Introducing Dell PowerFlex 5.0 Ultra (WWT)",
+  "publisher": "wwt.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

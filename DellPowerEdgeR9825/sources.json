@@ -1,0 +1,57 @@
+[
+ {
+  "url": "https://servethehome.com/dell-showcases-upcoming-epyc-venice-poweredge-systems-adds-new-5-8pb-powerstore-elite",
+  "label": "ServeTheHome: Dell showcases upcoming EPYC Venice PowerEdge systems (2U and 3U, 512 cores in 3U, second half of 2026)",
+  "publisher": "servethehome.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://siliconangle.com/?p=850508",
+  "label": "SiliconANGLE: 18th-generation PowerEdge coverage (13 servers of Dell's 14th generation into one; read as a search summary, article not opened)",
+  "publisher": "siliconangle.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.albawaba.net/business/pr/dell-technologies-reimagines-modern-data-1628460",
+  "label": "Dell press release of May 2026, as reprinted by Al Bawaba (13-to-1 and 70% claims; R9825 and R9815 paragraph; footnote text not reproduced)",
+  "publisher": "albawaba.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r9815",
+  "label": "Dell: PowerEdge R9815 product page (the one-socket 2U sibling)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r9825",
+  "label": "Dell: PowerEdge R9825 product page (sockets, cores, memory, drives, slots, supplies, fans, dimensions)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/achieving-cyber-resilience-with-dell-powerprotect/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-spec-sheet.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.usenix.org/legacy/event/fast08/tech/full_papers/zhu/zhu.pdf",
+  "label": null,
+  "publisher": "usenix.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ }
+]

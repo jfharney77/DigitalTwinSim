@@ -1,0 +1,114 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "incident",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Six identities at work on one cluster"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=lockout",
+      "name": "phase-lockout",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-denied"
+      ],
+      "text": [
+        "The account is cut off; the cluster keeps serving",
+        "LOCKED OUT"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The damaged files are restored from snapshots",
+        "Restore ledger"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "PowerScale Cybersecurity Suite · the account is cut off, not the cluster",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Automatic account lockout",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The account is cut off, not the cluster",
+        "One cluster, many identities"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/account-cut-off-not-the-cluster",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The account is cut off; the cluster keeps serving",
+        "One account is denied and nothing else changes."
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

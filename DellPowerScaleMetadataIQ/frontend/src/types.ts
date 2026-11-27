@@ -1,0 +1,160 @@
+// Wire types for the MetadataIQ visualizer. These mirror the pydantic models
+// in backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "namespace"
+  | "snapshot"
+  | "changelist"
+  | "transfer"
+  | "boundary"
+  | "index"
+  | "dashboard"
+  | "client"
+  | "ghost";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface IndexRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+// One directed hop on the map: metadata flows along "export" hops, a
+// question travels along "ask" hops.
+export interface PathLink {
+  a: string;
+  b: string;
+  kind: "export" | "ask";
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface IndexAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: IndexRegion[];
+  links: PathLink[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type IndexPhase =
+  | "unindexed"
+  | "configure"
+  | "snapshot"
+  | "baseline"
+  | "cycle"
+  | "drift"
+  | "query"
+  | "answer"
+  | "steady";
+
+export interface IndexState {
+  step: number;
+  phase: IndexPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  clustersIndexed: number;
+  entriesOnClustersK: number;
+  docsInIndexK: number;
+  changelistEntriesK: number;
+  batchesSent: number;
+  snapshotsHeld: number;
+  clusterFullPasses: number;
+  // null while no index exists; never 0 once one does.
+  indexAgeMinutes: number | null;
+  changesNotInIndexK: number;
+  // The hero counter: it exists to be 0.
+  directoriesWalkedByQuery: number;
+  treeWalkAvoidedDirsK: number;
+  docsMatchedK: number;
+  queryMs: number;
+  elapsedMinutes: number;
+  cycleCost: number;
+}
+
+// One cluster's line in the ledger the trace is computed from.
+export interface ClusterLedger {
+  id: string;
+  name: string;
+  site: string;
+  workload: string;
+  path: string;
+  namespaceRegionId: string;
+  filesK: number;
+  dirsK: number;
+  entriesK: number;
+  baselineMinutes: number;
+  baselineBatches: number;
+  changesPerMinuteK: number;
+}
+
+export interface IndexResponse {
+  trace: IndexState[];
+  clusters: ClusterLedger[];
+  question: string;
+  schedule: string;
+  // Leveled landing prose for the trace page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

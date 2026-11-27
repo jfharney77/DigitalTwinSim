@@ -1,0 +1,57 @@
+[
+ {
+  "url": "https://edshop.edsystem.cz/fileshare/products/datasheet/del/poweredge-t360-technical-guide(757281",
+  "label": null,
+  "publisher": "edshop.edsystem.cz",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://edshop.edsystem.cz/fileshare/products/datasheet/del/poweredge-t360-technical-guide(757281).pdf",
+  "label": "Dell: PowerEdge T360 Technical Guide, Rev. A03, April 2024 (Dell's five acoustical categories and their sound-power limits), mirrored copy",
+  "publisher": "edshop.edsystem.cz",
+  "howRead": "mirror",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000137343",
+  "label": "Dell support: PowerEdge servers by generation (lists the T560 among tower models)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-t560-technical-guide.pdf",
+  "label": "Dell: PowerEdge T560 Technical Guide, Rev. A04, December 2024 (acoustics table, tested configurations, PSU ratings and low-line derating, thermal matrix, dimensions)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-poweredge-t560-tower-server-review",
+  "label": "StorageReview: Dell PowerEdge T560 tower server review, November 2023 (fan layout, GPU test, office positioning)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,113 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "budget",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Under the desk, switched off",
+        "The same sum, other builds"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=peak",
+      "name": "phase-peak",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Peak — processor and card at their limits together, and the budget holds"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The graphics card ramps"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Max Tower T2 · fixed tower workstation",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Power supply",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The budget holds",
+        "A tower, drawn by where its power goes"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-budget-holds",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Peak — processor and card at their limits together, and the budget holds",
+        "The budget holds"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

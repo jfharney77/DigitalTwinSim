@@ -52,6 +52,8 @@ behind (`LOOP_LOG.md` has the table): `DellAIDataPlatform`, `DellAPEX`,
 the top level until someone builds them or decides not to, and in the second
 case they become `archived` and move under `archive/`.
 
+**Update, 2026-11-25.** The seven scaffolds were triaged. Four were archived and moved under `archive/` (`DellAIDataPlatform`, `DellAPEX`, `DellAutomationStudio`, `DellPowerEdgeXE7745`), two are kept as scaffolds with a reason (`DellMDR`, `DellTelecomBlocks`), and `DellObjectScale` was built. Every scaffold and archived spec now carries a dated `decision` in `components.json`, from `SCAFFOLD_DECISIONS` in `scripts/gen_components.py`, and the generator refuses one without it. The paragraphs above and below describe the state before that.
+
 Nothing is `archived` yet, so no directory has moved. The procedure for
 archiving a component, and the loose files at the top level that are not
 components, are listed in `DEFERRED_ACTIONS.md` at the repo root. Moving

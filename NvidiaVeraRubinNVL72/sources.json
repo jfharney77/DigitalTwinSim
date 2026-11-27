@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer",
+  "label": "NVIDIA developer blog — Vera Rubin POD: seven chips, five rack-scale systems, one AI supercomputer (2026): PCB midplane, 'cable-free, hose-free, and fanless', nearly two hours to five minutes, tray contents, 18 + 9 trays, spine cartridges, 45 °C coolant",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory",
+  "label": "NVIDIA press release — Vera Rubin ramps into full production (May 31, 2026): production shipments 'set to begin starting this fall'",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://thenextweb.com/news/nvidia-vera-rubin-full-production-customers",
+  "label": "The Next Web — NVIDIA says Vera Rubin is in full production (July 21, 2026): systems shipping to named customers, volume shipments still ahead",
+  "publisher": "thenextweb.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.fastcompany.com/91578917/nvidia-vera-rubin",
+  "label": "Fast Company — on the Vera Rubin tray: a power and a network connection remain at the tray (read through a search summary; the page returned 403)",
+  "publisher": "fastcompany.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.sdxcentral.com/news/nvidia-opens-up-vera-rubin-rack-and-tray-designs-to-ocp/",
+  "label": "SDxCentral — NVIDIA opens up Vera Rubin rack and tray designs to OCP (October 12, 2026): MGX 1.2, cable- and fan-free trays, cold plates swapped without spillage, 5,000 A busbar",
+  "publisher": "sdxcentral.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/nvidia-launches-vera-rubin-architecture-at-ces-2026-the-vr-nvl72-rack",
+  "label": "StorageReview — NVIDIA launches Vera Rubin architecture at CES 2026: 'uses only PCBs and connectors', blind-mate into the rack, about 100 minutes for a GB300 tray, 18x, two external liquid hoses",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.theregister.com/2026/01/05/ces_rubin_nvidia/",
+  "label": "The Register — CES 2026 coverage: the NVL144 name dropped in favour of counting GPU packages (read through a search extract)",
+  "publisher": "theregister.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/pc-components/gpus/jensen-huang-ces-2026-q-and-a",
+  "label": "Tom's Hardware — Jensen Huang CES 2026 Q&A: 'no cables, instead of 43 cables' (read through a search extract; the page itself would not load in full)",
+  "publisher": "tomshardware.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

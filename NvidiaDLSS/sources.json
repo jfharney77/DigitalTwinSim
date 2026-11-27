@@ -1,0 +1,79 @@
+[
+ {
+  "url": "https://developer.nvidia.com/rtx/dlss",
+  "label": "NVIDIA Developer — DLSS (not opened; the integration inputs named here, jittered colour, depth and motion vectors, are from its programming guide as generally described)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Deep_Learning_Super_Sampling",
+  "label": "Wikipedia — Deep Learning Super Sampling (not opened; the per-axis render scales of the quality modes were read from a search summary of its table)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://hothardware.com/news/nvidia-debuts-dlss-45-ray-reconstruction",
+  "label": "HotHardware — NVIDIA debuts DLSS 4.5 Ray Reconstruction (could not be opened; read only as a search excerpt: second-generation Ray Reconstruction, August 2026)",
+  "publisher": "hothardware.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/",
+  "label": "NVIDIA — DLSS 4.5: Dynamic Multi Frame Generation, 6X mode and second-generation transformer Super Resolution (6 January 2026: five times the compute, Models M and L, FP8, the 35% claim)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-generation-6x-mode-released/",
+  "label": "NVIDIA — DLSS 4.5 Dynamic Multi Frame Generation and 6X mode released (31 March 2026: availability, driver 595.97, RTX 50 Series only, Dynamic mode's limits)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/dlss4-multi-frame-generation-ai-innovations/",
+  "label": "NVIDIA — DLSS 4 introduces Multi Frame Generation (January 2025: '15 out of every 16 pixels', up to three generated frames per rendered frame, the frame generation model's speed and memory figures, flip metering, transformer models, GPU support)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/review/nvidia-geforce-rtx-50-technical-deep-dive/4.html",
+  "label": "TechPowerUp — GeForce RTX 50 technical deep dive (could not be opened; read only as a search excerpt: frame generation between rendered frames, flip metering)",
+  "publisher": "techpowerup.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

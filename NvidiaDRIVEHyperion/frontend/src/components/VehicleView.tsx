@@ -1,0 +1,311 @@
+import type {
+  ChannelState,
+  RegionKind,
+  VehicleAnatomy,
+  VehicleRegion,
+} from "../types";
+
+// Data-driven architecture map: draws whatever regions the backend sends, so
+// a different architecture is data (anatomy.py), not code. The `active` set
+// lights regions during playback. The two channel lanes are derived from the
+// region ids (the `-a` / `-b` suffix), never hard-coded, and each lane
+// carries its own state tag from `channelStates`. A faulted channel's lane is
+// outlined dashed in the error colour, and each failed region is drawn
+// dashed in the same colour, distinct from an active one.
+
+const MARGIN = 2.5; // outline padding, in the anatomy's own units
+
+const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
+  camera: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
+  radar: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
+  lidar: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
+  ultrasonic: { fill: "#1a2a14", stroke: "#4a6638", text: "#8ab56a" },
+  feed: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
+  compute: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
+  software: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
+  link: { fill: "#2b2414", stroke: "#6b5a2b", text: "#c9a85a" },
+  crosscheck: { fill: "#1c2430", stroke: "#3a4a5e", text: "#8a9ab0" },
+  vehicle: { fill: "#1c2430", stroke: "#3a4a5e", text: "#8a9ab0" },
+};
+
+// Brighter fills for regions currently carrying activity in the trace.
+const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
+  camera: "#24452e",
+  radar: "#1d4a45",
+  lidar: "#3a2a4a",
+  ultrasonic: "#2c4522",
+  feed: "#4a2a24",
+  compute: "#3a3355",
+  software: "#1d4555",
+  link: "#4a3d1d",
+  crosscheck: "#2c3a4c",
+  vehicle: "#2c3a4c",
+};
+
+const CHANNEL_TAG: Record<ChannelState, string> = {
+  off: "off",
+  selftest: "self-test",
+  standby: "ready, computing unused",
+  driving: "IN AUTHORITY",
+  faulted: "FAULT",
+};
+
+const ERROR = "#e0685a";
+
+function channelOf(id: string): string | null {
+  const m = id.match(/-([ab])$/);
+  return m ? m[1] : null;
+}
+
+interface Lane {
+  channel: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function lanesOf(regions: VehicleRegion[]): Lane[] {
+  const by = new Map<string, VehicleRegion[]>();
+  for (const r of regions) {
+    const c = channelOf(r.id);
+    if (c === null) continue;
+    by.set(c, [...(by.get(c) ?? []), r]);
+  }
+  return [...by.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([channel, rs]) => {
+      const x0 = Math.min(...rs.map((r) => r.x));
+      const y0 = Math.min(...rs.map((r) => r.y));
+      const x1 = Math.max(...rs.map((r) => r.x + r.w));
+      const y1 = Math.max(...rs.map((r) => r.y + r.h));
+      return { channel, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    });
+}
+
+export function VehicleView({
+  anatomy,
+  active,
+  failed,
+  selected,
+  onSelect,
+  onHover,
+  camera,
+  regionLook,
+  channelStates,
+}: {
+  anatomy: VehicleAnatomy;
+  // What each channel is doing, A first; omit on pages with no trace.
+  channelStates?: ChannelState[];
+  active?: Set<string>;
+  // Regions the trace has failed; drawn dashed in the error colour.
+  failed?: Set<string>;
+  selected?: string | null;
+  onSelect?: (id: string | null) => void;
+  // Client (viewport) coords, for the photo tooltip; null on leave.
+  onHover?: (id: string | null, cx: number, cy: number) => void;
+  // Tour mode: a camera box in the anatomy's own coordinates (the margin is
+  // added here) and a per-region look for the layer peel. Without them the
+  // map draws exactly as before.
+  camera?: { x: number; y: number; w: number; h: number };
+  regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+}) {
+  const W = anatomy.width + 2 * MARGIN;
+  const H = anatomy.height + 2 * MARGIN;
+  const rx = (r: { x: number }) => r.x + MARGIN;
+  const ry = (r: { y: number }) => r.y + MARGIN;
+  const lanes = lanesOf(anatomy.regions);
+  const stateOf = (channel: string): ChannelState | undefined =>
+    channelStates?.[channel === "a" ? 0 : 1];
+  // A camera box maps to the same framing scaled down, so the whole-map box
+  // reproduces the default viewBox exactly and a tween never jumps.
+  const viewBox = camera
+    ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
+        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+      }`
+    : `0 0 ${W} ${H + 4}`;
+
+  return (
+    <svg
+      viewBox={viewBox}
+      role="img"
+      aria-label={`${anatomy.name}: logical map. Four sensor groups on the left reach two identical control channels, each with its own power feed, computer, software and command path to the vehicle's steering and brakes on the right.${
+        channelStates
+          ? " Channels: " +
+            channelStates
+              .map((p, i) => `channel ${i === 0 ? "A" : "B"} ${CHANNEL_TAG[p].toLowerCase()}`)
+              .join(", ") +
+            "."
+          : ""
+      }`}
+      onClick={() => onSelect?.(null)}
+    >
+      <rect
+        x={0.5}
+        y={0.5}
+        width={W - 1}
+        height={H - 1}
+        rx={1.5}
+        fill="#0d1420"
+        stroke="#1f2935"
+        strokeWidth={0.6}
+      />
+      {/* One band per channel, under everything: a lane is everything that
+          channel needs in order to hold authority. */}
+      <g pointerEvents="none">
+        {lanes.map((l) => {
+          const bad = stateOf(l.channel) === "faulted";
+          return (
+            <g key={l.channel} className="channel-lane">
+              <rect
+                x={rx(l) - 0.8}
+                y={ry(l) - 0.6}
+                width={l.w + 1.6}
+                height={l.h + 1.2}
+                rx={1}
+                fill="#111a28"
+                stroke={bad ? ERROR : "#243246"}
+                strokeWidth={bad ? 0.35 : 0.2}
+                strokeDasharray={bad ? "1.2 0.8" : undefined}
+              />
+            </g>
+          );
+        })}
+      </g>
+      {anatomy.regions.map((r) => {
+        const style = KIND_STYLE[r.kind];
+        const isSel = r.id === selected;
+        const isActive = active?.has(r.id) ?? false;
+        const isFailed = failed?.has(r.id) ?? false;
+        const look = regionLook?.(r.id);
+        // The vehicle's own actuators are not part of Hyperion: always dashed.
+        const foreign = r.kind === "vehicle";
+        // Fit the label to the region: shrink to fit horizontally, fall back
+        // to a rotated label for tall-narrow blocks, else tooltip only.
+        const len = r.label.length || 1;
+        const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
+        const vSize = Math.min(1.9, r.w * 0.55, (r.h - 1.6) / (len * 0.62));
+        const showLabel = !!r.label && r.h > 3.4 && hSize >= 1.05;
+        const showVLabel = !showLabel && !!r.label && r.w >= 2 && vSize >= 1.05;
+        const fontSize = hSize;
+        const stroke = isFailed
+          ? ERROR
+          : isSel || isActive
+            ? "var(--accent)"
+            : style.stroke;
+        const textFill = isFailed
+          ? ERROR
+          : isSel || isActive
+            ? "var(--accent)"
+            : style.text;
+        return (
+          <g
+            key={r.id}
+            className={
+              isFailed
+                ? "an-region region-failed"
+                : isActive
+                  ? "an-region region-active"
+                  : "an-region"
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect?.(isSel ? null : r.id);
+            }}
+            onMouseMove={(e) => onHover?.(r.id, e.clientX, e.clientY)}
+            onMouseLeave={() => onHover?.(null, 0, 0)}
+            style={
+              look
+                ? {
+                    opacity: look.opacity,
+                    transform: `translate(${look.dx}px, ${look.dy}px)`,
+                  }
+                : undefined
+            }
+          >
+            <rect
+              x={rx(r)}
+              y={ry(r)}
+              width={r.w}
+              height={r.h}
+              rx={0.8}
+              fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
+              stroke={stroke}
+              strokeWidth={isSel || isActive || isFailed ? 0.5 : 0.25}
+              strokeDasharray={isFailed ? "1 0.7" : foreign ? "1.6 0.8" : undefined}
+            />
+            {showVLabel && (
+              <text
+                x={rx(r) + r.w / 2}
+                y={ry(r) + r.h / 2 + vSize * 0.35}
+                textAnchor="middle"
+                fill={textFill}
+                fontSize={vSize}
+                letterSpacing={0.2}
+                transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
+              >
+                {r.label}
+              </text>
+            )}
+            {showLabel && (
+              <text
+                x={rx(r) + r.w / 2}
+                y={ry(r) + (r.h < 6 ? r.h / 2 + fontSize * 0.35 : 2.6)}
+                textAnchor="middle"
+                fill={textFill}
+                fontSize={fontSize}
+                letterSpacing={0.12}
+              >
+                {r.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {/* Each channel's own state, written in its own lane under its computer. */}
+      {channelStates && (
+        <g pointerEvents="none" className="channel-tags">
+          {lanes.map((l) => {
+            const p = stateOf(l.channel);
+            if (!p) return null;
+            const thor = anatomy.regions.find((r) => r.id === `thor-${l.channel}`);
+            const tx = thor ? rx(thor) + thor.w / 2 : rx(l) + l.w / 2;
+            return (
+              <text
+                key={l.channel}
+                x={tx}
+                y={ry(l) + l.h - 2.2}
+                textAnchor="middle"
+                fontSize={1.7}
+                letterSpacing={0.2}
+                fill={
+                  p === "faulted"
+                    ? ERROR
+                    : p === "driving"
+                      ? "var(--accent)"
+                      : "#7d8ea6"
+                }
+              >
+                {CHANNEL_TAG[p]}
+              </text>
+            );
+          })}
+        </g>
+      )}
+      {/* Orientation: a logical map, the road at the left. */}
+      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+        SENSING: both computers see the road
+      </text>
+      <text
+        x={W - MARGIN}
+        y={H + 2.6}
+        textAnchor="end"
+        fill="#5a6b82"
+        fontSize={1.7}
+        letterSpacing={0.3}
+      >
+        THE VEHICLE: steering and brakes, not NVIDIA's
+      </text>
+    </svg>
+  );
+}

@@ -1,0 +1,251 @@
+# DellObjectScale — object storage digital twin
+
+A digital twin of **Dell ObjectScale**, Dell's software-defined object
+store. Applications store and fetch objects by key over S3. ObjectScale is
+shipping software: the current release is **4.4 (August 2026)**, and the 4.x
+line began in April 2025 when ECS and ObjectScale became one product. It is
+sold as appliances (XF960 all-flash; X7700 and X560 disk), as ObjectScale
+Software-Defined on PowerEdge servers (generally available since 4.3), and as
+the object personality of Dell Exascale.
+
+Built from `initial_spec.md`, which stays in this directory. Where the spec
+and November 2026 research disagree, the twin follows the research; the
+differences are listed below.
+
+## The one idea
+
+**It scales because it gave up the tree.** A bucket is one flat table of
+keys. A key that looks like a path is a string with slashes in it: the whole
+key is hashed once to find the partition of the object table that owns it,
+and no directory is consulted because none exists. With nothing nested there
+is no hierarchy to keep globally consistent, so the table is split across the
+nodes and grows by adding them.
+
+`namespaceDepth` is the hero counter and exists to be 1; `directories` exists
+to be 0. Both are measured, not typed in. The engine builds the table the
+product keeps (`flat_namespace`) from sample keys carrying up to seven
+slashes and counts its levels. It builds a directory tree from the same names
+(`tree_namespace`) as the counterfactual, and the same measuring functions
+report depth 8 and 16 directories for that one. `lookupsPerKey` is 1 at one
+object and at 120 million; a tree would need one lookup per component, 5 for
+the trace's key.
+
+The costs are in the trace, not hidden:
+
+- **Listing is enumeration.** A listing reads every key, 1,000 per request,
+  each page carrying the token for the next: 120,001 sequential requests for
+  120,000,001 keys, 4,801 seconds at an illustrative 40 ms a page. It is the
+  unique longest stage.
+- **There is no rename.** S3 has copy and delete. This is in the copy, the
+  catalog and a use case; it has no trace step.
+- **Search is not free either.** The metadata index is written on every PUT,
+  its fields (up to 30 per bucket) are fixed at bucket creation, and its cost
+  follows the number of matches: 42 requests for 42,000 matches at any bucket
+  size.
+
+Which path reads every key is decided by following the map's links: a
+`list` hop reaches the object table and a `search` hop does not.
+
+## What it shows
+
+- **Life of an object** (`/`) — the trace. Endpoint `GET /api/object`.
+- **The object path** (`/#anatomy`) — client, S3 endpoint, key hash, metadata
+  search index and management across the top; the namespace as one flat band;
+  the chunk layer; sixteen identical nodes; and the directory tree drawn
+  dashed down the right edge and never lit.
+- **Components & options** (`/#components`) — eleven categories: deployment
+  form, the S3 interface, the flat namespace, chunks and erasure coding,
+  listing, search, Object Lock, replication, growing the cluster, the AI data
+  platform, management.
+- **Use cases** (`/#usecases`) — a training-data lake, seven-year retention
+  with immutability, and replacing a file-server estate. All three are
+  representative, not named customers.
+- **Guided tour** (`/#tour`, `/#tour/<stepId>`) — ten beats, about 4.5
+  minutes; the signature step is `gave-up-the-tree`.
+
+Phases: `idle → put → shard → index → encode → grow → list → search →
+rebalance → get` (11 steps; `grow` has two). Deep links: `#phase=<name>` and
+`#step=N`.
+
+## Run
+
+```
+./DellObjectScale/scripts/start_all.sh    # backend :8018, frontend :5191
+./DellObjectScale/scripts/stop_all.sh
+```
+
+- Backend tests: `cd DellObjectScale/backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend build: `cd DellObjectScale/frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8018`.
+
+## Key invariants (backend/tests/)
+
+`test_engine.py` calls `assert_trace_invariants`, `assert_deterministic` and
+`assert_engine_is_pure` with a full `TraceProfile`, then:
+
+- **The namespace never gains depth.** `namespaceDepth == 1` and
+  `directories == 0` on every step; the depth is measured on keys with up to
+  seven slashes; the same names as a tree are 8 deep.
+- **Every key is one lookup**, whatever it looks like; sibling names hash to
+  unrelated partitions (76 and 53).
+- **Growth does not change the write path.** PUT 120,000,001 lights the same
+  kinds of region in the same numbers as PUT 1, with one lookup.
+- **A PUT is bytes, then hash, then one journal entry**; the object counts
+  only once journaled; the search index is written on the PUT.
+- **The capacity ledger is exact.** `fragmentsStored == chunksSealed × 16`
+  and `rawTb × 12 == logicalTb × 16` on every step (480 TB in 640 TB).
+- **Durability never regresses.** Fragment tolerance 0, 2, 4 and node
+  tolerance 0, 2, 2, 4 follow from the scheme and from `placement()`.
+- **Listing is honestly expensive** and is the unique longest stage.
+- **Search beats listing at scale**, its cost follows the answer and not the
+  bucket, and a query path that reached the object table would cost a listing.
+- **A key never changes.** The rebalance rewrites every chunk-table entry and
+  no object-table entry; a location-addressed scheme would change every name;
+  half the fragments move when the cluster doubles.
+
+`test_anatomy.py` pins the geometry: `test_the_namespace_is_flat` (at least
+ten times wider than tall, and the flattest region drawn),
+`test_nothing_is_drawn_inside_anything_else`,
+`test_the_namespace_spans_every_node`, the top-to-bottom order of the path,
+`test_the_tree_is_drawn_deep_and_beside_the_namespace`, and the link-graph
+tests (a listing reaches the namespace, a search does not, the tree is on no
+path). `test_tour.py` pins the signature step to the trace step with the same
+claim.
+
+## Where research changed the spec
+
+- **The tiering step became a rebalance.** The spec's `tier` phase had a
+  lifecycle policy moving cold objects to cheaper media. No Dell source
+  opened describes ObjectScale moving objects between media by policy. The
+  lesson (data moves, the key does not) is shown with a mechanism Dell does
+  document: nodes are added and fragments are redistributed (Smart Rebalance,
+  4.0).
+- **The longest stage is the listing, not erasure coding.** Dell's documents
+  say objects under 128 MB are triple mirrored on arrival and erasure coded
+  in place after the chunk is sealed, after the client is acknowledged. So
+  encoding is not on the write's critical path, and the honest cost of the
+  one idea is enumeration. The spec's `test_erasure_coding_is_the_longest_stage`
+  is replaced by `test_listing_is_the_longest_stage`.
+- **Phase order follows Dell's write path:** data into a chunk, then the key
+  journaled and acknowledged, then encoding later (`put → shard → index →
+  encode`), where the spec had `shard → encode → index`.
+- **`durability_nines` is not a counter.** Dell quotes eleven nines; the twin
+  cannot compute that, so it counts fragment and node losses tolerated and
+  quotes the eleven nines as Dell's figure.
+- **Search is narrower than the spec's "AI-optimized search".** The trace's
+  search step uses metadata search, which is documented and shipping. Dell's
+  AI-Optimized Search is S3 Tables plus S3 Vector. S3 Tables became generally
+  available in 4.4. S3 Vector was announced in October 2025 for the second
+  half of 2026; Dell's release contents page (updated November 2026) lists it
+  in no release, and nothing found confirms it shipped.
+- **Search cost is not flat.** The spec said search latency does not scale
+  with object count. The twin says its cost follows the number of matches,
+  which is the claim that can be defended.
+- **NVIDIA-Certified Storage** (spec: "arriving Q2 2026") was not confirmed
+  by any source found. The catalog says so.
+- **Model shapes:** `ObjectAnatomy` / `ObjectRegion` / `ObjectState` (the
+  spec proposed `PlatformAnatomy` / `PlatformRegion`). Region kinds drop
+  `lifecycle` and add `ghost` for the directory tree.
+
+## Names and shipping status
+
+- ECS was renamed: ECS and ObjectScale converged as ObjectScale 4.0 in April
+  2025. 4.1 August 2025 (with the XF960), 4.2 December 2025, 4.3 April 2026,
+  4.4 August 2026.
+- Dell's blog writes "X7700"; the release contents page writes "X7700S".
+- S3 over RDMA: technology preview in 4.2 and 4.3, generally available in 4.4
+  on Software-Defined, XF960 and EXF900, per the release contents page.
+- Dell Exascale: released August 2026 per Dell's paper; ObjectScale is one of
+  its personalities on the PowerEdge R7725xd; block (PowerFlex) is targeted
+  for the first half of 2027.
+
+## Sourced, illustrative, unpublished
+
+**Sourced (Dell):** the release history and feature status; 128 MB chunks;
+triple mirroring below 128 MB then in-place erasure coding, inline at or
+above; 12+4, 10+2, 24+4, 24+2; key-value tables partitioned across nodes with
+vnest mapping owners; object table (name to chunk) and chunk table (chunk to
+location); journal entry replicated to three nodes before the
+acknowledgement, memory table and B+ tree afterwards; no limit on objects per
+bucket; asynchronous replication, replication groups per bucket; eleven nines
+durability and five nines availability (Dell's figures); up to 30 indexed
+metadata fields per bucket, set at creation; Object Lock modes; Dell's
+listing-speed, RDMA processor-use, S3 Tables query and X7700 capacity claims,
+each labelled as Dell's.
+
+**Illustrative:** 4 MB objects, 120 million of them, 42,000 matches; 8 nodes
+growing to 16; 128 partitions and the FNV-1a hash; which nodes hold which
+copies and fragments, and the round-robin placement; 40 ms per page; every
+elapsed time; metadata field names and query syntax.
+
+**The twin's own reading, labelled in the copy:** that the partition is
+chosen by hashing the whole key (Dell says tables are looked up through a
+hash function and partitioned; the rule is not in the papers opened); that a
+listing is 1,000 keys per request (the S3 interface's page limit, assumed for
+ObjectScale as S3-compatible, not checked in a Dell document); that a
+metadata search does not enumerate the object table; that a rebalance leaves
+object-table entries alone (it follows from Dell's two-table description).
+
+**Unpublished or not found:** the partition count and rule; any listing or
+search latency; per-node capacities; how ObjectScale serves a listing
+internally; an NVIDIA-Certified Storage listing; S3 Vector availability; a
+media-tiering lifecycle policy. Minimum nodes for 12+4 is four in Dell's
+high-availability paper and five in its FAQ; the copy gives both.
+
+## Sources
+
+Opened:
+
+- Dell Info Hub, ObjectScale Release Contents (updated November 2026):
+  <https://www.dell.com/en-us/infohub/articles/dell-objectscale-release-contents>
+- Dell Info Hub, ObjectScale Technical FAQ (October 2026; first 100,000 of
+  115,000 characters read):
+  <https://www.dell.com/en-us/infohub/articles/dell-objectscale-technical-faq>
+- Dell Info Hub, ObjectScale High Availability Design (H16344.14, May 2026;
+  first half read):
+  <https://www.dell.com/en-us/infohub/articles/dell-objectscale-high-availability-design-1>
+- Dell Info Hub, Dell Exascale Storage Platform (H04744.2, November 2026):
+  <https://www.dell.com/en-us/infohub/articles/dell-exascale-storage-platform>
+- Dell blog, Activate More Data, Spend Less (26 August 2026):
+  <https://www.dell.com/en-us/blog/activate-more-data-spend-less/>
+- Dell blog, Dell AI Data Platform Innovations Announced at SuperComputing
+  2025: <https://www.dell.com/en-us/blog/dell-ai-data-platform-innovations-announced-at-supercomputing-2025/>
+- Blocks & Files, 16 November 2026:
+  <https://www.blocksandfiles.com/flash/2026/11/16/dell-ai-factory-news-blast-headlined-by-liquid-cooled-storage/5310114>
+
+Read only as search excerpts:
+
+- Dell Info Hub, ObjectScale General Best Practices (metadata search, Object
+  Lock):
+  <https://infohub.delltechnologies.com/en-us/l/dell-objectscale-general-best-practices-1/objectscale-extensions-1/>
+- Dell blog, Power AI Innovation: All-Flash ObjectScale XF960 with 4.1:
+  <https://www.dell.com/en-us/blog/power-ai-innovation-all-flash-objectscale-xf960-with-4-1/>
+- Dell's October 2025 AI Data Platform press release, for the "second half
+  of 2026" timing of AI-Optimized Search (search excerpt; not listed in the
+  app).
+- Dell's ECS overview on Object Lock modes and lifecycle deletion (search
+  excerpt; not listed in the app).
+
+Could not be opened (the address redirected to the Info Hub landing page):
+
+- Dell ObjectScale Overview and Architecture
+  (`infohub.delltechnologies.com/.../dell-objectscale-overview-and-architecture/`)
+- Dell ObjectScale Data Path Overview, Part I
+
+Those two are where the object table, listing and partition details would
+be. The four URLs in `initial_spec.md` were not re-opened.
+
+## Cross-references
+
+- `DellPowerScale/` — the sibling argument: it kept the tree and removed the
+  volume; this removes the tree. Its copy still calls this twin a spec.
+- `DellPowerFlex/` — the same refusal of a controller, for block storage.
+- `DellExascale/` — ObjectScale is one personality of that hardware; that
+  twin is the parallel file path.
+- `DellPowerScaleMetadataIQ/` — the same "ask, do not walk" answer for a file
+  system, with the index off the cluster.
+- `DellDataLakehouse/` — the query engine that travels to table files such
+  as those S3 Tables holds.
+- `PhysicsStorage/` — ObjectScale is one of its product personalities.
+- `DellPowerProtect/`, `DellCloudIQ/`, and the unbuilt `DellAIDataPlatform/`
+  spec are also named in the copy.

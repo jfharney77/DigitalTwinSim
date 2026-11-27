@@ -1,0 +1,155 @@
+// Wire types for the AW3926QW visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "pixels"
+  | "drive"
+  | "tcon"
+  | "care"
+  | "scaler"
+  | "input"
+  | "hub"
+  | "power";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface PanelRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface MonitorAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: PanelRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type SessionPhase =
+  | "off"
+  | "dark"
+  | "bright"
+  | "fast"
+  | "hud"
+  | "standby"
+  | "compensate";
+
+export type Mode = "off" | "5k-165" | "fhd-330";
+
+export interface SessionState {
+  step: number;
+  phase: SessionPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  mode: Mode;
+  refreshHz: number;
+  addressedPixels: number;
+  emittersPerAddressedPixel: number;
+  pixelRateMpps: number;
+  backlightWatts: number;
+  emissionWatts: number;
+  electronicsWatts: number;
+  panelWatts: number;
+  requestedAverageNits: number;
+  averageNits: number;
+  requestedPeakNits: number;
+  peakNits: number;
+  limiterCeilingNits: number;
+  limiterActive: boolean;
+  // Keyed by pixel-zone region id (px-r1c1 ...).
+  zoneNits: Record<string, number>;
+  zoneWear: Record<string, number>;
+  leadZone: string | null;
+  uncompensatedSpread: number;
+  pixelShiftActive: boolean;
+  compensationRunning: boolean;
+  compensationCycles: number;
+  emissionWh: number;
+  wallWh: number;
+  elapsedSeconds: number;
+  durationSeconds: number;
+  cycleCost: number;
+}
+
+export interface LimiterPoint {
+  windowPercent: number;
+  ceilingNits: number;
+  basis: string;
+}
+
+export interface SessionResponse {
+  trace: SessionState[];
+  physicalPixels: number;
+  peakNits: number;
+  fullFieldNits: number;
+  wattsPerAverageNit: number;
+  electronicsFloorWatts: number;
+  wearBudgetNitHours: number;
+  limiter: LimiterPoint[];
+  // Leveled landing prose for the session page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

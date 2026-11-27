@@ -1,0 +1,146 @@
+// Wire types for the DRIVE Hyperion visualizer. These mirror the pydantic
+// models in backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "camera"
+  | "radar"
+  | "lidar"
+  | "ultrasonic"
+  | "feed"
+  | "compute"
+  | "software"
+  | "link"
+  | "crosscheck"
+  | "vehicle";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface VehicleRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface VehicleAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: VehicleRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type DrivePhase =
+  | "parked"
+  | "selftest"
+  | "ready"
+  | "engage"
+  | "cruise"
+  | "fault"
+  | "handover"
+  | "mrm"
+  | "stopped";
+
+// What one control channel is doing; "standby" is hot (verified, computing).
+export type ChannelState = "off" | "selftest" | "standby" | "driving" | "faulted";
+
+// Whose commands the actuators follow; "held" is the handover gap.
+export type Authority = "none" | "a" | "b" | "held";
+
+export interface DriveState {
+  step: number;
+  phase: DrivePhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  failedRegions: string[];
+  // Channel A first, then B.
+  channelStates: ChannelState[];
+  authority: Authority;
+  automated: boolean;
+  speedKph: number;
+  safeControllers: number;
+  elapsedMs: number;
+  durationMs: number;
+  // The four columns sum to elapsedMs exactly.
+  authorityMsA: number;
+  authorityMsB: number;
+  authorityMsHeld: number;
+  authorityMsNobody: number;
+  // Both exist to be zero.
+  secondsWithoutASafeController: number;
+  singlePointsOfFailure: number;
+  // Not zero after the fault, and shown.
+  handoverGapMs: number;
+  handoverGapMetres: number;
+  shadowMs: number;
+  cycleCost: number;
+}
+
+export interface DriveResponse {
+  trace: DriveState[];
+  // Leveled landing prose (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+  // The same ledger on a cold-standby and a single-computer design.
+  counterfactuals: Stat[];
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

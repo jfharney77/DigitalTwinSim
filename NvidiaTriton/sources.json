@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://developer.nvidia.com/dynamo-triton",
+  "label": "NVIDIA Developer — NVIDIA Dynamo-Triton, formerly NVIDIA Triton Inference Server (name, backends, AI Enterprise)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tutorials/Conceptual_Guide/Part_2-improving_resource_utilization/README.html",
+  "label": "Triton conceptual guide, part 2 — dynamic batching and concurrent model execution, with Performance Analyzer results",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html",
+  "label": "Triton Inference Server documentation — Batchers (dynamic batcher, queue delay, preferred sizes, queue policy, recommended process)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://forums.developer.nvidia.com/t/nvidia-dynamo-faq/327484",
+  "label": "NVIDIA Developer Forums — NVIDIA Dynamo FAQ (Triton under the Dynamo Platform brand)",
+  "publisher": "forums.developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/triton-inference-server/common/blob/main/protobuf/model_config.proto",
+  "label": "model_config.proto — field comments and defaults (max_queue_delay_microseconds, ModelQueuePolicy, instance_group)",
+  "publisher": "github.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/triton-inference-server/server",
+  "label": "GitHub — triton-inference-server/server (release 2.74.0, BSD 3-Clause, feature list)",
+  "publisher": "github.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

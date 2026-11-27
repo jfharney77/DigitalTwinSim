@@ -1,0 +1,79 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "intent",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".fabric-table"],
+      "text": ["Telemetry", "Six switches racked and cabled, nothing declared"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=validate",
+      "name": "phase-validate",
+      "svg": true,
+      "visible": [".phase", ".link-mismatch"],
+      "text": ["Cabling validated against the blueprint: two links are crossed"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Configuration pushed to six switches"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "SmartFabric Manager for SONiC · a fabric declared, checked, then built",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Cabling validation", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A fabric declared, checked, then built", "A manager beside a fabric"],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/checked-before-pushed",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Checked before anything is pushed", "Six match; two are crossed"],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

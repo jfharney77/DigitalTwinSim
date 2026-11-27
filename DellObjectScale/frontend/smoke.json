@@ -1,0 +1,136 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "object",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "An empty bucket: one flat table of keys, and no directories",
+        "namespace depth"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=shard",
+      "name": "phase-shard",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The whole key is hashed once: partition 76 of 128, and no directory is opened",
+        "lookups a directory tree would need"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The honest cost: listing the bucket takes 120,001 requests of 1,000 keys, one after another"
+      ]
+    },
+    {
+      "hash": "#phase=search",
+      "name": "phase-search",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The same question to the metadata search index: 42 requests, sized by the answer",
+        "requests to search instead"
+      ]
+    },
+    {
+      "hash": "#step=10",
+      "name": "step-10",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Three years on, GET by the same key: one lookup, 12 data fragments"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell ObjectScale · object path",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "The flat namespace",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "It scales because it gave up the tree",
+        "A bucket, and no folders"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/gave-up-the-tree",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "It gave up the tree",
+        "The whole key is hashed once: partition 76 of 128, and no directory is opened"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

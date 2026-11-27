@@ -1,0 +1,134 @@
+[
+ {
+  "url": "https://arxiv.org/abs/2605.03702",
+  "label": "Krebs, Amir, Landau Feibish, Silberstein — SprayCheck: finding gray failures in adaptive routing networks (arXiv 2605.03702)",
+  "publisher": "arxiv.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/ai-fabric-resiliency-and-why-",
+  "label": null,
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/ai-fabric-resiliency-and-why-network-convergence-matters/",
+  "label": "NVIDIA — AI fabric resiliency and why network convergence matters (NCCL has no heavy error recovery; small loss stalls training)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/next-generation-ai-factory-",
+  "label": null,
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/next-generation-ai-factory-telemetry-with-nvidia-spectrum-x-ethernet/",
+  "label": "NVIDIA — Next-generation AI factory telemetry with Spectrum-X Ethernet (symbol errors on one spine port; disabling the port restored bandwidth)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/networking-ethernet-software/",
+  "label": null,
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-514/Layer-3/Routing/Equal-Cost-Multipath-Load-Sharing/",
+  "label": "NVIDIA Cumulus Linux — Equal cost multipath and adaptive routing (paths chosen by queue occupancy and port utilization)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-technologies-world-2026-enterprise-ai-announcements-this-week/",
+  "label": "Dell Technologies World 2026 announcements",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/deploy-ai-faster-with-integrated-compute-and-networking-from-dell-and-nvidia/",
+  "label": "Dell — integrated compute and networking with NVIDIA",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~03~dell-ai-factory-with-nvidia-delivers-proven-path-to-enterprise-ai-roi.htm",
+  "label": "Dell AI Factory with NVIDIA (March 2026 announcement)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-powerswitch-sn6000-series-spec-sheet.pdf",
+  "label": "Dell PowerSwitch SN6000 series spec sheet",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.rfc-editor.org/rfc/rfc8326",
+  "label": "IETF RFC 8326 — Graceful BGP session shutdown (move traffic off a link before taking it down)",
+  "publisher": "rfc-editor.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ }
+]

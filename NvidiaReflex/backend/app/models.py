@@ -1,0 +1,213 @@
+"""Data models for the NVIDIA Reflex twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, clickAgeMs, msWaitingInRenderQueue,
+...), so the React frontend can consume responses directly.
+
+Alias gotcha (see CLAUDE.md): the hero counters and every field whose
+camelCase could be guessed two ways carry an explicit ``camel(...)`` alias.
+Checked by hand against ``frontend/src/types.ts``.
+
+The subject is one mouse click's journey to photons, kept as a millisecond
+ledger, beside the same click with Reflex off. The hero counter
+``msWaitingInRenderQueue`` exists to be 0; ``cfMsWaitingInRenderQueue`` is
+the counterfactual, computed by the same frame-loop model.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel, camel
+
+RegionKind = Literal[
+    "peripheral",  # the mouse: switch, microcontroller, USB report
+    "input",       # the operating system's input buffer, where a click waits to be sampled
+    "pacer",       # the Reflex SDK's sleep call: holds the CPU back, before the sample
+    "simulation",  # game logic: reads input, advances the world
+    "submission",  # the render thread: turns the world into draw calls
+    "driver",      # the graphics driver: turns draw calls into GPU commands
+    "queue",       # the render queue between CPU and GPU: the thing Reflex empties
+    "gpu",         # the GPU rendering the frame
+    "warp",        # Reflex 2 Frame Warp: announced, not released when this twin was written
+    "scanout",     # the GPU's display output sending the frame down the cable
+    "display",     # the monitor: processing and pixel response
+    "markers",     # the SDK's latency markers: the instrumentation over the PC stages
+]
+
+# The click's journey, in order. Phases never regress.
+ClickPhase = Literal[
+    "idle",        # the game is running GPU-bound; no click yet
+    "peripheral",  # the switch closes and the mouse reports it over USB
+    "sample",      # the click waits for the game's next input sample
+    "simulate",    # the game logic acts on it
+    "submit",      # the render thread issues the frame's draw calls
+    "driver",      # the driver builds the GPU's command buffers
+    "queue",       # the hand-off to the GPU: no wait with Reflex, a queue without
+    "render",      # the GPU renders the frame
+    "scanout",     # the finished frame is sent to the monitor
+    "photons",     # the pixels change; the ledger closes
+    "warp",        # epilogue: what Reflex 2 Frame Warp is announced to add
+]
+
+Mode = Literal["off", "driver-ultra", "reflex"]
+Bottleneck = Literal["gpu-bound", "cpu-bound"]
+
+
+class Photo(CamelModel):
+    """An image; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class StageRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    # Which box the region belongs to: "peripheral", "pc" or "display". The
+    # renderer outlines the PC from this field.
+    zone: str = "pc"
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class PipelineAnatomy(CamelModel):
+    """The click-to-photon map, annotated. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[StageRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class ClickState(CamelModel):
+    """One stage of the click's journey; pure data the renderer consumes."""
+
+    step: int
+    phase: ClickPhase
+    label: str
+    description: str
+    # Region ids on the map lit at this step.
+    active_regions: list[str]
+
+    # What this stage adds to the click's age, with Reflex on and (cf) off.
+    stage_ms: float = camel("stageMs", ge=0)
+    cf_stage_ms: float = camel("cfStageMs", ge=0)
+    # The running ledger: how old the click is at the end of this stage.
+    click_age_ms: float = camel("clickAgeMs", ge=0)
+    cf_click_age_ms: float = camel("cfClickAgeMs", ge=0)
+
+    # The hero counter: time the click's frame has spent in the render queue.
+    # 0 on every step with Reflex on; the cf field is the same model with
+    # Reflex off.
+    ms_waiting_in_render_queue: float = camel("msWaitingInRenderQueue", ge=0)
+    cf_ms_waiting_in_render_queue: float = camel("cfMsWaitingInRenderQueue", ge=0)
+    # Time the finished CPU work has spent blocked because the queue was full
+    # (NVIDIA's "CPU back pressure").
+    ms_blocked_by_back_pressure: float = camel("msBlockedByBackPressure", ge=0)
+    cf_ms_blocked_by_back_pressure: float = camel("cfMsBlockedByBackPressure", ge=0)
+
+    # How long Reflex holds the CPU back each frame, before the input sample.
+    pacer_sleep_ms: float = camel("pacerSleepMs", ge=0)
+    # Frame rate in each run. Reflex does not raise it.
+    frames_per_second: float = camel("framesPerSecond", ge=0)
+    cf_frames_per_second: float = camel("cfFramesPerSecond", ge=0)
+
+    # Reflex 2 Frame Warp: not released when this twin was written. The
+    # modelled age of a camera movement is None until the epilogue step.
+    frame_warp_shipping: bool = camel("frameWarpShipping", default=False)
+    aim_age_ms_with_frame_warp: float | None = camel(
+        "aimAgeMsWithFrameWarp", default=None
+    )
+
+    # UI dwell ticks; the stage that takes longest gets the most.
+    cycle_cost: int = 1
+
+
+class ModeRow(CamelModel):
+    """The same click under one setting and one bottleneck, from the same model."""
+
+    id: str
+    label: str
+    bottleneck: Bottleneck
+    mode: Mode
+    cpu_ms: float = camel("cpuMs")
+    gpu_ms: float = camel("gpuMs")
+    frame_period_ms: float = camel("framePeriodMs")
+    frames_per_second: float = camel("framesPerSecond")
+    back_pressure_ms: float = camel("backPressureMs")
+    queue_ms: float = camel("queueMs")
+    pacer_sleep_ms: float = camel("pacerSleepMs")
+    end_to_end_ms: float = camel("endToEndMs")
+    # Against Reflex off under the same bottleneck.
+    saved_ms: float = camel("savedMs")
+    basis: str
+
+
+class ClickResponse(CamelModel):
+    trace: list[ClickState]
+    end_to_end_ms: float
+    cf_end_to_end_ms: float
+    saved_ms: float
+    modes: list[ModeRow]
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

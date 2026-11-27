@@ -42,7 +42,12 @@ lookup() {  # lookup <name> <field>
   py '
 import json, sys
 data = json.load(open(sys.argv[1]))
-match = [c for c in data["components"] if c["name"].lower() == sys.argv[2].lower()]
+want = sys.argv[2].lower()
+match = [c for c in data["components"] if c["name"].lower() == want]
+if not match:
+    match = [c for c in data["components"] if want in [a.lower() for a in c.get("aliases", [])]]
+    if match and sys.argv[3] == "name":
+        print("%s is now %s" % (sys.argv[2], match[0]["name"]), file=sys.stderr)
 if not match:
     names = [c["name"] for c in data["components"]]
     near = [n for n in names if sys.argv[2].lower() in n.lower()]

@@ -1,0 +1,196 @@
+[
+ {
+  "url": "https://batteryuniversity.com/article/bu-409-charging-lithium-ion",
+  "label": "Battery University BU-409 — Charging lithium-ion (constant current, constant voltage, 3-5% termination)",
+  "publisher": "batteryuniversity.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/diagnostics.py"
+  ]
+ },
+ {
+  "url": "https://batteryuniversity.com/article/bu-410-charging-at-high-and-low-temperatures",
+  "label": "Battery University BU-410 — Charging at high and low temperatures (0–45 °C charge window)",
+  "publisher": "batteryuniversity.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/diagnostics.py"
+  ]
+ },
+ {
+  "url": "https://wccftech.com/alienware-2026-laptop-16x-aurora-18-16-area-51-16-oled-brand-new-entry-level-ultra-slim-models/",
+  "label": "Wccftech, CES 2026 — 18 Area-51: 175 W TGP + 105 W CPU, 280 W total (reported)",
+  "publisher": "wccftech.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/alienware/m18-r2-not-warm-battery-charger/66c6745d47effa74c486d959",
+  "label": "Dell Community — m18 R2 'not warm battery charger' (an owner asking whether a cool brick means a fault; the thread has no answer)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/diagnostics.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000123069/how-to-troubleshoot-dell-laptop-battery-issues",
+  "label": "Dell KB 000123069 — How to troubleshoot Dell laptop battery issues (charge modes, charge thresholds, the BIOS AC Adapter line)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/diagnostics.py",
+   "backend/app/usecases.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000125125/how-to-troubleshoot-ac-adapter-issues",
+  "label": "Dell KB — AC adapter troubleshooting and BIOS recognition",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/diagnostics.py",
+   "backend/app/usecases.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000143915/alienware-15-r3-15-r4-17-r4-17-r5-m15-m17-performance-issue-or-battery-drain-while-ac-adapter-is-connected",
+  "label": "Dell KB — battery drain on AC is hybrid power by design",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/diagnostics.py",
+   "backend/app/usecases.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000179529/alienware-computer-does-not-turn-on-or-go-into-windows",
+  "label": "Dell KB — Alienware does not power on (diagnostics flow)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/usecases.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000198980/alienware-x15-r2-and-x17-r2-guide-to-thermal-controls-in-operating-modes-in-alienware-command-center",
+  "label": "Dell KB — thermal modes, TCC offset, 99–100 °C as normal",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/usecases.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000218837/no-power-after-shut-down-using-the-incorrect-ac-adapter-on-alienware-gaming-laptops",
+  "label": "Dell KB — under-voltage protection after an undersized adapter (m-/x-series)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/usecases.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-area-51-aa18250-gaming-laptop/alienware-18-area-51-aa18250-owners-manual/battery?guid=guid-085998d3-f81d-4397-b195-4fc447e3e83a&lang=en-us",
+  "label": "Dell — 18 Area-51 (AA18250) battery specs: 96 Wh, 11.7 V, ExpressCharge 2",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-area-51-aa18250-gaming-laptop/alienware-18-area-51-aa18250-owners-manual/power-requirements-for-computers-shipped-with-6-cell-96-wh-battery?guid=guid-0bd5b1fb-c60f-42dd-8a5d-60ef19fbe41d&lang=en-us",
+  "label": "Dell — 18 Area-51 (AA18250) adapter and USB PD power requirements",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-m18-r2-laptop/alienware-m18-r2-owners-manual/battery?guid=guid-f65273b2-af5e-4c69-b895-7cef2148f79d&lang=en-us",
+  "label": "Dell — m18 R2 battery specs (97 Wh, 11.4 V, charge times)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-m18-r2-laptop/alienware-m18-r2-owners-manual/power-adapter",
+  "label": "Dell — m18 R2 power adapter specs",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/usecases.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-m18-r2-laptop/alienware-m18-r2-owners-manual/power-adapter?guid=guid-f26b1c4b-c8be-4a81-9936-781588327ef5&lang=en-us",
+  "label": "Dell — m18 R2 power adapter specs",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-m18-r2-laptop/alienware-m18-r2-owners-manual/system-diagnostic-lights",
+  "label": "Dell — m18 R2 diagnostic LED codes",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-wd19-130w-dock/wd19_userguide/dell-expresscharge-and-expresscharge-boost-overview?guid=guid-291d7a27-2ccb-4f0c-8c67-45869f58918d&lang=en-us",
+  "label": "Dell — ExpressCharge and ExpressCharge Boost ratings",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

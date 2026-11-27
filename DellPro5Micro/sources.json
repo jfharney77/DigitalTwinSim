@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://dl.dell.com/content/manual28210416-dell-pro-5-micro-p5m1260-setup-and-specifications.pdf?language=en-us",
+  "label": "Dell — Setup and Specifications, PDF edition (not opened)",
+  "publisher": "dl.dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://liliputing.com/dell-pro-5-micro-is-an-intel-panther-lake-mini-pc-for-business/",
+  "label": "Liliputing — Dell Pro 5 Micro is an Intel Panther Lake mini PC for business, March 2026 (launch specifications, Dell's Copilot+ and 10%-cooler claims, availability from March 31)",
+  "publisher": "liliputing.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-p5m1260-micro/dellpro5-micro-p5m1260_ss_a00",
+  "label": "Dell — Dell Pro 5 Micro P5M1260 Setup and Specifications (confirms the product name and model number; the specification tables did not load when this twin was written)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-launches-new-mini-PC-with-up-to-64-GB-RAM-and-Intel-Panther-Lake.1258704.0.html",
+  "label": "Notebookcheck — Dell launches new mini PC with up to 64 GB RAM and Intel Panther Lake (launch report; adapter options, seen in search results only)",
+  "publisher": "notebookcheck.net",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-releases-new-mini-PC-globally-with-Intel-Panther-Lake-and-up-to-64-GB-RAM.1268798.0.html",
+  "label": "Notebookcheck — Dell releases new mini PC globally with Intel Panther Lake and up to 64 GB RAM, April 2026 (worldwide sale, prices, 2 TB maximum, no ECC option)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-5-micro-review",
+  "label": "StorageReview — Dell Pro 5 Micro review, November 2026 (model P5M1260, dimensions, processors, SO-DIMM and M.2 slots, 90 W barrel / 100 W USB-C adapters, ports, option modules, 30-minute Cinebench loop)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

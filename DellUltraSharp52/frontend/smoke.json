@@ -1,0 +1,125 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "desk",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Monitor on mains, nothing connected",
+        "Same panel, cut four ways"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=split",
+      "name": "phase-split",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Picture-by-picture — the panel becomes two",
+        "docks on the desk"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Four computers, one panel — 2 x 2",
+        "15,728,640 of 15,728,640"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The keyboard moves to laptop C; the power does not"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell UltraSharp 52 Thunderbolt Hub Monitor · U5226KW",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "The one-cable connection",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Four computers, one panel",
+        "A monitor with a desk inside it"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/four-computers-one-panel",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Four computers, one panel",
+        "Four computers, one panel — 2 x 2"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

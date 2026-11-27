@@ -22,9 +22,9 @@ compose/
   chain.py         Chain, Link, run()
   loop.py          the fixed point that closes C1+C2
   executors.py     one executor per kind of chain
-  couplings/       c1…c8: META, adapt(), check(), execute()
+  couplings/       c1…c9: META, adapt(), check(), execute()
   catalog.py       the couplings and preset chains as data, prose at reading levels 1/3/5
-  presets.py       the nine preset chains
+  presets.py       the ten preset chains
   constants.py     the numbers neither engine on either side owns
   json_adapter.py  the same couplings over recorded JSON traces
   backend/app/     the only impure edge: FastAPI, :8048
@@ -54,7 +54,7 @@ trace = run(chain("closed-loop"))
 assert_seams(trace)          # raises on a broken seam; run() only reports one
 ```
 
-## The eight seams
+## The nine seams
 
 | | Seam | What crosses | Identity |
 |---|---|---|---|
@@ -66,10 +66,91 @@ assert_seams(trace)          # raises on a broken seam; run() only reports one
 | C6 | PhysicsResilience ⇄ PhysicsDataDomain | spread rate → ransomware event; entropy alarm → detection latency | both engines agree how much is encrypted; the RTO law is unchanged |
 | C7 | PhysicsXR → PhysicsFleet | hostile site-days → a deterministic fault schedule | every injected fault is counted, and every admin hour is attributable |
 | C8 | C1–C4 → PhysicsAIFactory | the capstone, fed by real engines | fed and aggregate agree, or the gap names a cause from a closed list |
+| C9 | NvidiaMIG → NvidiaRunAI | GPU instances offered → the pool of schedulable devices | every offered device is allocated or idle, in devices and in SM slices, exactly |
 
 C1 and C2 form the closed loop. The fixed point is over whole runs, not ticks:
 fixed damping, a fixed iteration cap, a fixed convergence threshold, no
 randomness — the same chain gives the same `CoupledTrace`, byte for byte.
+
+## C9 and the NVIDIA twins
+
+C1–C8 couple scenario engines: `simulate(Scenario)` in, a per-tick trace out.
+The NVIDIA twins are narrative: `simulate()` takes nothing and returns one
+fixed trace, with pure parameterised functions beside it. C9 is the first
+coupling between two of them (`future_enhancements/47`), and it works the same
+way with different plumbing. The source trace is NvidiaMIG's as served; the
+target is NvidiaRunAI's own scheduler, `run(policy, pool_gpus, quotas)`, called
+with a pool the adapter built.
+
+**What crosses.** One MIG step says which GPU instances exist and are healthy.
+An instance is offered when its phase is neither `none` nor `faulted`, which is
+the rule NvidiaMIG's own `allocate_mig` uses. The pool is `gpus ×` that count;
+each pool slot keeps the SM slices of the instance it stands for. Quotas are
+the Run:ai twin's 12 : 12 : 8 re-apportioned to the pool by largest remainder,
+unless the chain supplies its own.
+
+**The identity, tolerance zero.** On every scheduler tick:
+
+- `gpus × instances offered == devices allocated + devices idle`. Allocated is
+  counted from the workload table and idle from the slot table, so a workload
+  bound to a slot the partition never offered, or two workloads on one slot,
+  breaks it (`test_the_seam_catches_a_scheduler_that_binds_what_was_not_offered`).
+- `gpus × SM slices offered == SM slices bound + SM slices idle`. The left side
+  is the MIG trace's slice ledger less any faulted instance.
+
+And over the day: `devices × minutes == allocated + idle device-minutes`, read
+from Run:ai's cumulative ledger. Devices and minutes are integers and slices
+are 1.0 or 2.0, so the tolerances are 0, 1e-9 (float addition) and 0.
+
+**Refused, not adjusted.** A MIG step with no instances (`whole`, `enable`) has
+no partition to hand over (`NothingOffered`). Quotas that do not add up to the
+devices offered are refused (`QuotasDoNotCoverThePool`): a quota is a guarantee
+and has to be backed by a device.
+
+**What the adapter adds, and says in the chain's notes.** The MIG twin draws one
+H100; a pool is several, all cut the same way. Run:ai's scheduler in the twin
+counts devices and treats them as interchangeable, while the partition is three
+2g.20gb instances and one 1g.20gb, so equal device counts can hold unequal
+compute; the second chart shows SM slices per project for that reason. The MIG
+story lasts seconds and the Run:ai day lasts hours, so one MIG step fixes the
+pool for the whole day and a mid-day fault is not replayed. The day's workloads
+are Run:ai's own, written for whole GPUs; only counts are carried.
+
+**One engine parameter was added.** `NvidiaRunAI/backend/app/engine.py::run`
+gained `pool_gpus` and `quotas`, both defaulting to the twin's own pool and
+projects, and it refuses quotas that do not add up to the pool. The twin's
+trace is unchanged (`test_the_run_ai_twin_is_unchanged_by_the_parameter_it_gained`,
+and NvidiaRunAI's own suite). This is the one place an engine was edited to be
+coupled; the scheduler had the pool as a module constant and no event to move it.
+
+Preset chain: `partition-to-pool` (eight GPUs × four instances = Run:ai's 32).
+
+### Proposed and not admitted
+
+The same proposal named two more seams. Neither has a real quantity that
+crosses, so neither was built. `tests/test_not_admitted.py` pins the facts each
+refusal rests on; if one of those tests fails, the reason has gone away.
+
+- **Triton's batches → a NIM's GPU time.** NvidiaNIM models a container
+  starting: profile selection, bytes downloaded, seconds to ready. It has no
+  GPU time, queue or serving capacity for a batch to land on, so "GPU-seconds
+  requested = granted + queued" would need the granted side invented. Its
+  profiles name their own backend (`vllm-…`), which is not Triton. The one
+  number that could cross is the instant the NIM turns ready, and that gives an
+  ordering, not a conserved quantity: Triton's whole story is under a second,
+  the NIM's start is hundreds, and a NIM that is not ready turns requests away
+  instead of queueing them.
+- **Kyber's busbar watts → PhysicsRackPower.** The Kyber twin's subject is a
+  megawatt on an 800 V DC busbar with no AC-to-DC conversion in the rack.
+  PhysicsRackPower is eight outlets of at most 2,000 W on three 230 V phases
+  behind 16–32 A breakers and a rack UPS: the thing the 800 V design removes.
+  At its lightest the busbar carries 300 kW, some twenty times the outlets and
+  fourteen times the breakers. C5 already refuses the busbar-fed XE9712 on the
+  same ground at 120 kW. Making it fit would mean dividing by a number neither
+  engine owns.
+
+That leaves the proposal's `quota → partition → serve` chain without a `serve`
+leg. The preset stops at the pool.
 
 ## House rules kept
 
@@ -78,8 +159,8 @@ randomness — the same chain gives the same `CoupledTrace`, byte for byte.
   module with `twinkit.testing.assert_engine_is_pure`, and pins that only
   `loader.py` touches `importlib`.
 - **The clock is in the frontend.** The playback interval lives in `App.tsx`.
-- **Engines are not edited to be coupled.** Every adapter uses events and
-  fields an engine already has. Where an engine lacks the input a seam wants,
+- **Engines are not edited to be coupled.** Every adapter in C1–C8 uses events and
+  fields an engine already has (C9 added one defaulted parameter; see above). Where an engine lacks the input a seam wants,
   the chain carries a note saying what the workaround costs (integer
   quantization, cap-as-demand, trace splicing) rather than hiding it.
 - **Numbers stay illustrative.** Coupling two illustrative engines gives an
@@ -103,13 +184,13 @@ own validations (they still run), the divergences a fed chain names, and — for
 a closed chain — a residual-per-iteration chart with a scrubber that steps
 through the loop settling.
 
-`#seams` is the eight couplings as a reference: fields read, inputs written,
+`#seams` is the nine couplings as a reference: fields read, inputs written,
 units, time base, identity, tolerance, and the pytest that asserts it, plus the
 seam constants with their sources.
 
 | Route | Returns |
 |---|---|
-| `GET /api/couplings` | the eight couplings as data, reading-leveled |
+| `GET /api/couplings` | the nine couplings as data, reading-leveled |
 | `GET /api/chains` | the preset chains, each with the body `POST /api/run/custom` takes |
 | `GET /api/run?chain=<id>` | a preset chain's `CoupledTrace` (also the liveness GET) |
 | `POST /api/run/custom` | an edited chain |
@@ -122,7 +203,7 @@ seam constants with their sources.
 file per preset chain (`frontend/static.json` enumerates the ids), so the page
 runs from files with no backend — `scripts/build_site.sh compose` then
 `scripts/smoke_static.sh compose`. `POST /api/run/custom` is deliberately
-skipped: answering an arbitrary chain needs eleven engines in the interpreter,
+skipped: answering an arbitrary chain needs thirteen engines in the interpreter,
 which is more than the in-browser bundle carries. Hosted, the page serves the
 presets and says why a custom chain needs a server.
 
@@ -167,3 +248,14 @@ model. Any larger gap must name a cause from a closed list (`stall_power`,
   — were added to the closed list while building C8: the design's four could
   not name gaps the chain actually produces, and an unexplained divergence
   fails the test rather than being rounded away.
+- **Narrative twins load without `constants.py`.** `loader.NARRATIVE_COMPONENTS`
+  (NvidiaMIG, NvidiaRunAI) names twins whose `simulate()` takes no scenario.
+  `EngineHandle.constants` is `None` for them and the scenario-shaped members
+  (`Scenario`, `validate`, `runner.run_engine`) are not used; C9's executor calls
+  the engines' own pure functions.
+- **A fourth time unit, `min`.** Run:ai's scheduler ticks in minutes at uneven
+  intervals (0, 60, …, 430, 431, …, 780). `Stage.time_unit` and
+  `CoupledTrace.time_unit` accept `"min"`, and C9's timeline carries the minute
+  of each tick as `t` instead of an index.
+- **Two of the three NVIDIA couplings in `future_enhancements/47` were not
+  built.** See "Proposed and not admitted".

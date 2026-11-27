@@ -1,0 +1,127 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pixels",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Every pixel rendered — 20 frames a second",
+        "Same second, seven settings"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=generate",
+      "name": "phase-generate",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Three frames generated for each one rendered — 1 pixel in 16",
+        "1 in 16",
+        "124,416,000 rendered + 373,248,000 upscaled + 1,492,992,000 generated = 1,990,656,000"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The cost: input is read 60 times a second, not 240",
+        "60 Hz / 240 Hz"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A heavier scene: Dynamic Multi Frame Generation shifts to 6X",
+        "1 in 24"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA DLSS 4.5 · Super Resolution, Ray Reconstruction, Multi Frame Generation",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Super Resolution mode",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One pixel in sixteen",
+        "One second of 4K, drawn the ordinary way"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/one-pixel-in-sixteen",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One pixel in sixteen",
+        "Three frames generated for each one rendered — 1 pixel in 16"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

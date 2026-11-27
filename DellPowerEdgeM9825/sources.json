@@ -1,0 +1,110 @@
+[
+ {
+  "url": "https://serverflow.ru/blog/novosti/dell-pokazala-servery-poweredge-18-go-pokoleniya-na-baze-amd-epyc-venice-9006/",
+  "label": "Serverflow — Dell 18th-generation PowerEdge on AMD EPYC Venice (third-party; source of the two-socket and 8 TB per socket figures)",
+  "publisher": "serverflow.ru",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~10~dell-servers-storage-at-ocp.htm",
+  "label": "Dell press release — Dell servers and storage at OCP (October 2024): M7725 in the IR7000, 64 or 72 two-socket nodes, 24K–27K cores per rack, liquid on CPUs and air for the rest",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~05~dell-technologies-reimagines-the-modern-data-center-for-the-ai-era.htm",
+  "label": "Dell press release — Dell Technologies Reimagines the Modern Data Center for the AI Era (May 19, 2026): M9825 liquid-cooled, 6th Gen AMD EPYC, factory-integrated IR7000 racks, available 2H 2026",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-m7725",
+  "label": "Dell — PowerEdge M7725 product page (M7701 1OU chassis, EPYC 9005, iDRAC 10)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ca/products/servers/technical-support/poweredge-m7725-spec-sheet.pdf",
+  "label": "Dell — PowerEdge M7725 specification sheet (IR7000, 1OU enclosure of two nodes, 6 × 5,500 W power shelf)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.heise.de/en/news/Dell-PowerEdge-Up-to-70-percent-more-performance-for-data-centers-11303892.html",
+  "label": "heise online — Dell PowerEdge: up to 70 percent more performance for data centers (May 2026)",
+  "publisher": "heise.de",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-showcases-upcoming-epyc-venice-poweredge-systems-adds-new-5-8pb-powerstore-elite/",
+  "label": "ServeTheHome — Dell Showcases Upcoming EPYC Venice PowerEdge Systems (May 22, 2026): M9825 for high-density liquid-cooled installations in IR7000 racks",
+  "publisher": "servethehome.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-expands-powerstore-poweredge-powerprotect-and-automation-portfolio-for-ai-era-data-centers",
+  "label": "StorageReview — Dell Expands PowerStore, PowerEdge, PowerProtect, and Automation Portfolio (May 2026)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techspot.com/news/108319-amd-unveils-epyc-venice-256-cores-2nm-process.html",
+  "label": "TechSpot — AMD unveils 2nm EPYC Venice with 256 cores",
+  "publisher": "techspot.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

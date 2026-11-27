@@ -1,0 +1,201 @@
+"""Data models for the Dell thin-client digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, userDataOnDeviceMb,
+pixelsDownMbps, ...), so the React frontend can consume responses directly.
+
+Alias gotcha (see CLAUDE.md): the hero counter ``user_data_on_device_mb``
+camelizes to ``userDataOnDeviceMb``, which matches ``frontend/src/types.ts``,
+but it is pinned with an explicit alias anyway so a change to the alias
+generator cannot silently rename it. The other unit-suffixed fields
+(``session_data_mb``, ``device_config_kb``, ``frames_in_ram_mb``,
+``pixels_down_mbps``, ``input_up_kbps``, ``round_trip_ms``) were checked by
+hand against the TypeScript types.
+
+The subject is a *session*, not a power-on: a Dell Pro Micro Thin Client
+running Dell ThinOS 10, managed by Wyse Management Suite, showing a desktop
+that runs somewhere else. The hero counter ``userDataOnDeviceMb`` exists to
+be zero on every step while the session demonstrably does work, which is
+counted on the far side of the network link.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel, camel
+
+RegionKind = Literal[
+    # On the desk
+    "display",   # the monitor: where the pixels land
+    "input",     # keyboard and mouse: where the keystrokes start
+    "os",        # Dell ThinOS 10 and its broker / protocol clients
+    "soc",       # Intel N150 + DDR5: decodes the pixel stream, holds frames in RAM
+    "flash",     # UFS / M.2 storage: the OS image, policy and certificates
+    "trust",     # UEFI Secure Boot + TPM: checks the image before it runs
+    # Between
+    "link",      # the network: the only thing joining the two sides
+    # Control plane
+    "wms",       # Wyse Management Suite: policy, packages, firmware
+    "identity",  # the identity provider: password + second factor
+    "broker",    # the connection broker: which desktop is yours
+    # Where the desktop runs
+    "gateway",   # the display-protocol gateway: pixels out, input in
+    "desktop",   # the virtual desktop itself
+    "host",      # the servers the desktops run on
+    "userdata",  # profile and file storage: where the work is kept
+]
+
+# Which side of the link a region is on. The renderer outlines each zone from
+# this field, so the boundary the twin is about is data.
+Zone = Literal["endpoint", "network", "control", "datacentre"]
+
+# A session's life, in order. Phases never regress.
+SessionPhase = Literal[
+    "off",        # powered off: an OS image and a policy, nothing of the user's
+    "boot",       # Secure Boot checks the ThinOS image, then runs it
+    "checkin",    # the device checks in to WMS and confirms its policy
+    "signin",     # the user authenticates; the broker names their desktop
+    "connect",    # the display protocol starts; the first frame arrives
+    "work",       # keystrokes up, pixels down; a file is saved, far away
+    "drop",       # the link drops: the work pauses, nothing is lost
+    "resume",     # the link returns: the same session, as it was left
+    "powerloss",  # the plug is pulled mid-sentence
+    "empty",      # afterwards: the device holds what it held at the start
+]
+
+# The desktop session as the datacentre sees it.
+SessionStatus = Literal["none", "active", "disconnected"]
+
+
+class Photo(CamelModel):
+    """An image; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class StackRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    # Which side of the link the region sits on.
+    zone: Zone
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class StackAnatomy(CamelModel):
+    """The endpoint, the link and the datacentre, annotated.
+    ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[StackRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class SessionState(CamelModel):
+    """One moment of the session's life; pure data the renderer consumes."""
+
+    step: int
+    phase: SessionPhase
+    label: str
+    description: str
+    # Region ids on the map lit at this step.
+    active_regions: list[str]
+    device_powered: bool
+    link_up: bool
+    session_status: SessionStatus
+    # The hero counter: megabytes of the user's data persisted on the thin
+    # client. Computed by the engine's data ledger, and zero on every step.
+    user_data_on_device_mb: float = camel("userDataOnDeviceMb", ge=0)
+    # The same ledger's other column: user data written in the datacentre
+    # since the session began. This is the proof that work happened.
+    session_data_mb: float = Field(ge=0)
+    # Files the user has saved (they land in the datacentre).
+    files_saved: int = Field(ge=0)
+    # Keystrokes typed since the last save, held in the open document inside
+    # the desktop session, which is on the far side of the link.
+    unsaved_keystrokes_held: int = Field(ge=0)
+    # What the device *does* persist: the policy and certificates WMS gave
+    # it. Configuration, not user data. Illustrative size.
+    device_config_kb: float = Field(ge=0)
+    # The picture on screen, held in volatile memory while it is shown.
+    frames_in_ram_mb: float = Field(ge=0)
+    # The display protocol's two directions. Illustrative.
+    pixels_down_mbps: float = Field(ge=0)
+    input_up_kbps: float = Field(ge=0)
+    # Round trip from key press to changed pixel; 0 with no live session.
+    round_trip_ms: float = Field(ge=0)
+    # The honest cost: seconds the user could not work because the link was
+    # down. Cumulative. Illustrative.
+    work_paused_seconds: int = Field(ge=0)
+    # UI dwell ticks; the link drop gets the most.
+    cycle_cost: int = 1
+
+
+class SessionResponse(CamelModel):
+    trace: list[SessionState]
+    # The on-disk config the device holds before and after (illustrative).
+    device_config_kb: float
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

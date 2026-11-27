@@ -1,0 +1,136 @@
+# DellDataLakehouse — federated-query digital twin
+
+A digital twin of the **Dell Data Lakehouse** and its **Dell Data Analytics
+Engine, powered by Starburst**. Starburst is a commercial distribution of
+Trino, the open-source distributed SQL engine: one coordinator that parses,
+plans and schedules, and workers that scan and compute. Dell runs it on
+PowerEdge R660-based nodes (DDAE660) with Dell S3-compatible object storage
+(ECS, ObjectScale or PowerScale) under tables in open formats (Apache
+Iceberg, Delta Lake, Hudi), and reaches outside the lake through connectors,
+50+ by Dell's count. Dell launched the product in March 2024. Its current
+spec sheet (April 2026) is titled **Dell AI Data Platform**, where this
+engine sits beside a Spark-based Data Processing Engine, a Data Search Engine
+and a Data Orchestration Engine; the support documentation still says Dell
+Data Lakehouse.
+
+## The one idea
+
+**The query travels to the data.** The traditional way to ask one question
+across several systems is to copy all of them into a warehouse first. A
+federated engine holds no data: it sends each source the part of the question
+that source can answer, and only matching rows come back.
+
+The trace follows one SQL statement across three sources and keeps a ledger
+at the network boundary:
+
+| Source | At rest | Pushdown | Left at source | Moved |
+|---|---|---|---|---|
+| Iceberg table on Dell object storage | 24,000 M rows, 4,800 GB | partition pruning + column projection | 22,000 M | 2,000 M rows, 48 GB |
+| PostgreSQL database | 40 M rows, 20 GB | predicate sent as remote SQL | 32 M | 8 M rows, 0.32 GB |
+| CSV files in a data lake | 600 M rows, 90 GB | none | 0 | 600 M rows, 90 GB |
+
+`copiedToWarehouseGb` is the hero counter and exists to be 0 on every step.
+`warehouseCopyAvoidedGb` (4,910) is what an extract-and-load design would
+have copied first. Of 4,910 GB at rest, 138.32 GB moves.
+
+The costs are in the trace, not hidden:
+
+- **A source without pushdown ships everything.** The CSV table is 1.8% of
+  the bytes at rest and 65% of the bytes moved, and its scan is the unique
+  longest stage.
+- **The join still happens somewhere.** No source holds all three tables, so
+  the join runs in worker memory, with no source lit.
+- Pushdown is real load on the source database, and the engine keeps nothing
+  between queries, so a repeated query pays again.
+
+Table sizes, selectivities, the split size and timings are illustrative. The
+mechanisms are the ones Trino documents. The three scans are drawn one after
+another; a real engine runs them concurrently. Dynamic filtering is named
+and not modelled.
+
+## What it shows
+
+- **Federated query** (`/`) — the trace: idle, parse, plan, pushdown, three
+  scans, the engine-side join, the result, the closed ledger.
+- **Inside the lakehouse** (`/#anatomy`) — client, coordinator and catalog,
+  four workers, the network strip, three sources with object storage under
+  the lake table, and the warehouse copy drawn dashed and never lit.
+- **Components & options** (`/#components`) — platform, engine, compute
+  nodes, storage, table formats, connectors, pushdown and pruning,
+  acceleration, governance, clients, and vendor claims with their basis.
+- **Use cases** (`/#usecases`) — joining the lake to a live database without
+  an ETL project; finding and fixing the one source that ships everything; a
+  governed SQL endpoint for analysts and AI agents.
+- **Guided tour** (`/#tour`) — nine narrated beats; signature step
+  `query-travels-to-data`.
+
+Deep links: `#phase=<name>`, `#step=N`, `#tour/<stepId>`.
+
+## Run
+
+```
+./DellDataLakehouse/scripts/start_all.sh   # backend :8058, frontend :5231
+./DellDataLakehouse/scripts/stop_all.sh
+```
+
+Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+Frontend build: `cd frontend && npm run build`
+
+Vite proxies `/api` to `http://localhost:8058`. The trace endpoint is
+`GET /api/query`, returning `QueryResponse`: the trace, the per-source
+`ledger` it is computed from, and the `sql` text.
+
+## Key invariants (backend/tests/)
+
+- Engine purity (AST-checked, `random` banned); the playback clock lives in
+  `App.tsx`.
+- Phase order `idle→parse→plan→pushdown→scan→join→result→done` never
+  regresses.
+- **Nothing is ever copied into a warehouse**: `copiedToWarehouseGb == 0` on
+  every step and the ghost region is never lit, while 4,910 GB is
+  demonstrably in scope and real rows move.
+- **The ledger closes exactly**: per source, rows left + rows moved = rows at
+  rest; on every step left + moved ≤ scope, with equality on the last.
+- **A source without pushdown ships everything**: 0 rows left behind, whole
+  rows moved; and every row the engine discards came from that source.
+- **The no-pushdown scan is the unique longest stage** (`cycleCost`).
+- **The join happens at the engine**: no source and no network lit; nothing
+  new crosses the boundary.
+- Nothing moves before the scan; pushdown is decided before any row is read;
+  workers light as a set of four.
+- Geometry (`test_anatomy.py`): every source strictly right of the network
+  strip and every engine part strictly left; the coordinator left of the
+  workers, off the scan path; workers identical; the object store directly
+  under its table; the ghost warehouse on the engine's side.
+
+## Honesty notes
+
+- "90% faster time to insight" and "53% lower TCO" are from Starburst's March
+  2024 launch post, with no published basis; Dell repeats "up to 90% faster".
+  The Warp Speed and GPU figures are Dell's claims. None is reproduced here.
+- Not published, and so not stated: minimum and maximum worker counts, the
+  exact GA day in March 2024, per-version feature lists (release notes are
+  behind a sign-in), and whether the agentic features and the Data Search
+  Engine have shipped. Unity Catalog support in Dell's build could not be
+  confirmed.
+
+## Cross-references
+
+- `DellExascale/` — the coordinator here resembles that twin's metadata
+  server (plan once, then step out of the read path), with one difference
+  stated in the trace: the result returns through the coordinator.
+- `DellPowerScale/` — one of the storage options; data on OneFS can be
+  queried in place over S3 or HDFS.
+- `DellObjectScale/initial_spec.md` — the object store under the tables.
+- `DellAIDataPlatform/initial_spec.md` — the retrieval side of the same
+  platform (a question becoming a cited answer); this twin is the SQL side.
+- `PhysicsData/` — the pipeline as a constraint simulator; its "up to 6x"
+  toggle is the GPU claim listed in this twin's catalog.
+
+## Sources
+
+Carried in the anatomy's `sources`: Dell's AI Data Platform spec sheet and
+documentation index, dell.starburst.io, Starburst's launch post, Dell's Warp
+Speed and July 2026 blogs, Blocks & Files and TechTarget coverage, and the
+Trino documentation for concepts, pushdown, the PostgreSQL and Iceberg
+connectors and dynamic filtering.

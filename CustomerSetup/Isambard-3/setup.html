@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Isambard 3 — customer setup twin</title>
+<link rel="stylesheet" href="../shared/setup.css" />
+<style>
+  :root { --cpu: #8fd14f; --fabric: #4f7cff; --store: #ffb347; --air: #3fd2c7; --macs: #b18cff; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="crumb"><a href="../index.html">CustomerSetup</a></nav>
+  <div class="level-control"></div>
+  <h1>Isambard 3, Bristol</h1>
+  <p class="lede lvl-standard">
+    Isambard 3 is a CPU-only supercomputer hosted by the University of Bristol for the GW4
+    universities (Bath, Bristol, Cardiff, Exeter). Hewlett Packard Enterprise built it, not
+    Dell: six racks of 64 air-cooled HPE Cray XD224 servers, 384 nodes in all, each
+    carrying one NVIDIA Grace CPU Superchip with 144 Arm Neoverse V2 cores and 256 GB of
+    LPDDR memory, for 55,296 cores. The nodes are joined by HPE Slingshot 11 at 200 Gb/s
+    and share a 2 PiB Cray ClusterStor E1000 Lustre file system. It has been in service
+    since January 2025.
+  </p>
+  <p class="lede lvl-novice">
+    Isambard 3 is a supercomputer in Bristol, England, shared by four universities (Bath,
+    Bristol, Cardiff and Exeter, together called GW4). It was built by Hewlett Packard
+    Enterprise (HPE), not by Dell. It has no graphics processors (GPUs) at all: it is 384
+    servers in six cabinets, and each server holds one NVIDIA part called a Grace CPU
+    Superchip, which is two processors and their memory on a single board. That gives
+    55,296 processor cores. A fast network joins the servers so they can work on one
+    problem together, and a shared storage system holds the data. Researchers have used
+    it since January 2025.
+  </p>
+  <p class="lede lvl-standard">
+    The other pages in this section draw Dell deployments. This one is here because the
+    repo's <code>NvidiaGraceCPU</code> twin cites Isambard 3 as its use case, so the page
+    is anchored on that twin. No Dell hardware is reported in this machine. The three Dell
+    twins below are stand-ins for the idea behind an HPE part, are tagged representative,
+    and are drawn dashed.
+  </p>
+  <p class="lede lvl-novice">
+    Most pages in this section show machines Dell built. This one is different. It is
+    here because one of this repository's interactive models, the one for the NVIDIA Grace
+    processor, uses Isambard 3 as its real-world example. Nothing in Isambard 3 is
+    reported to be Dell hardware. Where this page points at a Dell model, it is only
+    because that model explains a similar idea, and those boxes are drawn with dashed
+    outlines to say so.
+  </p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 1060 560" role="img" aria-label="Isambard 3 setup diagram: six racks of Grace CPU nodes under a Slingshot interconnect, beside Lustre storage and an air-cooled modular datacentre">
+      <rect x="0" y="0" width="1060" height="560" fill="var(--bg)"/>
+
+      <g data-wt="title">
+        <text x="20" y="30" fill="var(--txt)" font-size="15">ISAMBARD 3 — built by HPE · 384 Grace CPU Superchip nodes · 55,296 Arm cores · no GPUs</text>
+      </g>
+
+      <g data-wt="fabric">
+        <rect x="20" y="55" width="1020" height="85" rx="6" fill="var(--panel)" stroke="var(--fabric)" stroke-dasharray="6 4"/>
+        <text x="36" y="81" fill="var(--fabric)" font-size="13">HPE SLINGSHOT 11 INTERCONNECT — 200 Gb/s, Dragonfly topology, one Cassini NIC per node</text>
+        <text x="36" y="101" fill="var(--txt-dim)" font-size="11">an HPE product with no twin in this repo; the switch layout is not drawn because no source describes it</text>
+        <text x="36" y="121" fill="var(--txt)" font-size="11">stand-in twin (dashed): DellPowerSwitchSN6000 — a leaf/spine Ethernet fabric kept lossless under congestion. Not Slingshot, not Dragonfly.</text>
+      </g>
+
+      <g data-wt="racks">
+        <rect x="20" y="170" width="700" height="260" rx="6" fill="var(--panel)" stroke="var(--cpu)"/>
+        <text x="36" y="196" fill="var(--cpu)" font-size="13">SIX RACKS OF HPE CRAY XD224 SERVERS — air-cooled</text>
+        <rect x="466" y="182" width="100" height="20" rx="10" fill="var(--bg)" stroke="var(--cpu)"/>
+        <text x="478" y="196" fill="var(--cpu)" font-size="10">6 of 6 racks</text>
+        <rect x="574" y="182" width="134" height="20" rx="10" fill="var(--bg)" stroke="var(--cpu)"/>
+        <text x="586" y="196" fill="var(--cpu)" font-size="10">4 of 64 nodes each</text>
+        <g fill="none" stroke="var(--cpu)">
+          <rect x="36"  y="214" width="100" height="150" rx="4"/>
+          <rect x="148" y="214" width="100" height="150" rx="4"/>
+          <rect x="260" y="214" width="100" height="150" rx="4"/>
+          <rect x="372" y="214" width="100" height="150" rx="4"/>
+          <rect x="484" y="214" width="100" height="150" rx="4"/>
+          <rect x="596" y="214" width="100" height="150" rx="4"/>
+        </g>
+        <g font-size="10" fill="var(--cpu)">
+          <text x="44" y="231">RACK 1</text><text x="156" y="231">RACK 2</text><text x="268" y="231">RACK 3</text>
+          <text x="380" y="231">RACK 4</text><text x="492" y="231">RACK 5</text><text x="604" y="231">RACK 6</text>
+        </g>
+        <g fill="none" stroke="var(--txt-dim)">
+          <rect x="44" y="240" width="84" height="22" rx="3"/><rect x="44" y="268" width="84" height="22" rx="3"/><rect x="44" y="296" width="84" height="22" rx="3"/><rect x="44" y="324" width="84" height="22" rx="3"/>
+          <rect x="156" y="240" width="84" height="22" rx="3"/><rect x="156" y="268" width="84" height="22" rx="3"/><rect x="156" y="296" width="84" height="22" rx="3"/><rect x="156" y="324" width="84" height="22" rx="3"/>
+          <rect x="268" y="240" width="84" height="22" rx="3"/><rect x="268" y="268" width="84" height="22" rx="3"/><rect x="268" y="296" width="84" height="22" rx="3"/><rect x="268" y="324" width="84" height="22" rx="3"/>
+          <rect x="380" y="240" width="84" height="22" rx="3"/><rect x="380" y="268" width="84" height="22" rx="3"/><rect x="380" y="296" width="84" height="22" rx="3"/><rect x="380" y="324" width="84" height="22" rx="3"/>
+          <rect x="492" y="240" width="84" height="22" rx="3"/><rect x="492" y="268" width="84" height="22" rx="3"/><rect x="492" y="296" width="84" height="22" rx="3"/><rect x="492" y="324" width="84" height="22" rx="3"/>
+          <rect x="604" y="240" width="84" height="22" rx="3"/><rect x="604" y="268" width="84" height="22" rx="3"/><rect x="604" y="296" width="84" height="22" rx="3"/><rect x="604" y="324" width="84" height="22" rx="3"/>
+        </g>
+        <g font-size="9" fill="var(--txt-dim)">
+          <text x="50" y="255">Grace node</text><text x="50" y="283">Grace node</text><text x="50" y="311">Grace node</text><text x="50" y="339">Grace node</text>
+          <text x="162" y="255">Grace node</text><text x="274" y="255">Grace node</text><text x="386" y="255">Grace node</text><text x="498" y="255">Grace node</text><text x="610" y="255">Grace node</text>
+        </g>
+        <text x="36" y="386" fill="var(--txt-dim)" font-size="11">each node: one Grace CPU Superchip · 2 x 72 Neoverse V2 cores · 256 GB LPDDR on the module (240 GB usable)</text>
+        <text x="36" y="402" fill="var(--txt-dim)" font-size="11">no DIMM slots · 2 x 1.92 TB M.2 local scratch · 6 x 64 = 384 nodes · 384 x 144 = 55,296 cores</text>
+        <text x="36" y="420" fill="var(--txt)" font-size="11">twin: NvidiaGraceCPU — the memory is on the module (its figures are its own, not Isambard's)</text>
+      </g>
+
+      <g data-wt="storage">
+        <rect x="750" y="170" width="290" height="120" rx="6" fill="var(--panel)" stroke="var(--store)" stroke-dasharray="6 4"/>
+        <text x="766" y="196" fill="var(--store)" font-size="13">CRAY CLUSTERSTOR E1000</text>
+        <text x="766" y="216" fill="var(--txt-dim)" font-size="11">2 PiB Lustre file system, mounted</text>
+        <text x="766" y="232" fill="var(--txt-dim)" font-size="11">on every node (HPE storage)</text>
+        <text x="766" y="256" fill="var(--txt)" font-size="11">stand-in twin (dashed): DellExascale</text>
+        <text x="766" y="272" fill="var(--txt-dim)" font-size="11">a parallel file system. Not Lustre.</text>
+      </g>
+
+      <g data-wt="cooling">
+        <rect x="750" y="310" width="290" height="120" rx="6" fill="var(--panel)" stroke="var(--air)" stroke-dasharray="6 4"/>
+        <text x="766" y="336" fill="var(--air)" font-size="13">AIR-COOLED MODULAR DATACENTRE</text>
+        <text x="766" y="356" fill="var(--txt-dim)" font-size="11">the compute nodes were announced at</text>
+        <text x="766" y="372" fill="var(--txt-dim)" font-size="11">under 270 kW; all of it leaves as heat</text>
+        <text x="766" y="396" fill="var(--txt)" font-size="11">stand-in twin (dashed): R760Thermal</text>
+        <text x="766" y="412" fill="var(--txt-dim)" font-size="11">one air-cooled Dell box. Not an XD224.</text>
+      </g>
+
+      <g data-wt="macs">
+        <rect x="20" y="450" width="330" height="90" rx="6" fill="var(--panel)" stroke="var(--macs)"/>
+        <text x="36" y="476" fill="var(--macs)" font-size="13">MACS — comparison partitions</text>
+        <text x="36" y="496" fill="var(--txt-dim)" font-size="11">Intel and AMD nodes, mostly 2 per partition,</text>
+        <text x="36" y="512" fill="var(--txt-dim)" font-size="11">on the same interconnect and file system</text>
+        <text x="36" y="530" fill="var(--txt-dim)" font-size="10">no twin; partition count not drawn</text>
+      </g>
+
+      <g data-wt="flows">
+        <path d="M370 170 v -30" fill="none" stroke="var(--fabric)" stroke-width="2"/>
+        <path d="M750 230 h -30" fill="none" stroke="var(--store)" stroke-width="2"/>
+        <path d="M750 370 h -30" fill="none" stroke="var(--air)" stroke-width="2"/>
+        <path d="M185 450 v -20" fill="none" stroke="var(--macs)" stroke-width="2"/>
+      </g>
+
+      <g data-wt="footer">
+        <rect x="370" y="450" width="670" height="90" rx="6" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="386" y="476" fill="var(--txt-dim)" font-size="11">Solid outline: stated by a source. Dashed outline: the block is real and sourced, but the twin</text>
+        <text x="386" y="492" fill="var(--txt-dim)" font-size="11">named in it is a Dell model standing in for an HPE part.</text>
+        <text x="386" y="514" fill="var(--txt-dim)" font-size="11">Positions, link lines and the four nodes per rack are this page's drawing, not a floor plan.</text>
+        <text x="386" y="530" fill="var(--txt-dim)" font-size="11">System vendor: Hewlett Packard Enterprise. Processor: NVIDIA. Cores: Arm.</text>
+      </g>
+    </svg>
+    <div id="walkthrough" class="walkthrough"></div>
+  </div>
+  <script>
+    window.WALKTHROUGH = [
+      { focus: ["title", "racks"],
+        text: "Start with one node. Each of the 384 HPE Cray XD224 servers carries one NVIDIA Grace CPU Superchip: two 72-core processors and 256 GB of LPDDR memory on a single module, with no DIMM slots. That module is the subject of the NvidiaGraceCPU twin." },
+      { focus: ["racks"],
+        text: "Sixty-four nodes fill a rack and six racks make the machine: 384 nodes, 55,296 cores. The twin fills its own illustrative rack to 33 nodes inside a 20,000 W budget; Isambard's racks are denser, and the twin's figures are not Isambard's." },
+      { focus: ["racks", "cooling", "flows"],
+        text: "The servers are air-cooled and sit in an air-cooled modular datacentre. NVIDIA announced the compute nodes at under 270 kW, which is about 700 W per node by division. The R760Thermal app is a different, Dell server, shown only for how an air-cooled box turns watts into heat and fan speed." },
+      { focus: ["fabric", "racks", "flows"],
+        text: "HPE Slingshot 11 joins the nodes at 200 Gb/s in a Dragonfly topology, one network card per node. This repo has no Slingshot twin. The SN6000 twin is a Dell leaf/spine Ethernet fabric, included for the general problem of keeping a cluster network lossless under congestion." },
+      { focus: ["storage", "racks", "flows"],
+        text: "A 2 PiB Cray ClusterStor E1000 serves one Lustre file system to every node. The Exascale twin models a different parallel file system; what carries over is the idea of many servers streaming to a client at once." },
+      { focus: ["macs", "fabric", "storage"],
+        text: "Beside the main machine sits the Multi-Architecture Comparison System: small Intel and AMD partitions on the same interconnect and file system, which the operators use to compare processors like for like." },
+      { focus: ["title", "racks", "fabric", "storage", "cooling", "macs", "flows", "footer"],
+        text: "The whole machine: built by HPE, hosted by the University of Bristol for GW4, in service since January 2025. One block has a twin of the real part; three have Dell stand-ins, drawn dashed." },
+      ];
+  </script>
+
+  <h2>Blocks in this drawing, and the twins behind them</h2>
+  <table>
+    <tr><th>Block</th><th>Twin in this repo</th><th>Basis</th><th>Open it</th></tr>
+    <tr data-wt-ref="racks">
+      <td>Grace CPU Superchip nodes (384, in six racks)</td>
+      <td><code>NvidiaGraceCPU/</code> — the module itself: two processors and their LPDDR memory on one board, zero DIMM slots, and a rack filled against a power budget. Its first use case is Isambard 3. The twin's node (480 GB, 600 W) and rack (33 nodes, 20,000 W) are illustrative; Isambard's nodes have 256 GB and sit 64 to a rack.</td>
+      <td><span class="basis sourced">sourced</span></td>
+      <td><a href="http://localhost:5275/" data-twin-port="5275" data-twin-start="NvidiaGraceCPU" data-twin-trace="watts">localhost:5275</a> · <a href="http://localhost:5275/#anatomy">node anatomy</a> · <a href="http://localhost:5275/#usecases">use cases</a></td>
+    </tr>
+    <tr data-wt-ref="fabric">
+      <td>HPE Slingshot 11 interconnect</td>
+      <td><code>DellPowerSwitchSN6000/</code> — a Dell Ethernet leaf/spine fabric that stays lossless under congestion. A stand-in: Slingshot is HPE's interconnect and Isambard 3's topology is Dragonfly, which this twin does not draw.</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5185/" data-twin-port="5185" data-twin-start="DellPowerSwitchSN6000" data-twin-trace="fabric">localhost:5185</a> · <a href="http://localhost:5185/#anatomy">fabric anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="storage">
+      <td>Cray ClusterStor E1000 (2 PiB Lustre)</td>
+      <td><code>DellExascale/</code> — a Dell parallel file system in which the client learns where the data lives and then reads from every data server at once. A stand-in: Isambard 3's file system is Lustre on HPE storage.</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5184/" data-twin-port="5184" data-twin-start="DellExascale" data-twin-trace="datapath">localhost:5184</a> · <a href="http://localhost:5184/#anatomy">data-path anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="cooling">
+      <td>Air cooling, node and datacentre</td>
+      <td><code>DellPowerEdgeR760Thermal/</code> — one air-cooled Dell 2U server: power becomes heat, and fans answer at a cubic price. A stand-in: the XD224 is a different server with a different processor, and the datacentre's own cooling plant is not modelled anywhere in this repo.</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5203/" data-twin-port="5203" data-twin-start="DellPowerEdgeR760Thermal" data-twin-trace="simulate">localhost:5203</a></td>
+    </tr>
+  </table>
+
+  <h2>What the twins would show you</h2>
+  <p class="lede lvl-standard">
+    Each link opens a twin paused at the step that carries this setup's story
+    (the twin must be running; the trace loads at that step). Only the first group
+    models a part Isambard 3 contains.
+  </p>
+  <p class="lede lvl-novice">
+    Each link opens one of the interactive models paused at the moment that matters for
+    this story. The model has to be running first (see the chips above). Only the Grace
+    links show a part that is really inside Isambard 3; the rest show a similar idea on
+    Dell equipment.
+  </p>
+  <ul>
+    <li><a href="http://localhost:5275/#phase=seat">Grace at the first node racked</a> — zero DIMM slots and zero gigabytes upgradable, before any power is applied. True of all 384 Isambard nodes.</li>
+    <li><a href="http://localhost:5275/#phase=load">Grace at full load</a> — the twin's node ledger: 468 W of cores, 32 W of memory, 100 W for the rest. Illustrative; the sourced comparison is under 270 kW across 384 nodes.</li>
+    <li><a href="http://localhost:5275/#phase=fill">Grace filling the rack</a> — 33 nodes inside the twin's 20,000 W budget against 27 with DIMMs. Isambard 3 racks 64 nodes; the budget is the twin's.</li>
+    <li><a href="http://localhost:5275/#phase=swap">Grace replacing a module</a> — a memory fault takes the whole module, cores included. The cost of having no slots, on any machine built this way.</li>
+    <li><a href="http://localhost:5275/#tour/memory-on-the-module">Grace guided tour, at its signature step</a> — the memory is on the module.</li>
+    <li><a href="http://localhost:5185/#phase=congestion">SN6000 under congestion</a> (stand-in) — the busiest link near full and nothing dropped. The general problem any cluster interconnect has to solve, shown on a Dell Ethernet fabric.</li>
+    <li><a href="http://localhost:5184/#phase=layout">Exascale handing out the layout</a> (stand-in) — the client asks once where the data lives, then reads from the data servers directly.</li>
+    <li><a href="http://localhost:5184/#phase=checkpoint">Exascale under a checkpoint burst</a> (stand-in) — a whole job writing its state at once, the load a scientific file system is sized for.</li>
+    <li><a href="http://localhost:5203/#scenario=fan-feedback">R760Thermal, fan-power feedback</a> (stand-in) — what air cooling costs in watts as a server works harder.</li>
+  </ul>
+
+  <div class="note">
+    <span class="lvl-standard">
+    What the sources state. The system was built by Hewlett Packard Enterprise, not Dell,
+    and no source reports Dell hardware in it. From the operators' 2025 paper: six racks of
+    64 air-cooled HPE Cray XD224 servers; 384 nodes; one Grace CPU Superchip per node with
+    144 Neoverse V2 cores; 55,296 cores; 256 GB of LPDDR per node (240 GB usable); two
+    1.92 TB M.2 drives per node; Slingshot 11 at 200 Gb/s in a Dragonfly topology with one
+    Cassini card per node; a 2 PiB Cray ClusterStor E1000 Lustre file system; an air-cooled
+    modular datacentre in Bristol; the comparison partitions; service from January 2025.
+    From the University of Bristol: the £10 million UK Research and Innovation award, the
+    GW4 partnership with HPE, NVIDIA and Arm, and the site at the National Composites
+    Centre on the Bristol and Bath Science Park. From NVIDIA's May 2023 announcement, as
+    expectations at the time: under 270 kW, about 2.7 petaflops of peak double-precision
+    performance, and six times the performance and energy efficiency of Isambard 2.
+    What this page invents: the positions of the blocks, the link lines, four nodes drawn
+    per rack, and the roughly 700 W per node, which is 270 kW divided by 384. Every figure
+    quoted from a twin (600 W, 33 nodes, 20,000 W, 480 GB) is that twin's illustration. The
+    three Dell twins model different products from the HPE parts they stand beside.
+    </span>
+    <span class="lvl-novice">
+    What has actually been published. HPE built this computer; Dell did not, and nobody
+    reports any Dell equipment in it. The people who run it wrote a paper in 2025 that
+    gives the numbers used here: six cabinets of 64 servers, one Grace Superchip in each,
+    55,296 cores, 256 GB of memory per server, the Slingshot network, the Lustre storage
+    system, air cooling, and a start date of January 2025. The University of Bristol
+    reported the £10 million of funding and the location. NVIDIA said in 2023 that it
+    expected the processors to use under 270 kilowatts. What we made up for the drawing:
+    where the boxes sit, the lines between them, and showing only four servers per
+    cabinet. The numbers inside the Grace model (600 watts, 33 servers per cabinet) belong
+    to that model, not to Isambard 3. The three dashed boxes point at models of Dell
+    products that work on a similar idea; they are not the products Isambard 3 uses.
+    </span>
+  </div>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://cug.org/proceedings/cug2025_proceedings/includes/files/pap139s2-file1.pdf">Green, Gilham, Wishart, Alam and McIntosh-Smith — Evaluation of the NVIDIA Grace Superchip in the HPE/Cray XD Isambard 3 supercomputer (Cray User Group 2025, ACM)</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-grace-drives-wave-of-new-energy-efficient-arm-supercomputers">NVIDIA — Grace drives wave of new energy-efficient Arm supercomputers (May 21, 2023)</a></li>
+    <li><a href="https://www.bristol.ac.uk/news/2023/may/isambard-3-investment.html">University of Bristol — Isambard 3 receives £10 million investment (May 22, 2023)</a></li>
+    <li><a href="https://bristol.ac.uk/news/2024/november/gw4-isambard-3.html">University of Bristol — Cutting-edge research boost as GW4 Isambard 3 supercomputer goes online (2024)</a></li>
+    <li><a href="https://www.servethehome.com/nvidia-notches-a-modest-grace-superchip-win-at-isc-2023-arm-hpe/">ServeTheHome — NVIDIA's Grace Superchip win at ISC 2023 (the per-Superchip watts estimate)</a></li>
+  </ul>
+</main>
+<script src="../shared/setup.js"></script>
+</body>
+</html>

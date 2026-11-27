@@ -1,0 +1,176 @@
+// Wire types for the GeForce RTX 5090 visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "supply"
+  | "board"
+  | "cable"
+  | "powerpin"
+  | "sense"
+  | "slot"
+  | "merge"
+  | "controller"
+  | "vrm"
+  | "gpu"
+  | "memory"
+  | "rest"
+  | "cooling";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface CardRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface CardAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: CardRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type PowerPhase =
+  | "seated"
+  | "cabled"
+  | "power"
+  | "sense"
+  | "boot"
+  | "idle"
+  | "ramp"
+  | "full"
+  | "sustained"
+  | "done";
+
+export interface PowerState {
+  step: number;
+  phase: PowerPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  sensePinsRead: boolean;
+  senseCode: string;
+  sensedLimitWatts: number;
+  activeLimitWatts: number;
+  slotWatts: number;
+  connectorWatts: number;
+  cardWatts: number;
+  gpuWatts: number;
+  memoryWatts: number;
+  regulatorLossWatts: number;
+  restWatts: number;
+  headroomWatts: number;
+  wattsDrawnAboveSensedLimit: number;
+  connectorAmps: number;
+  evenSharePinAmps: number;
+  pinRatingAmps: number;
+  pinMargin: number;
+  pinsMonitoredIndividually: number;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+// One state of SENSE0/SENSE1 and what follows (backend/app/engine.py).
+export interface SenseRow {
+  id: string;
+  senseCode: string;
+  initialLimitWatts: number;
+  sustainedLimitWatts: number;
+  cardWatts: number;
+  slotWatts: number;
+  connectorWatts: number;
+  aboveLimitWatts: number;
+  ignoredConnectorWatts: number;
+  ignoredAboveLimitWatts: number;
+  fullPower: boolean;
+  powersOn: boolean;
+  basis: string;
+  fitted: boolean;
+}
+
+// The same connector current divided between the six 12 V pins.
+export interface SharingRow {
+  id: string;
+  name: string;
+  basis: string;
+  connectorWatts: number;
+  connectorAmps: number;
+  contactMilliohms: number[];
+  pinAmps: number[];
+  maxPinAmps: number;
+  pinRatingAmps: number;
+  pinsOverRating: number;
+  aboveSensedLimitWatts: number;
+  visibleToTheCard: boolean;
+}
+
+export interface PowerResponse {
+  trace: PowerState[];
+  senseTable: SenseRow[];
+  sharing: SharingRow[];
+  // Leveled landing prose for the trace page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

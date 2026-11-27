@@ -167,6 +167,15 @@ _add(Chain(
     closed=True,
 ))
 
+# The NVIDIA stack. NvidiaMIG's trace is fixed, so the chain carries no MIG
+# scenario: the link says which MIG step fixes the pool and how many GPUs are
+# partitioned that way. Eight GPUs of four instances is Run:ai's own 32.
+_add(Chain(
+    id="partition-to-pool", title="A MIG partition becomes Run:ai's pool",
+    scenarios={"NvidiaRunAI": {"policy": "reclaim"}},
+    links=(Link("c9", "NvidiaMIG", "NvidiaRunAI", {"gpus": 8, "mig_phase": "steady"}),),
+))
+
 
 def chain(chain_id: str) -> Chain:
     return CHAINS[chain_id]

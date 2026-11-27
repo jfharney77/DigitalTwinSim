@@ -1,0 +1,57 @@
+[
+ {
+  "url": "https://rugged.co.uk/dell-pro-rugged-14-laptop/",
+  "label": "RUGGED Limited (UK reseller) — Dell Pro Rugged 14 RB14250 specification listing (IP53, hot-swappable packs)",
+  "publisher": "rugged.co.uk",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-rugged-14-laptop/spd/dell-pro-rb14250-rugged-laptop",
+  "label": "Dell — Pro Rugged 14 (RB14250) configurator (53.5 Wh primary and secondary packs, 1,100-nit touch panel, Snapdragon X62 5G, u-blox GPS, DDR5)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-unveils-rugged-laptop-with-RTX-Pro-500-Blackwell-graphics-and-upgradeable-LPCAMM2-memory.1413256.0.html",
+  "label": "Notebookcheck — Dell unveils rugged laptop with RTX Pro 500 Blackwell graphics and upgradeable LPCAMM2 memory (2026 refresh)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-pro-rugged-13-extreme-pro-rugged-14-intel-core-ultra-series-3",
+  "label": "StorageReview — Pro Rugged 13 Extreme and Pro Rugged 14 move to Core Ultra Series 3 (PR514260: processors, LPCAMM2, displays, X72 5G, GNSS, availability)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-rugged-14-review",
+  "label": "StorageReview — Dell Pro Rugged 14 review (RB14250: 53.5 Wh hot-swap packs, 400 / 1,100 nits, IP53, MIL-STD-810H, drops, temperatures, DDR5 SODIMM)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

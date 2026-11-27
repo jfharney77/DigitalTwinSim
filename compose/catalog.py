@@ -52,12 +52,14 @@ FRONTEND_PORTS = {
     "PhysicsAIFactory": 5219, "PhysicsRackPower": 5217, "PhysicsResilience": 5209,
     "PhysicsDataDomain": 5215, "PhysicsXR": 5213, "PhysicsFleet": 5208,
     "DellPowerEdgeR760Thermal": 5203,
+    "NvidiaMIG": 5282, "NvidiaRunAI": 5285,
 }
 ENGINE_LABELS = {
     "PhysicsCompute": "AI compute", "PhysicsCDU": "PowerCool CDU", "PhysicsStorage": "Storage",
     "PhysicsFabric": "Fabric", "PhysicsAIFactory": "AI factory", "PhysicsRackPower": "Rack power",
     "PhysicsResilience": "Resilience", "PhysicsDataDomain": "Data Domain", "PhysicsXR": "Rugged edge",
     "PhysicsFleet": "Fleet operations", "DellPowerEdgeR760Thermal": "R760 thermal",
+    "NvidiaMIG": "Multi-Instance GPU", "NvidiaRunAI": "Run:ai",
 }
 
 COUPLINGS: list[CouplingInfo] = [
@@ -346,6 +348,46 @@ COUPLINGS: list[CouplingInfo] = [
             ),
         ),
     ),
+    CouplingInfo(
+        id="c9", title="A MIG partition becomes Run:ai's pool",
+        source="NvidiaMIG", target="NvidiaRunAI",
+        source_fields=["instance_phases", "sm_slices_allocated", "mig_enabled"],
+        target_inputs=["run(policy, pool_gpus, quotas)"],
+        units="GPU instances → schedulable devices; SM slices → SM slices",
+        time_base="one MIG step → a day of nine scheduler ticks, in minutes",
+        identity="gpus × instances offered == devices allocated + idle on every tick; gpus × SM slices offered == SM slices bound + idle; devices × minutes == allocated + idle device-minutes",
+        tolerance="0 devices; 0 SM slices (1e-9 for float addition); 0 device-minutes",
+        test="compose/tests/test_c9.py::test_the_partition_is_the_pool_device_for_device",
+        blurb=L(
+            standard=(
+                "The MIG simulator cuts one GPU into instances and reports which of them exist "
+                "and are healthy. The Run:ai simulator schedules workloads onto a pool of "
+                "devices against per-project quotas. The adapter reads one MIG step, counts the "
+                "instances it offers, multiplies by the number of GPUs cut the same way, and "
+                "hands that to the scheduler as its pool. The seam then counts the pool twice, "
+                "from the workload table and from the slot table, and requires both to match "
+                "what the partition offered, in devices and in SM slices. An instance that has "
+                "faulted is not offered, and quotas that do not add up to the pool are refused."
+            ),
+            novice=(
+                "One large graphics processor can be cut into several smaller ones, each walled "
+                "off from the others. A scheduler is the software that decides which team's job "
+                "runs on which processor. These two simulators were built separately: one does "
+                "the cutting, the other does the scheduling. This link hands the pieces from the "
+                "first to the second and then checks the count. Every piece the cutting offered "
+                "must show up in the scheduler as either in use or free, with none missing and "
+                "none invented. It also checks the amount of computing power behind the pieces, "
+                "because the pieces are not all the same size. A piece that has broken is not "
+                "handed over, and each team's guaranteed share has to be backed by a real piece."
+            ),
+            expert=(
+                "offered = {i : phase_i ∉ (none, faulted)}; pool = gpus·|offered|; quotas by "
+                "largest remainder on 12:12:8 unless given. Σ job.gpus + |unbound offered slots| "
+                "== pool per tick; Σ sm(slot) == gpus·(sm_slices_allocated − faulted). One MIG "
+                "step per day; devices fungible to the scheduler, 2g and 1g alike."
+            ),
+        ),
+    ),
 ]
 
 _CHAIN_PROSE: dict[str, tuple[str, str]] = {
@@ -420,6 +462,14 @@ _CHAIN_PROSE: dict[str, tuple[str, str]] = {
         L(standard="The aggregate model sees none of it. The fed run loses about forty percent of its tokens and names the fabric and the cooling cap as the causes.",
           novice="The rough model notices nothing. The detailed one shows a large loss and says which two things caused it.",
           expert="tokens −38%, named gray_fabric with the cap noted; MW still gpu_tier_vs_detailed."),
+    ),
+    "partition-to-pool": (
+        L(standard="Eight H100s, each cut into the MIG twin's four instances, become the 32 devices Run:ai schedules for a day under its reclaim policy.",
+          novice="Eight large processors are each cut into four smaller ones. The 32 pieces are handed to a scheduler, which shares them between three teams for a day.",
+          expert="C9; MIG step 8 (steady), 4 instances × 8 GPUs → pool 32, quotas 12/12/8, policy reclaim."),
+        L(standard="Allocated plus idle stays on the 32 the partition offered through every scheduling tick, and the projects' SM slices show that equal device counts are not equal compute.",
+          novice="Watch the in-use and free pieces always add up to 32, and notice that two teams holding the same number of pieces can hold different amounts of computing power.",
+          expert="32 devices and 56 SM slices on every tick; 24,960 device-minutes over 780 min."),
     ),
 }
 

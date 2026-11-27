@@ -1,0 +1,57 @@
+[
+ {
+  "url": "http://www.unstructureddatatips.com/onefs-multi-party-authorization/",
+  "label": "Unstructured Data Tips — OneFS Multi-party Authorization (not opened: certificate error; known from search excerpts only)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://manuals.supernaeyeglass.com/project-eyeglass-administration-guides/HTML/ransomware-signal-strengths-detailed-explanation.html",
+  "label": "Superna — Ransomware Defender administration guide, security event definitions (signals, per-user lockout by directory group, snapshots on that user's shares, 48-hour expiry)",
+  "publisher": "manuals.supernaeyeglass.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/strengthen-your-defenses-with-the-powerscale-cybersecurity-suite",
+  "label": "Dell blog — Strengthen Your Defenses with the PowerScale Cybersecurity Suite, August 27, 2025 (the three bundles; account lockout; vault gating; 30+ readiness checks)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/isilon-onefs/ifs-pub-onefs-release-notes-91200/new-features?guid=guid-88a29c80-4d3e-448d-900d-7da75d0fa0d2&lang=en-us",
+  "label": "Dell — PowerScale OneFS 9.12.0.0 release notes, new features (Multi-Party Authorization, Secure Snapshots, Root Lockdown Mode, S3 Data Protection Mode)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-sg/products/storage/briefs-summaries/h19767-sb-unstructured-data-storage-cybersecurity.pdf",
+  "label": "Dell — solution brief H19767, unstructured data storage cybersecurity (PDF; could not be parsed by this project, known from search excerpts only)",
+  "publisher": "delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

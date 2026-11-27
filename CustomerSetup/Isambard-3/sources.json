@@ -1,0 +1,59 @@
+[
+  {
+    "url": "https://cug.org/proceedings/cug2025_proceedings/includes/files/pap139s2-file1.pdf",
+    "title": "Evaluation of the NVIDIA Grace Superchip in the HPE/Cray XD Isambard 3 supercomputer",
+    "publisher": "Cray User Group 2025 proceedings (ACM); T. Green, R. Gilham, W. Wishart, S. Alam, S. McIntosh-Smith, University of Bristol",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Provided by HPE/Cray via the air-cooled XD224 series of servers",
+      "6 racks of 64 XD224 servers, 384 nodes; 144 cores per node; 55,296 cores",
+      "256 GB of LPDDR per node (240 GB usable); 2 x 1.92 TB M.2 SSD per node",
+      "Slingshot 11 at 200 Gb/s, Dragonfly topology, one Cassini NIC per node",
+      "2 PiB Cray ClusterStor E1000 providing a Lustre file system to all nodes",
+      "Hosted in an air-cooled Modular Datacentre in Bristol; direct liquid cooling added for Isambard-AI phase 1",
+      "Multi-Architecture Comparison System (Intel and AMD partitions, mostly 2 nodes each) on the same interconnect and file systems",
+      "Hosted at the University of Bristol for the GW4 universities; service in operation from January 2025"
+    ]
+  },
+  {
+    "url": "https://nvidianews.nvidia.com/news/nvidia-grace-drives-wave-of-new-energy-efficient-arm-supercomputers",
+    "title": "NVIDIA Grace Drives Wave of New Energy-Efficient Arm Supercomputers",
+    "publisher": "NVIDIA",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Isambard 3 to be built by Hewlett Packard Enterprise, with 384 Grace CPU Superchips",
+      "Expected at announcement (May 21, 2023): under 270 kW, about 2.7 petaflops FP64 peak, 6x the performance and energy efficiency of Isambard 2",
+      "Based at the Bristol & Bath Science Park; led by the University of Bristol within the GW4 Alliance"
+    ]
+  },
+  {
+    "url": "https://www.bristol.ac.uk/news/2023/may/isambard-3-investment.html",
+    "title": "Isambard 3 receives £10 million investment creating one of world's TOP500 supercomputers",
+    "publisher": "University of Bristol",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "£10 million awarded by UK Research and Innovation to the GW4 Alliance with HPE, NVIDIA and Arm",
+      "Housed in a self-cooled, self-contained HPE Performance Optimized Data Center at the National Composites Centre, Bristol and Bath Science Park",
+      "Cray ClusterStor E1000 storage; HPE Cray XD and HPE Slingshot named by HPE"
+    ]
+  },
+  {
+    "url": "https://bristol.ac.uk/news/2024/november/gw4-isambard-3.html",
+    "title": "Cutting-edge research boost as GW4 Isambard 3 supercomputer goes online",
+    "publisher": "University of Bristol",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "The system's official launch in late 2024; over 55,000 cores; developed by the GW4 universities with HPE, NVIDIA and Arm",
+      "Same site and hosting as the 2023 announcement, shared with Isambard-AI"
+    ]
+  },
+  {
+    "url": "https://www.servethehome.com/nvidia-notches-a-modest-grace-superchip-win-at-isc-2023-arm-hpe/",
+    "title": "NVIDIA Notches a Modest Grace Superchip Win at ISC 2023",
+    "publisher": "ServeTheHome",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "The author's estimate of around 700 W per Superchip all-in, from 270 kW across 384 Superchips; the page labels the same division as its own arithmetic"
+    ]
+  }
+]

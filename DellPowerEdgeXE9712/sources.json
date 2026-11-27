@@ -1,0 +1,145 @@
+[
+ {
+  "url": "https://docs.nvidia.com/mission-control/docs/nmc-software-installation-guide/2.3.1/integration-of-bms-with-bcm.html",
+  "label": "NVIDIA Mission Control installation guide — building management system integration (fault table: tray BMC starts a shutdown timer; the BMS opens rack breakers and closes supply and return valves for rack-level leaks)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/mission-control/docs/systems-administration-guide/2.0.0/leak-detection.html",
+  "label": "NVIDIA Mission Control administration guide — leak detection on GB200/GB300 NVL72 (cold-plate and manifold sensors read by the tray BMC over Redfish; leak status, electrical and liquid isolation shown to the operator)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/multi-node-nvlink-systems/imex-guide/connections.html",
+  "label": "NVIDIA IMEX guide — connections, quorum and clean-up (a lost node invalidates the memory other jobs imported from it; a full quorum is no longer required to start, which is why holding the whole rack is a policy)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~10~dell-servers-storage-at-ocp.htm",
+  "label": "Dell announcement — XE9712 with GB200 NVL72 and the IR7000 rack (OCP Summit, October 2024)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~12~dell-cw-customer-announce.htm",
+  "label": "Dell and CoreWeave — CoreWeave named first to receive XE9712 GB200 NVL72 racks (December 2024)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/data-center-servers/sf/poweredge-power-cooling-servers",
+  "label": "Dell PowerCool — rack-mount CDU (up to 160 kW) and enclosed rear-door heat exchanger",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9712",
+  "label": "Dell PowerEdge XE9712 (Dell AI Factory with NVIDIA)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/integrated-rack-scalable-systems",
+  "label": "Dell Integrated Rack Scalable Systems (IRSS)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r640/idrac9_7.xx_ug/cpu-and-gpu-leak-detection?guid=guid-2a4d4960-198d-43fe-a6cc-3a3ff574de6e&lang=en-us",
+  "label": "Dell iDRAC9 User's Guide — liquid cooling leak detection on liquid-cooled PowerEdge servers (leak events, alerts and the configurable power-off action)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r440/eemi_automated_2024/lcpfliquid-cooling-system-default-action-power-off-event-messages?guid=guid-4626ce01-767f-4fd9-95db-891e3dbf2411&lang=en-us",
+  "label": "Dell iDRAC Error and Event Messages Reference — LCPF, liquid cooling system default-action power-off events (small leak is a warning, large leak critical; the recommended action is to remove power and disconnect the hoses from the rack manifold)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe9712-spec-sheet.pdf",
+  "label": "Dell PowerEdge XE9712 specification sheet (April 2026) — sled, IR9048 rack, 33 kW power shelves, BMC",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/",
+  "label": "NVIDIA GB200 NVL72 product page",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
+  "label": "NVIDIA GB300 NVL72 product page (Blackwell Ultra, 20 TB HBM3e)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

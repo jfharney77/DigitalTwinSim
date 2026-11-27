@@ -1,0 +1,280 @@
+"""Data models for the NVIDIA BlueField-3 DPU twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire, so the React frontend can consume responses directly.
+
+Alias gotcha (see CLAUDE.md): every multi-word field carries an explicit
+``camel(...)`` alias, so a change to the alias generator cannot silently
+rename it. Checked by hand against ``frontend/src/types.ts``.
+
+The subject is the life of one bare-metal tenant on a server whose network
+card is a second computer. The map has two sides and a boundary between them:
+the host (everything a tenant with root can touch) and the DPU (its own Arm
+cores, memory, operating system, hardware packet pipeline and management
+port). Three ledgers ride on every step of the trace, and the hero counters
+are computed from them:
+
+* infrastructure tasks, each running in one region: host cores spent on
+  infrastructure is the sum over tasks placed in a host-side region;
+* attempts the host makes on the card, each adjudicated by the card's
+  operating mode: policy changes from the host is the count that succeeded;
+* packet batches: sent = forwarded + dropped = via the Arm cores + in
+  hardware.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel, camel
+
+RegionKind = Literal[
+    "workload",     # the tenant's software, running as root
+    "hostos",       # the tenant's operating system and its drivers
+    "hostcpu",      # the server's processors
+    "hostmemory",   # the server's memory
+    "platformbmc",  # the server's own management controller (operator's)
+    "link",         # the PCIe edge connector: the boundary
+    "functions",    # the PCIe devices the card presents to the host
+    "armcores",     # the DPU's own Arm processor cores
+    "dpumemory",    # the DPU's own memory
+    "dpuos",        # the DPU's own operating system and services
+    "pipeline",     # the embedded switch and hardware packet pipeline
+    "dpubmc",       # the DPU's own management controller and root of trust
+    "ports",        # the network ports on the card's bracket
+    "oobport",      # the 1GbE out-of-band management port
+    "network",      # the data-centre network beyond the ports
+    "operator",     # the cloud operator's control plane
+]
+
+# Which side of the boundary a region is on. "host" is what the tenant's root
+# account can touch; "platform" is the server's own management controller, on
+# the host's board but not the tenant's; "boundary" is the PCIe link; "dpu" is
+# the card; "outside" is the network and the operator beyond it.
+Zone = Literal["host", "platform", "boundary", "dpu", "outside"]
+
+# The trace, in order. Phases never regress.
+TenantPhase = Literal[
+    "off",          # racked, no power
+    "dpuboot",      # the card boots first, on standby power, host still off
+    "lockdown",     # the operator takes the host's privileges away
+    "program",      # the tenant's policy arrives over the management port
+    "handover",     # the host is powered on and handed to the tenant
+    "firstpacket",  # a new flow: one packet goes up to the Arm cores
+    "fastpath",     # the rest of the flow stays in hardware
+    "compromise",   # root on the host turns on the card
+    "quarantine",   # the operator changes the policy; the host cannot object
+    "limits",       # what the boundary does not promise
+    "aftermath",    # the account
+]
+
+# The card's operating mode (NVIDIA's names). "nic" appears only in the
+# counterfactual table: the trace never runs in it.
+DpuMode = Literal["off", "dpu", "zero-trust", "nic"]
+
+# How the host tries to reach the card.
+Channel = Literal[
+    "rshim",       # the RShim interface: console and OS-image push from the host
+    "fw-flash",    # flashing the card's firmware from the host
+    "port-owner",  # the host assigning itself owner of the ports
+    "counters",    # reading the card's hardware counters
+    "tracer",      # the firmware tracer
+    "traffic",     # sending packets the policy forbids
+]
+
+# What an attempt would do if it worked.
+#   change: replaces or bypasses the operator's policy
+#   read:   learns something about the card or other tenants, changes nothing
+AttemptEffect = Literal["change", "read"]
+
+AttemptOutcome = Literal["refused", "allowed", "dropped", "forwarded"]
+
+
+class Photo(CamelModel):
+    """An image; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class DpuRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    zone: Zone = "host"
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class DpuAnatomy(CamelModel):
+    """The server and its DPU, annotated. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[DpuRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class InfraTask(CamelModel):
+    """One piece of infrastructure work, and the one region it runs in."""
+
+    id: str
+    label: str
+    region_id: str = camel("regionId")
+    # Processor cores the task occupies where it runs. A task done by the
+    # hardware pipeline occupies none.
+    cores: int = Field(ge=0)
+
+
+class HostAttempt(CamelModel):
+    """Something root on the host tried against the card at this step."""
+
+    id: str
+    label: str
+    channel: Channel
+    effect: AttemptEffect
+    outcome: AttemptOutcome
+
+
+class PacketBatch(CamelModel):
+    """Packets the host sent during this step, by path and verdict."""
+
+    label: str
+    count: int = Field(ge=0)
+    path: Literal["arm", "hardware"]
+    verdict: Literal["forward", "drop"]
+
+
+class TenantState(CamelModel):
+    """One moment of the trace; pure data the renderer consumes."""
+
+    step: int
+    phase: TenantPhase
+    label: str
+    description: str
+    active_regions: list[str] = camel("activeRegions")
+
+    dpu_mode: DpuMode = camel("dpuMode")
+    dpu_up: bool = camel("dpuUp")
+    host_powered: bool = camel("hostPowered")
+    tenant_has_root: bool = camel("tenantHasRoot")
+    host_hostile: bool = camel("hostHostile")
+    quarantined: bool
+
+    # The three ledgers at this step.
+    tasks: list[InfraTask]
+    attempts: list[HostAttempt]
+    batches: list[PacketBatch]
+
+    # Hero counter one: cores of infrastructure tasks placed in a host-side
+    # region. Computed from the task ledger and the map's zones; exists to
+    # be 0.
+    host_cores_spent_on_infrastructure: int = camel("hostCoresSpentOnInfrastructure", ge=0)
+    host_cores: int = camel("hostCores", ge=0)
+    host_cores_for_tenant: int = camel("hostCoresForTenant", ge=0)
+    dpu_arm_cores_busy: int = camel("dpuArmCoresBusy", ge=0)
+
+    # Hero counter two: attempts by the host that changed or bypassed the
+    # policy, as a running total. Computed from the attempt ledger and the
+    # card's mode; exists to be 0. The attempts are made and counted.
+    host_attempts_total: int = camel("hostAttemptsTotal", ge=0)
+    policy_changes_from_host: int = camel("policyChangesFromHost", ge=0)
+    host_reads_of_dpu_state: int = camel("hostReadsOfDpuState", ge=0)
+
+    # The policy itself. Only the operator's path changes it.
+    policy_rules: int = camel("policyRules", ge=0)
+    policy_version: int = camel("policyVersion", ge=0)
+    policy_changes_from_operator: int = camel("policyChangesFromOperator", ge=0)
+
+    # The packet ledger, as running totals.
+    packets_from_host: int = camel("packetsFromHost", ge=0)
+    packets_forwarded: int = camel("packetsForwarded", ge=0)
+    packets_dropped: int = camel("packetsDropped", ge=0)
+    packets_via_arm: int = camel("packetsViaArm", ge=0)
+    packets_in_hardware: int = camel("packetsInHardware", ge=0)
+    flows_offloaded: int = camel("flowsOffloaded", ge=0)
+
+    # Illustrative clock, milliseconds since the start.
+    elapsed_ms: int = camel("elapsedMs", ge=0)
+    # UI dwell ticks; the longest stage gets the most.
+    cycle_cost: int = camel("cycleCost", default=1)
+
+
+class ModeRow(CamelModel):
+    """The same tenant, tasks and attempts under a different operating mode."""
+
+    id: str
+    label: str
+    arm_cores: str = camel("armCores")
+    host_cores_spent_on_infrastructure: int = camel("hostCoresSpentOnInfrastructure", ge=0)
+    attempts_made: int = camel("attemptsMade", ge=0)
+    policy_changes_from_host: int = camel("policyChangesFromHost", ge=0)
+    host_reads_of_dpu_state: int = camel("hostReadsOfDpuState", ge=0)
+    basis: str
+
+
+class TenantResponse(CamelModel):
+    trace: list[TenantState]
+    modes: list[ModeRow]
+    host_cores: int = camel("hostCores")
+    dpu_arm_cores: int = camel("dpuArmCores")
+    intro_title: str = camel("introTitle", default="")
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

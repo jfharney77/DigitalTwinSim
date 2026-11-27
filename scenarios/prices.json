@@ -1,0 +1,397 @@
+{
+ "_comment": "Hand-authored buying data for scenarios/. Every price and every kw figure is ILLUSTRATIVE: round numbers chosen so the trade-offs in the briefs are real, not Dell or NVIDIA list prices (the vendors publish almost none of these). A twin with no entry here is left out of the catalog. Regenerate catalog.js after editing: python3 scenarios/scripts/gen_catalog.py An entry with \"recurring\": true is priced per year and is charged for the brief's termYears.",
+ "products": {
+  "DellPowerEdgeR760": {
+   "label": "PowerEdge R760",
+   "price": 25000,
+   "unit": "per server",
+   "kw": 0.8
+  },
+  "DellPowerEdgeR770": {
+   "label": "PowerEdge R770",
+   "price": 28000,
+   "unit": "per server",
+   "kw": 0.8
+  },
+  "DellPowerEdgeR7725": {
+   "label": "PowerEdge R7725",
+   "price": 32000,
+   "unit": "per server",
+   "kw": 0.9
+  },
+  "DellPowerEdgeC6600": {
+   "label": "PowerEdge C6600",
+   "price": 60000,
+   "unit": "per 2U chassis of four sleds",
+   "kw": 2.4
+  },
+  "DellPowerEdgeXE9680": {
+   "label": "PowerEdge XE9680",
+   "price": 350000,
+   "unit": "per 8-GPU server",
+   "kw": 11
+  },
+  "DellPowerEdgeXE9780": {
+   "label": "PowerEdge XE9780",
+   "price": 450000,
+   "unit": "per 8-GPU server",
+   "kw": 12
+  },
+  "DellPowerEdgeXE9785L": {
+   "label": "PowerEdge XE9785L",
+   "price": 400000,
+   "unit": "per 8-GPU node",
+   "kw": 13,
+   "liquid": true
+  },
+  "DellPowerEdgeXE9712": {
+   "label": "PowerEdge XE9712",
+   "price": 3500000,
+   "unit": "per 72-GPU rack",
+   "kw": 120,
+   "liquid": true
+  },
+  "DellPowerEdgeXE8812": {
+   "label": "PowerEdge XE8812",
+   "price": 5000000,
+   "unit": "per rack",
+   "kw": 300,
+   "liquid": true,
+   "status": "Announced, not shipping"
+  },
+  "DellPowerEdgeM9825": {
+   "label": "PowerEdge M9825",
+   "price": 2000000,
+   "unit": "per rack",
+   "kw": 200,
+   "liquid": true,
+   "status": "Announced, not shipping"
+  },
+  "DellPowerEdgeXR9700": {
+   "label": "PowerEdge XR9700",
+   "price": 55000,
+   "unit": "per sealed outdoor server",
+   "kw": 0.6,
+   "status": "Announced; shipping not confirmed"
+  },
+  "DellPowerEdgeXR8720t": {
+   "label": "PowerEdge XR8720t",
+   "price": 45000,
+   "unit": "per sled",
+   "kw": 0.5,
+   "status": "Shipping not confirmed"
+  },
+  "DellIR7000": {
+   "label": "Integrated Rack 7000 with PowerCool",
+   "price": 250000,
+   "unit": "per liquid-cooled rack",
+   "liquid": true
+  },
+  "DellPowerStore": {
+   "label": "PowerStore",
+   "price": 150000,
+   "unit": "per appliance",
+   "kw": 1.5
+  },
+  "DellPowerStoreElite": {
+   "label": "PowerStore Elite",
+   "price": 250000,
+   "unit": "per appliance",
+   "kw": 1.8
+  },
+  "DellPowerMax": {
+   "label": "PowerMax",
+   "price": 1200000,
+   "unit": "per array",
+   "kw": 4
+  },
+  "DellPowerFlex": {
+   "label": "PowerFlex",
+   "price": 45000,
+   "unit": "per storage node",
+   "kw": 0.8
+  },
+  "DellPowerScale": {
+   "label": "PowerScale",
+   "price": 60000,
+   "unit": "per node",
+   "kw": 1
+  },
+  "DellExascale": {
+   "label": "Exascale Storage",
+   "price": 4000000,
+   "unit": "per rack",
+   "kw": 25
+  },
+  "DellPowerScaleAzure": {
+   "label": "PowerScale for Microsoft Azure",
+   "price": 120000,
+   "unit": "per year"
+  },
+  "DellPERC13": {
+   "label": "PERC13 RAID controller",
+   "price": 1500,
+   "unit": "per controller"
+  },
+  "DellConnectrixDCX7": {
+   "label": "Connectrix DCX7 director",
+   "price": 400000,
+   "unit": "per director",
+   "kw": 3
+  },
+  "DellPowerSwitchE3200": {
+   "label": "PowerSwitch E3200-ON",
+   "price": 9000,
+   "unit": "per switch",
+   "kw": 0.2
+  },
+  "DellPowerSwitchSN6000": {
+   "label": "PowerSwitch SN6000",
+   "price": 180000,
+   "unit": "per switch",
+   "kw": 3
+  },
+  "DellPowerSwitchZ9964F": {
+   "label": "PowerSwitch Z9964F-ON",
+   "price": 220000,
+   "unit": "per switch",
+   "kw": 5
+  },
+  "DellQuantumX800": {
+   "label": "Quantum-X800 InfiniBand",
+   "price": 200000,
+   "unit": "per switch",
+   "kw": 3
+  },
+  "DellVxRail": {
+   "label": "VxRail",
+   "price": 55000,
+   "unit": "per node",
+   "kw": 0.9
+  },
+  "DellPrivateCloud": {
+   "label": "Dell Private Cloud",
+   "price": 90000,
+   "unit": "control plane, per site"
+  },
+  "DellDataLakehouse": {
+   "label": "Dell Data Lakehouse",
+   "price": 300000,
+   "unit": "per deployment",
+   "kw": 4
+  },
+  "DellDesksideAgenticAI": {
+   "label": "Deskside Agentic AI",
+   "price": 15000,
+   "unit": "per deskside system set up"
+  },
+  "DellNativeEdge": {
+   "label": "NativeEdge",
+   "price": 80000,
+   "unit": "per estate of up to 100 endpoints"
+  },
+  "DellCloudIQ": {
+   "label": "Dell AIOps (CloudIQ)",
+   "price": 0,
+   "unit": "included with a support contract"
+  },
+  "DellIDRAC": {
+   "label": "iDRAC Datacenter licence",
+   "price": 400,
+   "unit": "per server"
+  },
+  "DellOpenManageEnterprise": {
+   "label": "OpenManage Enterprise",
+   "price": 150,
+   "unit": "per managed server"
+  },
+  "DellPowerProtect": {
+   "label": "PowerProtect Data Domain with Cyber Recovery vault",
+   "price": 400000,
+   "unit": "per protected site",
+   "kw": 3
+  },
+  "DellPowerProtectOne": {
+   "label": "PowerProtect One",
+   "price": 350000,
+   "unit": "per deployment",
+   "kw": 3
+  },
+  "DellCyberDetect": {
+   "label": "Cyber Detect",
+   "price": 80000,
+   "unit": "per year"
+  },
+  "DellFortZero": {
+   "label": "Project Fort Zero",
+   "price": 1500000,
+   "unit": "per environment",
+   "kw": 10
+  },
+  "DellProMaxPlus": {
+   "label": "Pro Max 16 Plus with discrete NPU",
+   "price": 6000,
+   "unit": "per laptop"
+  },
+  "DellProMaxGB10": {
+   "label": "Pro Max with GB10",
+   "price": 4000,
+   "unit": "per unit"
+  },
+  "DellProMaxGB300": {
+   "label": "Pro Max with GB300",
+   "price": 90000,
+   "unit": "per workstation",
+   "kw": 1.6
+  },
+  "DellProMaxTowerT2": {
+   "label": "Pro Max Tower T2",
+   "price": 4500,
+   "unit": "per tower"
+  },
+  "DellProRugged14": {
+   "label": "Pro Rugged 14",
+   "price": 3500,
+   "unit": "per laptop"
+  },
+  "DellXPS14": {
+   "label": "XPS 14",
+   "price": 2000,
+   "unit": "per laptop"
+  },
+  "DellAlienware": {
+   "label": "Alienware m18",
+   "price": 3200,
+   "unit": "per laptop"
+  },
+  "DellAlienwareOLED39": {
+   "label": "Alienware 39 OLED monitor",
+   "price": 1500,
+   "unit": "per monitor"
+  },
+  "DellThinClient": {
+   "label": "Dell thin client",
+   "price": 600,
+   "unit": "per seat"
+  },
+  "DellThunderboltDock": {
+   "label": "Thunderbolt 5 dock",
+   "price": 400,
+   "unit": "per desk"
+  },
+  "NvidiaJetsonAGXThor": {
+   "label": "Jetson AGX Thor",
+   "price": 3500,
+   "unit": "per developer kit",
+   "kw": 0.13
+  },
+  "NvidiaJetsonOrinNanoSuper": {
+   "label": "Jetson Orin Nano Super",
+   "price": 250,
+   "unit": "per developer kit"
+  },
+  "NvidiaIGX": {
+   "label": "IGX Thor",
+   "price": 18000,
+   "unit": "per developer kit",
+   "kw": 0.4
+  },
+  "NvidiaDRIVEHyperion": {
+   "label": "DRIVE Hyperion compute",
+   "price": 25000,
+   "unit": "per vehicle, two computers"
+  },
+  "NvidiaGeForceRTX5090": {
+   "label": "GeForce RTX 5090",
+   "price": 2000,
+   "unit": "per card",
+   "kw": 0.6
+  },
+  "NvidiaBlueField3": {
+   "label": "BlueField-3 DPU",
+   "price": 3000,
+   "unit": "per card"
+  },
+  "NvidiaConnectX8": {
+   "label": "ConnectX-8 SuperNIC",
+   "price": 2500,
+   "unit": "per adapter"
+  },
+  "NvidiaQuantumXPhotonics": {
+   "label": "Quantum-X Photonics Q3450-LD",
+   "price": 400000,
+   "unit": "per switch",
+   "kw": 9,
+   "liquid": true
+  },
+  "NvidiaGraceCPU": {
+   "label": "Grace CPU Superchip node",
+   "price": 40000,
+   "unit": "per node",
+   "kw": 0.6
+  },
+  "NvidiaKyber800VDC": {
+   "label": "800 V DC power rack",
+   "price": 600000,
+   "unit": "per megawatt rack",
+   "status": "Announced, not in volume service"
+  },
+  "NvidiaVeraRubinNVL72": {
+   "label": "Vera Rubin NVL72",
+   "price": 4500000,
+   "unit": "per rack",
+   "kw": 190,
+   "liquid": true,
+   "status": "In production; volume still ahead"
+  },
+  "NvidiaGSync": {
+   "label": "G-SYNC Pulsar monitor",
+   "price": 600,
+   "unit": "per monitor"
+  },
+  "NvidiaDLSS": {
+   "label": "DLSS",
+   "price": 0,
+   "unit": "included with an RTX card"
+  },
+  "NvidiaReflex": {
+   "label": "Reflex",
+   "price": 0,
+   "unit": "included with an RTX card"
+  },
+  "NvidiaGeForceNOW": {
+   "label": "GeForce NOW Ultimate",
+   "price": 240,
+   "unit": "per seat, per year",
+   "recurring": true
+  },
+  "NvidiaMIG": {
+   "label": "Multi-Instance GPU",
+   "price": 0,
+   "unit": "included with a supported GPU"
+  },
+  "NvidiaNIM": {
+   "label": "NIM with AI Enterprise",
+   "price": 4500,
+   "unit": "per GPU, per year",
+   "recurring": true
+  },
+  "NvidiaTriton": {
+   "label": "Dynamo-Triton",
+   "price": 0,
+   "unit": "open source, self-supported"
+  },
+  "NvidiaRunAI": {
+   "label": "Run:ai, supported",
+   "price": 2000,
+   "unit": "per GPU, per year",
+   "recurring": true
+  },
+  "NvidiaOmniverse": {
+   "label": "Omniverse Enterprise",
+   "price": 4500,
+   "unit": "per seat, per year",
+   "recurring": true
+  }
+ }
+}

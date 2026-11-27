@@ -1,0 +1,113 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "session",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Racked and dark — a desk with a screen and no computer",
+        "workstation watts at the desk"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=drop",
+      "name": "phase-drop",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Link drop — the picture stops, the job does not",
+        "interaction paused by the link"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The long job — 300 W and full fans, in another room"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Precision 7 R1 Rack · one user, one link",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Remote management",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A session on a workstation in another room",
+        "A desk, a link, and a rack somewhere else"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/workstation-leaves-the-desk",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The long job — 300 W and full fans, in another room",
+        "300 W and full fans, in another room"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

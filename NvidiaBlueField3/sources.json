@@ -1,0 +1,79 @@
+[
+ {
+  "url": "https://blogs.nvidia.com/blog/bluefield-4-ai-factory/",
+  "label": "NVIDIA Launches BlueField-4 (NVIDIA blog, 28 October 2025)",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/doca/sdk/bluefield+modes+of+operation",
+  "label": "BlueField Modes of Operation, DOCA documentation (NVIDIA, read November 2026)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/dpf/26.4.1/dpf-zero-trust",
+  "label": "Get Started with DPF Zero Trust, DOCA Platform Framework 26.4.1 (NVIDIA)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidia.custhelp.com/app/answers/detail/a_id/5815",
+  "label": "Security Bulletin: NVIDIA Networking BlueField, ConnectX, July 2026 (CVE-2026-65094)",
+  "publisher": "nvidia.custhelp.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-extends-data-center-infrastructure-processing-roadmap-with-bluefield-3",
+  "label": "NVIDIA Extends Data Center Infrastructure Processing Roadmap with BlueField-3 (NVIDIA, 12 April 2021)",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/documents/datasheet-nvidia-bluefield-3-dpu.pdf",
+  "label": "NVIDIA BlueField-3 DPU datasheet (NVIDIA)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/nvidia-bluefield-4-with-64-arm-cores-and-800g-networking-announced-for-2026/",
+  "label": "NVIDIA BlueField-4 with 64 Arm cores and 800G networking announced for 2026 (ServeTheHome, 28 October 2025)",
+  "publisher": "servethehome.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

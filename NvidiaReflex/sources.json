@@ -1,0 +1,57 @@
+[
+ {
+  "url": "https://developer.nvidia.com/blog/optimizing-system-latency-for-esports-with-nvidia-reflex-sdk",
+  "label": "NVIDIA Developer — Optimizing System Latency with the Reflex SDK (latency markers and their stages; up to 33%)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://hwbusters.com/news/nvidia-reflex-2-is-18-months-old-and-still-hasnt-shipped/",
+  "label": "Hardware Busters — Reflex 2 is 18 months old and still hasn't shipped (July 28, 2026)",
+  "publisher": "hwbusters.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/reflex-2-even-lower-latency-gameplay-with-frame-warp",
+  "label": "NVIDIA — Reflex 2 with Frame Warp (January 2025: how Frame Warp works, THE FINALS and VALORANT figures, RTX 50 first, GPU-bound statement)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/",
+  "label": "NVIDIA — Introducing NVIDIA Reflex (September 2020: latency definitions, render queue and back pressure, Low Latency Boost, driver Ultra Low Latency, GTX 900 support)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/technologies/reflex/",
+  "label": "NVIDIA — Reflex technology page (Frame Warp listed as coming soon; Reflex Analyzer)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

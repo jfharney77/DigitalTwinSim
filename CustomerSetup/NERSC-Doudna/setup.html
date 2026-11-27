@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NERSC Doudna — customer setup twin</title>
+<link rel="stylesheet" href="../shared/setup.css" />
+<style>
+  :root { --gpu: #ffd23f; --fabric: #4f7cff; --coolant: #3fd2c7; --storage: #b18cff; --cpu: #ff8000; --wan: #7fd67f; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="crumb"><a href="../index.html">CustomerSetup</a></nav>
+  <div class="level-control"></div>
+  <h1>NERSC Doudna, Berkeley</h1>
+  <p class="lede lvl-standard">
+    Doudna is NERSC-10, the next flagship supercomputer of the US Department of Energy's
+    National Energy Research Scientific Computing Center at Lawrence Berkeley National
+    Laboratory. DOE announced the Dell contract on May 29, 2025: a Dell Technologies system
+    on NVIDIA's Vera Rubin platform, with more than ten times the performance of Perlmutter.
+    In June 2026 Dell named the hardware: PowerEdge XE8812 servers with NVIDIA Vera Rubin
+    NVL4, joined by NVIDIA Quantum-X800 InfiniBand. The XE8812 is fanless and direct
+    liquid-cooled. Storage is two all-flash systems that are not Dell's, and the machine is
+    tied to DOE's experimental facilities through the Energy Sciences Network (ESnet).
+  </p>
+  <p class="lede lvl-novice">
+    NERSC is the US Department of Energy's main computing centre for open science, based at
+    Berkeley Lab in California. About 11,000 researchers use it. Its next big machine is
+    called Doudna, after Jennifer Doudna, the Berkeley Lab biochemist who shared the 2020
+    Nobel Prize for the gene-editing tool CRISPR. Dell builds it around NVIDIA's newest
+    processors and graphics chips (the "Vera Rubin" generation). The servers Dell has named
+    for it have no fans at all: every chip is cooled by liquid running through metal plates
+    bolted to it. A very fast network called InfiniBand joins the racks so they can work on
+    one problem together, and a science network called ESnet brings in data from telescopes
+    and particle accelerators while experiments are still running.
+  </p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 1060 690" role="img" aria-label="NERSC Doudna setup diagram: InfiniBand fabric over three fanless liquid-cooled racks, with the coolant plant, two storage systems, the ESnet link and the Cech early access system">
+      <rect x="0" y="0" width="1060" height="690" fill="var(--bg)"/>
+
+      <g data-wt="title">
+        <text x="20" y="30" fill="var(--txt)" font-size="15">DOUDNA (NERSC-10) — Dell PowerEdge XE8812 · NVIDIA Vera Rubin NVL4 · more than 10x Perlmutter</text>
+      </g>
+
+      <g data-wt="fabric">
+        <rect x="20" y="50" width="1020" height="80" rx="6" fill="var(--panel)" stroke="var(--fabric)"/>
+        <text x="36" y="75" fill="var(--fabric)" font-size="13">NVIDIA QUANTUM-X800 INFINIBAND — joins every rack</text>
+        <text x="36" y="95" fill="var(--txt-dim)" font-size="11">an NVLink domain here is four GPUs wide; everything wider than one board crosses this fabric</text>
+        <text x="36" y="115" fill="var(--txt)" font-size="11">twin: DellQuantumX800 — no packet sent without a credit · switch and link counts are not published</text>
+      </g>
+
+      <g data-wt="racks">
+        <rect x="20" y="160" width="650" height="290" rx="6" fill="var(--panel)" stroke="var(--gpu)"/>
+        <text x="36" y="185" fill="var(--gpu)" font-size="13">DELL POWEREDGE XE8812 RACKS — fanless, liquid-cooled</text>
+        <g fill="none" stroke="var(--gpu)">
+          <rect x="40"  y="205" width="190" height="195" rx="4"/>
+          <rect x="250" y="205" width="190" height="195" rx="4"/>
+          <rect x="460" y="205" width="190" height="195" rx="4"/>
+        </g>
+        <g font-size="10">
+          <text x="52" y="225" fill="var(--gpu)">VERA RUBIN NVL4 RACK</text>
+          <text x="262" y="225" fill="var(--gpu)">VERA RUBIN NVL4 RACK</text>
+          <text x="472" y="225" fill="var(--gpu)">VERA RUBIN NVL4 RACK</text>
+        </g>
+        <g font-size="10" fill="var(--txt-dim)">
+          <rect x="52" y="236" width="166" height="38" rx="3" fill="none" stroke="var(--cpu)"/>
+          <text x="60" y="252">NVL4 boards: Rubin GPUs</text>
+          <text x="60" y="266">and Vera CPUs</text>
+          <rect x="52" y="282" width="166" height="28" rx="3" fill="none" stroke="var(--fabric)"/>
+          <text x="60" y="300">InfiniBand ports</text>
+          <rect x="52" y="318" width="166" height="28" rx="3" fill="none" stroke="var(--coolant)"/>
+          <text x="60" y="336">cold plates · no fans</text>
+          <text x="52" y="366" fill="var(--txt)">twin: XE8812 rack</text>
+          <text x="52" y="382">up to 144 GPUs (Dell)</text>
+        </g>
+        <g font-size="10" fill="var(--txt-dim)">
+          <rect x="262" y="236" width="166" height="38" rx="3" fill="none" stroke="var(--cpu)"/>
+          <text x="270" y="259">NVL4 boards</text>
+          <rect x="262" y="282" width="166" height="28" rx="3" fill="none" stroke="var(--fabric)"/>
+          <text x="270" y="300">InfiniBand ports</text>
+          <rect x="262" y="318" width="166" height="28" rx="3" fill="none" stroke="var(--coolant)"/>
+          <text x="270" y="336">cold plates · no fans</text>
+          <text x="262" y="382">over 300 kW (Dell)</text>
+        </g>
+        <g font-size="10" fill="var(--txt-dim)">
+          <rect x="472" y="236" width="166" height="38" rx="3" fill="none" stroke="var(--cpu)"/>
+          <text x="480" y="259">NVL4 boards</text>
+          <rect x="472" y="282" width="166" height="28" rx="3" fill="none" stroke="var(--fabric)"/>
+          <text x="480" y="300">InfiniBand ports</text>
+          <rect x="472" y="318" width="166" height="28" rx="3" fill="none" stroke="var(--coolant)"/>
+          <text x="480" y="336">cold plates · no fans</text>
+        </g>
+        <!-- scale badge -->
+        <rect x="462" y="170" width="196" height="20" rx="10" fill="var(--bg)" stroke="var(--gpu)"/>
+        <text x="472" y="184" fill="var(--gpu)" font-size="10">3 drawn · real count unpublished</text>
+        <text x="36" y="424" fill="var(--txt)" font-size="11">Doudna's rack, node and GPU counts are unpublished; three racks show the pattern</text>
+        <text x="36" y="440" fill="var(--txt-dim)" font-size="11">the per-rack figures are Dell's XE8812 maximums, not a Doudna configuration</text>
+      </g>
+
+      <g data-wt="cooling">
+        <rect x="690" y="160" width="350" height="100" rx="6" fill="var(--panel)" stroke="var(--coolant)" stroke-dasharray="6 4"/>
+        <text x="706" y="185" fill="var(--coolant)" font-size="13">COOLANT PLANT — illustrative</text>
+        <text x="706" y="204" fill="var(--txt-dim)" font-size="11">sourced: ORv3 direct liquid cooling, fanless</text>
+        <text x="706" y="220" fill="var(--txt-dim)" font-size="11">not published: CDU model, count or placement</text>
+        <text x="706" y="244" fill="var(--txt)" font-size="11">twin: PhysicsCDU — heat in equals heat out</text>
+      </g>
+
+      <g data-wt="storage">
+        <rect x="690" y="275" width="350" height="110" rx="6" fill="var(--panel)" stroke="var(--storage)"/>
+        <text x="706" y="299" fill="var(--storage)" font-size="13">TWO ALL-FLASH STORAGE SYSTEMS — not Dell</text>
+        <rect x="706" y="310" width="155" height="36" rx="4" fill="var(--bg)" stroke="var(--storage)"/>
+        <text x="714" y="325" fill="var(--storage)" font-size="10">PSS · IBM Storage Scale</text>
+        <text x="714" y="339" fill="var(--txt-dim)" font-size="10">parallel scratch</text>
+        <rect x="871" y="310" width="155" height="36" rx="4" fill="var(--bg)" stroke="var(--storage)"/>
+        <text x="879" y="325" fill="var(--storage)" font-size="10">QSS · VAST Data</text>
+        <text x="879" y="339" fill="var(--txt-dim)" font-size="10">performance guarantees</text>
+        <text x="706" y="370" fill="var(--txt)" font-size="11">idea only: DellExascale (parallel file system)</text>
+      </g>
+
+      <g data-wt="esnet">
+        <rect x="690" y="400" width="350" height="50" rx="6" fill="var(--panel)" stroke="var(--wan)"/>
+        <text x="706" y="422" fill="var(--wan)" font-size="13">ESNET — DOE instruments stream data in</text>
+        <text x="706" y="440" fill="var(--txt-dim)" font-size="11">telescopes, accelerators, fusion · no twin</text>
+      </g>
+
+      <g data-wt="cech">
+        <rect x="20" y="470" width="650" height="100" rx="6" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="36" y="494" fill="var(--txt)" font-size="13">CECH — the early access system (announced March 2026), a different generation</text>
+        <text x="36" y="514" fill="var(--txt-dim)" font-size="11">72 NVIDIA Grace CPUs · 144 NVIDIA Blackwell GPUs · Quantum-X800 InfiniBand · VAST Data</text>
+        <text x="36" y="530" fill="var(--txt-dim)" font-size="11">Dell IR7000-series liquid-cooled rack · Dell PowerCool enclosed rear door · Rittal in-row CDU</text>
+        <text x="36" y="554" fill="var(--txt)" font-size="11">twin: DellIR7000 — Cech's rack and rear door; Cech has an air path, the XE8812 has none</text>
+      </g>
+
+      <g data-wt="platform">
+        <rect x="690" y="470" width="350" height="100" rx="6" fill="var(--panel)" stroke="var(--cpu)" stroke-dasharray="6 4"/>
+        <text x="706" y="494" fill="var(--cpu)" font-size="13">SAME PLATFORM, OTHER SHAPES — contrast</text>
+        <text x="706" y="514" fill="var(--txt-dim)" font-size="11">Vera Rubin as NVL72: 72 GPUs in one domain</text>
+        <text x="706" y="530" fill="var(--txt-dim)" font-size="11">the adapter's job: GPU memory to GPU memory</text>
+        <text x="706" y="554" fill="var(--txt)" font-size="11">twins: NvidiaVeraRubinNVL72 · NvidiaConnectX8</text>
+      </g>
+
+      <g data-wt="flows">
+        <path d="M345 160 v -30" fill="none" stroke="var(--fabric)" stroke-width="2"/>
+        <path d="M690 210 h -20" fill="none" stroke="var(--coolant)" stroke-width="2"/>
+        <path d="M690 330 h -20" fill="none" stroke="var(--storage)" stroke-width="2"/>
+        <path d="M865 400 v -15" fill="none" stroke="var(--wan)" stroke-width="2"/>
+      </g>
+
+      <g data-wt="footer">
+        <rect x="20" y="590" width="1020" height="80" rx="6" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="36" y="615" fill="var(--txt-dim)" font-size="11">Bring-up order the twins teach: coolant flowing and every branch checked (XE8812, PhysicsCDU) → power → Vera CPUs boot →</text>
+        <text x="36" y="633" fill="var(--txt-dim)" font-size="11">Rubin GPUs wake → each board fuses its four GPUs (XE8812) → InfiniBand routes are computed and credits granted (QuantumX800) → the job runs</text>
+        <text x="36" y="655" fill="var(--txt)" font-size="11">Solid border: named in a source. Dashed border: drawn from the twins, not from a published NERSC plan.</text>
+      </g>
+    </svg>
+    <div id="walkthrough" class="walkthrough"></div>
+  </div>
+  <script>
+    window.WALKTHROUGH = [
+      { focus: ["cech"],
+        text: "Start with what is on the floor. Berkeley Lab announced in March 2026 that NERSC had taken delivery of Cech, the early access system: 72 Grace CPUs and 144 Blackwell GPUs in a Dell IR7000-series liquid-cooled rack with a PowerCool enclosed rear door and a Rittal in-row CDU. It exists so NERSC and Dell can rehearse delivery, installation and the software stack before Doudna." },
+      { focus: ["cooling", "racks"],
+        text: "Doudna's servers are the fanless XE8812. With no fans there is no second path for heat, so coolant has to be flowing and every branch checked before a board draws power. The XE8812 twin's verify phase is that gate, and it is the longest stage of the trace. The plant block is dashed: the sources say direct liquid cooling and nothing about which CDU." },
+      { focus: ["racks"],
+        text: "Each Vera Rubin NVL4 board joins four Rubin GPUs over NVLink, and the domain stops there. Dell quotes up to 144 GPUs and more than 300 kW per XE8812 rack. How many racks Doudna has is not published, which is what the badge says." },
+      { focus: ["fabric", "racks"],
+        text: "Anything wider than one board crosses Quantum-X800 InfiniBand. The QuantumX800 twin shows why this fabric cannot drop a packet: a sender may not transmit until the receiver has granted buffer credits." },
+      { focus: ["storage", "esnet", "flows"],
+        text: "Data arrives two ways. ESnet connects Doudna to DOE's experimental facilities so results can be analysed in near-real time. Two all-flash systems hold it: a platform storage system on IBM Storage Scale for parallel scratch, and a quality-of-service storage system from VAST Data that gives deadline-bound work a performance guarantee. Neither is a Dell product, so the linked twin is there for the parallel-file-system idea only." },
+      { focus: ["platform"],
+        text: "Two twins are here for contrast. The Vera Rubin NVL72 tray is the same chip generation built as one 72-GPU domain, the opposite bet from NVL4. The ConnectX-8 twin shows what an InfiniBand adapter does on a transfer; NVIDIA lists the newer ConnectX-9 for the Vera Rubin platform, and Doudna's adapter is not named in the sources." },
+      { focus: ["fabric", "racks", "cooling", "storage", "esnet", "cech", "platform", "flows", "footer"],
+        text: "The whole picture: fanless liquid-cooled racks, a credit-based fabric over them, two storage systems beside them and a science network feeding them. Open each twin below to watch its part." },
+      ];
+  </script>
+
+  <h2>Blocks in this drawing, and the twins behind them</h2>
+  <table>
+    <tr><th>Block</th><th>Twin in this repo</th><th>Basis</th><th>Open it</th></tr>
+    <tr data-wt-ref="racks">
+      <td>PowerEdge XE8812 racks with Vera Rubin NVL4</td>
+      <td><code>DellPowerEdgeXE8812/</code> — the fanless rack Dell names for Doudna: every watt leaves in liquid and the NVLink domain is four GPUs. The twin's rack is Dell's maximum configuration, not Doudna's.</td>
+      <td><span class="basis sourced">sourced</span></td>
+      <td><a href="http://localhost:5224/" data-twin-port="5224" data-twin-start="DellPowerEdgeXE8812" data-twin-trace="poweron">localhost:5224</a> · <a href="http://localhost:5224/#anatomy">rack anatomy</a> · <a href="http://localhost:5224/#usecases">use cases</a></td>
+    </tr>
+    <tr data-wt-ref="fabric">
+      <td>Quantum-X800 InfiniBand fabric</td>
+      <td><code>DellQuantumX800/</code> — the fabric the sources name: credit-based flow control, routes computed centrally by the subnet manager. The twin's two spines and four leaves are a stand-in; Doudna's topology is not published.</td>
+      <td><span class="basis sourced">sourced</span></td>
+      <td><a href="http://localhost:5202/" data-twin-port="5202" data-twin-start="DellQuantumX800" data-twin-trace="fabric">localhost:5202</a> · <a href="http://localhost:5202/#anatomy">fabric anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="cooling">
+      <td>Coolant plant for the fanless racks</td>
+      <td><code>PhysicsCDU/</code> — a coolant distribution unit simulator. Doudna is reported as direct liquid-cooled; the CDU model, count and placement are not, so this block stands for whichever plant is fitted.</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5216/" data-twin-port="5216" data-twin-start="PhysicsCDU" data-twin-trace="simulate">localhost:5216</a></td>
+    </tr>
+    <tr data-wt-ref="cech">
+      <td>Cech early access system: IR7000-series rack and enclosed rear door</td>
+      <td><code>DellIR7000/</code> — the liquid loop with a rear-door heat exchanger. Berkeley Lab's Cech announcement names the IR7000-series rack and the PowerCool enclosed rear door; Cech's CDU is Rittal's, not Dell's, and its server model is not named.</td>
+      <td><span class="basis sourced">sourced</span></td>
+      <td><a href="http://localhost:5182/" data-twin-port="5182" data-twin-start="DellIR7000" data-twin-trace="thermal">localhost:5182</a> · <a href="http://localhost:5182/#anatomy">loop anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="storage">
+      <td>Platform storage system (IBM Storage Scale) and quality-of-service storage system (VAST Data)</td>
+      <td><code>DellExascale/</code> — a parallel file system where the client asks the metadata server once and then reads from every data server. Doudna's storage is IBM's and VAST's, not Dell's; the twin illustrates the idea of parallel scratch and nothing about either product.</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5184/" data-twin-port="5184" data-twin-start="DellExascale" data-twin-trace="datapath">localhost:5184</a> · <a href="http://localhost:5184/#anatomy">data-path anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="platform">
+      <td>Vera Rubin built the other way, as one 72-GPU rack</td>
+      <td><code>NvidiaVeraRubinNVL72/</code> — one compute tray of the NVL72 rack. Same Vera CPUs and Rubin GPUs, a different rack; Doudna uses NVL4, so this is contrast, not a part of the machine.</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5277/" data-twin-port="5277" data-twin-start="NvidiaVeraRubinNVL72" data-twin-trace="assemble">localhost:5277</a> · <a href="http://localhost:5277/#anatomy">tray anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="platform,fabric">
+      <td>What an InfiniBand adapter does on a transfer</td>
+      <td><code>NvidiaConnectX8/</code> — remote direct memory access from GPU memory to GPU memory. NVIDIA lists ConnectX-9 for the Vera Rubin platform and no source names Doudna's adapter, so the twin stands for the mechanism, one generation back.</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5273/" data-twin-port="5273" data-twin-start="NvidiaConnectX8" data-twin-trace="transfer">localhost:5273</a> · <a href="http://localhost:5273/#anatomy">path anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="esnet">
+      <td>ESnet link to DOE experimental facilities</td>
+      <td>No twin in this repo. Drawn because the sources state it.</td>
+      <td><span class="basis sourced">sourced</span></td>
+      <td>none</td>
+    </tr>
+  </table>
+
+  <h2>What the twins would show you</h2>
+  <p class="lede lvl-standard">
+    Each link opens a twin paused at the step that carries this setup's story
+    (the twin must be running; the trace loads at that step).
+  </p>
+  <p class="lede lvl-novice">
+    Each link opens one of the interactive models paused at the moment that matters for
+    this story. The model has to be running first (see the chips above).
+  </p>
+  <ul>
+    <li><a href="http://localhost:5224/#phase=verify">XE8812 checking every branch</a>: leak and flow verification, the longest stage. A fanless rack has no fallback path for heat, so this happens before any board draws power.</li>
+    <li><a href="http://localhost:5224/#phase=fuse">XE8812 at the fuse</a>: each board joins its four GPUs into one NVLink domain, and the count stops at four.</li>
+    <li><a href="http://localhost:5224/#phase=load">XE8812 at full load</a>: liquid heat equals IT load exactly, and the air counter stays at zero.</li>
+    <li><a href="http://localhost:5202/#phase=routes">QuantumX800 computing routes</a>: one subnet manager works out every forwarding table before a byte moves, then leaves the data path.</li>
+    <li><a href="http://localhost:5202/#phase=credits">QuantumX800 granting credits</a>: the rule that makes the fabric lossless by construction.</li>
+    <li><a href="http://localhost:5202/#phase=burst">QuantumX800 under a burst</a>: senders wait for credits instead of losing packets.</li>
+    <li><a href="http://localhost:5182/#phase=airdoor">IR7000 bringing the rear door online</a>: the air path Cech has and the XE8812 racks do not.</li>
+    <li><a href="http://localhost:5184/#phase=layout">Exascale handing out the layout</a>: the one metadata exchange before a parallel read, shown on Dell's file system as a stand-in for the idea.</li>
+    <li><a href="http://localhost:5273/#phase=transfer">ConnectX-8 mid-transfer</a>: data moving between GPU memories with the kernel out of the path.</li>
+    <li><a href="http://localhost:5277/#phase=service">Vera Rubin NVL72 tray being serviced</a>: the same chip generation in the 72-GPU rack, for contrast with NVL4.</li>
+  </ul>
+
+  <div class="note">
+    <span class="lvl-standard">
+    What the sources state: DOE announced a Dell contract for NERSC-10, named Doudna, on
+    May 29, 2025, describing a Dell system on NVIDIA's Vera Rubin platform due in 2026;
+    Berkeley Lab's March 2026 Cech announcement puts the full system in late 2026. Berkeley
+    Lab says more than ten times Perlmutter's performance, Dell Integrated Rack Scalable
+    Systems and PowerEdge servers with ORv3 direct liquid cooling, Quantum-X800 InfiniBand,
+    a parallel file system plus a quality-of-service storage system, and a connection to DOE
+    facilities through ESnet. NVIDIA says two to three times Perlmutter's power and three
+    to five times the performance per watt. Dell's June 22, 2026 release, as reported by
+    StorageReview, names PowerEdge XE8812 servers with Vera Rubin NVL4, and gives the
+    XE8812 as fanless, up to 144 GPUs and more than 300 kW per rack, globally available in
+    early 2027. Storage is IBM Storage Scale (platform) and VAST Data (quality of service),
+    both all-flash. The Cech facts are from Berkeley Lab's announcement. What the drawing
+    invents: three racks and what is inside each, every connecting line, the coolant plant,
+    the bring-up order, and the use of Dell's Exascale, the NVL72 tray and ConnectX-8 as
+    stand-ins. Doudna's rack, node and GPU counts, its fabric topology, its network
+    adapters, its CDUs and its power feed are not in the sources read, and the sources do
+    not say whether the full system has been installed. No source ties Doudna to 800 V DC
+    power, so that twin is not drawn.
+    </span>
+    <span class="lvl-novice">
+    What has actually been said in public: the Department of Energy picked Dell in May 2025
+    to build Doudna on NVIDIA's Vera Rubin chips, and it should be more than ten times as
+    capable as NERSC's current machine, Perlmutter. Dell later named the server model
+    (PowerEdge XE8812), which has no fans and is cooled entirely by liquid. The network is
+    NVIDIA's Quantum-X800 InfiniBand. The storage comes from IBM and VAST Data, not Dell.
+    A small rehearsal system called Cech arrived first. Everything else in the picture is
+    our illustration: how many racks there are, what sits inside each one, how the cooling
+    plant is laid out and the order things switch on. Nobody has published how many racks
+    or graphics chips Doudna has, and we do not guess. Blocks with dashed borders are the
+    illustrated ones.
+    </span>
+  </div>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://cs.lbl.gov/news-and-events/news/2025/doe-announces-new-supercomputer-by-dell-nvidia-scientific-discovery/">Berkeley Lab Computing Sciences: DOE announces new supercomputer powered by Dell and NVIDIA (May 2025)</a></li>
+    <li><a href="https://www.energy.gov/articles/doe-announces-new-supercomputer-powered-dell-and-nvidia-speed-scientific-discovery">US Department of Energy: the same announcement (May 29, 2025)</a></li>
+    <li><a href="https://blogs.nvidia.com/blog/dell-nvidia-berkeley-doudna/">NVIDIA blog: The supercomputer designed to accelerate Nobel-worthy science (May 2025)</a></li>
+    <li><a href="https://cs.lbl.gov/news-and-events/news/2025/doudna-storage-solutions/">Berkeley Lab Computing Sciences: Doudna supercomputer to feature innovative storage solutions (July 2025)</a></li>
+    <li><a href="https://www.blocksandfiles.com/ai-ml/2025/07/04/vast-data-cracks-into-hpc-with-doudna-supercomputer-win/1591929">Blocks and Files: VAST Data cracks into HPC with Doudna supercomputer win (July 2025)</a></li>
+    <li><a href="https://www.hpcwire.com/off-the-wire/berkeley-lab-takes-major-step-toward-doudna-with-delivery-of-early-access-system-cech/">HPCwire, Off the Wire: Berkeley Lab takes major step toward Doudna with delivery of early access system, Cech (March 2026)</a></li>
+    <li><a href="https://www.storagereview.com/news/dell-poweredge-xe8812-brings-nvidia-vera-rubin-nvl4-to-hpc-up-to-144-gpus-per-rack">StorageReview: Dell PowerEdge XE8812 brings NVIDIA Vera Rubin NVL4 to HPC (June 2026)</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-vera-rubin-delivers-world-class-supercomputers-for-science">NVIDIA newsroom: NVIDIA Vera Rubin delivers world-class supercomputers for science (June 22, 2026)</a></li>
+    <li><a href="https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~06~the-dell-ai-factory-with-nvidia-advances-supercomputing-class-infrastructure-powering-the-next-generation-of-hpc-and-ai.htm">Dell Technologies press release, June 22, 2026 (not opened: HTTP 403; read through StorageReview)</a></li>
+  </ul>
+</main>
+<script src="../shared/setup.js"></script>
+</body>
+</html>

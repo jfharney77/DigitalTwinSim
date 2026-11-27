@@ -1,0 +1,62 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "poweron",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc"],
+      "text": ["Telemetry", "Racked and cabled, dark", "PCIe slots used for GPU networking"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=ports",
+      "name": "phase-ports",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Eight on-board ports train: the network leaves from the GPU board"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Burn-in passed"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "PowerEdge XE9780 · 8-GPU HGX B300 server, air cooled", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "GPU baseboard", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["The network leaves from the GPU board", "Eight GPUs, cooled by air alone"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/network-on-the-gpu-board",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": [
+        "Eight on-board ports train: the network leaves from the GPU board",
+        "The network is on the GPU board."
+      ],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

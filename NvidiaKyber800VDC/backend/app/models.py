@@ -1,0 +1,258 @@
+"""Data models for the NVIDIA 800 VDC / Kyber power-path twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, busbarAmps, inRackAcDcConversions,
+cfBusbarAmps, ...), so the React frontend can consume responses directly.
+``conductor_mm2`` camelizes to ``conductorMm2``, which is what
+frontend/src/types.ts expects (checked in tests/test_engine.py).
+
+The subject is NVIDIA's 800 V DC power architecture for megawatt-class AI
+racks, and Kyber, the rack NVIDIA announced it for. It is announced, not in
+volume service: NVIDIA's posts date full-scale 800 VDC production to Kyber
+in 2027, and July 2026 press reports put Kyber in 2028. The one idea: raise
+the voltage and delete the conversions. A megawatt at 54 V is about 18,500
+amps on the rack busbar; the same megawatt at 800 V is 1,250. The trace
+follows one megawatt from the grid to a GPU as a ledger of stages (in = out
++ loss, exactly), beside a 54 V counterfactual of the same megawatt.
+``in_rack_ac_dc_conversions`` exists to be 0: it is counted from the stage
+table, and the counterfactual's count is 1.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel
+
+RegionKind = Literal[
+    "grid",        # medium-voltage AC arriving from the utility
+    "acdc",        # the one AC-to-DC conversion: the perimeter rectifier
+    "protection",  # DC protection: insulation monitoring, precharge, breaking
+    "busway",      # the 800 V DC row busway
+    "storage",     # energy storage attached directly to the DC bus
+    "feed",        # the rack's two-conductor 800 V feed
+    "busbar",      # the in-rack busbar at 800 V
+    "dcdc",        # the 64:1 step-down beside the load (800 V to 12 V)
+    "vrm",         # the final regulator at the chip (12 V to under 1 V)
+    "load",        # the GPUs
+    "ghost",       # the 54 V counterfactual's parts, drawn where they would be
+]
+
+# Where a region or a ledger stage sits. The lesson is which zone holds the
+# AC-to-DC conversion: the facility, never the rack.
+Zone = Literal["facility", "row", "rack"]
+
+# What a ledger stage does to the power passing through it.
+StageKind = Literal[
+    "transform",  # AC to AC through a magnetic transformer
+    "acdc",       # AC to DC (rectification)
+    "dcac",       # DC to AC (inversion)
+    "dcdc",       # DC to DC
+    "conductor",  # no conversion: a busway or busbar with resistive loss
+]
+
+# Stage kinds that count as a conversion (a transformer and a conductor do
+# not: nothing is switched and the kind of current does not change).
+CONVERSION_KINDS: frozenset[str] = frozenset({"acdc", "dcac", "dcdc"})
+
+# Bring-up phases, in order: the megawatt's path energised from the grid
+# inward. The protection check comes before the bus is live because direct
+# current has no zero crossing to help a breaker.
+PowerPathPhase = Literal[
+    "off",       # nothing energised
+    "grid",      # medium-voltage AC present at the perimeter
+    "rectify",   # the one AC-to-DC conversion, in the facility
+    "protect",   # insulation check and precharge: the long stage
+    "busway",    # 800 V DC on the row busway, storage on the bus
+    "rack",      # two conductors into the rack; no power shelf
+    "stepdown",  # 64:1 to 12 V beside the load, at light load
+    "load",      # one megawatt on the busbar
+    "steady",    # steady state: the ledger closes
+]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class PathRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    zone: Zone
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class PathAnatomy(CamelModel):
+    """The power path, annotated. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[PathRegion]
+    # Region ids in the order the megawatt passes through them, grid to GPU.
+    # The view draws the connectors from this list; ghosts are never on it.
+    power_path: list[str]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class LedgerRow(CamelModel):
+    """One stage of a power path: ``in_watts == out_watts + loss_watts``."""
+
+    id: str
+    label: str
+    kind: StageKind
+    zone: Zone
+    from_label: str
+    to_label: str
+    in_watts: int = Field(ge=0)
+    out_watts: int = Field(ge=0)
+    loss_watts: int = Field(ge=0)
+    # Illustrative efficiency in parts per thousand; None for a conductor,
+    # whose loss is computed from its resistance instead.
+    efficiency_permille: int | None = None
+    # The anatomy region this stage is drawn as, if it is drawn.
+    region_id: str | None = None
+
+
+class PowerPathState(CamelModel):
+    """One step of the megawatt's path coming alive; pure data."""
+
+    step: int
+    phase: PowerPathPhase
+    label: str
+    description: str
+    # Region ids in the anatomy lit up at this step.
+    active_regions: list[str]
+    # Volts on the row busway and the rack busbar: 0, then 800.
+    bus_volts: int = Field(ge=0)
+    # True once insulation has been checked and the bus precharged.
+    insulation_verified: bool = False
+    # Power entering the rack busbar. The megawatt both architectures share.
+    busbar_watts: int = Field(ge=0)
+    # Power drawn from the grid for that busbar power, by the 800 V ledger.
+    grid_watts: int = Field(ge=0)
+    # Power that reaches the silicon after every stage.
+    delivered_watts: int = Field(ge=0)
+    # Sum of every stage's loss. grid == delivered + loss, exactly.
+    loss_watts: int = Field(ge=0)
+    # Current on the rack busbar: busbar_watts / 800.
+    busbar_amps: float = Field(ge=0)
+    # Conversions (AC-DC, DC-AC, DC-DC) between the grid and the silicon,
+    # counted from the stage table. A property of the design, so constant.
+    conversion_stages: int = Field(ge=0)
+    # AC-to-DC conversions inside the compute rack. Exists to be 0.
+    in_rack_ac_dc_conversions: int = Field(ge=0)
+    # Copper cross-section of one busbar conductor sized for the rated
+    # megawatt at an illustrative current density. A design value: constant.
+    conductor_mm2: float = Field(ge=0)
+    # Copper in the rack's busbar pair at that cross-section (illustrative).
+    busbar_copper_kg: float = Field(ge=0)
+    # The 54 V counterfactual: the same busbar power through today's path.
+    cf_grid_watts: int = Field(ge=0)
+    cf_loss_watts: int = Field(ge=0)
+    cf_busbar_amps: float = Field(ge=0)
+    cf_conversion_stages: int = Field(ge=0)
+    cf_in_rack_ac_dc_conversions: int = Field(ge=0)
+    cf_conductor_mm2: float = Field(ge=0)
+    cf_busbar_copper_kg: float = Field(ge=0)
+    # Illustrative wall-clock seconds since energisation began.
+    elapsed_seconds: int
+    # UI dwell ticks; the long stage (insulation check and precharge) gets
+    # the most.
+    cycle_cost: int = 1
+
+
+class Arithmetic(CamelModel):
+    """The constants the trace is computed from, so the UI need not repeat
+    them. Stage efficiencies, current density and busbar length are
+    illustrative; the two voltages are the architectures' own."""
+
+    rated_busbar_watts: int
+    bus_volts: int
+    cf_bus_volts: int
+    current_density_a_per_mm2: float
+    busbar_length_m: float
+    grid_watts: int
+    cf_grid_watts: int
+    delivered_watts: int
+    cf_delivered_watts: int
+    # End-to-end efficiency at the rated megawatt, percent, one decimal.
+    end_to_end_percent: float
+    cf_end_to_end_percent: float
+
+
+class PowerPathResponse(CamelModel):
+    trace: list[PowerPathState]
+    # Both ledgers at the rated megawatt, stage by stage.
+    ledger: list[LedgerRow] = Field(default_factory=list)
+    cf_ledger: list[LedgerRow] = Field(default_factory=list)
+    arithmetic: Arithmetic | None = None
+    # The landing page's prose, leveled like every other block of text in
+    # the app (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to data-centre power;
+    # spell out the jargon (SST, busway, LLC, VRM, ...) on first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Anatomy regions this category slots into (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

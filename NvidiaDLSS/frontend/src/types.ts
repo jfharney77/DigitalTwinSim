@@ -1,0 +1,198 @@
+// Wire types for the NVIDIA DLSS pixel-ledger visualizer. These mirror the
+// pydantic models in backend/app/models.py, which serialize snake_case →
+// camelCase.
+
+export type RegionKind =
+  | "engine"
+  | "input"
+  | "render"
+  | "buffer"
+  | "model"
+  | "history"
+  | "pacing"
+  | "compute"
+  | "memory"
+  | "display"
+  | "rendered"
+  | "upscaled"
+  | "generated"
+  | "slots"
+  | "sample";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface PipelineRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  // "pc", "gpu", "display" or "ledger". The renderer outlines the GPU and
+  // the ledger from this field.
+  zone: string;
+  photo: Photo | null;
+}
+
+// A connection between two regions; `path` is what it carries.
+export interface Wire {
+  a: string;
+  b: string;
+  path: "frames" | "data" | "input" | "control" | "compute";
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface PipelineAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: PipelineRegion[];
+  wires: Wire[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type PixelPhase =
+  | "native"
+  | "render"
+  | "upscale"
+  | "generate"
+  | "pace"
+  | "display"
+  | "latency"
+  | "cost"
+  | "shift";
+
+export interface PixelState {
+  step: number;
+  phase: PixelPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  renderWidthPx: number;
+  renderHeightPx: number;
+  outputWidthPx: number;
+  outputHeightPx: number;
+  frameMultiplier: number;
+  upscaling: boolean;
+  generating: boolean;
+  paced: boolean;
+  onPanel: boolean;
+  renderedFrames: number;
+  generatedFrames: number;
+  framesOut: number;
+  displaySlots: number;
+  slotsPerFrame: number;
+  renderedPixels: number;
+  upscaledPixels: number;
+  generatedPixels: number;
+  displayedPixels: number;
+  pixelsUnaccounted: number;
+  panelPixelsPerSecond: number;
+  pixelsShortOfPanel: number;
+  renderedShareNum: number;
+  renderedShareDen: number;
+  renderedPixelShare: number;
+  inputSampleHz: number;
+  displayedHz: number;
+  inputIntervalMs: number;
+  displayIntervalMs: number;
+  holdBackIntervals: number;
+  holdBackMs: number;
+  cfInputIntervalMs: number;
+  renderUs: number;
+  upscaleUs: number;
+  generateUs: number;
+  unspentUs: number;
+  modelVramMb: number;
+  cfNativeFps: number;
+  frameRateMultiple: number;
+  pixelMultiple: number;
+  elapsedMs: number;
+  cycleCost: number;
+}
+
+export interface ModeRow {
+  id: string;
+  label: string;
+  renderWidthPx: number;
+  renderHeightPx: number;
+  frameMultiplier: number;
+  renderedFrames: number;
+  renderedPixels: number;
+  upscaledPixels: number;
+  generatedPixels: number;
+  displayedPixels: number;
+  shareNum: number;
+  shareDen: number;
+  inputSampleHz: number;
+  holdBackMs: number;
+  basis: string;
+}
+
+export interface PixelsResponse {
+  trace: PixelState[];
+  outputWidthPx: number;
+  outputHeightPx: number;
+  outputFramePixels: number;
+  panelHz: number;
+  panelPixelsPerSecond: number;
+  modes: ModeRow[];
+  // Leveled landing prose for the pixels page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

@@ -1,0 +1,413 @@
+import type {
+  ComposeState,
+  RegionKind,
+  StageAnatomy,
+  StageRegion,
+} from "../types";
+
+// Data-driven composition map: draws whatever regions the backend sends, so
+// a different stage is data (anatomy.py), not code — same principle as the
+// other twins' map components.
+//
+// Three pieces of derived drawing carry the argument, all computed from
+// region kinds and, when a trace step is supplied, from that step:
+//
+//   1. Every layer file is drawn the same; what changes with the trace is
+//      a status line under its name: not written yet, written and not on
+//      the stage, muted, or holding the strongest opinion. A file that is
+//      shadowed or muted is never hidden — it is still on disk, unchanged,
+//      and that is the lesson.
+//   2. Each layer that has an opinion on the watched value shows it in the
+//      row, so the stack of opinions can be read top to bottom, strongest
+//      first, straight off the map.
+//   3. The asset is joined to the stack by a dashed reference line, not by
+//      the root layer's strip: it is reached, not listed.
+
+const MARGIN = 2.5; // outline padding, in the anatomy's own units
+
+const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
+  runtime: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
+  tool: { fill: "#1a2030", stroke: "#3a4566", text: "#7b8bb5" },
+  rootlayer: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
+  sublayer: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
+  asset: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
+  resolver: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
+  stage: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
+  storage: { fill: "#1d2024", stroke: "#3f464f", text: "#8793a3" },
+};
+
+// Brighter fills for regions doing work at this step.
+const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
+  runtime: "#24452e",
+  tool: "#2c3550",
+  rootlayer: "#4a3d18",
+  sublayer: "#2e3370",
+  asset: "#1d4555",
+  resolver: "#3a3355",
+  stage: "#1d3a66",
+  storage: "#2c3138",
+};
+
+const FILE_KINDS: RegionKind[] = ["rootlayer", "sublayer", "asset"];
+
+function fmt(v: number): string {
+  return v.toFixed(1);
+}
+
+export function StageView({
+  anatomy,
+  active,
+  selected,
+  onSelect,
+  onHover,
+  camera,
+  regionLook,
+  state,
+}: {
+  anatomy: StageAnatomy;
+  active?: Set<string>;
+  selected?: string | null;
+  onSelect?: (id: string | null) => void;
+  // Client (viewport) coords, for the tooltip; null on leave.
+  onHover?: (id: string | null, cx: number, cy: number) => void;
+  // Tour mode: a camera box in the anatomy's own coordinates (the margin is
+  // added here) and a per-region layer look. Without them the map draws
+  // exactly as before.
+  camera?: { x: number; y: number; w: number; h: number };
+  regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // A trace step: when given, files carry their status and their opinion.
+  state?: ComposeState | null;
+}) {
+  const W = anatomy.width + 2 * MARGIN;
+  const H = anatomy.height + 2 * MARGIN;
+  const rx = (r: StageRegion) => r.x + MARGIN;
+  const ry = (r: StageRegion) => r.y + MARGIN;
+  const cy = (r: StageRegion) => ry(r) + r.h / 2;
+
+  const byKind = (k: RegionKind) => anatomy.regions.filter((r) => r.kind === k);
+  const tools = byKind("tool");
+  const sublayers = byKind("sublayer").sort((a, b) => a.y - b.y);
+  const asset = byKind("asset")[0];
+  const root = byKind("rootlayer")[0];
+  const resolver = byKind("resolver")[0];
+  const stage = byKind("stage")[0];
+  const runtime = byKind("runtime")[0];
+  const rows = [...sublayers, ...(asset ? [asset] : [])];
+  const weakest = sublayers[sublayers.length - 1];
+
+  const onDisk = state ? new Set(state.layersOnDisk) : null;
+  const onStage = state ? new Set(state.layersOnStage) : null;
+  const muted = state ? new Set(state.layersMuted) : null;
+  const opinion = new Map(
+    (state?.opinions ?? []).map((o) => [o.layer, o] as const),
+  );
+
+  // The status line under a file's name, from the trace step.
+  const status = (r: StageRegion): string | null => {
+    // The root layer's strip is too narrow for a line of text; it fades
+    // like the others and says nothing.
+    if (!state || !FILE_KINDS.includes(r.kind) || r.kind === "rootlayer") {
+      return null;
+    }
+    if (!onDisk!.has(r.id)) return "not written yet";
+    if (muted!.has(r.id)) return "muted — on disk, ignored";
+    if (!onStage!.has(r.id)) return "on disk — not on the stage";
+    if (state.winningLayer === r.id) return "strongest opinion";
+    if (opinion.has(r.id)) return "shadowed — still on disk";
+    return null;
+  };
+  const faded = (r: StageRegion): boolean =>
+    !!state &&
+    FILE_KINDS.includes(r.kind) &&
+    (!onDisk!.has(r.id) || muted!.has(r.id) || !onStage!.has(r.id));
+
+  // A camera box maps to the same framing scaled down, so the whole-map box
+  // reproduces the default viewBox exactly and a tween never jumps.
+  const viewBox = camera
+    ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
+        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+      }`
+    : `0 0 ${W} ${H + 4}`;
+
+  const winner = state?.winningLayer
+    ? anatomy.regions.find((r) => r.id === state.winningLayer)
+    : null;
+
+  return (
+    <svg
+      viewBox={viewBox}
+      role="img"
+      aria-label={`${anatomy.name} composition map`}
+      onClick={() => onSelect?.(null)}
+    >
+      <rect
+        x={0.5}
+        y={0.5}
+        width={W - 1}
+        height={H - 1}
+        rx={1.5}
+        fill="#0d1420"
+        stroke="#1f2935"
+        strokeWidth={0.6}
+      />
+
+      <g stroke="#2b3950" strokeWidth={0.3} fill="none">
+        {/* Ownership: each tool to the one row beside it. */}
+        {tools.map((t) => {
+          const row = rows.find((l) => l.y === t.y);
+          return row ? (
+            <line
+              key={`own-${t.id}`}
+              x1={rx(t) + t.w}
+              y1={cy(t)}
+              x2={rx(row)}
+              y2={cy(row)}
+            />
+          ) : null;
+        })}
+        {/* The sublayer list: each sublayer to the root layer's strip. */}
+        {root &&
+          sublayers.map((l) => (
+            <line
+              key={`list-${l.id}`}
+              x1={rx(l) + l.w}
+              y1={cy(l)}
+              x2={rx(root)}
+              y2={cy(l)}
+            />
+          ))}
+        {/* The root layer is what composition opens. */}
+        {root && resolver && (
+          <line
+            x1={rx(root) + root.w}
+            y1={cy(root)}
+            x2={rx(resolver)}
+            y2={cy(root)}
+          />
+        )}
+        {/* Composition produces the stage; the runtime reads only that. */}
+        {resolver && stage && (
+          <line
+            x1={rx(resolver) + resolver.w}
+            y1={cy(resolver)}
+            x2={rx(stage)}
+            y2={cy(resolver)}
+          />
+        )}
+        {stage && runtime && (
+          <line
+            x1={rx(stage) + stage.w / 2}
+            y1={ry(stage)}
+            x2={rx(stage) + stage.w / 2}
+            y2={ry(runtime) + runtime.h}
+          />
+        )}
+      </g>
+
+      {/* The reference arc: dashed, from the weakest sublayer down to the
+          asset and across to composition. Reached, not listed. */}
+      {weakest && asset && resolver && (
+        <g
+          stroke="#4fa0c9"
+          strokeWidth={0.3}
+          fill="none"
+          strokeDasharray="1.2 1.2"
+          opacity={!state || onStage!.has(asset.id) ? 0.9 : 0.3}
+        >
+          <line
+            x1={rx(weakest) + weakest.w * 0.7}
+            y1={ry(weakest) + weakest.h}
+            x2={rx(asset) + asset.w * 0.7}
+            y2={ry(asset)}
+          />
+          <line
+            x1={rx(asset) + asset.w}
+            y1={cy(asset)}
+            x2={rx(resolver)}
+            y2={cy(asset)}
+          />
+          <text
+            x={rx(asset) + asset.w * 0.7 + 1}
+            y={(ry(weakest) + weakest.h + ry(asset)) / 2 + 0.5}
+            fill="#4fa0c9"
+            stroke="none"
+            fontSize={1.4}
+          >
+            reference
+          </text>
+        </g>
+      )}
+
+      {anatomy.regions.map((r) => {
+        const style = KIND_STYLE[r.kind];
+        const isSel = r.id === selected;
+        const isActive = active?.has(r.id) ?? false;
+        const dim = faded(r);
+        const line = status(r);
+        const op = opinion.get(r.id);
+        // Fit the label to the region: shrink to fit horizontally, fall back
+        // to a rotated label for tall-narrow blocks, else tooltip only.
+        const len = r.label.length || 1;
+        const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
+        const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.6) / (len * 0.62));
+        const showLabel = !!r.label && r.h > 3.4 && hSize >= 1.05;
+        const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.05;
+        const look = regionLook?.(r.id);
+        const baseOpacity = dim ? 0.45 : 1;
+        const stroke = isSel || isActive ? "var(--accent)" : style.stroke;
+        return (
+          <g
+            key={r.id}
+            className={isActive ? "an-region region-active" : "an-region"}
+            opacity={look ? undefined : baseOpacity}
+            style={
+              look
+                ? {
+                    opacity: baseOpacity * look.opacity,
+                    transform: `translate(${look.dx}px, ${look.dy}px)`,
+                  }
+                : undefined
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect?.(isSel ? null : r.id);
+            }}
+            onMouseMove={(e) => onHover?.(r.id, e.clientX, e.clientY)}
+            onMouseLeave={() => onHover?.(null, 0, 0)}
+          >
+            <rect
+              x={rx(r)}
+              y={ry(r)}
+              width={r.w}
+              height={r.h}
+              rx={0.8}
+              fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
+              stroke={stroke}
+              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeDasharray={dim ? "1 1" : undefined}
+            />
+            {showVLabel && (
+              <text
+                x={rx(r) + r.w / 2}
+                y={ry(r) + r.h / 2}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fontSize={vSize}
+                letterSpacing={0.2}
+                transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
+              >
+                {r.label}
+              </text>
+            )}
+            {showLabel && (
+              <text
+                x={rx(r) + r.w / 2}
+                y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.6)}
+                textAnchor="middle"
+                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fontSize={hSize}
+                letterSpacing={0.12}
+              >
+                {r.label}
+              </text>
+            )}
+            {op && (
+              <text
+                x={rx(r) + r.w / 2}
+                y={ry(r) + 5.3}
+                textAnchor="middle"
+                fill={op.wins ? "#e6edf7" : "#7a8799"}
+                fontSize={1.6}
+                fontFamily="ui-monospace, Menlo, Consolas, monospace"
+              >
+                speed limit = {fmt(op.value)}
+              </text>
+            )}
+            {line && (
+              <text
+                x={rx(r) + r.w / 2}
+                y={ry(r) + r.h - 1.3}
+                textAnchor="middle"
+                fill={state?.winningLayer === r.id ? "var(--accent)" : "#5a6b82"}
+                fontSize={1.35}
+              >
+                {line}
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {/* What the stage reads, drawn in the stage: the one number the
+          trace follows, and which file it came from. */}
+      {state && stage && (
+        <g
+          textAnchor="middle"
+          pointerEvents="none"
+          style={
+            regionLook
+              ? { opacity: regionLook(stage.id).opacity }
+              : undefined
+          }
+        >
+          <text
+            x={rx(stage) + stage.w / 2}
+            y={cy(stage) - 4}
+            fill="#7b8bb5"
+            fontSize={1.5}
+          >
+            robot speed limit
+          </text>
+          <text
+            className="stage-value"
+            x={rx(stage) + stage.w / 2}
+            y={cy(stage) + 1.5}
+            fill="#e6edf7"
+            fontSize={4.4}
+            fontFamily="ui-monospace, Menlo, Consolas, monospace"
+          >
+            {state.composedMaxSpeed === null
+              ? "—"
+              : `${fmt(state.composedMaxSpeed)} m/s`}
+          </text>
+          <text
+            x={rx(stage) + stage.w / 2}
+            y={cy(stage) + 5}
+            fill="#7b8bb5"
+            fontSize={1.4}
+          >
+            {winner
+              ? `from ${winner.label.split(" — ")[0]}`
+              : state.layersOnStage.length
+                ? "no robot on the stage yet"
+                : "no stage yet"}
+          </text>
+          <text
+            x={rx(stage) + stage.w / 2}
+            y={cy(stage) + 10}
+            fill="#5a6b82"
+            fontSize={1.3}
+          >
+            stored in no file
+          </text>
+        </g>
+      )}
+
+      {/* Orientation: the two directions the map reads in. */}
+      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+        AUTHORS → FILES → COMPOSITION → STAGE
+      </text>
+      <text
+        x={W - MARGIN}
+        y={H + 2.6}
+        textAnchor="end"
+        fill="#5a6b82"
+        fontSize={1.7}
+        letterSpacing={0.3}
+      >
+        HIGHER IN THE STACK IS STRONGER ↑
+      </text>
+    </svg>
+  );
+}

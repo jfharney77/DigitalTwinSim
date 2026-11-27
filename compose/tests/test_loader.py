@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from compose.loader import AbsoluteAppImport, COMPONENTS, load_engine
+from compose.loader import AbsoluteAppImport, COMPONENTS, NARRATIVE_COMPONENTS, load_engine
 
 
 def test_two_engines_alive_at_once_have_distinct_classes():
@@ -25,6 +25,20 @@ def test_every_engine_in_scope_loads_and_has_the_shared_signature():
         trace, log, summary = handle.simulate(handle.Scenario())
         assert trace and summary is not None, component
         assert handle.constants.CONSTANTS, component
+
+
+def test_narrative_twins_load_beside_the_scenario_engines():
+    """A narrative twin has one fixed trace and no ``constants.py``; the
+    couplings call its pure functions. It loads under the same private-name
+    rule and never touches ``app``."""
+    app_before = sys.modules.get("app")
+    for component in NARRATIVE_COMPONENTS:
+        handle = load_engine(component)
+        assert handle.package == f"_twin_{component}"
+        assert handle.engine.simulate(), component
+    mig, runai = load_engine("NvidiaMIG"), load_engine("NvidiaRunAI")
+    assert mig.engine.L is not runai.engine.L, "each keeps its own leveling registry"
+    assert sys.modules.get("app") is app_before
 
 
 def test_handles_are_cached():

@@ -1,0 +1,114 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "stream",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Idle — a launcher on a device with no gaming GPU",
+        "round trip, click to photon",
+        "frames past deadline"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=degrade",
+      "name": "phase-degrade",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Degrade — the path narrows and frames miss the deadline",
+        "waiting in the queue"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Photon — the round trip closes at 42.5 ms"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA GeForce NOW · one click, one round trip",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Membership tier",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One click around a cloud-gaming stream",
+        "A device, a network, and a rig somewhere else"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/round-trip-is-the-budget",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Photon — the round trip closes at 42.5 ms",
+        "The round trip is the budget"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+// Wire types for the BlueField-3 DPU visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "workload"
+  | "hostos"
+  | "hostcpu"
+  | "hostmemory"
+  | "platformbmc"
+  | "link"
+  | "functions"
+  | "armcores"
+  | "dpumemory"
+  | "dpuos"
+  | "pipeline"
+  | "dpubmc"
+  | "ports"
+  | "oobport"
+  | "network"
+  | "operator";
+
+export type Zone = "host" | "platform" | "boundary" | "dpu" | "outside";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface DpuRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  // Which side of the boundary the region is on. The renderer outlines the
+  // host and the DPU from this field.
+  zone: Zone;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface DpuAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: DpuRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type TenantPhase =
+  | "off"
+  | "dpuboot"
+  | "lockdown"
+  | "program"
+  | "handover"
+  | "firstpacket"
+  | "fastpath"
+  | "compromise"
+  | "quarantine"
+  | "limits"
+  | "aftermath";
+
+export type DpuMode = "off" | "dpu" | "zero-trust" | "nic";
+
+export interface InfraTask {
+  id: string;
+  label: string;
+  regionId: string;
+  cores: number;
+}
+
+export interface HostAttempt {
+  id: string;
+  label: string;
+  channel: "rshim" | "fw-flash" | "port-owner" | "counters" | "tracer" | "traffic";
+  effect: "change" | "read";
+  outcome: "refused" | "allowed" | "dropped" | "forwarded";
+}
+
+export interface PacketBatch {
+  label: string;
+  count: number;
+  path: "arm" | "hardware";
+  verdict: "forward" | "drop";
+}
+
+export interface TenantState {
+  step: number;
+  phase: TenantPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  dpuMode: DpuMode;
+  dpuUp: boolean;
+  hostPowered: boolean;
+  tenantHasRoot: boolean;
+  hostHostile: boolean;
+  quarantined: boolean;
+  tasks: InfraTask[];
+  attempts: HostAttempt[];
+  batches: PacketBatch[];
+  // Hero counter one: computed by the backend from where each task runs.
+  // Exists to be 0.
+  hostCoresSpentOnInfrastructure: number;
+  hostCores: number;
+  hostCoresForTenant: number;
+  dpuArmCoresBusy: number;
+  // Hero counter two: computed by the backend from the attempt ledger and
+  // the card's mode. Exists to be 0, after the attempts are made.
+  hostAttemptsTotal: number;
+  policyChangesFromHost: number;
+  hostReadsOfDpuState: number;
+  policyRules: number;
+  policyVersion: number;
+  policyChangesFromOperator: number;
+  packetsFromHost: number;
+  packetsForwarded: number;
+  packetsDropped: number;
+  packetsViaArm: number;
+  packetsInHardware: number;
+  flowsOffloaded: number;
+  elapsedMs: number;
+  cycleCost: number;
+}
+
+export interface ModeRow {
+  id: string;
+  label: string;
+  armCores: string;
+  hostCoresSpentOnInfrastructure: number;
+  attemptsMade: number;
+  policyChangesFromHost: number;
+  hostReadsOfDpuState: number;
+  basis: string;
+}
+
+export interface TenantResponse {
+  trace: TenantState[];
+  modes: ModeRow[];
+  hostCores: number;
+  dpuArmCores: number;
+  // Leveled landing prose for the trace page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

@@ -1,0 +1,110 @@
+[
+ {
+  "url": "https://arxiv.org/abs/2507.00418",
+  "label": "Serving LLMs on Cloud AI 100 Ultra vs NVIDIA GPUs (arXiv 2507.00418)",
+  "publisher": "arxiv.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://quic.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/",
+  "label": "Qualcomm Cloud AI SDK — architecture",
+  "publisher": "quic.github.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/reimagining-ai-discrete-npu-power-with-dell-pro-max/",
+  "label": "Dell — Reimagining AI: discrete NPU power with Dell Pro Max",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-max-16-plus-laptop/spd/dell-pro-max-mb16250-laptop",
+  "label": "Dell Pro Max 16 Plus — product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/workstations/briefs-summaries/dell-pro-max-plus-workstation-with-qualcomm-npu-brief.pdf",
+  "label": "Dell Pro Max Plus 16 with Qualcomm AI 100 — product brief (PDF)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/242297/intel-core-ultra-9-processor-285hx-36m-cache-up-to-5-50-ghz/specifications.html",
+  "label": "Intel — Core Ultra 9 285HX specifications (13 TOPS integrated NPU)",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.laptopmag.com/laptops/dells-new-laptop-ditches-gpu-for-npu",
+  "label": "Laptop Mag — Dell's new laptop ditches the GPU for a discrete NPU (75 W, Llama 4 demo)",
+  "publisher": "laptopmag.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.phoronix.com/news/Dell-Pro-Max-With-Qualcomm-NPU",
+  "label": "Phoronix — shipping on Ubuntu 24.04 ahead of Windows 11 (20 November 2025)",
+  "publisher": "phoronix.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-max-16-plus-with-qualcomm-aic100-review-excellent-workstation-experimental-accelerator",
+  "label": "StorageReview — Dell Pro Max 16 Plus with Qualcomm AIC100 review (2 × 32 GB, ~450 TOPS, replaces the GPU)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

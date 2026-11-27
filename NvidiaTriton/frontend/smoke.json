@@ -1,0 +1,122 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "batch",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Server up, no requests yet"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=stream",
+      "name": "phase-stream",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Three requests inside one delay window leave as one batch"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=2",
+      "name": "step-2",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A lone request is held for companions that never come"
+      ]
+    },
+    {
+      "hash": "#step=12",
+      "name": "step-12",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Ledgers closed: 68 in, 68 answered, 0 dropped, 0 held past the delay"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Dynamo-Triton · dynamic batching path",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "The queue delay",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Requests wait a little so they can ride together",
+        "One model, set up two ways"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/waits-to-ride-together",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Three requests inside one delay window leave as one batch",
+        "They wait a little, and ride together"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

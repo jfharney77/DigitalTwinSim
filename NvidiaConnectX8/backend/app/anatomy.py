@@ -1,0 +1,469 @@
+"""Path-anatomy data: one buffer's route between two GPU servers through a
+pair of NVIDIA ConnectX-8 SuperNICs.
+
+Like the other twins, the layout is *data*, not code: regions placed in a
+normalized coordinate space the frontend renders as SVG. The drawing is a
+logical map of where bytes can go, not a photograph of a card or a board.
+
+Read it in three rows. Across the top, user space: the application on each
+server. In the middle, the kernel: host RAM, the TCP/IP stack with its socket
+buffers, and the RDMA control path. Across the bottom, the hardware row:
+GPU memory, PCIe, the ConnectX-8, the 800 Gb/s link, and the mirror image on
+the far server. Three geometry lessons, all pinned by tests:
+
+- the RDMA path is the bottom row and nothing else, read left to right;
+- every kernel region and host RAM sit strictly above that row, off the path;
+- the socket path (the counterfactual) has to climb out of the row to reach
+  them, twice.
+
+The two paths are data too (``ANATOMY.paths``). The engine counts copies and
+kernel crossings from them, and the frontend draws them.
+"""
+
+from __future__ import annotations
+
+from .leveling import L
+from .models import DataPath, PathAnatomy, PathRegion, Photo, SourceLink, Stat
+
+# The only shipped visual is a self-contained schematic drawn for this
+# project — not an NVIDIA product image — with an honest credit line.
+PATH_ILLO = Photo(
+    url="/connectx8-data-path.svg",
+    caption=(
+        "Two paths for the same bytes, schematically: RDMA stays in the "
+        "hardware row from GPU memory to GPU memory; a socket climbs "
+        "through host RAM and the kernel on both servers."
+    ),
+    credit="Schematic illustration by this project — not an NVIDIA product image",
+)
+
+# Published by NVIDIA (ConnectX-8 SuperNIC user manual and product page).
+LINK_GBPS = 800
+
+# Row geometry, shared with the tests through the regions themselves.
+_USER_Y, _USER_H = 4.0, 10.0
+_KERNEL_Y, _KERNEL_H = 19.0, 12.0
+_DATA_Y, _DATA_H = 38.0, 14.0
+_WIDTH, _HEIGHT = 100.0, 58.0
+
+
+def _mirror(x: float, w: float) -> float:
+    """Server B is server A reflected about the centre line."""
+    return _WIDTH - x - w
+
+
+def _side(side: str) -> tuple[str, str, str]:
+    """(suffix, name, role) for a server."""
+    return ("a", "A", "sending") if side == "a" else ("b", "B", "receiving")
+
+
+def _server_regions(side: str) -> list[PathRegion]:
+    sfx, name, role = _side(side)
+
+    def x(ax: float, w: float) -> float:
+        return ax if side == "a" else _mirror(ax, w)
+
+    far = "B" if side == "a" else "A"
+    return [
+        PathRegion(
+            id=f"app-{sfx}",
+            kind="application",
+            label=f"Application {name} (user space)",
+            x=x(4, 34), y=_USER_Y, w=34, h=_USER_H,
+            description=(
+                f"The {role} server's application: a training or inference "
+                f"process in user space, the unprivileged part of the "
+                f"machine where ordinary programs run. It asks the kernel to "
+                f"set the connection up, and after that it drives the "
+                f"adapter itself. To move data it writes a small work "
+                f"request into a queue the adapter reads, and it learns the "
+                f"result by reading a completion queue. Both queues are "
+                f"memory the kernel mapped into the process during setup, "
+                f"so neither action is a system call. The application "
+                f"handles descriptions of the data. The data never passes "
+                f"through it."
+            ),
+        ),
+        PathRegion(
+            id=f"host-ram-{sfx}",
+            kind="hostmemory",
+            label="Host RAM",
+            x=x(4, 10), y=_KERNEL_Y, w=10, h=_KERNEL_H,
+            description=(
+                f"Server {name}'s system memory, the DDR beside the host "
+                f"processors. A socket transfer of a GPU buffer stages the "
+                f"bytes here: the GPU's contents are first copied into a "
+                f"buffer in host RAM, because the socket interface takes a "
+                f"pointer to host memory. With GPUDirect RDMA the adapter "
+                f"reads and writes GPU memory directly, so this block is "
+                f"never lit in the trace. It is drawn because the socket "
+                f"path on the same map has to pass through it."
+            ),
+        ),
+        PathRegion(
+            id=f"tcp-stack-{sfx}",
+            kind="kernelstack",
+            label="TCP/IP stack",
+            x=x(15, 11), y=_KERNEL_Y, w=11, h=_KERNEL_H,
+            description=(
+                f"Server {name}'s kernel network stack and its socket "
+                f"buffers. On a socket, every message enters the kernel "
+                f"through a system call (send on one server, recv on the "
+                f"other), and the kernel copies the payload between the "
+                f"application's buffer and its own socket buffer before the "
+                f"adapter sees it. RDMA does the transport's work, ordering, "
+                f"acknowledgement and retransmission, in the adapter "
+                f"instead, so this block is never lit in the trace either."
+            ),
+        ),
+        PathRegion(
+            id=f"rdma-control-{sfx}",
+            kind="control",
+            label="RDMA control",
+            x=x(27, 11), y=_KERNEL_Y, w=11, h=_KERNEL_H,
+            description=(
+                f"Server {name}'s kernel RDMA subsystem and the adapter's "
+                f"kernel driver: the control path. This is the kernel work "
+                f"RDMA does not remove. It opens the device, creates the "
+                f"protection domain, the completion queue and the queue "
+                f"pair, pins the memory to be transferred so its physical "
+                f"address cannot change, and gives the adapter a translation "
+                f"table for it. For GPU memory the pinning is done with the "
+                f"GPU driver (through the kernel's dma-buf sharing "
+                f"interface, or NVIDIA's older nvidia-peermem module). It "
+                f"is lit during setup and teardown and dark while data "
+                f"moves. Server {far} has the same block doing the same job."
+            ),
+        ),
+        PathRegion(
+            id=f"gpu-mem-{sfx}",
+            kind="gpumemory",
+            label="GPU memory",
+            x=x(4, 13), y=_DATA_Y, w=13, h=_DATA_H,
+            description=(
+                f"The GPU's own memory on server {name}, "
+                + (
+                    "holding the tensor to be sent. "
+                    if side == "a"
+                    else "where the tensor is to arrive. "
+                )
+                + "Before any byte moves, the region holding the tensor is "
+                "pinned and registered with the adapter, which then holds "
+                "the bus addresses it needs to reach those pages over PCIe "
+                "by direct memory access (DMA). NVIDIA calls this GPUDirect "
+                "RDMA. Pinned memory is the honest cost: it cannot be "
+                "paged, moved or handed to another job until it is "
+                "deregistered."
+            ),
+        ),
+        PathRegion(
+            id=f"pcie-{sfx}",
+            kind="pcie",
+            label="PCIe",
+            x=x(18.5, 6), y=_DATA_Y, w=6, h=_DATA_H,
+            description=(
+                f"The PCI Express link between the GPU and the adapter on "
+                f"server {name}. The ConnectX-8 connects through a PCIe "
+                f"Gen6 x16 edge connector (64 GT/s per lane, per NVIDIA's "
+                f"user manual), and the adapter's DMA reads and writes of "
+                f"GPU memory travel here as peer-to-peer traffic between "
+                f"two PCIe devices, without the host processor handling the "
+                f"payload. Whether the GPU and the adapter must share a "
+                f"PCIe root, and how that is arranged, depends on the "
+                f"server."
+            ),
+        ),
+        PathRegion(
+            id=f"nic-{sfx}",
+            kind="nic",
+            label="ConnectX-8",
+            x=x(26, 12), y=_DATA_Y, w=12, h=_DATA_H,
+            description=(
+                f"Server {name}'s ConnectX-8 SuperNIC. It carries up to "
+                f"800 Gb/s of InfiniBand or Ethernet, and it implements the "
+                f"RDMA transport in hardware: it reads work requests from "
+                f"the queue the application writes, fetches the payload "
+                f"from registered memory by DMA, packetizes it, and handles "
+                f"acknowledgement and retransmission itself. On the "
+                f"receiving side it checks each arriving packet against the "
+                f"registration (the key and the bounds) and writes the "
+                f"payload straight to its destination. It does the work "
+                f"the kernel's TCP stack does on a socket."
+            ),
+        ),
+    ]
+
+
+_REGIONS = (
+    _server_regions("a")
+    + [
+        PathRegion(
+            id="wire",
+            kind="link",
+            label="800 Gb/s link",
+            x=40, y=_DATA_Y, w=20, h=_DATA_H,
+            description=(
+                "The link between the two adapters: one 800 Gb/s InfiniBand "
+                "XDR connection in this twin, standing for the cables and "
+                "whatever switches sit between the servers (a Quantum-X800 "
+                "InfiniBand fabric, or Spectrum-X Ethernet at 2 × 400 Gb/s "
+                "with RoCE, which is RDMA carried over Ethernet). RDMA "
+                "needs the fabric not to drop packets under load; how each "
+                "fabric arranges that is the subject of the "
+                "DellQuantumX800/ and DellPowerSwitchSN6000/ twins. It is "
+                "the only block that belongs to neither server."
+            ),
+        )
+    ]
+    + _server_regions("b")
+)
+
+RDMA_PATH = DataPath(
+    id="rdma",
+    kind="rdma",
+    label="RDMA with GPUDirect",
+    region_ids=[
+        "gpu-mem-a", "pcie-a", "nic-a", "wire", "nic-b", "pcie-b", "gpu-mem-b",
+    ],
+    description=(
+        "GPU memory, PCIe, adapter, link, adapter, PCIe, GPU memory. The "
+        "bytes stay in the hardware row. They are never written into host "
+        "RAM and no system call is made per message."
+    ),
+)
+
+SOCKET_PATH = DataPath(
+    id="socket",
+    kind="socket",
+    label="TCP socket (counterfactual)",
+    region_ids=[
+        "gpu-mem-a", "pcie-a", "host-ram-a", "tcp-stack-a", "nic-a", "wire",
+        "nic-b", "tcp-stack-b", "host-ram-b", "pcie-b", "gpu-mem-b",
+    ],
+    description=(
+        "The same transfer through send and recv. The GPU buffer is copied "
+        "into host RAM, the kernel copies it into a socket buffer, and the "
+        "adapter sends it. On the far server the adapter writes it into a "
+        "kernel buffer, the kernel copies it into the application's buffer "
+        "in host RAM, and that is copied into the GPU. Each byte is written "
+        "into host memory four times and each message costs two system "
+        "calls. This is the plain socket path; zero-copy socket options "
+        "exist and shorten it, and the twin does not model them."
+    ),
+)
+
+ANATOMY = PathAnatomy(
+    id="connectx-8",
+    name="NVIDIA ConnectX-8 SuperNIC · one transfer between two GPU servers",
+    vendor="NVIDIA",
+    form_factor="PCIe half-height half-length card (C8180: one OSFP cage; C8240: two QSFP112); OCP 3.0 and embedded variants",
+    generation="ConnectX-8 SuperNIC, 800 Gb/s InfiniBand and Ethernet, PCIe Gen6",
+    year=2024,
+    width=_WIDTH,
+    height=_HEIGHT,
+    overview=L(
+        novice=(
+            "A network card is the part of a computer that sends data to "
+            "other computers. The ConnectX-8 is a very fast one, built for "
+            "the machines that train and run AI models, and it can move 800 "
+            "billion bits every second. This page is about how it moves "
+            "them. Normally, when a program sends data, it hands the data "
+            "to the operating system's core, the kernel, which copies it, "
+            "wraps it up and passes it to the network card. That is safe "
+            "and general, and every handover and copy takes time. AI "
+            "servers keep their data in the memory of their graphics chips "
+            "(GPUs), which adds two more copies: out of the GPU into "
+            "ordinary memory before sending, and back in after receiving. "
+            "This card supports a different arrangement, called RDMA. The "
+            "kernel does the paperwork once: it locks the memory in place "
+            "and tells the card where it is. Then it steps aside, and the "
+            "card on one server reads the GPU's memory directly and the "
+            "card on the other writes directly into the other GPU's memory. "
+            "The map shows both servers. The bottom row is the route the "
+            "data takes. The kernel sits in the row above, off that route. "
+            "The honest cost is the paperwork: locking memory takes longer "
+            "than the transfer in this example, and locked memory cannot "
+            "be used for anything else."
+        ),
+        plain=(
+            "The ConnectX-8 SuperNIC is NVIDIA's 800 Gb/s network adapter "
+            "for AI servers, for InfiniBand or Ethernet. This twin follows "
+            "one large tensor from the GPU memory of one server to the GPU "
+            "memory of another. With an ordinary TCP socket, each message "
+            "enters the kernel through a system call and is copied between "
+            "buffers, and a GPU buffer must first be copied into host RAM. "
+            "With RDMA (remote direct memory access) the kernel is used "
+            "only to set up: it pins the memory so it cannot move, "
+            "registers it with the adapter, and builds a connection object "
+            "called a queue pair. After that the application talks to the "
+            "adapter directly and the adapter reads and writes GPU memory "
+            "over PCIe, which NVIDIA calls GPUDirect RDMA. The map draws "
+            "the RDMA route as the bottom row and puts the kernel and host "
+            "RAM above it. The cost is the setup, which is the longest "
+            "stage here, and pinned memory that stays reserved."
+        ),
+        standard=(
+            "The ConnectX-8 SuperNIC is NVIDIA's 800 Gb/s adapter for AI "
+            "servers, InfiniBand or Ethernet, on PCIe Gen6. The twin's "
+            "subject is one idea it serves: the kernel leaves the data "
+            "path. A TCP socket takes a system call per message and copies "
+            "the payload between an application buffer and a kernel socket "
+            "buffer on each server, and a tensor in GPU memory has to be "
+            "copied into host RAM before it can be sent at all. RDMA "
+            "(remote direct memory access) moves the transport into the "
+            "adapter. The kernel is used for setup only: it pins the "
+            "memory, registers it with the adapter (producing the keys the "
+            "two ends will use), and builds the queue pair, the connection "
+            "object. From then on the application posts work requests to a "
+            "queue mapped into its own address space and the adapter reads "
+            "and writes registered memory by DMA. With GPUDirect RDMA that "
+            "memory is the GPU's, so the bytes go GPU memory, PCIe, "
+            "adapter, link, adapter, PCIe, GPU memory. That is the bottom "
+            "row of the map. The kernel's blocks and host RAM sit in the "
+            "row above and are dark while data moves. The same map carries "
+            "the socket route as a counterfactual, and the trace counts "
+            "both: zero writes into host memory and zero system calls per "
+            "message, against four and two. The honest cost is setup. "
+            "Registration is the longest stage, it takes longer than the "
+            "transfer it enables in this example, and pinned memory is "
+            "unavailable to anything else until it is released."
+        ),
+        technical=(
+            "ConnectX-8 SuperNIC: up to 800 Gb/s (1 × 800 or 2 × 400), "
+            "InfiniBand XDR and Ethernet, PCIe Gen6 x16, IBTA 1.7. The "
+            "twin traces one 64 GB tensor (illustrative) between two GPU "
+            "servers as RDMA writes over a reliable-connected queue pair "
+            "with GPUDirect RDMA. Control path through the kernel: open "
+            "device, allocate PD, create CQ and QP, register the GPU "
+            "memory region (pin, program the adapter's translation table, "
+            "return lkey/rkey), walk the QP RESET to INIT to RTR to RTS. "
+            "Data path without it: user-space post to a mapped send queue "
+            "and doorbell, adapter DMA against GPU memory over PCIe, "
+            "hardware transport, user-space CQ poll. Path model on the "
+            "map: RDMA path = the hardware row, 0 host-memory writes and 0 "
+            "syscalls per message; plain socket path = 4 host-memory "
+            "writes (D2H copy, user-to-skb copy, NIC DMA into skb, "
+            "skb-to-user copy) and 2 syscalls. Registration is the unique "
+            "longest stage and exceeds the transfer time; reuse of the "
+            "registration costs no further kernel call. Timings, tensor "
+            "size and message size are illustrative."
+        ),
+        expert=(
+            "ConnectX-8, 800 Gb/s IB XDR / Ethernet, PCIe Gen6. One 64 GB "
+            "tensor GPU-to-GPU via RC RDMA write + GPUDirect: kernel for "
+            "PD/CQ/QP/MR and QP state only; data path is hardware row, 0 "
+            "host-memory writes, 0 syscalls/message vs socket 4 and 2. "
+            "Registration is max dwell. Timings illustrative."
+        ),
+    ),
+    photo=PATH_ILLO,
+    regions=_REGIONS,
+    paths=[RDMA_PATH, SOCKET_PATH],
+    stats=[
+        Stat(label="Maximum speed", value="800 Gb/s, InfiniBand or Ethernet (NVIDIA)"),
+        Stat(label="Port options", value="1 × 800 Gb/s InfiniBand XDR, or 2 × 400 Gb/s (C8180); 2 × QSFP112 at 400 GbE (C8240)"),
+        Stat(label="Host interface", value="PCIe Gen6 x16, 64 GT/s; datasheet lists up to 48 lanes"),
+        Stat(label="RDMA path in this twin", value="0 writes into host RAM, 0 system calls per message (computed from the map)"),
+        Stat(label="Socket path on the same map", value="4 writes into host RAM, 2 system calls per message (plain send and recv)"),
+        Stat(label="Tensor, message size, timings", value="64 GB, 1 GB, milliseconds: illustrative"),
+        Stat(label="Card power draw", value="not in the public user manual; not quoted here"),
+    ],
+    sources=[
+        SourceLink(
+            label="NVIDIA — ConnectX-8 SuperNIC user manual, Introduction (800 Gb/s InfiniBand and Ethernet, RDMA and RoCE, PCIe Gen6)",
+            url="https://networking-docs.nvidia.com/connectx8hw/introduction",
+        ),
+        SourceLink(
+            label="NVIDIA — ConnectX-8 SuperNIC user manual, Specifications (C8180, C8180L, C8240; OSFP and QSFP112; PCIe Gen6 x16)",
+            url="https://networking-docs.nvidia.com/connectx8hw/specifications",
+        ),
+        SourceLink(
+            label="NVIDIA — Ethernet SuperNICs product page (up to 800 Gb/s total bandwidth; ConnectX-9 at up to 1.6 Tb/s per GPU)",
+            url="https://www.nvidia.com/en-us/networking/products/ethernet/supernic",
+        ),
+        SourceLink(
+            label="NVIDIA — ConnectX-8 SuperNIC datasheet (reseller mirror; read from a search excerpt and a partly legible text layer: up to 48 PCIe lanes, 16 million I/O channels)",
+            url="https://resource.naddod.com/files/Products-NIC/2025-06-03/connectx-datasheet-connectx-8-supernic-nvidia-3679250-011571.pdf",
+        ),
+        SourceLink(
+            label="NVIDIA Developer — GPUDirect (RDMA gives PCIe devices direct access to GPU memory; the 10X figure is NVIDIA's)",
+            url="https://developer.nvidia.com/gpudirect",
+        ),
+        SourceLink(
+            label="Linux kernel documentation — Userspace verbs access (control through the kernel, fast path with no system call; pinned-memory accounting)",
+            url="https://docs.kernel.org/infiniband/user_verbs.html",
+        ),
+        SourceLink(
+            label="NVIDIA — GPU Operator: GPUDirect RDMA and GPUDirect Storage (dma-buf recommended over the legacy nvidia-peermem module)",
+            url="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html",
+        ),
+        SourceLink(
+            label="NVIDIA newsroom — Quantum-X800 and Spectrum-X800 announcement, March 18, 2024 (ConnectX-8 named as the Quantum-X800 adapter; availability stated for the following year)",
+            url="https://nvidianews.nvidia.com/news/networking-switches-gpu-computing-ai",
+        ),
+    ],
+)
+
+
+# The trace page's landing prose, leveled like everything else.
+TRANSFER_INTRO_TITLE = L(
+    novice="What happens when one AI server sends a large block of data to another",
+    plain="One tensor between two GPU servers, with the kernel out of the way",
+    standard="The kernel leaves the data path: one tensor, GPU memory to GPU memory",
+    technical="ConnectX-8: register, connect, RDMA write with GPUDirect, complete",
+    expert="ConnectX-8 RDMA transfer trace",
+)
+
+TRANSFER_INTRO = L(
+    novice=(
+        "Two AI servers, and a 64 gigabyte block of numbers that has to get "
+        "from the graphics chip in one to the graphics chip in the other. "
+        "First the operating system does its paperwork on both machines: it "
+        "locks the memory in place and tells each network card where to "
+        "find it. That is the slow part. Then the operating system steps "
+        "aside and the two cards move the data between themselves, straight "
+        "from one chip's memory to the other's. Watch two counters stay at "
+        "zero: how many times the data is copied through ordinary memory, "
+        "and how many times the program has to ask the operating system for "
+        "help per message. Beside them is the count for the ordinary way of "
+        "sending data, worked out from the same map."
+    ),
+    plain=(
+        "A 64 GB tensor (illustrative) moves from GPU memory on server A to "
+        "GPU memory on server B. The kernel opens the device, pins and "
+        "registers the memory, and connects a queue pair. Then it is out of "
+        "the picture: the application posts requests straight to the "
+        "adapter and the adapters move the bytes over an 800 Gb/s link. "
+        "Host-memory copies and system calls per message both read zero "
+        "while data moves. The counters beside them show what a plain TCP "
+        "socket would have done, counted from the same map. Setup is the "
+        "longest stage, and a second tensor shows why it is worth paying "
+        "once."
+    ),
+    standard=(
+        "One 64 GB tensor (illustrative) goes from GPU memory on server A "
+        "to GPU memory on server B through two ConnectX-8 adapters and an "
+        "800 Gb/s link. The kernel does the control path: device, "
+        "protection domain, completion queue, queue pair, memory "
+        "registration, and the queue pair's walk to ready-to-send. Then the "
+        "kernel's blocks go dark and stay dark: hostMemoryCopies and "
+        "kernelCrossingsPerMessage are zero on every step, computed from "
+        "the path drawn on the map, while the socket counterfactual, "
+        "computed from the other path on the same map, reads four and two. "
+        "The honest cost is registration, the longest stage, longer here "
+        "than the transfer itself. The second tensor reuses it and costs "
+        "no kernel call at all."
+    ),
+    technical=(
+        "Open (PD, CQ, QP), register 64 GB of GPU memory per side, connect "
+        "(INIT, RTR, RTS), then 64 RDMA writes of 1 GB at 800 Gb/s with "
+        "GPUDirect, CQ polled in user space, a second tensor over the same "
+        "registration, teardown. controlPathKernelCalls is flat from armed "
+        "through reuse; hostMemoryCopies and kernelCrossingsPerMessage are "
+        "0 against a computed socket path of 4 and 2."
+    ),
+    expert=(
+        "PD/CQ/QP, reg MR, RTS, 64 × 1 GB RDMA write, poll CQ, reuse, "
+        "teardown. 0 host writes, 0 syscalls/message; socket path 4 and 2."
+    ),
+)

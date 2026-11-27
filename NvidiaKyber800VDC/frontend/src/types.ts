@@ -1,0 +1,178 @@
+// Wire types for the NVIDIA 800 VDC / Kyber visualizer. These mirror the
+// pydantic models in backend/app/models.py, which serialize snake_case →
+// camelCase.
+
+export type RegionKind =
+  | "grid"
+  | "acdc"
+  | "protection"
+  | "busway"
+  | "storage"
+  | "feed"
+  | "busbar"
+  | "dcdc"
+  | "vrm"
+  | "load"
+  | "ghost";
+
+export type Zone = "facility" | "row" | "rack";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface PathRegion {
+  id: string;
+  kind: RegionKind;
+  zone: Zone;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface PathAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: PathRegion[];
+  // Region ids in the order the megawatt passes through them.
+  powerPath: string[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type StageKind = "transform" | "acdc" | "dcac" | "dcdc" | "conductor";
+
+export interface LedgerRow {
+  id: string;
+  label: string;
+  kind: StageKind;
+  zone: Zone;
+  fromLabel: string;
+  toLabel: string;
+  inWatts: number;
+  outWatts: number;
+  lossWatts: number;
+  efficiencyPermille: number | null;
+  regionId: string | null;
+}
+
+export type PowerPathPhase =
+  | "off"
+  | "grid"
+  | "rectify"
+  | "protect"
+  | "busway"
+  | "rack"
+  | "stepdown"
+  | "load"
+  | "steady";
+
+export interface PowerPathState {
+  step: number;
+  phase: PowerPathPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  busVolts: number;
+  insulationVerified: boolean;
+  busbarWatts: number;
+  gridWatts: number;
+  deliveredWatts: number;
+  lossWatts: number;
+  busbarAmps: number;
+  conversionStages: number;
+  // Exists to be zero: no AC-to-DC conversion inside the compute rack.
+  inRackAcDcConversions: number;
+  conductorMm2: number;
+  busbarCopperKg: number;
+  // The 54 V counterfactual at the same busbar power.
+  cfGridWatts: number;
+  cfLossWatts: number;
+  cfBusbarAmps: number;
+  cfConversionStages: number;
+  cfInRackAcDcConversions: number;
+  cfConductorMm2: number;
+  cfBusbarCopperKg: number;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+export interface Arithmetic {
+  ratedBusbarWatts: number;
+  busVolts: number;
+  cfBusVolts: number;
+  currentDensityAPerMm2: number;
+  busbarLengthM: number;
+  gridWatts: number;
+  cfGridWatts: number;
+  deliveredWatts: number;
+  cfDeliveredWatts: number;
+  endToEndPercent: number;
+  cfEndToEndPercent: number;
+}
+
+export interface PowerPathResponse {
+  trace: PowerPathState[];
+  ledger: LedgerRow[];
+  cfLedger: LedgerRow[];
+  arithmetic: Arithmetic | null;
+  // Leveled landing prose (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

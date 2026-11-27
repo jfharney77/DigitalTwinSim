@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://cdn.accentuate.io/10191978463544/8155358527573/dell-perc13-h975i-v1758740413326.pdf",
+  "label": "Dell PERC13 and PERC12 User's Guide, June 2025, Rev. A00 (read from a third-party mirror; the dell.com copy did not load)",
+  "publisher": "cdn.accentuate.io",
+  "howRead": "mirror",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.broadcom.com/doc/SAS5132W-PB",
+  "label": "Broadcom — SAS5132W product brief (fully integrated RAID cache; ONFI flash backup at power fail)",
+  "publisher": "docs.broadcom.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-sg/shop/dell-perc-h975i-controller-front/apd/403-bdnr/wifi-and-networking",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000131648/list-of-poweredge-raid-controller-perc-types-for-dell-emc-systems",
+  "label": "Dell KB 000131648 — list of PERC types (the H965i's 8 GB DDR4 flash-backed cache)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ca/perc-h965i-mx/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/perc-h965i-mx/perc12",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r770-spec-sheet.pdf",
+  "label": "Dell — PowerEdge R770 spec sheet (lists Front PERC H975i)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-perc13",
+  "label": "StorageReview — Dell PERC13 review, September 2025 (hands-on; performance figures are StorageReview's)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,134 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "index",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Three clusters, no index: a question means a tree walk"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=baseline",
+      "name": "phase-baseline",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Nothing to compare against: the first changelist is all 1,610 million entries"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The honest cost: 786,135 batches cross before the index can answer anything"
+      ]
+    },
+    {
+      "hash": "#phase=query",
+      "name": "phase-query",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A question is asked of the index, and no cluster hears it",
+        "directories walked by the query"
+      ]
+    },
+    {
+      "hash": "#step=10",
+      "name": "step-10",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The next cycle narrows the gap to 4 minutes, not to zero"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerScale MetadataIQ · metadata index path",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Schedule and freshness",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The question never walks the file system",
+        "Three clusters and a question"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/question-never-walks",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A question is asked of the index, and no cluster hears it",
+        "The question never walks the file system"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

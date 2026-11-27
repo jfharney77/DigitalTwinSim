@@ -1,0 +1,156 @@
+[
+ {
+  "url": "https://catalog.redhat.com/hardware/system/detail/292227",
+  "label": null,
+  "publisher": "catalog.redhat.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://community.intel.com/t5/Blogs/Tech-Innovation/Edge-5G/Intel-Xeon-6-SoC-Enables-Consolidation-of-Multi-server-Open-vRAN/post/1642363",
+  "label": null,
+  "publisher": "community.intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://intel.com/content/www/us/en/newsroom/news/intel-xeon-6-soc-enables-single-server-footprint.html",
+  "label": null,
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://symphony.rakuten.com/partners/mwc26/dell",
+  "label": null,
+  "publisher": "symphony.rakuten.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://the-mobile-network.com/?p=23176",
+  "label": "The Mobile Network: Intel keeps up the vRAN fight with Xeon 6 SoC (vRAN Boost integrated since the Xeon 4 generation; up to 72 cores)",
+  "publisher": "the-mobile-network.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.businesswire.com/news/home/20250930988596/en/",
+  "label": null,
+  "publisher": "businesswire.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/ipovw/poweredge-xr8720t",
+  "label": "Dell product page: PowerEdge XR8720t tech specs (sled, HCC/XCC, DIMM slots, port builds, SMA timing connectors, 1,400 W -48 VDC)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-in/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~09~new-dell-poweredge-server-delivers-breakthrough-performance-and-lowers-costs-for-telecom-and-enterprise-edge-deployments.htm",
+  "label": "Dell press release, Sept 30, 2025 (single-server claim and its footnote, 72 cores, 24 SFP28, E830, PTP/PTM/SyncE, Q1 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-poweredge-xr8720t-breaking-the-cloud-ran-complexity-barrier",
+  "label": "Dell blog: Breaking the Cloud RAN Complexity Barrier (double the ports, more than double the cores; 16 to 24 ports; two sled types in one chassis)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.edgeir.com/dell-unveils-rugged-poweredge-server-to-power-next-gen-open-ran-and-edge-ai-20251013",
+  "label": "Edge Industry Review: Dell unveils rugged PowerEdge server for Open RAN and edge AI",
+  "publisher": "edgeir.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2025-02/vran-xeon6-soc-p-cores-solution-brief-final.pdf",
+  "label": null,
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.sdxcentral.com/news/dell-targets-telecom-edge-deployments-with-new-poweredge-server/",
+  "label": "SDxCentral: Dell targets telecom edge deployments (Vodafone on single-server DU consolidation and fronthaul port capacity)",
+  "publisher": "sdxcentral.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servnetuk.com/datasheet/dell-poweredge-xr8720t",
+  "label": "ServNet UK: XR8720t datasheet, a reseller's copy of Dell's technical guide (processor parts and launch availability, GNSS and timing module, fans, heater, chassis PSUs)",
+  "publisher": "servnetuk.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-poweredge-xr8720t-a-single-server-breakthrough-for-open-ran-cloud-ran-and-edge-ai",
+  "label": "StorageReview: XR8720t announcement coverage (24 SFP28, 600 GbE, 430 mm, NEBS Level 3)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

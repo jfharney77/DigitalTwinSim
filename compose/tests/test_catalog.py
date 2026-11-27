@@ -9,8 +9,8 @@ from compose.constants import CONSTANTS
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 
-def test_eight_couplings_each_with_an_identity_and_a_test_that_exists():
-    assert [c.id for c in catalog.COUPLINGS] == [f"c{i}" for i in range(1, 9)]
+def test_nine_couplings_each_with_an_identity_and_a_test_that_exists():
+    assert [c.id for c in catalog.COUPLINGS] == [f"c{i}" for i in range(1, 10)]
     for c in catalog.COUPLINGS:
         assert c.identity and c.tolerance
         path, name = c.test.split("::")

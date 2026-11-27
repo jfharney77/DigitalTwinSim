@@ -1,0 +1,631 @@
+"""Component catalog for the PowerEdge T560 twin: backend data, not frontend
+code, exactly like the chassis twins. Categories map onto the anatomy's
+regions via ``region_ids`` so the UI can light up where an option physically
+lives. Copy is written for a technically skilled reader new to the product:
+Dell vocabulary (PERC, BOSS, OCP, LOM, iDRAC, RDIMM, HLAC) is spelled out on
+first use. Counts, ratings and sound figures are from Dell's PowerEdge T560
+Technical Guide (see anatomy.py); the category limits are from Dell's T360
+guide. The first two categories are not Dell parts at all: they are the room
+and the wall, which for a tower are part of the configuration."""
+
+from __future__ import annotations
+
+from .models import CatalogCategory, CatalogOption
+
+_FANS = [f"fan-{i}" for i in range(1, 9)]
+_DIMMS = ["dimm-a", "dimm-b", "dimm-c", "dimm-d"]
+
+CATALOG: list[CatalogCategory] = [
+    CatalogCategory(
+        id="placement",
+        name="Where it stands",
+        blurb=(
+            "The first decision is not a part. It is the room, because the "
+            "room sets how loud the server may be."
+        ),
+        limits="Dell acoustical categories 1-5; 10-35 °C continuous operation (ASHRAE A2)",
+        region_ids=["room-intake", "room-exhaust"],
+        options=[
+            CatalogOption(
+                id="beside-a-desk",
+                name="Beside a desk",
+                summary=(
+                    "On the floor next to someone who works there all day: "
+                    "Dell's category 2, or category 1 for the quietest builds."
+                ),
+                details=(
+                    "Dell's acoustical category 2, floor-standing in an "
+                    "office, is defined as a product sitting next to a "
+                    "user's feet whose noise should not annoy or interfere "
+                    "with thought or a phone call. Its sound-power limits "
+                    "are 5.1 bels idle and 5.4 operating; category 1, "
+                    "table-top, is 4.7 and 5.0. Dell's quietest tested T560 "
+                    "column (4.3 and 4.4 bels) is inside category 1 by this "
+                    "twin's arithmetic, and the trace follows that build. "
+                    "The placement holds only while the room stays cool: "
+                    "the same build idles at 5.0 bels at 28 °C. Leave "
+                    "space behind the tower, since its exhaust returns to "
+                    "the room it breathes from."
+                ),
+            ),
+            CatalogOption(
+                id="closet-or-shared-space",
+                name="A ventilated closet or shared space",
+                summary=(
+                    "Near nobody in particular: Dell's category 3, general "
+                    "use space."
+                ),
+                details=(
+                    "Category 3 covers laboratories, schools, open-plan "
+                    "areas and small ventilated closets, where a few "
+                    "products run near people but not beside one person. "
+                    "The limits rise to 5.5 bels idle and 5.8 operating, "
+                    "which admits Dell's Mainstream and Feature Rich test "
+                    "columns comfortably. The word that matters is "
+                    "ventilated. A closet is a small room, and every watt "
+                    "the server draws becomes heat in it. A few hundred "
+                    "watts with the door shut will raise the inlet "
+                    "temperature until the fans, and the sound, rise to "
+                    "meet it."
+                ),
+            ),
+            CatalogOption(
+                id="equipment-room",
+                name="An equipment room",
+                summary=(
+                    "A room people do not sit in: what Dell's guide says the "
+                    "T560 is appropriate for, and what the loud builds need."
+                ),
+                details=(
+                    "Dell's guide describes the T560 as appropriate for an "
+                    "attended data center environment, category 4, with "
+                    "limits of 6.9 bels idle and 7.1 operating. A build "
+                    "with double-wide GPUs goes past even that: the loudest "
+                    "tested column reaches 8.6 bels operating, above the "
+                    "7.7 bels of category 5, unattended data center. Laid "
+                    "on its side the chassis occupies 4.5U of a rack. The "
+                    "guide read for this twin does not describe a rack "
+                    "conversion kit, so the twin makes no claim about one."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="circuit",
+        name="The wall",
+        blurb=(
+            "What the building's wiring can deliver decides which power "
+            "supplies are worth fitting."
+        ),
+        limits="One branch circuit; 12 A continuous on a 15 A breaker (North American practice, not a Dell figure)",
+        region_ids=["wall-outlet"],
+        options=[
+            CatalogOption(
+                id="office-120v-15a",
+                name="An ordinary 120 V, 15 A socket",
+                summary=(
+                    "The North American office default, and the circuit the "
+                    "trace runs on: about 1,440 W continuous, shared."
+                ),
+                details=(
+                    "Dell calls 100-120 V low line. A 15 A breaker loaded "
+                    "to 80% for continuous use carries 12 A, about 1,440 W "
+                    "at 120 V, and the server shares it with anything else "
+                    "on the same circuit. At low line Dell's 600 W and "
+                    "800 W supplies give full output, the 1,100 W and "
+                    "1,400 W supplies give 1,050 W, and the 2,400 W supply "
+                    "gives 1,400 W while drawing up to 16 A, more than this "
+                    "circuit carries. The 12 A figure is electrical-code "
+                    "practice; local rules vary and an electrician decides."
+                ),
+            ),
+            CatalogOption(
+                id="office-230v",
+                name="An ordinary 230 V socket",
+                summary=(
+                    "Where offices are wired at 220-240 V the wall is "
+                    "already high line and the derating disappears."
+                ),
+                details=(
+                    "Dell rates every AC supply for the T560 at its full "
+                    "output on 200-240 V, which it calls high line. In "
+                    "countries whose sockets deliver 230 V, the 1,400 W "
+                    "supply gives 1,400 W (drawing up to 8 A) and even the "
+                    "2,400 W supply runs at full rating, at up to 13.5 A, "
+                    "though its C19 inlet needs a matching cord and a "
+                    "circuit rated for it. For such an office the wall "
+                    "binds much later, and sound becomes the constraint "
+                    "that decides the build."
+                ),
+            ),
+            CatalogOption(
+                id="dedicated-high-line",
+                name="A dedicated 208-240 V circuit",
+                summary=(
+                    "What an electrician installs when the build outgrows "
+                    "the office socket: the first step toward a server room."
+                ),
+                details=(
+                    "A North American site that wants the larger supplies "
+                    "at full output needs a 208 V or 240 V circuit run for "
+                    "the server. That is a building change, and it is the "
+                    "first of the data-hall requirements the trace counts. "
+                    "Two such circuits from separate breakers, one per "
+                    "supply, also remove the single point of failure the "
+                    "cord-pull step points at. The Physics Rack Power app "
+                    "in this repo models that kind of feed."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="power-supplies",
+        name="Power supplies",
+        blurb=(
+            "Two redundant, hot-swap units. The wattage on the label is "
+            "what they give at 200-240 V."
+        ),
+        limits="Two per server, matched wattage; 600 W to 2,800 W AC",
+        region_ids=["psu-1", "psu-2"],
+        options=[
+            CatalogOption(
+                id="psu-600-800",
+                name="600 W or 800 W Platinum",
+                summary=(
+                    "Full output on any wall socket: 7.1 A or 9.2 A at most "
+                    "from 100-120 V."
+                ),
+                details=(
+                    "The two supplies that lose nothing at low line. Dell "
+                    "lists the 600 W unit at up to 7.1 A and the 800 W "
+                    "unit at up to 9.2 A from 100-120 V, both on ordinary "
+                    "C13 cords. Dell's quietest acoustic test build uses "
+                    "two 600 W units and its first Typical build two "
+                    "800 W. Because the pair is redundant, the build's "
+                    "load has to fit one of them."
+                ),
+            ),
+            CatalogOption(
+                id="psu-1100-1400",
+                name="1,100 W Titanium or 1,400 W Platinum",
+                summary=(
+                    "Run from a 120 V socket, derated to 1,050 W and "
+                    "drawing up to 12 A."
+                ),
+                details=(
+                    "Dell's guide notes that a system with 1,400 W or "
+                    "1,100 W supplies at 100-120 V has each derated to "
+                    "1,050 W. Maximum input current is 12 A, exactly the "
+                    "continuous limit of a 15 A circuit, so a server "
+                    "working one of these hard needs the circuit to "
+                    "itself. On 200-240 V they give their full rating."
+                ),
+            ),
+            CatalogOption(
+                id="psu-2400",
+                name="2,400 W Platinum",
+                summary=(
+                    "The supply Dell's GPU test build uses: 1,400 W at "
+                    "100-120 V, at up to 16 A through a C19 cord."
+                ),
+                details=(
+                    "A wider (86 mm) unit with a C19 inlet. At low line it "
+                    "is derated to 1,400 W and draws up to 16 A, which a "
+                    "15 A office circuit cannot supply. On high line it "
+                    "gives 2,400 W at up to 13.5 A. Two 300 W double-wide "
+                    "GPUs with 225 W processors is the kind of build that "
+                    "calls for it, and such a build needs a 200-240 V "
+                    "circuit to get what the label says."
+                ),
+            ),
+            CatalogOption(
+                id="psu-hlac",
+                name="700 W, 1,800 W or 2,800 W Titanium (HLAC)",
+                summary=(
+                    "High-line only: these do not run from a 100-120 V "
+                    "socket at all."
+                ),
+                details=(
+                    "HLAC is Dell's label for high-line AC. The guide's "
+                    "table shows no 100-120 V rating for these three, "
+                    "only 200-240 V. In a 230 V office the 700 W unit is "
+                    "an efficient choice for a small build. In a 120 V "
+                    "office all three need a dedicated circuit. Dell also "
+                    "lists DC-input and 277 V supplies for telecom and "
+                    "industrial sites, which this twin leaves out."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="processors",
+        name="Processors",
+        blurb=(
+            "One or two Intel Xeon Scalable processors. Their wattage is "
+            "also a choice about sound."
+        ),
+        limits="Up to two; 4th Gen up to 32 cores, 5th Gen up to 28; up to 250 W TDP each",
+        region_ids=["cpu-1", "cpu-2"],
+        options=[
+            CatalogOption(
+                id="xeon-125w",
+                name="125 W class",
+                summary=(
+                    "What Dell's quietest test build uses: two 125 W "
+                    "processors on standard heatsinks."
+                ),
+                details=(
+                    "Thermal design power (TDP) is the heat a processor is "
+                    "designed to shed at sustained load, and so the heat "
+                    "the fans must move. Dell's Near Desk acoustic "
+                    "configuration fits two 125 W parts. The thermal "
+                    "matrix allows standard heatsinks up to 150 W and four "
+                    "standard fans up to 185 W."
+                ),
+            ),
+            CatalogOption(
+                id="xeon-185w",
+                name="185 W class",
+                summary=(
+                    "The processors in Dell's two Typical test builds, "
+                    "which measure 4.7 to 5.3 bels operating."
+                ),
+                details=(
+                    "Above 150 W the thermal matrix calls for the "
+                    "high-performance heatsink. Dell's Typical "
+                    "configurations pair two 185 W processors with sixteen "
+                    "memory modules, 25 GbE cards and twelve to sixteen "
+                    "drives. The guide's acoustics table has five columns "
+                    "and its configuration table four, under different "
+                    "names, so which column is which Typical build is not "
+                    "stated; the middle columns run from 4.7 to 5.3 bels "
+                    "operating."
+                ),
+            ),
+            CatalogOption(
+                id="xeon-225-250w",
+                name="225 W to 250 W class",
+                summary=(
+                    "The top of the range, used in Dell's GPU test build; "
+                    "needs eight fans or the high-performance kind."
+                ),
+                details=(
+                    "The thermal matrix supports processors above 185 W "
+                    "only with eight standard fans or with "
+                    "high-performance fans. Dell's GPU acoustic "
+                    "configuration uses two 225 W processors. The guide "
+                    "names processor TDP among the strong drivers of "
+                    "acoustic output."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="memory",
+        name="Memory",
+        blurb="Sixteen DDR5 slots, eight per processor.",
+        limits="16 RDIMM slots; 4,800 MT/s (4th Gen) or 5,600 MT/s modules (5th Gen)",
+        region_ids=_DIMMS,
+        options=[
+            CatalogOption(
+                id="rdimm-up-to-64",
+                name="RDIMMs of 64 GB or less",
+                summary="Supported with either fan grade.",
+                details=(
+                    "RDIMM means registered DIMM: a memory module with a "
+                    "buffer chip for the address and control signals, the "
+                    "normal kind in servers, here with error correction "
+                    "(ECC). Modules up to 64 GB run with standard or "
+                    "high-performance fans. Dell's Near Desk build fits "
+                    "eight 16 GB modules, one bank per processor; filling "
+                    "all sixteen slots gives every memory channel a module."
+                ),
+            ),
+            CatalogOption(
+                id="rdimm-96-128",
+                name="RDIMMs of 96 GB or 128 GB",
+                summary="Supported only with high-performance fans.",
+                details=(
+                    "The guide's thermal notes say memory of 96 GB to "
+                    "128 GB per module is supported by high-performance "
+                    "fans only. Dense modules run hotter, and the answer "
+                    "is more air. A large-memory build is therefore also "
+                    "a louder-fan build, something to know before putting "
+                    "one beside a desk."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="fans",
+        name="Fans",
+        blurb=(
+            "Up to eight hot-swap fans in two grades. The thermal matrix "
+            "picks the set; the set picks the sound."
+        ),
+        limits="Up to eight; Standard (STD) or High Performance (HPR); N+1 redundancy with the full set",
+        region_ids=_FANS,
+        options=[
+            CatalogOption(
+                id="std-4",
+                name="Four standard fans",
+                summary=(
+                    "The minimum for processors up to 185 W, with no fan "
+                    "redundancy."
+                ),
+                details=(
+                    "Dell's thermal matrix allows four standard fans for "
+                    "one or two processors up to 185 W with no GPUs. If "
+                    "one fails there is no spare, so the server has to be "
+                    "serviced promptly. The single-processor 8 x 3.5-inch "
+                    "build can run on three."
+                ),
+            ),
+            CatalogOption(
+                id="std-8",
+                name="Eight standard fans",
+                summary=(
+                    "Processors up to 250 W, and the server keeps running "
+                    "with one fan failed."
+                ),
+                details=(
+                    "The full standard set supports the whole processor "
+                    "range and gives what Dell calls N+1 redundancy: "
+                    "continuous operation with one fan failed. The trace "
+                    "assumes this set. Dell does not state which fan set "
+                    "its acoustic test builds used."
+                ),
+            ),
+            CatalogOption(
+                id="hpr",
+                name="High-performance fans",
+                summary=(
+                    "Required for GPUs above 75 W, NVMe-heavy builds and "
+                    "the densest memory."
+                ),
+                details=(
+                    "The matrix lists HPR sets of four, seven (with a "
+                    "tape drive) or eight. GPUs above 75 W need the "
+                    "eight-fan HPR set; the 8 x 3.5-inch plus 8 x NVMe "
+                    "chassis needs HPR fans in any count. They move more "
+                    "air and make more sound doing it."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="drives",
+        name="Drives and bays",
+        blurb="The front of the tower: large bays, small bays, or both.",
+        limits="Up to 12 x 3.5-inch, 24 x 2.5-inch, or 8 x 3.5-inch + 8 x 2.5-inch NVMe",
+        region_ids=["drive-bay"],
+        options=[
+            CatalogOption(
+                id="sff-sas-sata",
+                name="2.5-inch SAS or SATA",
+                summary="8, 16 or 24 small bays; the trace's build is 16 bays with four drives.",
+                details=(
+                    "The small-form-factor chassis in three sizes. Dell's "
+                    "Near Desk test build is the 16-bay version with four "
+                    "10,000 rpm SAS drives. Spinning drives make their own "
+                    "sound as well as heat; Dell's operating test mode "
+                    "counts active drives for that reason."
+                ),
+            ),
+            CatalogOption(
+                id="lff-sas-sata",
+                name="3.5-inch SAS or SATA",
+                summary="8 or 12 large bays for capacity; up to 48 kg fully loaded.",
+                details=(
+                    "The capacity build: large drives for file shares, "
+                    "backups and video. A full 12-bay tower weighs up to "
+                    "48 kg, which decides whether it goes under a desk or "
+                    "stays where it was first put down."
+                ),
+            ),
+            CatalogOption(
+                id="lff-plus-nvme",
+                name="8 x 3.5-inch plus 8 x 2.5-inch NVMe",
+                summary="Capacity and fast flash in one tower, on high-performance fans.",
+                details=(
+                    "NVMe drives attach over PCIe and are much faster than "
+                    "SAS or SATA. The guide notes they also draw more "
+                    "power and pre-heat the processors and memory behind "
+                    "them, and the thermal matrix requires "
+                    "high-performance fans for this chassis."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="storage-controller",
+        name="Storage controller",
+        blurb="A front-mounted PERC, so no card slot is spent on storage.",
+        limits="One front PERC (PERC 11 or PERC 12 families); software RAID for NVMe",
+        region_ids=["front-perc"],
+        options=[
+            CatalogOption(
+                id="fperc-h345",
+                name="Front PERC H345",
+                summary="The entry controller in Dell's quietest test build.",
+                details=(
+                    "PERC is the PowerEdge RAID Controller. The front "
+                    "version mounts behind the backplane. The H345 is the "
+                    "entry model, enough to mirror or stripe a handful of "
+                    "drives for a small office's files."
+                ),
+            ),
+            CatalogOption(
+                id="fperc-h755",
+                name="Front PERC H755",
+                summary="The cached controller used in Dell's larger test builds.",
+                details=(
+                    "A controller with its own cache memory for write "
+                    "performance on larger RAID sets. The PERC 13 twin in "
+                    "this repo follows what a cached controller does with "
+                    "an acknowledged write when the power is cut, which "
+                    "in an office is a livelier question than in a data "
+                    "hall."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="expansion",
+        name="Card slots",
+        blurb=(
+            "Six PCIe slots. What goes in them moves the server along "
+            "Dell's acoustics table more than anything else."
+        ),
+        limits="Six slots (2 Gen5, 4 Gen4); up to 2 x 300 W double-wide or 6 x 75 W single-wide GPUs",
+        region_ids=["slots"],
+        options=[
+            CatalogOption(
+                id="slots-empty",
+                name="Empty",
+                summary="As in the trace: nothing fitted, nothing to cool.",
+                details=(
+                    "Dell's Near Desk configuration leaves all six slots "
+                    "empty. That is a large part of why it is the quietest "
+                    "column of the table."
+                ),
+            ),
+            CatalogOption(
+                id="nic-25g",
+                name="25 GbE network cards",
+                summary="Named by Dell as raising sound at idle and under load.",
+                details=(
+                    "The guide's list of acoustical dependencies says that "
+                    "when a 25 Gb network card is installed, output is "
+                    "higher in both idle and operating conditions. Dell's "
+                    "Typical builds carry two."
+                ),
+            ),
+            CatalogOption(
+                id="gpu-single-wide",
+                name="Single-wide GPUs up to 75 W",
+                summary="Up to six small accelerators for inference.",
+                details=(
+                    "Cards that take their power from the slot. "
+                    "StorageReview tested a T560 with five NVIDIA L4 "
+                    "cards. The guide puts GPUs of 75 W and above in the "
+                    "same list as 25 GbE cards: higher sound at idle and "
+                    "under load."
+                ),
+            ),
+            CatalogOption(
+                id="gpu-double-wide",
+                name="Double-wide GPUs up to 300 W",
+                summary="Up to two, on GPU risers, high-performance fans and large supplies.",
+                details=(
+                    "Dell's GPU acoustic configuration: two double-wide "
+                    "GPUs, two 225 W processors and two 2,400 W supplies. "
+                    "The loudest column of the acoustics table reaches 8.6 "
+                    "bels and 72 dB(A) operating, a sound power about "
+                    "sixteen thousand times that of the quietest column. "
+                    "The guide does not map its columns to its "
+                    "configurations; the twin reads the loudest as this "
+                    "build."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="networking",
+        name="Networking",
+        blurb="Two ports on the board, and one standard card slot for more.",
+        limits="2 x 1 GbE LOM; one OCP 3.0 slot",
+        region_ids=["lom-ocp"],
+        options=[
+            CatalogOption(
+                id="lom-1g",
+                name="Onboard 2 x 1 GbE",
+                summary="Enough for a small office's file and application traffic.",
+                details=(
+                    "LOM is LAN on motherboard: two gigabit ports built "
+                    "in, needing no card and adding no heat to speak of."
+                ),
+            ),
+            CatalogOption(
+                id="ocp-10g",
+                name="OCP 3.0 card, 10 GbE",
+                summary="The card in Dell's quietest test build.",
+                details=(
+                    "OCP 3.0 is the Open Compute Project's standard small "
+                    "network card, fitted in its own slot at the rear. "
+                    "Dell's Near Desk configuration uses a two-port 10 GbE "
+                    "card; the louder builds use 10/25 GbE."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="management",
+        name="Management and thermal settings",
+        blurb=(
+            "iDRAC9 lets someone elsewhere run the server, and holds the "
+            "settings that trade sound for performance."
+        ),
+        limits="iDRAC9 with a dedicated port; thermal profiles set in BIOS or iDRAC",
+        region_ids=["idrac"],
+        options=[
+            CatalogOption(
+                id="idrac9-remote",
+                name="iDRAC9 remote management",
+                summary="Console, power control and alerts over its own network port.",
+                details=(
+                    "The integrated Dell Remote Access Controller runs on "
+                    "standby power whenever a cord is in. A site with no "
+                    "server room usually has no server administrator "
+                    "either, so remote management does the work a person "
+                    "in the data hall would. The NativeEdge twin in this "
+                    "repo shows the same idea across hundreds of sites."
+                ),
+            ),
+            CatalogOption(
+                id="thermal-default",
+                name="Default thermal profile",
+                summary="The setting Dell's acoustic figures assume; generally the quietest.",
+                details=(
+                    "The guide says the default profile generally gives "
+                    "lower fan speed and lower acoustic output than the "
+                    "others, and that Maximum Performance gives higher "
+                    "output. Dell's category tests require default "
+                    "thermal settings."
+                ),
+            ),
+            CatalogOption(
+                id="sound-cap",
+                name="Sound cap",
+                summary="Limits acoustic output by giving up some processor performance.",
+                details=(
+                    "Described in the guide for products that support the "
+                    "feature: a cap on maximum acoustic output, paid for "
+                    "in processor performance. It is the software form of "
+                    "this twin's argument, that in an office sound is a "
+                    "budget like watts."
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="boot",
+        name="Boot storage",
+        blurb="The operating system on its own mirrored pair.",
+        limits="One BOSS-N1: 2 x M.2 NVMe, hardware RAID 1",
+        region_ids=["boss"],
+        options=[
+            CatalogOption(
+                id="boss-n1",
+                name="BOSS-N1",
+                summary="Two M.2 drives in a hardware mirror, apart from the data bays.",
+                details=(
+                    "The Boot Optimized Storage Subsystem keeps the "
+                    "operating system on two small NVMe drives that mirror "
+                    "each other, so one can fail without stopping the "
+                    "server and every front bay stays free for data."
+                ),
+            ),
+        ],
+    ),
+]

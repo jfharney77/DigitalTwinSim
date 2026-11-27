@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://siliconangle.com/2024/11/18/dell-expands-ai-factory-new-high-powered-servers-dense-racks/",
+  "label": "SiliconANGLE, Nov 18, 2024: Dell launch coverage (96 GPUs per rack, 19-inch IR5000, Q1 2025)",
+  "publisher": "siliconangle.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/servers/integrated-rack-scalable-systems.htm",
+  "label": "Dell Integrated Rack Scalable Systems (IR5000, rear-door heat exchangers, rack CDUs)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9685l",
+  "label": "Dell PowerEdge XE9685L product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe9685l-spec-sheet.pdf",
+  "label": "Dell PowerEdge XE9685L spec sheet (8x HGX B200, 12 PCIe Gen5 slots, 70% heat capture)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servnetuk.com/datasheet/dell-poweredge-xe9685l",
+  "label": "ServnetUK datasheet summarising Dell's XE9685L Technical Guide Rev. A03 (PSUs, fans, loops, slots)",
+  "publisher": "servnetuk.com",
+  "howRead": "summarised",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-enhances-ai-infrastructure-with-poweredge-xe9685l-and-xe7740-servers",
+  "label": "StorageReview: Dell PowerEdge XE9685L and XE7740 (H200 or B200, up to 12 PCIe Gen5 slots)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

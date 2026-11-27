@@ -1,0 +1,190 @@
+"""The narrated tour, checked against this twin's own map and trace. The
+shared rules live in ``twinkit.testing.assert_tour_invariants``; what stays
+here is MIG's."""
+
+from __future__ import annotations
+
+import pathlib
+
+from fastapi.testclient import TestClient
+
+import app.tour
+from app.anatomy import ANATOMY
+from app.engine import ACTOR, simulate
+from app.leveling import LEVELS, registry
+from app.main import app as api
+from app.models import PLANT_KINDS
+from app.tour import SIGNATURE_STEP_ID, TOUR_RESPONSE, build_tour, layer_map
+from twinkit.testing import assert_deterministic, assert_tour_invariants
+
+PUBLIC = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "public"
+TOUR = TOUR_RESPONSE.tour
+STEPS = {s.id: s for s in TOUR.steps}
+PLANT = {r.id for r in ANATOMY.regions if r.kind in PLANT_KINDS}
+STRIPS = {r.id for r in ANATOMY.regions if r.kind in ("host", "power", "cooling")}
+
+
+def test_tour_invariants():
+    assert_tour_invariants(
+        TOUR_RESPONSE,
+        ANATOMY,
+        simulate(),
+        SIGNATURE_STEP_ID,
+        module=app.tour,
+        public_dir=PUBLIC,
+    )
+
+
+def test_tour_is_deterministic():
+    assert_deterministic(lambda: build_tour(ANATOMY))
+
+
+def test_the_signature_id_is_the_one_the_course_keys_on():
+    assert SIGNATURE_STEP_ID == "sliced-in-hardware"
+
+
+def test_six_to_nine_beats_shared_parts_first():
+    steps = TOUR.steps
+    assert 6 <= len(steps) <= 9
+    first = steps[0]
+    assert first.layer_reveal == 0
+    assert (first.camera.w, first.camera.h) == (ANATOMY.width, ANATOMY.height)
+    assert steps[-1].layer_reveal == 0
+    assert max(s.layer_reveal for s in steps) == max(layer_map(ANATOMY).values())
+
+
+def test_the_signature_step_pins_the_fault():
+    """The narration and the trace say the same thing at the same moment:
+    instance 2 is down, the other three deliver what they delivered before,
+    and no neighbour is disturbed, while the counterfactual disturbs
+    three."""
+    trace = simulate()
+    i = STEPS[SIGNATURE_STEP_ID].trace_cursor
+    state = trace[i]
+    assert state.phase == "fault"
+    assert state.label == "Instance 2 faults; three neighbours are unchanged"
+    assert state.instance_phases == ["running", "faulted", "running", "running"]
+    assert state.neighbours_disturbed == 0
+    assert state.cf_neighbours_disturbed == 3
+    for idx in (1, 3, 4):
+        assert state.delivered_units[idx - 1] == trace[i - 1].delivered_units[idx - 1]
+        assert state.delivered_units[idx - 1] == trace[i - 2].delivered_units[idx - 1]
+
+
+def test_the_signature_step_lights_the_three_surviving_lanes():
+    """Exactly the per-instance regions the trace has active, so the eye
+    goes to the neighbours; nothing of instance 2; the whole map in frame;
+    the deepest layer open; the longest beat."""
+    trace = simulate()
+    step = STEPS[SIGNATURE_STEP_ID]
+    state = trace[step.trace_cursor]
+    assert set(step.region_ids) == set(state.active_regions) - PLANT
+    assert not any(r.endswith(f"-i{ACTOR}") for r in step.region_ids)
+    assert (step.camera.w, step.camera.h) == (ANATOMY.width, ANATOMY.height)
+    assert step.layer_reveal == max(layer_map(ANATOMY).values())
+    assert step.duration_ms == max(s.duration_ms for s in TOUR.steps)
+
+
+def test_the_shared_beat_lights_the_whole_plant_and_only_the_plant():
+    trace = simulate()
+    step = STEPS["what-stays-shared"]
+    assert set(step.region_ids) == PLANT
+    state = trace[step.trace_cursor]
+    assert state.phase == "enable" and state.mig_enabled
+    assert state.memory_slices_allocated == 0
+
+
+def test_the_ledger_beat_pins_the_closed_ledger():
+    trace = simulate()
+    step = STEPS["the-ledger-closes"]
+    state = trace[step.trace_cursor]
+    assert state.phase == "partition"
+    assert (state.memory_slices_allocated, state.sm_slices_allocated) == (8, 7)
+    assert state.memory_gb_allocated == 80
+    kinds = {r.kind for r in ANATOMY.regions if r.id in step.region_ids}
+    assert kinds == {"memory", "compute"}
+    assert len(step.region_ids) == 8
+
+
+def test_the_tenant_beat_lights_one_whole_lane():
+    step = STEPS["a-small-gpu-of-its-own"]
+    assert {r.rpartition("-")[2] for r in step.region_ids} == {"i1"}
+    assert len(step.region_ids) == 4
+    assert simulate()[step.trace_cursor].phase == "running"
+
+
+def test_the_longest_stage_gets_a_beat_and_it_is_the_cost():
+    trace = simulate()
+    longest = max(range(len(trace)), key=lambda i: trace[i].cycle_cost)
+    step = STEPS["cannot-borrow"]
+    assert longest == step.trace_cursor
+    assert trace[longest].idle_capacity_stranded_percent == 30.0
+    assert step.trace_cursor < STEPS[SIGNATURE_STEP_ID].trace_cursor
+
+
+def test_the_limits_beat_stays_on_the_fault_and_lights_only_shared_strips():
+    step = STEPS["what-the-walls-do-not-cover"]
+    assert step.trace_cursor == STEPS[SIGNATURE_STEP_ID].trace_cursor
+    assert set(step.region_ids) == STRIPS
+
+
+def test_no_beat_lights_a_region_the_trace_has_dark():
+    """The tour never shows something on that the engine says is off."""
+    trace = simulate()
+    for step in TOUR.steps:
+        assert set(step.region_ids) <= set(trace[step.trace_cursor].active_regions), step.id
+
+
+def test_every_script_is_authored_at_one_three_and_five():
+    reg = registry()
+    for step in TOUR.steps:
+        variants = reg.get(step.script)
+        assert variants is not None, f"{step.id}: script is not wrapped in L()"
+        assert {1, 3, 5} <= set(variants), f"{step.id}: levels {sorted(variants)}"
+        assert len(variants[1]) > len(variants[5]), step.id
+
+
+def test_endpoint_serves_the_tour_at_every_level():
+    client = TestClient(api)
+    base = client.get("/api/tour").json()
+    assert base["tour"]["steps"][0]["id"] == "one-gpu-many-users"
+    assert set(base["layers"]) == {r.id for r in ANATOMY.regions}
+    assert base["mapWidth"] == ANATOMY.width
+    scripts = {}
+    for level in LEVELS:
+        body = client.get(f"/api/tour?level={level}").json()
+        assert [s["id"] for s in body["tour"]["steps"]] == list(STEPS)
+        scripts[level] = [s["script"] for s in body["tour"]["steps"]]
+        assert all(text.strip() for text in scripts[level])
+    assert scripts[3] == [s.script for s in TOUR.steps]
+    assert scripts[1] != scripts[5]
+
+
+def test_the_slice_endpoint_serves_the_trace_and_the_counterfactual():
+    client = TestClient(api)
+    body = client.get("/api/slice").json()
+    trace = body["trace"]
+    assert len(trace) == len(simulate())
+    assert body["introTitle"] and body["intro"]
+    fault = next(s for s in trace if s["phase"] == "fault")
+    assert fault["neighboursDisturbed"] == 0
+    assert fault["cfNeighboursDisturbed"] == 3
+    sweep = next(s for s in trace if s["phase"] == "saturate")
+    assert sweep["idleCapacityStrandedPercent"] == 30.0
+    assert sweep["cfIdleCapacityStrandedPercent"] == 0.0
+    assert sweep["cfDeliveredUnits"] == [96, 480, 96, 28]
+    assert sweep["memorySlicesAllocated"] == 8 and sweep["smSlicesAllocated"] == 7
+
+
+def _overlap(cam, r) -> float:
+    w = min(cam.x + cam.w, r.x + r.w) - max(cam.x, r.x)
+    h = min(cam.y + cam.h, r.y + r.h) - max(cam.y, r.y)
+    return max(w, 0) * max(h, 0)
+
+
+def test_every_lit_region_is_on_camera():
+    boxes = {r.id: r for r in ANATOMY.regions}
+    for step in TOUR.steps:
+        for rid in step.region_ids:
+            r = boxes[rid]
+            assert _overlap(step.camera, r) >= (r.w * r.h) / 5 - 1e-6, (step.id, rid)

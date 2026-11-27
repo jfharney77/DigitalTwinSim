@@ -1,0 +1,113 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "support",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Watching — heartbeats go out, nothing comes in",
+        "inbound connections from Dell"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=policy",
+      "name": "phase-policy",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Policy check — the gateway consults the customer's rule",
+        "waiting for customer approval"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Tunnel — the gateway dials out to the relay Dell named"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Secure Connect Gateway 5.x · Virtual Edition · Policy Manager",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Remote access policy",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Every connection is opened from the inside",
+        "A site, a firewall, and Dell"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/opened-from-the-inside",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Tunnel — the gateway dials out to the relay Dell named",
+        "Inbound connections from Dell reads zero."
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

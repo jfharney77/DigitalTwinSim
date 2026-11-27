@@ -199,7 +199,7 @@ ANATOMY = ClusterAnatomy(
                 "On PowerScale a bucket is a view onto the same "
                 "namespace: a file written over SMB can be published as "
                 "an object without being copied. For the sharper version "
-                "of this trade, see the DellObjectScale spec in this repo "
+                "of this trade, see the DellObjectScale twin in this repo "
                 "— object storage gave up the directory tree entirely, "
                 "where OneFS kept the tree and gave up the volume."
             ),

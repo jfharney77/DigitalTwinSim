@@ -1,0 +1,274 @@
+"""Full-trace invariants for the Vera Rubin NVL72 compute-tray engine:
+assert over the whole simulate() trace, no HTTP layer."""
+
+from __future__ import annotations
+
+from app.anatomy import (
+    ANATOMY,
+    CABLE_SECONDS,
+    CONNECTIONS,
+    FACEPLATE,
+    HOSE_SECONDS,
+    INTERNAL,
+    MODULE_IDS,
+    PARTS,
+    RACK_MATES,
+    SEAT_SECONDS,
+    cables_in,
+    hoses_in,
+)
+from app.engine import (
+    LAST_ASSEMBLY_PHASE,
+    PHASES,
+    SEATS,
+    SERVICED,
+    arithmetic,
+    assembly_seconds,
+    disturbed,
+    service_seconds,
+    simulate,
+    tray_ledger,
+)
+from app.models import AssembleState
+from twinkit.testing import (
+    TraceProfile,
+    assert_deterministic,
+    assert_engine_is_pure,
+    assert_trace_invariants,
+)
+
+PHASE_ORDER = [
+    "kit", "midplane", "power", "compute", "frontbays", "test",
+    "insert", "fabric", "run", "fault", "service", "returned",
+]
+
+PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
+CONN = {c.id: c for c in CONNECTIONS}
+ASSEMBLY = PHASE_ORDER[: PHASE_ORDER.index(LAST_ASSEMBLY_PHASE) + 1]
+
+
+def _first(trace: list[AssembleState], phase: str) -> int:
+    return next(i for i, s in enumerate(trace) if s.phase == phase)
+
+
+def test_trace_invariants():
+    """Steps from zero, phases in order and all reached, the clock advancing,
+    only real regions lit, every step at least one cycle, and deterministic.
+    The shared definitions live in twinkit.testing."""
+    assert PHASES == PHASE_ORDER
+    assert_trace_invariants(simulate(), PROFILE)
+    assert_deterministic(simulate)
+
+
+def test_engine_is_pure():
+    import app.engine as engine_module
+
+    assert_engine_is_pure(engine_module)
+
+
+def test_no_cable_is_ever_inside_the_tray():
+    """The one idea: the hero counter is zero on every step, and so is the
+    count of internal hoses."""
+    for s in simulate():
+        assert s.internal_cables_in_tray == 0, f"step {s.step} ({s.phase})"
+        assert s.internal_hoses_in_tray == 0, f"step {s.step} ({s.phase})"
+
+
+def test_the_hero_counter_is_counted_not_asserted():
+    """Recount the zero independently from each state's own list of mated
+    connections, then show the ledger is not a constant: the same function
+    under the cabled design reports 38 cables and 4 hoses."""
+    for s in simulate():
+        internal = [CONN[cid] for cid in s.mated_connections if CONN[cid].scope == "internal"]
+        assert s.internal_mates == len(internal)
+        assert s.internal_cables_in_tray == sum(1 for c in internal if c.join == "cable")
+        assert s.internal_cables_in_tray == sum(cables_in(c, "midplane") for c in internal)
+        assert s.cf_internal_cables == sum(cables_in(c, "cabled") for c in internal)
+        assert s.cf_internal_hoses == sum(hoses_in(c, "cabled") for c in internal)
+    assert tray_ledger("run", "midplane").cables == 0
+    assert tray_ledger("run", "cabled").cables == 38
+    assert tray_ledger("run", "cabled").hoses == 4
+
+
+def test_the_counterfactual_is_one_cable_per_medium():
+    """The cabled count is the module list's media, summed: nothing else."""
+    electrical = [c for c in INTERNAL if c.carrier == "electrical"]
+    fluid = [c for c in INTERNAL if c.carrier == "fluid"]
+    assert sum(len(c.media) for c in electrical) == 38
+    assert 2 * len(fluid) == 4
+    run = simulate()[_first(simulate(), "run")]
+    assert (run.cf_internal_cables, run.cf_internal_hoses) == (38, 4)
+
+
+def test_the_counterfactual_diverges_as_soon_as_something_is_joined():
+    trace = simulate()
+    assert trace[_first(trace, "midplane")].cf_internal_cables == 0
+    assert trace[_first(trace, "power")].cf_internal_cables == 1
+    for s in trace:
+        if s.internal_mates:
+            assert s.cf_internal_cables > s.internal_cables_in_tray
+
+
+def test_every_part_is_seated_exactly_once():
+    seated = [p for phase in PHASES for p in SEATS.get(phase, [])]
+    assert sorted(seated) == sorted(["midplane"] + MODULE_IDS)
+    assert len(seated) == PARTS == 15
+    assert set(SEATS) <= set(ASSEMBLY)
+
+
+def test_every_module_to_midplane_mate_is_counted_once():
+    """After assembly the mated list holds every internal connection once,
+    and nothing else until the tray meets the rack."""
+    trace = simulate()
+    built = trace[_first(trace, LAST_ASSEMBLY_PHASE)]
+    assert sorted(built.mated_connections) == sorted(c.id for c in INTERNAL)
+    assert built.internal_mates == built.mates_made_total == len(INTERNAL) == 16
+    for s in trace:
+        assert len(s.mated_connections) == len(set(s.mated_connections))
+        assert len(s.mated_connections) == s.internal_mates + s.edge_mates + s.faceplate_cables
+
+
+def test_the_midplane_goes_in_before_anything_mates_to_it():
+    trace = simulate()
+    mid = trace[_first(trace, "midplane")]
+    assert mid.parts_seated == 1 and mid.internal_mates == 0
+    assert trace[_first(trace, "kit")].parts_seated == 0
+
+
+def test_assembly_time_is_exact_arithmetic():
+    """assemblySeconds = parts x seat time, with no tolerance, and the
+    counterfactual adds every cable and hose. Both stop at the last seat."""
+    trace = simulate()
+    for s in trace:
+        if s.phase in ASSEMBLY:
+            assert s.assembly_seconds == s.parts_seated * SEAT_SECONDS
+            assert s.cf_assembly_seconds == (
+                s.parts_seated * SEAT_SECONDS
+                + s.cf_internal_cables * CABLE_SECONDS
+                + s.cf_internal_hoses * HOSE_SECONDS
+            )
+            assert s.elapsed_seconds == s.assembly_seconds
+        else:
+            assert s.assembly_seconds == 300 and s.cf_assembly_seconds == 6000
+    assert assembly_seconds(15, 0, 0) == 300
+    assert assembly_seconds(15, 38, 4) == 6000
+
+
+def test_the_fitted_totals_land_on_nvidias_published_times():
+    """Five minutes for this tray and about 100 minutes for the GB300 tray
+    are NVIDIA's figures; the constants are fitted to them, and the ratio
+    is NVIDIA's 'up to 20x'."""
+    a = arithmetic()
+    assert a.assembly_seconds == 5 * 60
+    assert a.cf_assembly_seconds == 100 * 60
+    assert a.cf_assembly_seconds == 20 * a.assembly_seconds
+    assert (a.parts, a.internal_mates, a.cf_cables, a.cf_hoses) == (15, 16, 38, 4)
+
+
+def test_every_second_of_the_difference_is_a_cable_or_a_hose():
+    for s in simulate():
+        gap = s.cf_assembly_seconds - s.assembly_seconds
+        if s.phase in ASSEMBLY:
+            assert gap == s.cf_internal_cables * CABLE_SECONDS + s.cf_internal_hoses * HOSE_SECONDS
+
+
+def test_verifying_the_mates_is_the_longest_stage():
+    """The test is the unique longest stage: a blind joint is proven by
+    test, and no mate is made or broken in it."""
+    trace = simulate()
+    max_cost = max(s.cycle_cost for s in trace)
+    i = _first(trace, "test")
+    assert trace[i].cycle_cost == max_cost
+    assert sum(1 for s in trace if s.cycle_cost == max_cost) == 1
+    assert trace[i].mated_connections == trace[i - 1].mated_connections
+    assert trace[i].elapsed_seconds - trace[i - 1].elapsed_seconds > trace[i - 1].assembly_seconds
+    in_tray = {r.id for r in ANATOMY.regions if r.in_tray}
+    assert set(trace[i].active_regions) == in_tray
+
+
+def test_the_tray_is_tested_before_it_meets_the_rack():
+    trace = simulate()
+    t, ins, run = (_first(trace, p) for p in ("test", "insert", "run"))
+    assert t < ins < run
+    for i, s in enumerate(trace):
+        assert s.tray_tested == (i >= t)
+        assert s.tray_in_rack == (i >= ins)
+        if s.tray_serving:
+            assert s.tray_tested and s.tray_in_rack
+            assert s.internal_mates == len(INTERNAL)
+            assert s.edge_mates == len(RACK_MATES) and s.faceplate_cables == len(FACEPLATE)
+
+
+def test_the_edge_is_counted_apart_and_is_not_cable_free():
+    """Four rack mates at insertion, nine faceplate cables after: the zero
+    is about the tray, and the cables outside it are shown."""
+    trace = simulate()
+    ins, fab = _first(trace, "insert"), _first(trace, "fabric")
+    assert trace[ins - 1].edge_mates == 0 and trace[ins].edge_mates == 4
+    assert trace[fab - 1].faceplate_cables == 0 and trace[fab].faceplate_cables == 9
+    assert all(c.join == "cable" for c in FACEPLATE)
+    assert trace[fab].internal_cables_in_tray == 0
+    assert "fabric" in trace[fab].active_regions
+    assert {"rack-busbar", "rack-spine", "rack-coolant"} <= set(trace[ins].active_regions)
+
+
+def test_coolant_is_joined_before_the_tray_serves():
+    trace = simulate()
+    for s in trace:
+        if s.tray_serving:
+            assert "edge-coolant" in s.mated_connections
+            assert {"fluid-superchip-a", "fluid-superchip-b"} <= set(s.mated_connections)
+
+
+def test_service_disturbs_one_mate_and_only_the_failed_module():
+    trace = simulate()
+    fault, svc, back = (trace[_first(trace, p)] for p in ("fault", "service", "returned"))
+    assert fault.mated_connections == trace[_first(trace, "run")].mated_connections
+    gone = set(fault.mated_connections) - set(svc.mated_connections)
+    assert gone == {f"mate-{SERVICED}", f"cable-{SERVICED}"}
+    assert svc.internal_mates == 15 and svc.faceplate_cables == 8 and svc.parts_seated == 14
+    assert sorted(back.mated_connections) == sorted(fault.mated_connections)
+    assert back.internal_mates == 16 and back.mates_made_total == 17
+    assert svc.mates_disturbed == back.mates_disturbed == disturbed(SERVICED, "midplane") == 1
+    assert svc.cf_cables_disturbed == disturbed(SERVICED, "cabled") == 3
+    assert SERVICED in svc.active_regions
+
+
+def test_service_time_is_the_same_model_run_on_one_module():
+    trace = simulate()
+    for s in trace:
+        if s.phase not in ("service", "returned"):
+            assert s.service_seconds == 0 and s.cf_service_seconds == 0
+            assert s.mates_disturbed == 0 and s.cf_cables_disturbed == 0
+    svc, back = (trace[_first(trace, p)] for p in ("service", "returned"))
+    assert svc.service_seconds == SEAT_SECONDS == 20
+    assert back.service_seconds == 2 * SEAT_SECONDS == 40
+    assert svc.cf_service_seconds == SEAT_SECONDS + 3 * CABLE_SECONDS == 440
+    assert back.cf_service_seconds == 880
+    assert service_seconds(SERVICED, "cabled", 2) == 2 * service_seconds(SERVICED, "cabled", 1)
+    assert back.cf_service_seconds > 20 * back.service_seconds
+
+
+def test_the_tray_is_drained_while_it_is_serviced():
+    trace = simulate()
+    serving = [s.phase for s in trace if s.tray_serving]
+    assert serving == ["run", "returned"]
+
+
+def test_the_signature_step_is_run():
+    trace = simulate()
+    s = trace[_first(trace, "run")]
+    assert s.label == "Running: no cable inside the tray"
+    assert s.internal_cables_in_tray == 0 and s.internal_mates == 16
+    assert s.cf_internal_cables == 38
+    assert set(s.active_regions) == {r.id for r in ANATOMY.regions}
+
+
+def test_camel_case_wire_format():
+    data = simulate()[-1].model_dump(by_alias=True)
+    for key in ("internalCablesInTray", "cfInternalCables", "cfInternalHoses",
+                "internalMates", "matesMadeTotal", "edgeMates", "faceplateCables",
+                "assemblySeconds", "cfAssemblySeconds", "serviceSeconds",
+                "cfServiceSeconds", "matesDisturbed", "cfCablesDisturbed",
+                "matedConnections", "trayInRack", "elapsedSeconds", "cycleCost"):
+        assert key in data, key

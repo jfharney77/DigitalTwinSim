@@ -240,6 +240,311 @@
    "frontend": 5221,
    "proxyDefault": 8048,
    "backend": 8048
+  },
+  "DellPowerEdgeR770": {
+   "frontend": 5227,
+   "proxyDefault": 8054,
+   "backend": 8054
+  },
+  "DellPowerEdgeM9825": {
+   "frontend": 5228,
+   "proxyDefault": 8055,
+   "backend": 8055
+  },
+  "DellPowerEdgeC6600": {
+   "frontend": 5229,
+   "proxyDefault": 8056,
+   "backend": 8056
+  },
+  "DellPowerProtectOne": {
+   "frontend": 5230,
+   "proxyDefault": 8057,
+   "backend": 8057
+  },
+  "DellDataLakehouse": {
+   "frontend": 5231,
+   "proxyDefault": 8058,
+   "backend": 8058
+  },
+  "DellConnectrixDCX7": {
+   "frontend": 5232,
+   "proxyDefault": 8059,
+   "backend": 8059
+  },
+  "DellThunderboltDock": {
+   "frontend": 5233,
+   "proxyDefault": 8060,
+   "backend": 8060
+  },
+  "DellProMaxTowerT2": {
+   "frontend": 5234,
+   "proxyDefault": 8061,
+   "backend": 8061
+  },
+  "DellThinClient": {
+   "frontend": 5235,
+   "proxyDefault": 8062,
+   "backend": 8062
+  },
+  "DellPowerScaleAzure": {
+   "frontend": 5236,
+   "proxyDefault": 8063,
+   "backend": 8063
+  },
+  "DellPowerEdgeXR9700": {
+   "frontend": 5237,
+   "proxyDefault": 8064,
+   "backend": 8064
+  },
+  "DellPowerEdgeXR8720t": {
+   "frontend": 5238,
+   "proxyDefault": 8065,
+   "backend": 8065
+  },
+  "DellPowerEdgeXE9780": {
+   "frontend": 5239,
+   "proxyDefault": 8066,
+   "backend": 8066
+  },
+  "DellPowerEdgeR7725": {
+   "frontend": 5240,
+   "proxyDefault": 8067,
+   "backend": 8067
+  },
+  "DellProMaxGB10": {
+   "frontend": 5241,
+   "proxyDefault": 8068,
+   "backend": 8068
+  },
+  "DellDesksideAgenticAI": {
+   "frontend": 5242,
+   "proxyDefault": 8069,
+   "backend": 8069
+  },
+  "DellProRugged14": {
+   "frontend": 5243,
+   "proxyDefault": 8070,
+   "backend": 8070
+  },
+  "DellAlienwareOLED39": {
+   "frontend": 5244,
+   "proxyDefault": 8071,
+   "backend": 8071
+  },
+  "DellOpenManageEnterprise": {
+   "frontend": 5245,
+   "proxyDefault": 8072,
+   "backend": 8072
+  },
+  "DellPERC13": {
+   "frontend": 5246,
+   "proxyDefault": 8073,
+   "backend": 8073
+  },
+  "DellPowerEdgeR9825": {
+   "frontend": 5247,
+   "proxyDefault": 8074,
+   "backend": 8074
+  },
+  "DellPowerEdgeR9810": {
+   "frontend": 5248,
+   "proxyDefault": 8075,
+   "backend": 8075
+  },
+  "DellPowerEdgeXE9685L": {
+   "frontend": 5249,
+   "proxyDefault": 8076,
+   "backend": 8076
+  },
+  "DellPowerEdgeT560": {
+   "frontend": 5250,
+   "proxyDefault": 8077,
+   "backend": 8077
+  },
+  "DellProPrecision7R1": {
+   "frontend": 5251,
+   "proxyDefault": 8078,
+   "backend": 8078
+  },
+  "DellPowerEdgeMX7000": {
+   "frontend": 5252,
+   "proxyDefault": 8079,
+   "backend": 8079
+  },
+  "DellPowerRack": {
+   "frontend": 5253,
+   "proxyDefault": 8080,
+   "backend": 8080
+  },
+  "DellPowerSwitchSN6600": {
+   "frontend": 5254,
+   "proxyDefault": 8081,
+   "backend": 8081
+  },
+  "DellPowerSwitchS5448F": {
+   "frontend": 5255,
+   "proxyDefault": 8082,
+   "backend": 8082
+  },
+  "DellSmartFabricManager": {
+   "frontend": 5256,
+   "proxyDefault": 8083,
+   "backend": 8083
+  },
+  "DellPowerScaleMetadataIQ": {
+   "frontend": 5257,
+   "proxyDefault": 8084,
+   "backend": 8084
+  },
+  "DellPowerScaleCybersecurity": {
+   "frontend": 5258,
+   "proxyDefault": 8085,
+   "backend": 8085
+  },
+  "DellSecureConnectGateway": {
+   "frontend": 5259,
+   "proxyDefault": 8086,
+   "backend": 8086
+  },
+  "DellSafeBIOS": {
+   "frontend": 5260,
+   "proxyDefault": 8087,
+   "backend": 8087
+  },
+  "DellSafeID": {
+   "frontend": 5261,
+   "proxyDefault": 8088,
+   "backend": 8088
+  },
+  "DellUltraSharp52": {
+   "frontend": 5262,
+   "proxyDefault": 8089,
+   "backend": 8089
+  },
+  "DellAlienwareArea51": {
+   "frontend": 5263,
+   "proxyDefault": 8090,
+   "backend": 8090
+  },
+  "DellPro14Premium": {
+   "frontend": 5264,
+   "proxyDefault": 8091,
+   "backend": 8091
+  },
+  "DellPro5Micro": {
+   "frontend": 5265,
+   "proxyDefault": 8092,
+   "backend": 8092
+  },
+  "DellProPrecision5": {
+   "frontend": 5266,
+   "proxyDefault": 8093,
+   "backend": 8093
+  },
+  "NvidiaGeForceRTX5090": {
+   "frontend": 5267,
+   "proxyDefault": 8094,
+   "backend": 8094
+  },
+  "NvidiaJetsonAGXThor": {
+   "frontend": 5268,
+   "proxyDefault": 8095,
+   "backend": 8095
+  },
+  "NvidiaJetsonOrinNanoSuper": {
+   "frontend": 5269,
+   "proxyDefault": 8096,
+   "backend": 8096
+  },
+  "NvidiaDRIVEHyperion": {
+   "frontend": 5270,
+   "proxyDefault": 8097,
+   "backend": 8097
+  },
+  "NvidiaIGX": {
+   "frontend": 5271,
+   "proxyDefault": 8098,
+   "backend": 8098
+  },
+  "NvidiaBlueField3": {
+   "frontend": 5272,
+   "proxyDefault": 8099,
+   "backend": 8099
+  },
+  "NvidiaConnectX8": {
+   "frontend": 5273,
+   "proxyDefault": 8100,
+   "backend": 8100
+  },
+  "NvidiaQuantumXPhotonics": {
+   "frontend": 5274,
+   "proxyDefault": 8101,
+   "backend": 8101
+  },
+  "NvidiaGraceCPU": {
+   "frontend": 5275,
+   "proxyDefault": 8102,
+   "backend": 8102
+  },
+  "NvidiaKyber800VDC": {
+   "frontend": 5276,
+   "proxyDefault": 8103,
+   "backend": 8103
+  },
+  "NvidiaVeraRubinNVL72": {
+   "frontend": 5277,
+   "proxyDefault": 8104,
+   "backend": 8104
+  },
+  "NvidiaGSync": {
+   "frontend": 5278,
+   "proxyDefault": 8105,
+   "backend": 8105
+  },
+  "NvidiaDLSS": {
+   "frontend": 5279,
+   "proxyDefault": 8106,
+   "backend": 8106
+  },
+  "NvidiaReflex": {
+   "frontend": 5280,
+   "proxyDefault": 8107,
+   "backend": 8107
+  },
+  "NvidiaGeForceNOW": {
+   "frontend": 5281,
+   "proxyDefault": 8108,
+   "backend": 8108
+  },
+  "NvidiaMIG": {
+   "frontend": 5282,
+   "proxyDefault": 8109,
+   "backend": 8109
+  },
+  "NvidiaNIM": {
+   "frontend": 5283,
+   "proxyDefault": 8110,
+   "backend": 8110
+  },
+  "NvidiaTriton": {
+   "frontend": 5284,
+   "proxyDefault": 8111,
+   "backend": 8111
+  },
+  "NvidiaRunAI": {
+   "frontend": 5285,
+   "proxyDefault": 8112,
+   "backend": 8112
+  },
+  "NvidiaOmniverse": {
+   "frontend": 5286,
+   "proxyDefault": 8113,
+   "backend": 8113
+  },
+  "DellObjectScale": {
+   "frontend": 5191,
+   "proxyDefault": 8018,
+   "backend": 8018
   }
  },
  "knownCollisions": {
@@ -254,6 +559,7 @@
  },
  "reserved": {
   "customerSetupPages": 5170,
-  "learnPages": 5172
+  "learnPages": 5172,
+  "scenariosPages": 5171
  }
 }

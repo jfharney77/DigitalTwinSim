@@ -1,0 +1,69 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "poweron",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc"],
+      "text": ["Telemetry", "Mounted, sealed and dark at -40 °C"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=load",
+      "name": "phase-load",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["A working day: every watt leaves through the sealed shell"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#phase=hotday",
+      "name": "phase-hotday",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["The hottest rated afternoon: 46 °C in full sun"]
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Evening: the sun goes down and the margin comes back"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "PowerEdge XR9700 · sealed outdoor server", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Enclosure and ratings", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A box with no way in", "Forty below, and only the supervisor wakes"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/sealed-against-the-weather",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": [
+        "A working day: every watt leaves through the sealed shell",
+        "Sealed against the weather"
+      ],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

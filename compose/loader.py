@@ -41,6 +41,15 @@ COMPONENTS = (
     "DellPowerEdgeR760Thermal",
 )
 
+#: Narrative twins the couplings read. Their engines emit one fixed trace
+#: (``simulate()`` takes no scenario) and expose pure parameterised functions
+#: beside it; they have no ``constants.py`` and no ``Scenario`` model, so the
+#: scenario-shaped members of ``EngineHandle`` do not apply to them.
+NARRATIVE_COMPONENTS = (
+    "NvidiaMIG",
+    "NvidiaRunAI",
+)
+
 #: Modules of a backend the couplings need. ``main`` is never loaded: it
 #: imports FastAPI and is the component's own impure edge.
 _NEEDED = ("models", "constants", "engine", "validation")
@@ -60,7 +69,7 @@ class EngineHandle:
     component: str
     package: str
     models: ModuleType
-    constants: ModuleType
+    constants: ModuleType | None
     engine: ModuleType
     validation: ModuleType | None
 
@@ -117,7 +126,7 @@ def load_engine(component: str, repo: pathlib.Path | None = None) -> EngineHandl
     key = component if repo is None else f"{repo}:{component}"
     if key in _CACHE:
         return _CACHE[key]
-    if repo is None and component not in COMPONENTS:
+    if repo is None and component not in COMPONENTS + NARRATIVE_COMPONENTS:
         raise KeyError(f"{component!r} is not an engine the composition layer reads")
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))  # engines import twinkit.models
@@ -147,7 +156,8 @@ def load_engine(component: str, repo: pathlib.Path | None = None) -> EngineHandl
         return importlib.import_module(f"{package}.{name}")
 
     models, constants, engine = sub("models"), sub("constants"), sub("engine")
-    assert models is not None and constants is not None and engine is not None
+    assert models is not None and engine is not None
+    assert constants is not None or component not in COMPONENTS
     handle = EngineHandle(
         component=component,
         package=package,

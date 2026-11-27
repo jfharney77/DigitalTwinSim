@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lambda Quantum-X Photonics — customer setup twin</title>
+<link rel="stylesheet" href="../shared/setup.css" />
+<style>
+  :root { --light: #ffd23f; --fabric: #4f7cff; --coolant: #3fd2c7; --rack: #ff8000; --nic: #b18cff; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="crumb"><a href="../index.html">CustomerSetup</a></nav>
+  <div class="level-control"></div>
+  <h1>Lambda, NVIDIA Quantum-X Photonics switches</h1>
+  <p class="lede lvl-standard">
+    Lambda, a GPU cloud provider, is an early adopter of NVIDIA's Quantum-X InfiniBand
+    Photonics Q3450-LD, a co-packaged-optics (CPO) switch: the optical engines sit on the
+    switch package beside the ASIC, and nothing is plugged into the faceplate except fibre
+    and laser modules. In March 2026 Lambda said it had put these switches into an AI
+    factory of more than 10,000 NVIDIA GB300 GPUs, and on June 1, 2026 it published a
+    teardown of an engineering sample: 4U, liquid cooled, 144 ports of 800 Gb/s
+    InfiniBand, and 3.95 kW where Lambda counts 7.0 kW for a standard switch. The
+    hardware here is NVIDIA's. Lambda names no server or rack maker, so the two Dell twins
+    on this page are stand-ins and are drawn dashed.
+  </p>
+  <p class="lede lvl-novice">
+    Lambda rents out computers full of NVIDIA graphics processors (GPUs) for AI work.
+    Thousands of GPUs only act as one machine if a very fast network joins them, and that
+    network runs on light in glass fibre. In an ordinary network switch, each socket on
+    the front holds a small plug-in module that turns electrical signals into light.
+    NVIDIA's Quantum-X Photonics switch has no such modules: the part that makes the light
+    signal is built in next to the main chip, which wastes less power. Lambda is one of
+    the first companies to use it. In June 2026 it opened one up and published what it
+    found: 144 network ports, liquid cooling, and 3.95 kilowatts of power where Lambda
+    counts 7.0 for a standard switch. All of this hardware is NVIDIA's. Lambda does not
+    say who built its server racks, so the two Dell models on this page are stand-ins,
+    drawn with dashed outlines.
+  </p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 1060 580" role="img" aria-label="Lambda Quantum-X Photonics setup diagram">
+      <rect x="0" y="0" width="1060" height="580" fill="var(--bg)"/>
+
+      <g data-wt="title">
+        <text x="20" y="30" fill="var(--txt)" font-size="15">LAMBDA · QUANTUM-X PHOTONICS Q3450-LD · 144 × 800 Gb/s INFINIBAND · 10,000+ GB300 GPUs</text>
+      </g>
+
+      <g data-wt="switches">
+        <rect x="20" y="55" width="680" height="190" rx="6" fill="var(--panel)" stroke="var(--fabric)"/>
+        <text x="36" y="81" fill="var(--fabric)" font-size="13">NVIDIA Q3450-LD CO-PACKAGED-OPTICS SWITCHES</text>
+        <rect x="456" y="66" width="230" height="20" rx="10" fill="var(--bg)" stroke="var(--fabric)"/>
+        <text x="466" y="80" fill="var(--fabric)" font-size="10">2 drawn · Lambda's count unpublished</text>
+        <g fill="none" stroke="var(--fabric)">
+          <rect x="40" y="100" width="310" height="110" rx="4"/>
+          <rect x="370" y="100" width="310" height="110" rx="4"/>
+        </g>
+        <g font-size="10" fill="var(--txt-dim)">
+          <rect x="52" y="112" width="130" height="38" rx="3" fill="none" stroke="var(--fabric)"/>
+          <text x="60" y="128">switch ASIC package</text>
+          <text x="60" y="142">optics beside it</text>
+          <rect x="196" y="112" width="142" height="38" rx="3" fill="none" stroke="var(--light)"/>
+          <text x="204" y="128" fill="var(--light)">18 laser modules</text>
+          <text x="204" y="142">8 ports each</text>
+          <rect x="52" y="160" width="286" height="24" rx="3" fill="none" stroke="var(--line)"/>
+          <text x="60" y="176">faceplate: 144 fibre connectors, 0 modules</text>
+          <text x="52" y="202" fill="var(--txt)">4U · 115.2 Tb/s · 3.95 kW (Lambda)</text>
+        </g>
+        <g font-size="10" fill="var(--txt-dim)">
+          <rect x="382" y="112" width="130" height="38" rx="3" fill="none" stroke="var(--fabric)"/>
+          <text x="390" y="128">switch ASIC package</text>
+          <text x="390" y="142">optics beside it</text>
+          <rect x="526" y="112" width="142" height="38" rx="3" fill="none" stroke="var(--light)"/>
+          <text x="534" y="128" fill="var(--light)">18 laser modules</text>
+          <text x="534" y="142">8 ports each</text>
+          <rect x="382" y="160" width="286" height="24" rx="3" fill="none" stroke="var(--line)"/>
+          <text x="390" y="176">faceplate: 144 fibre connectors, 0 modules</text>
+          <text x="382" y="202" fill="var(--txt)">twin: NvidiaQuantumXPhotonics</text>
+        </g>
+        <text x="36" y="232" fill="var(--txt-dim)" font-size="11">how the switches are wired to each other is not published; no topology is drawn</text>
+      </g>
+
+      <g data-wt="pluggable">
+        <rect x="720" y="55" width="320" height="190" rx="6" fill="var(--panel)" stroke="var(--fabric)" stroke-dasharray="6 4"/>
+        <text x="736" y="81" fill="var(--fabric)" font-size="13">THE SAME FABRIC WITH PLUGGABLES</text>
+        <text x="736" y="101" fill="var(--txt-dim)" font-size="11">not at Lambda: shown for comparison</text>
+        <rect x="736" y="114" width="288" height="38" rx="3" fill="none" stroke="var(--fabric)" stroke-dasharray="4 3"/>
+        <text x="746" y="130" fill="var(--txt-dim)" font-size="10">a transceiver module in every cage</text>
+        <text x="746" y="144" fill="var(--txt-dim)" font-size="10">7.0 kW per standard switch (Lambda)</text>
+        <text x="736" y="176" fill="var(--txt-dim)" font-size="11">InfiniBand rules are the same either way:</text>
+        <text x="736" y="192" fill="var(--txt-dim)" font-size="11">no packet is sent without a credit</text>
+        <text x="736" y="222" fill="var(--txt)" font-size="11">twin: DellQuantumX800 (representative)</text>
+      </g>
+
+      <g data-wt="fibre">
+        <path d="M195 245 v 55" fill="none" stroke="var(--light)" stroke-width="2"/>
+        <path d="M360 245 v 55" fill="none" stroke="var(--light)" stroke-width="2"/>
+        <path d="M525 245 v 55" fill="none" stroke="var(--light)" stroke-width="2"/>
+        <text x="372" y="276" fill="var(--light)" font-size="10">fibre from the faceplate; the far end is not described by Lambda</text>
+      </g>
+
+      <g data-wt="racks">
+        <rect x="20" y="300" width="680" height="190" rx="6" fill="var(--panel)" stroke="var(--rack)" stroke-dasharray="6 4"/>
+        <text x="36" y="326" fill="var(--rack)" font-size="13">NVIDIA GB300 NVL72 RACKS (maker not named)</text>
+        <rect x="456" y="311" width="230" height="20" rx="10" fill="var(--bg)" stroke="var(--rack)"/>
+        <text x="466" y="325" fill="var(--rack)" font-size="10">3 of at least 139 (10,000 ÷ 72)</text>
+        <g fill="none" stroke="var(--rack)" stroke-dasharray="4 3">
+          <rect x="40" y="345" width="200" height="110" rx="4"/>
+          <rect x="260" y="345" width="200" height="110" rx="4"/>
+          <rect x="480" y="345" width="200" height="110" rx="4"/>
+        </g>
+        <g font-size="10" fill="var(--txt-dim)">
+          <text x="52" y="364">72 Blackwell Ultra GPUs</text>
+          <text x="52" y="378">36 Grace CPUs, liquid cooled</text>
+          <text x="272" y="364">72 Blackwell Ultra GPUs</text>
+          <text x="272" y="378">36 Grace CPUs, liquid cooled</text>
+          <text x="492" y="364">72 Blackwell Ultra GPUs</text>
+          <text x="492" y="378">36 Grace CPUs, liquid cooled</text>
+        </g>
+        <text x="36" y="478" fill="var(--txt)" font-size="11">twin: DellPowerEdgeXE9712 (representative: a Dell-built rack of this NVIDIA design)</text>
+      </g>
+
+      <g data-wt="adapters">
+        <g fill="var(--bg)" stroke="var(--nic)">
+          <rect x="52" y="392" width="176" height="46" rx="3"/>
+          <rect x="272" y="392" width="176" height="46" rx="3"/>
+          <rect x="492" y="392" width="176" height="46" rx="3"/>
+        </g>
+        <g font-size="10">
+          <text x="60" y="410" fill="var(--nic)">ConnectX-8 SuperNICs</text>
+          <text x="60" y="426" fill="var(--txt-dim)">800 Gb/s per GPU (NVIDIA)</text>
+          <text x="280" y="410" fill="var(--nic)">ConnectX-8 SuperNICs</text>
+          <text x="280" y="426" fill="var(--txt-dim)">800 Gb/s per GPU (NVIDIA)</text>
+          <text x="500" y="410" fill="var(--nic)">ConnectX-8 SuperNICs</text>
+          <text x="500" y="426" fill="var(--txt-dim)">twin: NvidiaConnectX8</text>
+        </g>
+      </g>
+
+      <g data-wt="plant">
+        <rect x="720" y="300" width="320" height="190" rx="6" fill="var(--panel)" stroke="var(--coolant)"/>
+        <text x="736" y="326" fill="var(--coolant)" font-size="13">WHAT THE SWITCH NEEDS FROM THE RACK</text>
+        <rect x="736" y="342" width="288" height="34" rx="4" fill="var(--bg)" stroke="var(--coolant)"/>
+        <text x="746" y="363" fill="var(--coolant)" font-size="11">4 coolant connections, 2 internal loops</text>
+        <rect x="736" y="386" width="288" height="34" rx="4" fill="var(--bg)" stroke="var(--light)"/>
+        <text x="746" y="407" fill="var(--light)" font-size="11">48 V DC busbar, no AC supplies</text>
+        <text x="736" y="444" fill="var(--txt-dim)" font-size="11">the switch racks like a GB300 NVL72 tray;</text>
+        <text x="736" y="460" fill="var(--txt-dim)" font-size="11">the coolant plant itself is not drawn</text>
+        <path d="M720 150 h -20" fill="none" stroke="var(--fabric)" stroke-width="2" stroke-dasharray="4 3"/>
+      </g>
+
+      <g data-wt="footer">
+        <rect x="20" y="510" width="1020" height="50" rx="6" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="36" y="532" fill="var(--txt-dim)" font-size="11">Lambda's planning table: 10,368 GB300 GPUs · 216 CPO switches · 658 kW of network power freed (3.05 kW per switch).</text>
+        <text x="36" y="548" fill="var(--txt-dim)" font-size="11">It is a sizing model, not a description of Lambda's own cluster, and Lambda says freed watts do not automatically become GPUs.</text>
+      </g>
+    </svg>
+    <div id="walkthrough" class="walkthrough"></div>
+  </div>
+  <script>
+    window.WALKTHROUGH = [
+      { focus: ["plant", "switches"],
+        text: "The Q3450-LD takes its power from a 48 V DC busbar and its cooling from four liquid connections on two internal loops (Lambda's teardown). Lambda writes that anyone who has deployed GB300 NVL72 racks will find the infrastructure model familiar. The Photonics twin's power phase is this moment: coolant and busbar first, then the switch chips." },
+      { focus: ["switches"],
+        text: "Inside, the optical engines sit on the switch package beside the ASIC, and the laser light comes from 18 removable modules in the faceplate, each feeding eight ports. The faceplate carries 144 MPO fibre connectors and no transceivers. The twin counts the modules a pluggable build of the same 144 ports would need: 72." },
+      { focus: ["switches", "fibre", "adapters"],
+        text: "Fibre leaves the faceplate for the GPU racks. NVIDIA's GB300 NVL72 design gives each GPU 800 Gb/s through ConnectX-8 SuperNICs; Lambda does not name the adapter, so that block is inferred. The ConnectX-8 twin follows one transfer from GPU memory to GPU memory across a link like this." },
+      { focus: ["racks", "adapters"],
+        text: "The compute is NVIDIA GB300 NVL72: 72 Blackwell Ultra GPUs and 36 Grace CPUs per liquid-cooled rack. Lambda reports more than 10,000 GB300 GPUs, which is at least 139 racks by division. Lambda names no rack maker, so the Dell XE9712 twin stands in for the design and is dashed." },
+      { focus: ["switches", "pluggable"],
+        text: "The comparison Lambda makes is power: 3.95 kW for the co-packaged switch against 7.0 kW for a standard one. The InfiniBand rules do not change with the optics. The DellQuantumX800 twin shows them on the pluggable Quantum-X800 platform, which is not what Lambda installed." },
+      { focus: ["switches", "fibre", "racks", "adapters", "plant", "pluggable", "footer"],
+        text: "The cost of removing the transceiver is repair. Lambda says the lasers stay external so they remain field-serviceable, and everything else in the optical path is inside the sealed package. The Photonics twin plays both faults: a laser module swapped at the faceplate, and an optical engine fault that has no faceplate repair." },
+      ];
+  </script>
+
+  <h2>Blocks in this drawing, and the twins behind them</h2>
+  <table>
+    <tr><th>Block</th><th>Twin in this repo</th><th>Basis</th><th>Open it</th></tr>
+    <tr data-wt-ref="switches,plant">
+      <td>Quantum-X Photonics Q3450-LD switches</td>
+      <td><code>NvidiaQuantumXPhotonics/</code>, built on the same switch model Lambda opened: optical engines beside the ASIC, lasers in the faceplate, 0 transceivers against 72, and Lambda's 3.95 kW and 7.0 kW in its power ledger</td>
+      <td><span class="basis sourced">sourced</span></td>
+      <td><a href="http://localhost:5274/" data-twin-port="5274" data-twin-start="NvidiaQuantumXPhotonics" data-twin-trace="lightpath">localhost:5274</a> · <a href="http://localhost:5274/#anatomy">switch anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="adapters,fibre">
+      <td>Network adapters in the GPU racks</td>
+      <td><code>NvidiaConnectX8/</code>, one transfer between two GPU servers with no copy through host memory. NVIDIA states the GB300 NVL72 uses ConnectX-8 SuperNICs; Lambda does not name its adapters</td>
+      <td><span class="basis inferred">inferred</span></td>
+      <td><a href="http://localhost:5273/" data-twin-port="5273" data-twin-start="NvidiaConnectX8" data-twin-trace="transfer">localhost:5273</a> · <a href="http://localhost:5273/#anatomy">path anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="racks">
+      <td>GB300 NVL72 racks</td>
+      <td><code>DellPowerEdgeXE9712/</code>, Dell's rack of the NVIDIA NVL72 design (its catalog carries the GB300 option). The NVIDIA platform is sourced; a Dell-built rack at Lambda is not</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5181/" data-twin-port="5181" data-twin-start="DellPowerEdgeXE9712" data-twin-trace="poweron">localhost:5181</a> · <a href="http://localhost:5181/#anatomy">rack anatomy</a></td>
+    </tr>
+    <tr data-wt-ref="pluggable">
+      <td>The same InfiniBand fabric with pluggable optics, for comparison</td>
+      <td><code>DellQuantumX800/</code>, the Quantum-X800 platform as Dell delivers it: credit-based flow control, one subnet manager, SHARP. Lambda's switch uses the Quantum-X800 ASIC, but this pluggable build and Dell's delivery are not at Lambda</td>
+      <td><span class="basis representative">representative</span></td>
+      <td><a href="http://localhost:5202/" data-twin-port="5202" data-twin-start="DellQuantumX800" data-twin-trace="fabric">localhost:5202</a> · <a href="http://localhost:5202/#anatomy">fabric anatomy</a></td>
+    </tr>
+  </table>
+
+  <h2>What the twins would show you</h2>
+  <p class="lede lvl-standard">
+    Each link opens a twin paused at the step that carries this setup's story
+    (the twin must be running; the trace loads at that step).
+  </p>
+  <p class="lede lvl-novice">
+    Each link opens one of the interactive models paused at the moment that matters for
+    this story. The model has to be running first (see the chips above).
+  </p>
+  <ul>
+    <li><a href="http://localhost:5274/#phase=faceplate">Photonics at the faceplate</a>: the bit leaves through a fibre connector, with 0 transceivers where a pluggable build has 72.</li>
+    <li><a href="http://localhost:5274/#phase=ledger">Photonics at the power ledger</a>: Lambda's 3.95 kW against 7.0 kW, with the part of the 3,050 W difference that no source itemises labelled as such.</li>
+    <li><a href="http://localhost:5274/#phase=laserswap">Photonics at the laser swap</a>: one laser module fails, eight ports go dark, and the repair is at the faceplate.</li>
+    <li><a href="http://localhost:5274/#phase=enginefault">Photonics at the engine fault</a>: the longest stage. An optical sub-assembly fails and no faceplate repair exists; the chassis repair is the twin's reading, not a published procedure.</li>
+    <li><a href="http://localhost:5273/#phase=register">ConnectX-8 registering memory</a>: the slow setup step the kernel does once, before any data moves.</li>
+    <li><a href="http://localhost:5273/#phase=transfer">ConnectX-8 at the transfer</a>: 64 GB from GPU memory to GPU memory with no copy through host RAM.</li>
+    <li><a href="http://localhost:5202/#phase=credits">QuantumX800 granting credits</a>: the InfiniBand rule the optics do not change. No sender transmits without a credit.</li>
+    <li><a href="http://localhost:5181/#phase=fused">XE9712 at the fuse</a>: 72 GPUs become one NVLink domain inside a rack; the InfiniBand switches above join the racks.</li>
+  </ul>
+
+  <div class="note">
+    <span class="lvl-standard">
+    What the sources state. Lambda (March 16, 2026): an AI factory with more than 10,000
+    NVIDIA GB300 GPUs, GB300 NVL72 clusters, and "one of the largest deployments of NVIDIA
+    Quantum-X InfiniBand Photonics co-packaged optics switches to date", which it says is
+    running in production. Lambda (June 1, 2026): a teardown of a Q3450-LD engineering
+    sample, shown installed in a rack: 4U, liquid cooled, 144 × 800 Gb/s InfiniBand, 144
+    MPO connectors, 115.2 Tb/s, 18 removable laser modules feeding eight ports each, a
+    48 V DC busbar, four coolant connections on two loops, 3.95 kW against 7.0 kW, and a
+    planning table. Glenn Lockwood's notes record the switch in production at Lambda
+    beside GB300 NVL72 in June 2026. NVIDIA: 72 GPUs and 36 Grace CPUs per GB300 NVL72,
+    and ConnectX-8 at 800 Gb/s per GPU. The two Lambda posts differ on status (production
+    in March, an engineering sample in June) and this page does not resolve that. What the
+    drawing invents: two switches and three racks, the fibre runs, the adapters at Lambda,
+    the 139-rack figure (10,000 ÷ 72, our division), and both Dell twins. Lambda publishes
+    no site, switch count, topology or rack maker.
+    </span>
+    <span class="lvl-novice">
+    What Lambda and NVIDIA have actually said: Lambda runs more than 10,000 NVIDIA GB300
+    GPUs and has put NVIDIA's Quantum-X Photonics switches into that system. Lambda opened
+    one switch and published its size, its 144 ports, its liquid cooling and its power use
+    (3.95 kilowatts against 7.0 for a standard switch). NVIDIA says each GB300 rack holds
+    72 GPUs. One thing is unclear: in March 2026 Lambda said the switches were in
+    production, and in June it described the one it opened as an early engineering sample.
+    What we made up for the picture: how many switches and racks there are, how they are
+    wired, which network cards are in the racks, and the two Dell models, which are
+    stand-ins. Lambda does not say where the system is, how many switches it has, or who
+    built its racks.
+    </span>
+  </div>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://lambda.com/blog/unbox-one-of-nvidias-first-co-packaged-optics-samples-with-lambda">Lambda: Unbox one of NVIDIA's first co-packaged optics switches with us (June 1, 2026)</a></li>
+    <li><a href="https://lambda.com/blog/lambda-at-gtc-2026-building-the-superintelligence-cloud">Lambda: Lambda at NVIDIA GTC 2026 (March 16, 2026)</a></li>
+    <li><a href="https://www.glennklockwood.com/garden/spectrum-x-photonics">Glenn K. Lockwood: Spectrum-X Photonics notes (Q3450-LD in production at Lambda, June 2026)</a></li>
+    <li><a href="https://wccftech.com/nvidia-first-co-packaged-optics-switch-lands-at-lambda-cutting-3kw-per-rack/">Wccftech: NVIDIA's first co-packaged optics switch lands at Lambda (June 11, 2026)</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-spectrum-x-co-packaged-optics-networking-switches-ai-factories">NVIDIA newsroom: Spectrum-X and Quantum-X silicon photonics switches (March 18, 2025)</a></li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/gb300-nvl72/">NVIDIA: GB300 NVL72 product page</a></li>
+  </ul>
+</main>
+<script src="../shared/setup.js"></script>
+</body>
+</html>

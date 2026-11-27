@@ -1,0 +1,111 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "verify",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".verify-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "A managed PC, nothing checked yet"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=selfreport",
+      "name": "phase-selfreport",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The machine reports itself healthy"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=10",
+      "name": "step-10",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The fleet console is told"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell SafeBIOS · off-host BIOS verification with Dell Trusted Device",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Capabilities",
+        "Off-host BIOS verification",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Capabilities used",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The verdict comes from outside",
+        "A PC, an edge, and what lies beyond it"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/verdict-from-outside",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The comparison fails, off the device",
+        "The firmware cannot vouch for itself, and it was not asked to."
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="Schematic: four sensor groups feeding two identical control channels, each with its own path to the vehicle">
+  <title>NVIDIA DRIVE Hyperion, schematically: two control channels and nothing shared between them</title>
+  <desc>Schematic illustration drawn for this project. Not an NVIDIA product image.</desc>
+  <rect width="400" height="220" fill="#0d1420"/>
+  <g font-family="monospace" font-size="9" fill="#8a9ab0">
+    <text x="12" y="16">SENSING</text>
+    <text x="388" y="16" text-anchor="end">THE VEHICLE</text>
+  </g>
+  <!-- two lanes -->
+  <g fill="#111a28" stroke="#243246">
+    <rect x="100" y="28" width="246" height="76" rx="4"/>
+    <rect x="100" y="124" width="246" height="76" rx="4"/>
+  </g>
+  <!-- sensor strips reach both lanes -->
+  <g fill="#16281a" stroke="#3a6647">
+    <rect x="10" y="28" width="18" height="172" rx="3"/>
+    <rect x="32" y="28" width="18" height="172" rx="3"/>
+    <rect x="54" y="28" width="14" height="172" rx="3"/>
+    <rect x="72" y="28" width="18" height="172" rx="3"/>
+  </g>
+  <!-- per-channel parts -->
+  <g fill="#2b1a1a" stroke="#6b3a3a">
+    <rect x="106" y="34" width="30" height="64" rx="3"/><rect x="106" y="130" width="30" height="64" rx="3"/>
+  </g>
+  <g fill="#241f33" stroke="#4a4066">
+    <rect x="142" y="34" width="88" height="64" rx="3"/><rect x="142" y="130" width="88" height="64" rx="3"/>
+  </g>
+  <g fill="#12282e" stroke="#2e5666">
+    <rect x="236" y="34" width="52" height="64" rx="3"/><rect x="236" y="130" width="52" height="64" rx="3"/>
+  </g>
+  <g fill="#2b2414" stroke="#6b5a2b">
+    <rect x="294" y="34" width="46" height="64" rx="3"/><rect x="294" y="130" width="46" height="64" rx="3"/>
+  </g>
+  <!-- cross-check between the lanes -->
+  <rect x="142" y="107" width="88" height="14" rx="3" fill="#1c2430" stroke="#3a4a5e"/>
+  <!-- the vehicle's actuators -->
+  <rect x="352" y="28" width="38" height="172" rx="3" fill="#1c2430" stroke="#3a4a5e" stroke-dasharray="4 3"/>
+  <g font-family="monospace" font-size="8" fill="#8a9ab0" text-anchor="middle">
+    <text x="186" y="62">computer A</text>
+    <text x="186" y="74">drives</text>
+    <text x="186" y="158">computer B</text>
+    <text x="186" y="170">computes unused</text>
+    <text x="186" y="117">cross-check</text>
+    <text x="121" y="70">feed</text><text x="121" y="166">feed</text>
+    <text x="262" y="70">software</text><text x="262" y="166">software</text>
+    <text x="317" y="70">path</text><text x="317" y="166">path</text>
+  </g>
+  <text x="200" y="213" font-family="monospace" font-size="8" fill="#5a6b82" text-anchor="middle">Schematic by this project. Not an NVIDIA product image.</text>
+</svg>

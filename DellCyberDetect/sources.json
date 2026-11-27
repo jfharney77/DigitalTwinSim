@@ -1,0 +1,140 @@
+[
+ {
+  "url": "https://cloud.google.com/blog/topics/threat-intelligence/",
+  "label": null,
+  "publisher": "cloud.google.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2025/",
+  "label": "Mandiant M-Trends 2025: median dwell time (most ransomware is fast; the slow campaign modelled here is the tail, not the norm)",
+  "publisher": "cloud.google.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://indexengines.com/cybersense-frequently-asked-questions/",
+  "label": "Index Engines CyberSense FAQ: last known clean copy, forensic reports, impacted-file lists, slow-acting variants",
+  "publisher": "indexengines.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://indexengines.com/products/dell-cyber-detect/",
+  "label": "Index Engines — Dell Cyber Detect, powered by CyberSense (7,500+ variants, 99.99% claim)",
+  "publisher": "indexengines.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/en-us/l/dell-powermax-cybersecurity-3/security-and-compliance-9/",
+  "label": "Dell PowerMax cybersecurity — security and compliance",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/faster-more-confident-recovery-starts-on-primary-storage/",
+  "label": "Dell — faster, more confident recovery starts on primary storage",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~05~dell-technologies-reimagines-the-modern-data-center-for-the-ai-era.htm",
+  "label": "Dell Technologies reimagines the modern data center for the AI era (May 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/cyber-detect",
+  "label": "Dell Cyber Detect — product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/cyber-recovery/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/cyber-recovery/irs_p_19.13_userguide/analyzing-a-copy?guid=guid-7eefd80a-ef14-4417-8554-63399a30adc3&lang=en-us",
+  "label": "Dell PowerProtect Cyber Recovery product guide: analyzing a copy (Good / Suspicious / Partial results, the alert on Suspicious)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/data-protection/industry-market/h18661-dell-powerprotect-cyber-recovery-reference-architecture-wp.pdf",
+  "label": "Dell PowerProtect Cyber Recovery reference architecture (H18661): backup copies replicated to the air-gapped vault, retention lock, CyberSense and recovery hosts in the vault",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ }
+]

@@ -1,0 +1,153 @@
+[
+ {
+  "url": "https://build.nvidia.com/spark/connect-two-sparks.md",
+  "label": null,
+  "publisher": "build.nvidia.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://build.nvidia.com/spark/connect-two-sparks/overview.md",
+  "label": "NVIDIA — Connect Two Sparks playbook overview (direct QSFP link, RDMA, larger models span nodes)",
+  "publisher": "build.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/dgx/dgx-spark/spark-clustering.html",
+  "label": "NVIDIA docs — Spark Stacking (QSFP ports capped at 200 Gb/s, Ethernet only, approved cables, two PCIe Gen5 x4 links, three direct or four through a switch)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://hothardware.com/news/nvidia-dgx-spark-64gb-release",
+  "label": null,
+  "publisher": "hothardware.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://itbrief.co.uk/story/dell-unveils-pro-max-with-gb10-for-on-site-large-scale-ai-work",
+  "label": "IT Brief — Dell unveils Pro Max with GB10 (October 14, 2025; launch coverage)",
+  "publisher": "itbrief.co.uk",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://llama-cpp-ex.hexdocs.pm/dgx-spark.md",
+  "label": "llama_cpp_ex — DGX Spark runbook (community measurements: one node vs two, per-port throughput, a 142 GB model that only runs on two)",
+  "publisher": "llama-cpp-ex.hexdocs.pm",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.connection.com/media/304j10im/dell-pro-max-with-gb10-workstation-brochure-and-spec-sheet-en-dl1m2r9-original.pdf",
+  "label": null,
+  "publisher": "connection.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/how-dell-pro-max-with-gb10-transforms-ai-development",
+  "label": "Dell blog — How Dell Pro Max with GB10 transforms AI development (October 14, 2025; 200B on one unit, two units \"a single node\" for 400B)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-max-with-gb10/spd/dell-pro-max-fcm1253-micro",
+  "label": "Dell — FCM1253 configuration page (128 GB LPDDR5X, ConnectX-7 2× 200G QSFP \"1 required to connect to another\", 280 W USB-C, DGX OS 7; now titled Dell Pro Precision with GB10)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/workstations/briefs-summaries/top-5-reasons-to-choose-dell-pro-max-with-gb10-for-ai-workstation-development-brochure.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Nvidia-GB10-powered-DGX-Spark-with-128-GB-LPDDR5X-memory-gets-700-price-hike.1236870.0.html",
+  "label": null,
+  "publisher": "notebookcheck.net",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+  "label": "NVIDIA — DGX Spark (20-core Arm, 273 GB/s, 140 W TDP, 1 PFLOP FP4 footnote, 2× 128 GB up to 400B)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-max-with-gb10-review",
+  "label": "StorageReview — Dell Pro Max with GB10 review (273 GB/s, ports, 280 W adapter, measured GPU power, single-unit token rates)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

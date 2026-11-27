@@ -1,0 +1,153 @@
+# DellConnectrixDCX7 — Fibre Channel director digital twin
+
+Same architecture as the other twins in this repo, applied to the **Dell
+Connectrix ED-DCX7** (B-Series): the Dell-branded Brocade X7 Gen 7 Fibre
+Channel director from Broadcom. The ED-DCX7-8B is a 14U chassis with eight
+port-blade slots, two active/active core routing blades and two
+active/standby control processor blades; with 48-port 64 Gb/s blades it
+carries 384 device ports, and Dell's specification sheet also lists a 64-port
+blade that takes it to 512. It is the repo's first storage-network (SAN)
+twin: the fabric between the hosts and the arrays the storage twins model.
+
+The one idea: **a device must log in before it can speak, and may speak only
+to what it was zoned with.** Being cabled to a Fibre Channel fabric grants
+nothing. A port performs fabric login (FLOGI) and is given an address,
+registers with the name server, asks who is out there and is told only about
+members of its own zones, performs port login (PLOGI) to a target, and only
+then sends I/O, one buffer-to-buffer credit per frame.
+
+The hero counter is **`framesOutsideZone`, which exists to be 0**. The trace
+tests it: a host that is cabled, logged in, registered and zoned to one array
+aims a port login at the other, and `framesDiscardedByZoning` moves to 1
+while the hero counter stays at 0. The honest cost of the credit rule comes
+next: that host becomes a slow-drain device, and the host sharing its array
+port waits (`victimStallMicrosPerSec`) until the slow flow is quarantined.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{FabricView,AnatomyPage,
+           CatalogPage,UseCasePage,FabricControls,FabricCounters,LevelControl}.tsx
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+## Run
+
+- Everything: `./scripts/start_all.sh` (backend :8059 in the background,
+  frontend :5232 in the foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck and build: `cd frontend && npm run build`
+- Vite proxies `/api` to `http://localhost:8059`. The trace endpoint is
+  `GET /api/fabric`, returning `FabricResponse` (the trace, the active zone
+  set, and the landing prose). Pages: `/` (trace), `#anatomy`, `#components`,
+  `#usecases`, `#tour`; `#phase=<name>` and `#step=N` open the trace at a
+  step.
+
+## The trace
+
+Phase order, which never regresses:
+
+`off → boot → link → flogi → nameserver → zoning → plogi → io → probe → slowdrain → quarantine → steady`
+
+The engine (`backend/app/engine.py`) is pure and AST-checked. The rule is
+four small functions the tests pin directly:
+
+- `zoned(a, b)`: two ports may talk if and only if some zone names both.
+- `visible_targets(host)`: what the name server answers, which is the
+  host's zone members and nothing else.
+- `deliver(offers)`: every frame offered is delivered inside a zone or
+  discarded. With `enforce=False` the probe frame is delivered across the
+  zone boundary, which is how the tests know the zero is tested and not
+  assumed.
+- `transmit(credits, wanted)`: a port sends `min(credits, wanted)` and the
+  rest wait.
+
+Invariants in `tests/test_engine.py`:
+
+- **No frame is ever delivered outside a zone**, on every step, and the
+  discard counter is 0 before the probe and exactly 1 from it on.
+- **The prober is genuinely inside the fabric**: logged in, registered,
+  holding a legitimate zone and a running flow at the moment it probes.
+- **Hosts that share an array port share no zone** and cannot address each
+  other.
+- **Permission comes in order**: each counter (fabric logins, name-server
+  entries, zones, port logins) is zero until its phase, and there is no I/O
+  before port login.
+- **The control plane grants permission and carries no I/O**: control
+  processors, fabric services and SANnav are dark from port login on. Each
+  service is lit only in its own phase, and SANnav only while zones are
+  applied.
+- **No frame is ever sent without a credit.**
+- **Waiting is not losing**: under slow drain nothing is discarded and
+  nothing is sent without a credit; the victim's rate is the stall
+  arithmetic (30 Gb/s × (1 − 0.7) = 9), only flows sharing the slow device's
+  array port slow down, and quarantine frees the victim but not the slow
+  device.
+- **The director's boot and self-test is the unique longest stage**
+  (`cycleCost`), paid before any device is heard.
+
+## The map
+
+`backend/app/anatomy.py`, a stylized 100×66 map. The middle row is the path
+a frame takes: hosts, the host-side port blade, two core routing blades, the
+storage-side port blade, array ports. Above it sit the control processors
+and the fabric services (login, name server, zone database), with SANnav
+small and to the side. `tests/test_anatomy.py` pins the geometry:
+
+- every host is strictly left of the director and every array port strictly
+  right, with only blades between them;
+- the core blades sit between the port blades;
+- the control plane sits above the data row and never on it;
+- SANnav is the smallest block drawn and outside the chassis;
+- redundant pairs (core blades, control processors, port blades) are drawn
+  identical.
+
+`FabricView.tsx` derives the device links, the blade-to-core paths, the
+chassis outline and the management spur from region kinds. Zone membership
+(a coloured dot per zone), the refused path (dashed red, stopped inside the
+director) and regions waiting on credit (dashed orange) come from the trace.
+
+## Tour
+
+`backend/app/tour.py`, nine beats, built on `twinkit.tour` and played by the
+shared `TourPlayer`. Signature step: **`nothing-outside-the-zone`**, pinned
+to the trace step labelled "A frame aimed outside its zone goes nowhere".
+The layers are ordered so that peeling to the data path ghosts the control
+plane.
+
+## Sources and honesty
+
+Product facts come from Dell's ED-DCX7 specification sheet (h18421, © 2024),
+with Broadcom's Brocade X7 product brief and quick reference guide, and
+trade coverage of the 64-port blade; the URLs are in the anatomy `sources`.
+
+- Figures for bandwidth, latency, frame buffers, fabric limits and
+  availability are Dell's and are labelled so.
+- Dell's sheet is inconsistent about port counts: its overview says "up to
+  512 64Gb ports or up to 384 32Gb/s ports", while its chassis section and
+  blade list give 384 at 64 Gb/s with 48-port blades and 512 with the
+  64-port blade. The twin follows the per-blade arithmetic (8 × 48, 8 × 64)
+  and says so in the catalog.
+- Which port's hardware performs the zone check (ingress or egress) is a
+  platform detail we could not source, so the twin does not assert it: the
+  refused frame is drawn stopping inside the director.
+- Feature names for congestion handling (Fabric Performance Impact
+  monitoring, slow-drain device quarantine, Traffic Optimizer) are
+  Broadcom's. How completely quarantine relieves a shared array port depends
+  on the traffic; the full recovery in the trace is the twin's reading.
+- Flow rates, the 700 ms/s stall, boot duration and the clock are
+  illustrative. Dell's sheet gives no maximum power draw we could quote for
+  a blade mix, so the twin shows no watts.
+- One fabric is drawn. A production storage network builds two that share
+  nothing (A and B); the copy says so.
+- The only visual is `frontend/public/dcx7-login-and-zoning.svg`, a
+  schematic made by this project and credited as such. No product photos.
+
+## Cross-references
+
+- `DellQuantumX800/`: InfiniBand's credit-based flow control is the same
+  lossless-by-construction rule, with the same cost (senders wait).
+- `DellPowerSwitchSN6000/`: the Ethernet opposite, where losslessness has to
+  be achieved under congestion instead of being built in.
+- `DellPowerMax/`: the array behind the PowerMax port, and the one that
+  takes FICON from a mainframe.
+- `DellPowerStore/`: the array behind the PowerStore port.

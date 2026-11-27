@@ -33,7 +33,7 @@ class Stage(CamelModel):
     id: str                       # unique within the trace, e.g. "PhysicsCompute/coupled"
     component: str
     label: str
-    time_unit: Literal["s", "h", "d"]
+    time_unit: Literal["s", "min", "h", "d"]
     scenario: dict                # the scenario actually run, including injected events
     injected_events: list[dict] = Field(default_factory=list)
     injected_config: dict = Field(default_factory=dict)
@@ -90,7 +90,7 @@ class IterationRecord(CamelModel):
 class CoupledTrace(CamelModel):
     chain_id: str
     title: str = ""
-    time_unit: Literal["s", "h", "d"] = "s"
+    time_unit: Literal["s", "min", "h", "d"] = "s"
     stages: list[Stage]
     seams: list[SeamResult]
     iterations: int = 1

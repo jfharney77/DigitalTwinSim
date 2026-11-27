@@ -1,0 +1,167 @@
+# DellAlienwareOLED39 — OLED gaming-monitor digital twin
+
+Same architecture as the other twins in this repo, applied to the **Alienware
+39 5K OLED Gaming Monitor (AW3926QW)**: a 39-inch, 1500R curved, 21:9 monitor
+unveiled at Computex 2026. It shows 5120 x 2160 at 165 Hz, with a dual mode of
+2560 x 1080 at up to 330 Hz, on an RGB-stripe tandem OLED panel from LG
+Display.
+
+**Status: on sale.** TFTCentral and Notebookcheck report it available in the US
+from the end of August 2026 at $1,099.99, and in the UK (£999) and much of
+Europe (€1,149) from 8 September 2026, after an earlier launch in Asia. Dell's
+own product page was not opened for this twin; the prices are Dell's listings
+as those outlets report them.
+
+The one idea: **every pixel is its own light.** There is no backlight, so a
+black pixel is off and costs nothing, and panel power is an electronics floor
+plus a sum over lit pixels. The price is paid in the same currency: an emitter
+ages with the light it has made, so the monitor keeps a wear ledger, shifts the
+image by a few pixels, and runs a compensation cycle when the screen is dark.
+The hero counter is `backlightWatts`, which exists to be zero.
+
+The trace is a **gaming session**, and its arithmetic is genuine even though
+its watts and wear rates are illustrative. Every step names what each of twelve
+pixel zones is asked to show; `drive()` runs that picture through the
+brightness limiter, sums light-making power zone by zone, and the wear ledger
+adds each zone's delivered luminance times the hours it was held.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{MonitorView,AnatomyPage,
+           CatalogPage,UseCasePage,SessionControls,SessionCounters,LevelControl}.tsx
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8071 background, frontend :5244
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8071` (override with `API_TARGET`).
+  Trace endpoint is `GET /api/session` returning `SessionResponse`; also
+  `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/health`. Pages: `/` (the session), `#anatomy`, `#components`,
+  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
+  links.
+
+Phase order: `off → dark → bright → fast → hud → standby → compensate`.
+
+| Step | Phase | Picture | Avg nits | Brightest pixel | Light W | Panel W |
+|---|---|---|---|---|---|---|
+| 0 | off | soft-off | 0 | 0 | 0 | 0.3 |
+| 1 | dark | black sky, 8-nit rock, a 1.5% torch at 1,300 nits | 24.7 | 1,300 | 12.4 | 36.4 |
+| 2 | bright | every pixel asked for 1,300 nits | 300 | 300 (limited) | 150 | 174 |
+| 3 | fast | 2560 x 1080 at 330 Hz, 90-nit arena, 200-nit HUD | 99.2 | 200 | 49.6 | 73.6 |
+| 4 | hud | 3 h, 60-nit scene, static 250-nit HUD | 75.8 | 250 | 37.9 | 61.9 |
+| 5 | standby | panel dark | 0 | 0 | 0 | 0.5 |
+| 6 | compensate | panel dark, compensation cycle (max dwell) | 0 | 0 | 0 | 9 |
+
+After step 4 the HUD zone has booked about 863 nit-hours against 235 to 315 for
+the others. Compensation resets the uncompensated spread (628 nit-hours) to
+zero and leaves the wear ledger untouched.
+
+## Invariants (enforced in `backend/tests/`)
+
+- **No backlight.** `backlightWatts` is 0 on every step (the model field is
+  constrained to 0), and `panelWatts == emissionWatts + electronicsWatts` with
+  no third term.
+- **Black costs nothing.** An all-black frame driven through `drive()` makes
+  exactly 0 W of light; every dark-panel step draws its electronics figure and
+  nothing else; the dark scene's four black zones are at 0 nits and unlit.
+- **Emission is a sum over lit zones**, recomputed in the tests from
+  `zoneNits`; a pixel zone is in `activeRegions` exactly when it emits.
+- **Power is monotone in picture level**: swept over a uniform field from 0 to
+  a 1,300-nit request and over a white window from 0% to 100% of the screen.
+- **Peak brightness applies to small highlights only**: `peak_available()` is
+  1,300 nits at 1.5% and 3% windows, strictly less at 10% and above, 300 at
+  full field, and never rises as the window grows. The dark scene's highlight
+  reaches 1,300; the white scene is held to 300.
+- **The limiter is a fixed point**: the ceiling equals the curve's value at the
+  average the clipped picture delivers.
+- **The 330 Hz mode changes the addressing and not the light**: a quarter of
+  the pixels addressed, twice as often; addressed pixels x emitters per
+  addressed pixel equals 11,059,200 in every lit mode; the same picture driven
+  in both modes gives identical luminance, ceiling and emission.
+- **Wear only accumulates in lit zones**: each zone gains delivered nits x
+  hours, a zone at 0 nits gains exactly 0, and wear never falls.
+- **The static zone leads** from the HUD step on, by more than 2x; before it,
+  the lead sits where the brightest thing had been.
+- **The wear ledger closes**: `emissionWh == 0.5 x mean(zoneWear)` on every
+  step. Light is paid for once in watts and once in wear. The wall-energy
+  ledger closes too.
+- **Compensation runs only when the panel is dark**, after a dark standby step;
+  it zeroes the uncompensated spread and refunds no wear; it is the unique
+  longest stage (`cycleCost`).
+- **Geometry**: twelve identical pixel zones tile the panel with no gaps; no
+  region or kind is a backlight; everything that is not a pixel sits strictly
+  below the panel; the drivers span the panel's full width directly under it;
+  the HUD zone is a bottom corner; panel care sits beside the timing
+  controller; the pixels are more than half the drawing.
+- Tour: signature step `every-pixel-its-own-light` pins the trace step
+  labelled "A dark scene — black costs nothing" and lights exactly the zones
+  the trace says are emitting.
+
+## Sourced, illustrative, unpublished
+
+**Sourced (reported by outlets opened for this twin; URLs in the anatomy
+`sources`):**
+
+- 39-inch 21:9, 1500R, glossy; 5120 x 2160 at 165 Hz; dual mode 2560 x 1080 at
+  up to 330 Hz; about 143 PPI; 0.03 ms grey-to-grey (Dell's figure).
+- Panel: Dell calls it an RGB-stripe tandem OLED; TFTCentral identifies it as
+  LG Display's 4th-generation four-stack tandem WOLED with RGB-stripe
+  subpixels and no white subpixel.
+- 1,300 nits peak at 1.5% APL (TFTCentral) or 3% APL (PC Monitors); 300 nits
+  typical SDR.
+- DisplayHDR True Black 500, Dolby Vision, HDR10; 99% DCI-P3.
+- 1x DisplayPort 2.1 UHBR20, 2x HDMI 2.1, USB-C with 90 W, USB-C 15 W, 2x
+  USB-A, KVM; internal power converter.
+- Panel-care feature names: pixel refresh, pixel shift, and an AI-based
+  personalised algorithm that predicts pixel usage (TFTCentral, Club386).
+- Three-year warranty including burn-in (several outlets, not one).
+- Prices and on-sale dates as above.
+
+**Illustrative (the twin's numbers):**
+
+- Every wattage: 0.5 W of light per nit of screen average, a 24 W electronics
+  floor, 0.3 W off, 0.5 W standby, 9 W during compensation.
+- The middle of the limiter curve (800 nits at 10%, 550 at 25%, 400 at 50%).
+- The wear model (linear in luminance; real emitters age faster than linearly
+  when driven hard) and the 3,000,000 nit-hour wear budget.
+- Scene contents, durations, and the seven-minute compensation cycle.
+
+**The twin's reading, not documented vendor behaviour:**
+
+- 300 nits as the full-field white level. It is reported as typical SDR
+  brightness; no full-screen white measurement was found.
+- The dual mode as each addressed pixel driving a 2 x 2 block of emitters.
+  Both dimensions divide by exactly two; Dell has not published the mechanism.
+  The assignment's wording, "fewer pixels driven per frame", is therefore
+  narrowed to "fewer pixels addressed per frame": every emitter still lights.
+- Electronics power held constant between the two modes.
+- When the compensation cycle triggers, that it waits for standby, and how
+  long it takes.
+- The twelve-zone sampling of the pixel array.
+
+**Unpublished or not found:**
+
+- Dell's power-consumption figures for this model.
+- How the panel sheds heat. The assignment noted that Dell's AW2725Q datasheet
+  describes a graphite sheet and AI-based image monitoring; that datasheet was
+  not opened, and nothing read for this twin says whether the AW3926QW has a
+  fan, a graphite sheet or another spreader. The map draws no cooling part and
+  the engine has no thermal term.
+- What the AI-based algorithm changes on screen. It is not modelled.
+- The warranty's exact burn-in terms.
+
+**Leads not opened (unverified, not listed as sources):** Dell's product page
+and newsroom release for the AW3926QW (searches did not surface them); Dell's
+user's guide; Guru3D (HTTP 403); Tom's Hardware and TechRadar (pages returned
+truncated); DisplaySpecifications (blocked by a human-verification page; a
+search snippet quoted 0.5 W off and sleep figures, which the twin does not
+cite); GamesBeat; LG Display's own material on RGB-stripe tandem OLED;
+TFTCentral's full review (the URL redirects to a video).
+
+Cross-references: `PhysicsDisplay/` (edge-lit and mini-LED LCDs, where the
+backlight is the power story and dark content saves nothing on the edge-lit
+panel), `DellXPS14/` (its 2.8K tandem OLED option: the same stacking, in a
+laptop).

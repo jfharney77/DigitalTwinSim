@@ -1,0 +1,46 @@
+[
+ {
+  "url": "https://standards.ieee.org/ieee/1188/1800/",
+  "label": null,
+  "publisher": "standards.ieee.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/apc-netshelter-rack-pdu-advanced-switched-metered-outlet-3phase-11kw-400v-16a-or-115kw-415v-20a-48-outlets-iec309/apd/ac021009/pc-accessories",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70",
+  "label": null,
+  "publisher": "nfpa.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.se.com/us/en/faqs/FA158934/",
+  "label": null,
+  "publisher": "se.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

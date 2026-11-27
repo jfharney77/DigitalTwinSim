@@ -1,0 +1,35 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-powermax-nvme-storage/sf/powermax",
+  "label": "Dell PowerMax product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powermax-os-10/esd_p_product_guide_pmax_10_2_magnolia/data-efficiency?guid=guid-dee52522-1cb1-4eb2-b562-2604ad8093ec&lang=en-us",
+  "label": "Dell PowerMaxOS 10 product guide: data efficiency (data reduction is per storage group)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/powermax-2500-8500-spec-sheet.pdf",
+  "label": "Dell PowerMax 2500 & 8500 spec sheet",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

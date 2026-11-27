@@ -1,0 +1,96 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "write",
+      "svg": true,
+      "visible": [".phase", ".day-desc"],
+      "text": [
+        "Telemetry",
+        "Power on — the energy pack is empty",
+        "Same power cut, three policies",
+        "Is the pack big enough?"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=ack",
+      "name": "phase-ack",
+      "svg": true,
+      "visible": [".phase"],
+      "text": [
+        "Acknowledged from cache — the drives have seen none of it",
+        "acknowledged writes lost"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [".phase"],
+      "text": [
+        "The save completes — every acknowledged write is in flash",
+        "the energy pack alone"
+      ]
+    },
+    {
+      "hash": "#phase=dark",
+      "name": "phase-dark",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Dark for three days"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell PERC H975i Front · PERC 13", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Write cache policy", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Acknowledged means kept", "Between the host and the drives"],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/acknowledged-means-kept",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": [
+        "Acknowledged means kept",
+        "The save completes — every acknowledged write is in flash"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

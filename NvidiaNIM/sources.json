@@ -1,0 +1,178 @@
+[
+ {
+  "url": "https://archive.docs.nvidia.com/nim/large-language-models/1.15.0/profiles.html",
+  "label": "NVIDIA — NIM for LLMs 1.15.0 (archived): Model Profiles (optimized and generic profiles, TensorRT-LLM engines per GPU, the 1.x selection order)",
+  "publisher": "archive.docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.api.nvidia.com/nim/docs/product",
+  "label": "NVIDIA — NIM General FAQ (NVIDIA AI Enterprise pricing per GPU, Developer Program limits, what counts as production)",
+  "publisher": "docs.api.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.0.13/deployment/model-profiles-and-selection.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.0.13: Model Profiles and Selection (the earlier wording: weights-fit class definitions, profiles that do not fit excluded from selection)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.0.13/reference/1.x-migration-guide.html",
+  "label": "NVIDIA — NIM for LLMs 2.0.13: 1.x Migration Guide (vLLM as the sole backend, nim-serve, removed variables and request fields)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/about-nim-llm/nim-offerings.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: NIM Offerings (NIM, NIM Certified Feature Branch and Production Branch, what needs NVIDIA AI Enterprise)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/about-nim-llm/overview.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Overview (model-specific and model-free NIMs, built on vLLM and SGLang, one container one backend)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/about-nim-llm/release-notes.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Release Notes (engine versions, changed optimized profile IDs, known issues)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/air-gap-deployment.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Air-Gap Deployment (connected phase, offline cache and model store routes, no API key offline)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/model-download.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Model Download (sources, NIM_CACHE_PATH, download-to-cache, create-model-store, checksum verification)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/model-profiles-and-selection.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Model Profiles and Selection (profile definition, selection chain, advisory memory classes and the fallback, optimized ahead of generic, list-model-profiles, mechanisms removed from 1.x)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/get-started/quickstart.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Quickstart (docker run, the cache mount, readiness check, example request, when an NGC API key is needed)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/reference/api-reference.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: API Reference (chat completions, completions, responses, messages, models, health, metrics)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/reference/architecture.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Architecture (proxy and backend, ports, routing, the five-stage container startup sequence)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/reference/environment-variables.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Environment Variables (NIM_SERVER_PORT, NIM_HEALTH_PORT, NIM_CACHE_PATH, NIM_MODEL_PROFILE, NIM_MODEL_PATH, NIM_MAX_MODEL_LEN and the rest)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/reference/support-matrix.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Support Matrix (per model: generic profiles by precision and tensor parallelism, optimized profiles by GPU and tuning objective, verified GPUs)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/troubleshooting/memory.html",
+  "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Troubleshooting GPU memory errors (the estimate warns and does not block; NIM does not shorten the context by itself)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

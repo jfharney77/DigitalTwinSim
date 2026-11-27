@@ -49,7 +49,7 @@ done
 
 # The static pages: copies, with the hosted-link resolver injected.
 cp index.html "$SITE/index.html"
-for d in Learn CustomerSetup; do
+for d in Learn CustomerSetup scenarios; do
   mkdir -p "$SITE/$d"
   (cd "$d" && tar cf - --exclude=tests --exclude=scripts --exclude=__pycache__ --exclude='*.py' .) | (cd "$SITE/$d" && tar xf -)
 done

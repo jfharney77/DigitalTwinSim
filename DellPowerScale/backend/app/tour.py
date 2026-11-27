@@ -262,7 +262,7 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
                     "single file system. That symmetry is what makes one "
                     "namespace usable rather than merely true. For the "
                     "object-only version of this trade, see the ObjectScale "
-                    "spec in this repo. Clients begin writing; usage reaches "
+                    "twin in this repo. Clients begin writing; usage reaches "
                     "an illustrative 18%."
                 ),
                 expert=(

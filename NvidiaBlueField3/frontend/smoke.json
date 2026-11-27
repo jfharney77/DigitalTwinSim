@@ -1,0 +1,129 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "tenant",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Racked and cabled, no power",
+        "Where the work runs",
+        "Same tenant, other modes"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=compromise",
+      "name": "phase-compromise",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Root on the host tries five ways into the card, and all five are refused",
+        "Attempts from the host at this step",
+        "policy changes from the host",
+        "HOST — ROOT, HOSTILE"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=2",
+      "name": "step-2",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The DPU boots its own operating system, with the host still off",
+        "1 of 16"
+      ]
+    },
+    {
+      "hash": "#phase=limits",
+      "name": "phase-limits",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "What the boundary does not promise",
+        "CVE-2026-65094"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA BlueField-3 DPU",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Operating mode",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Two computers in one server",
+        "The DPU boots first"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/host-owned-policy-holds",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The host is owned, and the policy holds",
+        "Root on the host tries five ways into the card, and all five are refused"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+// Wire types for the G-SYNC visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "render"
+  | "buffer"
+  | "timing"
+  | "policy"
+  | "link"
+  | "scaler"
+  | "history"
+  | "tcon"
+  | "panel"
+  | "backlight";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface ChainRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface ChainAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: ChainRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type FramePhase =
+  | "idle"
+  | "matched"
+  | "uneven"
+  | "low"
+  | "ceiling"
+  | "pulsar";
+
+export type Band = "in" | "below" | "above";
+
+// One way of presenting the frames, totalled to the end of a step.
+// elapsedTicks === renderTicks + waitTicks, exactly.
+export interface PathTotals {
+  frames: number;
+  tornFrames: number;
+  waitTicks: number;
+  msWaited: number;
+  renderTicks: number;
+  elapsedTicks: number;
+  elapsedMs: number;
+  scans: number | null;
+  repeatScans: number | null;
+  stepTornFrames: number;
+  stepWaitTicks: number;
+  stepMsWaited: number;
+  stepWorstWaitMs: number;
+}
+
+export interface FrameRecord {
+  index: number;
+  renderTicks: number;
+  renderMs: number;
+  band: Band;
+  tearFraction: number | null;
+  vsyncWaitTicks: number;
+  variableWaitTicks: number;
+  variableRepeats: number;
+  variableIntervalTicks: number;
+  strobed: boolean;
+}
+
+export interface FramesState {
+  step: number;
+  phase: FramePhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  framesRendered: number;
+  stepFrames: number;
+  stepSlowestFps: number;
+  stepFastestFps: number;
+  framesInRange: number;
+  framesBelowRange: number;
+  framesAboveRange: number;
+  // The hero counters: in-range frames on the variable-refresh path.
+  tornFrames: number;
+  msWaitedForRefresh: number;
+  fixedTearing: PathTotals;
+  fixedVsync: PathTotals;
+  variable: PathTotals;
+  repeatedScans: number;
+  repeatCollisions: number;
+  msWaitedOutsideRange: number;
+  tornFramesIfCeilingTears: number;
+  pulsarEnabled: boolean;
+  strobedScans: number;
+  strobedTicks: number;
+  backlightOnTicks: number;
+  frames: FrameRecord[];
+  elapsedMs: number;
+  durationMs: number;
+  cycleCost: number;
+}
+
+export interface FixedRefreshRow {
+  refreshHz: number;
+  periodMs: number;
+  tornFrames: number;
+  msWaited: number;
+  worstWaitMs: number;
+}
+
+export interface FramesResponse {
+  trace: FramesState[];
+  ticksPerSecond: number;
+  maxRefreshHz: number;
+  minRefreshHz: number;
+  pulsarMinHz: number;
+  scanTicks: number;
+  holdTicks: number;
+  pulseDutyPercent: number;
+  fixedRefreshTable: FixedRefreshRow[];
+  // Leveled landing prose for the frames page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

@@ -1,0 +1,79 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "schedule",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".fleet-table"],
+      "text": ["Telemetry", "Three projects, 32 GPUs, nothing running"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=borrow",
+      "name": "phase-borrow",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Vision borrows 8 idle GPUs over quota"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Reclaimed: the borrowed GPUs go back to their owner"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Run:ai · one pool of GPUs, three projects, no fences",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Deserved quota", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A quota is a guarantee, not a fence", "One pool, three projects"],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/borrowed-then-returned",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Borrowed, then returned", "A quota is a guarantee, not a fence."],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

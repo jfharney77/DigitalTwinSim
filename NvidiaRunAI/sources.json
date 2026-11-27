@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-open-sources-runai-scheduler-to-foster-community-collaboration/",
+  "label": "NVIDIA Developer Blog, April 1, 2025 — NVIDIA open sources Run:ai Scheduler (KAI Scheduler, Apache 2.0)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/",
+  "label": "NVIDIA Developer Blog, October 13, 2026 — NVIDIA Run:ai is now open source as part of the NVIDIA DSX AI Factory Platform",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/kai-scheduler/KAI-Scheduler",
+  "label": "GitHub — kai-scheduler/KAI-Scheduler (licence, CNCF Sandbox status, feature list)",
+  "publisher": "github.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://run-ai-docs.nvidia.com/saas/platform-management/runai-scheduler/scheduling/workload-priority-control",
+  "label": "NVIDIA Run:ai docs — Workload priority and preemption (default priority and preemptibility per workload type)",
+  "publisher": "run-ai-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://run-ai-docs.nvidia.com/saas/workloads-in-nvidia-run-ai/using-training/checkpointing-preemptible-workloads",
+  "label": "NVIDIA Run:ai docs — Best practices: checkpointing preemptible training workloads",
+  "publisher": "run-ai-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://run-ai-docs.nvidia.com/self-hosted/",
+  "label": null,
+  "publisher": "run-ai-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

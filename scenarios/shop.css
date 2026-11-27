@@ -1,0 +1,109 @@
+/* Buying scenarios. Sits on CustomerSetup/shared/setup.css (tokens, chips,
+   level control, cards, note) and follows the same dell-clean-design rules:
+   light chrome, Roboto, Dell blue, no eyebrows, no step numbers, no divider
+   rules, no highlighted text, no serifs. */
+
+main { max-width: 1240px; }
+
+.buyer { color: var(--dell-muted); margin-top: 6px; font-size: 15px; }
+
+/* gallery */
+a.scenario-card { color: var(--dell-text); }
+a.scenario-card:hover { text-decoration: none; border-color: var(--dell-blue); }
+a.scenario-card h2 { color: var(--dell-blue); }
+.scenario-card .buyer { margin: 0; font-size: 14px; }
+.card-meta { font-size: 13px; color: var(--dell-muted); }
+.basket-state { font-size: 12px; border-radius: 10px; padding: 2px 10px; align-self: flex-start; }
+.basket-state.ok { background: #e3f2e8; color: var(--dell-ok); }
+.basket-state.open { background: var(--dell-tint); color: var(--dell-blue-hover); }
+
+/* needs */
+ul.needs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.need { display: flex; gap: 12px; background: #fff; border: 1px solid var(--dell-border);
+  border-radius: 8px; padding: 12px 14px; line-height: 1.45; }
+.need-mark { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%;
+  border: 2px solid var(--dell-border); }
+.need.met { border-color: var(--dell-ok); }
+.need.met .need-mark { border-color: var(--dell-ok); background: var(--dell-ok);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.4l2.6 2.6L11 4.6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"); }
+.need.broken { border-color: var(--dell-error); }
+.need.broken .need-mark { border-color: var(--dell-error); }
+.need-title { font-weight: 500; }
+.need-status { font-weight: 400; font-size: 13px; color: var(--dell-muted); margin-left: 6px; white-space: nowrap; }
+.need.met .need-status { color: var(--dell-ok); }
+.need.broken .need-status { color: var(--dell-error); white-space: normal; }
+.need-why { font-size: 14px; color: var(--dell-muted); margin-top: 2px; }
+
+/* layout */
+.shop { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.shop h2 { margin-top: 32px; }
+.basket { position: sticky; top: 16px; background: #fff; border: 1px solid var(--dell-border);
+  border-radius: 8px; padding: 4px 18px 18px; margin-top: 32px;
+  max-height: calc(100vh - 32px); overflow-y: auto; }
+.basket h2 { margin-top: 14px; }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button, .basket-actions button, .stepper button {
+  font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer;
+  border: 1px solid var(--dell-border); border-radius: 4px; background: #fff; color: var(--dell-text); }
+.filters button:hover, .basket-actions button:hover, .stepper button:hover { border-color: var(--dell-blue); }
+.filters button.active { background: var(--dell-blue); border-color: var(--dell-blue); color: #fff; }
+.search { font: inherit; font-size: 14px; width: 100%; max-width: 360px; margin-top: 10px;
+  padding: 7px 10px; border: 1px solid var(--dell-border); border-radius: 4px; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--dell-blue); outline-offset: 2px; }
+.no-match { color: var(--dell-muted); margin-top: 16px; }
+
+/* products */
+.family-name { font-size: 15px; font-weight: 500; color: var(--dell-muted); margin: 22px 0 8px; }
+.products { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.product { background: #fff; border: 1px solid var(--dell-border); border-radius: 8px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.product[hidden], section.family[hidden] { display: none; }
+.product.in-basket { border-color: var(--dell-blue); }
+.product h3 { font-size: 16px; font-weight: 500; }
+.price { font-size: 15px; margin-top: 2px; }
+.unit { color: var(--dell-muted); font-size: 13px; }
+.status { font-size: 12px; color: #8a5a00; background: #fdf3dc; border-radius: 4px;
+  padding: 1px 8px; align-self: flex-start; }
+.idea { font-size: 14px; line-height: 1.45; color: var(--dell-muted); flex: 1; }
+.meta { font-size: 12px; color: var(--dell-muted); }
+.product-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-top: 4px; }
+.twin-link { font-size: 13px; }
+.twin-link .chip { margin-left: 6px; }
+.twin-link .chip-hint { display: none; }
+.stepper { display: flex; gap: 4px; flex: none; }
+.stepper button { width: 30px; padding: 4px 0; font-size: 16px; line-height: 1; }
+.stepper input { font: inherit; font-size: 14px; width: 48px; text-align: center;
+  border: 1px solid var(--dell-border); border-radius: 4px; padding: 3px 2px; -moz-appearance: textfield; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* basket */
+.basket table { margin: 0; font-size: 14px; }
+.basket td { padding: 5px 0; }
+.basket tr + tr td { border-top: 0; }
+.basket td.num { text-align: right; white-space: nowrap; padding-left: 12px; font-variant-numeric: tabular-nums; }
+.basket .empty { color: var(--dell-muted); font-size: 14px; }
+.total { margin-top: 14px; color: var(--dell-muted); font-size: 14px; }
+.total span { color: var(--dell-text); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.total.over span { color: var(--dell-error); }
+.bar { height: 8px; border-radius: 4px; background: var(--dell-page); margin-top: 8px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--dell-blue); border-radius: 4px; transition: width 0.2s ease; }
+.bar-fill.over { background: var(--dell-error); }
+.left { font-size: 13px; color: var(--dell-muted); margin-top: 6px; }
+.verdict { margin-top: 14px; font-size: 15px; line-height: 1.45; }
+.verdict.pass { color: var(--dell-ok); font-weight: 500; }
+.verdict.idle { display: none; }
+.feedback ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.feedback li { font-size: 13px; line-height: 1.45; border-radius: 6px; padding: 8px 10px; background: var(--dell-page); }
+.feedback li.mismatch { background: #fdecea; }
+.basket-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+@media (max-width: 900px) {
+  .shop { grid-template-columns: 1fr; }
+  .basket { position: static; max-height: none; order: -1; margin-top: 8px; }
+  .level-control { float: none; justify-content: flex-start; margin-bottom: 12px; }
+  .level-control .level-note { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }

@@ -1,0 +1,150 @@
+// Wire types for the Multi-Instance GPU visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "compute"
+  | "cache"
+  | "memory"
+  | "engine"
+  | "host"
+  | "power"
+  | "cooling"
+  | "control";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface GpuRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  // Sevenths of the SMs, eighths of the memory, eighths of the L2 cache.
+  smSlices: number;
+  memorySlices: number;
+  l2Eighths: number;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface GpuAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: GpuRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type SlicePhase =
+  | "whole"
+  | "enable"
+  | "partition"
+  | "running"
+  | "saturate"
+  | "fault"
+  | "recover"
+  | "steady";
+
+// What one GPU instance is doing; each has its own value on every step.
+export type InstancePhase =
+  | "none"
+  | "created"
+  | "running"
+  | "saturated"
+  | "faulted";
+
+// Work is in units of one hundredth of an SM slice; the GPU has 700. The
+// cf* fields are the same demand under time-slicing.
+export interface SliceState {
+  step: number;
+  phase: SlicePhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  migEnabled: boolean;
+  // Instance 1 first.
+  instancePhases: InstancePhase[];
+  processes: number[];
+  demandUnits: number[];
+  deliveredUnits: number[];
+  deliveredTotal: number;
+  cfDeliveredUnits: number[];
+  cfDeliveredTotal: number;
+  // Exists to be zero; the cf count is not.
+  neighboursDisturbed: number;
+  cfNeighboursDisturbed: number;
+  idleCapacityStrandedPercent: number;
+  cfIdleCapacityStrandedPercent: number;
+  memorySlicesAllocated: number;
+  memorySlicesFree: number;
+  smSlicesAllocated: number;
+  smSlicesFree: number;
+  instanceMemoryGb: number[];
+  memoryGbAllocated: number;
+  gpuWatts: number;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+export interface SliceResponse {
+  trace: SliceState[];
+  // Leveled landing prose for the landing page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

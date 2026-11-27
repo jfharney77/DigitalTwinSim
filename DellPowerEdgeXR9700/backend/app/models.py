@@ -1,0 +1,200 @@
+"""Data models for the PowerEdge XR9700 digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, insideWatts, shellWatts,
+warmingWatts, ventedWatts, outsideAirThroughEnclosureCfm, ...), so the React
+frontend can consume responses directly. None of the fields here camelize
+ambiguously (no embedded numbers or acronyms), so no explicit aliases are
+needed. If you add one that does, pin it with ``Field(alias=...)`` and check
+frontend/src/types.ts by hand (see CLAUDE.md).
+
+The subject is Dell's outdoor server for the cell site: a 15-litre, IP66,
+fully enclosed box with a closed coolant loop inside it (announced February
+25, 2026; Dell said globally available in the second half of 2026). Its one
+idea is a seal. No outside air ever passes through the enclosure, so the
+trace carries ``outside_air_through_enclosure_cfm``, which exists to be
+zero, and a heat ledger with one exit: once the loop is running,
+``shell_watts == inside_watts`` exactly. The honest cost is that the only
+heat sink left is the weather itself, so the hottest rated afternoon is the
+step with the least margin.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel
+
+RegionKind = Literal[
+    "enclosure",   # the sealed IP66 shell: everything electronic is inside it
+    "soc",         # the Intel Xeon 6 SoC with vRAN Boost
+    "memory",      # DDR5 memory
+    "network",     # fronthaul and backhaul Ethernet
+    "storage",     # boot and data flash
+    "power",       # power conversion from the site feed
+    "management",  # iDRAC, the always-on management controller
+    "heater",      # the heater module for cold starts
+    "coldplate",   # the cold plate the hot parts are bonded to
+    "pump",        # the pump that moves the coolant round the closed loop
+    "exchanger",   # the outer heat exchanger: the only place heat leaves
+    "ambient",     # outside air and sun: the only heat sink there is
+    "seal",        # sealed cable entries, the only things that cross the wall
+    "mount",       # the pole or wall bracket
+]
+
+# Heat-producing kinds: everything that turns electricity into heat inside
+# the box. Every region of these kinds must lie inside the enclosure
+# (tests/test_anatomy.py); the engine's heat ledger routes by that fact.
+HEAT_KINDS: frozenset[str] = frozenset(
+    {"soc", "memory", "network", "storage", "power", "management", "heater", "pump"}
+)
+
+# Phases, in order. The first four are a cold-morning commissioning; the
+# trace then skips ahead to a mild day and to the hottest rated afternoon.
+PowerOnPhase = Literal[
+    "off",      # mounted, sealed, dark, cold-soaked
+    "standby",  # site power arrives; the management controller wakes alone
+    "preheat",  # the heater warms the board; the pump stays off
+    "boot",     # the pump starts and the Xeon 6 SoC boots
+    "onair",    # Cloud RAN software is up and the sectors are on air
+    "load",     # a mild day: radio traffic plus edge AI inference
+    "hotday",   # the hottest rated afternoon, in full sun: the long stage
+    "evening",  # the sun goes down and the margin comes back
+]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class BoxRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class BoxAnatomy(CamelModel):
+    """The sealed box in cross-section. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[BoxRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class PowerOnState(CamelModel):
+    """One step of the box's life; pure data the renderer consumes."""
+
+    step: int
+    phase: PowerOnPhase
+    label: str
+    description: str
+    # Region ids in the anatomy lit up at this step.
+    active_regions: list[str]
+    # Outside air temperature, °C. Dell rates the box from -40 to 46.
+    ambient_c: float
+    # True while the sun is on the shell (adds an illustrative solar rise).
+    sun_on_shell: bool = False
+    # Electrical power turned into heat inside the enclosure (illustrative).
+    inside_watts: int = Field(ge=0)
+    # Heat rejected to outside air at the outer heat exchanger.
+    shell_watts: int = Field(ge=0)
+    # Heat still soaking into cold metal: nonzero only before the pump runs.
+    warming_watts: int = Field(ge=0)
+    # Heat carried out by outside air passing through the box. Zero, always.
+    vented_watts: int = Field(ge=0)
+    # Outside air passing through the enclosure, cubic feet per minute. The
+    # hero counter: it exists to be zero, because the box has no opening.
+    outside_air_through_enclosure_cfm: float = Field(ge=0)
+    # Heater module draw, W: nonzero only in the cold-start preheat.
+    heater_watts: int = Field(ge=0)
+    # Pump speed as a percentage of full flow (the twin's control model).
+    pump_percent: int = Field(ge=0, le=100)
+    # Coolant temperature in the loop, °C.
+    coolant_c: float
+    # Temperature of the SoC, °C.
+    silicon_c: float
+    # Illustrative silicon limit minus silicon temperature, °C. The honest
+    # cost of the seal: smallest on the hottest rated afternoon.
+    headroom_c: float
+    # 5G sectors this server is carrying: 0, then up to 15 (Dell's figure).
+    sectors_on_air: int = Field(ge=0, le=15)
+    # Illustrative seconds since site power was applied. The trace skips
+    # ahead between the cold commissioning and the later days.
+    elapsed_seconds: int
+    # UI dwell ticks; the long stage (the hot afternoon) gets the most.
+    cycle_cost: int = 1
+
+
+class PowerOnResponse(CamelModel):
+    trace: list[PowerOnState]
+    # The landing page's prose, leveled like every other block of text in
+    # the app (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to outdoor telecom
+    # hardware; spell out jargon (RAN, fronthaul, IP66, ...) on first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Regions this category slots into (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

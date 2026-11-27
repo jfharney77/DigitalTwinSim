@@ -1,0 +1,180 @@
+# DellPowerEdgeXE9685L — liquid-cooled 8-GPU server digital twin, with a heat ledger
+
+Same architecture as the other twins in this repo, applied to the **Dell
+PowerEdge XE9685L**: a 4U direct-liquid-cooled server with two AMD EPYC 9005
+processors and an eight-GPU NVIDIA HGX baseboard, built for Dell's standard
+19-inch IR5000 rack. Dell announced it on November 18, 2024 and quotes up to
+96 GPUs per rack.
+
+The one idea: **liquid takes 70% of the heat, and the other 30% still needs
+fans.** Cold plates sit on the GPUs, the processors and the NVLink switches,
+and Dell's spec sheet says the loop captures 70% of the heat the server
+generates. Everything without a cold plate (memory, voltage regulators, PCIe
+switches and cards, drives, power-supply losses, the fans' own power) still
+leaves in air through twelve fans. The trace keeps a ledger on every step:
+`liquidWatts + airWatts == powerWatts`, exactly, with each part's watts
+routed by where the part sits in the drawing. At full load the computed
+share is 70.1%.
+
+That 30% is the lesson at rack scale. Dell's 96 GPUs is twelve servers in
+48U, where the same 48U holds eight air-cooled 6U XE9680 (64 GPUs). By this
+twin's illustrative watts, the rack sends about 109 kW to liquid and still
+puts about 47 kW into air. Cold plates are what make the rack possible; the
+air share is still a cooling design of its own.
+
+It is the opposite end from `DellPowerEdgeXE8812/`, where the same ledger
+has an air term that is identically zero and there are no fans.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{ChassisView,AnatomyPage,
+           CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters,LevelControl}.tsx
+           public/xe9685l-heat-split.svg (self-made schematic, credited)
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8076 background, frontend :5249
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build`. Dependencies
+  resolve from the repo-root `node_modules`; do not `npm install` here.
+- Vite proxies `/api` → `http://localhost:8076`. Trace endpoint is
+  `GET /api/poweron` returning `PowerOnResponse` (the trace plus a `rack`
+  block of arithmetic). Pages: `/` (trace), `#anatomy`, `#components`,
+  `#usecases`, `#tour`, `#tour/<stepId>`, plus `#phase=<name>` / `#step=N`
+  deep links.
+
+Phases: `off → coolant → standby → post → gpuinit → fuse → fabric → load`.
+
+Hero identity on `PowerOnState`: `liquidWatts + airWatts == powerWatts` on
+every step. `airWatts` exists to be above zero on every powered step.
+Also carried: `liquidSharePercent` (0, 0, 0, 30.0, 65.8, 68.2, 61.7, 70.1),
+`coolantLpm`, `coolantRiseC`, `fanPercent`, `gpusInDomain` (0 or 8),
+`nicsUp` (0 or 8). The response's `rack` block is `rack_arithmetic()` on the
+last step: 96 GPUs, 12 servers, 48U, and twelve liquid and air shares.
+
+Key invariants (enforced in `backend/tests/`):
+
+- **The ledger closes, with no tolerance** — liquid plus air equals the draw
+  on every step. The engine routes each region's watts by geometry (inside
+  the box between the coolant supply and return, or not); the test
+  recomputes every step from the per-region load table by region kind and
+  gets the same split, and checks that a load on a region with no cold
+  plate lands in air.
+- **Air heat is never zero while powered** — the counterpoint to the XE8812
+  twin's `airWatts == 0`.
+- **The full-load share is Dell's 70%** — computed from the load table,
+  within one point of the spec sheet's figure, and the highest share in the
+  trace.
+- **NICs add only air heat** — at `fabric` the liquid watts are unchanged
+  and the liquid share falls.
+- **Fans run from POST to the end**, with duty that never falls; they are
+  off before the host is powered.
+- **Liquid before silicon** — the `coolant` phase precedes the first watt,
+  and every powered step has flow.
+- **Coolant rise is Q = ṁ·cp·ΔT** on every step.
+- **The fuse is atomic and stops at eight**; one NIC per GPU joins after it;
+  the host boots before any GPU; GPUs and NICs light in lockstep.
+- **GPU init is the longest stage** (unique max `cycleCost`). Power is
+  monotonic with its largest jump at `load`.
+- **Full load fits five 3,000 W supplies and not three**, matching Dell's
+  5+1 (full performance) and 3+3 (may throttle) modes.
+- **Rack arithmetic follows from Dell's 96** — 96 / 8 = 12 servers, 48U,
+  rack heat is twelve times the last step, and the same 48U holds 64
+  air-cooled GPUs.
+- **Geometry carries the lesson** — every GPU, processor and NVLink switch
+  lies between the coolant supply and return bands; no other region touches
+  that box; the set the engine finds there is exactly the cold-plated
+  kinds. Two fan banks stand in front of everything but the drive bay and
+  span the chassis height, each lined up with its tray. `ChassisView`
+  derives the dashed loop outline from the two coolant regions.
+- **Copy and numbers agree** — the full-load description and the tour's
+  signature and rack beats quote the figures the engine computes.
+
+The narrated tour (nine beats, 238 s) has the signature step
+`seventy-liquid-thirty-air`, pinned to the `load` trace step. The beat after
+it, `the-air-that-remains`, lights only regions outside the loop.
+
+## Where research changed the brief
+
+- The brief suggested density (96 GPUs from rack units) or the liquid/air
+  split as the hero. Dell's spec sheet states the split directly ("a direct
+  liquid cooling system capturing 70% of generated heat"), so the split
+  became the ledger and the rack count became arithmetic on top of it.
+- The brief said to verify the GPUs. Dell's launch named NVIDIA HGX H200 or
+  B200. Dell's spec sheet says "up to 8 NVIDIA HGX B200", and the summary of
+  Dell's technical guide this twin opened lists the B200 only. The twin
+  models the B200 and keeps the H200 as a launch-time catalog option whose
+  current availability is unconfirmed.
+- The PCIe figure is 12 Gen5 slots (Dell). The 8 + 4 split between GPU NICs
+  and other cards is this twin's reading.
+
+## Sourced, illustrative, unpublished
+
+Sourced (Dell's spec sheet, read directly): 4U liquid-cooled chassis; two
+AMD EPYC 9005; up to 8 NVIDIA HGX B200; 24 DIMM slots, up to 3 TB DDR5;
+12 PCIe Gen5 slots; direct liquid cooling capturing 70% of generated heat.
+
+Sourced second-hand (a reseller datasheet that cites Dell's XE9685L
+Technical Guide Rev. A03 and the spec sheet; the guide itself was not
+opened): 1,000 W and 180 GB per GPU; six 3,000 W Titanium supplies with 5+1
+and 3+3 modes; twelve fans, six per tray; cold plates on CPUs, GPUs and the
+NVLink switch with separate processor and GPU loops; four PCIe switches;
+eight U.2 NVMe and BOSS-N1; iDRAC9; dimensions and weight; all 24 DIMM
+slots required with the B200 board.
+
+Sourced (trade coverage of Dell's November 2024 announcement): 96 GPUs per
+rack, the 19-inch IR5000, HGX H200 or B200, availability "first quarter" of
+2025, and Dell's "industry's highest GPU density" claim, which is Dell's and
+dated.
+
+Illustrative (this twin's numbers): every watt in the per-region load
+table, and so the 12,980 W / 9,100 W / 3,880 W full-load figures; the
+20 L/min flow and the PG25-class fluid properties behind the coolant rise;
+fan duty; all timings; the rack's 109 kW and 47 kW. The per-part watts were
+chosen to be plausible and to be consistent with Dell's 70%; the 70% is not
+derived from them.
+
+The twin's reading, not documented behaviour: coolant flow verified before
+power as an interlock; the fuse step coming before the NICs; the 8 + 4 slot
+split; a rear-door heat exchanger as the usual answer to the air share; the
+use-case scenarios (representative, not named customers).
+
+Unpublished or not found: the IR5000's height in rack units (twelve 4U
+servers need 48U, so switches and any rack CDU need more); the coolant type
+and flow; per-component heat split; whether an IR5000 order with this
+server includes a rear-door heat exchanger; a dated general-availability
+statement. Dell publishes a spec sheet, a product page and support
+documentation for the server, so it is treated as shipping.
+
+Sources that could not be opened as intended:
+
+- Dell's product page (`dell.com/en-us/shop/ipovw/poweredge-xe9685l`)
+  returned Dell's home page to the fetch tool.
+- Dell's XE9685L Technical Guide was read only through the ServnetUK
+  datasheet that summarises it.
+- Dell's own November 18, 2024 press release was not opened; the launch
+  facts come from SiliconANGLE and StorageReview.
+- Dell's Integrated Rack Scalable Systems page opened but gives no IR5000
+  specifications. "Up to 8 XE9680 per air-cooled IR5000" appeared only in a
+  search summary; the twin's 64-GPU comparison is its own 48U / 6U
+  arithmetic and does not rely on it.
+
+Sources:
+
+- Dell PowerEdge XE9685L spec sheet — https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe9685l-spec-sheet.pdf
+- Dell PowerEdge XE9685L product page — https://www.dell.com/en-us/shop/ipovw/poweredge-xe9685l
+- ServnetUK datasheet (summarises Dell's Technical Guide Rev. A03) — https://www.servnetuk.com/datasheet/dell-poweredge-xe9685l
+- SiliconANGLE, Nov 18, 2024 — https://siliconangle.com/2024/11/18/dell-expands-ai-factory-new-high-powered-servers-dense-racks/
+- StorageReview — https://www.storagereview.com/news/dell-enhances-ai-infrastructure-with-poweredge-xe9685l-and-xe7740-servers
+- Dell Integrated Rack Scalable Systems — https://www.dell.com/en-us/dt/servers/integrated-rack-scalable-systems.htm
+
+Cross-references: `DellPowerEdgeXE8812/` (the same ledger with the air term
+at zero), `DellPowerEdgeXE9680/` (the 6U air-cooled chassis for the same
+class of board, and the argument that NVLink stops at the chassis),
+`DellPowerEdgeXE9785L/` (a liquid-cooled 8-GPU node that needs the 21-inch
+IR7000 and a busbar, with a switchless mesh in place of NVSwitch),
+`DellIR7000/` (whose catalog lists this server as the IR5000 payload at 96
+GPUs per rack, and whose retrofit use case puts rear-door heat exchange on
+IR5000 racks), `PhysicsCDU/` (the loop), `DellIDRAC/` and
+`DellOpenManageEnterprise/` (management), `PhysicsRackPower/` (the feeds).

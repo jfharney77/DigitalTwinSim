@@ -1,0 +1,439 @@
+"""The narrated tour of the Dell Pro Max Tower T2 — pure data.
+
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+move a camera over the tower's power map, peel it from what you can reach
+from outside (the wall inlet and the supply) through the distribution to the
+parts that draw the power, pin the trace at the moments that carry the
+story, and narrate each one. The frontend player owns the clock; nothing
+here knows about time, IO or the web (AST-checked in ``tests/test_tour.py``,
+the same rule as ``engine.py``).
+
+The signature beat is ``the-budget-holds``: the processor and the graphics
+card are at their limits together, the sum is under the supply's rating, and
+the same sum against the smaller supplies is not. Every claim the scripts
+make is one the engine, the anatomy or the tests already make; each beat's
+``trace_cursor`` is the step whose description says the same thing.
+
+Layers (region id -> layer) ride with the tour rather than on the anatomy:
+
+    0  what you reach from outside: the wall inlet and the supply
+    1  how power is handed out: the 12 V distribution, the slot, the cables
+    2  what spends it: processor, cooler, memory, storage, board, card
+"""
+
+from __future__ import annotations
+
+from twinkit.tour import (
+    CameraTarget,
+    Tour,
+    TourResponse,
+    TourSource,
+    TourStep,
+    camera_around,
+    whole_map,
+)
+
+from .leveling import L
+from .models import TowerAnatomy
+
+#: The step the tests pin: the product's one idea lives here.
+SIGNATURE_STEP_ID = "the-budget-holds"
+
+_OUTSIDE = 0
+_DISTRIBUTION = 1
+_CONSUMERS = 2
+
+
+def layer_map(anatomy: TowerAnatomy) -> dict[str, int]:
+    """Every region's layer, derived from its kind so a new region lands
+    somewhere sensible without an edit here."""
+    layers: dict[str, int] = {}
+    for region in anatomy.regions:
+        if region.kind in {"wall", "supply"}:
+            layers[region.id] = _OUTSIDE
+        elif region.kind in {"rail", "slot", "aux"}:
+            layers[region.id] = _DISTRIBUTION
+        else:
+            layers[region.id] = _CONSUMERS
+    return layers
+
+
+def build_tour(anatomy: TowerAnatomy) -> Tour:
+    """The Pro Max Tower T2 tour, framed against ``anatomy``."""
+
+    def frame(*ids: str, pad: float = 2.0) -> CameraTarget:
+        return camera_around(anatomy, ids, pad=pad)
+
+    steps = [
+        TourStep(
+            id="a-tower-under-the-desk",
+            title="A tower, drawn by where its power goes",
+            script=L(
+                novice=(
+                    "This is the Dell Pro Max Tower T2, a workstation that "
+                    "stands under a desk. Dell called this line Precision "
+                    "until 2025. We are looking at a map, not a photograph, "
+                    "and the map is drawn by where the electricity goes. "
+                    "Along the bottom is the power supply, the box that "
+                    "feeds everything. Above it is a band that hands the "
+                    "power out, and above that are the parts that use it: "
+                    "the processor on the left, the graphics card on the "
+                    "right, the big one. The question for this tour is "
+                    "simple. Can the supply give the parts what they ask "
+                    "for, all at once? The machine is plugged in and off."
+                ),
+                standard=(
+                    "The Dell Pro Max Tower T2, drawn as a power map rather "
+                    "than a photograph. Along the bottom, the wall inlet "
+                    "and the supply; above them one band, the 12 V "
+                    "distribution; above that the consumers: a Core Ultra 9 "
+                    "285K under its cooler, memory, storage and the board, "
+                    "and an RTX PRO 6000 Blackwell drawn 2.4 times the "
+                    "processor's area because it can draw 2.4 times the "
+                    "power. The question: does the sum of what they draw "
+                    "stay under the supply's rating? It is off."
+                ),
+                expert=(
+                    "Tower T2 power map: inlet + PSU, 12 V band, consumers "
+                    "above; CPU:GPU area 250:600. Off."
+                ),
+            ),
+            camera=whole_map(anatomy),
+            region_ids=[],
+            layer_reveal=_OUTSIDE,
+            trace_cursor=0,
+            duration_ms=28_000,
+        ),
+        TourStep(
+            id="the-supply-sets-the-ceiling",
+            title="The supply sets the ceiling",
+            script=L(
+                novice=(
+                    "The power button. The supply turns the wall's "
+                    "electricity into the steady kind the parts use, and it "
+                    "has a rating: the most it can deliver, hour after "
+                    "hour. This one is rated 1,500 watts. Dell also sells "
+                    "this tower with 360, 500 and 750 watt supplies. You "
+                    "choose one when you order, and it stays. Notice the "
+                    "wall inlet beside it: the wall always gives a little "
+                    "more than the parts get, because the supply loses some "
+                    "as heat on the way through."
+                ),
+                standard=(
+                    "The supply's rails come up. Its rating, 1,500 W here, "
+                    "is the continuous DC power it can deliver, and it is "
+                    "the one number everything above has to fit under. "
+                    "Dell's spec sheet lists 360 W, 500 W and 1,500 W "
+                    "options, all 80 PLUS Platinum, and the US configurator "
+                    "adds 750 W. The choice is made at purchase. The wall "
+                    "draw is the DC load divided by the supply's "
+                    "efficiency, so it is always the larger figure."
+                ),
+                expert=(
+                    "Rails up. Rating 1500 W continuous DC; options "
+                    "360/500/(750)/1500 W Platinum, fixed at order. wall = "
+                    "dc / eta."
+                ),
+            ),
+            camera=frame("psu", "ac-inlet", "rail-12v"),
+            region_ids=["psu", "ac-inlet"],
+            layer_reveal=_OUTSIDE,
+            trace_cursor=1,
+            duration_ms=26_000,
+        ),
+        TourStep(
+            id="one-rail-under-everything",
+            title="One budget under every part",
+            script=L(
+                novice=(
+                    "The band above the supply is how the power is handed "
+                    "out. It runs under every part, from the processor on "
+                    "the left to the graphics card on the right, and it is "
+                    "drawn as one piece on purpose. There is one budget, "
+                    "not one for each part: a watt the graphics card takes "
+                    "is a watt the processor cannot have. As the machine "
+                    "starts and loads its operating system, the parts are "
+                    "taking very little, about 140 watts between them."
+                ),
+                standard=(
+                    "The 12 V distribution spans every consumer and nothing "
+                    "else does. It is one band because the budget is one "
+                    "number: the processor, the card and the rest draw on "
+                    "the same rating. (The real supply splits 12 V into "
+                    "several rails with their own limits; the twin models "
+                    "the total.) Through POST and boot the sum is about "
+                    "140 W, under a tenth of the rating."
+                ),
+                expert=(
+                    "One 12 V band spans all consumers: one budget. Boot "
+                    "~140 W DC, <10% load. Per-rail limits not modelled."
+                ),
+            ),
+            camera=frame("rail-12v", "pcie-slot", "gpu-cables", "psu"),
+            region_ids=["rail-12v"],
+            layer_reveal=_DISTRIBUTION,
+            trace_cursor=3,
+            duration_ms=24_000,
+        ),
+        TourStep(
+            id="idle-tells-you-nothing",
+            title="Idle tells you nothing about the supply",
+            script=L(
+                novice=(
+                    "Now the parts themselves. At the idle desktop the "
+                    "whole machine uses about 85 watts. Any of Dell's four "
+                    "supplies could give that many times over, so watching "
+                    "an idle machine tells you nothing about which supply "
+                    "it needs. It does show the price of a big one. "
+                    "Supplies waste the least when they are moderately "
+                    "busy, and this one is using under a sixteenth of its "
+                    "strength, so about a fifth of what comes from the wall "
+                    "is lost as heat before it reaches a single part."
+                ),
+                standard=(
+                    "Idle: about 85 W DC (illustrative), under 6% of the "
+                    "rating. All four supplies would carry it, so idle says "
+                    "nothing about sizing. It does show what headroom "
+                    "costs: at 6% load a 1,500 W supply is far below the "
+                    "20% point where Platinum's certified efficiency "
+                    "begins, about 79% in this model (illustrative), while "
+                    "the 360 W supply at the same 85 W would be inside its "
+                    "certified range."
+                ),
+                expert=(
+                    "Idle ~85 W DC, <6% load, eta ~79% (illustrative, "
+                    "uncertified region). Oversizing costs light-load "
+                    "efficiency."
+                ),
+            ),
+            camera=whole_map(anatomy),
+            region_ids=["cpu", "gpu", "ddr5", "board", "psu"],
+            layer_reveal=_CONSUMERS,
+            trace_cursor=4,
+            duration_ms=26_000,
+        ),
+        TourStep(
+            id="the-processor-bursts-first",
+            title="The processor goes to 250 W, and stays",
+            script=L(
+                novice=(
+                    "A heavy job starts, and the processor goes first: it "
+                    "has to load the scene and prepare it. It jumps to 250 "
+                    "watts and its cooler speeds up. The number printed on "
+                    "this processor is 125 watts, but that is the everyday "
+                    "figure. Flat out it is allowed twice that, and Dell "
+                    "says this tower lets it stay there for as long as the "
+                    "work lasts. With everything else, the machine now "
+                    "needs about 365 watts. That is already more than the "
+                    "smallest supply can give, and the graphics card has "
+                    "not started."
+                ),
+                standard=(
+                    "The job starts on the processor. The 285K goes to "
+                    "Intel's maximum turbo power, 250 W, twice its 125 W "
+                    "base power, and Dell states this tower runs a 125 W "
+                    "processor at 250 W with unlimited turbo duration "
+                    "(Dell's claim). So the budget must hold 250 W, not "
+                    "ride out a spike. DC load is about 365 W "
+                    "(illustrative): over the 360 W supply's rating before "
+                    "the card has drawn anything."
+                ),
+                expert=(
+                    "CPU at 250 W MTP, held (Dell: unlimited tau). ~365 W "
+                    "DC exceeds a 360 W rating with the GPU idle."
+                ),
+            ),
+            camera=frame("cpu", "cpu-cooler", "ddr5", "nvme", "board"),
+            region_ids=["cpu", "cpu-cooler", "nvme"],
+            layer_reveal=_CONSUMERS,
+            trace_cursor=5,
+            duration_ms=28_000,
+        ),
+        TourStep(
+            id="the-card-has-its-own-cables",
+            title="The card is fed twice",
+            script=L(
+                novice=(
+                    "Now the graphics card takes over, and its power "
+                    "climbs. Look beneath it. The card is fed in two ways. "
+                    "The slot it is plugged into can give it 75 watts, "
+                    "enough for a small card and nowhere near enough for "
+                    "this one. Everything above that comes through "
+                    "separate cables that run straight from the supply to "
+                    "the card, and you can see them light up now. The card "
+                    "is at about 380 watts and rising, and the whole "
+                    "machine is at about 715."
+                ),
+                standard=(
+                    "The card ramps. A x16 slot delivers at most 75 W, so "
+                    "above that the auxiliary graphics cables carry the "
+                    "difference, and they light on this step for the first "
+                    "time. Dell's manual lists two 6-pin and two 8-pin "
+                    "graphics connectors on the 1,500 W supply; how the "
+                    "card's 16-pin input is cabled from them is not "
+                    "published. Mid-ramp: about 380 W of card, 715 W in "
+                    "total (illustrative), already over a 500 W rating."
+                ),
+                expert=(
+                    "GPU ~380 W: slot 75 W max + aux cables. ~715 W DC, "
+                    "48% load. Cabling to the 16-pin input unpublished."
+                ),
+            ),
+            camera=frame("gpu", "pcie-slot", "gpu-cables", "rail-12v"),
+            region_ids=["gpu", "pcie-slot", "gpu-cables"],
+            layer_reveal=_CONSUMERS,
+            trace_cursor=6,
+            duration_ms=28_000,
+        ),
+        TourStep(
+            id=SIGNATURE_STEP_ID,
+            title="The budget holds",
+            script=L(
+                novice=(
+                    "This is the moment the supply was chosen for. The "
+                    "graphics card reaches its full 600 watts while the "
+                    "processor is still at 250. Add about 90 for everything "
+                    "else and the machine needs 940 watts. The supply can "
+                    "give 1,500, so 560 are left over and the over-budget "
+                    "counter reads zero. Now try the other supplies Dell "
+                    "sells with this tower. The 360 watt one falls short by "
+                    "580: the card alone wants more than it can give. The "
+                    "500 falls short by 440 and the 750 by 190. No setting "
+                    "changes that. The supply on the order form decided "
+                    "which cards this machine could ever run."
+                ),
+                standard=(
+                    "The signature moment: both at their limits together. "
+                    "250 W of processor, 600 W of card (NVIDIA's maximum "
+                    "for the RTX PRO 6000 Blackwell Workstation Edition) "
+                    "and an illustrative 90 W for the rest make 940 W of "
+                    "DC load. Against a 1,500 W rating that is 560 W of "
+                    "headroom and zero watts over budget. The same sum is "
+                    "580 W over the 360 W supply, 440 W over the 500 W and "
+                    "190 W over the 750 W. That is a subtraction on "
+                    "published ratings, not a compatibility table, and it "
+                    "is why the supply chosen at purchase bounds every "
+                    "card the machine will ever run."
+                ),
+                expert=(
+                    "Peak 250 + 600 + 90 = 940 W DC on 1500 W: headroom "
+                    "560, over 0. Same sum on 360/500/750 W: -580/-440/-190."
+                ),
+            ),
+            camera=whole_map(anatomy),
+            region_ids=["psu", "rail-12v", "cpu", "gpu", "gpu-cables"],
+            layer_reveal=_CONSUMERS,
+            trace_cursor=7,
+            duration_ms=36_000,
+        ),
+        TourStep(
+            id="hours-not-seconds",
+            title="Hours, not seconds",
+            script=L(
+                novice=(
+                    "Three hours later, nothing has eased off. The "
+                    "processor is still at 250 watts, the card still at "
+                    "600, the total still 940. A supply's rating is about "
+                    "exactly this: what it can deliver without a rest. "
+                    "Inside the supply about 90 watts have been turning "
+                    "into heat the whole time, which the case fans carry "
+                    "away along with everything else. The over-budget "
+                    "counter has not moved."
+                ),
+                standard=(
+                    "Three hours in, the ledger is the peak's ledger: "
+                    "940 W. With Dell's unlimited turbo duration there is "
+                    "no fall back to the processor's 125 W base power, so "
+                    "the sum of maxima is the continuous load, and a "
+                    "rating is a continuous figure. It is the longest "
+                    "stage because it is the one that tests the rating. "
+                    "The supply dissipates about 90 W itself throughout. "
+                    "Headroom 560 W, over budget 0."
+                ),
+                expert=(
+                    "940 W DC held for hours; no PL1 fallback (Dell). PSU "
+                    "loss ~90 W. Headroom 560, over 0. Max dwell."
+                ),
+            ),
+            camera=frame("psu", "rail-12v", "gpu", "cpu", "ac-inlet"),
+            region_ids=["psu", "ac-inlet", "cpu", "gpu"],
+            layer_reveal=_CONSUMERS,
+            trace_cursor=8,
+            duration_ms=26_000,
+        ),
+        TourStep(
+            id="decided-on-the-order-form",
+            title="Decided on the order form",
+            script=L(
+                novice=(
+                    "The job ends and the machine drops back to about 85 "
+                    "watts. Through all of it the supply's limit never "
+                    "changed, and the machine never asked for more than "
+                    "the supply could give. That was not luck and it was "
+                    "not managed while the job ran. It was settled when the "
+                    "machine was ordered, by picking the one supply big "
+                    "enough for this processor and this card together. A "
+                    "buyer who wants a big card someday has to buy the "
+                    "supply for it on day one."
+                ),
+                standard=(
+                    "Back to idle draw. Across the trace the rating was "
+                    "constant, the DC load was always CPU + GPU + rest, "
+                    "headroom never fell below 560 W and over budget never "
+                    "left zero. The zero was earned at purchase: only the "
+                    "1,500 W supply's rating exceeds this build's sum. "
+                    "Decide the largest card the tower will ever hold, and "
+                    "order the supply for that card."
+                ),
+                expert=(
+                    "Idle again. Min headroom 560 W, over 0 throughout. "
+                    "Size the PSU to the largest card the chassis will "
+                    "ever hold."
+                ),
+            ),
+            camera=whole_map(anatomy),
+            region_ids=[],
+            layer_reveal=_OUTSIDE,
+            trace_cursor=9,
+            duration_ms=24_000,
+        ),
+    ]
+
+    return Tour(
+        id="promax-tower-t2-tour",
+        title="Inside a Pro Max Tower T2, as it spends its power budget",
+        intro=L(
+            novice=(
+                "A guided walk through the tower as it starts up and runs a "
+                "heavy job, counting the watts at every step. Sit back and "
+                "watch, or pause and click anything to look closer; the "
+                "tour waits for you."
+            ),
+            standard=(
+                "A narrated walk through the tower's power budget, from the "
+                "power button to hours of rendering. Watch it play, or "
+                "pause and explore; Resume tour brings the camera back."
+            ),
+            expert="Narrated power-budget walk-through. Pause to explore; resume restores framing.",
+        ),
+        steps=steps,
+        photos=[],
+        sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
+    )
+
+
+def build_response(anatomy: TowerAnatomy) -> TourResponse:
+    """The ``GET /api/tour`` payload: the tour plus the layer map and bounds."""
+    return TourResponse(
+        tour=build_tour(anatomy),
+        layers=layer_map(anatomy),
+        map_width=anatomy.width,
+        map_height=anatomy.height,
+    )
+
+
+# Built once at import, like ANATOMY: importing the module registers the
+# narration's reading-level variants, which tests/test_leveling.py relies on.
+from .anatomy import ANATOMY  # noqa: E402  (after the builders it feeds)
+
+TOUR_RESPONSE = build_response(ANATOMY)

@@ -1,0 +1,139 @@
+// Wire types for the R9810 visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "storage"
+  | "cooling"
+  | "cpu"
+  | "memory"
+  | "riser"
+  | "network"
+  | "boot"
+  | "management"
+  | "power";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface NodeRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface NodeAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: NodeRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type PlacementPhase =
+  | "off"
+  | "standby"
+  | "poweron"
+  | "train"
+  | "enumerate"
+  | "topology"
+  | "boot"
+  | "place"
+  | "run"
+  | "steady";
+
+export interface PlacementState {
+  step: number;
+  phase: PlacementPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  // This machine.
+  socketsOnline: number;
+  interSocketLinks: number;
+  channelsTrained: number;
+  memoryGbOnline: number;
+  numaNodes: number;
+  coresOnline: number;
+  threadsPlaced: number;
+  memoryAllocatedGb: number;
+  // Millions of memory accesses per second (illustrative workload).
+  memoryAccessesM: number;
+  // Accesses whose thread and page are on different sockets. Exists to be zero.
+  crossSocketAccessesM: number;
+  // The same workload through the same model on two sockets.
+  cfSockets: number;
+  cfInterSocketLinks: number;
+  cfNumaNodes: number;
+  cfCrossSocketAccessesM: number;
+  cfCrossSocketPercent: number;
+  powerWatts: number;
+  fanPercent: number;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+export interface PlacementResponse {
+  trace: PlacementState[];
+  // Leveled landing prose (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

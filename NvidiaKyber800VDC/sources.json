@@ -1,0 +1,167 @@
+[
+ {
+  "url": "https://blogs.nvidia.com/blog/800-vdc-power-architecture-ai-factory/",
+  "label": "NVIDIA blog: Why scaling AI compute performance requires a new power architecture (August 11, 2026)",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://convergedigest.com/the-megawatt-shift-nvidias-800-vdc-strategy/",
+  "label": "Converge Digest: The megawatt shift, NVIDIA's 800 VDC strategy (November 1, 2025)",
+  "publisher": "convergedigest.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/7rj0u54stc41tk6s57dbs2p0qdte5874.pdf",
+  "label": "NVIDIA white paper: 800 VDC Architecture, Industry Alignment and Execution (Huntington and Tu, 2026; linked from NVIDIA's August 11, 2026 post)",
+  "publisher": "dam-cdn.nvd.orangelogic.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/qq0vy0u48xfr0c81i2m1781pwea64n8v.pdf",
+  "label": "NVIDIA white paper: 800 VDC Architecture for Next-Generation AI Infrastructure (Huntington and Tu, October 2025)",
+  "publisher": "dam-cdn.nvd.orangelogic.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/building-the-800-vdc-ecosystem-for-efficient-scalable-ai-factories",
+  "label": "NVIDIA technical blog: Building the 800 VDC ecosystem for efficient, scalable AI factories (October 13, 2025)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-800-v-hvdc-architecture-will-power-the-next-generation-of-ai-factories/",
+  "label": "NVIDIA technical blog: NVIDIA 800 VDC architecture will power the next generation of AI factories (May 20, 2025, updated July 31)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://newsletter.semianalysis.com/p/inside-the-800vdc-revolution-part",
+  "label": "SemiAnalysis: Inside the 800VDC revolution, part 1 (May 26, 2026; public portion)",
+  "publisher": "newsletter.semianalysis.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/dcf-power-distribution-lvdc-white-paper-version-1-0-final-pdf/",
+  "label": "Open Compute Project white paper: Data Center Facility, Low Voltage Direct Current Power Distribution, version 1.0 (March 30, 2026)",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/dcf-power-distribution-lvdc-white-paper-version-1-1-0-pdf",
+  "label": "Open Compute Project white paper: Low Voltage Direct Current Power Distribution, version 1.1.0 (September 2, 2026)",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/ocp-sst-design-specification-v0-3-final-pdf",
+  "label": "Open Compute Project: Solid State Transformer (SST) Specification, revision 0.3.0, by Google, Microsoft and NVIDIA (effective June 22, 2026)",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/news/powering-the-next-era-of-ai-how-google-microsoft-and-nvidia-are-standardizing-and-accelerating-the-industry-transition-to-lvdc/",
+  "label": "Open Compute Project: Powering the next era of AI, how Google, Microsoft and NVIDIA are standardizing the transition to LVDC (August 2026)",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.spheron.network/blog/nvidia-kyber-rack-delayed-to-2028-what-it-means-for-rubin-ul/",
+  "label": "Spheron: Kyber rack reported delayed to 2028, summarising SemiAnalysis and CNBC (October 2026)",
+  "publisher": "spheron.network",
+  "howRead": "summarised",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/pc-components/gpus/nvidias-kyber-rack-for-rubin-ultra-slips-to-2028",
+  "label": "Tom's Hardware: Nvidia's Kyber rack for Rubin Ultra reportedly delayed to 2028, quoting SemiAnalysis and NVIDIA's reply (July 6, 2026)",
+  "publisher": "tomshardware.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.trendforce.com/presscenter/news/20260625-13121.html",
+  "label": "TrendForce: NVIDIA's 800 V power rack, optional for Vera Rubin, shipments expected 3Q26 (June 25, 2026)",
+  "publisher": "trendforce.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://xenospectrum.com/en/nvidia-800vdc-ai-factory-transition/",
+  "label": "Xenospectrum: NVIDIA's 800 VDC transition, reporting NVIDIA's white paper (August 17, 2026)",
+  "publisher": "xenospectrum.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

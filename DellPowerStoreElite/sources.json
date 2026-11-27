@@ -1,0 +1,79 @@
+[
+ {
+  "url": "https://www.datacenterdynamics.com/en/news/dell-announces-powerstore-elite-storage-platform-unveils-18th-generation-of-poweredge-servers/",
+  "label": "DCD — Dell announces PowerStore Elite storage platform",
+  "publisher": "datacenterdynamics.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/introducing-powerstore-elite-built-to-lead-in-an-unpredictable-world/",
+  "label": "Dell blog — Introducing PowerStore Elite (100 GbE, 2x ports)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~05~dell-technologies-rewrites-the-rules-of-storage-modernization-and-performance-with-dell-powerstore-elite.htm",
+  "label": "Dell press release — PowerStore Elite (DTW 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h18157-dell-powerstore-clustering-high-availability.pdf",
+  "label": "Dell white paper H18157 — PowerStore clustering and high availability (cluster networks)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagenewsletter.com/2026/05/21/dell-tech-world-2026-dell-rewrites-the-rules-of-storage-modernization-and-performance-with-dell-powerstore-elite/",
+  "label": "StorageNewsletter — PowerStore Elite at Dell Tech World 2026",
+  "publisher": "storagenewsletter.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-powerstore-gen-3",
+  "label": "StorageReview — Dell PowerStore Gen 3 hands-on (node interconnect, write cache, per-model specs)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techtarget.com/searchstorage/news/366643482/Dell-pushes-in-place-storage-upgrades-in-PowerStore-Elite",
+  "label": "TechTarget — Dell pushes in-place storage upgrades in PowerStore Elite",
+  "publisher": "techtarget.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

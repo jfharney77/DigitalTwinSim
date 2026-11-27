@@ -1,0 +1,84 @@
+[
+ {
+  "url": "https://nvidianews.nvidia.com/news/drive-hyperion-level-4",
+  "label": "NVIDIA press release, March 16, 2026: BYD, Geely, Isuzu and Nissan adopt Hyperion; Halos OS; Uber rollout from the first half of 2027",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-drive-hyperion-platform-achieves-critical-automotive-safety-and-cybersecurity-milestones-for-av-development",
+  "label": "NVIDIA press release, January 6, 2025: safety and cybersecurity milestones (TÜV SÜD ISO 21434 process certification, TÜV Rheinland UNECE assessment, DriveOS 6.0 ASIL D pending certification release)",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-uber-robotaxi",
+  "label": "NVIDIA press release, October 28, 2025: Uber partnership and DRIVE AGX Hyperion 10 (two Thor computers, teraflops, 14 cameras, 9 radars, 1 lidar, 12 ultrasonics, level 4 ready)",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.ansi.org/standards-news/all-news/6-22-26-anab-accredits-nvidia-halos-ai-inspection-lab",
+  "label": "ANSI, June 22, 2026: ANAB accredits the NVIDIA Halos AI Systems Inspection Lab (read from a search excerpt, page not opened)",
+  "publisher": "ansi.org",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.fiercesensors.com/sensors/sensors-are-key-nvidia-tie-uber-100k-robotaxis",
+  "label": "Fierce Sensors, October 2025: a redundant system steps in so the vehicle can reach a safe stop (page returned 403; read from a search excerpt)",
+  "publisher": "fiercesensors.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/ai-trust-center/halos/autonomous-vehicles/",
+  "label": "NVIDIA Halos for autonomous vehicles (redundant safety architecture, diverse sensors, DriveOS 6.0 and Thor-X ASIL D conformance statements, 22,000+ safety monitors)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/solutions/autonomous-vehicles/drive-hyperion/",
+  "label": "NVIDIA: DRIVE Hyperion product page (dual DRIVE AGX Thor; redundant compute, sensors and functional safety mechanisms; ASIL D statement)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

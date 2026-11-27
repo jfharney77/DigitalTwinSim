@@ -1,0 +1,125 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "plug-in",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Dock on mains power, nothing plugged in",
+        "Same dock, other laptops"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=contract",
+      "name": "phase-contract",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "First contract — 20 V, 5 A, 100 W",
+        "cables to host"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=5",
+      "name": "step-5",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Dell's step beyond the standard — up to 300 W",
+        "volts and amps not published"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Bandwidth Boost turns the link to 120 / 40"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Thunderbolt 5 Smart Dock · SD25TB5",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Power to the laptop",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The handshake decides the wattage",
+        "A desk behind one cable"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/handshake-decides-the-wattage",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The handshake decides the wattage",
+        "Dell's step beyond the standard — up to 300 W"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

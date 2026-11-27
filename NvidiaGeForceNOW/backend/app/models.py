@@ -1,0 +1,237 @@
+"""Data models for the NVIDIA GeForce NOW digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, roundTripUs, bitrateMbps, ...), so
+the React frontend can consume responses directly.
+
+Alias gotcha (see CLAUDE.md): the hero counters are pinned with explicit
+aliases so a change to the alias generator cannot silently rename them. The
+other unit-suffixed fields were checked by hand against the TypeScript
+types.
+
+The subject is a *stream*, not a power-on: one cloud-gaming session, and
+inside it one input-to-photon round trip. Every time in the round trip is an
+integer number of microseconds (``*_us``), so the millisecond ledger sums
+exactly with no tolerance.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel, camel
+
+RegionKind = Literal[
+    # On the device
+    "display",   # the screen: where the photon leaves
+    "decoder",   # the GeForce NOW app: receives, decodes, forwards input
+    "ghost",     # where a gaming graphics card would be
+    "input",     # mouse, keyboard, gamepad: where the click starts
+    # The network: the two directions are drawn separately
+    "downlink",  # encoded frames, megabits per second
+    "uplink",    # input events, kilobits per second
+    # In the NVIDIA data center
+    "edge",      # the data-center network the rig's traffic enters and leaves by
+    "encoder",   # capture and video encode
+    "gpu",       # the GeForce RTX 5080-class GPU that renders the frame
+    "facility",  # power and cooling for the rig
+    "game",      # the processor running the game's simulation
+    "storage",   # the cloud storage the game is installed on
+]
+
+# Where a region is. The renderer outlines each zone from this field, so the
+# boundary the twin is about is data.
+Zone = Literal["device", "network", "cloud"]
+
+# A stream's life, in order. Phases never regress. ``input`` to ``photon``
+# follow one click around the loop.
+StreamPhase = Literal[
+    "idle",      # the device shows a launcher; nothing in the cloud is the player's
+    "connect",   # a rig is assigned in the nearest data center
+    "launch",    # the game starts from cloud storage, in the cloud
+    "input",     # the click leaves the device
+    "render",    # the server simulates and renders the frame
+    "encode",    # the frame is captured and compressed
+    "downlink",  # the compressed frame crosses the network
+    "decode",    # the device decodes it
+    "photon",    # the display shows it: the round trip closes
+    "steady",    # one second of stream on a good link
+    "degrade",   # the link's capacity falls; frames arrive late
+    "adapt",     # the stream lowers bitrate and resolution; the queue drains
+    "end",       # the session ends; the device holds nothing
+]
+
+SessionStatus = Literal["none", "starting", "streaming", "ended"]
+
+
+class Photo(CamelModel):
+    """An image; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class StackRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    # Which side of the network the region sits on, or the network itself.
+    zone: Zone
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class StackAnatomy(CamelModel):
+    """The device, the network and the cloud rig, annotated.
+    ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[StackRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class StreamState(CamelModel):
+    """One moment of the stream's life; pure data the renderer consumes."""
+
+    step: int
+    phase: StreamPhase
+    label: str
+    description: str
+    # Region ids on the map lit at this step.
+    active_regions: list[str]
+    session_status: SessionStatus
+
+    # ---- The stream's mode ------------------------------------------------
+    stream_width: int = Field(ge=0)
+    stream_height: int = Field(ge=0)
+    stream_fps: int = Field(ge=0)
+
+    # ---- The millisecond ledger, in integer microseconds -------------------
+    # Each field is what the click being followed has spent in that stage so
+    # far; 0 until the stage is reached. round_trip_us is their sum, exactly.
+    input_us: int = Field(ge=0)
+    uplink_us: int = Field(ge=0)
+    render_us: int = Field(ge=0)
+    encode_us: int = Field(ge=0)
+    downlink_us: int = Field(ge=0)
+    decode_us: int = Field(ge=0)
+    display_us: int = Field(ge=0)
+    round_trip_us: int = camel("roundTripUs", ge=0)
+    # uplink_us + downlink_us: the part of the budget the network spent.
+    network_us: int = Field(ge=0)
+    # The part of downlink_us spent waiting in a queue at the bottleneck.
+    queue_delay_us: int = Field(ge=0)
+
+    # ---- The bit ledger -----------------------------------------------------
+    # Uncompressed pixels per second at 24 bits per pixel, computed from the
+    # mode; the encoded stream; and their quotient.
+    raw_mbps: float = Field(ge=0)
+    bitrate_mbps: float = Field(ge=0)
+    compression_ratio: float = Field(ge=0)
+    # What the path between the data center and the device can carry.
+    link_capacity_mbps: float = Field(ge=0)
+    input_up_kbps: float = Field(ge=0)
+
+    # ---- Frames against the deadline ---------------------------------------
+    frames_sent: int = Field(ge=0)
+    # Hero counter: frames that reached the device after their deadline.
+    # Computed by the engine's queue model, cumulative.
+    frames_past_deadline: int = camel("framesPastDeadline", ge=0)
+
+    # ---- What never reaches the device --------------------------------------
+    # Hero counter: gigabytes of game on the device. Computed by the data
+    # ledger, and zero on every step.
+    game_data_on_device_gb: float = camel("gameDataOnDeviceGb", ge=0)
+    game_data_in_cloud_gb: float = Field(ge=0)
+    # Hero counter: watts of game rendering drawn at the device. Computed by
+    # the power ledger from where each component is drawn on the map.
+    render_watts_at_device: float = camel("renderWattsAtDevice", ge=0)
+    # The other column. Illustrative; NVIDIA publishes no per-session figure.
+    cloud_watts: float = Field(ge=0)
+    # The picture on screen, held in the device's volatile memory.
+    device_frame_mb: float = Field(ge=0)
+
+    # UI dwell ticks; the downlink gets the most.
+    cycle_cost: int = 1
+
+
+class Arithmetic(CamelModel):
+    """The numbers the trace is computed from, and its counterfactuals."""
+
+    # The same click on a local gaming PC: the four streaming stages removed.
+    local_round_trip_us: int
+    # The same click at NVIDIA's stated limit of 80 ms of network latency.
+    round_trip_at_limit_us: int
+    network_limit_us: int
+    # What the degraded second would have cost with no adaptation.
+    late_frames_without_adapting: int
+    stall_without_adapting_us: int
+    slack_us: int
+    reaction_frames: int
+    bits_per_pixel_raw: int
+
+
+class StreamResponse(CamelModel):
+    trace: list[StreamState]
+    arithmetic: Arithmetic
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

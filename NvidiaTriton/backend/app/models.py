@@ -1,0 +1,247 @@
+"""Data models for the NVIDIA Dynamo-Triton digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, requestsDropped,
+maxQueueDelayExceeded, gpuBusyUs, regionIds, ...), so the React frontend can
+consume responses directly. Field names were chosen to camelize
+unambiguously (see CLAUDE.md's alias gotcha): times end in ``_us``
+(microseconds) and there are no digits or acronyms in the middle.
+
+The subject is software: NVIDIA Dynamo-Triton, formerly NVIDIA Triton
+Inference Server, an open-source server that puts trained models behind an
+HTTP or gRPC endpoint. The story is one scheduling decision. Requests for
+one model arrive one at a time; the dynamic batcher may hold a request for
+up to a configured delay so that several can be executed as one batch. The
+trace serves one fixed arrival sequence two ways, with batching and
+without, and keeps a ledger of both. ``requests_dropped`` and
+``max_queue_delay_exceeded`` are the fields the twin exists for, and both
+exist to be 0.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel
+
+RegionKind = Literal[
+    "client",      # the applications sending inference requests
+    "frontend",    # Triton's HTTP/REST and gRPC endpoints
+    "queue",       # the model's scheduler queue: where a request waits
+    "batcher",     # the dynamic batcher: decides when a batch leaves
+    "instance",    # one execution instance of the model, on a backend
+    "gpu",         # the GPU both configurations run on
+    "baseline",    # the same model with batching off, for comparison
+    "config",      # the model repository and its config.pbtxt
+    "metrics",     # the metrics endpoint: the counters the ledger reads
+]
+
+# Phases, in order: one arrival sequence, served two ways.
+BatchPhase = Literal[
+    "idle",     # server up, nothing sent
+    "load",     # the model and its configuration are loaded
+    "lone",     # four requests far apart: the delay is pure cost
+    "stream",   # one request a millisecond: batches form
+    "backlog",  # the unbatched copy works through what it could not keep up with
+    "burst",    # sixteen at once: a full batch leaves with no wait
+    "drain",    # the batched copy is finished; the unbatched one is not
+    "done",     # both ledgers closed
+]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class PipelineRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class PipelineAnatomy(CamelModel):
+    """The request-path map, annotated. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[PipelineRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class BatchState(CamelModel):
+    """One step of the trace: both configurations, read at the same instant."""
+
+    step: int
+    phase: BatchPhase
+    label: str
+    description: str
+    # Region ids on the map lit up at this step.
+    active_regions: list[str]
+    # Requests sent so far. The same arrival sequence feeds both copies.
+    arrived: int = Field(ge=0)
+
+    # --- dynamic batching ---------------------------------------------------
+    # Answered, on the GPU right now, and waiting in the scheduler queue.
+    # arrived = served + executing + queued + requests_dropped, every step.
+    served: int = Field(ge=0)
+    executing: int = Field(ge=0)
+    queued: int = Field(ge=0)
+    # Hero counter: arrived requests that are in none of those three places.
+    # It exists to be 0.
+    requests_dropped: int = Field(ge=0, le=0)
+    # Hero counter: requests the batcher held, with the instance free, for
+    # longer than the configured delay. It exists to be 0.
+    max_queue_delay_exceeded: int = Field(ge=0, le=0)
+    # Executions started, and the size of the one on the GPU now (0 if idle).
+    batches_run: int = Field(ge=0)
+    batch_on_gpu: int = Field(ge=0)
+    # Microseconds the instance has spent executing so far.
+    gpu_busy_us: int = Field(ge=0)
+    # Longest so far: arrival to answer, arrival to dispatch, and the part
+    # of the queue wait that was the batcher holding with the instance free.
+    max_latency_us: int = Field(ge=0)
+    max_queue_wait_us: int = Field(ge=0)
+    max_batcher_hold_us: int = Field(ge=0)
+
+    # --- the same model with batching off ----------------------------------
+    single_served: int = Field(ge=0)
+    single_executing: int = Field(ge=0, le=1)
+    single_queued: int = Field(ge=0)
+    single_requests_dropped: int = Field(ge=0, le=0)
+    single_gpu_busy_us: int = Field(ge=0)
+    single_max_latency_us: int = Field(ge=0)
+
+    # Illustrative microseconds since the trace began, and the same instant
+    # in milliseconds.
+    elapsed_us: int
+    elapsed_ms: float
+    # UI dwell ticks; the long stage (a lone request held for the full
+    # delay) gets the most.
+    cycle_cost: int = 1
+
+
+class ModelSettings(CamelModel):
+    """The model configuration the trace runs, served so the UI can show
+    the arithmetic the trace is computed from."""
+
+    max_batch_size: int
+    max_queue_delay_us: int
+    instance_count: int
+    exec_base_us: int
+    exec_per_item_us: int
+    lone_requests: int
+    stream_requests: int
+    stream_spacing_us: int
+    burst_requests: int
+    total_requests: int
+
+
+class BatchRecord(CamelModel):
+    """One execution of the dynamic-batching run."""
+
+    id: int
+    dispatch_us: int
+    size: int
+    exec_us: int
+    # How long the oldest request in the batch had been queued at dispatch.
+    oldest_wait_us: int
+    # Why the batch left when it did: "delay", "full" or "instance-free".
+    reason: str
+
+
+class ComparisonRow(CamelModel):
+    """One configuration's totals over the whole arrival sequence."""
+
+    id: str
+    name: str
+    setting: str
+    served: int
+    dropped: int
+    executions: int
+    gpu_busy_us: int
+    lone_latency_us: int
+    stream_max_latency_us: int
+    burst_max_latency_us: int
+    stream_throughput_per_s: float
+    max_batcher_hold_us: int
+    max_queue_wait_us: int
+
+
+class BatchResponse(CamelModel):
+    trace: list[BatchState]
+    settings: ModelSettings
+    batches: list[BatchRecord]
+    comparison: list[ComparisonRow]
+    # The model configuration the trace runs, as text.
+    config_text: str
+    # The trace page's landing prose, leveled like every other block of text
+    # in the app (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to inference serving; spell
+    # out jargon (batch, backend, instance group, ensemble ...) on
+    # first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Map regions this category lives in (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

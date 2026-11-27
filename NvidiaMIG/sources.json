@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-mig.html",
+  "label": "NVIDIA GPU Operator: MIG support (MIG Manager, single and mixed strategies, workloads stopped to reconfigure)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html",
+  "label": "NVIDIA GPU Operator: time-slicing GPUs in Kubernetes (no memory or fault isolation between replicas; equal share of time per process)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/concepts.html",
+  "label": "NVIDIA MIG User Guide: concepts (memory slice, SM slice, GPU engine, GPU instance, compute instance)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/deployment-considerations.html",
+  "label": "NVIDIA MIG User Guide: deployment considerations (no graphics, P2P and IPC limits, MPS on top of MIG)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/getting-started-with-mig.html",
+  "label": "NVIDIA MIG User Guide: getting started (enabling MIG, placements listing, persistence, utilization reporting)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/introduction.html",
+  "label": "NVIDIA MIG User Guide: introduction (isolated paths through the memory system, QoS and fault isolation)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-gpus.html",
+  "label": "NVIDIA MIG User Guide: supported GPUs (last updated November 4, 2026)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-mig-profiles.html",
+  "label": "NVIDIA MIG User Guide: supported MIG profiles (H100 80 GB table: fractions, engines, instances available)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html",
+  "label": "NVIDIA GPU debug guidelines: node triage (Xid 94 contained and Xid 95 uncontained memory errors, with and without MIG)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

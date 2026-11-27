@@ -1,0 +1,112 @@
+[
+ {
+  "url": "https://blocksandfiles.com/2024/11/20/dell-adds-apex-file-and-protection-services-for-azure/",
+  "label": "Dell adds APEX file and protection services for Azure (Blocks & Files, November 20, 2024)",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://blocksandfiles.com/2025/11/18/dell-ignites-azure-powerscale-portation-puts-powerstore-in-azure-local-private-cloud/",
+  "label": "Dell ignites Azure PowerScale portation (Blocks & Files, November 18, 2025) — 8.4 PB, SyncIQ, Dell's unattributed 4x performance claim",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/p/unveiling-apex-file-storage-for-microsoft-azure-running-powerscale-onefs-on-azure/",
+  "label": "Unveiling APEX File Storage for Microsoft Azure — running PowerScale OneFS on Azure (Dell InfoHub)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/azure/partner-solutions/dell/overview",
+  "label": "Dell PowerScale for Azure — Microsoft Learn (Azure Native ISV Services)",
+  "publisher": "learn.microsoft.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://techcommunity.microsoft.com/blog/azurestorageblog/-/4297031",
+  "label": "Dell APEX File Storage for Microsoft Azure brings a powerful new option to our customers (Microsoft Azure Storage blog, November 19, 2024) — 18 nodes and 5.6 PiB; Dell-managed preview planned for the first half of 2025",
+  "publisher": "techcommunity.microsoft.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://techcommunity.microsoft.com/blog/azurestorageblog/dell-managed-powerscale-for-microsoft-azure-is-now-generally-available/4555367",
+  "label": "Dell Managed PowerScale for Microsoft Azure is now generally available (Microsoft Azure Storage blog, September 10, 2026) — East US, up to 8.4 PB in one namespace, NFS/SMB/S3",
+  "publisher": "techcommunity.microsoft.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://techcommunity.microsoft.com/blog/partnernews/introducing-dell-powerscale-for-azure-now-in-public-preview/4467749",
+  "label": "Introducing Dell PowerScale for Azure, now in public preview (Microsoft partner blog, November 2025)",
+  "publisher": "techcommunity.microsoft.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~11~microsoft-ignite.htm",
+  "label": "Dell press release, Microsoft Ignite, November 2024 — the Dell-managed edition announced",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-for-microsoft-azure-deployment-guide",
+  "label": "Dell PowerScale for Microsoft Azure: Deployment Guide (Dell InfoHub) — 4–18 nodes, VM series, disk rules, 10–5,760 TiB raw, +2n default, availability set and proximity placement group",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/briefs-summaries/dell-apex-file-storage-for-microsoft-azure-solution-brief.pdf",
+  "label": "Dell APEX File Storage for Microsoft Azure — solution brief (Dell)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

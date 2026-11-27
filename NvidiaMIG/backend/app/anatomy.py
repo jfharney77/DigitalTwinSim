@@ -1,0 +1,425 @@
+"""GPU-anatomy data: one NVIDIA H100 80 GB in MIG mode, cut four ways.
+
+Like the other twins, the layout is *data*, not code: regions placed in a
+normalized coordinate space the frontend renders as SVG. The view is a
+logical map, not a die photo. NVIDIA does not publish where on the die a
+slice sits, and the map does not pretend to know.
+
+Each GPU instance is drawn as its own horizontal lane: its share of the
+streaming multiprocessors (SMs), its L2 cache banks, its memory slices, and
+its own copy, decode and JPEG engines. To the left of the lanes run the
+parts every instance shares, drawn as tall strips that cross all four: the
+PCIe link to the host, the power delivery and the heat sink. The driver's
+MIG configuration is a small block above the lanes.
+
+The geometry is the lesson, and tests pin it: everything that crosses a lane
+boundary is the host link, power, cooling or control; everything else sits
+inside exactly one lane; block widths are proportional to the slice counts
+in NVIDIA's profile table; and the memory blocks add up to the whole GPU.
+
+The drawn layout is three ``2g.20gb`` instances at memory-slice positions 0,
+2 and 4 and one ``1g.20gb`` at position 6. It uses all eight memory slices
+and all seven SM slices. The more familiar seven-way cut (seven ``1g.10gb``)
+leaves one memory slice unused, which is why the map does not draw it.
+"""
+
+from __future__ import annotations
+
+from .leveling import L
+from .models import GpuAnatomy, GpuRegion, Photo, SourceLink, Stat
+
+# The only shipped visual is a self-contained schematic drawn for this
+# project, not an NVIDIA image, with an honest credit line.
+GPU_ILLO = Photo(
+    url="/mig-lanes.svg",
+    caption=(
+        "Four GPU instances as four lanes, schematically: the only shapes "
+        "that cross from one lane into another are the host link, the power "
+        "delivery and the heat sink."
+    ),
+    credit="Schematic illustration by this project, not an NVIDIA image",
+)
+
+#: The GPU's size in the units NVIDIA's MIG guide uses.
+MEMORY_SLICES = 8
+SM_SLICES = 7
+GPU_MEMORY_GB = 80
+
+#: NVIDIA's H100 80 GB profile table: SM sevenths, memory eighths, L2 cache
+#: eighths, copy engines, decoders, JPEG engines, nominal GB.
+PROFILES = {
+    "1g.10gb": dict(sm=1, mem=1, l2=1, ce=1, dec=1, jpg=1, gb=10),
+    "1g.20gb": dict(sm=1, mem=2, l2=1, ce=1, dec=1, jpg=1, gb=20),
+    "2g.20gb": dict(sm=2, mem=2, l2=2, ce=2, dec=2, jpg=2, gb=20),
+    "3g.40gb": dict(sm=3, mem=4, l2=4, ce=3, dec=3, jpg=3, gb=40),
+    "4g.40gb": dict(sm=4, mem=4, l2=4, ce=4, dec=4, jpg=4, gb=40),
+    "7g.80gb": dict(sm=7, mem=8, l2=8, ce=8, dec=7, jpg=7, gb=80),
+}
+
+#: Where each profile may start, in memory-slice positions. These are the
+#: placements the MIG guide prints for an A100 (``nvidia-smi mig -lgipp``);
+#: the H100 table gives the same instance counts per profile, and the guide
+#: shows the H100 placements only as a diagram.
+PLACEMENTS = {
+    "1g.10gb": (0, 1, 2, 3, 4, 5, 6),
+    "1g.20gb": (0, 2, 4, 6),
+    "2g.20gb": (0, 2, 4),
+    "3g.40gb": (0, 4),
+    "4g.40gb": (0,),
+    "7g.80gb": (0,),
+}
+
+INSTANCES = [1, 2, 3, 4]
+
+#: The drawn layout: which profile each instance was created from, and the
+#: memory-slice position it starts at.
+LAYOUT = {
+    1: dict(profile="2g.20gb", start=0),
+    2: dict(profile="2g.20gb", start=2),
+    3: dict(profile="2g.20gb", start=4),
+    4: dict(profile="1g.20gb", start=6),
+}
+
+#: Top edge of each instance's lane and the lane height, in map units.
+LANE_Y = {1: 12.0, 2: 23.0, 3: 34.0, 4: 45.0}
+LANE_H = 9.0
+#: The shared strips run from the top of lane 1 to the bottom of lane 4.
+PLANT_Y = LANE_Y[1]
+PLANT_H = LANE_Y[4] + LANE_H - LANE_Y[1]
+
+#: Map units per slice. Widths are these times the slice count, so a block's
+#: size on the map is its size in the profile table.
+SM_UNIT = 8.0
+L2_UNIT = 4.0
+MEM_UNIT = 9.0
+
+_SM_DESC = (
+    "This instance's SM slices. An SM (streaming multiprocessor) is the "
+    "GPU's unit of compute: a block of cores with its own scheduler, which "
+    "runs the threads of a CUDA kernel. In MIG mode the SMs are divided into "
+    "seven SM slices, each about one seventh of the SMs available, and an "
+    "instance is given whole slices: two for a 2g profile, one for a 1g "
+    "profile. Work submitted to this instance runs on these SMs and no "
+    "others. It cannot spill onto a neighbour's idle SMs, and a neighbour's "
+    "work cannot land here. The width of the block is its slice count."
+)
+
+_L2_DESC = (
+    "This instance's L2 cache banks. The L2 cache sits between the SMs and "
+    "the memory, and on a GPU without MIG every process shares it, so one "
+    "process's memory traffic can evict another's data. NVIDIA's MIG guide "
+    "says each instance's processors have separate and isolated paths "
+    "through the entire memory system, including the L2 cache banks, so an "
+    "instance keeps the same cache allocation whatever its neighbours do. "
+    "The profile table gives the 2g.20gb profile two eighths of the cache "
+    "and the 1g.20gb profile one eighth, although both hold two memory "
+    "slices."
+)
+
+_MEM_DESC = (
+    "This instance's memory slices. NVIDIA defines a memory slice as the "
+    "smallest fraction of the GPU's memory, including the memory controllers "
+    "and cache that go with it: roughly one eighth of the capacity and one "
+    "eighth of the bandwidth. This instance holds two of the eight, 20 GB by "
+    "its profile name. The limit is hard in both directions. A process here "
+    "that asks for more than its instance holds gets an out-of-memory error, "
+    "even when a neighbour's memory is empty, and no neighbour can take "
+    "memory from here. The usable figure the driver reports is a little "
+    "below the nominal one."
+)
+
+_ENGINE_DESC = (
+    "This instance's own engines. A GPU engine is a unit that executes one "
+    "kind of work and is scheduled independently: the copy engines move "
+    "data in and out, NVDEC decodes video, and the JPEG engine decodes "
+    "images. NVIDIA's H100 table gives a 2g.20gb instance two copy engines, "
+    "two decoders and two JPEG engines, and a 1g.20gb instance one of each. "
+    "Engines are part of what an instance is, so one tenant's transfers do "
+    "not queue behind another's. The optical-flow accelerator is the "
+    "exception: only the whole-GPU profile and one special 1g profile "
+    "carry it, and no instance in this layout has it."
+)
+
+_HOST_DESC = (
+    "The PCIe link to the server. All four instances reach the host through "
+    "the one physical connector the GPU has, and the host sees each "
+    "instance as a separate device with its own identifier. MIG does not "
+    "divide this link, and NVIDIA's guide does not describe a per-instance "
+    "share of it. The twin draws it as shared and does not model contention "
+    "on it."
+)
+
+_POWER_DESC = (
+    "The GPU's power delivery. There is one power budget for the whole GPU. "
+    "MIG's profile table divides SMs, memory, cache and engines; it has no "
+    "column for watts, and NVIDIA's guide documents no per-instance power "
+    "limit. The trace shows one wattage for the GPU, which rises when any "
+    "instance works harder. That figure is illustrative. Whether a busy "
+    "neighbour can cost another instance clock speed through a shared power "
+    "or thermal limit is not something the guide states, and the twin does "
+    "not model it."
+)
+
+_COOLING_DESC = (
+    "The one heat sink or cold plate. Heat from every instance leaves "
+    "through the same metal, so temperature is a property of the GPU, not "
+    "of an instance. This is the counterpart of the shared fans in the "
+    "DellPowerEdgeC6600 twin: the partition divides the silicon that "
+    "computes and stores, and leaves the plant that feeds and cools it "
+    "whole."
+)
+
+_CONTROL_DESC = (
+    "The driver's MIG configuration: the record of which GPU instances "
+    "exist, from which profiles, at which positions. An administrator "
+    "writes it with nvidia-smi, or the GPU Operator's MIG Manager writes it "
+    "on a Kubernetes node. It is consulted when instances are created or "
+    "destroyed and is not in the path of any kernel or any byte. Changing "
+    "it needs the affected instances idle; turning MIG mode on needs the "
+    "whole GPU idle. On an H100 the mode and the instances are both lost "
+    "at reboot and must be reapplied."
+)
+
+
+def _lane(idx: int) -> list[GpuRegion]:
+    y = LANE_Y[idx]
+    profile = LAYOUT[idx]["profile"]
+    p = PROFILES[profile]
+    return [
+        GpuRegion(
+            id=f"sm-i{idx}", kind="compute",
+            label=f"SMs · {p['sm']}/7",
+            x=26, y=y, w=SM_UNIT * p["sm"], h=LANE_H,
+            description=_SM_DESC, sm_slices=p["sm"],
+        ),
+        GpuRegion(
+            id=f"l2-i{idx}", kind="cache",
+            label=f"L2 {p['l2']}/8",
+            x=46, y=y, w=L2_UNIT * p["l2"], h=LANE_H,
+            description=_L2_DESC, l2_eighths=p["l2"],
+        ),
+        GpuRegion(
+            id=f"mem-i{idx}", kind="memory",
+            label=f"Memory · {p['gb']} GB",
+            x=58, y=y, w=MEM_UNIT * p["mem"], h=LANE_H,
+            description=_MEM_DESC, memory_slices=p["mem"],
+        ),
+        GpuRegion(
+            id=f"engine-i{idx}", kind="engine",
+            label=f"Engines · {profile}",
+            x=80, y=y, w=18, h=LANE_H,
+            description=_ENGINE_DESC,
+        ),
+    ]
+
+
+ANATOMY = GpuAnatomy(
+    id="mig-h100",
+    name="NVIDIA Multi-Instance GPU · one H100 cut four ways",
+    vendor="NVIDIA",
+    form_factor="One H100 80 GB in MIG mode: three 2g.20gb instances and one 1g.20gb",
+    generation="MIG, on NVIDIA GPUs from the Ampere architecture (A100, 2020) onward",
+    year=2020,
+    width=100,
+    height=58,
+    overview=L(
+        novice=(
+            "A GPU is a chip that does a great many small calculations at "
+            "once, and a large one is often more than a single job needs. "
+            "The usual way to share it is to take turns: each job gets the "
+            "whole chip for a moment, then the next. Multi-Instance GPU, or "
+            "MIG, is a different way. The chip is cut into separate smaller "
+            "GPUs, called instances, and each job is given one to keep. "
+            "This map shows one NVIDIA H100, a data centre GPU with 80 "
+            "gigabytes of memory, cut into four instances. Each instance is "
+            "a row. In its row are its own calculating units, its own "
+            "short-term store called a cache, its own memory and its own "
+            "helpers for moving data. The three tall strips on the left "
+            "cross every row: the cable to the computer, the electricity and "
+            "the cooling. Those are the only things the instances share. "
+            "Because of the walls, a job that goes wrong or asks for too "
+            "much cannot slow its neighbours. The price is that a job "
+            "cannot borrow a neighbour's part of the chip, even when the "
+            "neighbour is doing nothing."
+        ),
+        plain=(
+            "Multi-Instance GPU (MIG) divides one NVIDIA GPU into several "
+            "smaller ones, called GPU instances, in hardware. The usual "
+            "alternative, time-slicing, lets every process use the whole GPU "
+            "in turn. The map shows an H100 with 80 GB of memory cut into "
+            "four instances, one per row. Each row holds that instance's "
+            "share of the streaming multiprocessors (SMs, the GPU's compute "
+            "units), its L2 cache, its memory and its own data-moving "
+            "engines. The strips on the left cross every row and are what "
+            "the instances share: the link to the host, the power and the "
+            "heat sink. NVIDIA divides the GPU into eight memory slices and "
+            "seven SM slices; this layout gives three instances two of each "
+            "and the fourth two memory slices and one SM slice, which uses "
+            "everything. An instance's load or fault does not change what "
+            "the others deliver. In return, an instance cannot use capacity "
+            "its neighbour leaves idle."
+        ),
+        standard=(
+            "Multi-Instance GPU (MIG) partitions a supported NVIDIA GPU into "
+            "GPU instances in hardware. NVIDIA's guide divides the GPU into "
+            "eight memory slices and seven SM slices (an SM, or streaming "
+            "multiprocessor, is the GPU's unit of compute), and an instance "
+            "is built from whole slices according to a fixed profile at a "
+            "fixed position. Each instance also gets its own L2 cache banks "
+            "and its own copy, decode and JPEG engines; NVIDIA describes "
+            "the paths through the memory system as separate and isolated "
+            "per instance. The map draws one H100 80 GB cut into three "
+            "2g.20gb instances and one 1g.20gb, a layout that accounts for "
+            "all eight memory slices and all seven SM slices. Each instance "
+            "is a lane, and block widths follow the slice counts. The strips "
+            "crossing the lanes are what stays shared: the PCIe link to the "
+            "host, the power delivery and the heat sink. The trace runs four "
+            "tenants, saturates one and then faults it, and shows the other "
+            "three unchanged, beside the same demand under time-slicing, "
+            "where NVIDIA's own documentation says there is no memory or "
+            "fault isolation. The cost is shown as well: capacity an "
+            "instance leaves idle cannot be lent to its neighbour."
+        ),
+        technical=(
+            "MIG on one H100 80 GB: 8 memory slices and 7 SM slices, "
+            "allocated by profile at fixed placements. Drawn layout is "
+            "2g.20gb at positions 0, 2 and 4 plus 1g.20gb at 6, which sums "
+            "to 8/8 memory and 7/7 SM; 7x 1g.10gb would strand one memory "
+            "slice. Per instance: SM slices, L2 banks (2/8, 2/8, 2/8, 1/8), "
+            "memory slices with their controllers, and copy/NVDEC/JPEG "
+            "engines. Shared: PCIe, power, thermals, and the driver's "
+            "configuration, which is out of the data path. The trace "
+            "compares MIG with per-process time-slicing on identical "
+            "demand. neighboursDisturbed is computed for both and is 0 "
+            "only under MIG; idleCapacityStrandedPercent is the price."
+        ),
+        expert=(
+            "H100 80 GB, MIG: 3x 2g.20gb @0/2/4 + 1g.20gb @6 = 8/8 memory, "
+            "7/7 SM. Per-GI SMs, L2, memory, CE/NVDEC/JPEG; shared PCIe, "
+            "power, thermals. Trace vs time-slicing on the same demand."
+        ),
+    ),
+    photo=GPU_ILLO,
+    regions=[
+        *[r for idx in INSTANCES for r in _lane(idx)],
+        GpuRegion(
+            id="host-link", kind="host", label="PCIe to host",
+            x=2, y=PLANT_Y, w=5, h=PLANT_H, description=_HOST_DESC,
+        ),
+        GpuRegion(
+            id="power", kind="power", label="Power delivery",
+            x=9, y=PLANT_Y, w=5, h=PLANT_H, description=_POWER_DESC,
+        ),
+        GpuRegion(
+            id="heatsink", kind="cooling", label="Heat sink",
+            x=16, y=PLANT_Y, w=5, h=PLANT_H, description=_COOLING_DESC,
+        ),
+        GpuRegion(
+            id="mig-config", kind="control", label="MIG configuration (driver)",
+            x=26, y=2, w=34, h=7, description=_CONTROL_DESC,
+        ),
+    ],
+    stats=[
+        Stat(label="GPU drawn", value="H100 80 GB (MIG: up to 7 instances)"),
+        Stat(label="Slices", value="8 memory slices, 7 SM slices"),
+        Stat(label="Layout drawn", value="3x 2g.20gb + 1x 1g.20gb = 8/8 memory, 7/7 SM"),
+        Stat(label="Per instance", value="SMs, L2 cache banks, memory, copy/decode/JPEG engines"),
+        Stat(label="Shared", value="PCIe link, power, heat sink, driver configuration"),
+        Stat(label="Supported GPUs", value="A30, A100, H100, H200, B200, B300, RTX PRO Blackwell and others"),
+        Stat(label="Most instances", value="7 on A100/H100/H200/B200/B300; 4 on A30 and RTX PRO 6000 Blackwell"),
+        Stat(label="Reconfiguring", value="Affected instances must be idle; not kept across reboot"),
+        Stat(label="Under time-slicing", value="No memory or fault isolation (NVIDIA's wording)"),
+    ],
+    sources=[
+        SourceLink(
+            label="NVIDIA MIG User Guide: introduction (isolated paths through the memory system, QoS and fault isolation)",
+            url="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/introduction.html",
+        ),
+        SourceLink(
+            label="NVIDIA MIG User Guide: concepts (memory slice, SM slice, GPU engine, GPU instance, compute instance)",
+            url="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/concepts.html",
+        ),
+        SourceLink(
+            label="NVIDIA MIG User Guide: supported MIG profiles (H100 80 GB table: fractions, engines, instances available)",
+            url="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-mig-profiles.html",
+        ),
+        SourceLink(
+            label="NVIDIA MIG User Guide: supported GPUs (last updated November 4, 2026)",
+            url="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-gpus.html",
+        ),
+        SourceLink(
+            label="NVIDIA MIG User Guide: getting started (enabling MIG, placements listing, persistence, utilization reporting)",
+            url="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/getting-started-with-mig.html",
+        ),
+        SourceLink(
+            label="NVIDIA MIG User Guide: deployment considerations (no graphics, P2P and IPC limits, MPS on top of MIG)",
+            url="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/deployment-considerations.html",
+        ),
+        SourceLink(
+            label="NVIDIA GPU Operator: time-slicing GPUs in Kubernetes (no memory or fault isolation between replicas; equal share of time per process)",
+            url="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html",
+        ),
+        SourceLink(
+            label="NVIDIA GPU Operator: MIG support (MIG Manager, single and mixed strategies, workloads stopped to reconfigure)",
+            url="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-mig.html",
+        ),
+        SourceLink(
+            label="NVIDIA GPU debug guidelines: node triage (Xid 94 contained and Xid 95 uncontained memory errors, with and without MIG)",
+            url="https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html",
+        ),
+    ],
+)
+
+
+# The landing page's prose, leveled by the same mechanism as everything
+# else; the frontend renders whatever it is sent.
+SLICE_INTRO_TITLE = L(
+    novice="One graphics chip cut into four, and what happens when one part misbehaves",
+    plain="One GPU cut into four instances: loading one, then losing it",
+    standard="What four GPU instances share, shown by saturating one and faulting it",
+    technical="MIG trace: partition, four tenants, a saturated instance, a fault, against time-slicing",
+    expert="MIG isolation trace vs time-slicing",
+)
+
+SLICE_INTRO = L(
+    novice=(
+        "Step through the story of one GPU shared by four users. First the "
+        "chip is cut into four separate parts. Then four jobs start, one in "
+        "each part. One job grows greedy and asks for far more than its part "
+        "can give, and then it crashes. Watch the other three rows: they do "
+        "not change. Beside the real numbers the page shows what would have "
+        "happened if the four jobs had simply taken turns on the whole chip, "
+        "which is the common alternative. Taking turns gets more total work "
+        "done, and it lets one user hurt the others."
+    ),
+    plain=(
+        "This trace cuts one H100 into four GPU instances, starts a workload "
+        "in each, then has instance 2 demand two and a half times its share "
+        "and afterwards fault. The other three instances deliver the same "
+        "work on every step. Each step also shows the counterfactual: the "
+        "same demand on the same GPU under time-slicing, where processes "
+        "take turns on the whole chip. Time-slicing wastes nothing and "
+        "isolates nothing."
+    ),
+    standard=(
+        "The trace partitions one H100 80 GB into three 2g.20gb instances "
+        "and one 1g.20gb, starts four tenants, saturates instance 2 and then "
+        "faults it. Two numbers carry the argument, and both are computed "
+        "from the same demand. Neighbours disturbed is zero on every step "
+        "under MIG and is not zero under time-slicing. Idle capacity "
+        "stranded is the cost: while instance 2 queues work, the idle "
+        "slices next to it cannot be lent."
+    ),
+    technical=(
+        "Partition to 8/8 memory and 7/7 SM slices, run four tenants, drive "
+        "instance 2 to 2.5x its two SM slices with five processes, then "
+        "fault it. Each step carries a time-slicing counterfactual computed "
+        "from the same per-process demand (equal time per process, unused "
+        "share yielded). neighboursDisturbed is 0 under MIG and 2 then 3 "
+        "under time-slicing; idleCapacityStrandedPercent peaks at 30."
+    ),
+    expert=(
+        "3x 2g.20gb + 1g.20gb on H100. Saturate GI 2, fault it; neighbours "
+        "unchanged. Counterfactual: per-process time-slicing, same demand."
+    ),
+)

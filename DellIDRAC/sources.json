@@ -1,0 +1,156 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-poweredge-cyber-resilient-security.pdf",
+  "label": "Dell white paper: Cyber Resilient Security in PowerEdge Servers",
+  "publisher": "dl.dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/poweredge-hardware-general/idrac9-update-to-ver7000000-problems-reconnecting-to-management-port-after-flash/64c105fcf4ccf8a8decf4e66",
+  "label": "Dell Community: reconnecting to the management port after an iDRAC9 7.00 update",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000120131/poweredge-idrac-recovery-procedure-with-firmimg-d7",
+  "label": "Dell KB 000120131: iDRAC recovery procedure (two operating-system images, SD card and TFTP recovery)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000126703",
+  "label": "Dell KB 000126703: resetting iDRAC (only the iDRAC reboots; the running operating system is not affected)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000135299/idrac7-idrac8-red007-error-when-applying-latest-idrac-firmware-from-out-of-band-interface",
+  "label": "Dell KB 000135299 (iDRAC7/iDRAC8): RED007, unable to verify the update package signature",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000175625/how-do-i-reset-and-drain-power-of-my-dell-poweredge-server",
+  "label": "How to reset and power-drain a PowerEdge — wait about two minutes for iDRAC to initialize (Dell knowledge base)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000178016/support-for-integrated-dell-remote-access-controller-9-idrac9",
+  "label": "Support for iDRAC9 (Dell knowledge base)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000213056/steps-to-roll-back-idrac9-firmware-via-idrac9-gui",
+  "label": "Dell KB 000213056: rolling back iDRAC9 firmware (no server reboot required)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000343194/customer-may-notice-idrac-update-failure-from-1-20-25-52-to-1-20-50-50-on-17g-servers",
+  "label": "Dell KB 000343194 (iDRAC10 on 17G): a failed iDRAC update in the Lifecycle log (SUP0516, RAC0182, SUP0520), and a case that needed AC power removed",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/idrac9-lifecycle-controller-v3.1-series/idrac_3.15.15.15_ug/licensed-features-in-idrac9",
+  "label": "Licensed features in iDRAC9 (Dell User's Guide)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/idrac9-lifecycle-controller-v4.x-series/idrac9_4.00.00.00_ug_new/overview-of-idrac",
+  "label": "iDRAC9 User's Guide — Overview of iDRAC (Dell)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/idrac9-lifecycle-controller-v5.x-series/idrac9_security_configuration_guide/dedicated-nic-and-shared-lom",
+  "label": "Dedicated NIC and shared LOM (iDRAC9 Security Configuration Guide)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/idrac9-lifecycle-controller-v5.x-series/idrac9_security_configuration_guide/signed-firmware-updates?guid=guid-fea7bf03-d09a-4492-b782-be09234c037a&lang=en-us",
+  "label": "Dell iDRAC9 Security Configuration Guide: signed firmware updates, rollback to a prior trusted version",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/idrac9-lifecycle-controller-v7.x-series/idrac9_pub_rn_7.00.00.00/idrac9-release-notes",
+  "label": "iDRAC9 7.00.00.00 Release Notes — NC-SI 1.2 support (Dell)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

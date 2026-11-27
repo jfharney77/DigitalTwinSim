@@ -1,0 +1,154 @@
+// Wire types for the Dell Pro 14 Premium visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "console"
+  | "server"
+  | "network"
+  | "radio"
+  | "wwan"
+  | "cpu"
+  | "memory"
+  | "os"
+  | "storage"
+  | "panel"
+  | "me"
+  | "flash"
+  | "power"
+  | "supply"
+  | "battery";
+
+export type Zone = "outside" | "shared" | "host" | "standby";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface BoardRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  // Which part of the picture the region belongs to; the renderer outlines
+  // the host band and the always-on band from this field.
+  zone: Zone;
+  photo: Photo | null;
+}
+
+// A management route as an ordered list of region ids (anatomy.py).
+export interface ManagementPath {
+  id: string;
+  kind: "in-band" | "out-of-band";
+  label: string;
+  hops: string[];
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface LaptopAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: BoardRegion[];
+  paths: ManagementPath[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type RepairPhase =
+  | "working"
+  | "failure"
+  | "off"
+  | "connect"
+  | "poweron"
+  | "consent"
+  | "repair"
+  | "reboot"
+  | "handback";
+
+export type HostState = "running" | "boot-failed" | "off" | "recovery" | "booting";
+export type Channel = "none" | "in-band" | "out-of-band";
+
+export interface RepairState {
+  step: number;
+  phase: RepairPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  hostState: HostState;
+  osRunning: boolean;
+  onAc: boolean;
+  inBandReachable: boolean;
+  outOfBandReachable: boolean;
+  channel: Channel;
+  activePath: string | null;
+  osHopsOnPath: number;
+  kvmSessionOpen: boolean;
+  userActions: number;
+  devicesShipped: number;
+  shippedWithoutOob: number;
+  elapsedMinutes: number;
+  durationMinutes: number;
+  cycleCost: number;
+}
+
+export interface RepairResponse {
+  trace: RepairState[];
+  shipRoundTripDays: number;
+  // Leveled landing prose for the repair page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

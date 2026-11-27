@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000348267",
+  "label": "Dell support: iDRAC10 overview (DC-MHS, DC-SCM, OpenBMC base, Nuvoton Arbel, root of trust, licences)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-au/product/poweredge-R770/resources/manuals",
+  "label": "Dell support: PowerEdge R770 manuals and documents",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.itpro.com/infrastructure/servers-and-storage/dell-idrac10-review-the-best-remote-server-management-solution-just-got-even-better",
+  "label": "ITPro: Dell iDRAC10 review (iDRAC10 ships as a DC-SCM module on Gen17 servers)",
+  "publisher": "itpro.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.itpro.com/infrastructure/servers-and-storage/dell-poweredge-r770-review-an-incredibly-flexible-and-powerful-xeon-6-rack-server",
+  "label": "ITPro: Dell PowerEdge R770 review (T-shaped board, DC-SCM in an OCP position, hot and cold aisle)",
+  "publisher": "itpro.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/ocp-dc-scm-2-0-ltpi-ver-1-0-pdf",
+  "label": "Open Compute Project: DC-SCM 2.0 LTPI specification",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/ocp-dc-scm-rev2-1-ver1-1-pdf-1",
+  "label": "Open Compute Project: DC-SCM specification, revision 2.1",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/projects/dc-mhs",
+  "label": "Open Compute Project: DC-MHS project page (the specification family)",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-poweredge-r770-review-modular-powerful-and-ai-ready",
+  "label": "StorageReview: Dell PowerEdge R770 review (DC-MHS, HPM, M-XIO, PICPWR, drive and PSU options)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

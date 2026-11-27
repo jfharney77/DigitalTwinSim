@@ -1,0 +1,66 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "slice",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc"],
+      "text": ["Telemetry", "One whole GPU, MIG mode off", "neighbours disturbed"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=fault",
+      "name": "phase-fault",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Instance 2 faults; three neighbours are unchanged"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#phase=saturate",
+      "name": "phase-saturate",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["the idle slices next door stay idle", "30%"]
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["A 1g.20gb instance at position 6 closes the ledger", "8 + 0 free = 8"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "NVIDIA Multi-Instance GPU · one H100 cut four ways", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "GPU instance profiles", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["One instance faults; three are unchanged", "One GPU, more than one user"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/sliced-in-hardware",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["One instance faults; three are unchanged", "neighbours disturbed"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

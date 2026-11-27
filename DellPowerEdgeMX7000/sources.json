@@ -1,0 +1,102 @@
+[
+ {
+  "url": "https://bladesmadesimple.com/2018/08/a-first-look-at-the-dell-emc-poweredge-mx/",
+  "label": "Blades Made Simple: A First Look at the Dell EMC PowerEdge MX, August 2018 (Fabrics A, B and C; sled models; Fabric Switching Engine and Expander Module; availability)",
+  "publisher": "bladesmadesimple.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://downloads.dell.com/manuals/common/DellEMC_MX7000_Templates_Profiles.pdf",
+  "label": "Dell white paper: PowerEdge MX7000 Templates and Profiles (identity pools, profile operations). Not opened: HTTP 403",
+  "publisher": "downloads.dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Product_Docs/en/DellEMCNetworkingMX9116nSpecSheet.pdf",
+  "label": "Dell Networking MX9116n spec sheet (SmartFabric Services: VLAN settings integrated with server deployment templates; 20-chassis management group). Read through search excerpts",
+  "publisher": "i.dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/en-us/l/dell-poweredge-mx-networking-deployment-guide-1/scalable-fabric-architecture-62/",
+  "label": "Dell PowerEdge MX Networking Deployment Guide: Scalable Fabric Architecture (up to ten chassis in one fabric). Read through search excerpts",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/p/direct-from-development-poweredge-mx7000-direct-orthogonal-connectors/",
+  "label": "Dell Direct from Development tech note: PowerEdge MX7000 Direct Orthogonal Connectors. Read through search excerpts; the link now redirects",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerEdge-MX7000/Manual/592707?page=50",
+  "label": "Dell OpenManage Enterprise-Modular Edition for PowerEdge MX7000 User's Guide, version 1.10.2, third-party mirror (slot and device profiles; automatic deployment on insert; rip and replace). Read through search excerpts; the page itself refused automated fetches",
+  "publisher": "manualowl.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/in-depth-dell-emc-poweredge-mx-review-hands-on-with-a-woweredge/2/",
+  "label": "ServeTheHome: In-depth Dell EMC PowerEdge MX Review, January 2019 (no midplane, sleds connect directly to fabric modules, fans, six 3 kW supplies)",
+  "publisher": "servethehome.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/dell_emc_launches_poweredge_mx",
+  "label": "StorageReview: Dell EMC Launches PowerEdge MX, August 2018 (no midplane; worldwide availability September 12, 2018). Read through search excerpts",
+  "publisher": "storagereview.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.xbyte.com/content/PDF/poweredge-mx7000-spec-sheet.pdf",
+  "label": null,
+  "publisher": "xbyte.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ }
+]

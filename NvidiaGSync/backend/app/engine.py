@@ -1,0 +1,838 @@
+"""Pure frame-presentation engine for the NVIDIA G-SYNC twin.
+
+``simulate()`` returns the deterministic trace of one stretch of play: 68
+frames with fixed, uneven render times, in six steps. Same purity rule as
+every twin in this repo: no FastAPI, no IO, no timers, no randomness. The
+frontend owns the playback clock.
+
+One list of render times is presented three ways by three small functions
+that share every assumption:
+
+* ``present_tearing``  fixed refresh, V-SYNC off: a finished frame is switched
+  in at once, so a frame that finishes mid-scan tears.
+* ``present_vsync``    fixed refresh, V-SYNC on: a finished frame waits for
+  the next refresh, and the GPU waits with it.
+* ``present_variable`` variable refresh: the display starts its scan when the
+  frame arrives, as long as the previous scan has finished (the ceiling) and
+  the panel has not been left unrefreshed too long (the floor).
+
+The one idea is the pair of hero counters, ``torn_frames`` and
+``ms_waited_for_refresh``: what the variable-refresh path did to frames that
+arrived inside the panel's range. They are computed from the run and are zero
+on every step. The fixed-refresh counterfactuals of the same frames are not
+zero, and neither are the edges: below the floor the display re-scans the old
+frame (low framerate compensation), and above the ceiling a frame arrives
+while a scan is under way and must wait or tear.
+
+All time is integer ticks of 1/72,000 s, so every ledger is exact:
+``elapsed == render + wait`` on every path at every step.
+
+What is sourced and what is not: the 360 Hz ceiling, the 90 frames-a-second
+default floor for G-SYNC Pulsar and its 25% pulse are NVIDIA's published
+figures for the January 2026 Pulsar monitors. The 48 Hz panel floor, every
+render time, the rule low framerate compensation uses to place its repeats,
+and the simplification that a scan takes exactly one ceiling period are the
+twin's own, and are labelled illustrative wherever they are shown.
+"""
+
+from __future__ import annotations
+
+from .leveling import L
+from .models import FrameRecord, FramesState, PathTotals
+
+# --- the clock ----------------------------------------------------------------
+
+#: Ticks per second. Divisible by 360, 240, 144, 120, 90, 60 and 48, so every
+#: refresh period used here is a whole number of ticks.
+TICKS_PER_SECOND = 72_000
+TICKS_PER_MS = 72
+
+# --- the display, as sourced ---------------------------------------------------
+
+#: Maximum refresh rate of the January 2026 G-SYNC Pulsar monitors (NVIDIA).
+MAX_REFRESH_HZ = 360
+#: Frames a second from which Pulsar strobes, by default (NVIDIA).
+PULSAR_MIN_HZ = 90
+#: The backlight pulse lasts a quarter of a frame time (NVIDIA).
+PULSE_DIVISOR = 4
+
+# --- the twin's own numbers (illustrative) --------------------------------------
+
+#: Slowest rate the panel can be left between scans. Illustrative: no figure
+#: was found for the scaler-integrated G-SYNC monitors.
+MIN_REFRESH_HZ = 48
+
+#: One scan at the ceiling rate, in ticks. The twin takes every scan to last
+#: exactly this long (no separate blanking interval).
+SCAN_TICKS = TICKS_PER_SECOND // MAX_REFRESH_HZ          # 200
+#: Longest the panel may go between scan starts.
+HOLD_TICKS = TICKS_PER_SECOND // MIN_REFRESH_HZ          # 1500
+#: Longest frame interval Pulsar strobes for.
+PULSAR_MAX_TICKS = TICKS_PER_SECOND // PULSAR_MIN_HZ     # 800
+
+#: Fixed refresh rates the whole frame list is replayed on, for the table.
+FIXED_TABLE_HZ = (60, 144, 360)
+
+# --- the frames (illustrative render times, in ticks) ---------------------------
+
+#: Twelve frames of exactly two ceiling periods each: 180 frames a second.
+MATCHED = [400] * 12
+#: Sixteen uneven frames between 100 and 250 frames a second.
+UNEVEN = [420, 310, 655, 288, 510, 700, 365, 444, 590, 301, 720, 333, 475, 612, 398, 529]
+#: Eight frames between 25 and 44 frames a second: slower than the floor.
+LOW = [1800, 2100, 1650, 2400, 2880, 1700, 2000, 2100]
+#: Sixteen frames between 379 and 600 frames a second: faster than the ceiling.
+CEILING = [150, 130, 180, 125, 160, 190, 140, 170, 135, 155, 185, 120, 165, 145, 175, 128]
+#: Sixteen frames between 100 and 300 frames a second, each a multiple of four
+#: ticks so a quarter-frame backlight pulse is a whole number of ticks.
+PULSAR = [400, 320, 240, 280, 520, 360, 640, 300, 440, 260, 720, 380, 480, 340, 560, 420]
+
+PHASE_FRAMES: list[tuple[str, list[int]]] = [
+    ("idle", []),
+    ("matched", MATCHED),
+    ("uneven", UNEVEN),
+    ("low", LOW),
+    ("ceiling", CEILING),
+    ("pulsar", PULSAR),
+]
+
+ALL_FRAMES: list[int] = [d for _, frames in PHASE_FRAMES for d in frames]
+
+#: Phases whose frames are meant to sit inside the panel's range.
+IN_RANGE_PHASES = ("matched", "uneven", "pulsar")
+#: The phase in which the backlight strobes.
+PULSAR_PHASES = ("pulsar",)
+
+# --- the map --------------------------------------------------------------------
+
+#: The signal chain, in order, as lit while frames flow.
+CHAIN = ["game", "framebuffer", "output", "cable", "scaler", "tcon", "panel"]
+#: The one region that starts a scan-out.
+TRIGGER = "output"
+
+
+def ms(ticks: int) -> float:
+    """Ticks as milliseconds, for reading. The ledgers are kept in ticks."""
+    return round(ticks / TICKS_PER_MS, 3)
+
+
+def fps(ticks: int) -> float:
+    return round(TICKS_PER_SECOND / ticks, 1)
+
+
+def band_of(render_ticks: int, repeating: bool) -> str:
+    """Where a frame falls against the panel's range.
+
+    ``above``: it finished sooner than one scan takes. ``below``: it took
+    longer than the panel may be left unrefreshed, or it followed such a frame
+    closely enough that the display was still placing repeat scans. ``in``:
+    neither; the display could simply wait for it.
+    """
+    if render_ticks < SCAN_TICKS:
+        return "above"
+    if render_ticks > HOLD_TICKS or repeating:
+        return "below"
+    return "in"
+
+
+# --- three presentations of one frame list ---------------------------------------
+
+def present_tearing(frames: list[int], period: int = SCAN_TICKS) -> list[dict]:
+    """Fixed refresh, V-SYNC off. The display scans every ``period`` ticks on
+    its own clock. The GPU renders back to back and each finished frame is
+    switched in at once. If that instant is not the start of a scan, the scan
+    under way shows the old frame above the switch and the new one below it:
+    a tear, at ``offset / period`` of the way down the screen."""
+    out: list[dict] = []
+    t = 0
+    for d in frames:
+        done = t + d
+        offset = done % period
+        out.append(dict(
+            done=done, flip=done, wait=0, torn=offset != 0,
+            tear_fraction=(offset / period) if offset else None, repeats=0,
+        ))
+        t = done
+    return out
+
+
+def present_vsync(frames: list[int], period: int = SCAN_TICKS) -> list[dict]:
+    """Fixed refresh, V-SYNC on. A finished frame is held until the next scan
+    starts, and the GPU does not begin the next frame until then (two
+    buffers). Nothing tears; every frame waits ``flip - done`` ticks, and the
+    previous frame is re-scanned ``repeats`` times in the meantime."""
+    out: list[dict] = []
+    t = 0
+    prev_flip = 0
+    for d in frames:
+        done = t + d
+        flip = -(-done // period) * period
+        out.append(dict(
+            done=done, flip=flip, wait=flip - done, torn=False,
+            tear_fraction=None, repeats=(flip - prev_flip) // period - 1,
+        ))
+        t = flip
+        prev_flip = flip
+    return out
+
+
+def present_variable(
+    frames: list[int],
+    scan: int = SCAN_TICKS,
+    hold: int = HOLD_TICKS,
+) -> tuple[list[dict], list[int]]:
+    """Variable refresh. The display starts a scan when a frame arrives.
+
+    Two limits apply, and they are the panel's range. A scan takes ``scan``
+    ticks, so a frame that arrives sooner than that after the last scan
+    started has to wait for it to finish (the ceiling). And the panel may not
+    go more than ``hold`` ticks without a scan, so when a frame is late the
+    display scans the previous frame again (the floor).
+
+    Repeat scans are placed by low framerate compensation. If the previous
+    frame interval was longer than ``hold``, the next one is expected to be
+    too, and repeats are spaced at that interval divided by the smallest
+    whole number that brings it inside the range; otherwise a repeat happens
+    only when the hold limit is reached. A frame that arrives while a repeat
+    scan is under way waits for it. That placement rule is the twin's reading
+    of a published behaviour, not a published algorithm.
+
+    Returns the per-frame records and the list of every scan start, so tests
+    can check that no two scans are closer than ``scan`` or further apart
+    than ``hold``. The wait in the records is with V-SYNC on at the edges;
+    with V-SYNC off each waiting frame would be switched in mid-scan instead.
+    """
+    out: list[dict] = []
+    scans: list[int] = [0]  # the desktop's last scan starts at tick 0
+    t = 0
+    prev_flip = 0
+    last_scan = 0
+    predicted = scan
+    for d in frames:
+        done = t + d
+        repeating = predicted > hold
+        if repeating:
+            divisor = -(-predicted // hold)  # smallest n with predicted / n <= hold
+            spacing = predicted // divisor
+        else:
+            spacing = hold
+        repeats = 0
+        while last_scan + spacing < done:
+            last_scan += spacing
+            scans.append(last_scan)
+            repeats += 1
+        earliest = last_scan + scan
+        flip = max(done, earliest)
+        wait = flip - done
+        last_scan = flip
+        scans.append(flip)
+        out.append(dict(
+            done=done, flip=flip, wait=wait, torn=False, tear_fraction=None,
+            repeats=repeats, collided=wait > 0 and repeats > 0,
+            band=band_of(d, repeating), interval=flip - prev_flip,
+        ))
+        t = flip
+        predicted = flip - prev_flip
+        prev_flip = flip
+    return out, scans
+
+
+def strobes(interval_ticks: int) -> bool:
+    """Whether G-SYNC Pulsar pulses the backlight for a frame interval: from
+    90 frames a second up to the panel's maximum (NVIDIA's default)."""
+    return SCAN_TICKS <= interval_ticks <= PULSAR_MAX_TICKS
+
+
+def fixed_refresh_table() -> list[dict]:
+    """The whole frame list on fixed-refresh displays at 60, 144 and 360 Hz."""
+    rows = []
+    for hz in FIXED_TABLE_HZ:
+        period = TICKS_PER_SECOND // hz
+        tearing = present_tearing(ALL_FRAMES, period)
+        vsync = present_vsync(ALL_FRAMES, period)
+        rows.append(dict(
+            refresh_hz=hz,
+            period_ms=ms(period),
+            torn_frames=sum(1 for r in tearing if r["torn"]),
+            ms_waited=ms(sum(r["wait"] for r in vsync)),
+            worst_wait_ms=ms(max(r["wait"] for r in vsync)),
+        ))
+    return rows
+
+
+# --- totals ---------------------------------------------------------------------
+
+def _totals(records: list[dict], frames: list[int], start: int, end: int,
+            with_scans: bool) -> PathTotals:
+    upto = records[:end]
+    step = records[start:end]
+    render = sum(frames[:end])
+    wait = sum(r["wait"] for r in upto)
+    elapsed = upto[-1]["flip"] if upto else 0
+    step_wait = sum(r["wait"] for r in step)
+    repeats = sum(r["repeats"] for r in upto)
+    return PathTotals(
+        frames=end,
+        torn_frames=sum(1 for r in upto if r["torn"]),
+        wait_ticks=wait,
+        ms_waited=ms(wait),
+        render_ticks=render,
+        elapsed_ticks=elapsed,
+        elapsed_ms=ms(elapsed),
+        scans=(end + repeats) if with_scans else None,
+        repeat_scans=repeats if with_scans else None,
+        step_torn_frames=sum(1 for r in step if r["torn"]),
+        step_wait_ticks=step_wait,
+        step_ms_waited=ms(step_wait),
+        step_worst_wait_ms=ms(max((r["wait"] for r in step), default=0)),
+    )
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+# --- the prose --------------------------------------------------------------------
+
+def _describe(phase: str, n: dict) -> tuple[str, str]:
+    """Label and leveled description for a step. ``n`` holds the step's
+    computed numbers, already formatted, so the prose cannot drift from the
+    arithmetic."""
+    if phase == "idle":
+        return "The desktop — the display on its own clock", L(
+            novice=(
+                "Nothing is being drawn yet. Start with how a monitor "
+                "normally works. It redraws its picture from top to bottom "
+                "again and again at a steady beat; this one can do it up to "
+                "360 times a second. Each top-to-bottom pass is called a "
+                "scan, or a refresh. The monitor keeps that beat by itself, "
+                "like a metronome, whether or not the computer has a new "
+                "picture ready. A game does not work to a beat. Its graphics "
+                "processor (GPU) finishes each picture, called a frame, "
+                "whenever the work is done, and some frames take longer "
+                "than others. So there are two clocks, and they do not "
+                "agree. The rest of this page shows the same 68 frames "
+                "handled three ways. All the counters are at zero."
+            ),
+            plain=(
+                "Nothing is being rendered. A display normally scans out "
+                "(redraws the picture top to bottom) on its own fixed "
+                "clock: here up to 360 times a second, one scan every 2.78 "
+                "ms. A game's graphics processor (GPU) finishes frames at "
+                "uneven moments that have nothing to do with that clock. "
+                "The steps that follow push the same 68 frames through "
+                "three arrangements: a fixed refresh that shows each frame "
+                "at once, a fixed refresh that makes each frame wait, and "
+                "variable refresh, where the display waits for the frame. "
+                "Every counter is at zero."
+            ),
+            standard=(
+                "Nothing is being rendered yet. A display scans out on its "
+                "own clock: at 360 Hz it starts a new top-to-bottom scan "
+                "every 2.78 ms whether or not a new frame exists. A game's "
+                "graphics processor (GPU) finishes frames when the work is "
+                "done, at uneven intervals unrelated to that clock. The "
+                "trace renders one list of 68 frames and presents it three "
+                "ways with one model: fixed refresh with V-SYNC (vertical "
+                "synchronisation) off, fixed refresh with V-SYNC on, and "
+                "variable refresh, which is what G-SYNC is. Time is kept in "
+                "ticks of 1/72,000 s so that a 360 Hz scan is exactly 200 "
+                "ticks and every ledger closes without rounding. All "
+                "counters are zero."
+            ),
+            technical=(
+                "Idle. Display free-runs at 360 Hz (200 ticks of 1/72,000 "
+                "s per scan). 68 frames with fixed render times follow, "
+                "presented by present_tearing (fixed, V-SYNC off), "
+                "present_vsync (fixed, V-SYNC on, double-buffered) and "
+                "present_variable (scan on arrival, range 48 to 360 Hz, "
+                "floor illustrative). Counters zero."
+            ),
+            expert=(
+                "Idle, 360 Hz free-run. 68 frames, three presentations, "
+                "integer ticks. Counters zero."
+            ),
+        )
+    if phase == "matched":
+        return "Frames that fit the refresh — nothing to choose", L(
+            novice=(
+                f"The game starts, and for these {n['frames']} frames it is "
+                "lucky: every frame takes exactly 5.56 ms, which is exactly "
+                "two of the monitor's 2.78 ms scans. So every frame is "
+                "finished at the very moment a scan is about to start. "
+                "Nothing has to be cut in half and nothing has to wait. "
+                "Look at the three columns of counters: all three ways of "
+                "showing the frames give the same result, with no torn "
+                "frames and no waiting. This matters for what comes next. "
+                "A fixed beat is not a problem in itself. The problem only "
+                "appears when frames stop landing on the beat, and in real "
+                "games they almost never land on it."
+            ),
+            plain=(
+                f"{n['frames']} frames that each take exactly 5.56 ms, two "
+                "scans of a 360 Hz display. Every frame finishes exactly "
+                "when a scan is due to start, so the fixed-refresh display "
+                "has nothing to decide: no frame is cut by a scan in "
+                "progress and no frame waits. All three presentations "
+                "agree, with 0 torn frames and 0 ms waited. The only "
+                "difference is on the display side: the fixed display "
+                "scans each frame twice, and the variable one scans it "
+                "once and holds it. The trouble starts when frame times "
+                "stop being a multiple of the refresh period."
+            ),
+            standard=(
+                f"{n['frames']} frames at a steady 180 a second: each takes "
+                "400 ticks, exactly two 360 Hz scan periods. Every frame "
+                "completes on a scan boundary, so the fixed-refresh display "
+                "is never asked to choose between tearing and waiting. "
+                "V-SYNC off counts "
+                f"{n['tear_torn']} torn frames, V-SYNC on waits "
+                f"{n['vsync_wait']} ms, and variable refresh does the same. "
+                "The counters are computed, not assumed, and this is the "
+                "case where the computation gives zero everywhere. On the "
+                f"display side the fixed panel re-scans each frame once "
+                f"({n['vsync_repeats']} repeat scans), while the variable "
+                "panel scans each frame once and holds it for 5.56 ms. "
+                "Render times are illustrative."
+            ),
+            technical=(
+                f"{n['frames']} frames x 400 ticks (180 fps) = 2 scan "
+                "periods each; completions land on scan boundaries. Fixed "
+                f"V-SYNC off: {n['tear_torn']} torn. Fixed V-SYNC on: "
+                f"{n['vsync_wait']} ms waited, {n['vsync_repeats']} repeat "
+                "scans. Variable: 0 torn, 0 waited, 0 repeats, scan "
+                "interval 400 ticks. All bands 'in'."
+            ),
+            expert=(
+                "180 fps on 360 Hz: integer ratio, all three paths "
+                "identical, 0 torn, 0 waited."
+            ),
+        )
+    if phase == "uneven":
+        return "Uneven frames — the display waits for the GPU", L(
+            novice=(
+                f"Now the game behaves like a real one. These {n['frames']} "
+                "frames take anywhere from 4 to 10 ms each, with no "
+                "pattern. Follow the three columns. In the first, the "
+                "monitor keeps its own beat and the computer shows each "
+                "frame the instant it is ready. The frame arrives while "
+                "the monitor is partway down the screen, so the top of the "
+                "screen shows the old picture and the bottom shows the new "
+                "one, with a visible line between them. That is called "
+                f"tearing, and it happened to {n['tear_torn']} of the "
+                f"{n['frames']} frames. In the second column the computer "
+                "is told to hold each finished frame until the monitor's "
+                "next beat. Nothing tears, but the frames waited "
+                f"{n['vsync_wait']} ms in total, and what you see lags "
+                "behind what you did. In the third column the monitor "
+                "gives up its beat. It simply waits, and starts drawing "
+                "when the frame arrives. Torn frames: zero. Time waited: "
+                "zero. That is the whole idea of G-SYNC."
+            ),
+            plain=(
+                f"{n['frames']} frames with uneven render times, between "
+                f"{n['slow_fps']} and {n['fast_fps']} frames a second. On "
+                "the fixed 360 Hz refresh with V-SYNC off, each frame is "
+                "shown the moment it finishes, which is almost never the "
+                f"start of a scan: {n['tear_torn']} of {n['frames']} frames "
+                "tear. With V-SYNC on, each finished frame is held for the "
+                f"next scan: no tears, but {n['vsync_wait']} ms of waiting "
+                f"in total and up to {n['vsync_worst']} ms for one frame, "
+                "which is added delay between input and picture. With "
+                "variable refresh the display starts its scan when the "
+                "frame arrives. Every one of these frames lands inside the "
+                "panel's range, so nothing tears and nothing waits."
+            ),
+            standard=(
+                f"{n['frames']} frames with uneven render times between "
+                f"{n['slow_fps']} and {n['fast_fps']} frames a second, all "
+                "inside the panel's 48 to 360 Hz range. On a fixed 360 Hz "
+                "refresh with V-SYNC off, a finished frame is switched in "
+                "at once; the scan under way shows the old frame above the "
+                f"switch and the new one below. {n['tear_torn']} of "
+                f"{n['frames']} frames tear. With V-SYNC on, a finished "
+                "frame is held until the next scan starts and the GPU "
+                f"waits with it: 0 tears, {n['vsync_wait']} ms waited in "
+                f"total, {n['vsync_worst']} ms at worst, and the batch "
+                f"takes {n['vsync_extra']} ms longer. With variable "
+                "refresh the display waits for the GPU and starts each "
+                "scan when the frame arrives: 0 torn frames and 0 ms "
+                "waited, computed from the same model as the other two. "
+                "On a 60 Hz display the same wait would be up to 16.7 ms "
+                "a frame. Render times are illustrative."
+            ),
+            technical=(
+                f"{n['frames']} frames, {n['slow_fps']} to {n['fast_fps']} "
+                "fps, all in band (200 <= interval <= 1500 ticks). Fixed "
+                f"360 Hz, V-SYNC off: {n['tear_torn']} torn (completion "
+                "mod 200 != 0). V-SYNC on: wait = ceil-to-scan minus "
+                f"completion, total {n['vsync_wait']} ms, worst "
+                f"{n['vsync_worst']} ms, GPU blocked, {n['vsync_repeats']} "
+                "repeat scans. Variable: scan start = arrival; tornFrames "
+                "= 0, msWaitedForRefresh = 0, 0 repeats. Ledger: elapsed = "
+                "render + wait on each path."
+            ),
+            expert=(
+                f"In-range jitter. Fixed: {n['tear_torn']} tears or "
+                f"{n['vsync_wait']} ms waited. VRR: 0 / 0."
+            ),
+        )
+    if phase == "low":
+        return "Below the floor — the display repeats frames", L(
+            novice=(
+                f"A heavy scene: these {n['frames']} frames take 23 to 40 "
+                "ms each. Now the waiting monitor meets a limit of its "
+                "own. A liquid-crystal screen cannot hold a picture "
+                "indefinitely; if it is not redrawn often enough the "
+                "picture fades and flickers. This twin's panel must be "
+                "redrawn at least 48 times a second (an illustrative "
+                "figure), so it can wait at most 20.8 ms. When a frame "
+                "takes longer than that, the monitor stops waiting and "
+                "draws the previous frame again, and then goes back to "
+                "waiting. This is called low framerate compensation. It "
+                f"happened {n['var_repeats']} times here. It is not free. "
+                "A redraw takes 2.78 ms and cannot be interrupted, so the "
+                "monitor guesses when the next frame will come and tries "
+                "to keep its redraws clear of that moment. "
+                f"{n['collision_words']} This is the honest edge of the "
+                "idea: the display waits for the GPU, but only for so "
+                "long."
+            ),
+            plain=(
+                f"{n['frames']} slow frames, between {n['slow_fps']} and "
+                f"{n['fast_fps']} frames a second. That is below the "
+                "panel's minimum refresh rate, 48 Hz in this twin "
+                "(illustrative): the panel cannot be left more than 20.8 "
+                "ms without a scan. So the display cannot simply wait. It "
+                "scans the previous frame again, which is called low "
+                "framerate compensation (LFC), and places those repeat "
+                "scans where it expects them to be out of the way of the "
+                f"next frame. It made {n['var_repeats']} repeat scans. "
+                f"{n['collision_words']} The fixed-refresh display still "
+                f"tears {n['tear_torn']} frames or waits "
+                f"{n['vsync_wait']} ms. This step stays on screen longest: "
+                "it is the limit of the idea."
+            ),
+            standard=(
+                f"{n['frames']} frames between {n['slow_fps']} and "
+                f"{n['fast_fps']} frames a second, slower than the panel's "
+                "minimum refresh. A liquid-crystal panel has to be "
+                "rescanned within a hold time or its picture drifts; the "
+                "twin uses 48 Hz, 1,500 ticks, as an illustrative floor. "
+                "Below it the display cannot wait any longer and re-scans "
+                "the previous frame: low framerate compensation (LFC). "
+                "The twin's LFC takes the last frame interval as its "
+                "guess for the next, and spaces repeats at that interval "
+                "divided by the smallest whole number that fits the "
+                f"range. It made {n['var_repeats']} repeat scans. A scan "
+                "cannot be interrupted, so a frame that arrives during a "
+                f"repeat waits for it. {n['collision_words']} That wait is "
+                "counted outside the hero counters, which cover frames "
+                "inside the range and still read zero. The fixed display "
+                f"tears {n['tear_torn']} of these frames or waits "
+                f"{n['vsync_wait']} ms. NVIDIA has described its "
+                "processor-based G-SYNC displays as working from 1 Hz; "
+                "that frame repetition is how such a figure is reached, "
+                "and the placement rule used here, are the twin's reading."
+            ),
+            technical=(
+                f"{n['frames']} frames, {n['slow_fps']} to {n['fast_fps']} "
+                "fps: interval > hold (1,500 ticks, 48 Hz, illustrative). "
+                "LFC: predicted = previous flip interval; if predicted > "
+                "hold, repeat spacing = predicted // ceil(predicted / "
+                "hold), else a forced repeat at hold. Variable path: "
+                f"{n['var_repeats']} repeat scans, {n['collisions_txt']}, "
+                f"{n['var_wait']} ms waited (bounded by one "
+                "scan, 2.78 ms, per frame). Scan intervals stay within "
+                "200 to 1,500 ticks. In-range hero counters unchanged at "
+                f"0. Fixed: {n['tear_torn']} torn or {n['vsync_wait']} ms. "
+                "Longest dwell."
+            ),
+            expert=(
+                f"Below floor: LFC, {n['var_repeats']} repeats, "
+                f"{n['collisions_txt']}, {n['var_wait']} ms. "
+                "In-range counters still 0."
+            ),
+        )
+    if phase == "ceiling":
+        return "Above the ceiling — the old trade returns", L(
+            novice=(
+                f"An easy scene: these {n['frames']} frames take about 2 "
+                "ms each, faster than the monitor can draw. A scan takes "
+                "2.78 ms and cannot be hurried, so each new frame arrives "
+                "while the monitor is still drawing the one before. The "
+                "monitor cannot wait for the GPU now, because the GPU is "
+                "the one that is early. So the old choice comes back. "
+                "Either the finished frame waits until the scan ends, or "
+                "it is shown at once and tears. A setting in the graphics "
+                "driver picks which. This trace uses waiting: the "
+                f"{n['frames']} frames waited {n['var_wait']} ms in total, "
+                "exactly as much as on the fixed display with V-SYNC on, "
+                "because above the ceiling the two are the same thing. "
+                "People who care about delay avoid this by capping the "
+                "game's frame rate a little below 360, so that every "
+                "frame arrives after the scan has finished."
+            ),
+            plain=(
+                f"{n['frames']} fast frames, between {n['slow_fps']} and "
+                f"{n['fast_fps']} frames a second, above the panel's 360 "
+                "Hz maximum. A scan takes 2.78 ms, so each frame arrives "
+                "while the previous scan is still under way and the "
+                "display has nothing to wait for. The fixed-refresh trade "
+                "returns: the frame waits for the scan to finish (V-SYNC "
+                "on in the driver) or is switched in mid-scan and tears "
+                "(V-SYNC off). This trace uses V-SYNC on: "
+                f"{n['var_wait']} ms waited, the same as the fixed display "
+                f"with V-SYNC on. With it off, these {n['mid_scan']} "
+                "frames would tear. A frame-rate cap just below the "
+                "maximum keeps a game out of this region."
+            ),
+            standard=(
+                f"{n['frames']} frames between {n['slow_fps']} and "
+                f"{n['fast_fps']} frames a second, faster than the panel's "
+                "360 Hz ceiling. A scan takes 200 ticks and cannot be "
+                "shortened, so every frame here arrives while a scan is "
+                "under way. The display cannot wait for a GPU that is "
+                "early, and the fixed-refresh trade returns. With V-SYNC "
+                "on in the driver the frame waits for the scan to end: "
+                f"{n['var_wait']} ms in this step, tick for tick what the "
+                f"fixed display with V-SYNC on waits ({n['vsync_wait']} "
+                "ms), because above the ceiling variable refresh is fixed "
+                "refresh at the maximum rate. With V-SYNC off the frame "
+                f"is switched in mid-scan, and all {n['mid_scan']} would "
+                "tear. These waits are counted outside the hero counters, "
+                "which cover frames inside the range and still read zero. "
+                "The usual remedy is a frame-rate cap a few frames a "
+                "second under the ceiling."
+            ),
+            technical=(
+                f"{n['frames']} frames, {n['slow_fps']} to {n['fast_fps']} "
+                "fps: render < scan (200 ticks). Arrival precedes "
+                "last_scan + 200, so flip = last_scan + 200. Variable "
+                f"path, V-SYNC on at the ceiling: {n['var_wait']} ms "
+                f"waited = fixed V-SYNC on ({n['vsync_wait']} ms). V-SYNC "
+                f"off: {n['mid_scan']} mid-scan arrivals would tear. Fixed "
+                f"V-SYNC off: {n['tear_torn']} torn. In-range hero "
+                "counters unchanged at 0."
+            ),
+            expert=(
+                f"Above ceiling: VRR degenerates to V-SYNC at 360 Hz, "
+                f"{n['var_wait']} ms, or {n['mid_scan']} tears. Cap fps."
+            ),
+        )
+    return "G-SYNC Pulsar — the backlight follows the frame", L(
+        novice=(
+            f"Back to ordinary play: {n['frames']} uneven frames, all "
+            "inside the monitor's range, so again nothing tears and "
+            "nothing waits. This step adds the newest part of G-SYNC, "
+            "called Pulsar, which went on sale in January 2026. A "
+            "liquid-crystal screen has a lamp behind it, the backlight, "
+            "that is normally on all the time. Because each frame stays "
+            "lit until the next one, your eye smears anything that moves. "
+            "Pulsar keeps the backlight dark for most of each frame and "
+            "flashes it briefly, for a quarter of the frame time, once "
+            "the frame has been drawn. Moving things look much sharper. "
+            "Flashing a lamp to a steady beat is easy. Here the beat "
+            "changes with every frame, and the flash has to follow it "
+            "without the brightness seeming to waver. In this step the "
+            f"backlight was on for {n['strobe_on']} ms out of "
+            f"{n['strobe_span']} ms, exactly one quarter. NVIDIA says "
+            "Pulsar works from 90 frames a second upward by default; "
+            "below that the flashing would be visible as flicker."
+        ),
+        plain=(
+            f"{n['frames']} uneven frames between {n['slow_fps']} and "
+            f"{n['fast_fps']} frames a second, inside the range: 0 torn, "
+            "0 ms waited, as before. This step turns on G-SYNC Pulsar, "
+            "shipping since January 2026. Instead of staying lit, the "
+            "backlight pulses once per frame for a quarter of the frame "
+            "time, which cuts the smear the eye adds to moving objects "
+            "on a display that holds each frame. The pulse has to follow "
+            "a frame time that changes every frame. Here the backlight "
+            f"was on for {n['strobe_on']} ms of {n['strobe_span']} ms, "
+            "one quarter. NVIDIA's default is that Pulsar works from 90 "
+            "frames a second to the monitor's maximum, so the slow "
+            "frames of the earlier step would not have been strobed."
+        ),
+        standard=(
+            f"{n['frames']} uneven frames between {n['slow_fps']} and "
+            f"{n['fast_fps']} frames a second, inside the range again: 0 "
+            "torn, 0 ms waited. This step enables G-SYNC Pulsar, the "
+            "current addition to G-SYNC, on sale since 7 January 2026 in "
+            "four 27-inch 2560 x 1440, 360 Hz monitors. A display that "
+            "holds each frame until the next is blurred by the eye's own "
+            "tracking; strobing the backlight shortens the time each "
+            "frame is visible. Strobing at a fixed rate is old. Pulsar "
+            "strobes at a rate that changes with every frame: NVIDIA "
+            "describes a pulse lasting 25% of the frame time, fired "
+            "section by section down the backlight before the next "
+            f"scan. In this step the backlight is on for {n['strobe_on']} "
+            f"ms of {n['strobe_span']} ms, exactly a quarter, and all "
+            f"{n['strobed']} scans are strobed. By default Pulsar works "
+            "from 90 frames a second to the maximum, so the frames of "
+            "the below-floor step would not qualify. The 'over 1,000 Hz "
+            "effective motion clarity' figure is NVIDIA's claim. The "
+            "twin treats each pulse as a quarter of the interval just "
+            "measured, which is a simplification."
+        ),
+        technical=(
+            f"{n['frames']} frames, {n['slow_fps']} to {n['fast_fps']} "
+            "fps, all in band and all within the Pulsar window (200 to "
+            "800 ticks, i.e. 360 down to 90 fps, NVIDIA default). "
+            f"Variable path: 0 torn, 0 waited, 0 repeats. {n['strobed']} "
+            "strobed scans; backlight on = interval / 4 per scan, "
+            f"{n['strobe_on']} of {n['strobe_span']} ms; 4 x on-ticks = "
+            "strobed ticks exactly. Rolling-scan sections and the "
+            "brightness compensation NVIDIA describes are not modelled."
+        ),
+        expert=(
+            f"In range + Pulsar: 0 / 0; {n['strobed']} strobed scans, "
+            "25% duty, 90 fps floor (NVIDIA default)."
+        ),
+    )
+
+
+# --- the trace --------------------------------------------------------------------
+
+_CYCLE_COST = {
+    "idle": 1, "matched": 2, "uneven": 3, "low": 5, "ceiling": 2, "pulsar": 3,
+}
+
+_ACTIVE = {
+    "idle": [],
+    "matched": CHAIN,
+    "uneven": CHAIN,
+    "low": CHAIN + ["policy"],
+    "ceiling": CHAIN + ["policy"],
+    "pulsar": CHAIN + ["backlight"],
+}
+
+
+def simulate() -> list[FramesState]:
+    """The full trace: one state per batch of frames."""
+    tearing = present_tearing(ALL_FRAMES)
+    vsync = present_vsync(ALL_FRAMES)
+    variable, _scans = present_variable(ALL_FRAMES)
+
+    # Which frame belongs to which phase.
+    phase_of: list[str] = [p for p, frames in PHASE_FRAMES for _ in frames]
+
+    # Backlight ledger, frame by frame, on the variable-refresh path.
+    strobed_flags = [
+        phase_of[i] in PULSAR_PHASES and strobes(r["interval"])
+        for i, r in enumerate(variable)
+    ]
+
+    states: list[FramesState] = []
+    start = 0
+    prev_elapsed = 0
+    for step, (phase, frames) in enumerate(PHASE_FRAMES):
+        end = start + len(frames)
+        upto = variable[:end]
+        here = variable[start:end]
+
+        in_range = [r for r in upto if r["band"] == "in"]
+        outside = [r for r in upto if r["band"] != "in"]
+
+        strobed_ticks = sum(
+            r["interval"] for r, s in zip(upto, strobed_flags[:end]) if s
+        )
+        steady_ticks = sum(
+            r["interval"] for r, s in zip(upto, strobed_flags[:end]) if not s
+        )
+        step_strobed = sum(
+            r["interval"] for r, s in zip(here, strobed_flags[start:end]) if s
+        )
+
+        f_tear = _totals(tearing, ALL_FRAMES, start, end, with_scans=False)
+        f_vsync = _totals(vsync, ALL_FRAMES, start, end, with_scans=True)
+        f_var = _totals(variable, ALL_FRAMES, start, end, with_scans=True)
+
+        collisions_here = sum(1 for r in here if r["collided"])
+        collision_wait = sum(r["wait"] for r in here if r["collided"])
+        if collisions_here:
+            collision_words = (
+                f"The guess is not always right: {_plural(collisions_here, 'frame')} "
+                f"arrived while a repeat scan was under way and waited "
+                f"{ms(collision_wait)} ms for it to finish."
+            )
+        else:
+            collision_words = "No frame arrived during a repeat scan."
+
+        numbers = dict(
+            frames=len(frames),
+            slow_fps=fps(max(frames)) if frames else 0,
+            fast_fps=fps(min(frames)) if frames else 0,
+            tear_torn=f_tear.step_torn_frames,
+            vsync_wait=f_vsync.step_ms_waited,
+            vsync_worst=f_vsync.step_worst_wait_ms,
+            vsync_repeats=sum(r["repeats"] for r in vsync[start:end]),
+            vsync_extra=ms(
+                (vsync[end - 1]["flip"] - (vsync[start - 1]["flip"] if start else 0))
+                - sum(frames)
+            ) if frames else 0,
+            var_wait=f_var.step_ms_waited,
+            var_repeats=sum(r["repeats"] for r in here),
+            collisions=collisions_here,
+            collisions_txt=_plural(collisions_here, "collision"),
+            collision_words=collision_words,
+            mid_scan=sum(1 for r in here if r["wait"] > 0),
+            strobed=sum(1 for s in strobed_flags[start:end] if s),
+            strobe_on=ms(step_strobed // PULSE_DIVISOR),
+            strobe_span=ms(step_strobed),
+        )
+        label, description = _describe(phase, numbers)
+
+        records = [
+            FrameRecord(
+                index=i,
+                render_ticks=ALL_FRAMES[i],
+                render_ms=ms(ALL_FRAMES[i]),
+                band=variable[i]["band"],
+                tear_fraction=(
+                    round(tearing[i]["tear_fraction"], 4)
+                    if tearing[i]["tear_fraction"] is not None else None
+                ),
+                vsync_wait_ticks=vsync[i]["wait"],
+                variable_wait_ticks=variable[i]["wait"],
+                variable_repeats=variable[i]["repeats"],
+                variable_interval_ticks=variable[i]["interval"],
+                strobed=strobed_flags[i],
+            )
+            for i in range(start, end)
+        ]
+
+        states.append(FramesState(
+            step=step,
+            phase=phase,
+            label=label,
+            description=description,
+            active_regions=list(_ACTIVE[phase]),
+            frames_rendered=end,
+            step_frames=len(frames),
+            step_slowest_fps=numbers["slow_fps"],
+            step_fastest_fps=numbers["fast_fps"],
+            frames_in_range=len(in_range),
+            frames_below_range=sum(1 for r in upto if r["band"] == "below"),
+            frames_above_range=sum(1 for r in upto if r["band"] == "above"),
+            torn_frames=sum(1 for r in in_range if r["torn"]),
+            ms_waited_for_refresh=ms(sum(r["wait"] for r in in_range)),
+            fixed_tearing=f_tear,
+            fixed_vsync=f_vsync,
+            variable=f_var,
+            repeated_scans=sum(r["repeats"] for r in upto),
+            repeat_collisions=sum(1 for r in upto if r["collided"]),
+            ms_waited_outside_range=ms(sum(r["wait"] for r in outside)),
+            torn_frames_if_ceiling_tears=sum(1 for r in upto if r["wait"] > 0),
+            pulsar_enabled=phase in PULSAR_PHASES,
+            strobed_scans=sum(1 for s in strobed_flags[:end] if s),
+            strobed_ticks=strobed_ticks,
+            backlight_on_ticks=steady_ticks + strobed_ticks // PULSE_DIVISOR,
+            frames=records,
+            elapsed_ms=f_var.elapsed_ms,
+            duration_ms=ms(f_var.elapsed_ticks - prev_elapsed),
+            cycle_cost=_CYCLE_COST[phase],
+        ))
+        prev_elapsed = f_var.elapsed_ticks
+        start = end
+    return states

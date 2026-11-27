@@ -1,0 +1,112 @@
+[
+ {
+  "url": "https://infohub.delltechnologies.com/static/media/client/7phukh/57ae5efd-8700-40e4-a268-37a88b6763fc.pdf",
+  "label": "Dell EMC Networking ONIE Technology Guide (PDF, Sept 2019)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://opencomputeproject.github.io/onie/overview/index.html",
+  "label": "ONIE overview: first boot vs subsequent boots (Open Compute Project)",
+  "publisher": "opencomputeproject.github.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-e3200-series",
+  "label": "Dell PowerSwitch E3200 Series product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000199005/dell-emc-networking-os10-install-via-onie-install-fresh-install",
+  "label": "OS10: installing a new image with ONIE (Dell KB)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000207542/dell-networking-n3248-2x100g-port-in-dell-sonic",
+  "label": "N3248/E3248 2x100G port support in OS6, OS10 and Enterprise SONiC (Dell KB)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000263481/dell-networking-enterprise-sonic-getting-started-and-basics-guide",
+  "label": "Enterprise SONiC: Getting Started and Basics (Dell KB)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networking-n3200-series/n3200-on_e3200-on_install_pub/fans?guid=guid-ecdc9695-c620-401a-9c6b-42bf3aa83bda&lang=en-us",
+  "label": "N3200-ON/E3200-ON Installation Guide: fans (three pluggable modules)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networking-n3200-series/n3200-on_e3200-on_install_pub/poe-budget-specifications?guid=guid-20cfc11e-210e-4984-85ad-82e8110525d1&lang=en-us",
+  "label": "N3200-ON/E3200-ON Installation Guide: PoE budget specifications",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/industry-market/dell-powerswitch-e3200-on-series-esg-first-look.pdf",
+  "label": "ESG First Look: Dell PowerSwitch E3200-ON Series (PDF, Dec 2022)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-powerswitch-e3200-specsheet.pdf",
+  "label": "Dell PowerSwitch E3200-ON spec sheet (PDF, Aug 2024)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

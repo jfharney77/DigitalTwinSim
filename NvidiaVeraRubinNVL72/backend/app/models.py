@@ -1,0 +1,252 @@
+"""Data models for the NVIDIA Vera Rubin NVL72 compute-tray digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, matedConnections,
+internalCablesInTray, cfInternalCables, ...), so the React frontend can
+consume responses directly. None of the fields here camelize ambiguously
+(no embedded digits or acronyms), so no explicit aliases are needed. If you
+add one that does, pin it with ``Field(alias=...)`` and check
+``frontend/src/types.ts`` by hand.
+
+The subject is one compute tray of the NVIDIA Vera Rubin NVL72 rack (first
+shown in March 2025 as "Vera Rubin NVL144", a name that counted GPU dies;
+the shipping name counts GPU packages). Its one idea is that the tray has no
+cables inside: every module blind-mates to a printed-circuit midplane. The
+trace therefore carries a connection ledger, and one counter,
+``internal_cables_in_tray``, which exists to be zero and is counted from the
+ledger rather than asserted. Beside it runs a counterfactual: the same
+modules joined the older way, one cable per medium.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel
+
+RegionKind = Literal[
+    "midplane",    # the PCB midplane every module mates to
+    "compute",     # Vera Rubin superchip modules (2 Rubin GPUs + 1 Vera CPU each)
+    "network",     # ConnectX-9 SuperNIC modules in the front bays
+    "dpu",         # the BlueField-4 data processing unit
+    "storage",     # the local NVMe module (illustrative)
+    "management",  # the tray's management controller module (illustrative)
+    "power",       # the power entry board
+    "liquid",      # the tray's internal coolant rail
+    "rackpower",   # rack side: the busbar
+    "rackspine",   # rack side: the NVLink spine (cable cartridges)
+    "rackcoolant", # rack side: the coolant manifold
+    "fabric",      # outside the tray's face: scale-out network cabling
+]
+
+#: Kinds that belong to the rack or the room, not to the tray.
+OUTSIDE_KINDS: frozenset[str] = frozenset(
+    {"rackpower", "rackspine", "rackcoolant", "fabric"}
+)
+#: The two things inside the tray that modules mate to.
+BACKBONE_KINDS: frozenset[str] = frozenset({"midplane", "liquid"})
+
+Medium = Literal["power", "data", "management", "coolant"]
+Carrier = Literal["electrical", "fluid"]
+# ``internal``: a module to the tray's midplane or coolant rail.
+# ``edge``: something in the tray to something outside it.
+ConnectionScope = Literal["internal", "edge"]
+# How the join is made in the design being counted.
+Join = Literal["blindmate", "cable", "hose"]
+Design = Literal["midplane", "cabled"]
+
+AssemblePhase = Literal[
+    "kit",        # parts laid out; nothing seated
+    "midplane",   # the midplane seated in the tray
+    "power",      # the power board mated
+    "compute",    # the two superchip modules mated
+    "frontbays",  # the eleven front-bay modules mated
+    "test",       # every mate verified, the long stage
+    "insert",     # the tray slid into the rack: edge mates
+    "fabric",     # scale-out network cables plugged at the faceplate
+    "run",        # in service
+    "fault",      # one SuperNIC module reports errors
+    "service",    # that module pulled and replaced
+    "returned",   # back in service
+]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class TrayRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    # True for everything inside the tray's sheet metal. The frontend
+    # derives the tray outline from this, so the boundary is data.
+    in_tray: bool = True
+    photo: Photo | None = None
+
+
+class Connection(CamelModel):
+    """One join the drawing stands for. ``scope`` and ``join`` are derived
+    (see ``anatomy.scope_of`` and ``anatomy.join_of``), never hand-labelled.
+    ``join`` is how the Vera Rubin (midplane) design makes it."""
+
+    id: str
+    source: str  # region id
+    target: str  # region id
+    carrier: Carrier
+    # What the join carries. One blind-mate carries all of them; the cabled
+    # counterfactual needs one cable per electrical medium.
+    media: list[Medium]
+    scope: ConnectionScope
+    join: Join
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class TrayAnatomy(CamelModel):
+    """One compute tray and the rack-side things it meets, annotated.
+    ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[TrayRegion]
+    connections: list[Connection] = Field(default_factory=list)
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class AssembleState(CamelModel):
+    """One step of the tray's assembly and service; pure data."""
+
+    step: int
+    phase: AssemblePhase
+    label: str
+    description: str
+    # Region ids lit at this step.
+    active_regions: list[str]
+    # Ids of every connection mated right now (not cumulative: a pulled
+    # module's mate leaves the list until its replacement is seated).
+    mated_connections: list[str]
+    # Parts seated in the tray so far (midplane plus modules), out of 15.
+    parts_seated: int = Field(ge=0)
+    # Module-to-midplane and module-to-rail mates in place right now.
+    internal_mates: int = Field(ge=0)
+    # Every mating action so far, including remakes during service.
+    mates_made_total: int = Field(ge=0)
+    # Cables inside the tray. Exists to be zero; counted from the ledger's
+    # joins under the midplane design, not written down.
+    internal_cables_in_tray: int = Field(ge=0)
+    # Hoses inside the tray, counted the same way.
+    internal_hoses_in_tray: int = Field(ge=0)
+    # The counterfactual: the same seated modules joined one cable per
+    # electrical medium and two hoses per coolant coupling.
+    cf_internal_cables: int = Field(ge=0)
+    cf_internal_hoses: int = Field(ge=0)
+    # Tray-to-rack mates in place (busbar, NVLink spine x2, coolant).
+    edge_mates: int = Field(ge=0)
+    # Network cables plugged into the tray's faceplate. These are real
+    # cables, outside the tray, and the counter is not zero.
+    faceplate_cables: int = Field(ge=0)
+    # Hands-on assembly time so far, seconds: parts seated x seat time.
+    assembly_seconds: int = Field(ge=0)
+    # The counterfactual's: the same seats plus every cable and hose.
+    cf_assembly_seconds: int = Field(ge=0)
+    # Hands-on time to replace the failed module, seconds (0 until service).
+    service_seconds: int = Field(ge=0)
+    cf_service_seconds: int = Field(ge=0)
+    # Internal joins disturbed by the service action.
+    mates_disturbed: int = Field(ge=0)
+    cf_cables_disturbed: int = Field(ge=0)
+    tray_tested: bool
+    tray_in_rack: bool
+    tray_serving: bool
+    # Illustrative clock, seconds since the kit was laid out.
+    elapsed_seconds: int = Field(ge=0)
+    # UI dwell ticks; the long stage (verifying every mate) gets the most.
+    cycle_cost: int = 1
+
+
+class Arithmetic(CamelModel):
+    """The constants the counters are computed from, served so the UI does
+    not hard-code them."""
+
+    seat_seconds: int
+    cable_seconds: int
+    hose_seconds: int
+    parts: int
+    internal_mates: int
+    cf_cables: int
+    cf_hoses: int
+    assembly_seconds: int
+    cf_assembly_seconds: int
+
+
+class AssembleResponse(CamelModel):
+    trace: list[AssembleState]
+    arithmetic: Arithmetic | None = None
+    # The landing page's prose, leveled like every other block of text in
+    # the app (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to rack-scale
+    # systems; spell out jargon (midplane, blind mate, DPU, ...) on first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Regions this category slots into (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

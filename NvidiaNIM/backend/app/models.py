@@ -1,0 +1,254 @@
+"""Data models for the NVIDIA NIM digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, applicationCodeChanges,
+bytesDownloadedOnRestart, ...), so the React frontend can consume responses
+directly.
+
+Alias gotcha (see CLAUDE.md): the camelCase generator mangles names with
+embedded digits or acronyms, so quantities are spelled in words
+(``gpu_memory_gb_each`` -> ``gpuMemoryGbEach``) and every key was checked by
+hand against ``frontend/src/types.ts``. The two hero counters carry explicit
+aliases anyway, so a change to the generator cannot silently rename them.
+
+The subject is one *container start*, not a power-on of hardware: an
+operator runs a NIM image on a host, the container looks at the GPUs it was
+given, selects a model profile from the manifest it shipped with, downloads
+that profile's files into a cache, launches the inference backend and
+reports ready. Then it is restarted, and then the same image is started on
+different hardware. Two counters exist to be zero:
+``bytesDownloadedOnRestart`` and ``applicationCodeChanges``.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel, camel
+
+RegionKind = Literal[
+    "client",      # the application: it knows a URL and a model name
+    "proxy",       # the thin proxy on the external port: the API surface
+    "manifest",    # the model manifest baked into the image: the profiles
+    "selector",    # profile selection: reads the manifest and the GPUs
+    "downloader",  # model download: fetches one profile's files, checks sums
+    "backend",     # the inference backend (vLLM), on a loopback port
+    "gpu",         # the GPUs the container was given
+    "cache",       # the model cache: a host volume mounted into the container
+    "edge",        # the network edge of the host
+    "registry",    # the model source (NGC), reached only to download
+]
+
+# Where a region lives. The renderer outlines the container and the host
+# from this field, so "the cache is not inside the container" is data.
+Zone = Literal["client", "api", "container", "host", "edge", "outside"]
+
+# One image's life in this trace, in order. Phases never regress.
+StartupPhase = Literal[
+    "stopped",    # the image is pulled, the cache is empty, nothing runs
+    "proxy",      # docker run: the proxy listens, the service is not ready
+    "detect",     # the container reads the GPUs it was given
+    "select",     # the profile is chosen from the manifest
+    "download",   # that profile's files are fetched into the cache
+    "load",       # the backend starts and the weights go into GPU memory
+    "ready",      # the readiness probe answers 200
+    "request",    # the first chat completion
+    "restart",    # the container is replaced; the cache is still there
+    "rehost",     # the same image is started on different hardware
+    "unchanged",  # the same request is sent to the second host
+]
+
+Fit = Literal["compatible", "low-memory", "incompatible"]
+
+
+class Photo(CamelModel):
+    """An image; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class StackRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    zone: Zone
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class StackAnatomy(CamelModel):
+    """The application, the container, the host under it and the registry
+    beyond the network edge, annotated. ``width``/``height`` set the
+    viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[StackRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+
+
+class ProfileVerdict(CamelModel):
+    """One manifest profile as the selector saw it on one host."""
+
+    description: str
+    precision: str
+    tensor_parallel: int
+    weights_gb: int
+    # Estimated GPU memory per GPU: weights, KV cache, activations, overhead.
+    estimated_gb_per_gpu: float
+    fit: Fit
+    selected: bool = False
+
+
+class StartupState(CamelModel):
+    """One moment of the container's life; pure data the renderer consumes."""
+
+    step: int
+    phase: StartupPhase
+    label: str
+    description: str
+    # Region ids on the map lit at this step.
+    active_regions: list[str]
+    # Hero counter one: differences between the request the application
+    # sends to the first host and the one it sends to the second. Computed
+    # by diffing the two requests field by field; zero on every step.
+    application_code_changes: int = camel("applicationCodeChanges", ge=0)
+    # Hero counter two: bytes fetched from the registry by a start that
+    # found its profile already in the cache. Computed as the profile's
+    # files minus what the cache holds; zero on every step.
+    bytes_downloaded_on_restart: int = camel("bytesDownloadedOnRestart", ge=0)
+    # Which host this step happens on, and what the container can see there.
+    host: str
+    gpu_count: int = Field(ge=0)
+    gpu_memory_gb_each: int = Field(ge=0)
+    # How many times a container has been started so far, across hosts.
+    container_starts: int = Field(ge=0)
+    # The selector's view at this step. Empty until the GPUs are detected.
+    profiles: list[ProfileVerdict] = Field(default_factory=list)
+    profiles_in_manifest: int = Field(ge=0)
+    profiles_compatible: int = Field(ge=0)
+    # The profile this start chose; "" until selection has run.
+    selected_profile: str = ""
+    # The byte ledger of the current start, in whole gigabytes. Once the
+    # download stage has passed, downloaded + from cache == profile files.
+    profile_files_gb: int = Field(ge=0)
+    downloaded_this_start_gb: int = Field(ge=0)
+    served_from_cache_gb: int = Field(ge=0)
+    # What this host's cache volume holds, and everything ever downloaded
+    # to it. With no eviction they are equal.
+    cache_gb: int = Field(ge=0)
+    downloaded_total_gb: int = Field(ge=0)
+    # Weights resident in GPU memory on this host.
+    weights_in_gpu_memory_gb: int = Field(ge=0)
+    # The two probes and the two processes.
+    proxy_up: bool = False
+    backend_up: bool = False
+    live: bool = False
+    ready: bool = False
+    # Requests answered so far, and the request sent at this step, if any.
+    requests_served: int = Field(ge=0)
+    request_path: str = ""
+    request_model: str = ""
+    # Seconds from ``docker run`` to ready for the current start (0 until
+    # it is ready), and a running clock over the whole trace. Illustrative.
+    # (Not named ``elapsed_seconds``: the clock holds still on the steps
+    # where nothing is started, and the shared trace check reserves that
+    # name for a clock that always advances.)
+    seconds_to_ready: float = Field(ge=0)
+    clock_seconds: float = Field(ge=0)
+    # UI dwell ticks; the first download gets the most.
+    cycle_cost: int = 1
+
+
+class StartSummary(CamelModel):
+    """One container start, for the ledger."""
+
+    host: str
+    gpus: str
+    selected_profile: str
+    profile_files_gb: int
+    downloaded_gb: int
+    served_from_cache_gb: int
+    seconds_to_ready: float
+
+
+class Ledger(CamelModel):
+    """The two claims as arithmetic over the trace. Illustrative sizes and
+    timings; the comparison itself is computed."""
+
+    starts: list[StartSummary]
+    # The request the application sends, on each host.
+    request_on_first_host: dict
+    request_on_second_host: dict
+    fields_compared: int
+    application_code_changes: int = camel("applicationCodeChanges", ge=0)
+    profiles_chosen: list[str]
+    bytes_downloaded_on_restart: int = camel("bytesDownloadedOnRestart", ge=0)
+    # What the same restart fetches when the cache is not a mounted volume.
+    bytes_downloaded_on_restart_without_volume: int
+
+
+class StartupResponse(CamelModel):
+    trace: list[StartupState]
+    ledger: Ledger
+    intro_title: str = ""
+    intro: str = ""
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

@@ -1,0 +1,112 @@
+[
+ {
+  "url": "https://fullcleared.com/news/alienwares-rtx-5090-gaming-pc-is-now-available/",
+  "label": "Full Cleared — Area-51 availability: three fan sizes all pointing inward, sealed chassis, passive rear exhaust",
+  "publisher": "fullcleared.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://gizmodo.com/alienware-area-51-review-it-would-be-my-forever-case-if-it-didnt-look-so-dated-2000588290",
+  "label": "Gizmodo — Area-51 review: gaskets and fitted panels, no exhaust fans, the added rear fan that made no major difference",
+  "publisher": "gizmodo.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9850x3d.html",
+  "label": "AMD — Ryzen 7 9850X3D product page (listed for reference; not opened when this twin was written)",
+  "publisher": "amd.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/alienware-area-51-gaming-desktop/spd/alienware-area-51-aat2250-gaming-desktop",
+  "label": "Dell — Alienware Area-51 Desktop (AAT2250) product page: dimensions, weight, supply, cooler, slots",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.engadget.com/gaming/pc/alienware-resurrects-its-area-51-desktop-pc-040024043.html",
+  "label": "Engadget — Area-51 launch (January 2025): intake-only fans by size and position, passive exhaust, filters, Dell's 25% / 13% / 45% claims and their baseline, supplies",
+  "publisher": "engadget.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/DIY-friendly-Alienware-Area-51-desktop-gaming-PC-now-packs-latest-Ryzen-7-9850X3D-CPU.1197006.0.html",
+  "label": "Notebookcheck — Area-51 with the Ryzen 7 9850X3D (CES 2026): supplies, memory and storage limits, cooler sizes",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+  "label": "NVIDIA — GeForce RTX 5090 specifications: total graphics power 575 W, 32 GB GDDR7 (Founders Edition or reference design)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-7-9850x3d-review",
+  "label": "Tom's Hardware — Ryzen 7 9850X3D review (listed for reference; not opened when this twin was written)",
+  "publisher": "tomshardware.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tweaktown.com/news/109563/alienware-new-area-51-desktop-gaming-pc-now-has-world-fastest-cpu-amd-9850x3d/index.html",
+  "label": "TweakTown — Area-51 gains the Ryzen 7 9850X3D (January 2026) (listed for reference; not opened when this twin was written)",
+  "publisher": "tweaktown.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.windowscentral.com/hardware/dell/how-dell-designed-area-51-desktop-cooling",
+  "label": "Windows Central — how Dell engineered the Area-51's positive-pressure cooling (listed for reference; not opened when this twin was written)",
+  "publisher": "windowscentral.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

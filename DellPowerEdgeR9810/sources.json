@@ -1,0 +1,83 @@
+[
+ {
+  "url": "https://cloud.watch.impress.co.jp/docs/event/2110149.html",
+  "label": "Impress Cloud Watch (Japanese): 18th-generation PowerEdge, R9810 as the P-core Diamond Rapids model",
+  "publisher": "cloud.watch.impress.co.jp",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://heise.de/-11303892",
+  "label": "heise online: Dell PowerEdge 18th generation (R9810 on Diamond Rapids; no date given for it)",
+  "publisher": "heise.de",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://news.lavx.hu/article/dell-unveils-epyc-venice-based-poweredge-lineup-and-5-8-pb-powerstore-elite-at-dell-technologies-world",
+  "label": null,
+  "publisher": "news.lavx.hu",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.albawaba.net/business/pr/dell-technologies-reimagines-modern-data-1628460",
+  "label": null,
+  "publisher": "albawaba.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~05~dell-technologies-reimagines-the-modern-data-center-for-the-ai-era.htm",
+  "label": "Dell press release, May 19, 2026: R9810 single-socket 2U, Diamond Rapids, 12,800 MT/s, 192 vs 128 cores, available 2027",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-poweredge-r770-review-modular-powerful-and-ai-ready",
+  "label": "StorageReview: Dell PowerEdge R770 review (the two-socket comparison: sockets, cores, memory)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techzine.eu/news/infrastructure/143845/intel-unveils-diamond-rapids-256-cores-on-its-own-18a-p-process/",
+  "label": "Techzine: Intel at Hot Chips 2026 on Diamond Rapids (16 channels at 12,800 MT/s, 128 PCIe Gen6 lanes, up to 256 cores)",
+  "publisher": "techzine.eu",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

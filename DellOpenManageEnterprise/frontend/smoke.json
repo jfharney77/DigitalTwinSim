@@ -1,0 +1,79 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "baseline",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".fleet-table"],
+      "text": ["Telemetry", "Six servers in service, no console"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=stage",
+      "name": "phase-stage",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Updates staged in the job queues: no host reboots"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Fresh inventory: the console reads the servers again"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "OpenManage Enterprise · one console, one baseline, many servers",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Make Compliant: update jobs", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A fleet managed against a baseline", "One console over a fleet"],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/drift-closed-at-the-window",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Drift closed at the window", "A finished job is a claim, not a reading."],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "task",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Idle — a policy loaded, a model resident, nothing sent",
+        "tokens sent to cloud",
+        "actions outside policy"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=queue",
+      "name": "phase-queue",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Queue — two tasks ahead, one token rate",
+        "queue wait"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=refused",
+      "name": "phase-refused",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Refused — the documents stay on the desk",
+        "refused, not executed"
+      ]
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Draft — the work is done on the local model"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Deskside Agentic AI · NVIDIA NemoClaw on a Dell workstation",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Sandbox policy",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Nothing leaves the desk",
+        "A team, a workstation, and an outside"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/nothing-leaves-the-desk",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Refused — the documents stay on the desk",
+        "a denied action is not executed"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

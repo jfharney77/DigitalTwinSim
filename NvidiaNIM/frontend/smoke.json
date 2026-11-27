@@ -1,0 +1,129 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "startup",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Stopped — one image, an empty cache, nothing running",
+        "application code changes",
+        "bytes downloaded on restart"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=select",
+      "name": "phase-select",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".verdicts"
+      ],
+      "text": [
+        "Select — the profile is chosen after the GPU is seen",
+        "vllm-fp8-tp1-pp1",
+        "low memory"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=restart",
+      "name": "phase-restart",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Restart — the cache is still there, nothing is downloaded",
+        "30 · 0 · 30 GB"
+      ]
+    },
+    {
+      "hash": "#step=10",
+      "name": "step-10",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Same request — a different GPU underneath, no code changed",
+        "vllm-bf16-tp2-pp1"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA NIM · one inference microservice on its host",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Profile selection",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The profile is chosen at startup",
+        "One image, and no weights in it"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/profile-chosen-at-startup",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Select — the profile is chosen after the GPU is seen",
+        "The container decides what to run after it sees the GPU"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

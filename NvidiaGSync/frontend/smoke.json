@@ -1,0 +1,116 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "frames",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "torn frames, in range",
+        "The desktop — the display on its own clock"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=uneven",
+      "name": "phase-uneven",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".frame-lanes"
+      ],
+      "text": [
+        "Uneven frames — the display waits for the GPU",
+        "16 of 16 frames tear",
+        "The same frames, three ways"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Below the floor — the display repeats frames",
+        "13 repeat scans"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA G-SYNC · variable refresh rate",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "The refresh range",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The display waits for the GPU",
+        "Two clocks that do not agree"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/display-waits-for-the-gpu",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Uneven frames — the display waits for the GPU",
+        "Milliseconds waited for a refresh: 0"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

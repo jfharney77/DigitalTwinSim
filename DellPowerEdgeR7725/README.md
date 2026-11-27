@@ -1,0 +1,165 @@
+# DellPowerEdgeR7725 — memory outside the DIMM slots
+
+Same architecture as the other twins in this repo, applied to the **Dell
+PowerEdge R7725**: a 2U two-socket server on AMD EPYC 9005 (up to 192 cores
+and 500 W per socket), with twelve DDR5 memory channels per socket at one DIMM
+per channel, so 24 RDIMM slots and a 6 TB maximum; up to 40 E3.S Gen5 NVMe
+drives; up to eight PCIe Gen5 slots; iDRAC10. Announced October 2024 and
+shipping.
+
+The one idea: **memory outside the 24 slots.** With up to 384 cores sharing 24
+slots, DIMM slots are what runs out. Dell's **CXL Memory Expansion Add-In
+Card** is a CXL 2.0 Type 3 (memory-only) device: a full-height, half-length
+PCIe card with four RDIMMs behind a CXL controller. Described to the operating
+system as a separate range, its memory comes up as a NUMA node with no
+processors, and applications use it unchanged. It is slower (every access
+crosses the link), so the OS tiers: hot pages stay in DIMMs, cold pages move
+out. **Placement decides speed, not fit** — the same shape of trade as
+`DellProMaxGB300/`'s HBM versus LPDDR5X.
+
+Hero counters: `applicationChanges` (exists to be 0, constrained in the
+model) and `swappedToDiskGb` (0, computed by `place()`); `memoryOnlineGb`
+passes the 6,144 GB slot ceiling to 8,192 GB exactly at CXL enumeration.
+
+**Departure from the assignment, forced by research.** The brief put CXL
+modules in E3.S drive bays. Dell's R7725 documents do not: CXL on this server
+is the add-in card in a PCIe riser slot, and the E3.S bays are described as
+NVMe only. The twin draws the cards in the riser column and says so. The idea
+itself survives, sharpened: Dell's larger supported build (24 x 256 GB plus
+four cards of 4 x 128 GB) is 8,192 GB, which is more than the DIMM slots can
+hold at all.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{ServerView,AnatomyPage,
+           CatalogPage,UseCasePage,MemoryControls,MemoryCounters,LevelControl}.tsx
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8067 background, frontend :5240
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8067`. Trace endpoint is
+  `GET /api/memory` returning `MemoryResponse`. Pages: `/` (trace), `#anatomy`,
+  `#components`, `#usecases`, `#tour`, `#tour/<stepId>`, plus `#phase=<name>` /
+  `#step=N` deep links.
+
+Phases: `off → power → post → enumerate → boot → fill → spill → tier → steady`.
+
+Key invariants (enforced in `backend/tests/`):
+
+- **No application change** — `applicationChanges` is 0 on every step.
+- **Memory online passes the slot ceiling exactly at CXL enumeration** — 0
+  until POST, 6,144 GB (24 x 256 GB, every slot full) after it, 8,192 GB from
+  the step on which the CXL cards first light.
+- **One extra NUMA node, with no processors** — `numaNodes` is 3 and
+  `cpulessNodes` is 1 from boot, and both are checked against the map (the
+  number of bands, and the number of bands covering no processor).
+- **The DIMMs fill first** — nothing is resident in CXL memory while a DIMM
+  page is free.
+- **The workload is larger than the DIMMs and resident anyway** — 7,200 GB
+  (illustrative) as 6,000 GB + 1,200 GB, which is what `place()` computes.
+- **Nothing is swapped, and without CXL something would be** —
+  `swappedToDiskGb` is recomputed from the placement on every step; the same
+  function with no CXL capacity puts 1,200 GB on a swap device.
+- **Tiering changes which pages, not how many** — the split is identical at
+  spill, tier and steady; `hotInCxlGb` goes from the load-order share (400 GB)
+  to 0; `migratedGb` is twice that and moves only in the tier phase.
+- **Placement decides speed, not fit** — `cxlAccessPercent` and
+  `meanAccessNs` are recomputed from the placement: 16.7% and 133 ns after the
+  spill, 2.5% and 105 ns after tiering, 300 ns if everything sat behind the
+  link.
+- **The CXL tier has less bandwidth by link arithmetic** — one DDR5-6400
+  channel outruns one card's x8 link, and 24 channels outrun four cards.
+- **Tiering is the longest stage** (unique max `cycleCost`) — the honest cost:
+  the kernel has to observe page heat before it can sort, and promotion is
+  rate-limited.
+- **CXL pages are always reached across the link**; CXL is dark until
+  firmware enumerates it; fans turn whenever a processor is awake; power
+  stays under one supply of the pair.
+- **Geometry carries the lesson** — each DIMM bank sits directly on its own
+  processor with nothing between; the CXL cards lie outside the DIMM field,
+  behind the link strip, in the riser column; exactly one NUMA band covers no
+  processor and it is the one over the cards; memory areas are drawn in
+  proportion to capacity.
+
+The signature tour step is `memory-outside-the-slots` (trace cursor 3, the
+enumeration step). The longest stage has its own beat,
+`sorting-hot-from-cold`.
+
+## Sourced, illustrative, the twin's reading, unpublished
+
+**Sourced (URLs below, all opened):** 2U, two EPYC 9005, up to 192 cores and
+500 W per socket; 12 channels per socket, 24 RDIMM slots, 6 TB, up to
+6,400 MT/s; DIMM sizes to 256 GB; drive bay options including 40 E3.S; eight
+PCIe Gen5 slots, two OCP NIC 3.0 positions; PSU ratings 800–3,200 W; up to six
+fans, optional DLC; iDRAC10; CXL 2.0 Type 3 only; the add-in card's form
+factor and four RDIMM slots; the two supported builds (24 x 96 GB + 2 cards of
+4 x 96 GB = 3,072 GB; 24 x 256 GB + 4 cards of 4 x 128 GB = 8,192 GB) and
+their rules (native slots fully populated, four DIMMs per card, at most two
+cards per processor, 256 GB not thermally supported on the card); the cards'
+4,400 MT/s running speed; firmware's two presentation modes; Dell's "idle CXL
+latency is up to 300 ns"; Linux's demotion switch, memory-tiering NUMA
+balancing mode and promotion rate limit; CXL memory as a CPU-less NUMA node
+and the ~100 ns DRAM figure (TPP paper).
+
+**Illustrative:** the 7,200 GB workload, its 2,400 GB hot set and 90% access
+share, the 144 GB OS reservation, every wattage and timing, the choice of
+2,400 W supplies, and the latency model itself (a two-point mix of 100 ns and
+300 ns; 300 ns is Dell's upper bound for idle latency, not a measurement of
+this card under load).
+
+**The twin's reading, not documented Dell behaviour:** the Linux tiering
+sequence on this card (it follows the kernel documentation; Dell publishes no
+tiering procedure, and its guide lists CXL features with partial support in
+Ubuntu 24.04); that the trace uses the separate (special-purpose) presentation
+mode; that spilled pages are as hot as the workload on average; the bandwidth
+ceilings (DDR5-6400 channel arithmetic against about 4 GB/s per PCIe Gen5
+lane).
+
+**Unpublished or unverified:** the card's PCIe generation and controller
+(Gen5 is assumed, the generous case); which mixes of GPUs and CXL cards Dell
+supports; the R7715's CXL builds; EPYC 9005 facts are taken from Dell's
+documents because no amd.com page could be opened. Launch date: SiliconANGLE's
+October 2024 announcement coverage was opened; "available November 2024" was
+seen only in search snippets, and the spec sheet's footnote reads "November,
+2025". Dell's two CXL documents disagree: the card's user guide shows only the
+3,072 GB build, the newer technical guide (Rev. A05) adds the 8,192 GB build
+the twin draws.
+
+## Sources (opened)
+
+- Dell, R7725 spec sheet — https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r7725-spec-sheet.pdf
+- Dell, R7725 Technical Guide Rev. A05 — https://www.delltechnologies.com/asset/en-in/products/servers/technical-support/poweredge-r7725-technical-guide.pdf
+- Dell, CXL Memory Expansion Add-In Card User's Guide, introduction — https://www.dell.com/support/manuals/en-us/poweredge-r7725/cxl_user_guide_amd/Introduction?guid=guid-f82c7eb5-7b85-4923-b237-276503cc7262&lang=en-us
+- Dell, CXL card guide, server hardware configuration — https://www.dell.com/support/manuals/en-us/poweredge-r7725/cxl_user_guide_amd/server-hardware-configuration?guid=guid-2ac37950-69db-4267-9d59-4ad2b7c8955f&lang=en-us
+- Dell, CXL card guide, Ubuntu 24.04.01 features (README only) — https://www.dell.com/support/manuals/en-us/poweredge-r7725/cxl_user_guide_amd/ubuntu-240401-features?guid=guid-cac00baa-64ba-46c1-9165-0e6fa66c24bf&lang=en-us
+- Dell, PowerEdge memory page — https://www.dell.com/en-us/work/lp/hmc-poweredge-memory
+- StorageReview, R7725 review — https://www.storagereview.com/review/dell-poweredge-r7725-review-the-swiss-army-knife-of-ai-compute-and-nvme-storage
+- ITPro, R7725 review (fetch was truncated) — https://www.itpro.com/infrastructure/servers-and-storage/dell-poweredge-r7725-review-a-mighty-amd-rack-server-with-an-astonishing-core-density
+- SiliconANGLE, October 2024 announcement (README only) — https://siliconangle.com/2024/10/10/dell-introduces-amd-based-ai-servers-tightens-hugging-face-ties/
+- Linux kernel docs: CXL device types, early boot, DAX driver, reclaim — https://docs.kernel.org/driver-api/cxl/devices/device-types.html , https://docs.kernel.org/driver-api/cxl/linux/early-boot.html , https://docs.kernel.org/driver-api/cxl/linux/dax-driver.html , https://docs.kernel.org/driver-api/cxl/allocation/reclaim.html
+- Linux kernel ABI, demotion_enabled — https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-kernel-mm-numa
+- Linux kernel docs, kernel.numa_balancing — https://docs.kernel.org/admin-guide/sysctl/kernel.html
+- Maruf et al., TPP — https://arxiv.org/abs/2206.02878
+- Sun et al., Demystifying CXL Memory — https://arxiv.org/abs/2303.15375
+
+## Leads not opened (unverified, not cited in the app)
+
+- AMD EPYC 9005 series and EPYC 9965 pages on amd.com (timed out); AMD's EPYC
+  9005 architecture overview PDF (returned an empty shell).
+- Dell R7725 Installation and Service Manual; the older (March 2025) variant
+  of the CXL card user's guide; two topics of the current guide that returned
+  "Data is not available".
+- CXL Consortium: only the "about" page was opened and it does not define
+  Type 3, so no Consortium page is cited.
+- Micron CZ120 and Samsung CMM-D E3.S module pages were opened in research
+  (via StorageReview and Samsung) but are not cited: they are not R7725
+  options.
+
+Cross-references: `DellProMaxGB300/` (the same placement-decides-speed trade
+between two memory pools), `DellPowerEdgeR770/` (the Intel 2U sibling of this
+generation), `DellPowerEdgeR760Thermal/` (what 2U of this density costs in
+heat), `DellIDRAC/` (the controller that wakes first), `GPU/` (memory-bound
+regimes as a roofline).

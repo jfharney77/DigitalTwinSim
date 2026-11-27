@@ -1,0 +1,126 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "fabric",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Racked and cabled, dark",
+        "frames delivered outside a zone"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=zoning",
+      "name": "phase-zoning",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Zoning: each host is told only about its own targets"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".refused-path"
+      ],
+      "text": [
+        "A frame aimed outside its zone goes nowhere",
+        "discarded: no shared zone"
+      ]
+    },
+    {
+      "hash": "#phase=slowdrain",
+      "name": "phase-slowdrain",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Slow drain: one host stops returning credits, a neighbour waits",
+        "700 ms/s"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Connectrix ED-DCX7-8B · Fibre Channel director",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Zoning",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Log in before you speak",
+        "Cabled is not connected"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/nothing-outside-the-zone",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A frame aimed outside its zone goes nowhere",
+        "A device may speak only to what it was zoned with."
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

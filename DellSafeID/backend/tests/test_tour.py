@@ -1,0 +1,174 @@
+"""The narrated tour, checked against this twin's own map and trace. The
+shared rules live in ``twinkit.testing.assert_tour_invariants``; what stays
+here is SafeID's."""
+
+from __future__ import annotations
+
+import pathlib
+
+from fastapi.testclient import TestClient
+
+import app.tour
+from app.anatomy import ANATOMY
+from app.engine import simulate
+from app.leveling import LEVELS, registry
+from app.main import app as api
+from app.tour import SIGNATURE_STEP_ID, TOUR_RESPONSE, build_tour, layer_map
+from twinkit.testing import assert_deterministic, assert_tour_invariants
+
+PUBLIC = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "public"
+TOUR = TOUR_RESPONSE.tour
+STEPS = {s.id: s for s in TOUR.steps}
+BOXES = {r.id: r for r in ANATOMY.regions}
+LINK = BOXES["usb-link"]
+
+
+def test_tour_invariants():
+    assert_tour_invariants(
+        TOUR_RESPONSE,
+        ANATOMY,
+        simulate(),
+        SIGNATURE_STEP_ID,
+        module=app.tour,
+        public_dir=PUBLIC,
+    )
+
+
+def test_tour_is_deterministic():
+    assert_deterministic(lambda: build_tour(ANATOMY))
+
+
+def test_whole_map_first_and_last():
+    steps = TOUR.steps
+    assert 6 <= len(steps) <= 9
+    for s in (steps[0], steps[-1]):
+        assert s.layer_reveal == 0
+        assert (s.camera.w, s.camera.h) == (ANATOMY.width, ANATOMY.height)
+    assert steps[1].layer_reveal > steps[0].layer_reveal
+    assert max(s.layer_reveal for s in steps) == max(layer_map(ANATOMY).values())
+
+
+def test_the_signature_step_is_the_match():
+    """Narration and trace agree at the same moment: the comparison is being
+    made inside the chip and nothing is crossing the link."""
+    trace = simulate()
+    s = trace[STEPS[SIGNATURE_STEP_ID].trace_cursor]
+    assert s.phase == "match"
+    assert s.label == "Matched inside the chip, against a template that never leaves"
+    assert s.crossings == [] and s.credential_bytes_on_host == 0
+
+
+def test_the_signature_step_lights_only_the_chips_side_and_frames_the_dark_link():
+    step = STEPS[SIGNATURE_STEP_ID]
+    for rid in step.region_ids:
+        assert BOXES[rid].x > LINK.x + LINK.w, rid
+    assert set(step.region_ids) == {
+        "fingerprint-reader", "secure-processor", "cv-firmware", "secure-store",
+    }
+    assert "usb-link" not in step.region_ids
+    cam = step.camera
+    for rid in [*step.region_ids, "usb-link"]:
+        r = BOXES[rid]
+        assert cam.x <= r.x + 1e-6 and r.x + r.w <= cam.x + cam.w + 1e-6, rid
+    assert step.layer_reveal == max(layer_map(ANATOMY).values())
+
+
+def test_tour_beats_light_only_what_the_trace_lights():
+    trace = simulate()
+    for step in TOUR.steps:
+        lit = set(trace[step.trace_cursor].active_regions)
+        assert set(step.region_ids) <= lit, step.id
+
+
+def test_the_longest_stage_gets_a_beat():
+    trace = simulate()
+    longest = max(range(len(trace)), key=lambda i: trace[i].cycle_cost)
+    assert longest == STEPS["malware-reads-everything-it-can"].trace_cursor
+    assert trace[longest].host_compromised
+
+
+def test_the_revault_beat_follows_the_compromise_and_names_its_sources():
+    ids = list(STEPS)
+    assert ids.index("what-the-wall-does-not-promise") == ids.index("malware-reads-everything-it-can") + 1
+    trace = simulate()
+    step = STEPS["what-the-wall-does-not-promise"]
+    assert trace[step.trace_cursor].phase == "limits"
+    client = TestClient(api)
+    for level in LEVELS:
+        body = client.get(f"/api/tour?level={level}").json()
+        script = next(s["script"] for s in body["tour"]["steps"] if s["id"] == step.id)
+        assert "ReVault" in script, level
+    assert "Cisco Talos" in step.script and "DSA-2025-053" in step.script
+
+
+def test_the_tpm_beat_is_pinned_to_the_tpm_step():
+    trace = simulate()
+    s = trace[STEPS["the-key-lives-in-the-tpm"].trace_cursor]
+    assert s.credential_bytes_in_tpm > 0 and trace[s.step - 1].credential_bytes_in_tpm == 0
+
+
+def test_every_script_is_authored_at_one_three_and_five():
+    reg = registry()
+    for step in TOUR.steps:
+        variants = reg.get(step.script)
+        assert variants is not None, f"{step.id}: script is not wrapped in L()"
+        assert {1, 3, 5} <= set(variants), f"{step.id}: levels {sorted(variants)}"
+        assert len(variants[1]) > len(variants[5]), step.id
+
+
+def test_endpoint_serves_the_tour_at_every_level():
+    client = TestClient(api)
+    base = client.get("/api/tour").json()
+    assert base["tour"]["steps"][0]["id"] == "two-sides-of-one-boundary"
+    assert set(base["layers"]) == {r.id for r in ANATOMY.regions}
+    assert base["mapWidth"] == ANATOMY.width
+    scripts = {}
+    for level in LEVELS:
+        body = client.get(f"/api/tour?level={level}").json()
+        assert [s["id"] for s in body["tour"]["steps"]] == list(STEPS)
+        scripts[level] = [s["script"] for s in body["tour"]["steps"]]
+        assert all(text.strip() for text in scripts[level])
+    assert scripts[3] == [s.script for s in TOUR.steps]
+    assert scripts[1] != scripts[5]
+
+
+def _overlap(cam, r) -> float:
+    w = min(cam.x + cam.w, r.x + r.w) - max(cam.x, r.x)
+    h = min(cam.y + cam.h, r.y + r.h) - max(cam.y, r.y)
+    return max(w, 0) * max(h, 0)
+
+
+def test_every_lit_region_is_on_camera():
+    for step in TOUR.steps:
+        for rid in step.region_ids:
+            r = BOXES[rid]
+            assert _overlap(step.camera, r) >= (r.w * r.h) / 5 - 1e-6, (step.id, rid)
+
+
+def test_signin_endpoint_serves_the_hero_counter_and_the_ledger():
+    client = TestClient(api)
+    body = client.get("/api/signin?level=1").json()
+    state = body["trace"][6]
+    for key in ("credentialBytesOnHost", "credentialBytesCrossedToHost",
+                "credentialBytesInVault", "credentialBytesInTpm",
+                "referenceBytesOnHost", "sessionBytesOnHost", "templatesEnrolled",
+                "handlesOnHost", "matchResult", "signedIn", "hostCompromised",
+                "malwareReadGb", "credentialBytesFound", "elapsedMs", "cycleCost",
+                "activeRegions", "holdings", "crossings"):
+        assert key in state, key
+    assert state["credentialBytesOnHost"] == 0
+    assert {"regionId", "sizeBytes", "klass"} <= set(state["holdings"][0])
+    assert {"direction", "sizeBytes"} <= set(body["trace"][1]["crossings"][0])
+    assert body["hostMemoryGb"] == 32.0 and body["hostDriveGb"] == 512.0
+    assert [d["id"] for d in body["designs"]] == [
+        "controlvault", "host-matched", "controlvault-unpatched",
+    ]
+    assert {"templateRegion", "matcherRegion", "credentialBytesOnHost"} <= set(body["designs"][0])
+    assert body["introTitle"] and body["intro"]
+
+
+def test_phase_and_level_endpoints_exist():
+    client = TestClient(api)
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/levels").status_code == 200
+    assert client.get("/api/signin?level=9").status_code == 422

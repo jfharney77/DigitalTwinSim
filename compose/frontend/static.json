@@ -9,7 +9,8 @@
       "attack-to-appliance",
       "hostile-sites",
       "factory-fed",
-      "factory-fed-bad-day"
+      "factory-fed-bad-day",
+      "partition-to-pool"
     ]
   },
   "skip": ["/api/run/custom"]

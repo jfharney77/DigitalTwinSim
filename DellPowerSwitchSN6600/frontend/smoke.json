@@ -1,0 +1,59 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "bringup",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc"],
+      "text": ["Telemetry", "Racked, dry and dark", "heat to air"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=verify",
+      "name": "phase-verify",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Flow verified: 45.6 litres a minute, no leaks"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Line rate: 26.4 kW in, 26.4 kW out in coolant, none to air"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "PowerSwitch SN6600-LD · eight switches on one coolant loop", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Liquid cooling in the switch", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["The switch joins the coolant loop", "A rack of switches with no fans in it"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/switch-joins-the-loop",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The switch joins the coolant loop", "The one idea."],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

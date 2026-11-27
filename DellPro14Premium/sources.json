@@ -1,0 +1,112 @@
+[
+ {
+  "url": "https://community.intel.com/t5/Intel-vPro-Platform/CIRA-Not-Connected-When-on-LAN-or-in-BIOS-Pre-OS/m-p/1671057",
+  "label": "Intel community — CIRA not connected on LAN or pre-OS (Wi-Fi out-of-band and Client Control Mode)",
+  "publisher": "community.intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://community.intel.com/t5/Intel-vPro-Platform/Remote-Power-on-via-Manageability-Commander/m-p/532475",
+  "label": "Intel community — remote power-on and the mobile power policy (ME awake in S4/S5 on AC only)",
+  "publisher": "community.intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://device-management-toolkit.github.io/docs/2.29/Tutorials/ocrTutorial",
+  "label": "Device Management Toolkit — One-Click Recovery tutorial (HTTPS boot, WinRE and local PBA targets; HTTPS boot wired-only in 2.27)",
+  "publisher": "device-management-toolkit.github.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://forums.intel.com/s/question/0D50P0000490BO7/confusion-regarding-vpro-amt-and-3g-enabled-devices",
+  "label": "Intel community — vPro/AMT and cellular-connected devices (no provision for cellular)",
+  "publisher": "forums.intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://intel.com/content/www/us/en/developer/articles/technical/an-introduction-to-active-management-technology-wireless-connections.html",
+  "label": "Intel — An introduction to AMT wireless connections",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://open-amt-cloud-toolkit.github.io/docs/2.6/Tutorials/createWiFiConfig",
+  "label": "Open AMT Cloud Toolkit — Wi-Fi configuration (wired and wireless profiles; cellular not supported)",
+  "publisher": "open-amt-cloud-toolkit.github.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/cty/spd/dellpropremium14pa14260",
+  "label": "Dell — Dell Pro 14 Premium (PA14260) product and tech specs page (processor, memory, BE211, ports, battery, weights, panels)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/docs/active-management-technology/developer-guide/2021/wi-fi-connections.html",
+  "label": "Intel — AMT Developers Guide: Wi-Fi connections (profiles, shared IP, firmware takes the radio when the OS is down)",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-launches-new-14-inch-laptop-with-Tandem-OLED-display-and-Intel-Panther-Lake.1251715.0.html",
+  "label": "Notebookcheck — Dell launches new 14-inch laptop with tandem OLED display and Intel Panther Lake (announcement)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-releases-new-14-inch-laptop-globally-with-Intel-Panther-Lake-and-32-GB-RAM.1263979.0.html",
+  "label": "Notebookcheck — PA14260 released globally; tandem OLED not available at launch; processor options and prices (1 April 2026)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

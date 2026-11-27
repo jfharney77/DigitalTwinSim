@@ -20,6 +20,7 @@ from .couplings import c5_wall_watts_to_rackpower as c5
 from .couplings import c6_resilience_to_datadomain as c6
 from .couplings import c7_xr_site_to_fleet as c7
 from .couplings import c8_factory_fed as c8
+from .couplings import c9_mig_partition_to_runai_pool as c9
 from .loader import load_engine
 from .loop import cdu_constants, fixed_point
 from .models import Chart, ChartSeries, CoupledTrace, JoinedTick, Stage
@@ -714,6 +715,110 @@ def c8_gpus(run: EngineRun) -> int:
     return load_engine("PhysicsCompute").engine.gpu_count(run.scenario.config)
 
 
+# --- C9 ----------------------------------------------------------------------------
+
+def _narrative_rows(trace: list) -> list[dict]:
+    """A narrative twin's trace for a stage: the numbers, without the prose
+    and the per-region lists the Couplings page does not draw."""
+    return [{k: v for k, v in row.items() if k not in ("description", "activeRegions")}
+            for row in slim_trace(trace)]
+
+
+def run_c9(chain: Chain) -> CoupledTrace:
+    link = _link(chain, "c9")
+    mig = load_engine("NvidiaMIG").engine
+    runai = load_engine("NvidiaRunAI").engine
+    sizes, per_slice = list(mig.SIZES), int(mig.UNITS_PER_SLICE)
+    mig_trace = mig.simulate()
+    scn, cfg, notes = c9.adapt(
+        mig_trace, chain.scenarios.get("NvidiaRunAI"), dict(link.params),
+        sizes_units=sizes, units_per_slice=per_slice, default_quotas=dict(runai.QUOTAS))
+    state = mig_trace[cfg["migStep"]]
+    snaps = runai.run(scn["policy"], pool_gpus=scn["poolGpus"], quotas=scn["quotas"])
+    seams = c9.check(state, snaps, cfg, sizes_units=sizes, units_per_slice=per_slice)
+    rows = [c9.account(s, cfg["slots"]) for s in snaps]
+    gpus = cfg["gpus"]
+    offered = float(cfg["devicesOffered"])
+    sm_offered = gpus * c9.offered_sm_slices(state, sizes, per_slice)
+    cols: dict[str, list[float]] = {
+        "NvidiaMIG.devices_offered": [offered] * len(rows),
+        "NvidiaRunAI.devices_accounted": [r["allocated"] + r["idle"] for r in rows],
+        "NvidiaRunAI.devices_allocated": [r["allocated"] for r in rows],
+        "NvidiaRunAI.devices_idle": [r["idle"] for r in rows],
+        "NvidiaRunAI.jobs_pending": [r["pending"] for r in rows],
+        "NvidiaMIG.sm_slices_offered": [sm_offered] * len(rows),
+        "NvidiaRunAI.sm_slices_accounted": [r["smBound"] + r["smIdle"] for r in rows],
+        "NvidiaRunAI.sm_slices_idle": [r["smIdle"] for r in rows],
+    }
+    for project in scn["quotas"]:
+        cols[f"NvidiaRunAI.sm_slices_{project}"] = [r["smByProject"].get(project, 0.0) for r in rows]
+        cols[f"NvidiaRunAI.devices_{project}"] = [
+            float(sum(j["gpus"] for j in s["jobs"]
+                      if j["project"] == project and j["status"] in ("running", "terminating")))
+            for s in snaps]
+    timeline = [
+        JoinedTick(t=r["now"], values={k: round(float(v[i]), 4) for k, v in cols.items()})
+        for i, r in enumerate(rows)
+    ]
+    names = {p: name for p, (name, _) in runai.PROJECTS.items()}
+    charts = [
+        Chart(title="Devices across the seam", unit="devices", seam=True, series=[
+            _s("NvidiaMIG.devices_offered", "GPU instances the partition offers (source)", "source"),
+            _s("NvidiaRunAI.devices_accounted", "allocated + idle in the pool (target)", "target"),
+            _s("NvidiaRunAI.devices_allocated", "allocated", "context"),
+            _s("NvidiaRunAI.devices_idle", "idle", "context")]),
+        Chart(title="Compute behind the devices", unit="SM slices", series=[
+            _s("NvidiaMIG.sm_slices_offered", "SM slices the partition offers", "source"),
+            _s("NvidiaRunAI.sm_slices_accounted", "bound + idle", "target"),
+            *[_s(f"NvidiaRunAI.sm_slices_{p}", f"{names[p]} holds", "target") for p in scn["quotas"]],
+            _s("NvidiaRunAI.sm_slices_idle", "idle", "context")]),
+        Chart(title="Devices held per project", unit="devices", series=[
+            *[_s(f"NvidiaRunAI.devices_{p}", names[p], "target") for p in scn["quotas"]]]),
+    ]
+    last = snaps[-1]
+    stages = [
+        Stage(id="NvidiaMIG", component="NvidiaMIG", label="One H100, partitioned", time_unit="s",
+              scenario={}, trace=_narrative_rows(mig_trace),
+              summary={"stepRead": cfg["migStep"], "phaseRead": cfg["migPhase"],
+                       "instancePhases": list(state.instance_phases),
+                       "smSlicesAllocated": state.sm_slices_allocated,
+                       "memoryGbAllocated": state.memory_gb_allocated}),
+        Stage(id="NvidiaRunAI", component="NvidiaRunAI",
+              label=f"Run:ai pool of {cfg['devicesOffered']} devices", time_unit="min",
+              scenario=scn,
+              injected_config={**{k: v for k, v in cfg.items() if k != "slots"},
+                               "poolGpus": scn["poolGpus"], "quotas": scn["quotas"],
+                               "smSlicesPerSlot": [s["smSlices"] for s in cfg["slots"]]},
+              trace=[{"elapsedMinutes": r["now"], "devicesAllocated": r["allocated"],
+                      "devicesIdle": r["idle"], "jobsPending": r["pending"],
+                      "smSlicesBound": r["smBound"], "smSlicesIdle": r["smIdle"]} for r in rows],
+              summary={"policy": scn["policy"], "poolGpus": scn["poolGpus"], "quotas": scn["quotas"],
+                       "allocatedDeviceMinutes": last["ledger"]["allocated"],
+                       "idleDeviceMinutes": last["ledger"]["idle"],
+                       "evictions": sum(j["evictions"] for j in last["jobs"]),
+                       "lostDeviceMinutes": sum(j["lost"] for j in last["jobs"])},
+              log=[{"t": s["now"], "severity": "info", "message": "scheduler touched " + ", ".join(s["touched"])}
+                   for s in snaps if s["touched"]]),
+    ]
+    return CoupledTrace(
+        chain_id=chain.id, title=chain.title, time_unit="min", stages=stages, seams=seams,
+        timeline=timeline, charts=charts,
+        notes=notes + [
+            f"The MIG twin draws one H100. The pool is {gpus} of them, all partitioned the same "
+            "way; that multiplication is the adapter's, not either engine's.",
+            "Run:ai's scheduler in the twin counts devices and treats them as interchangeable. "
+            "The partition's instances are not the same size, so equal device counts can hold "
+            "unequal compute; the second chart shows it.",
+            "The MIG story lasts seconds and the Run:ai day lasts hours. One MIG step fixes the "
+            "pool for the whole day; an instance faulting mid-day is not replayed.",
+            "The day's workloads are Run:ai's own and were written for whole GPUs. Only the "
+            "counts are carried; no claim is made that an eight-device training job suits "
+            "eight GPU instances.",
+        ],
+        estimated_constants=[],
+    )
+
+
 # --- dispatch ----------------------------------------------------------------------
 
 def execute(chain: Chain) -> CoupledTrace:
@@ -721,6 +826,7 @@ def execute(chain: Chain) -> CoupledTrace:
     table: list[tuple[set[str], Callable[[Chain], CoupledTrace]]] = [
         ({"c8"}, run_c8), ({"c1", "c2"}, run_loop), ({"c1"}, run_c1), ({"c3"}, run_c3),
         ({"c4"}, run_c4), ({"c5"}, run_c5), ({"c6"}, run_c6), ({"c7"}, run_c7),
+        ({"c9"}, run_c9),
     ]
     for need, fn in table:
         if need <= kinds and (need == kinds or "c8" in need):

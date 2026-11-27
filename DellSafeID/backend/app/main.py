@@ -1,0 +1,60 @@
+"""FastAPI app: serves the SafeID credential map, the sign-in trace, catalog,
+use cases, and narrated tour. All content is static data + a pure engine — no
+state."""
+
+from __future__ import annotations
+
+from twinkit.api import Level, make_app
+from twinkit.tour import TourResponse
+
+from .anatomy import ANATOMY, SAFEID_INTRO, SAFEID_INTRO_TITLE
+from .catalog import CATALOG
+from .engine import HOST_DRIVE_GB, HOST_MEMORY_GB, design_rows, simulate
+from .leveling import leveled, leveled_all
+from .models import CatalogCategory, SafeIdAnatomy, SignInResponse, UseCase
+from .tour import TOUR_RESPONSE
+from .usecases import USE_CASES
+
+app = make_app(
+    title="Dell SafeID with ControlVault Inside",
+    frontend_port=5261,
+)
+
+
+@app.get("/api/anatomy", response_model=SafeIdAnatomy)
+def get_anatomy(level: int = Level) -> SafeIdAnatomy:
+    return leveled(ANATOMY, level)
+
+
+@app.get("/api/signin", response_model=SignInResponse)
+def get_signin(level: int = Level) -> SignInResponse:
+    return leveled(
+        SignInResponse(
+            trace=simulate(),
+            designs=design_rows(),
+            host_memory_gb=HOST_MEMORY_GB,
+            host_drive_gb=HOST_DRIVE_GB,
+            intro_title=SAFEID_INTRO_TITLE,
+            intro=SAFEID_INTRO,
+        ),
+        level,
+    )
+
+
+@app.get("/api/catalog", response_model=list[CatalogCategory])
+def get_catalog(level: int = Level) -> list[CatalogCategory]:
+    return leveled_all(CATALOG, level)
+
+
+@app.get("/api/usecases", response_model=list[UseCase])
+def get_usecases(level: int = Level) -> list[UseCase]:
+    return leveled_all(USE_CASES, level)
+
+
+@app.get("/api/tour", response_model=TourResponse)
+def get_tour(level: int = Level) -> TourResponse:
+    """The narrated tour: steps, the region-to-layer map, and the map bounds.
+
+    Pure data built once at import (``app/tour.py``); the frontend player owns
+    the clock."""
+    return leveled(TOUR_RESPONSE, level)

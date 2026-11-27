@@ -1,0 +1,130 @@
+[
+ {
+  "url": "https://developer.nvidia.com/blog/integrate-physical-ai-",
+  "label": null,
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/integrate-physical-ai-capabilities-into-existing-apps-with-nvidia-omniverse-libraries/",
+  "label": "NVIDIA Developer blog, 8 April 2026 — Integrate physical AI capabilities into existing apps with Omniverse libraries",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/omniverse",
+  "label": "NVIDIA Developer — Omniverse (libraries, blueprints)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/omniverse/legacy-tools",
+  "label": "NVIDIA Developer — Omniverse Launcher (deprecated) and legacy tools",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/learn-openusd/latest/creating-",
+  "label": null,
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/strength-ordering/what-is-liverps.html",
+  "label": "NVIDIA Learn OpenUSD — What is LIVERPS? (strength ordering)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/omniverse-cloud-apis-industrial-digital-twin",
+  "label": "NVIDIA newsroom, March 2024 — Omniverse Cloud APIs (not opened; read from search excerpts)",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://openusd.org/release/api/class_usd_stage.html",
+  "label": "OpenUSD API — UsdStage (MuteLayer, layer stack)",
+  "publisher": "openusd.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://openusd.org/release/glossary.html",
+  "label": "OpenUSD glossary (opened in part; definitions not reached)",
+  "publisher": "openusd.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.linuxfoundation.org/press/alliance-for-openusd-",
+  "label": null,
+  "publisher": "linuxfoundation.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.linuxfoundation.org/press/alliance-for-openusd-announces-core-specification-1.0-the-universal-language-for-building-3d-worlds",
+  "label": "Linux Foundation, 17 December 2025 — Alliance for OpenUSD announces Core Specification 1.0",
+  "publisher": "linuxfoundation.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

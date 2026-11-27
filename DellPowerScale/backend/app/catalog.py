@@ -188,7 +188,7 @@ CATALOG: list[CatalogCategory] = [
                     "an analytics farm over HDFS, and published to a "
                     "partner over S3 — one copy, four doors. For the full "
                     "object-native version of the trade, this repo's "
-                    "DellObjectScale spec is the counterpart: it gave up "
+                    "DellObjectScale twin is the counterpart: it gave up "
                     "the directory tree, where OneFS kept the tree and "
                     "gave up the volume."
                 ),

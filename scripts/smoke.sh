@@ -24,7 +24,9 @@ field() {  # field <name> <key>
   python3 - "$INDEX" "$1" "$2" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1]))
-m = [c for c in data["components"] if c["name"].lower() == sys.argv[2].lower()]
+want = sys.argv[2].lower()
+m = [c for c in data["components"] if c["name"].lower() == want] or \
+    [c for c in data["components"] if want in [a.lower() for a in c.get("aliases", [])]]
 if not m:
     raise SystemExit("unknown component %r (scripts/dev.sh --list)" % sys.argv[2])
 v = m[0][sys.argv[3]]

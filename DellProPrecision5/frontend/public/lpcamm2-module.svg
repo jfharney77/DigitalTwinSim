@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" font-family="Roboto, Helvetica, Arial, sans-serif">
+  <rect width="400" height="200" fill="#0d1420"/>
+  <!-- mainboard -->
+  <rect x="20" y="130" width="360" height="16" rx="2" fill="#16281a" stroke="#3a6647"/>
+  <text x="200" y="165" fill="#6ab585" font-size="11" text-anchor="middle">mainboard</text>
+  <!-- processor, soldered -->
+  <rect x="40" y="96" width="110" height="26" rx="2" fill="#241f33" stroke="#4a4066"/>
+  <text x="95" y="113" fill="#8a7ab5" font-size="11" text-anchor="middle">processor (soldered)</text>
+  <g fill="#8a7ab5"><circle cx="50" cy="126" r="3"/><circle cx="68" cy="126" r="3"/><circle cx="86" cy="126" r="3"/><circle cx="104" cy="126" r="3"/><circle cx="122" cy="126" r="3"/><circle cx="140" cy="126" r="3"/></g>
+  <!-- compression connector -->
+  <rect x="176" y="120" width="170" height="10" fill="#12282e" stroke="#2e5666"/>
+  <text x="261" y="184" fill="#4fa0c9" font-size="11" text-anchor="middle">compression connector, squeezed between pads</text>
+  <line x1="261" y1="172" x2="261" y2="131" stroke="#4fa0c9" stroke-dasharray="3 3"/>
+  <!-- module board -->
+  <rect x="168" y="108" width="186" height="12" rx="2" fill="#241a2e" stroke="#5a4080"/>
+  <!-- LPDDR5X chips on module -->
+  <rect x="186" y="84" width="66" height="24" rx="2" fill="#2b2412" stroke="#6b5a2b"/>
+  <rect x="270" y="84" width="66" height="24" rx="2" fill="#2b2412" stroke="#6b5a2b"/>
+  <text x="261" y="76" fill="#c9a94f" font-size="11" text-anchor="middle">LPDDR5X chips, soldered to the module</text>
+  <!-- screws -->
+  <g stroke="#9fb0c4" stroke-width="3"><line x1="172" y1="100" x2="172" y2="140"/><line x1="350" y1="100" x2="350" y2="140"/></g>
+  <g fill="#9fb0c4"><rect x="165" y="96" width="14" height="5"/><rect x="343" y="96" width="14" height="5"/></g>
+  <text x="372" y="92" fill="#9fb0c4" font-size="11" text-anchor="end">screws supply the pressure</text>
+  <text x="20" y="24" fill="#c9d4e3" font-size="13">LPCAMM2 in cross-section (schematic, not to scale)</text>
+  <text x="20" y="42" fill="#5a6b82" font-size="10">Illustration by this project — not a Dell product image</text>
+</svg>

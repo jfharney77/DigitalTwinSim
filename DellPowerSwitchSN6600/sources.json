@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://coreweave.com/blog/liquid-cooled-switching-doubles-ai-network-bandwidth-per-rack",
+  "label": "CoreWeave — Liquid-cooled switching doubles AI network bandwidth per rack (SN6600-LD deployment, 16 per 48U rack)",
+  "publisher": "coreweave.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn6000hw/introduction",
+  "label": "NVIDIA Spectrum-6 SN6000 hardware user manual — Introduction (SN6600-LD: fully liquid-cooled, RHS cages, busbar; PSUs and fan units N/A)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn6000hw/liquid-cooled-systems-deployment",
+  "label": "NVIDIA SN6000 hardware user manual — Liquid-cooled systems deployment (nitrogen fill, flood before power, leak check)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn6000hw/liquid-cooling-specifications",
+  "label": "NVIDIA SN6000 hardware user manual — Liquid cooling specifications (PG25, UQD8 v2, 5.7 lpm, 16.5 psi, 340 ml, 17–45 °C)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn6000hw/specifications",
+  "label": "NVIDIA SN6000 hardware user manual — Specifications (size, weight, typical power, 48 VDC, MGX rack)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-powerrack-transforms-ai-infrastructure-with-scalable-compute-networking-storage/",
+  "label": "Dell blog — Dell PowerRack transforms AI infrastructure with scalable compute, networking and storage",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.netsolutionworks.com/powerswitch-sn6600-ld.asp",
+  "label": "Net Solution Works (Dell reseller) — PowerSwitch SN6600-LD listing (2U, 64 × OSFP224, 102.4 Tbps)",
+  "publisher": "netsolutionworks.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techzine.eu/news/infrastructure/141423/dell-announces-ai-factory-expansions-at-dell-technologies-world/",
+  "label": "Techzine — Dell announces AI Factory expansions at Dell Technologies World (May 18, 2026: eight SN6600 per rack, 800 Tb/s, September 2026)",
+  "publisher": "techzine.eu",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

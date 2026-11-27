@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://api.hosted-model.example/v1/chat",
+  "label": null,
+  "publisher": "api.hosted-model.example",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nemoclaw/latest/",
+  "label": "NVIDIA — NemoClaw documentation (what NemoClaw installs, agents, inference providers local and hosted, telemetry)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nemoclaw/latest/user-guide/openclaw/about/overview.md",
+  "label": "NVIDIA — NemoClaw with OpenClaw: overview (sandbox controls, blocked destinations surfaced for operator review, credentials outside the sandbox, early-preview status)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nemoclaw/latest/user-guide/openclaw/security/best-practices",
+  "label": "NVIDIA — NemoClaw security best practices (deny-by-default network policy, operator approval, gateway-routed inference, policy tiers, telemetry, stated limitations)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/openshell/latest/",
+  "label": "NVIDIA — OpenShell documentation (sandboxed agent runtime, declarative YAML policy, which policy domains change at runtime)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://itbrief.co.uk/story/dell-launches-deskside-agentic-ai-for-local-workloads",
+  "label": "IT Brief UK — Dell launches Deskside Agentic AI for local workloads (parameter ranges, Dell Services, the commissioned cost claims, Signal65 and Futurum, executive quotes)",
+  "publisher": "itbrief.co.uk",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://siliconangle.com/?p=757863",
+  "label": "SiliconANGLE — Dell targets enterprise AI execution gap with local agentic AI systems (May 18, 2026: OpenShell described, the billion-token / $3,400 anecdote)",
+  "publisher": "siliconangle.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ai/lp/deskside-agentic-ai",
+  "label": "Dell — Deskside Agentic AI page (tiers, GB10 / GB300 / tower specifications, concurrent agents, software stack, blueprints, services)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techzine.eu/news/devices/141426/dell-brings-agentic-ai-to-your-desk-with-deskside-agentic-ai/",
+  "label": "Techzine — Dell brings agentic AI to your desk with Deskside Agentic AI (May 18, 2026: three workstations, NemoClaw stack, the assumptions behind the cost claim Dell commissioned, availability)",
+  "publisher": "techzine.eu",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

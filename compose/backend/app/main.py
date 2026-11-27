@@ -110,7 +110,7 @@ def get_run(chain: str = "heat-to-cdu") -> CoupledTrace:
 
 @app.get("/api/couplings", response_model=list[CouplingInfo])
 def get_couplings(level: int = Level) -> list[CouplingInfo]:
-    """The eight seams as data: fields, units, time bases, the identity each
+    """The seams as data: fields, units, time bases, the identity each
     one asserts, and the pytest that asserts it."""
     return leveled_all(COUPLINGS, level)
 

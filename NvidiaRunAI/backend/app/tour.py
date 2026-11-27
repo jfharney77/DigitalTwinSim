@@ -1,0 +1,432 @@
+"""Guided tour of the NVIDIA Run:ai twin, as data.
+
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+start on the whole map, go down from the projects and their quotas to the
+pool they share, follow ten GPUs out on loan and eight of them back, and
+come out again on the day's ledger. The frontend player owns the clock;
+nothing here knows about time, IO or the web (AST-checked in
+``tests/test_tour.py``, the same rule as ``engine.py``).
+
+The signature beat is ``borrowed-then-returned``: NLP has asked for GPUs
+inside its own quota, the workload that borrowed them has been evicted, and
+NLP's workload is running on them one minute later. Every claim the scripts
+make is one the engine, the anatomy or ``tests/test_engine.py`` already
+makes; the trace index named in each beat is the step whose description says
+the same thing.
+
+Layers (region id -> layer) ride with the tour rather than on the anatomy
+model, so ``PoolAnatomy`` is unchanged:
+
+    0  the declaration: control plane, scheduler, department, projects, queues
+    1  the supply: the node pool, its nodes and the checkpoint storage
+"""
+
+from __future__ import annotations
+
+from twinkit.tour import (
+    CameraTarget,
+    Tour,
+    TourResponse,
+    TourSource,
+    TourStep,
+    camera_around,
+    whole_map,
+)
+
+from .leveling import L
+from .models import PoolAnatomy
+
+#: The step the tests pin: the product's one idea lives here.
+SIGNATURE_STEP_ID = "borrowed-then-returned"
+
+_DECLARED = 0
+_SUPPLY = 1
+
+_SUPPLY_KINDS = {"pool", "node", "storage"}
+_PROJECTS = ["project-vision", "project-nlp", "project-robotics"]
+_QUEUES = ["queue-vision", "queue-nlp", "queue-robotics"]
+_NODES = ["node-1", "node-2", "node-3", "node-4"]
+
+
+def layer_map(anatomy: PoolAnatomy) -> dict[str, int]:
+    """Every region id -> its layer, derived from the region's kind so a new
+    region lands somewhere sensible without an edit here."""
+    return {
+        r.id: (_SUPPLY if r.kind in _SUPPLY_KINDS else _DECLARED)
+        for r in anatomy.regions
+    }
+
+
+def build_tour(anatomy: PoolAnatomy) -> Tour:
+    """The tour, built from the anatomy so cameras follow the geometry."""
+
+    def frame(*ids: str, pad: float = 2.0) -> CameraTarget:
+        return camera_around(anatomy, ids, pad=pad)
+
+    steps = [
+        TourStep(
+            id="one-pool-three-projects",
+            title="One pool, three projects",
+            script=L(
+                novice=(
+                    "This is a map of three teams sharing 32 GPUs, the "
+                    "chips that train and run AI models. The software in "
+                    "charge is NVIDIA Run:ai. The teams are in the middle "
+                    "of the map and the GPUs are in the four servers "
+                    "below them. Each team has been promised a number of "
+                    "GPUs, called its quota: 12, 12 and 8. Count the "
+                    "servers. There are four, for three teams, and no "
+                    "server has a team's name on it. Keep that in mind. "
+                    "The quota is a promise about how many GPUs a team "
+                    "can have. It does not say which ones, and it is not "
+                    "a wall."
+                ),
+                standard=(
+                    "NVIDIA Run:ai schedules GPU workloads on Kubernetes. "
+                    "This map is one node pool of 32 GPUs shared by three "
+                    "projects, with deserved quotas of 12, 12 and 8. The "
+                    "projects are drawn as wide as their quotas. Below "
+                    "them is one pool band over four identical nodes, "
+                    "and no node boundary sits under a project boundary. "
+                    "Nothing has been submitted yet. The idea to follow "
+                    "is that a quota here is a guarantee and not a fence."
+                ),
+                expert="32 GPUs, 4 nodes, three project queues, quotas 12/12/8. No per-project nodes.",
+            ),
+            camera=whole_map(anatomy),
+            region_ids=[],
+            layer_reveal=_DECLARED,
+            trace_cursor=0,
+            duration_ms=24_000,
+        ),
+        TourStep(
+            id="declared-not-placed",
+            title="Declared in one place, placed by another",
+            script=L(
+                novice=(
+                    "The two blocks at the top are the software. On the "
+                    "left is where an administrator writes down the "
+                    "rules: which teams exist and how many GPUs each is "
+                    "promised. On the right is the scheduler, the part "
+                    "that looks at the waiting jobs and the free GPUs "
+                    "many times a minute and decides what runs where. "
+                    "NVIDIA has published the scheduler as open source "
+                    "software under the name KAI Scheduler, and in "
+                    "October 2026 announced the rest as open source too. "
+                    "The band underneath is a department, a group of "
+                    "teams. Nothing here touches a GPU yet."
+                ),
+                standard=(
+                    "The control plane is where departments, projects "
+                    "and deserved quotas are declared. The scheduler is "
+                    "the only component that binds a workload to a GPU. "
+                    "NVIDIA open-sourced it in April 2025 as KAI "
+                    "Scheduler under Apache 2.0, and in October 2026 "
+                    "announced the full Run:ai platform as open source. "
+                    "Projects sit in a department, which has a quota of "
+                    "its own. DellOpenManageEnterprise/ has the same "
+                    "split one layer down: a declared state, and "
+                    "something that closes the gap to it."
+                ),
+                expert="Control plane declares tenancy and quota; KAI Scheduler (Apache 2.0) binds.",
+            ),
+            camera=frame("control-plane", "kai-scheduler", "dept-research", *_PROJECTS),
+            region_ids=["control-plane", "dept-research", *_PROJECTS],
+            layer_reveal=_DECLARED,
+            trace_cursor=0,
+            duration_ms=24_000,
+        ),
+        TourStep(
+            id="in-quota-first",
+            title="Inside quota comes first",
+            script=L(
+                novice=(
+                    "By nine in the morning four jobs are running. "
+                    "Vision has an app service on 4 GPUs and a training "
+                    "job on 8. That training job needs all 8 at once, "
+                    "so the scheduler gives it all 8 together or none "
+                    "at all. Vision is now using 12, exactly its "
+                    "promise. NLP is using 2 of its 12 and Robotics 4 "
+                    "of its 8. Fourteen GPUs are idle, and nobody is "
+                    "waiting for them. So far, a wall between the teams "
+                    "would change nothing."
+                ),
+                standard=(
+                    "By 09:00 every request has been inside its "
+                    "project's deserved quota, and in-quota requests are "
+                    "what the scheduler allocates first. Vision's 8-GPU "
+                    "distributed training job was bound as a gang: all "
+                    "of its pods together or none. Vision is at 12 of "
+                    "12, NLP at 2 of 12, Robotics at 4 of 8. Eighteen "
+                    "GPUs are allocated and 14 idle, with nothing "
+                    "pending. A static partition is indistinguishable "
+                    "from this so far."
+                ),
+                expert="09:00: all in-quota, one 8-GPU gang. 18 allocated, 14 idle, 0 pending.",
+            ),
+            camera=frame("kai-scheduler", *_PROJECTS, *_QUEUES, "node-pool", *_NODES),
+            region_ids=["kai-scheduler", "node-pool", "project-vision", "node-2", "node-3"],
+            layer_reveal=_SUPPLY,
+            trace_cursor=2,
+            duration_ms=22_000,
+        ),
+        TourStep(
+            id="ten-on-loan",
+            title="Ten GPUs on loan",
+            script=L(
+                novice=(
+                    "By eleven, Vision has asked for 8 more GPUs than "
+                    "its promise and Robotics for 2 more. The GPUs were "
+                    "idle, so both got them. Borrowed GPUs are drawn "
+                    "with a dashed outline. All ten come out of NLP's "
+                    "share, which NLP is not using. There is one "
+                    "condition on borrowing. Only a job that can be "
+                    "stopped and restarted is allowed to do it. With "
+                    "walls between the teams, look at the table: ten "
+                    "GPUs would be idle right now and two jobs would be "
+                    "waiting for them."
+                ),
+                standard=(
+                    "At 11:00 the pool is full. Vision runs 8 GPUs over "
+                    "quota and Robotics 2, and the ten borrowed GPUs "
+                    "equal NLP's ten unused. NVIDIA's documentation "
+                    "gives the two rules: over-quota resources go only "
+                    "to preemptible workloads, and only after every "
+                    "in-quota request is satisfied. The static-partition "
+                    "run of the same demand has 10 GPUs idle and two "
+                    "workloads waiting. Here gpusIdleWhileJobsWait is 0."
+                ),
+                expert="11:00: 32 allocated, 10 borrowed = NLP unused 10. Static: 10 idle, 2 pending.",
+            ),
+            camera=frame(*_PROJECTS, *_QUEUES, "node-pool", *_NODES),
+            region_ids=["kai-scheduler", "node-pool", "project-robotics", "node-4"],
+            layer_reveal=_SUPPLY,
+            trace_cursor=4,
+            duration_ms=24_000,
+        ),
+        TourStep(
+            id="the-owner-returns",
+            title="The owner comes back",
+            script=L(
+                novice=(
+                    "At ten past two NLP submits a job that needs 8 "
+                    "GPUs. That is inside NLP's promise, and every GPU "
+                    "is busy. This is the test of the promise. The "
+                    "scheduler does not ask NLP to wait for someone to "
+                    "finish. It finds the job running on the most "
+                    "borrowed GPUs, which is Vision's sweep with 8, and "
+                    "tells it to stop. The sweep has done 250 minutes "
+                    "of work and last saved at minute 225. Robotics "
+                    "keeps the 2 it borrowed, because NLP asked for "
+                    "only 8."
+                ),
+                standard=(
+                    "At 14:10 NLP submits an 8-GPU job inside its quota "
+                    "with no GPU idle. The scheduler reclaims: an "
+                    "action between projects that takes back resources "
+                    "used over quota. It is not preemption by priority; "
+                    "both workloads are priority 40. The victim is "
+                    "Vision's sweep, 8 GPUs over quota, now "
+                    "terminating. Its last checkpoint is 25 minutes "
+                    "old. Robotics' 2 over-quota GPUs are untouched. "
+                    "With borrowing and no reclaim, NLP would wait "
+                    "here for 230 minutes."
+                ),
+                expert="14:10: in-quota request, 0 idle. Reclaim: v-sweep (8 over quota) terminating.",
+            ),
+            camera=frame("kai-scheduler", *_PROJECTS, *_QUEUES, "node-pool", *_NODES, "checkpoint-store"),
+            region_ids=[
+                "kai-scheduler", "node-pool", "project-nlp", "project-vision",
+                "node-3", "node-4", "queue-nlp", "checkpoint-store",
+            ],
+            layer_reveal=_SUPPLY,
+            trace_cursor=5,
+            duration_ms=26_000,
+        ),
+        TourStep(
+            id=SIGNATURE_STEP_ID,
+            title="Borrowed, then returned",
+            script=L(
+                novice=(
+                    "One minute later the 8 GPUs are back with their "
+                    "owner and NLP's job is running on them. NLP waited "
+                    "one minute for what it was promised. That is what "
+                    "makes lending safe: a team gives up nothing by "
+                    "leaving its GPUs free for others, because it can "
+                    "have them back when it asks. The sweep is not "
+                    "cancelled. It is back in Vision's waiting line. "
+                    "The same GPUs were useful all morning to a team "
+                    "that had no right to them, and useful all "
+                    "afternoon to the team that did."
+                ),
+                standard=(
+                    "At 14:11 the sweep has been evicted to pending and "
+                    "NLP's job is bound to the 8 GPUs it held. The "
+                    "guarantee was honoured after a one-minute wait, "
+                    "and guaranteesViolated never left 0. The sweep is "
+                    "pending with no idle GPU in the pool, so "
+                    "gpusIdleWhileJobsWait is 0 as well. That is the "
+                    "one idea in a single step: the GPUs were lent "
+                    "while their owner did not need them and returned "
+                    "when it did. A quota is a guarantee, not a fence."
+                ),
+                expert="14:11: sweep evicted, NLP bound. Owner wait 1 min. Both hero counters 0.",
+            ),
+            camera=frame("kai-scheduler", *_PROJECTS, *_QUEUES, "node-pool", *_NODES, "checkpoint-store"),
+            region_ids=[
+                "kai-scheduler", "node-pool", "project-nlp", "node-3", "node-4",
+                "project-vision", "queue-vision", "checkpoint-store",
+            ],
+            layer_reveal=_SUPPLY,
+            trace_cursor=6,
+            duration_ms=26_000,
+        ),
+        TourStep(
+            id="lost-since-the-checkpoint",
+            title="The cost: work since the last save",
+            script=L(
+                novice=(
+                    "Now the price, and the borrower pays it. The sweep "
+                    "saves its progress every 45 minutes to the shared "
+                    "disk at the bottom of the map. It had worked 250 "
+                    "minutes and saved 225. The last 25 minutes, on 8 "
+                    "GPUs, are gone: 200 GPU-minutes of work to do "
+                    "again. Run:ai does not save a job's progress for "
+                    "it. A job can be written to save the moment it is "
+                    "told to stop, and it gets 30 seconds for that, or "
+                    "up to 5 minutes if set. This one was not written "
+                    "that way."
+                ),
+                standard=(
+                    "The honest cost is here. The sweep checkpoints "
+                    "every 45 minutes to shared storage; it had 250 "
+                    "minutes of progress and 225 saved, so "
+                    "lostGpuMinutes is 25 x 8 = 200. Run:ai stops and "
+                    "restarts workloads; saving state is the "
+                    "workload's job. NVIDIA documents a signal hook "
+                    "with 30 seconds by default, up to 5 minutes, to "
+                    "save on exit, which this sweep does not use. "
+                    "PhysicsAIFactory/ works out the checkpoint "
+                    "interval for failures; eviction is the same "
+                    "arithmetic."
+                ),
+                expert="Lost: 25 min x 8 GPUs = 200 GPU-min (45-min periodic checkpoints, no exit hook).",
+            ),
+            camera=frame("queue-vision", "node-pool", *_NODES, "checkpoint-store"),
+            region_ids=["queue-vision", "node-3", "node-4", "checkpoint-store"],
+            layer_reveal=_SUPPLY,
+            trace_cursor=6,
+            duration_ms=24_000,
+        ),
+        TourStep(
+            id="resumed-inside-quota",
+            title="Resumed, inside quota this time",
+            script=L(
+                novice=(
+                    "At six in the evening Vision's first training job "
+                    "finishes and frees 8 GPUs. The sweep, which has "
+                    "waited 229 minutes, starts again without anyone "
+                    "resubmitting it. It reads its saved progress from "
+                    "the shared disk and continues from minute 225. "
+                    "This time Vision is using exactly 12, so the "
+                    "sweep is inside the promise and cannot be taken "
+                    "away again. With walls between teams, this would "
+                    "be the first minute the sweep had ever run."
+                ),
+                standard=(
+                    "At 18:00 Vision's training job completes and the "
+                    "sweep, pending for 229 minutes, is bound again in "
+                    "the in-quota pass: Vision is at 4 + 8 = 12. It "
+                    "loads its checkpoint from shared storage, as "
+                    "NVIDIA's documentation says the startup script "
+                    "must, and continues from minute 225. Under the "
+                    "static partition this is the sweep's first start, "
+                    "480 minutes after submission."
+                ),
+                expert="18:00: v-train done; sweep rebinds in-quota from the 225-min checkpoint.",
+            ),
+            camera=frame(*_PROJECTS, *_QUEUES, "node-pool", *_NODES, "checkpoint-store"),
+            region_ids=[
+                "kai-scheduler", "node-pool", "project-vision", "node-2", "node-3",
+                "checkpoint-store",
+            ],
+            layer_reveal=_SUPPLY,
+            trace_cursor=7,
+            duration_ms=22_000,
+        ),
+        TourStep(
+            id="the-days-ledger",
+            title="The day's ledger",
+            script=L(
+                novice=(
+                    "At eight in the evening, add up the day. This way "
+                    "of sharing kept 20,312 GPU-minutes of work. Walls "
+                    "between the teams would have kept 17,440, and one "
+                    "job would never have run. Lending with no taking "
+                    "back would have kept a little more, 20,520, and "
+                    "made NLP wait almost four hours for its own "
+                    "share. Run:ai's price was 200 GPU-minutes of "
+                    "repeated work and a one-minute wait. The numbers "
+                    "come from an invented day. The rules are NVIDIA's."
+                ),
+                standard=(
+                    "At 20:00 the ledger closes exactly: 20,520 "
+                    "GPU-minutes allocated plus 4,440 idle is 32 GPUs "
+                    "times 780 minutes, and the allocated minutes are "
+                    "20,312 useful, 200 lost and 8 held during the "
+                    "eviction. The static partition delivers 17,440 "
+                    "useful; no-reclaim delivers 20,520 and a "
+                    "230-minute wait inside quota. Only this policy "
+                    "holds both counters at 0 on every step. The "
+                    "demand is illustrative; the rules are from "
+                    "NVIDIA's documentation."
+                ),
+                expert="20,312 useful vs 17,440 static vs 20,520 no-reclaim; 200 lost; owner wait 1 vs 230 min.",
+            ),
+            camera=whole_map(anatomy),
+            region_ids=["kai-scheduler", "node-pool", "project-robotics", "node-4"],
+            layer_reveal=_DECLARED,
+            trace_cursor=8,
+            duration_ms=24_000,
+        ),
+    ]
+
+    return Tour(
+        id="nvidia-run-ai-tour",
+        title="A quota is a guarantee, not a fence",
+        intro=L(
+            novice=(
+                "A narrated walk through one day on a shared pool of "
+                "GPUs: three teams, a promise to each, GPUs lent while "
+                "idle and given back when asked for. The picture moves "
+                "by itself and the captions stay on screen. Pause at any "
+                "time to click around the map."
+            ),
+            standard=(
+                "A narrated walk through one day on a pool shared under "
+                "NVIDIA Run:ai, from the projects and their quotas to a "
+                "reclaim and its cost. Pause at any point to explore "
+                "the map; resuming restores the framing."
+            ),
+            expert="Narrated scheduling walk-through. Pause to explore; resume restores framing.",
+        ),
+        steps=steps,
+        photos=[],
+        sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
+    )
+
+
+def build_response(anatomy: PoolAnatomy) -> TourResponse:
+    return TourResponse(
+        tour=build_tour(anatomy),
+        layers=layer_map(anatomy),
+        map_width=anatomy.width,
+        map_height=anatomy.height,
+    )
+
+
+# Built once at import, like ANATOMY: importing the module registers the
+# narration's reading-level variants, which tests/test_leveling.py relies on.
+from .anatomy import ANATOMY  # noqa: E402  (after the builders it feeds)
+
+TOUR_RESPONSE = build_response(ANATOMY)

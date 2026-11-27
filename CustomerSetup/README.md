@@ -1,6 +1,8 @@
 # CustomerSetup — real customer deployments, drawn with this repo's twins
 
-Each folder below documents one publicly reported customer deployment of Dell hardware,
+Each folder below documents one publicly reported customer deployment of Dell hardware
+(two, marked in the table, are NVIDIA-centred deployments with no Dell hardware reported;
+they are here because an NVIDIA twin cites them, and their pages say so in the first line),
 and draws that setup as a diagram built out of the digital twins in this repository.
 Open `index.html` for the gallery, or any folder's `setup.html` directly; each folder's
 `README.md` carries the sources and the honest limits of what was reported.
@@ -19,6 +21,9 @@ per-block basis tags (sourced / inferred / representative) say exactly which is 
 | `Rackspace/` | Rackspace Technology | Managed private clouds — VMware Cloud Foundation on VxRail, PowerStore beside the HCI | VxRail, PowerStore, R760, PrivateCloud |
 | `F1Soft/` | F1Soft (Kathmandu, Nepal) | National payments platform on PowerFlex software-defined storage | PowerFlex, R760, SN6000, CloudIQ |
 | `DoD-FortZero/` | US Department of Defense | Project Fort Zero Target Level zero-trust validation — seven pillars, one policy engine, no perimeter drawn | FortZero, iDRAC, PrivateCloud, R760 |
+| `NERSC-Doudna/` | NERSC, Lawrence Berkeley National Laboratory (Berkeley, CA) | Doudna — Dell PowerEdge XE8812 racks on NVIDIA Vera Rubin NVL4, Quantum-X800 InfiniBand, IBM and VAST storage | XE8812, QuantumX800, IR7000, PhysicsCDU, VeraRubinNVL72, ConnectX8 |
+| `Lambda-QuantumX-Photonics/` | Lambda | Quantum-X Photonics co-packaged-optics switches beside 10,000+ GB300 GPUs. **NVIDIA hardware; the Dell twins are stand-ins** | QuantumXPhotonics, ConnectX8, XE9712, QuantumX800 |
+| `Isambard-3/` | University of Bristol / GW4 (Bristol, UK) | Isambard 3 — 384 Grace CPU Superchip nodes in six air-cooled racks. **Built by HPE, not Dell; only the Grace block is sourced** | GraceCPU, SN6000, Exascale, R760Thermal |
 
 ## Viewing
 

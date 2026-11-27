@@ -71,7 +71,7 @@ def test_health_and_levels_are_the_shared_shapes(client):
 def test_couplings_carry_reading_levels(client):
     novice = client.get("/api/couplings?level=1").json()
     standard = client.get("/api/couplings?level=3").json()
-    assert [c["id"] for c in standard] == [f"c{i}" for i in range(1, 9)]
+    assert [c["id"] for c in standard] == [f"c{i}" for i in range(1, 10)]
     assert novice != standard, "level 1 reads the same as level 3 — nothing is authored"
     for c in standard:
         assert c["identity"] and c["test"] and c["sourceFields"]

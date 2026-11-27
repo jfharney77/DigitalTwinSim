@@ -1,0 +1,57 @@
+[
+ {
+  "url": "https://www.dell.com/en-ie/shop/povw/poweredge-c6615",
+  "label": "Dell PowerEdge C6615 product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/poweredge-c6600-enclosure/resources/manuals",
+  "label": "Dell support: PowerEdge C6600 enclosure manuals",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/servers/technical-support/poweredge-c6620-technical-guide.pdf",
+  "label": "Dell PowerEdge C6620 Technical Guide (C6600 enclosure boards, PSU table, fans, mixed-sled restriction, blank requirements)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/ja-jp/products/servers/technical-support/poweredge-c6615-technical-guide.pdf",
+  "label": "Dell PowerEdge C6615 Technical Guide (Dell-hosted copy)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-poweredge-c6615-server-review",
+  "label": "StorageReview: Dell PowerEdge C6615 Server Review, July 2024 (nodes share only cooling and power; no chassis management; drives cabled per node)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,79 @@
+[
+ {
+  "url": "https://pcmonitors.info/dell/dell-alienware-aw3926qw-165hz-5k-oled-ultrawide/",
+  "label": "PC Monitors — Dell Alienware AW3926QW (1,300 cd/m² at 3% APL, internal power converter, ports)",
+  "publisher": "pcmonitors.info",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://tftcentral.co.uk/news/alienwares-aw3926qw-available-to-buy-now-in-us-uk-and-european-pricing-also-confirmed",
+  "label": "TFTCentral — AW3926QW available to buy in the US, UK and Europe (US $1,099.99 from end of August 2026; £999 and €1,149 from 8 September)",
+  "publisher": "tftcentral.co.uk",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://tftcentral.co.uk/news/dell-release-the-alienware-aw3926qw-with-a-glossy-39-ultrawide-woled-panel-and-rgb-stripe",
+  "label": "TFTCentral — Dell release the Alienware AW3926QW (panel: LG Display 4th-gen four-stack tandem WOLED, RGB stripe; 1,300 nits at 1.5% APL; pixel refresh, pixel shift, AI algorithm; ports)",
+  "publisher": "tftcentral.co.uk",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.club386.com/?p=145425",
+  "label": "Club386 — Alienware reveals 39in 5K2K OLED monitor (ports, 143 PPI, personalised algorithm, True Black 500)",
+  "publisher": "club386.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.jonpeddie.com/reviews/dell-39-inch-hdr-oled-beauty/",
+  "label": "Jon Peddie Research — Dell 39-inch HDR OLED review (October 2026: price, dual mode, peak applies to a small image area)",
+  "publisher": "jonpeddie.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Alienware-AW3926QW-39-inch-OLED-monitor-launches-globally-with-RGB-stripe-tandem-OLED-tech.1394385.0.html",
+  "label": "Notebookcheck — AW3926QW launches globally (prices, 300 nits SDR, 1,300 nits HDR, 99% DCI-P3)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.pcworld.com/article/3151419/alienwares-new-39-inch-oled-monitor-is-a-glorious-ultrawide-monster.html",
+  "label": "PCWorld — Alienware's new 39-inch OLED monitor (Computex announcement, three-year burn-in warranty, launch regions)",
+  "publisher": "pcworld.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

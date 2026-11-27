@@ -1,0 +1,178 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/dtd_tech_advis_en-us.pdf",
+  "label": null,
+  "publisher": "dl.dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://manualzz.com/doc/53669319/dell-trusted-device-security-owner-s-manual",
+  "label": null,
+  "publisher": "manualzz.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/the-secret-sauce-behind-dell-trusted-devices/",
+  "label": "Dell blog, October 2023: The secret sauce behind Dell Trusted Devices (image capture, ME hashes stored off-host, console integrations)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/unpacking-bios-security-built-into-optiplex-latitude-and-precision/",
+  "label": "Dell blog, August 2023: Unpacking BIOS security (why off-host; Boot Guard and BIOS Guard; Indicators of Attack)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000126098/what-is-dell-trusted-device",
+  "label": "Dell support: What is Dell Trusted Device (platforms, Windows 11, Intune and CrowdStrike)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000130811/how-to-run-bios-verification-using-dell-trusted-device",
+  "label": "Dell support: How to run BIOS verification (return codes 0 to 13, result locations; versions through 6.0)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000225839/dell-trusted-device-functionality-impacted-by-insufficient-or-no-network-connectivity",
+  "label": "Dell support: Trusted Device with insufficient or no network (error 13, no image capture, assessment 15 minutes after startup)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-cr/trusted-device/trusted_device-ag",
+  "label": "Dell: Trusted Device Installation and Administrator Guide v8.1 (overview of every feature)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-cr/trusted-device/trusted_device-ag/bios-events-indicators-of-attack?guid=guid-8f0b4d74-793e-499f-b41e-46d9445faa9b&lang=en-us",
+  "label": "Dell guide v8.1: BIOS Events and Indicators of Attack (settings collected every 12 hours, reviewed through a SIEM)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-cr/trusted-device/trusted_device-ag/bios-verification?guid=guid-5ee22b5f-f099-4e1a-ac3d-7dcc1d8a1c77&lang=en-us",
+  "label": "Dell guide v8.1: BIOS Verification (24-hour default, where results are written)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-cr/trusted-device/trusted_device-ag/image-capture?guid=guid-e7f985df-2624-41e2-90e0-4c5f11b4df1a&lang=en-us",
+  "label": "Dell guide v8.1: Image Capture (from memory on a failed check, from the EFI partition, signed files, 200 days)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-cr/trusted-device/trusted_device-ag/intel-me-verification?guid=guid-bac1f4e2-2700-4c45-a5e0-b45aab57401a&lang=en-us",
+  "label": "Dell guide v8.1: Intel ME Verification (after install, at startup, every 24 hours)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-cr/trusted-device/trusted_device-ag/ports?guid=guid-099601ec-6e1b-4068-9fba-7c920de5ad3e&lang=en-us",
+  "label": "Dell guide v8.1: Ports (HTTPS 443 hosts, certificate pinning)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/trusted-device/trusted_device",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-my/solutions/business-solutions/technical-support/dell-trusted-device-application-datasheet.pdf",
+  "label": "Dell: Trusted Device Application solution brief (known-good measurements in Dell's cloud, SHA-512, ME and AMD firmware, image capture)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/en-us/collaterals/unauth/data-sheets/solutions/dell-safebios-datasheet.pdf",
+  "label": "Dell: SafeBIOS data sheet (the on-device feature list; included with commercial PCs; Trusted Device is free)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

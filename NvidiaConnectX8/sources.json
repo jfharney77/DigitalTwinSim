@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://developer.nvidia.com/gpudirect",
+  "label": "NVIDIA Developer — GPUDirect (RDMA gives PCIe devices direct access to GPU memory; the 10X figure is NVIDIA's)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.kernel.org/infiniband/user_verbs.html",
+  "label": "Linux kernel documentation — Userspace verbs access (control through the kernel, fast path with no system call; pinned-memory accounting)",
+  "publisher": "docs.kernel.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html",
+  "label": "NVIDIA — GPU Operator: GPUDirect RDMA and GPUDirect Storage (dma-buf recommended over the legacy nvidia-peermem module)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/connectx8hw/introduction",
+  "label": "NVIDIA — ConnectX-8 SuperNIC user manual, Introduction (800 Gb/s InfiniBand and Ethernet, RDMA and RoCE, PCIe Gen6)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/connectx8hw/specifications",
+  "label": "NVIDIA — ConnectX-8 SuperNIC user manual, Specifications (C8180, C8180L, C8240; OSFP and QSFP112; PCIe Gen6 x16)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/networking-switches-gpu-computing-ai",
+  "label": "NVIDIA newsroom — Quantum-X800 and Spectrum-X800 announcement, March 18, 2024 (ConnectX-8 named as the Quantum-X800 adapter; availability stated for the following year)",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://resource.naddod.com/files/Products-NIC/2025-06-03/connectx-datasheet-connectx-8-supernic-nvidia-3679250-011571.pdf",
+  "label": "NVIDIA — ConnectX-8 SuperNIC datasheet (reseller mirror; read from a search excerpt and a partly legible text layer: up to 48 PCIe lanes, 16 million I/O channels)",
+  "publisher": "resource.naddod.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/networking/products/ethernet/supernic",
+  "label": "NVIDIA — Ethernet SuperNICs product page (up to 800 Gb/s total bandwidth; ConnectX-9 at up to 1.6 Tb/s per GPU)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

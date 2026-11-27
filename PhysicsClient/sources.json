@@ -1,0 +1,125 @@
+[
+ {
+  "url": "https://www.channelpronetwork.com/2026/01/08/dell-revives-xps-brand-new-displays/",
+  "label": null,
+  "publisher": "channelpronetwork.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/reimagining-ai-discrete-npu-power-with-dell-pro-max/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~03~dell-reimagines-commercial-pcs-with-new-sleek-and-powerful-designs.htm",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~1~dell-technologies-at-ces-2026.htm",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.laptopmag.com/laptops/dells-new-laptop-ditches-gpu-for-npu",
+  "label": null,
+  "publisher": "laptopmag.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-is-back-in-the-laptop-game-2026-Dell-Pro-laptops-hands-on.1271200.0.html",
+  "label": null,
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-expands-professional-workstation-portfolio-with-new-precision-and-pro-max-systems",
+  "label": null,
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-max-16-plus-with-qualcomm-aic100-review-excellent-workstation-experimental-accelerator",
+  "label": null,
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.techradar.com/computing/dell-launches-newly-rebranded-laptops-at-ces-2025-to-replace-storied-xps-inspiron-and-other-product-lines",
+  "label": null,
+  "publisher": "techradar.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/laptops/dell-kills-xps-and-optiplex-brands-adopts-apple-inspired-three-tiered-naming-scheme-for-its-pcs",
+  "label": null,
+  "publisher": "tomshardware.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.windowscentral.com/hardware/dell/dell-xps-returns-in-2026-after-rebrand-flop",
+  "label": null,
+  "publisher": "windowscentral.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/brandmap.py"
+  ]
+ }
+]

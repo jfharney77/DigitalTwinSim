@@ -1,0 +1,26 @@
+# DellPowerStoreElite — guidance for this directory
+
+Moved here from the repo-root `CLAUDE.md` so it is loaded only when work happens in this directory. The repo-wide rules (purity, reading levels, tours, smoke tests, static hosting) are in the root file.
+
+## DellPowerStoreElite — mixed-generation modernization twin (twenty-sixth component)
+
+Same architecture as the chassis twins, applied to **Dell PowerStore Elite** (announced Dell Technologies World 2026, GA July 2026): a 3U appliance on Xeon Scalable (+50% cores, PowerStore 5500 vs the 3200T), DDR5, PCIe Gen 5, 40 low-profile E3 NVMe slots (QLC/TLC), up to 5.8 PB effective behind a 6:1 data reduction guarantee, up to 40 front-end ports (64 Gb FC / 100 GbE), and a 200 Gb RDMA node interconnect inside the appliance (the wire between the generations is the Ethernet cluster network). The twist versus the `DellPowerStore/` twin it extends: the trace is not a power-on but a **cluster join** — the one idea is **modernization without migration**, and the hero counter is `downtimeSeconds`, which exists to be 0. See `DellPowerStoreElite/README.md`. Grounded in Dell's May 19, 2026 press release plus TechTarget/StorageNewsletter/DCD launch coverage (carried in the anatomy `sources`).
+
+```
+DellPowerStoreElite/backend/   app/{models,anatomy,engine,catalog,usecases,leveling,main}.py + tests/
+DellPowerStoreElite/frontend/  src/{api,types,level}.ts, App.tsx, components/{ChassisView,AnatomyPage,CatalogPage,UseCasePage,JoinControls,JoinCounters,LevelControl}.tsx
+DellPowerStoreElite/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./DellPowerStoreElite/scripts/start_all.sh` (backend :8047 background, frontend :5220 foreground — the next free ports after PhysicsAIFactory's 8046/5219). Stop: `./DellPowerStoreElite/scripts/stop_all.sh`.
+- Backend tests: `cd DellPowerStoreElite/backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd DellPowerStoreElite/frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8047`. The trace endpoint is `GET /api/join` (not `/api/poweron`), returning `JoinResponse`.
+
+Key points beyond the PowerStore pattern:
+
+- **Join model shapes** (`models.py`): the map stays `ChassisAnatomy`/`ChassisRegion` with the PowerStore twin's exact `RegionKind` set, but the trace is **`JoinState`**: `iopsThousands`, `effectiveTb`, `generationsInCluster` (1→2), and **`downtimeSeconds` (exists to be 0)**.
+- **Join trace** (`engine.py`, pure — AST-checked): phase order `steady→power→join→mesh→rebalance→cutover→repurpose→elite` never regresses. Signature invariants (`test_engine.py`): **downtime is identically zero**; **service never pauses** (IOPS ≥85% of baseline even at the rebalance peak); **the join happens exactly once** and mixed-generation membership is the *end state* — the final step still lights prior-generation hardware; **the live rebalance is the unique longest stage** (the honest cost of "no migration project" is duration, never availability); **3x only after cutover** (pre-cutover pinned ≤1.2x baseline, post-cutover ≥3x — the claim is earned by the sequence); **the mesh carries the migration** (`cluster-mesh` never lights before the `mesh` phase, active on every rebalance step); **effective capacity jumps exactly once, at the join**; Elite nodes wake in `-a`/`-b` lockstep.
+- **Geometry carries the lesson** (`anatomy.py`, stylized 100×70): **two appliances, not one** — the prior-generation 2U array as the top band, the Elite 3U as the bottom band, the Ethernet cluster network (`cluster-mesh`) strictly between. `test_the_generations_are_drawn_as_peers` pins both bands to the same width with the Elite's 40-slot E3 bay drawn larger than the prior 25-slot bay; `test_the_mesh_sits_between_the_generations` pins the interconnect's placement. **No product photos ship** (Elite imagery is too new for clean licensing) — `photo` fields are `None`; tests require credit only when a photo exists.
+- **Catalog (10 categories) and use cases (3) are backend data**: model (PowerStore 1500/5500/9500), processors + dynamic core allocation, DDR5 + Metadata Acceleration (reads up to 70% faster), E3 drives (TLC/QLC; no NVRAM drives — the write cache is SDPM), the 6:1 reduction guarantee, front-end I/O (64G FC 128G-ready / 100GbE 200/400-ready), node interconnect & cluster network (option `cluster-network`), **modernization** (mixed-gen clustering / in-place controller swaps / repurposing — the twin's trace as line items), autonomous ops (95%-less-effort claim, CloudIQ), resilience (replication, Cyber Detect Q3 2026, vaulting). Use cases: a hospital modernizing under a live EHR, nine arrays into one 3U, and a SaaS estate that never migrates again. `test_catalog.py` enforces resolvable ids as elsewhere.
+- Copy spells out vocabulary (E3/EDSFF, RDMA, DRR, QLC/TLC, multipathing) on first use, labels performance/reduction figures as Dell's own claims, and authors the anatomy overview **and all 11 trace steps** at all five reading levels. Cross-references: DellPowerStore (the prior generation this twin joins to), DellPowerScale/DellPowerFlex (the sibling "growth without migration" arguments), DellCyberDetect, DellCloudIQ.

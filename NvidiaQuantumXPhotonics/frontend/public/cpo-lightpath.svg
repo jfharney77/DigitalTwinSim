@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Roboto, Helvetica, Arial, sans-serif">
+  <title>A pluggable port and a co-packaged port, schematically</title>
+  <desc>Schematic illustration by this project. Not an NVIDIA product image.</desc>
+  <rect width="640" height="300" fill="#0d1420"/>
+  <text x="20" y="28" fill="#9fb0c8" font-size="13">Pluggable port</text>
+  <rect x="20" y="42" width="110" height="70" rx="4" fill="#241f33" stroke="#4a4066"/>
+  <text x="75" y="82" fill="#8a7ab5" font-size="12" text-anchor="middle">ASIC</text>
+  <line x1="130" y1="77" x2="440" y2="77" stroke="#c97a6a" stroke-width="3"/>
+  <text x="285" y="66" fill="#c97a6a" font-size="11" text-anchor="middle">14–16 in of board trace · up to 22 dB</text>
+  <rect x="440" y="42" width="120" height="70" rx="4" fill="#2b2412" stroke="#6b5a2b"/>
+  <text x="500" y="72" fill="#c9a94f" font-size="11" text-anchor="middle">cage + module</text>
+  <text x="500" y="90" fill="#c9a94f" font-size="11" text-anchor="middle">DSP · own lasers</text>
+  <line x1="560" y1="77" x2="620" y2="77" stroke="#6ab585" stroke-width="2"/>
+  <text x="590" y="66" fill="#6ab585" font-size="11" text-anchor="middle">fibre</text>
+  <text x="20" y="168" fill="#9fb0c8" font-size="13">Co-packaged port</text>
+  <rect x="20" y="182" width="110" height="70" rx="4" fill="#241f33" stroke="#4a4066"/>
+  <text x="75" y="222" fill="#8a7ab5" font-size="12" text-anchor="middle">ASIC</text>
+  <line x1="130" y1="217" x2="140" y2="217" stroke="#c97a6a" stroke-width="3"/>
+  <rect x="140" y="192" width="70" height="50" rx="4" fill="#1c1f3f" stroke="#5a4fc9"/>
+  <text x="175" y="214" fill="#8f7fff" font-size="10" text-anchor="middle">optical</text>
+  <text x="175" y="228" fill="#8f7fff" font-size="10" text-anchor="middle">engine</text>
+  <text x="135" y="270" fill="#c97a6a" font-size="11" text-anchor="middle">under 0.5 in · about 4 dB</text>
+  <line x1="210" y1="207" x2="520" y2="207" stroke="#6ab585" stroke-width="2"/>
+  <text x="365" y="198" fill="#6ab585" font-size="11" text-anchor="middle">data fibre to a passive connector</text>
+  <rect x="520" y="192" width="40" height="30" rx="3" fill="#16281a" stroke="#3a6647"/>
+  <text x="540" y="211" fill="#6ab585" font-size="10" text-anchor="middle">MPO</text>
+  <line x1="560" y1="207" x2="620" y2="207" stroke="#6ab585" stroke-width="2"/>
+  <line x1="210" y1="232" x2="520" y2="244" stroke="#c9a94f" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="520" y="230" width="40" height="30" rx="3" fill="#2b2412" stroke="#6b5a2b"/>
+  <text x="540" y="249" fill="#c9a94f" font-size="10" text-anchor="middle">laser</text>
+  <text x="365" y="262" fill="#c9a94f" font-size="11" text-anchor="middle">steady laser light in, from a shared source</text>
+  <text x="620" y="292" fill="#5a6b82" font-size="10" text-anchor="end">Schematic by this project — not an NVIDIA product image. Loss figures are NVIDIA's.</text>
+</svg>

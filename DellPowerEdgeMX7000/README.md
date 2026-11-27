@@ -1,0 +1,201 @@
+# DellPowerEdgeMX7000 — a sled is replaced and its identity stays with the slot
+
+Same architecture as the other narrative twins in this repo, applied to the
+**Dell PowerEdge MX7000**: a 7U modular chassis with eight sled bays, nine
+shared fans, up to six pooled 3,000 W power supplies, six I/O module slots in
+three fabrics, and two MX9002m management modules running OpenManage
+Enterprise Modular (OME-Modular). Shipping since September 12, 2018.
+
+This is the narrative companion of `PhysicsMX7000/`, in the way
+`DellPowerEdgeR760/` is the companion of `DellPowerEdgeR760Thermal/`. The
+physics app covers what the sleds share physically: the fan tax, the
+redundancy arithmetic, the power cap. None of that is repeated here. This
+twin covers what a slot owns logically.
+
+## The one idea: the identity belongs to the slot, not the sled
+
+In OME-Modular a server's configuration is captured as a template. A profile
+made from it, with virtual MAC addresses and WWNs reserved from an identity
+pool, can be attached to a **slot**. Dell's user's guide states the result:
+the slot owns the profile and its virtual identities, any server inserted
+into the slot is guaranteed the same profile and identities, and inserting a
+server deploys them automatically. Dell calls the use "rip and replace".
+
+The trace (`GET /api/replace`, nine steps) runs it. Four sleds run with a
+profile on every slot; the sled in slot 3 faults; it is pulled, and the slot
+keeps its profile and its four reserved addresses; a sled with a different
+service tag is seated; the management module deploys the slot's profile to
+it (the long stage); the new sled logs in to Fabric A and Fabric C with the
+addresses the old one used and boots the same SAN volume.
+
+Hero counters, all computed, all zero on every step:
+
+| Counter | How it is counted |
+|---|---|
+| `identitiesChanged` | Each slot's addresses on the wire compared with what the same slot presented on step 0 |
+| `settingsReEntered` | A list of what a replacement needs, walked against what supplies each item (slot profile, Quick Deploy) |
+| `neighboursDisturbed` | Every other slot's state and addresses compared across each transition |
+
+`handsOnActions` ends at 2: one pull, one insert.
+
+The second lesson is in the drawing: the sleds' Fabric A and B mezzanine
+cards mate directly with the I/O modules (Dell's "direct orthogonal
+connectors"), with no midplane. Fabric C is the exception and runs across
+the main distribution board, so the accurate claim is "no midplane for the
+Ethernet fabrics", and the map draws it that way.
+
+## Where research changed the brief
+
+The brief offered two candidate ideas: slot-owned identity, or the
+no-midplane design. Research supported both. Slot-owned identity became the
+trace because it is a sequence with something to count; no-midplane became
+geometry, with one correction to the usual slogan (Fabric C does cross a
+board). Three further corrections to the suggested framing:
+
+- "Nothing else is touched" is true of the chassis, the network and the
+  array. It is not high availability: the workload on the failed sled is
+  down until the swap completes (about 34 minutes in the trace,
+  illustrative). The copy says so.
+- A profile restores configuration and identity, not disk contents. The
+  trace's sleds boot from a SAN volume so that nothing has to be moved; that
+  is the build's choice, and the third use case shows a sled with local boot
+  drives needing a third hands-on action.
+- Reinserting the *same* sled does not redeploy the profile, and Migrate
+  Profile is not offered for slot-based deployment (both from Dell's guide).
+
+## Invariants (`backend/tests/`)
+
+Engine (`test_engine.py`):
+
+- Shared trace invariants, determinism and AST purity from `twinkit.testing`.
+- `identitiesChanged == 0` on every step; the replacement presents exactly
+  the four addresses the original did, from a different service tag; a sled
+  without the profile would score 4 (doctored input).
+- The replacement's factory addresses never reach the fabric: deployment
+  strictly precedes its first login.
+- Sixteen pool identities stay reserved on every step, including while the
+  bay is empty; the count is derived and slots do not overlap.
+- Every slot's profile is lit on every step; with the bay empty, the profile
+  is the only thing lit in lane 3.
+- First and last steps differ in exactly one field: `sledTags`.
+- `settingsReEntered == 0`, with every required setting mapped to a named
+  supplier; removing suppliers makes it count.
+- `neighboursDisturbed == 0`; slots 1, 2 and 4 keep state, tag, addresses and
+  lit regions throughout; the counter counts a doctored disturbance.
+- Fabrics, management, fans and supplies never go dark; Fabric B (unpopulated
+  in this build) never lights.
+- Slot 3 walks `running → failed → empty → standby → deploying → post →
+  booting → running`; the hardware changes exactly once; two hands-on
+  actions.
+- Profile deployment is the unique longest stage.
+
+Geometry (`test_anatomy.py`):
+
+- Each profile sits in its slot's lane, outside the sled and its cards, on
+  the far side from the fabrics.
+- Nothing but Fabric A/B modules is drawn between any sled's mezzanine cards
+  and any Fabric A/B module.
+- The main distribution board lies between every sled's cards and every
+  Fabric C module, and right of every Ethernet module.
+- Four identical lanes; every I/O module spans all of them; two management
+  modules; identity pool with management above the lanes; shared plant below.
+
+Tour (`test_tour.py`): `assert_tour_invariants`, plus the signature step
+`identity-stays-with-the-slot` pinned to the `fabric` trace step by label,
+with the new service tag, the slot's addresses and all three counters at
+zero.
+
+## Layout
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{ChassisView,AnatomyPage,
+           CatalogPage,UseCasePage,ReplaceControls,ReplaceCounters,LevelControl}.tsx
+           public/mx7000-slot-identity.svg (self-made schematic, credited)
+           smoke.json
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./DellPowerEdgeMX7000/scripts/start_all.sh` (backend :8079
+  background, frontend :5252 foreground). Stop:
+  `./DellPowerEdgeMX7000/scripts/stop_all.sh`.
+- Backend tests: `cd DellPowerEdgeMX7000/backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend build: `cd DellPowerEdgeMX7000/frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8079`. Endpoints: `/api/replace`
+  (the trace), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
+  `/api/levels`, `/api/health`; all prose endpoints take `?level=1..5`.
+- Pages: `/` (the replacement), `#anatomy`, `#components`, `#usecases`,
+  `#tour`, `#tour/<stepId>`; deep links `#phase=<name>` and `#step=N`.
+
+The map draws four of the eight bays as lanes (profile, sled, mezzanine
+cards), the I/O modules as strips crossing all lanes, management and the
+identity pool above, fans and supplies below. Reading levels: the overview,
+the landing prose and all nine trace steps at five levels; the tour intro and
+its eight scripts at 1, 3 and 5.
+
+## Sourced, illustrative, unpublished
+
+**Sourced (Dell, or trade coverage of Dell):**
+
+- 7U, eight single-width bays; sleds MX740c, MX750c, MX760c, MX840c
+  (double-width, four-socket), MX5016s (16 SAS drives); nine fans (five rear,
+  four front); up to six 3,000 W supplies; two management modules; Fabrics A
+  and B Ethernet, Fabric C storage. Consistent with `PhysicsMX7000/`.
+- No midplane between sleds and Fabric A/B modules; direct orthogonal
+  connectors. Fabric C connected on the main distribution board (Dell's
+  manual; another Dell document calls it a midplane for Fabric C).
+- Slot profiles: the slot owns the profile and its virtual MACs/WWNs; any
+  server inserted gets them; insertion deploys automatically; rip and
+  replace; no redeploy on reinserting the same sled; Migrate Profile not
+  supported for slot-based deployment; identities reclaimed on detach.
+- SmartFabric integrates VLAN settings with server deployment templates;
+  Scalable Fabric up to ten chassis; management group up to 20 chassis.
+- Launched August 2018, worldwide availability September 12, 2018. Dell's
+  claim that the design carries multiple technology generations is labelled
+  as Dell's.
+
+**Illustrative (this twin's stand-ins):** service tags, every MAC address and
+WWPN, all timings (including the ten-minute deployment and the 34-minute
+fault-to-service figure), two MACs and two WWPNs per slot, the choice of
+boot from SAN, Fabric B left unpopulated, four lanes for eight bays.
+
+**This twin's reading.** The first two are labelled at every reading level of the `inventory` and `deploy` trace steps and in the tour; the VLAN reading is labelled at every reading level of the `fabric` trace step, in the tour's signature beat and in the catalog; the last two are labelled in the anatomy and the `inserted` step: that the profile deployment
+involves a host power-on and reboot through the iDRAC; that Quick Deploy is
+what gives the replacement's iDRAC the slot's address during this sequence;
+that the VLANs on the slot's server-facing ports are unchanged through the
+swap (Dell documents the template integration, not the moment of
+programming); that a sled keeps its virtual identities if both management
+modules are lost; that the replacement must be like-for-like.
+
+**Unpublished or not found:** how long a profile deployment takes; whether
+an MX5016s drive assignment follows the slot on a compute-sled swap (the
+third use case claims only that the drives stay in the chassis).
+
+**Sources not opened directly.** Dell's own PDFs and several mirrors refused
+automated fetches; their content was read through search-result excerpts
+only:
+
+- `https://downloads.dell.com/manuals/common/DellEMC_MX7000_Templates_Profiles.pdf` (HTTP 403)
+- OME-Modular user's guide mirrors on manualowl.com (403) and
+  manualmachine.com (403)
+- `https://www.xbyte.com/content/PDF/poweredge-mx7000-spec-sheet.pdf` (403)
+- Dell's Direct Orthogonal Connectors tech note on infohub (now redirects to
+  the Info Hub landing page)
+- StorageReview's launch article, the MX9116n spec sheet and the MX
+  networking deployment guide (excerpts only)
+
+Opened and read: ServeTheHome's January 2019 review and Blades Made Simple's
+August 2018 first look.
+
+## Cross-references
+
+- `PhysicsMX7000/` — the physics half: what the same chassis shares in watts
+  and air.
+- `DellPowerEdgeC6600/` — shares power and cooling and nothing else; a
+  replaced sled there is simply a new server. The MX shares more, and keeps
+  more.
+- `DellOpenManageEnterprise/` — the fleet console; firmware baselines are
+  its job, and a profile does not bring a replacement sled to baseline.
+- `DellIDRAC/` — the controller in each sled that the deployment runs
+  through.
+- `DellConnectrixDCX7/` — why a WWPN matters: login and zoning.

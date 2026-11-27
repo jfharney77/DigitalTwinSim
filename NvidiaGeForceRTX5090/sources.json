@@ -1,0 +1,196 @@
+[
+ {
+  "url": "https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf",
+  "label": "Intel — ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide, rev. 2.1a (ATX 3.1), November 2023: Table 3-6 sense-pin limits, 9.2 A per power pin, 75 W slot and 600 W connector, 7.0 A per 8-pin contact (opened 2026-11-25; reproduces PCIe CEM 5.1, which is not public and was not read)",
+  "publisher": "cdrdv2-public.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "sense-pin table (Table 3-6)",
+   "9.2 A per power pin",
+   "75 W slot, 600 W connector",
+   "7.0 A per 8-pin contact",
+   "supply configures the sense pins"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.overclocking.com/review-nvidia-rtx-5090-founders-edition/12/",
+  "label": "Overclocking.com — RTX 5090 Founders Edition review, power: 558.99 W average in Cyberpunk 2077 at 4K (opened)",
+  "publisher": "en.overclocking.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "558.99 W average, Cyberpunk 2077 at 4K"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://hackaday.com/2025/02/24/the-importance-of-current-balancing-with-multi-wire-power-inputs",
+  "label": "Hackaday — current balancing with multi-wire power inputs: der8auer's measurement, the 3090 Ti's shunts; it quotes 9.5 A per pin where Intel's guide says 9.2 A (opened)",
+  "publisher": "hackaday.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "der8auer: over 22 A in two wires, about 2 A in the rest, 150 °C",
+   "3090 Ti's three shunted groups",
+   "pins merged from the RTX 4090 on"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://heise.de/-10279963",
+  "label": "heise online — the Founders Edition's single shunt after the six pins join, 9.2 A per wire, the Astral's six shunts (opened 2026-11-25)",
+  "publisher": "heise.de",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "single shunt on the Founders Edition",
+   "9.2 A per wire",
+   "Astral's six shunts"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://hwbusters.com/gpu/will-my-atx-v3-0-psu-or-my-gpu-be-compatible-with-12v-2x6-do-i-need-a-new-cable-psu-gpu-everything-you-need-to-know/",
+  "label": "HWBusters — 12VHPWR and 12V-2x6 compatibility: pin lengths in millimetres (opened; second-hand for PCIe CEM 5.1)",
+  "publisher": "hwbusters.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "pin lengths 4.45 mm and 2.75 mm"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://lanoc.org/review/video-cards/nvidia-rtx-5090-founders-edition?start=8",
+  "label": "LanOC — RTX 5090 Founders Edition review, power: 613 W average and 648 W peak across its tests, slot included (opened 2026-11-25)",
+  "publisher": "lanoc.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "613 W average, 648 W peak, slot included"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://techpowerup.com/332019/nvidia-geforce-rtx-5090-runs-on-3x8-pin-pci-power-adapter-rtx-5080-not-booting-on-2x8-pin-configuration",
+  "label": "TechPowerUp — RTX 5090 runs on a 3× 8-pin adapter at 450 W, citing ComputerBase (still not opened: 403 on 2026-11-25; superseded by ComputerBase's own article above)",
+  "publisher": "techpowerup.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.computerbase.de/news/grafikkarten/rtx-5090-an-zu-wenig-kabeln-nur-3x8-pin-pcie-geht-aber-bei-450-watt-tdp-ist-dann-schluss.91265/",
+  "label": "ComputerBase — RTX 5090 on three 8-pin leads: Asus ROG Astral and Zotac Solid capped at 450 W, 5 percent slower at UHD, no start on two leads (opened 2026-11-25, in German)",
+  "publisher": "computerbase.de",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "450 W cap on three 8-pin leads (Asus ROG Astral, Zotac Solid)",
+   "5 percent loss at UHD",
+   "no start on two leads"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.igorslab.de/nvidia-geforce-rtx-5090-founders-edition-im-test-das-600-watt-kraftpaket-im-gaming-und-labortest/14/",
+  "label": "Igor's Lab — RTX 5090 Founders Edition review, power page: peaks up to 900 W at 10 µs resolution (opened 2026-11-25, in German; the binned 901 W under 1 ms figure is in its charts and was read via SlashGear)",
+  "publisher": "igorslab.de",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "peaks up to 900 W at 10 µs resolution"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.kitguru.net/components/graphic-cards/dominic-moass/palit-rtx-5090-gamerock-review/all/1/",
+  "label": "KitGuru — Palit RTX 5090 GameRock review: 13 W through the slot, about 607 W through the cable, 7.5 to 8.6 A per 12 V wire (opened 2026-11-25)",
+  "publisher": "kitguru.net",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "13 W through the slot on a Palit card",
+   "about 607 W through the cable"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+  "label": "NVIDIA — GeForce RTX 5090 product page: 575 W, 1,000 W system power, connectors, size (opened)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "575 W",
+   "1,000 W system power",
+   "connector options",
+   "dimensions",
+   "placeholder price text"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.pcgamesn.com/nvidia/cable-temperature",
+  "label": "PCGamesN — der8auer's test: over 20 A on one wire, 153 °C at the supply end and 90 °C at the card after about four minutes (opened 2026-11-25)",
+  "publisher": "pcgamesn.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "der8auer: over 20 A on one wire, 153 °C at the supply end"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-shows-off-geforce-rtx-5090-fe-pcb-30-phases-of-stable-575w-power",
+  "label": "Tom's Hardware — the Founders Edition's main board: 30-phase power delivery, three-piece PCB (opened 2026-11-25)",
+  "publisher": "tomshardware.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [
+   "30-phase power delivery",
+   "three-piece PCB"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/pc-components/gpus/rtx-5090-cable-overheats-to-150-degrees-celsius-uneven-current-distribution-likely-the-culprit",
+  "label": "Tom's Hardware — RTX 5090 cable at 150 °C, uneven current distribution (article body still not retrievable on 2026-11-25; headline only)",
+  "publisher": "tomshardware.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-11-25",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

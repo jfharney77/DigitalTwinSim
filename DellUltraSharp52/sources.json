@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://tftcentral.co.uk/news/dell-announce-the-ultrasharp-u5226kw-a-massive-52-ultrawide-monitor-with-6k-resolution",
+  "label": "TFTCentral — Dell announce the UltraSharp U5226KW (panel figures, port list, KVM for up to four PCs, iMST, price, January 6 2026 availability)",
+  "publisher": "tftcentral.co.uk",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://vesa.org/featured-articles/vesa-publishes-displayport-standard-version-1-4/",
+  "label": "VESA — DisplayPort 1.4 announcement (HBR3 at 8.1 Gb/s per lane, Display Stream Compression)",
+  "publisher": "vesa.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-52-thunderbolt-hub-monitor-u5226kw/apd/210-bthw/monitors-monitor-accessories",
+  "label": "Dell — UltraSharp 52 Thunderbolt Hub Monitor U5226KW product page (panel, ports, power delivery, PBP / PIP / iMST / KVM, power consumption)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.macrumors.com/2026/01/07/dell-52-inch-6k-monitor-with-thunderbolt/",
+  "label": "MacRumors — CES 2026: Dell unveils 52-inch 6K Thunderbolt display (four PCs through picture-by-picture, KVM, three USB-C upstream ports, Dell's 'world's first' and blue-light claims)",
+  "publisher": "macrumors.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/monitors/dell-debuts-monstrously-large-52-inch-6k-ultrawide-monitor-curved-120hz-unit-supports-up-to-four-pcs-simultaneously",
+  "label": "Tom's Hardware — Dell debuts 52-inch 6K ultrawide; supports up to four PCs simultaneously (headline only was readable)",
+  "publisher": "tomshardware.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf",
+  "label": "USB Promoter Group — USB Power Delivery Revision 3.1 announcement (Extended Power Range; 28 V x 5 A = 140 W)",
+  "publisher": "usb.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

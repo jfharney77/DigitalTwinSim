@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/sf/powerprotect-one",
+  "label": "Dell — PowerProtect One product page (single control plane, open architecture; footnoted claims)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.ithome.com.tw/news/175955",
+  "label": "iThome — Dell PowerProtect One coverage (Data Manager for management, Data Domain for storage, one control plane)",
+  "publisher": "ithome.com.tw",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.itpro.com/security/5-top-features-of-dell-powerprotect-one-the-worlds-most-comprehensive-cyber-resilience-platform",
+  "label": "ITPro — 5 top features of Dell PowerProtect One (sponsor content created with Dell; dashboard, anomaly detection, DD Boost partners)",
+  "publisher": "itpro.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-powerprotect-one",
+  "label": "StorageReview — Dell PowerProtect One review, May 19, 2026 (hands-on; listed by Dell as a sponsored review)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techedt.com/dell-updates-storage-servers-and-automation-tools-for-ai-data-centres",
+  "label": "Tech Edition — Dell updates storage, servers and automation tools for AI data centres (Dell Technologies World 2026 coverage)",
+  "publisher": "techedt.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techradar.com/pro/five-ways-dell-powerprotect-one-helps-simplify-cyber-resilience",
+  "label": "TechRadar Pro — Five ways Dell PowerProtect One helps simplify cyber resilience (sponsor content created with Dell)",
+  "publisher": "techradar.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

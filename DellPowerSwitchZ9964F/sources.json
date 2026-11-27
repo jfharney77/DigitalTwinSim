@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://nand-research.com/research-note-dell-adds-20-features-to-its-ai-factory/",
+  "label": "NAND Research — Dell adds 20+ features to its AI Factory (multi-plane two-tier, 67% / 40%)",
+  "publisher": "nand-research.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.broadcom.com/company/news/product-releases/63146",
+  "label": "Broadcom — Broadcom Ships Tomahawk 6: World's First 102.4 Tbps Switch (June 3, 2025)",
+  "publisher": "broadcom.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.broadcom.com/products/ethernet-connectivity/switching/strataxgs/bcm78910-series",
+  "label": "Broadcom — Tomahawk 6 / BCM78910 series product page",
+  "publisher": "broadcom.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/power-your-ai-future-how-dell-powerswitch-unlocks-next-generation-ai-network-performance-and-scale/",
+  "label": "Dell blog — How Dell PowerSwitch unlocks next-generation AI network performance and scale (radix 512, two-tier, 66.7% / 40% claims)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~11~dell-technologies-accelerates-enterprise-ai-with-powerful-automated-solutions.htm",
+  "label": "Dell press release, Nov 17, 2025 — Dell Technologies Accelerates Enterprise AI with Powerful, Automated Solutions",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/selling-competitive/dell-networking-quick-reference-guide.pdf",
+  "label": "Dell Networking Quick Reference Guide (Aug 2026) — Z9964F-ON / Z9964FL-ON / Z9864F-ON port, power and form-factor rows",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.networkworld.com/article/4001239/broadcoms-102-4-tbps-tomahawk-6-targets-million-xpu-ai-clusters.html",
+  "label": "Network World — Broadcom's 102.4 Tbps Tomahawk 6 targets million-XPU AI clusters",
+  "publisher": "networkworld.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.networkworld.com/article/4092476/dell-targets-enterprise-ai-with-switches-servers-reinforced-nvidia-partnership.html",
+  "label": "Network World — Dell targets enterprise AI with switches, servers, reinforced Nvidia partnership (Nov 18, 2025)",
+  "publisher": "networkworld.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/broadcom-tomahawk-6-launched-for-1-6tbe-generation/",
+  "label": "ServeTheHome — Broadcom Tomahawk 6 launched for the 1.6TbE generation (SerDes options)",
+  "publisher": "servethehome.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

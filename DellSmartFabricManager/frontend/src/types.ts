@@ -1,0 +1,187 @@
+// Wire types for the SmartFabric Manager visualizer. These mirror the
+// pydantic models in backend/app/models.py, which serialize snake_case →
+// camelCase.
+
+export type RegionKind =
+  | "blueprint"
+  | "intent"
+  | "derive"
+  | "validate"
+  | "deploy"
+  | "monitor"
+  | "integration"
+  | "mgmtnet"
+  | "spine"
+  | "leaf"
+  | "endpoint";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface FabricRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface BlueprintLink {
+  id: string;
+  leaf: string;
+  leafPort: string;
+  spine: string;
+  spinePort: string;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface FabricAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: FabricRegion[];
+  links: BlueprintLink[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type IntentPhase =
+  | "racked"
+  | "blueprint"
+  | "intent"
+  | "derive"
+  | "discover"
+  | "validate"
+  | "recable"
+  | "revalidate"
+  | "deploy"
+  | "fabric"
+  | "operate";
+
+export type LinkStatus = "unread" | "match" | "mismatch";
+export type ValidationStatus = "not-run" | "failed" | "stale" | "passed";
+
+export interface SwitchState {
+  id: string;
+  name: string;
+  role: "spine" | "leaf";
+  discovered: boolean;
+  linesDerived: number;
+  linesPushed: number;
+  linesTyped: number;
+  configured: boolean;
+}
+
+export interface LinkState {
+  id: string;
+  leaf: string;
+  leafPort: string;
+  blueprintSpine: string;
+  blueprintPort: string;
+  cabledSpine: string;
+  cabledPort: string;
+  observedSpine: string | null;
+  observedPort: string | null;
+  status: LinkStatus;
+  configured: boolean;
+  carrying: boolean;
+}
+
+export interface IntentState {
+  step: number;
+  phase: IntentPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  switches: SwitchState[];
+  links: LinkState[];
+  blueprintChosen: boolean;
+  intentDeclared: boolean;
+  operatorInputs: number;
+  configLinesDerived: number;
+  configLinesPushed: number;
+  switchesDiscovered: number;
+  switchesConfigured: number;
+  switchesConfiguredByHand: number;
+  validationStatus: ValidationStatus;
+  linksMatching: number | null;
+  linksMismatched: number | null;
+  linksActuallyMiscabled: number;
+  deployAllowed: boolean;
+  linksCarryingTraffic: number;
+  miscabledLinksCarryingTraffic: number;
+  cablesMovedByHand: number;
+  leavesOneFailureFromIsolation: number;
+  elapsedMinutes: number;
+  cycleCost: number;
+}
+
+export interface IntentInfo {
+  name: string;
+  blueprint: string;
+  values: Stat[];
+  configs: Record<string, string[]>;
+}
+
+export interface IntentResponse {
+  trace: IntentState[];
+  intent: IntentInfo;
+  // Leveled landing prose for the trace page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

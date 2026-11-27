@@ -1,0 +1,105 @@
+[
+  {
+    "url": "https://cs.lbl.gov/news-and-events/news/2025/doe-announces-new-supercomputer-by-dell-nvidia-scientific-discovery/",
+    "title": "DOE Announces New Supercomputer Powered by Dell and NVIDIA to Speed Scientific Discovery",
+    "publisher": "Lawrence Berkeley National Laboratory, Computing Sciences",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Doudna is a Dell Technologies system on NVIDIA's Vera Rubin platform",
+      "More than ten times the performance of Perlmutter",
+      "Dell Integrated Rack Scalable Systems and PowerEdge servers; ORv3 direct liquid-cooled server technology",
+      "NVIDIA Quantum-X800 InfiniBand networking",
+      "A high-performance parallel file system and a quality-of-service storage system",
+      "Connected to DOE experimental and observational facilities through ESnet",
+      "NERSC serves about 11,000 users; CUDA-Q support"
+    ]
+  },
+  {
+    "url": "https://www.energy.gov/articles/doe-announces-new-supercomputer-powered-dell-and-nvidia-speed-scientific-discovery",
+    "title": "DOE Announces New Supercomputer Powered by Dell and NVIDIA to Speed Scientific Discovery",
+    "publisher": "US Department of Energy",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Announced May 29, 2025: a new contract with Dell Technologies for NERSC-10",
+      "Named after Jennifer Doudna, Berkeley Lab biochemist, 2020 Nobel Prize in Chemistry (CRISPR)",
+      "Due in 2026"
+    ]
+  },
+  {
+    "url": "https://blogs.nvidia.com/blog/dell-nvidia-berkeley-doudna/",
+    "title": "The Supercomputer Designed to Accelerate Nobel-Worthy Science",
+    "publisher": "NVIDIA",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "More than 10x Perlmutter in scientific output using 2-3x the power",
+      "3-5x increase in performance per watt",
+      "Quantum-X800 InfiniBand; serves over 11,000 researchers"
+    ]
+  },
+  {
+    "url": "https://cs.lbl.gov/news-and-events/news/2025/doudna-storage-solutions/",
+    "title": "Doudna Supercomputer to Feature Innovative Storage Solutions for Simulation, Data, and AI",
+    "publisher": "Lawrence Berkeley National Laboratory, Computing Sciences",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Two storage systems: a quality-of-service storage system (QSS) and a platform storage system (PSS)",
+      "QSS from VAST Data, with performance guarantees for deadline-dependent work",
+      "PSS is an all-flash parallel scratch file system on IBM Storage Scale",
+      "Storage up to five times faster than NERSC's current system"
+    ]
+  },
+  {
+    "url": "https://www.blocksandfiles.com/ai-ml/2025/07/04/vast-data-cracks-into-hpc-with-doudna-supercomputer-win/1591929",
+    "title": "VAST Data cracks into HPC with Doudna supercomputer win",
+    "publisher": "Blocks and Files",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Both Doudna storage systems are all-flash",
+      "IBM Storage Scale supplies the PSS; VAST Data supplies the QSS"
+    ]
+  },
+  {
+    "url": "https://www.hpcwire.com/off-the-wire/berkeley-lab-takes-major-step-toward-doudna-with-delivery-of-early-access-system-cech/",
+    "title": "Berkeley Lab Takes Major Step Toward Doudna with Delivery of Early Access System, Cech",
+    "publisher": "HPCwire (Off the Wire; a Berkeley Lab release)",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Cech early access system announced March 2026; smaller than the full system; a rehearsal for NERSC and Dell",
+      "72 NVIDIA Grace CPUs and 144 NVIDIA Blackwell GPUs; Quantum-X800 InfiniBand; VAST Data storage",
+      "Dell IR7000-series direct liquid-cooled rack; Dell PowerCool enclosed rear door heat exchanger; Rittal in-row CDU",
+      "Full Doudna system planned for late 2026"
+    ]
+  },
+  {
+    "url": "https://www.storagereview.com/news/dell-poweredge-xe8812-brings-nvidia-vera-rubin-nvl4-to-hpc-up-to-144-gpus-per-rack",
+    "title": "Dell PowerEdge XE8812 Brings NVIDIA Vera Rubin NVL4 to HPC, Up to 144 GPUs Per Rack",
+    "publisher": "StorageReview",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Doudna will use Dell PowerEdge XE8812 servers with NVIDIA Vera Rubin NVL4 and Quantum-X800 InfiniBand",
+      "XE8812 is fanless with direct liquid cooling for CPUs and GPUs",
+      "Up to 144 GPUs per rack and more than 300 kW per rack",
+      "Dell says the XE8812 will be globally available in early 2027"
+    ]
+  },
+  {
+    "url": "https://nvidianews.nvidia.com/news/nvidia-vera-rubin-delivers-world-class-supercomputers-for-science",
+    "title": "NVIDIA Vera Rubin Delivers World-Class Supercomputers for Science",
+    "publisher": "NVIDIA",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Doudna will be a Dell system powered by NVIDIA Vera Rubin, connected to DOE instruments through ESnet",
+      "The Vera Rubin platform uses ConnectX-9 SuperNICs in a direct liquid-cooled architecture",
+      "Vera Rubin NVL4 racks with up to 144 GPUs per rack from Dell and others"
+    ]
+  },
+  {
+    "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~06~the-dell-ai-factory-with-nvidia-advances-supercomputing-class-infrastructure-powering-the-next-generation-of-hpc-and-ai.htm",
+    "title": "The Dell AI Factory with NVIDIA Advances Supercomputing-Class Infrastructure Powering the Next Generation of HPC and AI",
+    "publisher": "Dell Technologies",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Primary release behind the StorageReview report (June 22, 2026). Not opened on the access date: HTTP 403. Every claim taken from it on this page was read through StorageReview and the NVIDIA newsroom release"
+    ]
+  }
+]

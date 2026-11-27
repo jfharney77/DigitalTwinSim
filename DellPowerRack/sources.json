@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://www.datacenterdynamics.com/en/news/dell-launches-powerrack-a-turnkey-compute-storage-and-networking-solution-updates-nvidia-ai-factory-platform/",
+  "label": "DCD — Dell launches PowerRack, a turnkey compute, storage, and networking solution (May 18, 2026): availability, eight SN6600-L-D switches, more than 800 Tb/s, six and a half hours",
+  "publisher": "datacenterdynamics.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-powerrack-transforms-ai-infrastructure-with-scalable-compute-networking-storage/",
+  "label": "Dell blog — Dell PowerRack Transforms AI Infrastructure with Scalable Compute, Networking and Storage (Alison Biers, May 18, 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/integrated-rack-controller/resources/manuals",
+  "label": "Dell support — Integrated Rack Controller documentation (listed for reference; not opened when this twin was written)",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.itpro.com/infrastructure/servers-and-storage/dell-powerrack-launches-at-dell-technologies-world-2026-as-a-turnkey-networking-storage-and-compute-system-for-ai",
+  "label": "ITPro — Dell PowerRack launches at Dell Technologies World 2026 as a 'turnkey' networking, storage, and compute system for AI",
+  "publisher": "itpro.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.principledtechnologies.com/Dell/ProDeploy-Services-AI-deployment-0526.pdf",
+  "label": "Principled Technologies — Accelerate AI time to value with Dell Services (the study behind Dell's 'just over six hours' footnote; it tested ProDeploy on a four-server build, not a PowerRack)",
+  "publisher": "principledtechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techzine.eu/news/infrastructure/141423/dell-announces-ai-factory-expansions-at-dell-technologies-world/",
+  "label": "Techzine — Dell announces AI Factory expansions at Dell Technologies World (May 18, 2026)",
+  "publisher": "techzine.eu",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

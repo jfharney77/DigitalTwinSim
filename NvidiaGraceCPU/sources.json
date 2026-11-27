@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth",
+  "label": "NVIDIA developer blog, 2023: Grace CPU Superchip architecture in depth (co-packaged LPDDR5X with ECC, 500 W TDP with memory, one-eighth the power per GB/s vs eight-channel DDR5)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-grace-drives-wave-of-new-energy-efficient-arm-supercomputers",
+  "label": "NVIDIA press release, May 21, 2023: Isambard 3, 384 Grace CPU Superchips in under 270 kW",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-launches-vera-cpu-purpose-built-for-agentic-ai",
+  "label": "NVIDIA press release, March 16, 2026: Vera CPU, 88 Olympus cores, up to 1.2 TB/s LPDDR5X, in full production, partners in the second half of 2026",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.insidedeeptech.com/socamm-lpddr5x-ai-server-memory-full-guide/",
+  "label": "Inside Deep Tech: SOCAMM guide (Vera's LPDDR5X on removable SOCAMM2 modules; Grace's memory described as soldered)",
+  "publisher": "insidedeeptech.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/",
+  "label": "NVIDIA: Grace CPU Superchip product page (cores, cache, LPDDR5X sizes and bandwidth, 500 W, 16 W per 500 GB/s, one-fifth of DDR5, PCIe)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/nvidia-notches-a-modest-grace-superchip-win-at-isc-2023-arm-hpe/",
+  "label": "ServeTheHome: Isambard 3 at ISC 2023 (144 cores per Superchip, about 700 W each all-in by the author's estimate)",
+  "publisher": "servethehome.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

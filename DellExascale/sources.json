@@ -1,0 +1,90 @@
+[
+ {
+  "url": "http://www.unstructureddatatips.com/powerscale-onefs-9-15/",
+  "label": "Unstructured Data Quick Tips (Dell engineer's blog) — pNFS generally available in OneFS 9.15",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.blocksandfiles.com/ai-ml/2025/11/17/dell-powerscale-gets-struck-by-lightning-and-goes-parallel/1711291",
+  "label": "Blocks & Files — PowerScale goes parallel (Project Lightning)",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.blocksandfiles.com/ai-ml/2026/03/16/dells-ai-story-electrified-by-lightning/5209387",
+  "label": "Blocks & Files — Lightning is not OneFS; 150 GB/s per 1U, 40 to a rack (March 2026)",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-ai-data-platform-introduces-only-4-in-1-storage-for-ai/",
+  "label": "Dell — Exascale 4-in-1 storage: personalities, R7725xd, 800 GbE, PowerFlex in 1H 2027",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-powerscale-with-pnfs-parallel-performance-for-ai/",
+  "label": "Dell — PowerScale with pNFS: standard Linux clients, no custom driver",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/lightning-a-new-performance-layer-for-ai-infrastructure/",
+  "label": "Dell — Lightning: a new performance layer for AI infrastructure",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.prnewswire.com/news-releases/dell-ai-data-platform-with-nvidia-supercharges-enterprise-ai-with-breakthrough-data-orchestration-and-storage-innovations-302715096.html",
+  "label": "Dell press release, 16 March 2026 — Lightning FS, Exascale Storage, PowerScale pNFS claims and dates",
+  "publisher": "prnewswire.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-expands-ai-factory-with-nvidia-at-gtc-2026-new-data-engines-lightning-file-system-and-exascale-storage",
+  "label": "StorageReview — Lightning File System and Exascale Storage (GTC 2026)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

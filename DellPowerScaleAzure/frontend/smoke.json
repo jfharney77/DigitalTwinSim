@@ -1,0 +1,203 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "extend",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend"
+      ],
+      "text": [
+        "Telemetry",
+        "The same file system, with the hardware deleted",
+        "A cluster in the data centre, and nothing in Azure yet",
+        "1 / 10",
+        "format conversions"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=replicate",
+      "name": "extend-phase-replicate",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "6 / 10",
+        "The first sync: every file crosses the link",
+        "8 Gb/s for 900 min",
+        "54.00 TB"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=attach",
+      "name": "extend-phase-attach",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "9 / 10",
+        "Cloud GPUs mount the same path",
+        "read-only",
+        "idle"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "extend-step-last",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "10 / 10",
+        "Two clusters, the same file system, one nightly sync"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a"
+      ],
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources",
+        "Dell PowerScale for Microsoft Azure — OneFS on virtual machines",
+        "Schematic illustration by this project"
+      ]
+    },
+    {
+      "hash": "#anatomy/ns-azure",
+      "name": "anatomy-ns-azure",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "One namespace — /ifs",
+        "OneFS namespace (same on both sides)"
+      ]
+    },
+    {
+      "hash": "#anatomy/link",
+      "name": "anatomy-link",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "WAN link",
+        "3.6 terabytes an hour"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Categories",
+        "Edition: who runs it",
+        "Managed disks"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet",
+        "What you get",
+        "A research corpus that has to sit beside rented GPUs"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases/cloud-dr",
+      "name": "usecases-cloud-dr",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "A disaster-recovery site without a second building",
+        "Build sheet"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A cluster at home, and an empty cloud",
+        "Machines that are rented, not shipped"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/hardware-deleted",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The same file system, with the hardware deleted",
+        "does not know the hardware is gone"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

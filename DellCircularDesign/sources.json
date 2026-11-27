@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/circular-design-gives-e-waste-a-second-life/",
+  "label": "Dell blog — circular design gives e-waste a second life",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/circular-economy-in-action-leading-the-fight-against-e-waste/",
+  "label": "Dell blog — circular economy in action: leading the fight against e-waste",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/from-vision-to-reality-circular-design-ai-pcs/",
+  "label": "Dell blog — from vision to reality: circular design & AI PCs",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/dt/circular-economy",
+  "label": "Dell — circular economy",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/dt/sustainable-devices",
+  "label": "Dell — sustainable devices",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/solutions/business-solutions/briefs-summaries/dell-technologies-fy25-impact-by-the-numbers.pdf",
+  "label": "Dell — FY25 impact by the numbers (sustainable materials, collection and reuse rates)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

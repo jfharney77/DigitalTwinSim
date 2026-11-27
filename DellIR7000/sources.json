@@ -1,0 +1,79 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/power-future-ai-dell-cooling-servers/",
+  "label": "Dell — cooling and computing innovations (eRDHx, RCDU)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~10~dell-servers-storage-at-ocp.htm",
+  "label": "Dell announcement — IR7000, PowerCool at OCP 2024",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~11~dell-ai-factory.htm",
+  "label": "Dell AI Factory announcement, Nov 2024 — IR5000, XE9685L (96 GPUs per rack)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/data-center-servers/sf/poweredge-power-cooling-servers",
+  "label": "Dell — data center power and cooling (PowerCool RCDU, up to 160 kW)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/integrated-rack-scalable-systems",
+  "label": "Dell Integrated Rack Scalable Systems",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/assetlink/doc/en-us/dell-ir7000-spec-sheet-en-dl1m1au-original.pdf",
+  "label": "Dell IR7000 Integrated Rack specification sheet (44/50 OU, 33 kW shelves)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/projects/rack-and-power",
+  "label": "Open Compute Project — Open Rack v3",
+  "publisher": "opencompute.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

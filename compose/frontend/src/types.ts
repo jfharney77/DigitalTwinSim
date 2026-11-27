@@ -20,7 +20,7 @@ export type Stage = {
   id: string;
   component: string;
   label: string;
-  timeUnit: "s" | "h" | "d";
+  timeUnit: "s" | "min" | "h" | "d";
   scenario: Record<string, unknown>;
   injectedEvents: Record<string, unknown>[];
   injectedConfig: Record<string, unknown>;
@@ -55,7 +55,7 @@ export type IterationRecord = {
 export type CoupledTrace = {
   chainId: string;
   title: string;
-  timeUnit: "s" | "h" | "d";
+  timeUnit: "s" | "min" | "h" | "d";
   stages: Stage[];
   seams: SeamResult[];
   iterations: number;

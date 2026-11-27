@@ -1,0 +1,99 @@
+# DellPowerScaleAzure
+
+A digital twin of **Dell PowerScale for Microsoft Azure** — launched in April
+2024 as *Dell APEX File Storage for Microsoft Azure* and since renamed. It is
+PowerScale's operating system, OneFS, running as software on Azure virtual
+machines with managed disks, inside a customer's virtual network.
+
+The one idea: **the same file system with the hardware deleted.** OneFS does
+not know it is in a cloud. A directory replicated from an on-premises cluster
+with SyncIQ arrives in Azure as the same tree, at the same path, with the same
+permissions, served over the same NFS, SMB and S3, and cloud GPUs mount it
+unchanged. The trace's hero counters exist to be zero — `formatConversions`,
+`applicationChanges`, `dellHardwareInAzure` — beside `namespaces`, which is 1
+from the moment the cloud cluster forms.
+
+The costs are modelled, not just mentioned:
+
+- **Bounded by the link.** Every transferred terabyte is link rate × transfer
+  minutes (asserted per step). The first full sync is the unique longest
+  stage: 108 TB at 8 Gb/s is 30 hours, whatever sits at either end.
+- **Protection paid twice.** OneFS applies +2n across nodes on managed disks
+  Azure already keeps redundant; at four nodes about half the raw capacity is
+  usable (illustrative).
+- **A low ceiling.** 4 to 18 nodes and 5,760 TiB raw for the customer-managed
+  edition, against 252 nodes on-premises.
+- **A replica, not a backup.** The SyncIQ target is read-only throughout
+  (`targetWritable` is false on every step) and deletions replicate.
+
+## Run it
+
+```bash
+./DellPowerScaleAzure/scripts/start_all.sh      # backend :8063, frontend :5236
+```
+
+The trace endpoint is `GET /api/extend`, returning `ExtendResponse` (the trace
+plus an `arithmetic` block with the dataset, link and limit constants the
+trace is computed from). Phase order:
+`onprem → deploy → form → serve → pair → replicate → incremental → attach → steady`.
+
+Pages: `/` (extending into Azure), `#anatomy`, `#components`, `#usecases`,
+`#tour`; `#phase=<name>` and `#step=N` open the trace at that point.
+
+## The map
+
+Two columns and a gap (`backend/app/anatomy.py`, 100×64). Every on-premises
+block has an identically sized twin at the mirrored position in Azure. Above
+the machine row the twins are the same kind (client, protocol, namespace); from
+the machine row down they are replaced (node → vm, media → manageddisk,
+facility → platform). SyncIQ sits in the gap level with the namespaces it
+joins; the WAN link sits level with the machines and is the narrowest block in
+its row. `tests/test_anatomy.py` pins all of it. The map draws the
+customer-managed edition, because that is the one whose architecture Dell
+publishes.
+
+## Guided tour
+
+`#tour` is nine beats (`backend/app/tour.py`, following
+`DellPowerStore/TOUR_PATTERN.md`), authored at reading levels 1, 3 and 5. The
+signature beat is `hardware-deleted`, pinned to the trace step in which OneFS
+forms a cluster on virtual machines. `#tour/hardware-deleted` opens it there.
+
+## What is sourced, and what is not
+
+Sourced (URLs in the anatomy `sources`): the April 2024 launch and the rename;
+the two editions; 4–18 nodes, the supported virtual machine series, uniform
+nodes and disks, 10–5,760 TiB raw and +2n default (Dell's deployment guide);
+18 nodes and 5.6 PiB (Microsoft, November 2024); the Dell-managed edition's
+announcement (November 2024), public preview (November 2025) and general
+availability on September 10, 2026 in East US with up to 8.4 PB in one
+namespace (Microsoft's Azure Storage blog); NFS, SMB, S3, SyncIQ, compression,
+deduplication and CloudPools tiering to Blob.
+
+Illustrative: the 108 TB dataset, the 2% daily change, the 10 Gb/s circuit and
+8 Gb/s effective rate, the disk count and size (20 × 4 TiB per node), the
+usable fraction, and every timing.
+
+Not published, and not invented here: the Dell-managed edition's node, disk and
+protection layout (Blocks & Files reports custom NVRAM-enabled compute
+exclusive to Dell); pricing for either edition; which standard disk tiers each
+virtual machine series supports (the catalog says to check the guide). Dell's
+"up to 4x the performance of our closest competitor" is reported as Dell's
+claim with the competitor unnamed. The general-availability date rests on
+Microsoft's blog post; no separate Dell press release was found.
+
+## Cross-references
+
+`DellPowerScale/` (the file system itself: no volumes, growth without
+migration — this twin retells none of it), `DellAPEX/initial_spec.md`
+(consumption economics; prices are deliberately absent here),
+`DellPowerProtect/` (replication is not a backup), `DellPrivateCloud/` (the
+on-premises side of a hybrid estate), `DellExascale/` (the parallel tier beside
+PowerScale), `GPU/` (why a starved accelerator is the expensive failure).
+
+## Test and build
+
+```bash
+cd DellPowerScaleAzure/backend && . .venv/bin/activate && python -m pytest -q
+cd DellPowerScaleAzure/frontend && npm run build
+```

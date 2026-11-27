@@ -1,0 +1,114 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "shift",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".shift-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Two charged packs seated, machine off",
+        "power interruptions"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=pull",
+      "name": "phase-pull",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Left pack pulled — one pack carries everything",
+        "Bay open",
+        "batteries present"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=11",
+      "name": "step-11",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "End of shift — more delivered than two packs hold"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Rugged 14 · two hot-swappable batteries",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Hot swap and spares",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Swapped without stopping",
+        "A laptop for where there is no socket"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/swapped-without-stopping",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Left pack pulled — one pack carries everything",
+        "power interruptions reads zero"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

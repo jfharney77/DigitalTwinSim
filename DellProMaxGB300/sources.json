@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://hothardware.com/news/dell-pro-max-gb300-hands-on",
+  "label": "HotHardware — Dell Pro Max GB300 hands-on (72-core Grace, ConnectX-8, 1,600 W, custom liquid loop)",
+  "publisher": "hothardware.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-accelerates-enterprise-ai-innovation-pc-data",
+  "label": "Dell newsroom — announcement at GTC (March 18, 2025; quoted 784 GB, up to 288 GB HBM3e)",
+  "publisher": "investors.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~03~dell-technologies-first-to-ship-nvidia-gb300-desktop-for-autonomous-ai-agents-with-nvidia-openshell.htm",
+  "label": "Dell newsroom — first to ship an NVIDIA GB300 desktop (March 16, 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/learn/lp/dell-pro-max-nvidia-ai-dev",
+  "label": "Dell — Dell Pro Max with NVIDIA AI developer page (748 GB, 20,000 TFLOPS FP4, up to 1T parameters, MaxCool)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromaxwithgb300fct6263",
+  "label": "Dell — Dell Pro Max with GB300 (FCT6263) configuration and tech specs",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/dgx-station/",
+  "label": "NVIDIA — DGX Station (GB300): 252 GB HBM3e, 496 GB LPDDR5X, NVLink-C2C 900 GB/s, 1,600 W",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/nvidia-dgx-station-systems-available-at-last-gb300-gb200-workstations-for-your-desktop/",
+  "label": "ServeTheHome — DGX Station systems available (HBM3e cut from 288 GB to 252 GB; 1.6 kW)",
+  "publisher": "servethehome.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

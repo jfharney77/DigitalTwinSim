@@ -1,0 +1,493 @@
+"""The server and its NVIDIA BlueField-3 DPU, annotated.
+
+Like the other twins, the layout is *data*, not code: regions placed in a
+normalized 100 x 58 coordinate space that the frontend renders as SVG. It is a
+functional block diagram, a mental model of who can reach what, not a board
+layout (project scope guardrail).
+
+The drawing makes the twin's argument in space, around one boundary. On the
+left is the host: the tenant's software, the tenant's operating system, the
+server's processors and memory. That is everything a tenant with root can
+touch. On the right is the DPU, a second computer on a PCIe card: its own Arm
+cores, its own memory, its own operating system, a hardware packet pipeline
+and its own management controller. Between them is one thin strip, the PCIe
+link.
+
+Two things are pinned by ``tests/test_anatomy.py`` because they are the
+lesson. The network ports are on the far side of the DPU's packet pipeline,
+so the host has no path to the network that does not go through the pipeline.
+And the management port, the operator and the data-centre network are all
+drawn right of the DPU, so the operator's path to the policy never touches
+the host's side of the map.
+
+The server's own management controller (an iDRAC on a Dell PowerEdge) sits on
+the host's board but outside the host outline: it is the operator's, not the
+tenant's.
+"""
+
+from __future__ import annotations
+
+from .leveling import L
+from .models import DpuAnatomy, DpuRegion, SourceLink, Stat
+
+ANATOMY = DpuAnatomy(
+    id="bluefield-3-dpu",
+    name="NVIDIA BlueField-3 DPU",
+    vendor="NVIDIA",
+    form_factor=(
+        "A PCIe card (half-height half-length or full-height half-length) "
+        "that takes the place of a server's network adapter"
+    ),
+    generation="BlueField-3 (third generation); BlueField-4 announced October 2025",
+    year=2026,
+    width=100,
+    height=58,
+    overview=L(
+        novice=(
+            "A cloud company rents out whole servers. The customer, called a "
+            "tenant, gets complete control of the machine: they install "
+            "their own operating system and hold the administrator account, "
+            "known as root. That raises a problem. The rules that keep one "
+            "customer's network traffic away from another's, and the "
+            "software that supplies each server's disk, are the cloud "
+            "company's. If they ran on the rented server, the customer's "
+            "root account could switch them off. A DPU, short for data "
+            "processing unit, is the answer this twin draws. It is a network "
+            "card that is also a complete second computer, with its own "
+            "processor cores, its own memory, its own operating system and "
+            "its own management socket. The cloud company's rules run "
+            "there. The NVIDIA BlueField-3 is such a card. The twin follows "
+            "one rented server: the card starts up first while the server "
+            "is still off, the server is handed to the customer, packets "
+            "flow, and then the customer's root account turns hostile and "
+            "tries every route it has into the card. Two counters are worth "
+            "watching, and both stay at zero: server cores spent on the "
+            "cloud company's work, and rule changes made from the server. "
+            "The second one is only true when the card is switched into a "
+            "setting NVIDIA calls Zero Trust mode. As delivered, the card "
+            "trusts the server more than that, and the twin shows what the "
+            "same attack does then. The card also runs software of its own, "
+            "which has had security flaws and needs updates like any "
+            "computer."
+        ),
+        plain=(
+            "A DPU (data processing unit) is a network card with a second "
+            "computer on it. The NVIDIA BlueField-3 has up to 16 Arm "
+            "processor cores, 16 GB of memory, its own operating system, a "
+            "hardware packet pipeline and a separate management port. A "
+            "cloud operator runs its networking, storage virtualisation and "
+            "security policy on the card, not on the server the card is "
+            "plugged into. So a tenant can be given the whole server, with "
+            "root, and still not be able to touch the operator's policy. "
+            "The twin follows one bare-metal tenant: the DPU boots first "
+            "and on its own, the host is handed over, packets are processed "
+            "in the DPU's hardware, and then root on the host tries six "
+            "ways to change or get round the policy. Two counters are "
+            "computed at every step and stay at zero: host cores spent on "
+            "infrastructure, and policy changes from the host. The second "
+            "holds in Zero Trust mode, which the operator has to switch on. "
+            "In the mode the card ships in, three of the same six attempts "
+            "succeed, and the twin shows that count beside the zero. The "
+            "DPU's own software has also had vulnerabilities, and the trace "
+            "names one."
+        ),
+        standard=(
+            "The NVIDIA BlueField-3 is a data processing unit (DPU): a PCIe "
+            "card that looks to a server like a network adapter and is in "
+            "fact a second computer. NVIDIA's datasheet lists up to 16 Arm "
+            "Cortex-A78 cores, 16 GB of on-board DDR5 memory, one, two or "
+            "four network ports at up to 400 Gb/s, 32 lanes of PCIe Gen 5, "
+            "hardware engines for packet processing and encryption, and a "
+            "1GbE out-of-band management port. The twin's one idea is that "
+            "the infrastructure runs on its own computer. A cloud "
+            "operator's virtual switch, storage virtualisation and security "
+            "policy run on the card's Arm cores and in its hardware "
+            "pipeline, so a bare-metal tenant can own the host outright and "
+            "the policy is still not the tenant's to change. Two hero "
+            "counters carry the idea and both are computed, not typed in. "
+            "Host cores spent on infrastructure is the sum of the cores of "
+            "every infrastructure task placed in a host-side region of this "
+            "map, and it is 0. Policy changes from the host is the number "
+            "of the host's attempts on the card that succeeded, and it is 0 "
+            "after six attempts are made and counted. The second zero "
+            "belongs to a mode. NVIDIA documents three: NIC mode, in which "
+            "the Arm cores are inactive and the card is an ordinary "
+            "adapter; DPU mode, the default on DPU models, in which the Arm "
+            "side owns the embedded switch; and Zero Trust mode, also "
+            "called restricted mode, a variant of DPU mode in which the "
+            "host is blocked from owning the ports, reading hardware "
+            "counters, using the tracer, using the RShim interface and "
+            "flashing firmware. The trace runs in Zero Trust mode and the "
+            "page shows the same six attempts under the other two. The copy "
+            "does not claim the card cannot be broken: NVIDIA's July 2026 "
+            "security bulletin (CVE-2026-65094) is in the trace. BlueField-4 "
+            "was announced in October 2025; NVIDIA said to expect early "
+            "availability with its Vera Rubin platforms in 2026. Core "
+            "counts for the tasks, packet counts and timings are "
+            "illustrative."
+        ),
+        technical=(
+            "BlueField-3 per NVIDIA's datasheet: up to 16 Armv8.2+ A78 "
+            "cores, 16 GB DDR5, 1/2/4 ports to 400 Gb/s Ethernet or NDR "
+            "InfiniBand, 32 lanes PCIe Gen 5, ASAP2 switch offload, "
+            "connection tracking, IPsec/TLS/MACsec, SNAP NVMe and "
+            "virtio-blk emulation, PKA root-of-trust secure boot, 1GbE OOB "
+            "port. Modes per NVIDIA's DOCA documentation: NIC (Arm inactive "
+            "on BlueField-3; default on SuperNIC SKUs), DPU/ECPF (Arm owns "
+            "the eswitch; default on DPU SKUs), Zero Trust/restricted (ECPF "
+            "plus mlxprivhost restrictions set from the Arm side: port "
+            "owner, counter read, tracer, RShim, firmware flash). Asserted: "
+            "hostCoresSpentOnInfrastructure == 0, computed from task "
+            "placement and zones; policyChangesFromHost == 0 with six "
+            "attempts adjudicated in Zero Trust mode, where the host's "
+            "privilege set is empty; the "
+            "same attempts in DPU mode give 3 changes and 2 reads. Packet "
+            "ledger: sent = forwarded + dropped = via Arm + in hardware. "
+            "Limits: CVE-2026-65094 (Virtio-Net, CVSS 9.0, NVIDIA bulletin "
+            "July 2026). BlueField-4: announced 28 October 2025, early "
+            "availability with Vera Rubin platforms in 2026 per NVIDIA."
+        ),
+        expert=(
+            "16x A78, 16 GB DDR5, eswitch owned by ECPF, OOB + BMC. Infra "
+            "on the card: host cores 0, computed. Host-side policy changes "
+            "0 in Zero Trust mode (mlxprivhost), 3 of 6 in plain DPU mode. "
+            "CVE-2026-65094 in the limits step. BlueField-4 announced, "
+            "early availability 2026."
+        ),
+    ),
+    regions=[
+        DpuRegion(
+            id="tenant-workload", kind="workload", label="Tenant's software (root)", zone="host",
+            x=3, y=5, w=28, h=8,
+            description=(
+                "Whatever the tenant runs on the server it has rented, with "
+                "the administrator account, root. On a bare-metal rental "
+                "there is no hypervisor between the tenant and the machine: "
+                "the tenant chose the operating system below this block and "
+                "can load any driver into it. In the second half of the "
+                "trace this block turns hostile, either because the tenant "
+                "is or because someone has taken the tenant's server over. "
+                "The card cannot tell the difference and does not need to."
+            ),
+        ),
+        DpuRegion(
+            id="host-os", kind="hostos", label="Tenant's OS: network and NVMe drivers", zone="host",
+            x=3, y=15, w=28, h=9,
+            description=(
+                "The tenant's operating system. It sees two PCIe devices "
+                "from the card and loads ordinary drivers for them: a "
+                "network driver and an NVMe disk driver. It can also "
+                "install NVIDIA's management tools (the mst and mlx "
+                "utilities), which is how a host normally administers a "
+                "network card, and how the attempts in the trace are made. "
+                "Root here controls every instruction the host processors "
+                "run. It does not control what the card does with a request."
+            ),
+        ),
+        DpuRegion(
+            id="host-cpu", kind="hostcpu", label="Host processors", zone="host",
+            x=3, y=26, w=13, h=14,
+            description=(
+                "The server's own processor cores, 64 of them in the trace "
+                "(an illustrative configuration). These are what the tenant "
+                "pays for. The first hero counter is about this block: it "
+                "sums the cores of every infrastructure task that runs "
+                "here. With the work on the DPU the sum is 0 and all 64 "
+                "cores are the tenant's. The comparison table on the trace "
+                "page places the same tasks here, as software, and counts "
+                "again."
+            ),
+        ),
+        DpuRegion(
+            id="host-memory", kind="hostmemory", label="Host memory", zone="host",
+            x=18, y=26, w=13, h=14,
+            description=(
+                "The server's main memory. Root on the host can read and "
+                "write all of it. No part of the operator's policy is kept "
+                "here: the rule table, the keys for encrypted traffic and "
+                "the virtual switch's state are in the DPU's memory, on "
+                "the other side of the link."
+            ),
+        ),
+        DpuRegion(
+            id="platform-bmc", kind="platformbmc", label="Server's management controller", zone="platform",
+            x=3, y=44, w=28, h=7,
+            description=(
+                "The server's baseboard management controller, an iDRAC on "
+                "a Dell PowerEdge (the DellIDRAC twin is about this part). "
+                "The operator uses it to switch the host on and off. It is "
+                "drawn on the host's board but outside the host outline, "
+                "because it is the operator's and not the tenant's. It is a "
+                "separate controller from the one on the DPU. How a given "
+                "cloud keeps tenants out of the server's own controller is "
+                "that cloud's design and is outside this twin."
+            ),
+        ),
+        DpuRegion(
+            id="pcie-link", kind="link", label="PCIe link", zone="boundary",
+            x=35, y=3, w=2.5, h=52,
+            description=(
+                "The card's edge connector: up to 32 lanes of PCIe Gen 5 "
+                "per NVIDIA's datasheet. It is the boundary of the twin and "
+                "the only connection between the host and the card. Packets "
+                "and disk blocks cross it as ordinary device traffic. "
+                "Management requests from the host's tools cross it too, "
+                "and what the card does with them depends on its operating "
+                "mode. It is drawn thin because it is a connection, not a "
+                "place where anything is kept."
+            ),
+        ),
+        DpuRegion(
+            id="emulated-devices", kind="functions", label="Devices the host sees", zone="dpu",
+            x=41, y=5, w=9, h=35,
+            description=(
+                "The PCIe functions the card presents to the host: a "
+                "network interface, and in this trace an NVMe disk. The "
+                "disk is not a drive in the server. NVIDIA's SNAP feature "
+                "emulates an NVMe (or virtio-blk) device in the card and "
+                "serves its blocks from storage on the network, so the "
+                "tenant's boot volume belongs to the operator's storage "
+                "system. The DOCA Platform Framework documentation puts "
+                "the host's view plainly: the host sees the DPU as a "
+                "standard network card, with no access to the DPU's "
+                "management plane. A tenant booting from a SNAP volume is "
+                "this twin's representative design."
+            ),
+        ),
+        DpuRegion(
+            id="arm-cores", kind="armcores", label="Arm cores (16)", zone="dpu",
+            x=52, y=5, w=12, h=9,
+            description=(
+                "The DPU's own processor: up to 16 Arm Cortex-A78 cores "
+                "(NVIDIA's datasheet). They run the card's operating "
+                "system and the operator's services. They are not on the "
+                "path of most packets. A new flow's first packet comes up "
+                "here to be decided, and the rest are handled in hardware "
+                "below. In NIC mode on BlueField-3 these cores are "
+                "inactive, per NVIDIA's documentation, and the card is an "
+                "ordinary adapter."
+            ),
+        ),
+        DpuRegion(
+            id="dpu-memory", kind="dpumemory", label="DPU memory (16 GB)", zone="dpu",
+            x=66, y=5, w=13, h=9,
+            description=(
+                "16 GB of on-board DDR5 with error correction (NVIDIA's "
+                "datasheet). It holds the card's operating system, the "
+                "virtual switch's tables and the operator's rule set. The "
+                "host cannot map it. This is the half of the claim that is "
+                "physical: the policy is in memory the host's processors "
+                "have no address for."
+            ),
+        ),
+        DpuRegion(
+            id="dpu-os", kind="dpuos", label="DPU OS: virtual switch, storage, policy", zone="dpu",
+            x=52, y=16, w=27, h=8,
+            description=(
+                "The card's own Linux and the services the operator runs on "
+                "it through NVIDIA's DOCA software framework: the control "
+                "plane of a virtual switch, the storage emulation service, "
+                "and agents that receive policy from the operator. It is "
+                "also the only place the card's privilege level can be "
+                "set. NVIDIA documents the command, mlxprivhost, as one to "
+                "run from the Arm side. This is a computer with software "
+                "on it, so it has to be patched like one: NVIDIA's July "
+                "2026 bulletin fixed CVE-2026-65094 in the Virtio-Net "
+                "service for BlueField-3, in versions 25.10.6 and later of "
+                "the current line."
+            ),
+        ),
+        DpuRegion(
+            id="hw-pipeline", kind="pipeline", label="Embedded switch and packet pipeline", zone="dpu",
+            x=52, y=26, w=27, h=14,
+            description=(
+                "The hardware every packet goes through: an embedded "
+                "switch with a programmable match-and-action pipeline. "
+                "NVIDIA's name for moving a virtual switch's rules into it "
+                "is ASAP2 (Accelerated Switch and Packet Processing). The "
+                "datasheet also lists overlay encapsulation (VXLAN, "
+                "GENEVE), connection tracking for a stateful firewall, and "
+                "IPsec, TLS and MACsec encryption in hardware. In DPU mode "
+                "the Arm side owns this switch and the host's network "
+                "function is one of its ports. It is drawn between the "
+                "devices the host sees and the network ports, because that "
+                "is where it is."
+            ),
+        ),
+        DpuRegion(
+            id="dpu-bmc", kind="dpubmc", label="DPU's own management controller", zone="dpu",
+            x=52, y=44, w=27, h=7,
+            description=(
+                "A baseboard management controller on the card itself, "
+                "separate from the server's. NVIDIA's DOCA Platform "
+                "Framework manages DPUs in Zero Trust mode through this "
+                "controller, using the Redfish protocol over the "
+                "out-of-band network. It can install the card's operating "
+                "system and restart the Arm cores without any help from "
+                "the host. The datasheet lists secure boot anchored in a "
+                "hardware root of trust, so the card checks its own "
+                "software before running it."
+            ),
+        ),
+        DpuRegion(
+            id="network-ports", kind="ports", label="Network ports", zone="dpu",
+            x=82, y=26, w=5, h=14,
+            description=(
+                "The ports on the card's bracket: one, two or four, at up "
+                "to 400 Gb/s Ethernet, or InfiniBand, per NVIDIA's "
+                "datasheet. The trace's server has two. They are the "
+                "host's only way to the network, and they are behind the "
+                "packet pipeline."
+            ),
+        ),
+        DpuRegion(
+            id="oob-port", kind="oobport", label="OOB port", zone="dpu",
+            x=82, y=44, w=5, h=7,
+            description=(
+                "A 1GbE out-of-band management port (NVIDIA's datasheet). "
+                "Out-of-band means it is a separate network from the one "
+                "the tenant's traffic uses. The operator reaches the "
+                "card's management controller and its operating system "
+                "through this socket. Nothing on the host's side of the "
+                "map is on that path."
+            ),
+        ),
+        DpuRegion(
+            id="datacenter-network", kind="network", label="Data-centre network", zone="outside",
+            x=90, y=22, w=7, h=18,
+            description=(
+                "The fabric the ports plug into, for example leaf and "
+                "spine switches like the ones in the DellPowerSwitchSN6000 "
+                "twin. Other tenants and the operator's storage are out "
+                "here. The switches carry packets that the DPU has already "
+                "wrapped in the tenant's overlay, so tenant separation is "
+                "enforced before a packet reaches the first switch."
+            ),
+        ),
+        DpuRegion(
+            id="operator-control", kind="operator", label="Operator", zone="outside",
+            x=90, y=44, w=7, h=9,
+            description=(
+                "The cloud operator's control plane: the system that knows "
+                "which tenant has which server and what each may reach. It "
+                "talks to the DPU over the management network. In NVIDIA's "
+                "DOCA Platform Framework this is a Kubernetes cluster "
+                "running the framework's operator. The twin does not model "
+                "it further, and it trusts it completely: a DPU protects "
+                "the operator's policy from the tenant, not the tenant "
+                "from the operator."
+            ),
+        ),
+    ],
+    stats=[
+        Stat(label="Arm cores (NVIDIA)", value="Up to 16 Cortex-A78"),
+        Stat(label="On-board memory (NVIDIA)", value="16 GB DDR5"),
+        Stat(label="Network ports (NVIDIA)", value="1, 2 or 4, up to 400 Gb/s"),
+        Stat(label="Host interface (NVIDIA)", value="32 lanes of PCIe Gen 5"),
+        Stat(label="Management (NVIDIA)", value="1GbE out-of-band port, on-card BMC"),
+        Stat(label="Default mode, DPU models (NVIDIA)", value="DPU mode"),
+        Stat(label="Default mode, SuperNIC models (NVIDIA)", value="NIC mode, Arm cores inactive"),
+        Stat(label="Mode the zero belongs to", value="Zero Trust (restricted) mode"),
+        Stat(label="Cores each task needs, packet counts", value="Not published; illustrative here"),
+        Stat(label="BlueField-4 (NVIDIA, October 2025)", value="Announced; early availability 2026"),
+    ],
+    sources=[
+        SourceLink(
+            label="NVIDIA BlueField-3 DPU datasheet (NVIDIA)",
+            url="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/documents/datasheet-nvidia-bluefield-3-dpu.pdf",
+        ),
+        SourceLink(
+            label="BlueField Modes of Operation, DOCA documentation (NVIDIA, read November 2026)",
+            url="https://networking-docs.nvidia.com/doca/sdk/bluefield+modes+of+operation",
+        ),
+        SourceLink(
+            label="Get Started with DPF Zero Trust, DOCA Platform Framework 26.4.1 (NVIDIA)",
+            url="https://networking-docs.nvidia.com/dpf/26.4.1/dpf-zero-trust",
+        ),
+        SourceLink(
+            label="Security Bulletin: NVIDIA Networking BlueField, ConnectX, July 2026 (CVE-2026-65094)",
+            url="https://nvidia.custhelp.com/app/answers/detail/a_id/5815",
+        ),
+        SourceLink(
+            label="NVIDIA Extends Data Center Infrastructure Processing Roadmap with BlueField-3 (NVIDIA, 12 April 2021)",
+            url="https://nvidianews.nvidia.com/news/nvidia-extends-data-center-infrastructure-processing-roadmap-with-bluefield-3",
+        ),
+        SourceLink(
+            label="NVIDIA Launches BlueField-4 (NVIDIA blog, 28 October 2025)",
+            url="https://blogs.nvidia.com/blog/bluefield-4-ai-factory/",
+        ),
+        SourceLink(
+            label="NVIDIA BlueField-4 with 64 Arm cores and 800G networking announced for 2026 (ServeTheHome, 28 October 2025)",
+            url="https://www.servethehome.com/nvidia-bluefield-4-with-64-arm-cores-and-800g-networking-announced-for-2026/",
+        ),
+    ],
+)
+
+TENANT_INTRO_TITLE = "One rented server, and who can change its rules"
+
+TENANT_INTRO = L(
+    novice=(
+        "Follow one rented server from the day it is plugged in. The left "
+        "side of the map is the server the customer gets: their software, "
+        "their operating system, the processors and the memory. The right "
+        "side is the DPU, a network card that is a small computer in its "
+        "own right, and beyond it the network and the cloud company. The "
+        "thin strip between the two sides is the only connection. Watch the "
+        "order things happen in. The card starts first, while the server is "
+        "still off. The cloud company loads its rules into the card through "
+        "the card's own management socket. Only then is the server switched "
+        "on and handed over. Later the customer's administrator account "
+        "tries six ways to change the rules or get round them. Two counters "
+        "stay at zero: server cores spent on the cloud company's work, and "
+        "rule changes made from the server. The table at the bottom shows "
+        "the same six attempts against a card left in its delivered "
+        "setting, where three of them work."
+    ),
+    plain=(
+        "Follow one bare-metal tenant. The host is on the left, the DPU on "
+        "the right, the PCIe link between them, and the network and the "
+        "operator beyond the DPU. The DPU boots first, on standby power, "
+        "with the host off. The operator puts it in Zero Trust mode and "
+        "loads the tenant's policy over the out-of-band port. Then the host "
+        "is powered on and handed over. Packets are processed in the DPU's "
+        "hardware. Root on the host then makes six attempts on the card and "
+        "all six fail. Host cores spent on infrastructure and policy "
+        "changes from the host are both computed at every step and both "
+        "stay at zero. Task core counts, packet counts and timings are "
+        "illustrative."
+    ),
+    standard=(
+        "Follow one bare-metal tenant across a drawn boundary. The DPU "
+        "comes up first, on standby power, and the operator reaches it "
+        "through its own management controller and out-of-band port while "
+        "the host is still off. The operator restricts the host's "
+        "privileges (Zero Trust mode), programs the tenant's policy, and "
+        "only then powers the host on. The first packet of a flow is "
+        "decided on the Arm cores and the rest stay in the hardware "
+        "pipeline. Then root on the host turns on the card: five management "
+        "channels and one burst of forbidden traffic. Three ledgers ride on "
+        "every step and the counters are computed from them: where each "
+        "infrastructure task runs, what each attempt from the host "
+        "achieved, and where each packet went. Host cores spent on "
+        "infrastructure is 0 and policy changes from the host is 0. The "
+        "table below runs the same tasks and attempts under the card's "
+        "other two modes, where the numbers are not zero. Core counts for "
+        "tasks, packet counts and timings are illustrative; who says what "
+        "is labelled."
+    ),
+    technical=(
+        "Trace: standby, DPU BMC on OOB, Arm OS boot (longest stage), "
+        "mlxprivhost restriction from the Arm side, policy programmed over "
+        "OOB, host power-on with SNAP boot volume, first-packet miss to the "
+        "Arm vswitch, ASAP2 offload, six host attempts (RShim, firmware "
+        "flash, port owner, counters, tracer, forbidden traffic), operator "
+        "quarantine over OOB, limits. Computed per step: "
+        "hostCoresSpentOnInfrastructure and policyChangesFromHost (both 0), "
+        "packet identities. Mode table: zero-trust, dpu, nic."
+    ),
+    expert=(
+        "DPU first, restricted, programmed over OOB, then host. Infra "
+        "cores on host 0; host-side policy changes 0 of 6 attempts, "
+        "computed. Mode table for ECPF-unrestricted and NIC."
+    ),
+)

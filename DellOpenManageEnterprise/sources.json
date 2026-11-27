@@ -1,0 +1,112 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/lp/dt/open-manage-enterprise",
+  "label": "Dell — OpenManage Enterprise product page (Dell's performance claims)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/article/sln283183",
+  "label": "Dell KB 000177083 — Support for Dell Repository Manager",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000175879/",
+  "label": "Dell KB 000175879 — Support for Dell OpenManage Enterprise (versions, scale, licences, plugins)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bb/000412381/urgent-openmanage-enterprise-latest-update-catalog-carries-unsupported-firmware-that-can-cause-unintentional-server-restart?lang=en",
+  "label": "Dell KB 000412381 — Server update catalog 26.01.05 carries unsupported firmware that causes an unintentional server restart",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bf/000490572/openmanage-enterprise-4-8-support-matrix",
+  "label": "Dell KB 000490572 — OpenManage Enterprise 4.8 support matrix",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bf/000510650/how-to-openmanage-enterprise-inventory-not-reflecting-updated-firmware-after-external-updates",
+  "label": "Dell KB 000510650 — Inventory not reflecting updated firmware after external updates",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ck/000270340/openmanage-enterprise-la-versione-4-3-applica-un-firmware-filtrato-causando-riavvii-imprevisti?lang=en",
+  "label": "Dell KB 000270340 — OpenManage Enterprise 4.3 applies filtered firmware causing unexpected restarts",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000134013/",
+  "label": "Dell KB 000134013 — PowerEdge: How to update firmware remotely using the iDRAC web interface",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000144728/openmanage-enterprise-how-to-create-a-firmware-baseline-and-update-firmware",
+  "label": "Dell KB 000144728 — OpenManage Enterprise: How To Create a Firmware Baseline and Update Firmware",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-openmanage-enterprise/ome_p_4_8_user_guide/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

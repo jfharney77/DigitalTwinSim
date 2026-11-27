@@ -1,0 +1,134 @@
+[
+ {
+  "url": "https://chipsandcheese.com/p/panther-lakes-reveal-at-itt-2025",
+  "label": "Chips and Cheese — Panther Lake's reveal at ITT 2025 (tiles, LP E-cores on the compute tile)",
+  "publisher": "chipsandcheese.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://tomsguide.com/computing/laptops/dell-xps-14-2026-review",
+  "label": "Tom's Guide — Dell XPS 14 (2026) review",
+  "publisher": "tomsguide.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~1~dell-technologies-at-ces-2026.htm",
+  "label": "Dell newsroom — Dell Technologies at CES 2026: XPS returns (27 h Netflix / 40+ h local video claims and test conditions)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/xps-14-laptop-2026/spd/xps-da14260-laptop",
+  "label": "Dell — XPS 14 (DA14260) product and tech specs page (70 Wh 3-cell, displays, ports, weight)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.hwcooling.net/en/intel-core-300-cpus-unveiled-details-and-features-of-panther-lake/",
+  "label": "HWCooling — Panther Lake details (LP E-cores off the ring; ring and L3 can power down)",
+  "publisher": "hwcooling.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/245527/intel-core-ultra-x7-processor-358h-18m-cache-up-to-4-80-ghz/specifications.html",
+  "label": "Intel ARK — Core Ultra X7 358H (4P + 8E + 4 LP E, 25/80 W, NPU 50 TOPS, Arc B390 12 Xe)",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/245722/intel-core-ultra-7-processor-355-12m-cache-up-to-4-70-ghz/specifications.html",
+  "label": "Intel ARK — Core Ultra 7 355 (4P + 4 LP E, 4 Xe cores)",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-XPS-14-2026-review-Fully-reborn-with-Intel-Panther-Lake-X7.1218670.0.html",
+  "label": "Notebookcheck — Dell XPS 14 2026 review (X7 358H)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.pcworld.com/article/2928765/panther-lake-unveiled-a-deep-dive-into-intels-next-gen-laptop-cpu.html",
+  "label": "PCWorld — Panther Lake deep dive (Thread Director: LP E-cores first, then E, then P)",
+  "publisher": "pcworld.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techpowerup.com/347141/intel-core-ultra-series-3-panther-lake-h-die-annotated",
+  "label": "TechPowerUp — Panther Lake-H die annotated",
+  "publisher": "techpowerup.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tweaktown.com/news/110827/dell-xps-14-battery-lasts-43-hours-during-web-browsing-test-thanks-to-vrr/index.html",
+  "label": "TweakTown — XPS 14 lasts 43 hours in a web-browsing test (1 Hz VRR, 150 nits)",
+  "publisher": "tweaktown.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.windowscentral.com/hardware/laptops/dell-xps-14-vs-xps-16-2026",
+  "label": "Windows Central — XPS 14 vs XPS 16 (2026): memory speeds, prices",
+  "publisher": "windowscentral.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

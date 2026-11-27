@@ -1,0 +1,59 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "repair",
+      "svg": true,
+      "visible": [".phase", ".day-desc"],
+      "text": ["Telemetry", "An ordinary morning — managed through Windows", "devices shipped"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=repair",
+      "name": "phase-repair",
+      "svg": true,
+      "visible": [".phase", ".mgmt-path"],
+      "text": ["The screen below the operating system — the repair", "OS hops on the path"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#step=2",
+      "name": "step-2",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["The user powers it off and calls the help desk"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Pro 14 Premium (PA14260) · Intel vPro", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Network paths", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Reached below the operating system", "A laptop with two ways in"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/reached-below-the-os",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The screen below the operating system — the repair", "Devices shipped: zero."],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

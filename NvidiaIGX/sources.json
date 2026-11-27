@@ -1,0 +1,178 @@
+[
+ {
+  "url": "https://arxiv.org/abs/2402.04466",
+  "label": "Sinha, Dwivedi and Azizian (NVIDIA), 2024: Towards Deterministic End-to-end Latency for Medical AI Systems in NVIDIA Holoscan (arXiv 2402.04466)",
+  "publisher": "arxiv.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/h8671i44v6kmax0s36jr0p0178duhvw7.pdf",
+  "label": "NVIDIA: IGX safety product brief, June 2026 revision (PDF; same ASIL and SIL summary, Halos Core naming)",
+  "publisher": "dam-cdn.nvd.orangelogic.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.download.nvidia.com/assets/igx/robotics-datasheet-igx-thor-module-board-kit-nvidia-us-4845700-web.pdf",
+  "label": "NVIDIA: IGX Thor module and board kit datasheet, February 2026 (PDF, read in full November 25, 2026: SoC, memory, networking, power, size, BMC and safety rows)",
+  "publisher": "developer.download.nvidia.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.download.nvidia.com/assets/igx/robotics-product-brief-igx-thor-safety-4473375.pdf",
+  "label": "NVIDIA: IGX safety product brief, February 2026 (PDF, read in full November 25, 2026: island and safety MCU definitions, heartbeat at various layers, Edge Safety Link, ASIL and SIL summary)",
+  "publisher": "developer.download.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/inside-nvidia-halos-for-robotics-a-full-stack-functional-safety-system-for-physical-ai/",
+  "label": "NVIDIA developer blog, June 22, 2026: Inside NVIDIA Halos for Robotics (safety island, Safety Extension Package, Safety Decision Maker, assessments)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-igx-thor-powers-industrial-medical-and-robotics-edge-ai-applications/",
+  "label": "NVIDIA developer blog, March 23, 2026: IGX Thor powers industrial, medical and robotics edge AI (SKUs, SoC, memory, networking, safety features)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/powering-ultra-high-speed-frame-rates-in-ai-medical-devices-with-clara-holoscan-sdk",
+  "label": "NVIDIA developer blog, September 21, 2022: ultra-high-speed frame rates with Clara Holoscan (the 10 ms, 220 ms and under-50 ms latency claims)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/igx",
+  "label": "NVIDIA developer: IGX page (product list, IGX Orin not recommended for new designs, lifecycle, prices)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/igx/bmc/1.1.1/introduction.html",
+  "label": "NVIDIA docs: IGX BMC user guide 1.1.1 (IGX Orin): OpenBMC, power control, safety MCU firmware update",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/igx/user-guide/2.0/OV/orin/system-overview.html",
+  "label": "NVIDIA docs: IGX Orin system overview (BMC module and safety MCU on the previous generation)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/igx/user-guide/2.0/SMCU/smcu.html",
+  "label": "NVIDIA docs: IGX Thor Developer Kit Mini, safety microcontroller page (Renesas sMCU, console commands)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://web.archive.org/web/20230607184250/https://docs.nvidia.com/igx-orin/product-specification/latest/safety-mcu.html",
+  "label": "NVIDIA docs: IGX Orin product specification, safety MCU (Internet Archive copy of June 2023): power, recovery and supply-enable pins, always on",
+  "publisher": "web.archive.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://web.archive.org/web/20240622061623/https://docs.nvidia.com/igx-orin/sep-developer-guide/latest/safety-features.html",
+  "label": "NVIDIA docs: IGX Orin Safety Extension Package developer guide, safety features (Internet Archive copy of June 2024; the live page is gone): 3-second heartbeat, PAUSE and STOP to an FPGA, emergency-stop pins",
+  "publisher": "web.archive.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://web.archive.org/web/20240625125513/https://docs.nvidia.com/igx-orin/sep-developer-guide/latest/software-safety-components.html",
+  "label": "NVIDIA docs: IGX Orin Safety Extension Package developer guide, software safety components (Internet Archive copy of June 2024): island to safety MCU signalling, Infineon safety MCU, BMC role",
+  "publisher": "web.archive.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.allaboutcircuits.com/news/nvidia-first-to-roll-out-full-stack-safety-system-for-physical-ai-in-robotics/",
+  "label": "All About Circuits, July 6, 2026: NVIDIA's full-stack safety system for physical AI (isolation of the safety island, Agility as first adopter)",
+  "publisher": "allaboutcircuits.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-au/edge-computing/products/igx/",
+  "label": "NVIDIA: IGX product page (comparison of the Thor kits and boards, BMC and safety MCU rows, power and size)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

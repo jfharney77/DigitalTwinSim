@@ -1,0 +1,134 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/wyse-thinos/thinos-10-released/67a0cabad70d260e8abb640c",
+  "label": "Dell Community — ThinOS 10 released (February 2025)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/wyse-endpoints-and-software/dell-pro-q9m1260-thin-client-micro/spd/dell-pro-q9m1260-thin-client-micro",
+  "label": "Dell Canada — Dell Pro Micro Thin Client listing (8 GB DDR5, 128 GB UFS)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-sg/lp/dell-thinos",
+  "label": "Dell — ThinOS overview page (closed architecture, brokers incl. Amazon WorkSpaces, deploy and auto-configure claims, supported hardware)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/cty/pdp/spd/dell-pro-q9m1260-thin-client-micro",
+  "label": "Dell — Dell Pro Micro Thin Client (Q9M1260) product page (processors, ThinOS 10.x / Windows 11 IoT Enterprise LTSC 2024)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/strengthen-endpoint-security-vdi-daas-saas-dell-thinos/",
+  "label": "Dell blog — Strengthen endpoint security for VDI, DaaS and SaaS with Dell ThinOS (no local files or user data, zero rights by default, Secure Boot, signed images, no command shell)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ec/000400387/dsa-2025-454-security-update-for-dell-thinos-10-for-multiple-vulnerabilities",
+  "label": "Dell — DSA-2025-454: security update for Dell ThinOS 10 (a closed OS still receives patches)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000297483/how-to-upgrade-a-device-from-thinos-9-to-thinos-10?lang=en",
+  "label": "Dell KB 000297483 — How to upgrade a device from ThinOS 9 to ThinOS 10 (through WMS policy groups)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/wyse-5070-thin-client/thinos_10.x_ag/configure-memory-based-controls-using-wms",
+  "label": "Dell — ThinOS 10.x Administrator's Guide (configuring Citrix, Omnissa, Azure Virtual Desktop, Windows 365, RDS; registering devices to WMS by DHCP and DNS)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/fr-so/wyse-wms/wms_5.0_ag/create-windows-embedded-standard-and-thinlinux-image-policies",
+  "label": "Dell — Wyse Management Suite 5.0 Administrator's Guide (policy groups, ThinOS 10.x firmware repository)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-id/products/thin-clients/briefs-summaries/wyse-management-suite-compare-version.pdf.external",
+  "label": "Dell — Wyse Management Suite edition comparison (Standard, Pro private cloud, Pro public cloud)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/thin-clients/technical-support/wyse-thin-clients-os-lifecycle-matrix.pdf.external",
+  "label": "Dell — Wyse thin clients OS lifecycle matrix (ThinOS 10 release and support dates)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-releases-new-mini-PC-globally-with-1-GbE-Optical-Fiber.1271510.0.html",
+  "label": "Notebookcheck — Dell releases new mini PC globally (Q9M1260: Twin Lake, DDR5-5600, M.2 2230 UFS/PCIe, passive cooling, 65 W USB-C, dimensions)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,228 @@
+{
+ "_comment": "Claims about products that were announced, not shipping, or of unconfirmed status when a twin was written. `checked` is the date the claim was last researched (null where the build date is not recorded); `recheckBy` is when to look again. List what is due with: python3 scripts/status_watch.py. The script only reminds; rechecking is web research. When a status changes, update the twin's copy, set `checked`, move `recheckBy`, and append the old wording to `history`.",
+ "entries": [
+  {
+   "twin": "NvidiaKyber800VDC",
+   "claim": "Kyber and full-scale 800 V DC are announced, not in volume service. NVIDIA dated them to 2027; a slip to 2028 was reported in July 2026 and NVIDIA said its roadmap is intact.",
+   "checked": "2026-11-25",
+   "recheckBy": "2027-02-15",
+   "basis": "README: shipping status",
+   "history": [
+    {
+     "date": "2026-11-25",
+     "note": "Re-read from NVIDIA's two white papers. Status unchanged. Added: power rack entering production in Q3 2026; row power center as soon as Q3 2027."
+    }
+   ]
+  },
+  {
+   "twin": "NvidiaReflex",
+   "claim": "Reflex 2 / Frame Warp was announced in January 2025 and had no public release; NVIDIA's page read \"coming soon\".",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-02-15",
+   "basis": "README: where research changed the brief",
+   "history": []
+  },
+  {
+   "twin": "NvidiaBlueField3",
+   "claim": "BlueField-4 was announced in October 2025 with early availability in Vera Rubin platforms in 2026; no general-availability notice or datasheet was found.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-02-15",
+   "basis": "README: shipping status",
+   "history": []
+  },
+  {
+   "twin": "NvidiaJetsonAGXThor",
+   "claim": "Jetson T3000 and T2000 were announced in July 2026 for Q1 2027 and are in the catalog as announced, not shipping.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-04-01",
+   "basis": "README: shipping status",
+   "history": []
+  },
+  {
+   "twin": "NvidiaOmniverse",
+   "claim": "The ovrtx, ovphysx and ovstorage libraries were early access as of April 2026 with production release promised later in 2026; the 2024 Omniverse Cloud APIs are absent from NVIDIA's developer page with no notice found.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-01-15",
+   "basis": "README: shipping status and names that moved",
+   "history": []
+  },
+  {
+   "twin": "NvidiaDRIVEHyperion",
+   "claim": "No Hyperion level 4 vehicle was found confirmed in public service; the first NVIDIA names is Uber's, in the first half of 2027. Halos OS was announced on a when-and-if-available basis.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-04-01",
+   "basis": "README: shipping status",
+   "history": []
+  },
+  {
+   "twin": "NvidiaIGX",
+   "claim": "A general-availability date for the IGX Thor production boards was not confirmed; Halos Core was in early access.",
+   "checked": "2026-11-25",
+   "recheckBy": "2027-02-15",
+   "basis": "README: shipping status",
+   "history": [
+    {
+     "date": "2026-11-25",
+     "note": "Status unchanged. No IGX Thor heartbeat or stop sequence is published; the only documented one is IGX Orin's."
+    }
+   ]
+  },
+  {
+   "twin": "NvidiaVeraRubinNVL72",
+   "claim": "In production with shipments from autumn 2026 and volume still ahead; no November 2026 status update was found.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-02-15",
+   "basis": "README: shipping status",
+   "history": []
+  },
+  {
+   "twin": "NvidiaQuantumXPhotonics",
+   "claim": "Quantum-X Photonics is shipping; Spectrum-X Photonics SN6810 / SN6800 were reported in full production in August 2026 with no deployment details.",
+   "checked": "2026-11-25",
+   "recheckBy": "2027-02-15",
+   "basis": "README: shipping status",
+   "history": [
+    {
+     "date": "2026-11-25",
+     "note": "Spectrum-X Photonics still not confirmed as shipping: ordering numbers appear in NVIDIA's SN6000 manual, no general-availability notice or described deployment found."
+    }
+   ]
+  },
+  {
+   "twin": "NvidiaGraceCPU",
+   "claim": "The Vera CPU successor was in full production per NVIDIA (March 2026) with partner systems in 2H 2026; cloud availability rests on press coverage only.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-02-15",
+   "basis": "README: shipping status",
+   "history": []
+  },
+  {
+   "twin": "NvidiaDLSS",
+   "claim": "Second-generation Ray Reconstruction is reported for August 2026 second-hand only; no figures are quoted.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-02-15",
+   "basis": "README: shipping status",
+   "history": []
+  },
+  {
+   "twin": "NvidiaConnectX8",
+   "claim": "ConnectX-9 is the successor and has firmware release notes; the catalog says ConnectX-8 is no longer the newest.",
+   "checked": "2026-11-16",
+   "recheckBy": "2027-05-01",
+   "basis": "README: shipping status",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeM9825",
+   "claim": "Announced, not shipping: no Dell spec sheet or product page existed when built; nodes and cores per rack are the twin's arithmetic.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-02-01",
+   "basis": "CLAUDE.md: the November 2026 ten",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeR9810",
+   "claim": "Announced for 2027 with no spec sheet; the whole floorplan is illustrative.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-02-01",
+   "basis": "CLAUDE.md: the November 2026 twenty",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeR9825",
+   "claim": "Announced for 2H 2026; product pages showed no price.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-01-15",
+   "basis": "CLAUDE.md: the November 2026 twenty",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeXR9700",
+   "claim": "Announced; Dell said 2H 2026 and shipping was not confirmed.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-01-15",
+   "basis": "CLAUDE.md: the November 2026 second ten",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeXR8720t",
+   "claim": "Dell said Q1 2026; shipping was not confirmed.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-01-15",
+   "basis": "CLAUDE.md: the November 2026 second ten",
+   "history": []
+  },
+  {
+   "twin": "DellPowerRack",
+   "claim": "PowerRack for networking and for storage were announced, not confirmed shipping.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-01-15",
+   "basis": "CLAUDE.md: the November 2026 twenty",
+   "history": []
+  },
+  {
+   "twin": "DellPowerSwitchSN6600",
+   "claim": "The SN6600 in Dell's racks was announced in May 2026 with stated availability in September 2026, not confirmed shipping.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-01-15",
+   "basis": "anatomy status stat",
+   "history": []
+  },
+  {
+   "twin": "DellSmartFabricManager",
+   "claim": "The SC25 additions were announced; the latest version sourced by number is 1.4.",
+   "checked": "2026-11-06",
+   "recheckBy": "2027-01-15",
+   "basis": "CLAUDE.md: the November 2026 twenty",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeXE8812",
+   "claim": "Announced June 2026; Dell says globally available early 2027.",
+   "checked": null,
+   "recheckBy": "2026-12-15",
+   "basis": "CLAUDE.md: XE8812 section",
+   "history": []
+  },
+  {
+   "twin": "DellPowerSwitchZ9964F",
+   "claim": "Announced at SC25; Dell states global availability in 2H26.",
+   "checked": null,
+   "recheckBy": "2026-12-15",
+   "basis": "CLAUDE.md: Z9964F section",
+   "history": []
+  },
+  {
+   "twin": "DellExascale",
+   "claim": "PowerFlex block on Exascale is targeted for 1H 2027 and is planned, not yet shipping.",
+   "checked": null,
+   "recheckBy": "2026-12-15",
+   "basis": "catalog: block personality",
+   "history": []
+  },
+  {
+   "twin": "DellCyberDetect",
+   "claim": "Cyber Detect for Storage: PowerStore in Q3 2026, PowerMax planned for 2H 2026.",
+   "checked": null,
+   "recheckBy": "2026-12-15",
+   "basis": "CLAUDE.md: CyberDetect section",
+   "history": []
+  },
+  {
+   "twin": "PhysicsCDU",
+   "claim": "The PowerCool CDU C7000 was announced in May 2026 as shipping in Q3 2026.",
+   "checked": null,
+   "recheckBy": "2026-12-15",
+   "basis": "CLAUDE.md: PhysicsCDU section",
+   "history": []
+  },
+  {
+   "twin": "DellObjectScale",
+   "claim": "S3 Vector (half of AI-Optimized Search) and NVIDIA-Certified Storage for ObjectScale were not confirmed as shipped.",
+   "checked": "2026-11-25",
+   "recheckBy": "2027-02-25",
+   "basis": "README: shipping status and names",
+   "history": []
+  }
+ ]
+}

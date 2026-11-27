@@ -1,0 +1,249 @@
+# NvidiaIGX — industrial and medical edge computer with a separate safety path
+
+Same architecture as the other twins in this repo, applied to **NVIDIA IGX**,
+NVIDIA's edge platform for machines that work near people: surgical systems,
+robots, factory cells. The current generation is **IGX Thor** and the twin
+draws its **IGX T7000 board kit**: the Thor system-on-chip (a 14-core Arm
+Neoverse-V3AE CPU complex, an integrated Blackwell GPU, 128 GB of LPDDR5X),
+ConnectX-7 networking, an RTX PRO 6000 Blackwell card, a board management
+controller, and two safety parts. **IGX Orin** is the previous generation;
+NVIDIA marks it not recommended for new designs and offers it until 2033.
+Holoscan is the sensor-processing framework that runs the frame pipeline.
+
+The one idea: **the part that stops the machine is not the part that runs the
+AI.** The Functional Safety Island (FSI) is on the same die as the CPU
+complex and the GPU but, by NVIDIA's description, has its own I/O, power and
+clocks and is physically isolated from the main compute domain. A safety
+microcontroller (sMCU) sits on the carrier board. The trace follows one video
+frame from the camera's glass to the display's glass on a latency ledger,
+then hangs the AI stack and follows the stop instead: the island misses its
+heartbeat, waits out its window, decides, and the safety MCU drives the stop
+output while every part of the AI stack is still hung.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{BoardView,AnatomyPage,
+           CatalogPage,UseCasePage,FrameControls,FrameCounters,LevelControl}.tsx
+           public/igx-two-paths.svg (self-made schematic, credited)
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8098 background, frontend :5271
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build` (do not run
+  `npm install`; dependencies resolve from the repo-root `node_modules`).
+- Vite proxies `/api` → `http://localhost:8098`. Trace endpoint is
+  `GET /api/frame` returning `FrameResponse` (the trace plus the two ledgers
+  it is computed from). Pages: `/` (trace), `#anatomy`, `#components`,
+  `#usecases`, `#tour`, `#tour/<stepId>`, plus `#phase=<name>` / `#step=N`
+  deep links.
+
+Phases: `idle → capture → ingest → preprocess → infer → render → display →
+hang → detect → stop → safe` (11 steps, one per phase).
+
+## The idea, carried three ways
+
+- **Hero counter**: `safetyActionsDependingOnAiStack`, which exists to be 0.
+  It is computed, not typed in. The anatomy carries a dependency graph
+  (`links`: `frame`, `requires`, `monitors`, `manages`) and two safety actions
+  with their paths. `engine.actions_depending_on_ai` walks the `requires`
+  edges from each action's path and counts the actions that reach the CPU
+  complex, the GPU, the memory or the RTX card. `COUNTERFACTUAL_LINKS` is the
+  same board with the stop commanded by the application; under it the counter
+  is 2 and `simulate(COUNTERFACTUAL_LINKS)` never asserts the stop.
+  `safeStopAsserted` is derived the same way, from the graph and the hung set.
+- **Geometry** (`tests/test_anatomy.py`): every safety part lies strictly
+  below every part a frame passes through, with a visible gap; the island
+  sits inside the SoC's horizontal extent and below its compute domain (same
+  die, different domain); the safety parts are smaller than the processors
+  they outlive; the BMC is left of and below the chain and no action passes
+  through it.
+- **Signature tour step**: `safety-off-the-ai-path`, pinned to the trace step
+  labelled "Safe stop asserted with the AI stack hung".
+
+## Invariants (`backend/tests/`)
+
+- Shared: `assert_trace_invariants` with a real `TraceProfile` (phases and
+  anatomy), `assert_deterministic`, `assert_engine_is_pure`,
+  `assert_tour_invariants`.
+- **The frame ledger closes exactly**: capture 8 + ingest 3 + preprocess 3 +
+  infer 14 + render 4 + display 14 = 46 ms; `glassToGlassMs` is the running
+  sum stage by stage and equals the total on the display step. No tolerance.
+- **The stop ledger closes exactly**: heartbeat window 30 + decision 1 +
+  output 1 + actuator 10 = 42 ms; `stopLatencyMs` is the running sum and is 0
+  before the hang.
+- **The clock is the sum of the stages**: `elapsedMs` advances by exactly each
+  step's `stageMs`, so no time is unaccounted for.
+- **No safety action depends on the AI stack**, on every step, and the
+  counter catches the counterfactual (2). No action needs the BMC either.
+- **Watching is not requiring**: the island has a `monitors` edge to the CPU
+  complex and no `requires` path to it; the display, by contrast, requires
+  the whole AI stack.
+- **The AI stack hangs and stays hung**: from the hang to the end no AI-stack
+  region is active, all four are in `hungRegions`, and `framesDisplayed`
+  stays 1. The twin never repairs it.
+- **The stop is asserted only because the graph allows it**, from the `stop`
+  step on; the machine stops one step later and stays stopped.
+- **The heartbeat window is the unique longest stage** (max `cycleCost` and
+  max milliseconds), and the machine is moving throughout it. This is the
+  honest cost of the idea: an independent watcher detects by timeout, and
+  cannot tell hung from slow until the window has passed.
+- **The window outlasts the slowest healthy stage**, or an ordinary frame
+  would trip it.
+- The watchers (island, safety MCU) are lit on every step; RDMA ingest does
+  not light the CPU complex; the BMC is dark while the stop is decided and
+  driven.
+- Leveling: the anatomy overview and all 11 trace steps at five levels; tour
+  intro and all 8 scripts at 1/3/5. Tour narration that quotes a duration
+  says it is illustrative.
+
+## Where research changed the brief
+
+- **IGX Thor is the current generation, not IGX Orin.** NVIDIA's developer
+  page marks IGX Orin "Not Recommended for New Designs". The twin draws the
+  IGX Thor T7000 and names Orin as the predecessor.
+- **"The safety function does not run on the AI computer" is too strong, and
+  the twin does not say it.** The Functional Safety Island is on the same
+  silicon as the AI processors. What NVIDIA claims is a separate domain on
+  that die (own I/O, power, clocks). The safety MCU is the part that is a
+  separate chip. The idea became "not on the AI stack", and the map draws the
+  island inside the chip's outline and below a domain boundary.
+- **The BMC is not a safety part.** The brief grouped "a separate safety
+  microcontroller and a BMC". NVIDIA's own lineup separates them: the
+  Developer Kit Mini has a safety MCU and no BMC. The twin draws the BMC
+  beside the chain, gives it only `manages` edges, and tests that no safety
+  action needs it.
+- **Some safety functions do depend on AI, and the copy says so.** NVIDIA's
+  Halos outside-in agent perceives with AI on the GPU and decides on the
+  island. The counter covers the two reactions that need no perception (stop
+  on heartbeat loss, stop on a reported hardware fault), and the catalog and
+  the third use case state the limit.
+- **The template's R770 / SafeBIOS pattern ("acts before the host") became
+  "acts after the host fails".** Nothing in the sources describes the island
+  gating the SoC's power-on, so the trace does not show that.
+
+## Sourced, illustrative, unpublished
+
+A source-verification pass on 2026-11-25 opened the documents the build could
+not; `VERIFICATION.md` has one row per source and every change it caused.
+
+Sourced (NVIDIA unless noted): the IGX Thor product list and prices; the
+Thor SoC figures (14 Neoverse-V3AE cores, 2,560-core Blackwell GPU, 128 GB
+LPDDR5X at 273 GB/s); T7000 networking, discrete GPU, size and power (40 to
+130 W for the module and up to 300 W for the discrete GPU, per the datasheet);
+the island's description (own I/O, power rail and clocks, onboard memory,
+"independent, redundant set of processors", physically isolated, IEC 61508
+SIL 3 capable); a safety MCU on the carrier and a reference BMC, and
+which kits have which; the Safety Extension Package dispatching hardware
+errors to the island and the safety MCU; a heartbeat mechanism "at various
+layers"; Edge Safety Link as the interface to safety-related sensors and
+actuators; the Safety Decision Maker running on the island and issuing
+safe-stop signals; Halos Core in early access; the TÜV assessments and the
+inspection lab; the 10-year lifecycle and the 2033 / April 2036 dates; the
+2022 Holoscan latency claims (10 ms at 4K 240 Hz, under 50 ms at 4K 60 Hz on
+the IGX Orin Developer Kit); the 2024 Holoscan paper's design (compute and
+graphics on separate GPUs) and its 21 to 30% figure; Agility as first
+robotics adopter (All About Circuits). NVIDIA's datasheets, blog and product
+page print 5,581 FP4 TFLOPS for the T7000 and its developer page 5,511; the
+twin quotes both.
+
+ASIL B and ASIL D, both from the safety brief (February and June 2026
+revisions agree) and not in conflict:
+
+- "Avoidance of systematic failures in hardware. The process with which IGX
+  SoC has been developed is compliant with ISO 26262 up to ASIL D and
+  compatible up to IEC 61508 SIL 3 / SC 3." The same sentence is given for
+  the software process ("NVIDIA PLC-L3").
+- "Detection and control of random hardware failures. Thor SoC meets the
+  applicable ISO 26262 requirements for random hardware integrity of ASIL B
+  and compatible up to IEC 61508 SIL 2 (SIL 3 for Safety Island)."
+
+So D (and SIL 3 / SC 3) is the development process, and B (and SIL 2) is the
+chip's random-hardware-fault metrics, with the island alone at SIL 3.
+NVIDIA's Halos page says IGX Thor is "engineered for ISO 26262 ASIL D
+functional safety" and its IGX Thor blog says "targeting ASIL D/SC3 and
+ASIL/SIL 2"; neither says which half it means. The phrase "ASIL D conformant"
+was not found on the Halos pages read on 2026-11-25. The catalog's island
+entry carries this split; no other copy in the twin quotes an ASIL.
+
+Documented for IGX Orin only (Internet Archive copies of NVIDIA's Safety
+Extension Package developer guide, last updated May 30, 2024; the live pages
+are gone): the safety MCU, not the island, runs the heartbeat. It polls a
+telemetry client on the CPU complex over SPI "in every 3 seconds" (the same
+page also mentions a 1-second callback), sends PAUSE to a customer FPGA over
+I2C when the reply stops and STOP "if application is not recovered within 3
+minutes". The island raises a SOC_SAFESTATE GPIO to the safety MCU on a
+critical error and sends the detail over SPI; the MCU then sends STOP. Two
+ESTOP pins power the developer kit off. The twin's copy states this as the
+precedent and does not claim it for IGX Thor.
+
+Illustrative (the twin's own, labelled in the copy): every millisecond in
+both ledgers; the 10 ms heartbeat period and three-beat window (the only
+published period, Orin's, is 3 seconds); the split of work between the
+integrated GPU (inference) and the RTX card (Holoviz and scan-out); the whole
+AI stack being treated as lost when the application hangs; all use-case
+quantities.
+
+The twin's own reading, labelled as such: the stop chain for IGX Thor
+(heartbeat from the CPU complex to the island, island to safety MCU, safety
+MCU to a stop output). NVIDIA documents the parts and a heartbeat mechanism
+for Thor, not this sequence; on Orin the documented watcher is the safety
+MCU. Both paths stay off the AI stack, which is what the counter tests. The
+stop output, the drive's safe-torque-off input and the safety PLC are the
+integrator's design, not an NVIDIA product. BMC recovery after the stop is
+inferred from the IGX Orin BMC documentation.
+
+Unpublished or not found: any glass-to-glass or stop-latency figure for IGX
+Thor; a heartbeat period or window for IGX Thor; which pin or connector
+carries a stop on the T7000 (the datasheet lists CAN and GPIO among the
+board's I/O and no stop output; the "IGX Thor in Safety-Related Systems
+Application Note" the brief names is not public); the safety MCU's part
+number on the T7000 (Renesas, RH850 firmware name, on the Developer Kit
+Mini; Infineon AURIX TC39x on IGX Orin); the island's core count and whether
+it runs in lockstep (the brief says only "redundant"; NVIDIA's blog gives up
+to 12K DMIPS); what the IGX Thor reference BMC runs. Shipping status:
+NVIDIA's pages say the developer kits are available from distributors and
+the T5000 and T7000 through OEM partners; a general-availability date for
+the production boards was not confirmed (one low-reliability article says
+GTC, March 17, 2026).
+
+## Sources
+
+Opened and read: NVIDIA developer blog on IGX Thor (March 23, 2026);
+NVIDIA developer IGX page; NVIDIA IGX product page (comparison table, whose
+columns were partly ambiguous once flattened; the RTX PRO 5000 pairing and
+some BMC cells are read with that caveat); NVIDIA Halos for Robotics blog
+(June 22, 2026); IGX Thor Developer Kit Mini safety-MCU page in the IGX user
+guide; IGX Orin system overview; NVIDIA's 2022 Clara Holoscan latency blog;
+All About Circuits (July 6, 2026).
+
+Opened and read on 2026-11-25 (previously second-hand or unopened): the IGX
+safety product brief, February 2026 revision (PDF, full text) and its June
+2026 revision; the IGX Thor module and board kit datasheet and the two
+developer-kit datasheets (PDF, full text); NVIDIA's Halos page; the IGX Orin
+SEP developer guide's "Safety Features" and "Software Safety Components"
+pages and the IGX Orin product specification's "Safety MCU" page, all three
+from the Internet Archive because `docs.nvidia.com/igx-orin/` now redirects
+to `docs.nvidia.com/igx/` and those guides return 404 there; the IGX BMC user
+guide 1.1.1 (live at `docs.nvidia.com/igx/bmc/1.1.1/`); the 2024 Holoscan
+latency-determinism paper (arXiv 2402.04466, full text). One correction to
+the earlier list: the board kit datasheet has no SIL or ASIL figure; those
+are in the brief and the blog.
+
+Still second-hand (search excerpts only): the NVIDIA forum threads on
+system-level assessment and an sMCU design guide; RidgeRun's Holoscan Sensor
+Bridge measurement on a Jetson AGX Orin.
+
+Not public: the IGX Thor in Safety-Related Systems Application Note, the
+Safety Manual and the FMEDA that the brief lists as collateral.
+
+## Cross-references
+
+- `DellPowerEdgeR770/` — the template: a separate management card that acts
+  before the host. Here the separate part acts after the host fails.
+- `DellIDRAC/` — a server's BMC. IGX's BMC is the same kind of part, and this
+  twin's point is that it is not the safety chain.
+- `DellSafeBIOS/` — a verdict taken off the machine it is about; the same
+  argument for integrity that this twin makes for stopping.
+- `DellNativeEdge/` — managing an estate of edge machines like this one.

@@ -1,0 +1,178 @@
+[
+ {
+  "url": "https://dl.dell.com/content/manual29314685-vxrail-node-addition-matrix.pdf?language=en-us",
+  "label": "Dell VxRail Node Addition Matrix (PDF)",
+  "publisher": "dl.dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/en-us/p/what-s-happening-with-smartfabric-services-and-vxrail-8-0/",
+  "label": "What's happening with SmartFabric Services and VxRail 8.0 (Dell Info Hub)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/p/vxrail-with-vsan-express-storage-architecture-esa/",
+  "label": "Dell VxRail with vSAN ESA (Info Hub)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://make-it-work.net/2022/01/vxrail-node-image-management-nim-tool/",
+  "label": "VxRail Node Image Management tool and RASR (make-it-work.net)",
+  "publisher": "make-it-work.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://wuchikin.wordpress.com/2023/06/13/vxrail-8-cluster-expansion/",
+  "label": "VxRail 8 cluster expansion walkthrough (Victor Wu)",
+  "publisher": "wuchikin.wordpress.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/VxRail/VxRail-Manager-unable-to-discovery-quot-NEW-quot-node-for/td-p/7160989",
+  "label": "Dell community: VxRail Manager unable to discover a new node",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/vxrail/adding-new-node-vxrail-software-70370-to-existing-cluster-higher-node-version-70452/65a525b0f5f55c66d376db2e",
+  "label": "Dell community: can a 7.0.370 node join a 7.0.452 cluster? (an admin asking; unanswered)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/vxrail-hci",
+  "label": "Dell VxRail product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-uk/000012298/vxrail-vxrail-node-addition-matrix",
+  "label": "Dell KB 000012298: VxRail Node Addition Matrix",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000193250/dell-emc-vxrail-add-vxrail-hosts-precheck-failed-with-error-failed-to-check-node-compatibility",
+  "label": "Dell KB 000193250: Add VxRail Hosts precheck, 'Failed to check Node compatibility'",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/vxrail-appliance-series/vxrail_planning_guide/configure-multicast-for-the-vxrail-internal-management-network?guid=guid-37401a04-6fdf-4b82-8b63-4aefc5395d5d&lang=en-us",
+  "label": "VxRail Network Planning Guide: multicast for the internal management network",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/vxrail-appliance-series/vxrail_planning_guide/perform-initialization-to-create-a-vxrail-cluster?guid=guid-32e87dc8-b130-4164-b57e-9669cced6c95&lang=en-us",
+  "label": "VxRail Network Planning Guide — first-run initialization (Dell docs)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/vxrail-appliance-series/vxrail_planning_guide/vxrail-node-discovery-and-the-ethernet-switch?guid=guid-41425c8d-482d-4c8a-b7f4-cd1a9c717286&lang=en-us",
+  "label": "VxRail Network Planning Guide: node discovery and the Ethernet switch",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/vxrail-d-series-nodes/vxrail_architecture_guide/features",
+  "label": "VxRail Architecture Overview (Dell docs)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/vxrail-software/vxr_p_vxrail-70x_admin-guide/expand-a-cluster?guid=guid-6f3b67ad-1445-4e6d-af86-7fdcd9a4f3de&lang=en-us",
+  "label": "VxRail 7.0.x Administration Guide: expand a cluster",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/nodeadd.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/converged-infrastructure/technical-support/h16763-vxrail-spec-sheet.pdf",
+  "label": "Dell VxRail spec sheet (H16763)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

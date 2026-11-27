@@ -1,0 +1,178 @@
+# NvidiaGSync — NVIDIA G-SYNC variable-refresh digital twin
+
+Same architecture as the other twins in this repo, applied to **NVIDIA
+G-SYNC**, NVIDIA's variable refresh rate (VRR) technology. G-SYNC is a GPU
+feature and a display certification, not one device, so the "anatomy" is the
+signal chain from the game to the panel and the trace is a stretch of frames.
+
+**Status: shipping, in its third form.** G-SYNC launched in 2013 as a
+dedicated module inside the monitor. Since January 2019 most G-SYNC monitors
+are *G-SYNC Compatible*: standard Adaptive-Sync displays with no NVIDIA
+hardware, validated by NVIDIA. In August 2024 NVIDIA and MediaTek announced
+G-SYNC integrated into MediaTek's display scalers; the first such monitors,
+with **G-SYNC Pulsar**, went on sale on 7 January 2026 (Acer, AOC, ASUS, MSI;
+27-inch 2560 x 1440 IPS, 360 Hz, from $599, all NVIDIA's figures). The twin
+builds on that current form and draws the 2013 module as history.
+
+The one idea: **the display waits for the GPU.** A fixed-refresh display scans
+out on its own clock, so a frame that finishes mid-scan either tears (shown at
+once) or waits for the next refresh. With variable refresh the display starts
+its scan when the frame arrives. The hero counters are `tornFrames` and
+`msWaitedForRefresh`: what the variable-refresh path did to frames that arrived
+inside the panel's range. They are computed from the run and are zero on every
+step. The fixed-refresh columns beside them, computed by the same model from
+the same frames, are not.
+
+The trace is **68 frames with fixed, uneven render times**, presented three
+ways by three functions that share every assumption (`present_tearing`,
+`present_vsync`, `present_variable` in `backend/app/engine.py`). Time is kept
+in integer ticks of 1/72,000 s, which every refresh rate used divides (a
+360 Hz scan is 200 ticks), so every ledger is exact.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{ChainView,AnatomyPage,
+           CatalogPage,UseCasePage,FrameControls,FrameCounters,LevelControl}.tsx
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8105 background, frontend :5278
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8105` (override with `API_TARGET`).
+  Trace endpoint is `GET /api/frames` returning `FramesResponse`; also
+  `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/health`. Pages: `/` (the frames), `#anatomy`, `#components`,
+  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
+  links.
+
+Phase order: `idle → matched → uneven → low → ceiling → pulsar`.
+
+| Step | Phase | Frames | Fixed 360 Hz, V-SYNC off | Fixed 360 Hz, V-SYNC on | Variable refresh |
+|---|---|---|---|---|---|
+| 0 | idle | none | — | — | — |
+| 1 | matched | 12 at 180 fps (exactly two scans each) | 0 torn | 0 ms | 0 torn, 0 ms |
+| 2 | uneven | 16 at 100 to 250 fps | 16 torn | 21.5 ms | 0 torn, 0 ms |
+| 3 | low | 8 at 25 to 44 fps (max dwell) | 6 torn | 7.9 ms | 13 repeat scans, 1 collision, 1.39 ms |
+| 4 | ceiling | 16 at 379 to 600 fps | 15 torn | 10.4 ms | 10.4 ms (or 16 tears with V-SYNC off) |
+| 5 | pulsar | 16 at 100 to 300 fps, backlight strobing | 16 torn | 21.4 ms | 0 torn, 0 ms, 16 strobed scans |
+
+Totals: 53 torn or 61.2 ms waited on the fixed refresh; on variable refresh 0
+and 0 for the 44 in-range frames and 11.8 ms at the two edges. The same frames
+on a 60 Hz fixed display wait 753 ms in this model.
+
+## Invariants (enforced in `backend/tests/`)
+
+- **Inside the range nothing tears and nothing waits.** `tornFrames` and
+  `msWaitedForRefresh` are 0 on every step (the model fields are constrained to
+  0) and are recomputed in the tests from the per-frame records; in-range
+  frames are scanned the tick they arrive. A sweep over generated frame lists
+  shows the same for any in-range list, and for every in-band frame of a mixed
+  list.
+- **The counterfactuals are not zero.** The same 16 uneven frames tear 16 times
+  with V-SYNC off and wait 1,550 ticks with it on; tearing never waits and
+  waiting never tears.
+- **The zeros are computed.** When frames take exactly two scan periods, all
+  three presentations give zero.
+- **One model, three presentations**: every path renders the same frames and
+  the same render ticks at every step.
+- **The time ledger closes exactly**: `elapsed == render + wait` on every path
+  at every step and for any frame list, in integer ticks. V-SYNC costs exactly
+  the time it waited.
+- **Scan ledgers close**: `scans == frames + repeatScans` on the V-SYNC and
+  variable paths; the fixed display's elapsed time is a whole number of scans.
+- **Every frame is in exactly one band** (in / below / above); 44 + 8 + 16.
+- **The panel's limits are honoured**: no two scan starts on the variable path
+  are closer than one scan (200 ticks) or further apart than the hold limit
+  (1,500 ticks), for the trace and for swept lists; the same holds for NVIDIA's
+  example range of 60 to 144 Hz.
+- **Below the floor the display repeats frames** (13 repeat scans); a frame
+  that meets a repeat waits less than one scan, and that wait is booked outside
+  the hero counters.
+- **Above the ceiling variable refresh is V-SYNC at the maximum rate**: the
+  variable and fixed V-SYNC paths wait the same 747 ticks.
+- **The below-floor step is the unique longest stage** (`cycleCost`), and the
+  longest in the trace's own time.
+- **Pulsar**: strobes only from 90 fps up; backlight on-time is exactly a
+  quarter of the strobed time.
+- **Geometry**: every kind drawn once; the cable is the boundary between
+  computer and monitor; the only `timing` region (the thing that starts a
+  scan) is on the GPU's side and nothing on the monitor's side is one; the
+  signal path reads left to right; the panel is the largest region; the
+  backlight lies under it at the same width; the 2013 module is drawn above
+  the scaler, off the signal path, and no trace step lights it.
+- Tour: signature step `display-waits-for-the-gpu` pins the trace step labelled
+  "Uneven frames — the display waits for the GPU"; its lit path starts at the
+  scan trigger and ends at the panel; every number a script quotes is checked
+  against the engine.
+
+## Where research changed the brief
+
+- **The hero counters are scoped to in-range frames.** The brief asked for
+  counters that are zero inside the range; a cumulative variable-refresh
+  counter stops being zero at the edges, so the two heroes cover in-range
+  frames and the edge waits are reported separately (`msWaitedOutsideRange`).
+- **Below the floor is not free even with frame repetition.** A scan cannot be
+  interrupted, so a frame that arrives during a repeat waits. The trace
+  includes one such collision instead of presenting LFC as costless.
+- **A frame that follows a slow frame is classed "below"** while the display is
+  still placing repeats, so the zero claim is stated only where it holds.
+- **The fixed-refresh comparison is at 360 Hz**, the same panel with VRR off,
+  where the V-SYNC wait is at most 2.78 ms. A 60/144/360 Hz table is served
+  beside it because the wait, unlike the tearing, shrinks with refresh rate.
+- **Pulsar was added as a step**; the brief did not ask for one in the trace.
+- **"G-SYNC Compatible" requires a 2.4:1 range**, which the brief did not
+  mention; a test runs the model on NVIDIA's 60 to 144 Hz example.
+
+## Sourced, illustrative, unpublished
+
+**Sourced (pages opened; URLs in the anatomy `sources`):**
+
+- Pulsar availability 7 January 2026, four brands, 27-inch 2560 x 1440 IPS,
+  360 Hz, 500 nits peak HDR, from $599; pulse is 25% of the frame time in a
+  rolling scan; default window 90 FPS to maximum; MediaTek scaler integration;
+  Ambient Adaptive Technology; 63 more G-SYNC Compatible displays (NVIDIA).
+- MediaTek integration announced 20 August 2024, "eliminates the need for a
+  separate G-SYNC module" (NVIDIA blog).
+- Tier descriptions on NVIDIA's product page; G-SYNC Compatible from the first
+  2019 driver, range at least 2.4:1, 1 Hz to maximum for G-SYNC processors,
+  over 300 tests, G-SYNC since 2013; 503 tested, 28 passed, 273 failed on range
+  (NVIDIA, 2019 articles, historical).
+- Ten backlight segments, compensation pulse, 75 fps setting, variable and
+  position-dependent overdrive, ULMB 2014 / ULMB 2 2023, GeForce-only, the
+  module described as expensive (TFTCentral).
+- "Over 1,000 Hz effective motion clarity" is NVIDIA's claim and is labelled so.
+
+**Illustrative (the twin's numbers):** every render time; the 48 Hz panel
+floor; the tick of 1/72,000 s; a scan taking exactly one ceiling period with
+no separate blanking; the cycle costs.
+
+**The twin's reading, not documented vendor behaviour:** the rule that places
+repeat scans (previous interval as the guess, divided by the smallest whole
+number that fits); that frame repetition is how a "1 Hz" range is met; that
+2.4:1 exists to leave room for frame doubling; each Pulsar pulse as a quarter
+of the interval just measured; the GPU blocking on the flip with V-SYNC on;
+that above the ceiling every waiting frame would tear with V-SYNC off (a count
+for this run, not a re-simulation).
+
+**Unpublished or not found:** the minimum refresh rate of the
+scaler-integrated G-SYNC monitors; NVIDIA's LFC algorithm; which G-SYNC
+features beyond Pulsar are in the scaler (NVIDIA says "the full suite"); how
+G-SYNC ULTIMATE is defined today.
+
+**Read second-hand (search summaries only):** Blur Busters' G-SYNC 101 guide
+(HTTP 403) for the V-SYNC behaviour above the range, the 2015 driver option
+and frame-cap advice; general descriptions of LFC. **Could not be opened:**
+AnandTech's article on the MediaTek announcement (connection refused), so the
+module's internals are not described. HDMI 2.1 VRR and DisplayPort
+Adaptive-Sync signalling are described from general knowledge, and the copy
+says so.
+
+Not modelled: scan-out blanking, overdrive, Pulsar's rolling sections and
+brightness compensation, frame pacing in the game, NVIDIA Reflex, HDR.
+
+Cross-references: `DellAlienwareOLED39/` (a display twin whose panel has no
+backlight to strobe; this twin's template), `DellUltraSharp52/` (one panel
+shared by four computers), `PhysicsDisplay/` (what a backlight costs in
+watts), `DellAlienwareArea51/` (the desktop on the GPU side of this cable).

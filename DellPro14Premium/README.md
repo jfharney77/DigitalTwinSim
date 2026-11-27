@@ -1,0 +1,188 @@
+# DellPro14Premium — out-of-band repair digital twin
+
+A narrative twin of the **Dell Pro 14 Premium (2026, model PA14260)**, Dell's
+flagship commercial 14-inch laptop on Intel Core Ultra Series 3 ("Panther
+Lake") with vPro. Dell Pro is the line that used to be Latitude (see
+`PhysicsClient/`'s `#brands` page).
+
+## The one idea
+
+**The fleet laptop can be reached when its operating system cannot.**
+Ordinary management is in-band: an agent inside Windows, which dies with
+Windows. Intel Active Management Technology (AMT), the out-of-band half of
+vPro, runs on the management engine (CSME), a separate microcontroller in the
+chipset that needs only standby power. It borrows the Intel Wi-Fi card and the
+screen, and gives a technician power control and a hardware KVM below the
+operating system.
+
+The trace is a repair, not a power-on: an update leaves a remote worker's
+laptop in a boot loop; the user powers it off and calls the help desk; IT
+finds it reachable out-of-band, reads the firmware's inventory, powers it on
+into the Windows Recovery Environment, gets a consent code from the user,
+removes the update over KVM, restarts it and hands it back.
+
+Hero counter: **`devicesShipped`, which exists to be 0**, and is computed.
+`engine.reachable()` is a truth table over host power, AC, operating-system
+state, network kind and provisioning; each step states what it needs; a step
+no channel can serve is a laptop in a box. `shippedWithoutOob` runs the same
+steps with no out-of-band channel and ends at 1. A second computed counter,
+`osHopsOnPath`, counts the Windows and SSD hops on the active management path
+from the path data in the anatomy: 1 in-band, 0 on every out-of-band step.
+
+It is deliberately not the `DellXPS14/` lesson (same silicon family, battery
+day and low-power island). Related twins: `DellIDRAC/` (the same always-on
+idea in a server, with its own port and power), `DellThinClient/` (the
+opposite answer: nothing on the endpoint to repair), `DellProRugged14/`,
+`DellOpenManageEnterprise/`, `DellThunderboltDock/`, and the sibling
+Trusted Workspace twins `DellSafeBIOS/` and `DellSafeID/` (named in the copy,
+not depended on).
+
+## Run
+
+```
+./DellPro14Premium/scripts/start_all.sh     # backend :8091, frontend :5264
+./DellPro14Premium/scripts/stop_all.sh
+cd DellPro14Premium/backend && . .venv/bin/activate && python -m pytest -q
+cd DellPro14Premium/frontend && npm run build
+```
+
+Trace endpoint: `GET /api/repair` (`RepairResponse`). Pages: the repair
+trace, `#anatomy`, `#components`, `#usecases`, `#tour` and
+`#tour/<stepId>`; `#phase=<name>` and `#step=N` deep links. Signature tour
+step: `reached-below-the-os`.
+
+## Invariants (`backend/tests/`)
+
+Engine (`test_engine.py`):
+
+- Phase order `working → failure → off → connect → poweron → consent →
+  repair → reboot → handback` never regresses; engine is pure (AST-checked,
+  `random` banned) and deterministic.
+- `devicesShipped` is 0 on every step and equals `shipments(**FLEET)`,
+  recomputed from reachability.
+- The same steps with no out-of-band channel ship one laptop, at the first
+  step that needs anything below the operating system. A cellular-only
+  laptop ships one too.
+- Reachability truth table: off and on AC is reachable, off and on battery
+  is not; out-of-band needs Wi-Fi and provisioning and does not depend on
+  Windows; in-band needs Windows and works over cellular.
+- `osHopsOnPath` is counted from `anatomy.paths`: 0 on every out-of-band
+  step, at least 1 on every in-band step.
+- The channel follows the operating system: in-band while Windows runs,
+  out-of-band in every phase where IT acts with Windows down.
+- The management engine and the AC adapter are lit on every step; with the
+  host off nothing in the host band is lit; IT connects and reads inventory
+  while the host is off.
+- The 5G modem and the battery never light.
+- Remote power-on is the only step that lights the embedded controller.
+- The KVM session never opens before the user's consent step, and is closed
+  at hand-back.
+- The repair over KVM is the unique longest stage (`cycleCost` and minutes).
+- The outage is about an hour; the shipping round trip is more than ten
+  times longer.
+
+Anatomy (`test_anatomy.py`):
+
+- The laptop is two bands with a gap: host above, always-on below.
+- **Only the Wi-Fi card and the screen span both bands** — the two things
+  the management engine borrows — the radio on the network side, the screen
+  on the human side.
+- The 5G modem sits in the host band only and is on no management path.
+- Every path crosses the radio; out-of-band paths go radio → management
+  engine and never include Windows, the SSD, the cores or the memory; the
+  in-band path ends in Windows.
+- The limits (no out-of-band over 5G, AC-only when off, tandem OLED not
+  available at launch) are in the headline stats.
+
+Tour (`test_tour.py`): the shared `assert_tour_invariants`, plus: the
+signature step's cursor is the repair step (KVM open, Windows down, 0 OS
+hops, 0 shipped) and is also the longest stage; its camera frames radio,
+management engine and screen and lights nothing in the host band.
+
+## Sourced, illustrative, unpublished
+
+**Sourced**
+
+- Dell's PA14260 product page (en-ca): Core Ultra 7 365 vPro (8 cores, up to
+  4.8 GHz, 49 TOPS NPU), 32 GB LPDDR5X up to 8533 MT/s (not upgradable),
+  512 GB SSD, Intel Wi-Fi 7 BE211, Bluetooth 5.4, 2 x Thunderbolt 4, USB-A,
+  HDMI 2.1, no RJ45, optional nanoSIM slot, 60 Wh 3-cell battery, weights
+  from 1.15 kg, panel list including a tandem OLED.
+- Notebookcheck (1 April 2026): US release 31 March 2026, global release
+  reported the next day; base processors by region and the 366H at the top;
+  the tandem OLED not available at launch; launch panels are 1200p and 1600p
+  IPS at 400 nits.
+- Intel's AMT developer guide, Wi-Fi connections page: the wireless
+  interface is disabled until enabled and needs a profile; infrastructure
+  networks only; DHCP and a shared IP with the host; the firmware drives the
+  radio when the OS is off, failed or asleep and hands it back when the
+  driver loads; profile synchronization with the host.
+
+**Read as search-result summaries, not opened** (cited in the anatomy
+`sources` so a reader can check them; treat as weaker)
+
+- That AMT has no cellular path: an Intel community answer ("no provision
+  for cellular connections") and the Open AMT Cloud Toolkit Wi-Fi
+  documentation. No official Intel statement for current platforms was
+  found. This is the basis for "out-of-band does not work over the 5G
+  modem".
+- The mobile power policy ("ME wake in S3, S4-5 (AC only)"): Intel community
+  threads and vendor BIOS manuals. Basis for "off and on battery is
+  unreachable".
+- One-Click Recovery targets (HTTPS boot, WinRE, local pre-boot
+  application) and that HTTPS boot was wired-only in Device Management
+  Toolkit 2.27 documentation, with wireless planned. Newer behaviour was
+  not confirmed.
+- That out-of-band over Wi-Fi is unavailable in Client Control Mode: a
+  single Intel community thread.
+- Processor list (335, 365, 336H, 366H), 64 GB maximum, 40 Wh battery
+  option, 5G: Notebookcheck and other trade coverage via search summaries.
+
+**The twin's reading, labelled as such in the copy**
+
+- The fleet's configuration: Admin Control Mode, CIRA, Wi-Fi profile sync,
+  consent required for KVM only. Not a Dell default.
+- That the CIRA tunnel is held over Wi-Fi with the host off on AC. This is
+  the documented behaviour of a correctly provisioned laptop and the part
+  community threads most often report as fragile; the copy says so.
+- That firmware without a browser cannot pass a captive portal.
+- The phone-hotspot fallback in the 5G use case.
+- What the AMT event log records for a Windows boot loop is not claimed.
+
+**Illustrative**
+
+- Every duration (74 minutes in total, 25 for the repair), the five
+  working-day shipping round trip, the fault itself (a bad update), and all
+  three use cases (representative, not reported deployments).
+
+**Unpublished or unconfirmed**
+
+- Which vPro tier (Enterprise or Essentials) each PA14260 processor option
+  carries. Dell's page says "vPro enabled"; the twin assumes the tier with
+  AMT.
+- The 5G modem model, and whether eSIM is offered.
+- Whether AMT is reachable through a Thunderbolt dock's Ethernet port on
+  this model. Not modelled.
+- Whether the tandem OLED option has shipped since launch.
+- The power adapter wattage (not on the page read).
+
+**Where research changed the brief**
+
+- The brief suggested IT "re-images or fixes". Over Wi-Fi the trace only
+  fixes: the recovery target is the local Windows Recovery Environment,
+  because network (HTTPS) boot was documented as wired-only and this laptop
+  has no Ethernet port. A dead SSD is outside the trace.
+- "Usable when the machine is off but powered" holds on AC only.
+- AMT does not run over the 5G modem; the map, a use case and two tests say
+  so.
+- The repair is not hands-free: under the modelled consent policy the user
+  must read out a code, so `userActions` ends at 2.
+
+**Sources that could not be opened or were not opened**
+
+- Dell's US product page and any Dell spec-sheet PDF (the Canadian product
+  page was read instead); no Dell press release for the PA14260 was found.
+- The Intel community, Open AMT and Device Management Toolkit pages listed
+  above were used through search summaries only.
+
+No product photos ship. The management map is drawn from backend data.

@@ -1,0 +1,79 @@
+[
+ {
+  "url": "https://blocksandfiles.com/2023/08/16/broadcom-64g-fibre-channel-director/",
+  "label": "Blocks & Files — Broadcom 64G Fibre Channel director blade (Aug 16, 2023): the 64-port blade and 512 ports",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.broadcom.com/doc/X7-Director-PB",
+  "label": "Broadcom — Brocade X7 Director product brief",
+  "publisher": "docs.broadcom.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.broadcom.com/doc/netapp-and-brocade-product-quick-reference-guide",
+  "label": "Broadcom — NetApp and Brocade product quick reference guide (X7-8 port and ICL rows)",
+  "publisher": "docs.broadcom.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://sp.ts.fujitsu.com/dmsp/Publications/public/ds_brocade-X7-Director-ww-en.pdf",
+  "label": "Fujitsu — Brocade X7 Director data sheet (the same hardware, another vendor's sheet)",
+  "publisher": "sp.ts.fujitsu.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/storage/connectrix.htm",
+  "label": "Dell — Connectrix storage networking product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/h18421-connectrix-ed-dcx7-directors-ss.pdf",
+  "label": "Dell — Connectrix ED-DCX7 Enterprise Directors specification sheet (h18421, © 2024): chassis, blades, bandwidth, latency, frame buffers, fabric services, power and cooling",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/64g-fibre-channel-expands-with-brocade-x7-director-7850-switch",
+  "label": "StorageReview — 64G Fibre Channel expands with Brocade X7 director and 7850 switch",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

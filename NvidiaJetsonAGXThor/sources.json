@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://arxiv.org/abs/2503.14734",
+  "label": "arXiv 2503.14734 — GR00T N1: An Open Foundation Model for Generalist Humanoid Robots (two-part model, 16-action chunks). Read as search excerpts only.",
+  "publisher": "arxiv.org",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://blogs.nvidia.com/blog/2026/07/15/jetson-thor-robotics-edge-ai-agent/",
+  "label": "NVIDIA blog, July 15, 2026 — new Jetson Thor computers (T3000 and T2000 for Q1 2027; companies building on Jetson AGX Thor). Opened.",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/accelerate-ai-inference-for-edge-and-robotics-with-nvidia-jetson-t4000-and-nvidia-jetpack-7-1",
+  "label": "NVIDIA developer blog — Jetson T4000 and JetPack 7.1 (the 64 GB, 40–70 W sibling). Read as search excerpts only.",
+  "publisher": "developer.nvidia.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/introducing-nvidia-jetson-thor-the-ultimate-platform-for-physical-ai/",
+  "label": "NVIDIA developer blog — Introducing NVIDIA Jetson Thor (T5000 specifications, developer kit I/O, JetPack 7, benchmark table). Opened.",
+  "publisher": "developer.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.ridgerun.com/wiki/index.php/NVIDIA_Jetson_AGX_Thor/JetPack_7.0/Performance_Tuning/Tuning_Power",
+  "label": "RidgeRun wiki — Jetson AGX Thor, JetPack 7.0, tuning power (stock nvpmodel modes MAXN and 120W). Read as search excerpts only.",
+  "publisher": "developer.ridgerun.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://forums.developer.nvidia.com/t/real-time-inference-on-thor-rtx-pi0-5-gr00t-n1-6-1-7-thor-23-hz-rtx-5090-50-80hz/368788",
+  "label": "NVIDIA developer forum — real-time inference on Thor and RTX (an independent user's measurement: GR00T N1.6 at 41–45 ms on Jetson AGX Thor, 76–80 Hz on an RTX 5090). Read as search excerpts only.",
+  "publisher": "forums.developer.nvidia.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-powered-jetson-thor-now-available-accelerating-the-age-of-general-robotics",
+  "label": "NVIDIA newsroom, August 25, 2025 — Jetson Thor now available ($3,499 developer kit, 130 W, named adopters). Opened.",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/",
+  "label": "NVIDIA — Jetson Thor product page. Listed for reference; not opened.",
+  "publisher": "nvidia.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,150 @@
+// Wire types for the XR8720t visualizer. These mirror the pydantic models in
+// backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "timing"
+  | "nic"
+  | "ports"
+  | "mgmt"
+  | "cores"
+  | "accelerator"
+  | "memory"
+  | "storage"
+  | "cooling"
+  | "power";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface SledRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  photo: Photo | null;
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface SledAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: SledRegion[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type CellSitePhase =
+  | "off"
+  | "power"
+  | "boot"
+  | "timing"
+  | "fronthaul"
+  | "layer1"
+  | "onair";
+
+export interface CellSiteState {
+  step: number;
+  phase: CellSitePhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  powerWatts: number;
+  fanPercent: number;
+  coresOnline: number;
+  frequencyLocked: boolean;
+  timingLocked: boolean;
+  fronthaulLinksUp: number;
+  phyRunning: boolean;
+  // Illustrative count; Dell publishes no sectors-per-sled figure.
+  sectorsOnAir: number;
+  // Sectors transmitting with the clock unlocked. Exists to be zero.
+  unsyncedSectors: number;
+  // Fitted layer-1 accelerator cards. Exists to be zero.
+  acceleratorCards: number;
+  // Computed from site demand and sled capacity. Exists to be one.
+  serversPerSite: number;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+// The sum behind serversPerSite (backend/app/engine.py: site_arithmetic).
+export interface SiteArithmetic {
+  sectors: number;
+  fronthaulPortsNeeded: number;
+  transportPortsNeeded: number;
+  portsNeeded: number;
+  coresNeeded: number;
+  sledPorts: number;
+  sledCores: number;
+  serversPerSite: number;
+  previousPorts: number;
+  previousCores: number;
+  previousServersPerSite: number;
+  hccCores: number;
+  hccServersPerSite: number;
+  note: string;
+}
+
+export interface CellSiteResponse {
+  trace: CellSiteState[];
+  arithmetic: SiteArithmetic | null;
+  // Leveled landing prose for the bring-up page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

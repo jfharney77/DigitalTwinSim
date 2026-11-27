@@ -1,0 +1,73 @@
+[
+ {
+  "url": "https://infohub.delltechnologies.com/en-au/l/data-protection-with-dell-powerscale-snapshotiq/changelist-job-and-snapshots",
+  "label": "Dell Info Hub — Data Protection with PowerScale SnapshotIQ: the changelist job and snapshots (read as a search excerpt)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/l/powerscale-onefs-job-engine-1/job-engine-jobs",
+  "label": "Dell Info Hub — PowerScale OneFS Job Engine: job list and default schedules (read as a search excerpt)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/data-indexing-and-discovery-with-powerscale-onefs-metadataiq",
+  "label": "Dell Info Hub — Data Indexing and Discovery with PowerScale OneFS MetadataIQ (H04497, updated for OneFS 9.15): services, cycle, schema, settings",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-onefs-9-10",
+  "label": "Dell Info Hub — PowerScale OneFS 9.10 (Nick Trimbee, December 2024): MetadataIQ introduced, ChangelistCreate, off-cluster index",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bb/000337012/powerscale-onefs-9-10-rare-performance-issues-while-running-snapshotdelete-job",
+  "label": "Dell KB 000337012 — OneFS 9.10: rare performance issues running SnapshotDelete, tied to MetadataIQ's snapshot tracking (read as a search excerpt)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/isilon-onefs/ifs-pub-91100-administration-guide-cli/modify-metadataiq-settings?guid=guid-7432bd22-ee22-40ee-8749-2fd73e0f1cbc&lang=en-us",
+  "label": "Dell — PowerScale OneFS 9.11 CLI Administration Guide: modify MetadataIQ settings (page opened; the section itself was beyond what could be read)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

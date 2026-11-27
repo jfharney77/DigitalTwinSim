@@ -1,0 +1,458 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchAnatomy, fetchExtend, fetchTour } from "./api";
+import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { CatalogPage } from "./components/CatalogPage";
+import { UseCasePage } from "./components/UseCasePage";
+import { HybridView } from "./components/HybridView";
+import { ExtendControls } from "./components/ExtendControls";
+import { ExtendCounters, formatElapsed } from "./components/ExtendCounters";
+import { LevelControl } from "./components/LevelControl";
+import { useLevel } from "./level";
+import { TourPlayer } from "@twinsim/twin-ui";
+import type { TourResponse } from "@twinsim/twin-ui";
+import type { Arithmetic, ClusterAnatomy, ExtendState, RegionKind } from "./types";
+
+const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
+
+type Page = "extend" | "anatomy" | "components" | "usecases" | "tour";
+
+function pageFromHash(): Page {
+  const h = window.location.hash;
+  if (h.startsWith("#anatomy")) return "anatomy";
+  if (h.startsWith("#components")) return "components";
+  if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#tour")) return "tour";
+  return "extend";
+}
+
+// Deep-link into the trace: #step=N (clamped) or #phase=<name> (first
+// matching state). Returns null when the hash names neither.
+function initialStepFromHash(states: { phase: string }[]): number | null {
+  if (states.length === 0) return null;
+  const h = window.location.hash;
+  const step = h.match(/#step=(\d+)$/);
+  if (step) return Math.min(Number(step[1]), states.length - 1);
+  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
+  if (phase) {
+    const i = states.findIndex((s) => s.phase === phase[1]);
+    return i >= 0 ? i : null;
+  }
+  return null;
+}
+
+const PAGE_HASH: Record<Page, string> = {
+  extend: "",
+  anatomy: "anatomy",
+  components: "components",
+  usecases: "usecases",
+  tour: "tour",
+};
+
+// Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
+function tourStepFromHash(): string | null {
+  const m = window.location.hash.match(/^#tour\/([a-z0-9-]+)$/i);
+  return m ? m[1] : null;
+}
+
+export function App() {
+  // Deep-linkable pages: /#anatomy, /#components, /#usecases.
+  const [page, setPage] = useState<Page>(pageFromHash);
+  useEffect(() => {
+    // Only overwrite the hash for top-level switches; pages append their own
+    // deep-link segments (#anatomy/<region>, #tour/<step>, #step=N). The
+    // namespace page's hash is empty, so check it explicitly.
+    const want = PAGE_HASH[page];
+    const h = window.location.hash;
+    const onPage = want
+      ? h.startsWith(`#${want}`)
+      : !/^#(anatomy|components|usecases|tour)/.test(h);
+    if (!onPage) window.location.hash = want;
+    document.body.classList.add("dell-body");
+  }, [page]);
+
+  const [anatomy, setAnatomy] = useState<ClusterAnatomy | null>(null);
+  const [trace, setTrace] = useState<ExtendState[]>([]);
+  const [arithmetic, setArithmetic] = useState<Arithmetic | null>(null);
+  const [cursor, setCursor] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [speed, setSpeed] = useState(8);
+  const [regionId, setRegionId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tour, setTour] = useState<TourResponse | null>(null);
+  const [tourError, setTourError] = useState<string | null>(null);
+  const tourStart = useRef<string | null>(tourStepFromHash());
+  const level = useLevel();
+
+  const traceRef = useRef<ExtendState[]>([]);
+  traceRef.current = trace;
+  const timer = useRef<number | null>(null);
+  // Apply a #step=/#phase= deep link only on the first successful load — a
+  // reading-level refetch must not yank the cursor back.
+  const hashApplied = useRef(false);
+  const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+
+  const stop = useCallback(() => {
+    if (timer.current !== null) {
+      clearInterval(timer.current);
+      timer.current = null;
+    }
+    setRunning(false);
+  }, []);
+
+  // The trace is pure data from the backend engine; fetch it once and play
+  // it back here — the clock lives in the frontend, never in the engine.
+  useEffect(() => {
+    Promise.all([fetchAnatomy(), fetchExtend()])
+      .then(([an, ns]) => {
+        setAnatomy(an);
+        setTrace(ns.trace);
+        setArithmetic(ns.arithmetic);
+        if (!hashApplied.current) {
+          hashApplied.current = true;
+          const start = initialStepFromHash(ns.trace);
+          if (start !== null) setCursor(start);
+        }
+      })
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The tour is fetched the first time its page opens, and again when the
+  // reading level changes (the narration is leveled server-side).
+  const tourWanted = page === "tour" || tour !== null;
+  useEffect(() => {
+    if (!tourWanted) return;
+    fetchTour()
+      .then(setTour)
+      .catch((e) => setTourError(String(e)));
+  }, [level, tourWanted]);
+
+  const state = trace[cursor] ?? null;
+  const done = cursor >= trace.length - 1 && trace.length > 0;
+
+  const run = useCallback(() => {
+    if (timer.current !== null || trace.length === 0) return;
+    setCursor((c) => (c >= trace.length - 1 ? 0 : c));
+    setRunning(true);
+    dwell.current = 0;
+    const tick = () => {
+      // Linger on the long stage (the first full sync over the WAN link)
+      // so its real-world cost is visible.
+      if (dwell.current > 1) {
+        dwell.current -= 1;
+        return;
+      }
+      setCursor((c) => {
+        const next = c + 1;
+        if (next >= trace.length - 1) {
+          stop();
+          return trace.length - 1;
+        }
+        dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        return next;
+      });
+    };
+    const ms = Math.max(40, 600 / speedRef.current);
+    timer.current = window.setInterval(tick, ms);
+  }, [trace, stop]);
+
+  const step = useCallback(() => {
+    stop();
+    setCursor((c) => Math.min(c + 1, trace.length - 1));
+  }, [trace, stop]);
+
+  const reset = useCallback(() => {
+    stop();
+    setCursor(0);
+  }, [stop]);
+
+  // Follow the hash after load: in-page links (the use-case page's "Go
+  // deeper" buttons), the back button, and a #step=/#phase= link typed into
+  // an open tab all change the hash without remounting the app.
+  useEffect(() => {
+    const onHash = () => {
+      setPage(pageFromHash());
+      const start = initialStepFromHash(traceRef.current);
+      if (start !== null) {
+        stop();
+        setCursor(start);
+      }
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [stop]);
+
+  // Retune the interval live when speed changes mid-run.
+  useEffect(() => {
+    if (timer.current === null) return;
+    stop();
+    run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
+
+  const selectedRegion =
+    anatomy?.regions.find((r) => r.id === regionId) ?? null;
+  const kinds = anatomy
+    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
+    : [];
+
+  return (
+    <div className="app dell">
+      <header>
+        <h1>Dell PowerScale for Azure</h1>
+        <nav className="nav">
+          <button
+            className={page === "extend" ? "active" : ""}
+            onClick={() => setPage("extend")}
+          >
+            Extending into Azure
+          </button>
+          <button
+            className={page === "anatomy" ? "active" : ""}
+            onClick={() => setPage("anatomy")}
+          >
+            Both sides, mapped
+          </button>
+          <button
+            className={page === "components" ? "active" : ""}
+            onClick={() => setPage("components")}
+          >
+            Components &amp; options
+          </button>
+          <button
+            className={page === "usecases" ? "active" : ""}
+            onClick={() => setPage("usecases")}
+          >
+            Use cases
+          </button>
+          <button
+            className={page === "tour" ? "active" : ""}
+            onClick={() => setPage("tour")}
+          >
+            Guided tour
+          </button>
+        </nav>
+        {page === "extend" && (
+          <span className="sub">
+            {state ? `${state.label} · ${formatElapsed(state.elapsedMinutes)}` : "—"}
+          </span>
+        )}
+        <LevelControl />
+      </header>
+
+      {page === "anatomy" && <AnatomyPage />}
+      {page === "components" && <CatalogPage />}
+      {page === "usecases" && <UseCasePage />}
+
+      {page === "tour" && (
+        <div className="tour-page">
+          {(tourError || error) && (
+            <div className="mini an-error">{tourError ?? error}</div>
+          )}
+          {tour && anatomy && (
+            <TourPlayer
+              tour={tour.tour}
+              layers={tour.layers}
+              bounds={{ width: tour.mapWidth, height: tour.mapHeight }}
+              // HybridView draws the map plus a margin and two caption
+              // lines: (100 + 5) x (64 + 5 + 6.5).
+              stageAspect={(tour.mapWidth + 5) / (tour.mapHeight + 11.5)}
+              regions={anatomy.regions}
+              initialStepId={tourStart.current}
+              onStepChange={(id) => {
+                tourStart.current = id;
+                window.history.replaceState(null, "", `#tour/${id}`);
+              }}
+              onTraceCursor={(i) => {
+                // The tour drives the same cursor the main page plays.
+                stop();
+                setCursor(i);
+              }}
+              renderStage={(stage) => (
+                <HybridView
+                  anatomy={anatomy}
+                  active={stage.lit}
+                  replicating={(state?.linkGbps ?? 0) > 0}
+                  selected={regionId}
+                  onSelect={(id) => {
+                    setRegionId(id);
+                    if (id) stage.onRegionClick(id);
+                  }}
+                  camera={stage.viewBox}
+                  regionLook={stage.regionLook}
+                />
+              )}
+              aside={
+                <>
+                  {state && (
+                    <p className="tour-trace">
+                      Trace: <strong>{state.label}</strong> ·{" "}
+                      {formatElapsed(state.elapsedMinutes)} (illustrative) ·
+                      format conversions {state.formatConversions} ·
+                      application changes {state.applicationChanges}
+                      {state.namespaces > 0
+                        ? ` · file systems in Azure ${state.namespaces}`
+                        : " · no cloud cluster yet"}
+                    </p>
+                  )}
+                  {selectedRegion && (
+                    <div>
+                      <h2>{selectedRegion.label}</h2>
+                      <p className="tour-trace">{selectedRegion.description}</p>
+                    </div>
+                  )}
+                </>
+              }
+            />
+          )}
+        </div>
+      )}
+
+      {page === "extend" && (
+        <>
+          <div className="an-hero">
+            <h2>The same file system, with the hardware deleted</h2>
+            {level <= 2 ? (
+              <p>
+                Dell PowerScale is a storage system: several computers,
+                called nodes, that together offer one big shared folder. The
+                software that joins them is called OneFS. Usually you buy
+                the nodes as boxes. This product is OneFS with no boxes. It
+                runs on computers rented from Microsoft&apos;s cloud, Azure,
+                and stores data on rented cloud disks. Dell first sold it in
+                2024 as APEX File Storage for Microsoft Azure and now calls
+                it PowerScale for Microsoft Azure. Because the cloud cluster
+                runs the same software as the boxes at home, a folder copied
+                from one to the other keeps its file names, its place in the
+                folder tree and its permissions, and programs in the cloud
+                open it the way they always have. Nothing is changed into
+                another form and no program is rewritten. The costs are
+                real: the first copy is slow because it crosses one network
+                line, the rented disks are protected twice, and the cloud
+                cluster cannot grow nearly as large as one made of boxes.
+                The PowerScale twin explains the shared folder itself.
+              </p>
+            ) : (
+              <p>
+                Dell PowerScale for Microsoft Azure (launched in April 2024
+                as APEX File Storage for Microsoft Azure) is OneFS, the
+                PowerScale operating system, running on Azure virtual
+                machines with managed disks in a customer&apos;s virtual
+                network. OneFS does not know it is in a cloud. So when a
+                directory is replicated from an on-premises cluster with
+                SyncIQ, it arrives as the same tree, at the same path, with
+                the same permissions, served over the same NFS, SMB and S3,
+                and cloud GPUs mount it with no format conversion and no
+                application change. The trace counts both, and both stay at
+                zero. It also counts the costs: the first sync is bounded by
+                the WAN link, OneFS protection is layered on disks Azure
+                already keeps redundant, and the customer-managed edition
+                stops at 18 nodes where an on-premises cluster reaches 252.
+                Dell also runs a managed edition, which Microsoft reported
+                generally available in September 2026. The PowerScale twin
+                covers the file system; the PowerProtect twin covers why a
+                replica is not a backup.
+              </p>
+            )}
+            <button
+              className="primary namespace-tour-link"
+              onClick={() => setPage("tour")}
+            >
+              Guided tour
+            </button>
+          </div>
+          <div className="stage">
+            <div className="an-card">
+              {error && <div className="mini an-error">{error}</div>}
+              {anatomy && (
+                <HybridView
+                  anatomy={anatomy}
+                  active={new Set(state?.activeRegions ?? [])}
+                  replicating={(state?.linkGbps ?? 0) > 0}
+                  selected={regionId}
+                  onSelect={setRegionId}
+                />
+              )}
+              {state && (
+                <div className="poweron-desc">
+                  <strong>{state.label}.</strong> {state.description}
+                </div>
+              )}
+              <div className="mini an-hint">
+                {level <= 2 ? (
+                  <>
+                    Lit blocks are the parts working at this step. The left
+                    side is the company&apos;s own building and it stays lit
+                    the whole time, because nothing there is switched off or
+                    moved. Watch the right side fill in from the bottom:
+                    rented machines and disks, then the shared folder, then
+                    the ways in. The step worth pausing on is the first
+                    copy, when the narrow block in the middle lights up. It
+                    is the slowest part of the whole story. Click a block to
+                    see what it is.
+                  </>
+                ) : (
+                  <>
+                    Highlighted blocks are the parts doing work at this
+                    step. The on-premises column stays lit throughout: this
+                    is an extension, not a cutover. The Azure column fills
+                    from the bottom up, and each block lands opposite a twin
+                    of the same size. Pause on <em>replicate</em>, where the
+                    link lights and the trace dwells longest, and on{" "}
+                    <em>attach</em>, where cloud GPUs mount the path and the
+                    link goes dark. Click a block to pin what it is; the
+                    full map is under Both sides, mapped.
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <aside className="controls">
+            <ExtendControls
+              speed={speed}
+              running={running}
+              done={done}
+              phaseLabel={state?.label ?? "—"}
+              onSpeed={setSpeed}
+              onRun={run}
+              onPause={stop}
+              onStep={step}
+              onReset={reset}
+            />
+            <ExtendCounters
+              state={state}
+              stepIndex={cursor}
+              arithmetic={arithmetic}
+              stepCount={trace.length}
+              level={level}
+            />
+            {selectedRegion && (
+              <section className="an-panel">
+                <h2>{selectedRegion.label}</h2>
+                <p className="an-desc">{selectedRegion.description}</p>
+              </section>
+            )}
+            {anatomy && (
+              <section className="legend an-panel">
+                <h2>Blocks</h2>
+                {kinds.map((k) => (
+                  <span key={k}>
+                    <i
+                      style={{
+                        background: KIND_SWATCH[k],
+                        border: "1px solid var(--sm-edge)",
+                      }}
+                    />
+                    {KIND_LABEL[k]}
+                  </span>
+                ))}
+              </section>
+            )}
+          </aside>
+        </>
+      )}
+    </div>
+  );
+}

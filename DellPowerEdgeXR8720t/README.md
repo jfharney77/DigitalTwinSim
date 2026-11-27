@@ -1,0 +1,176 @@
+# DellPowerEdgeXR8720t — a Cloud RAN distributed unit in one sled
+
+Same architecture as the other twins in this repo, applied to the **Dell
+PowerEdge XR8720t**: a half-width 2U compute sled for the XR8000r chassis
+with one Intel Xeon 6 SoC (up to 72 cores, Intel vRAN Boost integrated), up
+to 24 SFP28 ports at 25 GbE on its front face on Intel E830 adapters with
+hardware timing support (PTP, PTM, SyncE), SMA timing connectors, and DC
+power from the chassis's two shared 1,400 W -48 V supplies.
+
+**Status: announced September 30, 2025; Dell stated global availability in
+Q1 2026.** Dell's shop page lists the sled. This twin has not verified which
+processor options are orderable: a reseller's copy of Dell's technical guide
+lists the 40-core part at launch and the 64- and 72-core parts as not
+available at initial launch.
+
+The one idea: **a whole Cloud RAN distributed unit (DU) in one sled.** The
+layer-1 accelerator is inside the processor, the fronthaul ports for every
+radio are on the sled's own front face, and the timing hardware is beside
+them, so a cell site that needed several servers needs one. Dell calls it
+"the industry's first single-server solution for Open RAN and Cloud RAN", a
+claim its release footnotes to Dell's internal analysis. The second lesson:
+**no sector goes on air before the sled's clock is locked** to the network
+timing source.
+
+One correction to the idea as first assigned, from the research: the
+accelerator moving from a PCIe card into the processor is **not new with
+this sled**. Intel integrated vRAN Boost in the previous Xeon generation
+(The Mobile Network, Feb 2025), and the Xeon 6 SoC keeps it. What this sled
+adds is enough cores and ports beside the accelerator for the whole DU:
+Dell's blog says "double the ports and more than double the cores". The copy
+says so wherever the accelerator is discussed.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{SledView,AnatomyPage,
+           CatalogPage,UseCasePage,CellSiteControls,CellSiteCounters,LevelControl}.tsx
+           public/xr8720t-cell-site.svg (self-made schematic, credited)
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8065 background, frontend :5238
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build` (install with
+  `npm install --workspaces=false` so the repo-root lock is left alone).
+- Vite proxies `/api` → `http://localhost:8065`. Trace endpoint is
+  `GET /api/cellsite` returning `CellSiteResponse` (the trace plus an
+  `arithmetic` block with the sum behind `serversPerSite`). Pages: `/`
+  (trace), `#anatomy`, `#components`, `#usecases`, `#tour`,
+  `#tour/<stepId>`, plus `#phase=<name>` / `#step=N` deep links.
+
+Phases: `off → power → boot → timing → fronthaul → layer1 → onair` (nine
+steps; `boot` has two: memory training, then the OS and DU software;
+`timing` has two: SyncE frequency lock, then PTP phase lock).
+
+Counters on `CellSiteState`: the hero pair **`serversPerSite`** (exists to
+be 1) and **`acceleratorCards`** (exists to be 0); **`unsyncedSectors`**
+(exists to be 0); `frequencyLocked`, `timingLocked`, `coresOnline` (0 → 72),
+`fronthaulLinksUp` (0 → 18), `phyRunning`, `sectorsOnAir` (0 → 3,
+illustrative), `powerWatts`, `fanPercent`.
+
+Key invariants (enforced in `backend/tests/`):
+
+- **One sled is the whole site, and the number is computed** —
+  `serversPerSite` is `servers_needed(SITE, SLED)`: the larger of
+  ceil(ports needed / sled ports) and ceil(cores needed / sled cores). The
+  sled's 24 ports are summed from the drawn port regions; 72 cores is
+  Dell's figure. The illustrative site needs 20 ports and 54 cores, so the
+  answer is 1. The same function returns 2 for a sled with half the ports,
+  2 for the 40-core processor, and 2 for a fourth sector; tests pin all
+  three, so the counter is not a constant.
+- **No accelerator card** — `acceleratorCards` is counted from
+  `FITTED_CARDS`, which must equal the `nic` regions on the map and be all
+  Ethernet. The accelerator region lights exactly when layer 1 runs, with
+  the cores.
+- **No carrier before lock** — `timingLocked` turns true in the `timing`
+  phase, strictly before the first step with `sectorsOnAir > 0`, and never
+  turns false. `unsyncedSectors` is computed by `unsynced_sectors()` and is 0
+  on every step. Frequency (SyncE) locks before phase (PTP). Fronthaul
+  links, layer 1 and the two fronthaul cards all wait for the lock.
+- **Timing lock is the longest stage** — unique max `cycleCost` on "Phase
+  and time lock over PTP", and the longest span in illustrative seconds. It
+  is the honest cost of running a radio network on a server: a data-center
+  server never waits for it.
+- **Order** — cores up, then lock, then fronthaul links, then layer 1, then
+  sectors. Management and the DC feed are lit on every step after DC; fans
+  run exactly when the processor does; power never falls and two sleds fit
+  one 1,400 W supply.
+- **Geometry carries the lesson** (`test_anatomy.py`): every port, the
+  timing connectors and the management ports sit on the one front face
+  (x = 0) and nothing else does; the three port groups are identical; the
+  timing region is adjacent to a port group; the accelerator lies inside
+  the processor package's box, beside the cores and smaller than them, and
+  no other region enters that box; no region kind or label names a PCIe
+  slot or riser; the only power region is a small feed at the rear edge
+  whose copy says the sled has no supply of its own; fans span the rear.
+  The canvas is the R760/R770 twins' 100 × 46.
+
+Tour: seven beats, 206 s, signature step `one-sled-one-cell-site`, pinned to
+the trace step labelled "Sectors on air" (three sectors up, 0 cards, 1
+server recomputed in the test, 0 unsynced). The longest stage has its own
+beat, `clock-before-carrier`.
+
+## What is sourced and what is not
+
+Sourced, with URLs in the anatomy `sources` (all eight were opened):
+
+- Dell press release, Sept 30, 2025: the single-server claim and its
+  footnote ("Based on internal analysis, September 2025"), up to 72 cores
+  with integrated vRAN Boost, 24 SFP28 and 600 GbE, Intel E830-XXVDA8F,
+  "hardware-enhanced timing follower", PTP/PTM/SyncE, 430 mm, -5 to 55 °C,
+  NEBS Level 3, Q1 2026, partner and operator statements (TELUS's mentions
+  a dual-sled configuration; the copy repeats that).
+- Dell product page: half-width 2U sled for the XR8000r, HCC up to 40 /
+  XCC up to 72 cores, 4 or 8 DDR5 slots (384 / 768 GB), the two port
+  builds (8 embedded SFP28 + two 8-port DSFF OCP cards, or 2 QSFP + three
+  PCIe slots), SMA ePPS in/out and optional GNSS, three M.2, 1,400 W
+  -48 VDC, four fan modules, dimensions, OS list.
+- Dell blog: "double the ports and more than double the cores", "16 to 24
+  ports", GR-3108 Class 1, the XR8720t + XR8620t pairing in one chassis.
+- StorageReview, SDxCentral, Edge Industry Review: coverage repeating the
+  above; SDxCentral for Vodafone's statement.
+- ServNet UK (a reseller's copy of Dell's technical guide, labelled as
+  such wherever used): processor part numbers and launch availability,
+  u-blox GNSS, Microchip timing module with OCXO (not at launch), fans not
+  hot-swappable, reversed airflow, heater figures, two sleds per chassis,
+  M.2 placement, iDRAC version ambiguity.
+- The Mobile Network: vRAN Boost integrated since the previous Xeon
+  generation; up to 72 cores.
+
+Dell's own claims, labelled as such: "first single-server solution"; "more
+than double the processing power"; the temperature and NEBS ratings.
+
+Illustrative (said so in the copy): the three sectors, six radios per
+sector, 16 cores per sector and 6 shared cores (so the 20-port, 54-core
+demand); every wattage, fan duty and timing; the 32-core figure for the
+unnamed previous sled (12 ports is half of 24 by Dell's "double the ports";
+32 is this twin's number, consistent with "more than double the cores").
+
+Not published, and said so: sectors or cells per sled; what silicon drives
+the eight embedded ports; a bring-up sequence.
+
+The twin's own reading, labelled as such: the bring-up order (lock before
+fronthaul before layer 1 before carriers) as common DU practice; SyncE
+before PTP; the DU distributing time to the radios over fronthaul.
+
+General background not taken from a source opened for this twin, labelled
+as such: that vRAN Boost offloads forward error correction and that earlier
+servers used a PCIe accelerator card for it; the roughly 1.5 microsecond
+TDD timing budget.
+
+Leads found but not opened or not readable (unverified, not in `sources`):
+
+- https://www.businesswire.com/news/home/20250930988596/en/ (HTTP 403; the
+  same release was read on dell.com)
+- https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2025-02/vran-xeon6-soc-p-cores-solution-brief-final.pdf
+  (binary PDF, could not be read)
+- https://intel.com/content/www/us/en/newsroom/news/intel-xeon-6-soc-enables-single-server-footprint.html
+  (redirects to a 404)
+- https://community.intel.com/t5/Blogs/Tech-Innovation/Edge-5G/Intel-Xeon-6-SoC-Enables-Consolidation-of-Multi-server-Open-vRAN/post/1642363
+  (redirects away)
+- https://catalog.redhat.com/hardware/system/detail/292227 and
+  https://symphony.rakuten.com/partners/mwc26/dell (seen in search results
+  only)
+- Intel's "2.4x RAN capacity" and "70% performance per watt" figures were
+  seen only in search summaries and a secondary article, without a
+  baseline, and are not used.
+
+Cross-references: `PhysicsXR/` (the XR8000 chassis's power and cooling in
+hostile weather, including the cold start this trace leaves out),
+`DellTelecomBlocks/initial_spec.md` (the unbuilt telecom-infrastructure
+twin this sled would sit under), `DellPowerEdgeR770/` (the template; its
+longest stage is memory training, and its subject, the management card
+verifying firmware before host power, is the step this trace does not
+redraw), `DellIDRAC/` (the controller that wakes first), `PhysicsLifecycle/`
+(Telecom Blocks on a daily tick).

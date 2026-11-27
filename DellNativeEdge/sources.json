@@ -1,0 +1,168 @@
+[
+ {
+  "url": "https://fidoalliance.org/specs/FDO/FIDO-Device-Onboard-PS-v1.1-",
+  "label": null,
+  "publisher": "fidoalliance.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://fidoalliance.org/specs/FDO/FIDO-Device-Onboard-PS-v1.1-20220419/FIDO-Device-Onboard-PS-v1.1-20220419.html",
+  "label": "FIDO Device Onboard spec v1.1 (TO2): the device verifies the ownership voucher's signature chain and the owner's proof of the owner key — the check runs both ways",
+  "publisher": "fidoalliance.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/en-us/l/introduction-to-the-dell-nativeedge-software-platform-white-paper-4/nativeedge-orchestrator-11/",
+  "label": "NativeEdge Orchestrator (Dell InfoHub white paper)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/announcing-dell-nativeedge-2-0-reimagining-edge-operations/",
+  "label": "Announcing Dell NativeEdge 2.0 (Dell blog)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2023~05~dell-nativeedge-software-transforms-edge-operations.htm",
+  "label": "Dell NativeEdge launch press release (May 23, 2023; availability August 2023)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/private-cloud/sf/nativeedge",
+  "label": "Dell Distributed Private Cloud (formerly NativeEdge) — product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-sg/000227781/",
+  "label": "Dell KB 000227781: MTLS onboarding certificate-chain failures",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000216857/",
+  "label": "Dell KB 000216857: onboarding fails, 'Public Key of the voucher is not matching NativeEdge Orchestrator' (event 0x00301006)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/native-edge-or-solutions/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/native-edge-or-solutions/nativeedge-orchestrator-ug/secure-device-onboard-with-fdo?guid=guid-b41dfbd8-b3b3-46e4-9ccc-5ff29d366545&lang=en-us",
+  "label": "Secure device onboard with FDO (NativeEdge Orchestrator User's Guide)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/native-edge-or-solutions/nativeedge-security-v1-0-cg/secure-supply-chain-flow-of-nativeedge-endpoints?guid=guid-cad66296-f660-4299-b8ec-255678700efa&lang=en-us",
+  "label": "Dell NativeEdge Security Configuration Guide: secure supply chain flow, ownership voucher, minimal factory OS",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/native-edge-or-solutions/nativeedge-sm/dell-edge-gateway-replacement-and-voucher?guid=guid-b56ae9a9-6a01-4769-b33f-c2c0742b603a&lang=en-us",
+  "label": "Dell NativeEdge Service Manual: replacement and voucher (Dell's voucher system retires the old Service Tag and associates the new unit's voucher with the customer account)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/native-edge-or-solutions/nativeedge-sm/original-device-onboarding?guid=guid-2ef03dbb-c7e6-4bf4-ba12-389f69538c51&lang=en-us",
+  "label": "Dell NativeEdge Service Manual: Device Attestation Key in the TPM (original device onboarding)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/native-edge-or-solutions/nativeedge-sm/whole-unit-replacement?guid=guid-4a253334-c0fb-4a12-8e79-61aaea50a4da&lang=en-us",
+  "label": "Dell NativeEdge Service Manual: whole unit replacement — written for a unit that arrives non-functioning or fails under warranty; this trace reads a device that cannot attest as that case",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.sdxcentral.com/news/dell-private-cloud-gains-requested-vmware-support-edge-is-now-distributed/",
+  "label": "NativeEdge renamed Distributed Private Cloud (SDxCentral, May 20, 2026)",
+  "publisher": "sdxcentral.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

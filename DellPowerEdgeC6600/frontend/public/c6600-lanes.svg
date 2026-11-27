@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="Schematic: four sled lanes crossed only by fans and power supplies">
+  <title>PowerEdge C6600, schematically: four lanes and what crosses them</title>
+  <desc>Schematic illustration drawn for this project. Not a Dell product image.</desc>
+  <rect width="400" height="230" fill="#0d1420"/>
+  <g font-family="monospace" font-size="9" fill="#8a9ab0">
+    <text x="12" y="16">FRONT</text>
+    <text x="388" y="16" text-anchor="end">REAR</text>
+  </g>
+  <!-- four lanes -->
+  <g fill="#111a28" stroke="#243246">
+    <rect x="10" y="30" width="380" height="40" rx="4"/>
+    <rect x="10" y="78" width="380" height="40" rx="4"/>
+    <rect x="10" y="126" width="380" height="40" rx="4"/>
+    <rect x="10" y="174" width="380" height="40" rx="4"/>
+  </g>
+  <!-- per-sled parts -->
+  <g font-family="monospace" font-size="8">
+    <g fill="#241a2e" stroke="#5a4080">
+      <rect x="16" y="35" width="44" height="30" rx="3"/><rect x="16" y="83" width="44" height="30" rx="3"/>
+      <rect x="16" y="131" width="44" height="30" rx="3"/><rect x="16" y="179" width="44" height="30" rx="3"/>
+    </g>
+    <g fill="#241f33" stroke="#4a4066">
+      <rect x="176" y="35" width="96" height="30" rx="3"/><rect x="176" y="83" width="96" height="30" rx="3"/>
+      <rect x="176" y="131" width="96" height="30" rx="3"/><rect x="176" y="179" width="96" height="30" rx="3"/>
+    </g>
+    <g fill="#12282e" stroke="#2e5666">
+      <rect x="280" y="35" width="40" height="30" rx="3"/><rect x="280" y="83" width="40" height="30" rx="3"/>
+      <rect x="280" y="131" width="40" height="30" rx="3"/><rect x="280" y="179" width="40" height="30" rx="3"/>
+    </g>
+    <g fill="#16281a" stroke="#3a6647">
+      <rect x="328" y="35" width="56" height="30" rx="3"/><rect x="328" y="83" width="56" height="30" rx="3"/>
+      <rect x="328" y="131" width="56" height="30" rx="3"/><rect x="328" y="179" width="56" height="30" rx="3"/>
+    </g>
+    <g fill="#a07ac9" text-anchor="middle">
+      <text x="38" y="53">bays</text><text x="38" y="101">bays</text><text x="38" y="149">bays</text><text x="38" y="197">bays</text>
+    </g>
+    <g fill="#8a7ab5" text-anchor="middle">
+      <text x="224" y="53">sled 1 CPU</text><text x="224" y="101">sled 2 CPU</text><text x="224" y="149">sled 3 CPU</text><text x="224" y="197">sled 4 CPU</text>
+    </g>
+    <g fill="#4fa0c9" text-anchor="middle">
+      <text x="300" y="53">iDRAC</text><text x="300" y="101">iDRAC</text><text x="300" y="149">iDRAC</text><text x="300" y="197">iDRAC</text>
+    </g>
+    <g fill="#6ab585" text-anchor="middle">
+      <text x="356" y="53">ports</text><text x="356" y="101">ports</text><text x="356" y="149">ports</text><text x="356" y="197">ports</text>
+    </g>
+  </g>
+  <!-- shared plant: the only shapes that cross lanes -->
+  <g fill="#122b2b" stroke="#2e5c54">
+    <rect x="70" y="30" width="9" height="184" rx="3"/><rect x="82" y="30" width="9" height="184" rx="3"/>
+    <rect x="94" y="30" width="9" height="184" rx="3"/><rect x="106" y="30" width="9" height="184" rx="3"/>
+  </g>
+  <g fill="#2b1a1a" stroke="#6b3a3a">
+    <rect x="124" y="30" width="14" height="184" rx="3"/><rect x="142" y="30" width="14" height="184" rx="3"/>
+  </g>
+  <rect x="160" y="30" width="10" height="184" rx="3" fill="#2b2414" stroke="#6b5a2b"/>
+  <g font-family="monospace" font-size="8" text-anchor="middle">
+    <text x="92" y="24" fill="#4fa08a">4 fans</text>
+    <text x="140" y="24" fill="#c97a6a">2 PSUs</text>
+  </g>
+  <text x="200" y="226" font-family="monospace" font-size="8" fill="#5a6b82" text-anchor="middle">Schematic by this project. Not a Dell product image.</text>
+</svg>

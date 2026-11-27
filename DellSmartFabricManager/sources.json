@@ -1,0 +1,57 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/redefining-ai-connectivity-with-dells-optimized-infrastructure/",
+  "label": "Dell blog, May 2025: Redefining AI connectivity (SFM 1.4 with Enterprise SONiC 4.5)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/sc25-accelerating-enterprise-ai-with-the-dell-ai-factory",
+  "label": "Dell blog, SC25: Accelerating enterprise AI with the Dell AI Factory",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-smartfabric-manager-sfm-for-sonic-ai-blueprints-guide",
+  "label": "Dell Info Hub: SmartFabric Manager (SFM) for SONiC AI blueprints guide",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/networking/technical-support/dell-smartfabric-manager-for-sonic-spec-sheet.pdf",
+  "label": "Dell: SmartFabric Manager for SONiC spec sheet (2025)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.hpcwire.com/off-the-wire/dell-technologies-accelerates-enterprise-ai-with-powerful-automated-solutions/",
+  "label": "Dell press release, November 17, 2025 (as carried by HPCwire)",
+  "publisher": "hpcwire.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]
