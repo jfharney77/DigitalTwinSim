@@ -196,7 +196,11 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
                     "cable among them. NVIDIA's claim is five minutes "
                     "against nearly two hours for the Blackwell tray; "
                     "the model's 300 and 6,000 seconds are fitted to "
-                    "NVIDIA's published figures."
+                    "NVIDIA's five minutes and to the roughly 100 "
+                    "minutes reported at its January 2026 launch. The "
+                    "eleven front modules are the drawing's; the "
+                    "published MGX 1.2 example tray has three front "
+                    "bays."
                 ),
                 expert=(
                     "14 modules blind-mate to the midplane; 2 also to "
@@ -279,15 +283,17 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
                     "cables went: NVIDIA builds it from four "
                     "preintegrated cartridges holding about 5,000 "
                     "copper cables. The rack is not cable-free and "
-                    "NVIDIA does not say it is. Reports also differ on "
-                    "whether the tray's coolant and power joins at this "
-                    "edge are blind mates or short external "
-                    "connections. Either way they are outside the tray."
+                    "NVIDIA does not say it is. NVIDIA's MGX 1.2 "
+                    "specification describes the coolant and power "
+                    "joins at this edge as blind mates. Two press "
+                    "reports word them as external hoses or cables. "
+                    "Either way they are outside the tray."
                 ),
                 expert=(
                     "Insert: 4 edge mates (busbar, coolant, 2 NVLink). "
                     "Spine: 4 cartridges, about 5,000 copper cables. "
-                    "Edge join details disputed; none internal."
+                    "Edge joins blind-mate per MGX 1.2; press wording "
+                    "differs; none internal."
                 ),
             ),
             camera=frame(*(rear + rack_side)),
@@ -394,7 +400,10 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
                     "cables inside the tray to find and unplug, and the "
                     "model's clock for that reads more than seven "
                     "minutes. NVIDIA has given no time for swapping one "
-                    "module, so both numbers are this model's own sums."
+                    "module, so both numbers are this model's own sums. "
+                    "In NVIDIA's published design the front has three "
+                    "wide bays, so a real repair may pull a bigger part "
+                    "than one card."
                 ),
                 standard=(
                     "The service half is a scenario: the third "
@@ -406,8 +415,12 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
                     "three cables and takes 440. NVIDIA claims faster "
                     "servicing along with faster assembly but publishes "
                     "no per-module time, so these are the twin's "
-                    "arithmetic. That the tray stays racked for a "
-                    "front-bay swap is the twin's reading."
+                    "arithmetic. NVIDIA does say the compute tray must "
+                    "be taken offline during maintenance, so the trace "
+                    "drains it first. That the tray stays racked for a "
+                    "front-bay swap, and that one card is a module on "
+                    "its own, are the twin's reading; the published "
+                    "example tray has three wide front bays."
                 ),
                 expert=(
                     "nic-3 pulled (scenario): 1 mate broken, 15 remain, "

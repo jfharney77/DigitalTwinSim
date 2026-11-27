@@ -24,7 +24,7 @@ USE_CASES: list[UseCase] = [
                 "before the Super announcement. NVIDIA says those kits get "
                 "the same gain from the software update, so the lab "
                 "flashes JetPack 6.2 with the Super configuration onto "
-                "each card. The table nvpmodel reads now has a 25 W row "
+                "each kit. The table nvpmodel reads now has a 25 W row "
                 "and MAXN SUPER, and the default mode is 25 W."
             ),
             (
@@ -50,7 +50,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="models", option_id="model-vit", qty=20,
                         rationale="The course is computer vision; NVIDIA measured 1.43 to 1.69 times on ViTs."),
             UseCaseItem(category_id="storage", option_id="microsd", qty=20,
-                        rationale="Reflashing a card is the whole upgrade procedure."),
+                        rationale="Reflashing is the whole upgrade procedure; the Super rows need the Super flashing configuration."),
         ],
         outcomes=[
             Stat(label="Parts bought", value="0"),
@@ -78,8 +78,9 @@ USE_CASES: list[UseCase] = [
                 "person starts a conversation and waiting matters."
             ),
             (
-                "The switch is live, takes one command, and loses "
-                "nothing in memory. The cost is the one the trace dwells "
+                "The switch takes one command and, by NVIDIA's reboot "
+                "rule and its shipped mode file, needs no restart, so "
+                "nothing in memory is lost. The cost is the one the trace dwells "
                 "on: at 25 W the same model returns about 1.6 tokens per "
                 "joule and the heatsink runs some 18 C warmer "
                 "(illustrative figures). The robot switches back when the "
@@ -143,7 +144,7 @@ USE_CASES: list[UseCase] = [
         ],
         config=[
             UseCaseItem(category_id="kit", option_id="super-devkit", qty=1,
-                        rationale="The $249 kit as the development target."),
+                        rationale="The kit as the development target: $249 at launch, $399 since July 2026."),
             UseCaseItem(category_id="models", option_id="model-llama-3b", qty=1,
                         rationale="The default: 27.7 to 43.1 tokens per second by NVIDIA's benchmark."),
             UseCaseItem(category_id="models", option_id="model-llama-8b", qty=1,

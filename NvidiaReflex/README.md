@@ -5,7 +5,10 @@ Reflex**: the low-latency technology a game integrates as an SDK, working with
 the graphics driver, to shorten system latency (the time from a mouse click to
 the pixels changing). The twin covers Reflex Low Latency mode (2020) and
 reports Reflex 2 with Frame Warp at its researched status: announced in
-January 2025 and not released in the latest reporting found (July 2026).
+January 2025 and not released. A July 2026 report found no release, and
+NVIDIA's own Reflex page still read "coming soon" when re-read on November 27,
+2026. A source-verification pass on that date is recorded in
+`VERIFICATION.md`.
 
 The one idea: **the render queue is deleted.** When the GPU is the bottleneck,
 the CPU finishes each frame's work early. Finished frames wait in the render
@@ -16,6 +19,10 @@ lands just as the GPU comes free. The trace follows one mouse click to photons
 as a millisecond ledger that sums exactly to end-to-end latency, beside the
 same click with Reflex off. The hero counter is `msWaitingInRenderQueue`,
 which exists to be 0; `cfMsWaitingInRenderQueue` is the counterfactual.
+"Deleted" is the twin's word. NVIDIA's launch post says "eliminating the GPU
+render queue" and is exact about it elsewhere: "The Reflex SDK doesn't disable
+it though, it just empties it." The map keeps the queue drawn, dashed and
+never lit, for that reason, and the copy says so.
 
 Nothing about the queue is authored. `engine.frame_timing(mode, cpu_ms,
 gpu_ms)` runs a frame loop (CPU work, an optional queue, GPU work) until it
@@ -112,8 +119,12 @@ Key invariants (enforced in `backend/tests/`):
   driver toggle and no shipping game, and NVIDIA's Reflex page still read
   "coming soon" when fetched for this twin. The twin therefore keeps Frame
   Warp out of the ledger, as an epilogue step, a dashed region and a catalog
-  entry, each stating the status. A search for anything newer (to November
-  2026) found nothing; a release after July 2026 is not ruled out.
+  entry, each stating the status. Re-checked on November 27, 2026: NVIDIA's
+  Reflex page still says "Frame Warp (coming soon!)", NVIDIA's developer page
+  still says "Sign up to be notified when Frame Warp is available for general
+  integration", the Streamline SDK (2.14.16, October 2026) documents no Frame
+  Warp plugin in its Reflex guide, and searches found no report of a release
+  newer than July 2026. Driver release notes were not read.
 - **Back pressure is a separate line from the queue.** NVIDIA's 2020 post
   distinguishes the render queue from "CPU back pressure" and says the
   driver's Ultra Low Latency Mode can reduce the first but not the second. The
@@ -126,7 +137,56 @@ Key invariants (enforced in `backend/tests/`):
   without. The trace and a test say so.
 - **Frame Warp would not help the click in this trace.** A warp moves the
   camera; a shot being fired is game state. That is the twin's reading of
-  NVIDIA's description, labelled as such.
+  NVIDIA's description, labelled as such. NVIDIA's announcement is consistent
+  with it without stating it: Frame Warp reduces "latency for any actions that
+  shift the in-game camera".
+
+## What the verification pass changed (November 27, 2026)
+
+No trace number, phase, cycle cost or tour step id changed. Every source was
+re-read as raw page text or PDF text; details are in `VERIFICATION.md`.
+
+- **The SDK documentation was read for the first time** (NVIDIA's Reflex SDK
+  Integration Guide, document v1.6, and the Streamline Reflex guide, version
+  2.14.16). It documents three things the twin had as its own model, and the
+  copy now cites it: the sleep goes "at the start of the main / simulation
+  thread's per-frame loop... before any mouse or keyboard input is gathered";
+  the delay is moved, not removed ("you should never hit a stall in Present,
+  since you are effectively moving that delay to this NvAPI_D3D_Sleep call");
+  and the driver's Ultra mode is "Present-block based", "still works to
+  minimize the OS command buffer queueing, but also still exerts backpressure
+  on the application threads".
+- **The frame-rate-cap entry is no longer only the twin's reasoning.** The
+  unread "Expert Mode" section of the 2020 post makes the comparison itself:
+  "this is like using a good in-game framerate limiter", and Reflex is "a
+  'dynamic' framerate limiter".
+- **A documented caution against the twin's own ledger, now in the copy.**
+  NVIDIA says twice that real stages overlap: "simply adding them together
+  won't produce a correct latency sum" (2020 post) and "it is not safe to
+  assume that the sum of all regions' latency marker timings will provide an
+  accurate Game->Render latency measurement" (SDK guide). The twin's ledger
+  adds non-overlapping stages exactly; the overview, the markers region, the
+  catalog and the closing trace step now say this is a simplification.
+- **The frame rate is "not raised", and NVIDIA allows a small cost.** The
+  SDK's QA checklist asks that Reflex "does not significantly impact FPS (more
+  than 4%)". The model holds the rate exactly equal; the GPU region and the
+  catalog say so.
+- **Scanout belongs to display latency in NVIDIA's accounting** ("we include
+  it in 'Display Latency'"), though the GPU does it. The map still draws it
+  inside the PC box, and the region now states NVIDIA's grouping. NVIDIA's
+  pipeline also has a composition stage the trace omits.
+- **NVIDIA's own example queue is two frames deep** ("the CPU is allowed to
+  run two frames ahead"); the twin's one-frame queue stays, labelled.
+- **Latency markers**: the game marks simulation, render submission and
+  Present; the driver supplies driver, OS render queue and GPU render times;
+  the input-sample marker is deprecated. PC Latency Stats work on any vendor's
+  GPU.
+- **Frame generation** was researched as far as NVIDIA's SDK documents go:
+  the Streamline DLSS Frame Generation guide says "It is required for
+  sl.reflex to be integrated in the host application", and the Reflex guide's
+  supported-configurations table lists a latency reduction when GPU-bound with
+  frame generation on or off and none when CPU-bound.
+- **GPU support** gains the documented minimum driver, 456.38.
 - The signature tour step id is unchanged: `queue-deleted`.
 
 ## What is sourced, and what is not
@@ -147,26 +207,34 @@ Key invariants (enforced in `backend/tests/`):
   therefore the 25 / 30 / 40 ms totals. They were not fitted to NVIDIA's
   figures.
 - **The twin's own model and reading**: a render queue one frame deep with
-  Reflex off (real depths vary by game and driver); the driver setting as
-  depth 0; Reflex's sleep landing exactly on the GPU's free time (a real
-  implementation predicts, and will not be exact); the frame-rate-cap entry's
-  reasoning; and that Frame Warp does not help a click.
+  Reflex off (real depths vary by game and driver; NVIDIA's illustration uses
+  two); the driver setting as exactly depth 0 (NVIDIA documents "minimize",
+  not zero); Reflex's sleep landing exactly on the GPU's free time (NVIDIA
+  documents a dynamically adapted sleep, which will not be exact); stages that
+  never overlap (NVIDIA says they do); a frame rate exactly unchanged (NVIDIA
+  allows up to 4%); and that Frame Warp does not help a click.
 - **Unpublished, stood in for and labelled**: the cost of a Frame Warp pass
   (1 ms stand-in), from which the 6 ms modelled aim age follows. NVIDIA has
   published no such figure.
-- **Not researched for this twin**: how Reflex interacts with frame
-  generation (left to `NvidiaDLSS/`), and V-Sync / G-SYNC behaviour at scanout
-  (left to `NvidiaGSync/`). The catalog says so.
+- **Not researched for this twin**: how much latency frame generation adds
+  (left to `NvidiaDLSS/`; only the SDK's requirement and its configurations
+  table were read), and V-Sync / G-SYNC behaviour at scanout (left to
+  `NvidiaGSync/`). The catalog says so.
 
-Sources opened: NVIDIA's "Introducing NVIDIA Reflex" (September 2020; the
-last quarter of the page, the "Expert Mode" section, was not read), the NVIDIA
-Developer blog post on the Reflex SDK, NVIDIA's Reflex 2 / Frame Warp
-announcement, NVIDIA's Reflex technology page, and Hardware Busters (July 28,
-2026). Read second-hand, through search summaries only: PC Games Hardware,
-PurePC, ITC.ua, Overclock3D, gaming-st.com and WCCFTech / DSOGaming on the
-Frame Warp delay and the October 2025 unofficial demo. No source failed to
-open. Not opened: the Reflex SDK documentation itself, and any driver release
-notes after July 2026.
+Sources, all read as raw text on November 27, 2026 (see `VERIFICATION.md` and
+`sources.json`): NVIDIA's "Introducing NVIDIA Reflex" (September 1, 2020),
+whole page including the "Expert Mode" section; the NVIDIA Developer blog post
+on the Reflex SDK (September 1, 2020; the page now carries an "AI-Generated
+Summary" block, which was not used); NVIDIA's Reflex 2 / Frame Warp
+announcement (January 6, 2025); NVIDIA's Reflex technology page; NVIDIA's
+developer Reflex page; NVIDIA's Reflex SDK Integration Guide (PDF, document
+v1.6, file updated September 2026, text extracted with `mutool`); the
+Streamline Reflex and DLSS Frame Generation programming guides (version
+2.14.16); and Hardware Busters (July 28, 2026). Tom's Hardware (October 24,
+2025) was opened only for its date and headline on the unofficial Frame Warp
+demo. Still second-hand, through search results only: PC Games Hardware,
+PurePC, ITC.ua, 3DNews and VideoCardz on the Frame Warp delay. Not opened:
+GeForce driver release notes, and VALORANT / THE FINALS patch notes.
 
 Reading levels: the anatomy overview, the intro and all 11 trace steps are
 authored at all five levels; the tour intro and its 8 scripts at 1 / 3 / 5.

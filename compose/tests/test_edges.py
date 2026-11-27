@@ -72,10 +72,16 @@ def test_heat_below_the_idle_floor_is_excluded_from_the_seam_and_the_residual():
 @pytest.mark.parametrize("facility_c", [17, 29, 38, 45])
 def test_the_loop_settles_everywhere_in_the_cdu_facility_water_range(facility_c):
     """``PhysicsCDU`` accepts facility water from 8 to 45 °C. The map contracts
-    across that whole range, just more slowly as the water warms — 25 passes at
-    45 °C against the 12 the cap once allowed. A cap that stops the solver short
-    of a fixed point it would have reached is the solver's defect, not the
-    day's, and it showed up as a broken C2 seam on an ordinary hot day."""
+    across that whole range, just more slowly as the water warms. A cap that
+    stops the solver short of a fixed point it would have reached is the
+    solver's defect, not the day's, and it showed up as a broken C2 seam on an
+    ordinary hot day.
+
+    November 2026: with PhysicsCDU's silicon target at 85 °C instead of 63 °C
+    the rack's own bang-bang return-temperature throttle is what binds from
+    about 26 °C up, and the undamped supply exchange never settled at 29 or
+    45 °C. ``loop.py`` now under-relaxes the supply series too; these days take
+    34 to 40 passes against a cap of 64."""
     trace = run(_loop({"environment": {"facilitySupplyC": facility_c}},
                       compute=presets.XE9712_FULL))
     assert trace.converged, (

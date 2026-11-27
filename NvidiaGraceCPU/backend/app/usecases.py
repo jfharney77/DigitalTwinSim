@@ -36,9 +36,12 @@ USE_CASES: list[UseCase] = [
                 "is the estimate ServeTheHome made at the time. The "
                 "twin's illustrative node, 500 W of module plus 100 W "
                 "for the rest, sits in the same range. At 144 cores per "
-                "Superchip the system has 55,296 cores. A later paper "
-                "evaluating the machine, read here only in summary, "
-                "describes six racks of 64 servers."
+                "Superchip the system has 55,296 cores. A 2025 paper "
+                "by the Bristol team evaluating the machine describes "
+                "six racks of 64 HPE Cray XD224 servers, each with 256 "
+                "GB of LPDDR5X of which 240 GB is usable. That is "
+                "NVIDIA's 240 GB option, half the 480 GB the twin's "
+                "trace fits."
             ),
             (
                 "What the twin adds is the question of where the watts "
@@ -65,7 +68,7 @@ USE_CASES: list[UseCase] = [
             ),
             UseCaseItem(
                 category_id="rack-power", option_id="denser-rack", qty=6,
-                rationale="Six racks per the evaluation paper's summary; denser than the trace's rack.",
+                rationale="Six racks of 64 servers per the Bristol team's 2025 evaluation paper; denser than the trace's rack.",
             ),
             UseCaseItem(
                 category_id="service", option_id="module-spare", qty=1,
@@ -77,6 +80,7 @@ USE_CASES: list[UseCase] = [
             Stat(label="System power", value="Under 270 kW (NVIDIA, at announcement)"),
             Stat(label="Cores", value="55,296 (384 x 144)"),
             Stat(label="Per Superchip, all-in", value="About 700 W (270 kW / 384)"),
+            Stat(label="Memory per node", value="256 GB of LPDDR5X, 240 GB usable (evaluation paper); the trace's node has 480 GB"),
             Stat(label="DIMM slots", value="0"),
             Stat(label="Extra memory watts if in DIMMs", value="About 49 kW by the twin's model at NVIDIA's ratio (illustrative)"),
         ],
@@ -180,9 +184,11 @@ USE_CASES: list[UseCase] = [
             (
                 "The trace's counterfactual shows what was given up: "
                 "its twenty slots hold 4,640 GB of headroom on "
-                "illustrative module sizes. Grace's successor, Vera, is "
-                "reported to carry its LPDDR5X on removable modules, "
-                "which would reopen the question for the next purchase."
+                "illustrative module sizes. Grace's successor, Vera, "
+                "carries its LPDDR5X on SOCAMM modules that NVIDIA "
+                "describes as field-replaceable with upgradable "
+                "capacity, which reopens the question for the next "
+                "purchase."
             ),
         ],
         config=[

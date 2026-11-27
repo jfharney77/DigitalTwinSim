@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "directory": "GPU",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "gp100-package",
+      "illustrates": "HBM stack regions (hbm-*) on the GH100, GA100, GB200, GB300 and MI300X floorplans",
+      "caption": "HBM stacks flanking a GPU die on its silicon interposer — a Pascal GP100 package photographed in infrared.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Nvidia@16nm@Pascal@GP100@Tesla_P100@T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSCx01@SWIR.jpg",
+        "commons_title": "File:Nvidia@16nm@Pascal@GP100@Tesla P100@T Taiwan 1912A1 PN9G70.S6W GP100-897-A1 DSCx01@SWIR.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Nvidia%4016nm%40Pascal%40GP100%40Tesla_P100%40T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSCx01%40SWIR.jpg",
+        "original_author_source": "https://www.flickr.com/photos/130561288@N04/51771170832/",
+        "width": 4775,
+        "height": 3060,
+        "bytes": 6587075,
+        "mime": "image/jpeg",
+        "sha1": "a3c4e5d318df1ffff1d5ca3b8efd6eb0018e1ee6",
+        "sha256": "28d0eb649a21e231d501e8140353da50e18913b05090f494309d867ae0536bea"
+      },
+      "licence": {
+        "family": "cc0",
+        "name": "CC0",
+        "code": "cc0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Nvidia@16nm@Pascal@GP100@Tesla_P100@T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSCx01@SWIR.jpg"
+      },
+      "author": "FritzchensFritz",
+      "credit": "FritzchensFritz · CC0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/gp100-package-640.webp",
+          "url": "/photos/gp100-package-640.webp",
+          "width": 640,
+          "height": 410,
+          "bytes": 31646,
+          "sha256": "218e64512e907cb09ba47737dc612e5bfbb02df9065698573aaa6a4c5314e9f7"
+        },
+        {
+          "path": "frontend/public/photos/gp100-package-1600.webp",
+          "url": "/photos/gp100-package-1600.webp",
+          "width": 1600,
+          "height": 1025,
+          "bytes": 182614,
+          "sha256": "c50c1367c9f23c24adc1bfeb81ed78b55970aa96398bb89822749807243a80ea"
+        }
+      ]
+    },
+    {
+      "id": "ad102-die",
+      "illustrates": "The AD102 die as a whole, and its L2 and compute regions",
+      "caption": "The AD102 die of an RTX 4090, photographed on its board.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Nvidia@5nm@AdaLovelace@AD102@GeForce_RTX_4090@S_TW_2324A1_U2F028.MOW_AD102-301-A1_DSCx3@VIS.jpg",
+        "commons_title": "File:Nvidia@5nm@AdaLovelace@AD102@GeForce RTX 4090@S TW 2324A1 U2F028.MOW AD102-301-A1 DSCx3@VIS.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Nvidia%405nm%40AdaLovelace%40AD102%40GeForce_RTX_4090%40S_TW_2324A1_U2F028.MOW_AD102-301-A1_DSCx3%40VIS.jpg",
+        "original_author_source": "https://www.flickr.com/photos/130561288@N04/53157139504/",
+        "width": 4852,
+        "height": 3171,
+        "bytes": 11579628,
+        "mime": "image/jpeg",
+        "sha1": "6d1c62c65b27fcdda8be335e93ea39dcc3d9d62a",
+        "sha256": "ff616e0decedff358061b3590138b9119c036e1b0f639a886ba2292e6503b68b"
+      },
+      "licence": {
+        "family": "cc0",
+        "name": "CC0",
+        "code": "cc0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Nvidia@5nm@AdaLovelace@AD102@GeForce_RTX_4090@S_TW_2324A1_U2F028.MOW_AD102-301-A1_DSCx3@VIS.jpg"
+      },
+      "author": "Fritzchens Fritz",
+      "credit": "Fritzchens Fritz · CC0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/ad102-die-640.webp",
+          "url": "/photos/ad102-die-640.webp",
+          "width": 640,
+          "height": 418,
+          "bytes": 72334,
+          "sha256": "bf0575476f4e0be2fc622d6f1dca2c9d31f518d4d2da68e746b9f2c38fb48000"
+        },
+        {
+          "path": "frontend/public/photos/ad102-die-1600.webp",
+          "url": "/photos/ad102-die-1600.webp",
+          "width": 1600,
+          "height": 1046,
+          "bytes": 430692,
+          "sha256": "49fa12447799533b1ec9b9a5be0ec3a96338520641dfae62c921f7c3903148a8"
+        }
+      ]
+    },
+    {
+      "id": "navi22-die",
+      "illustrates": "Navi 31 shader-engine regions (a Navi 22 die standing in)",
+      "caption": "RDNA shader engines under infrared — the Navi 22 die (RDNA 2), Navi 31's monolithic cousin; no free Navi 31 die shot exists yet.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:AMD@7nm@RDNA_2nd_gen@Navi22@Radeon_RX_6700_XT@215-0932396@_DSCx04@SWIR.jpg",
+        "commons_title": "File:AMD@7nm@RDNA 2nd gen@Navi22@Radeon RX 6700 XT@215-0932396@ DSCx04@SWIR.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/AMD%407nm%40RDNA_2nd_gen%40Navi22%40Radeon_RX_6700_XT%40215-0932396%40_DSCx04%40SWIR.jpg",
+        "original_author_source": "https://www.flickr.com/photos/130561288@N04/51703830661/",
+        "width": 5741,
+        "height": 5730,
+        "bytes": 25339692,
+        "mime": "image/jpeg",
+        "sha1": "45219daa68cef319f7f8c1e05a1508b0dde9afd3",
+        "sha256": "361820e0ec8fe8f1e7c0afa40ee714f65976e40ffd7deb6c0af59417513e0a84"
+      },
+      "licence": {
+        "family": "cc0",
+        "name": "CC0",
+        "code": "cc0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:AMD@7nm@RDNA_2nd_gen@Navi22@Radeon_RX_6700_XT@215-0932396@_DSCx04@SWIR.jpg"
+      },
+      "author": "FritzchensFritz",
+      "credit": "FritzchensFritz · CC0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/navi22-die-640.webp",
+          "url": "/photos/navi22-die-640.webp",
+          "width": 640,
+          "height": 639,
+          "bytes": 45346,
+          "sha256": "e2dc2079841915a5933431eca10ee647713b8a0f89de026981e86211e3595dd4"
+        },
+        {
+          "path": "frontend/public/photos/navi22-die-1600.webp",
+          "url": "/photos/navi22-die-1600.webp",
+          "width": 1600,
+          "height": 1597,
+          "bytes": 288440,
+          "sha256": "e671c39e1b8907488427fd4ae701c5039d1aa25d0c6ee3d955f1fb72d2022679"
+        }
+      ]
+    },
+    {
+      "id": "rx7900xtx-card",
+      "illustrates": "The Navi 31 die as a whole (the card it ships in)",
+      "caption": "A Radeon RX 7900 XTX — the Navi 31 package lives under this cooler.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Sapphire_AMD_Radeon_RX_7900_XTX.jpg",
+        "commons_title": "File:Sapphire AMD Radeon RX 7900 XTX.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Sapphire_AMD_Radeon_RX_7900_XTX.jpg",
+        "original_author_source": "Photo by User:geni",
+        "width": 5956,
+        "height": 3728,
+        "bytes": 3475297,
+        "mime": "image/jpeg",
+        "sha1": "baa5e61dd8fb7e65ab0d909ff770659f1aac4115",
+        "sha256": "72e1a1be03b999a8e1ab8ec2a925e6b40d0e64a6f67385c37b765a1f36be36fb"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Sapphire_AMD_Radeon_RX_7900_XTX.jpg"
+      },
+      "author": "Geni",
+      "credit": "Geni · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/rx7900xtx-card-640.webp",
+          "url": "/photos/rx7900xtx-card-640.webp",
+          "width": 640,
+          "height": 401,
+          "bytes": 20298,
+          "sha256": "ce89c07c272d397bf291e0a131cfd43f0282d3c07f77c69e00ff245c1ba16e95"
+        },
+        {
+          "path": "frontend/public/photos/rx7900xtx-card-1600.webp",
+          "url": "/photos/rx7900xtx-card-1600.webp",
+          "width": 1600,
+          "height": 1001,
+          "bytes": 72316,
+          "sha256": "28aef4940247fe12af5e3743036c230cc23f689934932696d813947193e87ff6"
+        }
+      ]
+    },
+    {
+      "id": "rtx3060-gddr6-board",
+      "illustrates": "GDDR PHY regions on the AD102 and GB202 floorplans",
+      "caption": "GDDR6 memory chips ringing a GPU on its board (RTX 3060 shown) — unlike HBM, GDDR lives outside the package, so its PHYs sit on the die edges.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:RTX_3060_12GB_GDDR6_with_GA104.png",
+        "commons_title": "File:RTX 3060 12GB GDDR6 with GA104.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/75/RTX_3060_12GB_GDDR6_with_GA104.png",
+        "original_author_source": "Own work",
+        "width": 820,
+        "height": 616,
+        "bytes": 760216,
+        "mime": "image/png",
+        "sha1": "b052a625162da664d5ad4ae1ee5e028f9ba5bb21",
+        "sha256": "2e14a7ed5fa9d5f93f2477a1be7a3324a458ff5e9b94e48a74f29fd2aef7a7a2"
+      },
+      "licence": {
+        "family": "cc0",
+        "name": "CC0",
+        "code": "cc0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:RTX_3060_12GB_GDDR6_with_GA104.png"
+      },
+      "author": "Inobump",
+      "credit": "Inobump · CC0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/rtx3060-gddr6-board-640.webp",
+          "url": "/photos/rtx3060-gddr6-board-640.webp",
+          "width": 640,
+          "height": 481,
+          "bytes": 42072,
+          "sha256": "3a4539108a5a567b9503f45c178968ee0d9364419074b1393d6a6f395bdcd9ca"
+        },
+        {
+          "path": "frontend/public/photos/rtx3060-gddr6-board-820.webp",
+          "url": "/photos/rtx3060-gddr6-board-820.webp",
+          "width": 820,
+          "height": 616,
+          "bytes": 56548,
+          "sha256": "846b6357581216d0434c8ac852365f63963fd156e0d957ed6f6cfe9d828f862d"
+        }
+      ]
+    },
+    {
+      "id": "h100-card",
+      "illustrates": "The GH100 die as a whole (the card it ships in)",
+      "caption": "An H100 PCIe accelerator — the GH100 die sits under this shroud.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_018.png",
+        "commons_title": "File:NVIDIA H100 (极客湾Geekerwan) 018.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_018.png",
+        "original_author_source": "YouTube: 这是史上最快GPU！我们测了四张H100！价值120万元！ – View/save archived versions on archive.org Archive link: https://web.archive.org/web/20240405133205/https://www.youtube.com/watch?v=-nb_DZAH-TM",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 1902481,
+        "mime": "image/png",
+        "sha1": "f03c79f59e2f9c0846daab25f50d4981364bf985",
+        "sha256": "cf8c965d431f276b58fd722f1332bc8e52541853d8eef7422fc519d344a9a4ca"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 3.0",
+        "code": "cc-by-3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_018.png"
+      },
+      "author": "极客湾Geekerwan",
+      "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/h100-card-640.webp",
+          "url": "/photos/h100-card-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 7842,
+          "sha256": "5db596d673819b1657f941f131bf076b721477da3753cfa35e5e01412ff41c65"
+        },
+        {
+          "path": "frontend/public/photos/h100-card-1600.webp",
+          "url": "/photos/h100-card-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 28230,
+          "sha256": "fbcc22969c50ecaaa30143a6953141c83d1c6f716e5b0b9ea5d9a6fbdf93e0ce"
+        }
+      ]
+    },
+    {
+      "id": "h100-nvlink-connectors",
+      "illustrates": "NVLink regions on the GH100, GA100, GB200 and GB300 floorplans",
+      "caption": "The black NVLINK connector strips on top of stacked H100 cards — where the on-die NVLink ports surface for bridges.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_022.png",
+        "commons_title": "File:NVIDIA H100 (极客湾Geekerwan) 022.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_022.png",
+        "original_author_source": "YouTube: 这是史上最快GPU！我们测了四张H100！价值120万元！ – View/save archived versions on archive.org Archive link: https://web.archive.org/web/20240405133205/https://www.youtube.com/watch?v=-nb_DZAH-TM",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 3651152,
+        "mime": "image/png",
+        "sha1": "8339dee5156eabda4511507baef9a5474f4a1d30",
+        "sha256": "d5927626ab30fc0435a0e50d5dd6beae21d60a242b33f848860e8dab3b880ea9"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 3.0",
+        "code": "cc-by-3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_022.png"
+      },
+      "author": "极客湾Geekerwan",
+      "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/h100-nvlink-connectors-640.webp",
+          "url": "/photos/h100-nvlink-connectors-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 28998,
+          "sha256": "9e86cadc27171599d2e400e174310fc998591c0f78fa3b6f9bd69a2a5bce777c"
+        },
+        {
+          "path": "frontend/public/photos/h100-nvlink-connectors-1600.webp",
+          "url": "/photos/h100-nvlink-connectors-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 89042,
+          "sha256": "f696b67070e4eab380c25d00e16519a2c63700dc5c0d3c882d39db04e520ad79"
+        }
+      ]
+    },
+    {
+      "id": "gb200-board",
+      "illustrates": "The GB200 and GB300 packages as a whole, their die-to-die link and L2 regions",
+      "caption": "A bare GB200 board at COMPUTEX: two Blackwell GPU packages (each holding the dual dies + HBM3e) beside the Grace CPU.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png",
+        "commons_title": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 07.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_07.png",
+        "original_author_source": "YouTube: AI助手能帮我超频？COMPUTEX NV展区体验 – View/save archived versions on archive.org https://web.archive.org/web/20240609091545/https://www.youtube.com/watch?v=L-6aiERFADQ",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 7263628,
+        "mime": "image/png",
+        "sha1": "2a6bb5b43a88dde47e0a56a3f470608934535305",
+        "sha256": "4f6f505193db199bec396d7ca2a3f75d5c8658da73efce1b2b6d36e6cc37feb0"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 3.0",
+        "code": "cc-by-3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png"
+      },
+      "author": "极客湾Geekerwan",
+      "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/gb200-board-640.webp",
+          "url": "/photos/gb200-board-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 38626,
+          "sha256": "5695967cd700ca23abc2d3332f9ef1535f07b73e0ecbdf50e6ac5b4afc4a89e0"
+        },
+        {
+          "path": "frontend/public/photos/gb200-board-1600.webp",
+          "url": "/photos/gb200-board-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 151892,
+          "sha256": "095d9572dd0c1ed2a1693e0563df952e17c38cf4c681834cff07e211a7c6a177"
+        }
+      ]
+    }
+  ]
+}

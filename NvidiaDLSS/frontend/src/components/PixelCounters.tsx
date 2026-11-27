@@ -139,9 +139,12 @@ export function PixelCounters({
           The pixel and frame counts are exact arithmetic on 3840 × 2160 at
           240 Hz, and the three kinds of pixel always sum to what is
           displayed. NVIDIA states the 1 in 16 for DLSS 4 as 15 of every 16
-          pixels generated. The frame rates of the scene, every GPU
-          millisecond and megabyte are illustrative, and the hold-back is
-          this twin's arithmetic, not a figure from NVIDIA.
+          pixels generated, and the 1 in 24 for DLSS 4.5 as 23 of every 24.
+          The frame rates of the scene and every GPU millisecond are
+          illustrative; the video memory is NVIDIA's approximate 4K figure
+          from its programming guides. NVIDIA documents that the rendered
+          frame is held back behind the generated ones; the hold-back in
+          milliseconds is this twin's arithmetic, not a figure from NVIDIA.
         </div>
       </div>
       {modes.length > 0 && (

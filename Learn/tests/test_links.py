@@ -10,14 +10,36 @@ a dead link or a wrong answer in front of a reader.
 Run with either:
     python3 Learn/tests/test_links.py
     pytest -q Learn
+
+Reading a twin
+--------------
+Some pins can only be checked by running the twin: a quoted number, the phase
+a step lands on, a failure scenario's trace. Those are read **in-process**
+where the running interpreter can import the engines (pydantic, and fastapi +
+httpx for the route-level reads), by borrowing the name ``app`` through
+``twinkit.testing.claim_backend`` exactly as the root ``pytest`` does. The
+twin's own ``backend/.venv`` is the fallback. When neither works the twin is
+*unavailable*, and that is never a silent pass:
+
+- by default the test for that twin is a ``pytest.skip`` naming the twin;
+- with ``LEARN_REQUIRE_TRACES=1`` (set for the Learn shard in CI) it fails.
+
+Every test that needs a twin is parametrised by twin (or by failure stop), so
+one unavailable twin skips its own row and nothing else. ``LEARN_TRACE_MODE``
+forces a path (``inprocess`` or ``subprocess``; default ``auto`` tries both in
+that order). The run ends with a count of the comparisons actually made
+(``conftest.py``), so a run that compared nothing shows it.
 """
 
 import ast
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
+from collections import Counter
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -31,6 +53,59 @@ PREFIX = "window.COURSE = "
 
 def _fail(msgs):
     raise AssertionError("\n".join(msgs))
+
+
+# ---- what this run actually compared -----------------------------------------
+# Every comparison against the code adds one here; conftest.py prints the totals
+# at the end of the run, and so does the script runner at the bottom.
+
+TALLY = Counter()
+#: twin -> how it was read ("in-process" or "venv subprocess")
+READ_VIA = {}
+#: twin -> why it could not be read at all
+UNAVAILABLE = {}
+
+HEADLINE = (
+    ("numbers", "numbers pinned"),
+    ("phases", "phases checked"),
+    ("tour ids", "tour ids checked"),
+)
+
+
+def tally_lines():
+    """The end-of-run report: three headline totals, then every counter."""
+    heads = []
+    for prefix, label in HEADLINE:
+        heads.append(f"{sum(v for k, v in TALLY.items() if k.startswith(prefix))} {label}")
+    lines = ["Learn compared against the twins: " + ", ".join(heads)]
+    for key in sorted(TALLY):
+        lines.append(f"  {TALLY[key]:5d}  {key}")
+    via = Counter(READ_VIA.values())
+    if via:
+        lines.append("twins read: " + ", ".join(f"{n} {how}" for how, n in sorted(via.items())))
+    if UNAVAILABLE:
+        lines.append(f"twins NOT read ({len(UNAVAILABLE)}), nothing quoted from them was compared:")
+        for twin in sorted(UNAVAILABLE):
+            lines.append(f"  {twin}: {UNAVAILABLE[twin]}")
+    return lines
+
+
+# ---- skipping honestly -------------------------------------------------------
+
+class Skipped(Exception):
+    """Raised instead of pytest.skip when this file runs as a plain script."""
+
+
+def _skip(msg):
+    if "pytest" in sys.modules:
+        import pytest
+
+        pytest.skip(msg)
+    raise Skipped(msg)
+
+
+def require_traces():
+    return os.environ.get("LEARN_REQUIRE_TRACES") == "1"
 
 
 @lru_cache(maxsize=None)
@@ -175,44 +250,169 @@ def test_phase_links_name_real_phases():
     App.tsx would otherwise fall back to step 0 without a word."""
     problems = []
     for m, e, link in links("phase"):
+        TALLY["phases: #phase= names against engine.py"] += 1
         if f'"{link["value"]}"' not in _engine_text(e["twin"]):
             problems.append(f"{m['id']}: {e['twin']} #phase={link['value']} is not in its engine.py")
     for m, e, link in links("step"):
+        TALLY["phases: #step expected phase names against engine.py"] += 1
         if f'"{link["expectPhase"]}"' not in _engine_text(e["twin"]):
             problems.append(f"{m['id']}: {e['twin']} #step expects phase {link['expectPhase']}, not in engine.py")
     if problems:
         _fail(problems)
 
 
+# ---- reading a twin -----------------------------------------------------------
+
+class TwinUnavailable(Exception):
+    """Neither the running interpreter nor the twin's own venv can run it."""
+
+    def __init__(self, twin, reason):
+        super().__init__(f"{twin}: {reason}")
+        self.twin, self.reason = twin, reason
+
+
 @lru_cache(maxsize=None)
-def trace_of(twin):
-    """The twin's default trace as plain dicts, computed with the twin's own
-    interpreter (each backend has its own venv and its own `app` package).
-    None when the venv is absent, so a fresh clone skips instead of failing."""
+def twin_jobs():
+    spec = importlib.util.spec_from_file_location("learn_twin_jobs", Path(__file__).with_name("_twin_jobs.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+#: What the running interpreter must be able to import for each job.
+JOB_NEEDS = {
+    "default_trace": ("pydantic",),
+    "guided_trace": ("pydantic", "fastapi", "httpx"),
+    "scenario_probe": ("pydantic", "fastapi", "httpx"),
+}
+
+
+@contextmanager
+def _holding_app(twin):
+    """Hold the name ``app`` for this twin's backend, then hand it back.
+
+    Every backend's package is called ``app``. ``claim_backend`` stashes the
+    current holder's modules and restores this twin's (or lets them import
+    fresh); claiming the previous holder again afterwards puts everything back,
+    so a root ``pytest`` run sees no difference before and after."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from twinkit import testing as tk
+
+    previous = tk._OWNER[0]
+    path = list(sys.path)
+    tk.claim_backend(str(ROOT / twin / "backend" / "conftest.py"))
+    try:
+        yield
+    finally:
+        if previous is not None:
+            tk.claim_backend(os.path.join(previous, "conftest.py"))
+        sys.path[:] = path
+
+
+def _in_subprocess(twin, job, args, py):
     backend = ROOT / twin / "backend"
-    py = backend / ".venv" / "bin" / "python"
-    if not py.exists():
-        return None
-    code = (
-        "import json\n"
-        "from app.engine import simulate\n"
-        "print(json.dumps([s.model_dump(mode='json') for s in simulate()]))\n"
+    out = subprocess.run(
+        [str(py), str(Path(__file__).with_name("_twin_jobs.py")), job, json.dumps(args)],
+        cwd=backend, capture_output=True, text=True, timeout=180,
     )
-    out = subprocess.run([str(py), "-c", code], cwd=backend, capture_output=True, text=True, timeout=60)
     if out.returncode != 0:
-        raise AssertionError(f"{twin}: simulate() failed:\n{out.stderr[-800:]}")
-    return json.loads(out.stdout)
+        raise AssertionError(f"{twin}: {job}{tuple(args)} failed in its venv:\n{out.stderr[-800:]}")
+    return json.loads(out.stdout.strip().splitlines()[-1])
 
 
-def test_step_links_land_on_the_expected_phase():
+_READS = {}
+
+
+def read_twin(twin, job, *args):
+    """Run one of _twin_jobs.py's jobs against a twin and return plain JSON
+    data. In-process first, the twin's venv second; raises TwinUnavailable
+    (never returns None) when neither can run it. Results and unavailability
+    are both cached, so a twin is asked once per question."""
+    key = (twin, job, json.dumps(args, sort_keys=True))
+    if key not in _READS:
+        try:
+            _READS[key] = _read_twin(twin, job, args)
+        except TwinUnavailable as e:
+            UNAVAILABLE[twin] = e.reason
+            _READS[key] = e
+    got = _READS[key]
+    if isinstance(got, TwinUnavailable):
+        raise got
+    return got
+
+
+def _read_twin(twin, job, args):
+    mode = os.environ.get("LEARN_TRACE_MODE", "auto")
+    if mode not in ("auto", "inprocess", "subprocess"):
+        raise AssertionError(f"LEARN_TRACE_MODE={mode!r}: use auto, inprocess or subprocess")
+    why = []
+    if mode in ("auto", "inprocess"):
+        lacking = [m for m in JOB_NEEDS[job] if importlib.util.find_spec(m) is None]
+        if lacking:
+            why.append(f"this interpreter ({sys.executable}) cannot import {', '.join(lacking)}")
+        else:
+            try:
+                with _holding_app(twin):
+                    result = getattr(twin_jobs(), job)(*args)
+            except ImportError as e:
+                # Only a failed import falls through to the venv; anything
+                # else the engine raises is a real failure and propagates.
+                why.append(f"in-process import failed ({e!r})")
+            else:
+                READ_VIA.setdefault(twin, "in-process")
+                return json.loads(json.dumps(result))
+    if mode in ("auto", "subprocess"):
+        py = ROOT / twin / "backend" / ".venv" / "bin" / "python"
+        if py.exists():
+            result = _in_subprocess(twin, job, list(args), py)
+            READ_VIA.setdefault(twin, "venv subprocess")
+            return result
+        why.append(f"{twin}/backend/.venv is absent")
+    raise TwinUnavailable(twin, "; ".join(why))
+
+
+def _unavailable(e, problems=()):
+    """A twin could not be read. Problems already found are reported first;
+    otherwise this is a skip that names the twin, or a failure under
+    LEARN_REQUIRE_TRACES=1. Never a pass."""
+    msg = f"{e.twin} could not be read, so nothing the course quotes from it was compared here: {e.reason}"
+    if problems:
+        _fail(list(problems) + [msg])
+    if require_traces():
+        _fail([msg, "LEARN_REQUIRE_TRACES=1: an unreadable twin is a failure, not a skip."])
+    _skip(msg)
+
+
+def trace_of(twin):
+    """The twin's default trace as plain dicts. Raises TwinUnavailable."""
+    return read_twin(twin, "default_trace")
+
+
+def _twins(pairs):
+    seen = []
+    for twin in pairs:
+        if twin not in seen:
+            seen.append(twin)
+    return seen
+
+
+def step_link_twins():
+    return _twins(e["twin"] for _, e, _ in links("step"))
+
+
+def test_step_links_land_on_the_expected_phase(twin):
     """#step=N is only as good as N: the step must exist and sit in the phase
-    the course says it does."""
-    problems, checked = [], 0
+    the course says it does. One row per twin that has a #step link."""
+    try:
+        trace = trace_of(twin)
+    except TwinUnavailable as e:
+        _unavailable(e)
+    problems = []
     for m, e, link in links("step"):
-        trace = trace_of(e["twin"])
-        if trace is None:
+        if e["twin"] != twin:
             continue
-        checked += 1
+        TALLY["phases: #step=N against the phase the trace has at N"] += 1
         n = link["value"]
         if not 0 <= n < len(trace):
             problems.append(f"{m['id']}: {e['twin']} #step={n} is past the last step ({len(trace) - 1})")
@@ -258,6 +458,7 @@ def test_tour_ids_exist():
         if not tour.exists():
             problems.append(f"{m['id']}: {e['twin']} has no tour.py")
             continue
+        TALLY["tour ids: #tour/<id> against TourStep ids in tour.py"] += 1
         if link["id"] not in tour_step_ids(tour):
             problems.append(f"{m['id']}: {e['twin']} #tour/{link['id']} is not a TourStep id in tour.py")
         if "#tour" not in app.read_text():
@@ -286,6 +487,7 @@ def test_gpu_lesson_ids_exist():
     problems = []
     for m, e, link in links("lesson"):
         ids = tour_step_ids(ROOT / e["twin"] / "backend" / "app" / "tour.py")
+        TALLY["tour ids: GPU lesson ids against tour.py"] += 1
         if link["lesson"] not in ids:
             problems.append(f"{m['id']}: lesson {link['lesson']} is not in {e['twin']}'s tour.py")
         if link["hash"] != "#live/tour":
@@ -315,6 +517,7 @@ def test_scenario_ids_and_titles():
     problems = []
     for m, e, link in links("scenario"):
         found = guided_scenarios(e["twin"])
+        TALLY["scenario ids: guided #scenario= ids and titles against presets.py"] += 1
         if link["id"] not in found:
             problems.append(f"{m['id']}: {e['twin']} has no guided scenario {link['id']}")
         elif found[link["id"]] != link["title"]:
@@ -378,6 +581,7 @@ def test_cites_resolve():
     only as good as the test that settles it."""
     problems = []
     for m, cite in _all_cites():
+        TALLY["cites: path::test_name resolved to a test function"] += 1
         path, _, name = cite.partition("::")
         f = ROOT / path
         if not f.exists():
@@ -388,16 +592,24 @@ def test_cites_resolve():
         _fail(problems)
 
 
-def test_quoted_numbers():
-    """The numbers the answers quote are read off the twins' traces here,
-    through each twin's own interpreter. A changed engine fails this test in
-    the same run that changes the component's own test."""
+def pinned_twins():
+    return _twins(pin["twin"] for m in modules() for pin in m.get("pins", []))
+
+
+def test_quoted_numbers(twin):
+    """The numbers the answers quote are read off the twin's default trace
+    here. A changed engine fails this test in the same run that changes the
+    component's own test. One row per twin the course quotes."""
+    try:
+        trace = trace_of(twin)
+    except TwinUnavailable as e:
+        _unavailable(e)
     problems = []
     for m in modules():
         for pin in m.get("pins", []):
-            trace = trace_of(pin["twin"])
-            if trace is None:
+            if pin["twin"] != twin:
                 continue
+            TALLY["numbers: quoted from a twin's default trace"] += 1
             if "agg" in pin:
                 got = max(s[pin["field"]] for s in trace)
                 where = f"max {pin['field']}"
@@ -491,52 +703,41 @@ def test_entries_know_their_twin_by_its_page_title():
 
 # ---- numbers quoted from guided scenarios ----------------------------------
 
-@lru_cache(maxsize=None)
-def guided_trace(twin, scenario, patch_json):
-    """A physics app's guided scenario, run through the app's own routes in
-    its own interpreter: the scenario body GET /api/scenarios serves, with an
-    optional patch merged in (the change the course tells the reader to make),
-    POSTed to /api/simulate. None when the venv is absent."""
-    backend = ROOT / twin / "backend"
-    py = backend / ".venv" / "bin" / "python"
-    if not py.exists():
-        return None
-    code = (
-        "import json, sys, warnings\n"
-        "warnings.simplefilter('ignore')\n"
-        "from fastapi.testclient import TestClient\n"
-        "from app.main import app\n"
-        "c = TestClient(app)\n"
-        "body = [s for s in c.get('/api/scenarios').json() if s['id'] == sys.argv[1]][0]['scenario']\n"
-        "def merge(a, b):\n"
-        "    for k, v in b.items():\n"
-        "        if isinstance(v, dict) and isinstance(a.get(k), dict): merge(a[k], v)\n"
-        "        else: a[k] = v\n"
-        "merge(body, json.loads(sys.argv[2]))\n"
-        "print(json.dumps(c.post('/api/simulate', json=body).json()['trace']))\n"
-    )
-    out = subprocess.run([str(py), "-c", code, scenario, patch_json], cwd=backend,
-                         capture_output=True, text=True, timeout=180)
-    if out.returncode != 0:
-        raise AssertionError(f"{twin}: running scenario {scenario} failed:\n{out.stderr[-800:]}")
-    return json.loads(out.stdout.strip().splitlines()[-1])
+def guided_trace(twin, scenario, patch):
+    """A physics app's guided scenario, run through the app's own routes: the
+    scenario body GET /api/scenarios serves, with an optional patch merged in
+    (the change the course tells the reader to make), POSTed to /api/simulate.
+    Raises TwinUnavailable."""
+    return read_twin(twin, "guided_trace", scenario, patch)
 
 
-def test_scenario_quoted_numbers():
+def scenario_pinned_twins():
+    return _twins(pin["twin"] for m in modules() for pin in m.get("scenarioPins", []))
+
+
+def test_scenario_quoted_numbers(twin):
     """The numbers the course quotes from a physics app's guided scenario
     (`scenarioPins`): read at a tick of the scenario's own trace (-1 is the
-    last), within `tol` (default 0.5, so a quoted "about 65 W" pins 64.9)."""
+    last), within `tol` (default 0.5, so a quoted "about 65 W" pins 64.9).
+    One row per physics app the course quotes."""
     problems = []
     for m in modules():
         linked = {(e["twin"], l["id"]) for e in m["entries"] for l in e["links"] if l["kind"] == "scenario"}
         for pin in m.get("scenarioPins", []):
+            if pin["twin"] != twin:
+                continue
             where = f"{m['id']}: {pin['twin']} {pin['scenario']}"
             if (pin["twin"], pin["scenario"]) not in linked:
                 problems.append(f"{where} is pinned but not linked from the module")
                 continue
-            trace = guided_trace(pin["twin"], pin["scenario"], json.dumps(pin.get("patch", {}), sort_keys=True))
-            if trace is None:
+            try:
+                trace = guided_trace(pin["twin"], pin["scenario"], pin.get("patch", {}))
+            except TwinUnavailable as e:
+                _unavailable(e, problems)
+            if not trace:
+                problems.append(f"{where} returned an empty trace")
                 continue
+            TALLY["numbers: quoted from a physics app's guided scenario"] += 1
             step = pin["step"]
             if not -len(trace) <= step < len(trace):
                 problems.append(f"{where} has no tick {step}")
@@ -561,119 +762,109 @@ def failures():
             yield m, f
 
 
-@lru_cache(maxsize=None)
-def scenario_probe(twin, scenario, request_json):
-    """Ask the twin's own backend about a failure scenario, in the twin's own
-    interpreter and through its real routes (FastAPI's TestClient, no server,
-    no port): the ids GET /api/scenarios lists, the scenario's trace, and the
-    status an unknown id gets. None when the venv is absent."""
-    backend = ROOT / twin / "backend"
-    py = backend / ".venv" / "bin" / "python"
-    if not py.exists():
-        return None
-    code = (
-        "import json, sys, warnings\n"
-        "warnings.simplefilter('ignore')\n"
-        "from fastapi.testclient import TestClient\n"
-        "from app.main import app\n"
-        "req = json.loads(sys.argv[2])\n"
-        "c = TestClient(app)\n"
-        "def call(sid):\n"
-        "    url = '/api/' + req['endpoint'] + '?scenario=' + sid\n"
-        "    return c.post(url, json=req['body']) if req['method'] == 'POST' else c.get(url)\n"
-        "r = call(sys.argv[1])\n"
-        "body = r.json()\n"
-        "print(json.dumps({\n"
-        "    'ids': [s['id'] for s in c.get('/api/scenarios').json()],\n"
-        "    'status': r.status_code,\n"
-        "    'trace': body.get('trace') if isinstance(body, dict) else None,\n"
-        "    'unknown': call('no-such-scenario').status_code,\n"
-        "}))\n"
-    )
-    out = subprocess.run([str(py), "-c", code, scenario, request_json], cwd=backend,
-                         capture_output=True, text=True, timeout=120)
-    if out.returncode != 0:
-        raise AssertionError(f"{twin}: probing scenario {scenario} failed:\n{out.stderr[-800:]}")
-    return json.loads(out.stdout.strip().splitlines()[-1])
-
-
 def _failure_request(f):
     """How the stop's trace is fetched: GET /api/<trace>?scenario=<id>, or the
     explicit request a POST twin (Alienware) needs."""
-    req = f.get("request") or {"method": "GET", "endpoint": f["trace"], "body": None}
-    return json.dumps(req, sort_keys=True)
+    return f.get("request") or {"method": "GET", "endpoint": f["trace"], "body": None}
 
 
-def _failure_trace(f):
-    probe = scenario_probe(f["twin"], f["scenario"], _failure_request(f))
-    return None if probe is None else probe
+def scenario_probe(f):
+    """Ask the twin's own backend about a failure stop, through its real
+    routes (FastAPI's TestClient, no server, no port): the ids
+    GET /api/scenarios lists, the scenario's trace, and the status an unknown
+    id gets. Raises TwinUnavailable."""
+    return read_twin(f["twin"], "scenario_probe", f["scenario"], _failure_request(f))
 
 
-def test_failure_scenario_ids_exist_in_the_backend():
-    """#scenario=<id> on a narrative twin names a scenario its backend really
-    serves. Without a venv: the id is a string literal in backend/app, the
-    route exists, and App.tsx reads scenario= from the hash. With one: the id
-    is in GET /api/scenarios, the trace comes back 200, an unknown id is a
-    404 (so a typo cannot silently play the happy path), and the phase or
-    step the link pauses on is where the course says it is."""
-    problems = []
+def failure_stop_ids():
+    return [f"{f['twin']}:{f['scenario']}" for _, f in failures()]
+
+
+def _failure_stop(stop):
     for m, f in failures():
-        twin, sid = f["twin"], f["scenario"]
-        app_dir = ROOT / twin / "backend" / "app"
-        if not any(f'"{sid}"' in p.read_text() for p in app_dir.glob("*.py")):
-            problems.append(f"{m['id']}: {twin} backend/app never names scenario {sid!r}")
-        req = json.loads(_failure_request(f))
-        main = (app_dir / "main.py").read_text()
-        if f'"/api/{req["endpoint"]}"' not in main or '"/api/scenarios"' not in main:
-            problems.append(f"{m['id']}: {twin} main.py lacks /api/{req['endpoint']} or /api/scenarios")
-        if "scenario" not in (ROOT / twin / "frontend" / "src" / "App.tsx").read_text():
-            problems.append(f"{m['id']}: {twin} App.tsx does not read #scenario=")
-        at = f["at"]
-        if at["kind"] not in ("phase", "step"):
-            problems.append(f"{m['id']}: {twin} failure stop pauses on a phase or a step")
-            continue
-        probe = _failure_trace(f)
-        if probe is None:
-            continue
-        if sid not in probe["ids"]:
-            problems.append(f"{m['id']}: {twin} /api/scenarios lists {probe['ids']}, not {sid!r}")
-        if probe["status"] != 200 or not probe["trace"]:
-            problems.append(f"{m['id']}: {twin} scenario {sid} returned {probe['status']} with no trace")
-            continue
-        if probe["unknown"] != 404:
-            problems.append(f"{m['id']}: {twin} answers an unknown scenario id with {probe['unknown']}, not 404")
-        trace = probe["trace"]
-        if at["kind"] == "phase":
-            if at["value"] not in {s["phase"] for s in trace}:
-                problems.append(f"{m['id']}: {twin} #scenario={sid}&phase={at['value']} is not a phase of that trace")
-        else:
-            n = at["value"]
-            if not 0 <= n < len(trace):
-                problems.append(f"{m['id']}: {twin} #scenario={sid}&step={n} is past the last step")
-            elif trace[n]["phase"] != at["expectPhase"]:
-                problems.append(f"{m['id']}: {twin} {sid} step {n} is {trace[n]['phase']}, course expects {at['expectPhase']}")
+        if f"{f['twin']}:{f['scenario']}" == stop:
+            return m, f
+    raise AssertionError(f"no failure stop {stop}")
+
+
+def test_failure_scenario_ids_exist_in_the_backend(stop):
+    """#scenario=<id> on a narrative twin names a scenario its backend really
+    serves. From the source: the id is a string literal in backend/app, the
+    route exists, and App.tsx reads scenario= from the hash. From the running
+    backend: the id is in GET /api/scenarios, the trace comes back 200, an
+    unknown id is a 404 (so a typo cannot silently play the happy path), and
+    the phase or step the link pauses on is where the course says it is.
+    One row per failure stop; a twin that cannot be read skips or fails its
+    own row after the source checks, never passes on them alone."""
+    m, f = _failure_stop(stop)
+    problems = []
+    twin, sid = f["twin"], f["scenario"]
+    app_dir = ROOT / twin / "backend" / "app"
+    TALLY["scenario ids: failure #scenario= ids named in backend/app"] += 1
+    if not any(f'"{sid}"' in p.read_text() for p in app_dir.glob("*.py")):
+        problems.append(f"{m['id']}: {twin} backend/app never names scenario {sid!r}")
+    req = _failure_request(f)
+    main = (app_dir / "main.py").read_text()
+    if f'"/api/{req["endpoint"]}"' not in main or '"/api/scenarios"' not in main:
+        problems.append(f"{m['id']}: {twin} main.py lacks /api/{req['endpoint']} or /api/scenarios")
+    if "scenario" not in (ROOT / twin / "frontend" / "src" / "App.tsx").read_text():
+        problems.append(f"{m['id']}: {twin} App.tsx does not read #scenario=")
+    at = f["at"]
+    if at["kind"] not in ("phase", "step"):
+        problems.append(f"{m['id']}: {twin} failure stop pauses on a phase or a step")
+        _fail(problems)
+    try:
+        probe = scenario_probe(f)
+    except TwinUnavailable as e:
+        _unavailable(e, problems)
+    TALLY["scenario ids: failure ids served by the backend (listed, 200, unknown is 404)"] += 1
+    if sid not in probe["ids"]:
+        problems.append(f"{m['id']}: {twin} /api/scenarios lists {probe['ids']}, not {sid!r}")
+    if probe["status"] != 200 or not probe["trace"]:
+        problems.append(f"{m['id']}: {twin} scenario {sid} returned {probe['status']} with no trace")
+        _fail(problems)
+    if probe["unknown"] != 404:
+        problems.append(f"{m['id']}: {twin} answers an unknown scenario id with {probe['unknown']}, not 404")
+    trace = probe["trace"]
+    TALLY["phases: failure stop's paused phase or step against the failure trace"] += 1
+    if at["kind"] == "phase":
+        if at["value"] not in {s["phase"] for s in trace}:
+            problems.append(f"{m['id']}: {twin} #scenario={sid}&phase={at['value']} is not a phase of that trace")
+    else:
+        n = at["value"]
+        if not 0 <= n < len(trace):
+            problems.append(f"{m['id']}: {twin} #scenario={sid}&step={n} is past the last step")
+        elif trace[n]["phase"] != at["expectPhase"]:
+            problems.append(f"{m['id']}: {twin} {sid} step {n} is {trace[n]['phase']}, course expects {at['expectPhase']}")
     if problems:
         _fail(problems)
 
 
-def test_failure_quoted_numbers():
-    """The numbers a failure stop quotes, read off the failure trace itself."""
+def test_failure_quoted_numbers(stop):
+    """The numbers a failure stop quotes, read off the failure trace itself.
+    One row per failure stop. A scenario that returns no trace fails here: it
+    used to be passed over, which checked none of its numbers."""
+    m, f = _failure_stop(stop)
+    try:
+        probe = scenario_probe(f)
+    except TwinUnavailable as e:
+        _unavailable(e)
+    trace = probe["trace"]
+    if not trace:
+        _fail([f"{m['id']}: {f['twin']} scenario {f['scenario']} returned {probe['status']} with no trace, "
+               f"so none of its {len(f.get('pins', []))} quoted numbers could be read"])
     problems = []
-    for m, f in failures():
-        probe = _failure_trace(f)
-        if probe is None or not probe["trace"]:
+    for pin in f.get("pins", []):
+        TALLY["numbers: quoted from a failure scenario's trace"] += 1
+        if "agg" in pin:
+            got, where = max(s[pin["field"]] for s in trace), f"max {pin['field']}"
+        elif pin["step"] >= len(trace):
+            problems.append(f"{m['id']}: {f['scenario']} has no step {pin['step']}")
             continue
-        trace = probe["trace"]
-        for pin in f.get("pins", []):
-            if "agg" in pin:
-                got, where = max(s[pin["field"]] for s in trace), f"max {pin['field']}"
-            elif pin["step"] >= len(trace):
-                problems.append(f"{m['id']}: {f['scenario']} has no step {pin['step']}")
-                continue
-            else:
-                got, where = trace[pin["step"]].get(pin["field"]), f"step {pin['step']} {pin['field']}"
-            if got != pin["value"]:
-                problems.append(f"{m['id']}: {f['twin']} {f['scenario']} {where} is {got!r}, course quotes {pin['value']!r}")
+        else:
+            got, where = trace[pin["step"]].get(pin["field"]), f"step {pin['step']} {pin['field']}"
+        if got != pin["value"]:
+            problems.append(f"{m['id']}: {f['twin']} {f['scenario']} {where} is {got!r}, course quotes {pin['value']!r}")
     if problems:
         _fail(problems)
 
@@ -878,6 +1069,10 @@ def app_labs(twin):
         diff = re.search(r"difficulty=(\d)", block)
         if lid and title and diff:
             found[lid.group(1)] = (title.group(1), int(diff.group(1)))
+    if not found:
+        # The file exists, so "no labs" would be this reader failing to parse
+        # it, and the module-must-link-a-lab test would pass on nothing.
+        raise AssertionError(f"{twin}/backend/app/labs.py exists but no `NAME = Lab(...)` block was read from it")
     return found
 
 
@@ -903,6 +1098,7 @@ def test_lab_stops_name_real_labs():
             problems.append(f"{m['id']}: {twin} has no lab {lab['id']} (has {', '.join(sorted(known))})")
             continue
         title, difficulty = known[lab["id"]]
+        TALLY["lab stops: id, title and difficulty against the app's labs.py"] += 1
         if lab["title"] != title:
             problems.append(f"{m['id']}: lab title is {lab['title']!r}, {twin} says {title!r}")
         if lab["difficulty"] != difficulty:
@@ -1029,15 +1225,59 @@ def test_the_capstone_ends_on_the_coupled_chain():
         _fail(problems)
 
 
+# ---- parametrisation and the script runner ------------------------------------
+# A test that needs a running twin takes one argument and is listed here with
+# the values it runs over. conftest.py turns each into a pytest parameter, so
+# one unreadable twin skips (or fails) its own row; the script runner below
+# does the same loop by hand.
+
+PARAMS = {
+    "test_step_links_land_on_the_expected_phase": ("twin", step_link_twins),
+    "test_quoted_numbers": ("twin", pinned_twins),
+    "test_scenario_quoted_numbers": ("twin", scenario_pinned_twins),
+    "test_failure_scenario_ids_exist_in_the_backend": ("stop", failure_stop_ids),
+    "test_failure_quoted_numbers": ("stop", failure_stop_ids),
+}
+
+
+def test_the_course_gives_every_live_test_something_to_check():
+    """An empty parameter list is a test that silently does not exist. The
+    course quotes numbers, step links and failure stops today; if a rewrite of
+    course.js drops a whole kind (or renames the field these tests read), say
+    so instead of running zero rows."""
+    problems = []
+    for name, (_, values) in PARAMS.items():
+        if not values():
+            problems.append(f"{name}: course.js gives it nothing to check")
+    kinds = Counter(link["kind"] for _, _, link in links())
+    for kind in ("tour", "phase", "step", "scenario"):
+        if not kinds[kind]:
+            problems.append(f"course.js has no {kind} links, so the {kind} tests check nothing")
+    if not list(_all_cites()) or not list(lab_stops()):
+        problems.append("course.js has no cites or no lab stops")
+    if problems:
+        _fail(problems)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 if __name__ == "__main__":
-    failed = 0
+    failed = skipped = 0
     for test in TESTS:
-        try:
-            test()
-            print(f"ok   {test.__name__}")
-        except AssertionError as e:
-            failed += 1
-            print(f"FAIL {test.__name__}\n{e}")
+        if test.__name__ in PARAMS:
+            runs = [(f"{test.__name__}[{v}]", (v,)) for v in PARAMS[test.__name__][1]()]
+        else:
+            runs = [(test.__name__, ())]
+        for name, args in runs:
+            try:
+                test(*args)
+                print(f"ok   {name}")
+            except Skipped as e:
+                skipped += 1
+                print(f"SKIP {name}\n     {e}")
+            except AssertionError as e:
+                failed += 1
+                print(f"FAIL {name}\n{e}")
+    print("\n".join(tally_lines()))
+    print(f"{failed} failed, {skipped} skipped")
     sys.exit(1 if failed else 0)

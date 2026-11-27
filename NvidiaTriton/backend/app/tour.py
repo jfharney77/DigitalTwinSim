@@ -317,8 +317,11 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "stays at 0: the delay bounds the batcher's own "
                     "hold, not time spent waiting for an instance. "
                     "Bounding total queue time takes more instances or a "
-                    "queue policy with a timeout. That reading of the "
-                    "definition is this twin's."
+                    "queue policy with a timeout. The documentation "
+                    "does not spell this case out; the scheduler's "
+                    "source code does, measuring the delay from the "
+                    "oldest request's arrival and forming a batch only "
+                    "when an instance can take it."
                 ),
                 expert=(
                     "Burst of 16: 8 dispatched full, 8 wait 6 ms for the "

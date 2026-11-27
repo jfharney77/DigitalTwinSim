@@ -15,17 +15,55 @@ guardrails: favor a correct mental model over exact mm placement.
 from __future__ import annotations
 
 from .leveling import L
-from .models import Anatomy, Photo, Region, SourceLink, Stat
+from .models import Anatomy, Photo, PhotoHotspot, Region, SourceLink, Stat
+
+
+def _box(region_id: str, x0: float, y0: float, x1: float, y1: float) -> PhotoHotspot:
+    """A rectangular hotspot, corners in 0-1 photo coordinates."""
+    return PhotoHotspot(region_id=region_id,
+                        points=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+
+
+# Hotspots on the service photo, traced by eye with
+# tools/hotspot_editor.html. Not located, so not outlined: the heat-pipe
+# assembly (lifted off in this photo; only its fin stacks remain at the
+# vents), the DC-in jack, the charger circuit, the SO-DIMM and M.2 slots (on
+# the other face of the board) and the Wi-Fi card.
+_INTERIOR_HOTSPOTS = [
+    PhotoHotspot(region_id="fan-left", points=[
+        (0.080, 0.215), (0.287, 0.215), (0.287, 0.360), (0.265, 0.420),
+        (0.215, 0.465), (0.150, 0.470), (0.105, 0.440), (0.080, 0.380),
+    ]),
+    PhotoHotspot(region_id="fan-right", points=[
+        (0.725, 0.225), (0.922, 0.225), (0.925, 0.380), (0.900, 0.435),
+        (0.850, 0.470), (0.790, 0.465), (0.745, 0.420), (0.725, 0.360),
+    ]),
+    _box("cpu", 0.308, 0.245, 0.490, 0.392),
+    _box("gpu", 0.542, 0.256, 0.616, 0.390),
+    _box("vram", 0.533, 0.153, 0.620, 0.220),
+    _box("ec", 0.810, 0.513, 0.857, 0.572),
+    _box("io-left", 0.026, 0.260, 0.068, 0.500),
+    _box("io-right", 0.944, 0.230, 0.986, 0.476),
+    _box("battery", 0.078, 0.632, 0.938, 0.878),
+]
+
+_INTERIOR_SHOWS = (
+    "the pack is labelled 92 Wh and the board is dated 2014. The "
+    "heat-pipe assembly has been lifted off, so the CPU (left) and the GPU "
+    "beside it sit bare between the two fans, and the red box and the word "
+    "Battery are printed on the photo."
+)
 
 P_M18_INTERIOR = Photo(
     url="/alienware-interior.jpg",
     caption=(
-        "Inside the Alienware m18 with the bottom cover removed: dual "
-        "fans in the rear corners, the copper heat-pipe and vapor-chamber "
-        "assembly bridging the CPU and GPU, and the 97 Wh battery spanning "
-        "the front third of the chassis."
+        "A Dell service photo of an Alienware laptop with the bottom cover "
+        "off. It is an older machine than the m18: " + _INTERIOR_SHOWS + " "
+        "The layout is the one the m18 keeps: a fan in each rear corner, the "
+        "mainboard between them, and the battery across the front third."
     ),
     credit="Dell Alienware service photo",
+    hotspots=_INTERIOR_HOTSPOTS,
 )
 
 _FAN_DESC = (
@@ -437,11 +475,13 @@ AREA51_18_ANATOMY = Anatomy(
     photo=Photo(
         url="/alienware-interior.jpg",
         caption=(
-            "Interior of the previous-generation m18, whose dual-fan, "
-            "center-motherboard, front-battery layout the 18 Area-51 "
-            "broadly carries forward."
+            "The same service photo, and not an 18 Area-51: "
+            + _INTERIOR_SHOWS + " Its dual-fan, center-motherboard, "
+            "front-battery layout is the one the 18 Area-51 broadly carries "
+            "forward."
         ),
         credit="Dell Alienware service photo",
+        hotspots=_INTERIOR_HOTSPOTS,
     ),
 )
 

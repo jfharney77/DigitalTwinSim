@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-11-27 — `scripts/audit_images.py` (`--check`, `--online`), root `IMAGE_CREDITS.md`, and a scheduled `image-audit` CI job. The pipeline schedule still has to be created in GitLab; the audit does not yet look for credits in built HTML.
 
 ## Problem
 

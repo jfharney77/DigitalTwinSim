@@ -96,22 +96,29 @@ CATALOG: list[CatalogCategory] = [
                 summary="62 teraflops, 48 GB frame buffer, AMD Zen 5, ConnectX-7 (NVIDIA).",
                 details=(
                     "The Ultimate tier's rig since September 2025, with "
-                    "the worldwide rollout reported complete in early "
-                    "2026. NVIDIA calls it RTX 5080-class; the 48 GB "
+                    "the rollout reported complete in November 2025. "
+                    "NVIDIA says Ultimate members get it for most games, "
+                    "based on availability. NVIDIA calls it RTX "
+                    "5080-class; the 48 GB "
                     "frame buffer shows it is a server part and not the "
-                    "16 GB retail card. NVIDIA's membership page says "
-                    "DLSS 5 streaming runs only on these rigs. In the "
+                    "16 GB retail card. NVIDIA's membership page and FAQ "
+                    "say DLSS 5, in games that support it, is available "
+                    "only to Ultimate members on these rigs. In the "
                     "trace it renders a 4K frame in 7 ms (illustrative)."
                 ),
             ),
             CatalogOption(
                 id="rtx-4080-class",
                 name="GeForce RTX 4080-class rig",
-                summary="The previous Ultimate rig; still used for some games and as a fallback, as reported.",
+                summary="The previous Ultimate rig; taken here to be the fallback when no 5080-class rig is free.",
                 details=(
-                    "Press coverage reports that some games remain on "
-                    "RTX 4080-class rigs and that an Ultimate session may "
-                    "be given one when no 5080-class rig is free nearby. "
+                    "NVIDIA's membership terms say that when a plan's "
+                    "rig is not available the member gets the next "
+                    "available rig type, and its FAQ promises RTX 5080 "
+                    "rigs for most games, not all. NVIDIA does not name "
+                    "the fallback; the Ultimate rig before September "
+                    "2025 was RTX 4080-class (Tom's Hardware), and "
+                    "calling that the fallback is this twin's reading. "
                     "A slower GPU lengthens one entry of the ledger, "
                     "render, and leaves the network's 23.5 ms untouched."
                 ),
@@ -156,9 +163,11 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "Fewer pixels, three times the frames. A frame "
                     "interval is 2.8 ms, so render and display waits "
-                    "shrink; NVIDIA pairs the mode with Reflex and press "
-                    "coverage reports about 30 ms click-to-pixel in a "
-                    "competitive shooter. It needs a 360 Hz display, and "
+                    "shrink; NVIDIA pairs the mode with Reflex and "
+                    "claims click-to-pixel times as low as 30 ms. "
+                    "(NVIDIA's system requirements page asks for 55 "
+                    "megabits; its FAQ says 48 for 1080p at 360.) "
+                    "It needs a 360 Hz display, and "
                     "the network's share of the round trip gets larger, "
                     "not smaller, as everything else shrinks."
                 ),
@@ -218,10 +227,12 @@ CATALOG: list[CatalogCategory] = [
                     "An Ultimate-tier mode introduced with the Blackwell "
                     "rigs. Keeping colour at full resolution makes text "
                     "and fine detail sharper and costs bits; NVIDIA "
-                    "recommends a 100 megabit connection. Press coverage "
-                    "reports the full mode is limited to 60 frames per "
-                    "second, which is a trade of deadline frequency for "
-                    "picture."
+                    "recommends a 100 megabit connection. A Wccftech "
+                    "hands-on reports that the Cinematic setting is "
+                    "limited to 60 frames per second, and that a custom "
+                    "mode keeps 120 with some of the features; NVIDIA's "
+                    "own pages do not state the limit. It is a trade of "
+                    "deadline frequency for picture."
                 ),
             ),
         ],
@@ -262,7 +273,7 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="l4s-isp",
                 name="A provider with low-latency delivery",
-                summary="NVIDIA names Comcast and Deutsche Telekom as partners; press identifies the technology as L4S.",
+                summary="NVIDIA names Comcast, Deutsche Telekom and BT Group as partners, and L4S for BT's planned trial.",
                 details=(
                     "L4S (Low Latency, Low Loss, Scalable throughput) "
                     "lets the network mark packets as soon as a queue "
@@ -289,8 +300,9 @@ CATALOG: list[CatalogCategory] = [
                 name="Native app on a computer",
                 summary="Windows, macOS, Linux: every mode up to 5K at 120 and 360 fps (NVIDIA).",
                 details=(
-                    "The only clients NVIDIA lists for 4K at 120, 5K and "
-                    "the 240 and 360 frames-per-second modes. The trace's "
+                    "The only clients NVIDIA lists for 5K and the 240 "
+                    "and 360 frames-per-second modes; 4K at 120 is also "
+                    "listed for supported smart TVs. The trace's "
                     "device is one of these with a 120 Hz 4K display."
                 ),
             ),
@@ -301,7 +313,8 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "No install at all on the device beyond a browser or "
                     "a small app. NVIDIA lists a 35 megabit connection "
-                    "for the top mode on these clients."
+                    "for the top mode on these clients; iPhone and iPad "
+                    "are listed only up to 1080p at 60."
                 ),
             ),
             CatalogOption(
@@ -425,9 +438,14 @@ CATALOG: list[CatalogCategory] = [
                 summary="Performance and Ultimate; up to 15 unused hours roll over; more can be bought (NVIDIA).",
                 details=(
                     "NVIDIA's FAQ states the allowance and the rollover. "
-                    "Press coverage reports it applied to most members "
-                    "from January 1, 2026, with extra hours sold in "
-                    "15-hour blocks. After the allowance NVIDIA says "
+                    "It applied to new members from January 2025; "
+                    "NVIDIA's statement, as quoted by 9to5Google, kept "
+                    "existing members unlimited until their first "
+                    "billing date on or after January 1, 2026 (NVIDIA's "
+                    "FAQ now gives January 15, 2026). NVIDIA sells extra "
+                    "hours in 15-hour blocks, $2.99 on Performance and "
+                    "$5.99 on Ultimate when announced. After the "
+                    "allowance NVIDIA says "
                     "members can buy more or continue on basic rigs."
                 ),
             ),
@@ -438,8 +456,11 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "When a session reaches its limit it ends and the "
                     "rig is released, as in the trace's last step. "
-                    "NVIDIA's own pages say only that Ultimate has the "
-                    "longest sessions."
+                    "NVIDIA's terms point to a plan table for the "
+                    "figures, which this twin could not read; its FAQ "
+                    "says only that Ultimate has the longest sessions. "
+                    "The hours are from 9to5Google (free) and PCGamesN "
+                    "(paid tiers)."
                 ),
             ),
         ],

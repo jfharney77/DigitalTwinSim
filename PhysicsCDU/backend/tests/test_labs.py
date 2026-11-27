@@ -104,7 +104,7 @@ def test_lab_one_turns_on_flow_and_the_cube_law():
     greedy = grade_scenario("full-rack-lean-pumps", at(400))
     assert greedy.passed and greedy.score == PASS_FLOOR
     assert grade_scenario("full-rack-lean-pumps", ref).score >= 97
-    assert _failed("full-rack-lean-pumps", at(350)) == ["chip-ceiling"]
+    assert _failed("full-rack-lean-pumps", at(360)) == ["chip-ceiling"]
 
 
 def test_lab_two_turns_on_coordination_beating_a_static_derate():
@@ -117,6 +117,13 @@ def test_lab_two_turns_on_coordination_beating_a_static_derate():
         assert m["trips"] == 0, name
         assert m["workRateKw"] < ref_work, name
         assert "work" in _failed("ride-the-chiller-trip", attempts[name]), name
+    # With an 87 °C trip two kelvin above the IRC's target, the margin over
+    # a well-chosen static derate is small (about 3 kW-compute): one notch
+    # more static load clears the work floor, and only the silicon ceiling
+    # stops it.
+    assert _failed("ride-the-chiller-trip",
+                   attempts["static derate, controller off, run hot"]) == [
+        "chip-ceiling"]
     # Coordination alone is not enough: the default flow makes the cap cut deep.
     assert "work" in _failed(
         "ride-the-chiller-trip", attempts["coordinated at the default flow"])
@@ -124,7 +131,7 @@ def test_lab_two_turns_on_coordination_beating_a_static_derate():
 
 def test_lab_three_turns_on_the_spare_pump_and_the_cube_law():
     attempts = GAMING_ATTEMPTS["pump-down-warm-day"]
-    # One survivor cannot carry the floor on 23 °C water, however it is sized.
+    # One survivor cannot carry the floor on 30 °C water, however it is sized.
     assert "work" in _failed("pump-down-warm-day",
                              attempts["no spare, sized to the survivor"])
     # Two survivors at the default setpoint run flat out: the only thing
@@ -150,7 +157,7 @@ def test_lab_three_turns_on_the_spare_pump_and_the_cube_law():
         return top
 
     assert six > best(5) > best(4)
-    assert best(4) < 165
+    assert best(4) < 180
 
 
 def test_score_agrees_with_passed():

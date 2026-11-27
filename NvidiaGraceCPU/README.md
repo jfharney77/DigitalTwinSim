@@ -2,7 +2,7 @@
 
 A narrative digital twin of the **NVIDIA Grace CPU Superchip**: two 72-core
 Arm Neoverse V2 processors and their LPDDR5X memory on one 500 W module, used
-without any GPU. Grace has shipped since 2023. Same architecture as the other
+without any GPU. Grace systems have shipped since late 2023. Same architecture as the other
 twins in this repo: a pure FastAPI engine that emits the whole trace as data,
 and a React/Vite frontend that plays it back on its own clock.
 
@@ -28,6 +28,15 @@ The twin shows what that buys and what it costs, with one model run twice:
 - Then one node's memory fails. With twenty slots the fix is one 24 GB DIMM.
   With none, the replaceable unit is the module: 480 GB and 144 cores leave
   together. No node can ever be given more memory.
+
+**NVIDIA's datasheet argues against the premise of that fault.** It says the
+co-packaged memory "employs a novel provisioning and error-detection
+technique, which eliminates the need to service or replace failed memory in
+the field". The twin could not check that claim. The fault and swap steps,
+the tour beat, the service catalog entry and the anatomy all state it, and
+present the fault as the case NVIDIA's claim does not cover. What the model
+computes is unchanged: if memory does have to leave a node that has no
+slots, the unit that leaves is the module.
 
 The idea is carried three ways:
 
@@ -106,7 +115,9 @@ fault → swap → steady` (ten steps, one per phase).
   as one piece, exactly when the cores draw power.
 - **Honesty**: every step says its figures are illustrative; steps that lean
   on the ratio or the 500 W name NVIDIA; the swap step says the procedure is
-  the twin's reading; the last step carries Vera's status.
+  the twin's reading; the fault and swap steps both quote NVIDIA's datasheet
+  claim that failed memory needs no field service; the last step carries
+  Vera's status, attributes SOCAMM to NVIDIA and dates Oracle's availability.
 
 `test_anatomy.py` pins the geometry above plus the airflow axis, the rack
 strip under the node with the feed first, and that vendor claims are
@@ -135,38 +146,67 @@ against the engine. `test_leveling.py` is the shared file.
   charges memory for 1,000 GB/s (twice the per-processor 500 GB/s that
   NVIDIA's 16 W is attached to).
 - **Cache figures differ between NVIDIA sources** (114 MB of L3 per processor
-  on the product page, 117 MB in the 2023 post); the anatomy gives both.
-- **The successor takes the slot back.** Vera is reported to carry LPDDR5X on
-  removable SOCAMM modules. That is the cost this twin charges Grace, reversed
-  one generation later, and it closes the trace and the tour.
-- **"Cannot be replaced in the field" is a reading, not a quote.** NVIDIA
-  says the memory is co-packaged and lists no slot; it does not, in the
-  sources read, describe a field procedure. A secondary source describes
-  Grace's memory as soldered. The swap step is labelled the twin's reading.
+  and 228 MB per Superchip on the product page; 234 MB per Superchip, so 117
+  MB each, in the 2023 post and the October 2023 datasheet); the anatomy
+  gives both. The Isambard 3 evaluation paper reports 114 and 228.
+- **The successor takes the slot back.** NVIDIA's Vera product page puts
+  Vera's LPDDR5X on SOCAMM, "detachable, field-replaceable modules" with
+  "upgradable capacity". That is the cost this twin charges Grace, reversed
+  one generation later, and it closes the trace and the tour. The move began
+  inside Grace's generation: ServeTheHome photographed GB300 boards at GTC
+  2025 with SOCAMM modules beside their Grace processors. The twin's zero is
+  about the Grace CPU Superchip module, not every board carrying a Grace.
+- **"Cannot be replaced in the field" is a reading, not a quote, and NVIDIA's
+  datasheet points the other way.** NVIDIA says the memory is co-packaged and
+  lists no slot, and its datasheet says provisioning and error detection
+  eliminate the need to service or replace failed memory in the field. No
+  NVIDIA or server-maker document read describes what is done when that is
+  not enough. A third-party guide (Inside Deep Tech) describes Grace's memory
+  as soldered and a bad package as "a board event", which agrees with the
+  twin's reading. The swap step is labelled the twin's reading and quotes the
+  datasheet.
 
 ## Shipping status and names
 
-- **Grace CPU Superchip**: shipping since 2023; current on NVIDIA's product
-  page. The single-processor configuration is named Grace CPU C1.
+- **Grace CPU Superchip**: current on NVIDIA's product page (read November
+  27, 2026). "Shipping since 2023" rests on two things: NVIDIA said at GTC in
+  March 2023 that systems would ship in the second half of 2023 (Tom's
+  Hardware, which called it a slip from the first half), and Supermicro's
+  October 18, 2023 release announced first shipments of its NVIDIA MGX
+  family, which lists Grace CPU Superchip servers. No NVIDIA statement of a
+  first-shipment date was found. The October 2023 datasheet still headed its
+  table "Preliminary Product Specifications". Isambard 3 went online in 2024.
+  Tom's Hardware reported in July 2026 that NVIDIA's Ian Buck put shipments
+  at "hundreds of thousands of Grace standalone servers". The
+  single-processor configuration is named Grace CPU C1.
 - **Vera CPU** (successor): NVIDIA's March 16, 2026 release says in full
   production, partner systems in the second half of 2026; 88 custom Olympus
-  cores, up to 1.2 TB/s LPDDR5X. Search summaries of news coverage report a
-  first Vera server at AWS in late August 2026 and general availability on
-  Oracle Cloud Infrastructure from October 27, 2026 in limited regions; those
-  were not opened first-hand, and the twin's copy says "press coverage" or
-  "news reports" for them.
+  cores, up to 1.2 TB/s LPDDR5X. NVIDIA's blog of August 27, 2026 says Vera
+  "is shipping now" and that AWS had received its first Vera CPU server,
+  after deliveries to Oracle Cloud Infrastructure, Anthropic, OpenAI and
+  SpaceXAI. NVIDIA and Oracle's release of October 27, 2026 announces general
+  availability of Vera CPUs on Oracle Cloud Infrastructure. Both were read as
+  raw page text in this pass; "limited regions" was not found in either and
+  has been dropped.
 
 ## Sourced, illustrative, unpublished
 
-**Sourced (NVIDIA product page and 2023 architecture post, both opened):**
+**Sourced (NVIDIA product page and 2023 architecture post, both read as raw
+page text on November 27, 2026; see `VERIFICATION.md`):**
 144 Neoverse V2 cores as 2 × 72; LPDDR5X with ECC, co-packaged; 240/480/960
 GB; bandwidth per size; 500 W TDP with memory, 12 V; "up to 500 GB/s in about
 16 W"; one-fifth (page) and one-eighth per GB/s (post) against DDR5;
 NVLink-C2C 900 GB/s; up to 8 × PCIe Gen 5 x16; cache sizes; the C1's 140–250
-W. **Sourced (NVIDIA press release, opened):** Isambard 3, 384 Superchips,
+W. **Sourced (NVIDIA datasheet, October 2023, PDF text from an archived
+reseller mirror):** 500 W module (CPU + memory); 234 MB L3; the claim that
+failed memory needs no field service. **Sourced (NVIDIA press release,
+opened):** Isambard 3, 384 Superchips,
 under 270 kW, about 2.7 petaflops, HPE, expectations against Isambard 2.
 **Sourced (NVIDIA press release, opened):** Vera's cores, bandwidth, status,
-256-CPU rack. **Arithmetic on a standard:** DDR5-6400 at 51.2 GB/s per
+256-CPU rack. **Sourced (NVIDIA Vera product page):** SOCAMM, detachable and
+field-replaceable, up to 1.5 TB. **Sourced (Green et al., CUG 2025, PDF
+text):** Isambard 3 as six racks of 64 HPE Cray XD224 servers with 256 GB of
+LPDDR5X per node, 240 GB usable. **Arithmetic on a standard:** DDR5-6400 at 51.2 GB/s per
 channel.
 
 **Illustrative (the twin's, labelled in the copy):** the 20,000 W rack
@@ -179,44 +219,71 @@ bay, network card, two memory banks per processor); the 49 kW figure in the
 Isambard use case.
 
 **Unpublished, in the sources read:** a field-replacement procedure for the
-module or its memory; idle and standby power; the number of LPDDR5X packages
+module or its memory (NVIDIA's datasheet says none is needed for failed
+memory; no NVIDIA or server-maker service document was found); idle and standby power; the number of LPDDR5X packages
 on the module; any failure rate for LPDDR5X against DDR5 DIMMs (the twin
 quotes none); how the 500 W divides between cores and memory.
 
-**The twin's own reading:** that a memory fault is cured by exchanging the
-whole module (or the board it is fixed to); that the counterfactual needs one
+**The twin's own reading:** that a memory fault the module cannot absorb is
+cured by exchanging the whole module (or the board it is fixed to), against
+NVIDIA's datasheet claim that failed memory needs no field service; that the counterfactual needs one
 DIMM per DDR5-6400 channel.
 
 ## Sources
 
-Opened:
+Every source below was re-read on November 27, 2026 in a verification pass;
+`VERIFICATION.md` has one row per source with how it was read and what it
+settled. "Raw text" means the page's HTML was downloaded and its text
+searched directly, with no summarising tool in between.
+
+Read as raw text or PDF text:
 
 - NVIDIA, Grace CPU Superchip product page:
   https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/
-- NVIDIA developer blog (2023), Grace CPU Superchip architecture in depth:
+- NVIDIA developer blog (January 20, 2023), Grace CPU Superchip architecture
+  in depth:
   https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth
+- NVIDIA, Grace CPU Superchip datasheet (October 2023), PDF text from an
+  Internet Archive copy of a reseller mirror; no copy on nvidia.com was found:
+  https://web.archive.org/web/20251029203700/https://www.amax.com/content/files/2023/12/NVIDIA_Grace_CPU_Superchip_Datasheet.pdf
 - NVIDIA press release, May 21, 2023, Isambard 3:
   https://nvidianews.nvidia.com/news/nvidia-grace-drives-wave-of-new-energy-efficient-arm-supercomputers
 - ServeTheHome, Isambard 3 at ISC 2023:
   https://www.servethehome.com/nvidia-notches-a-modest-grace-superchip-win-at-isc-2023-arm-hpe/
+- Green et al., Cray User Group 2025, evaluation of Isambard 3 (PDF text):
+  https://cug.org/proceedings/cug2025_proceedings/includes/files/pap139s2-file1.pdf
 - NVIDIA press release, March 16, 2026, Vera CPU:
   https://nvidianews.nvidia.com/news/nvidia-launches-vera-cpu-purpose-built-for-agentic-ai
-- Inside Deep Tech, SOCAMM guide (Vera on SOCAMM2; Grace's memory soldered):
+- NVIDIA, Vera CPU product page (SOCAMM):
+  https://www.nvidia.com/en-us/data-center/vera-cpu/
+- NVIDIA blog, August 27, 2026, Vera shipping and delivered to AWS:
+  https://blogs.nvidia.com/blog/vera-cpu-delivery/
+- NVIDIA and Oracle press release, October 27, 2026, Vera on OCI:
+  https://nvidianews.nvidia.com/news/nvidia-and-oracle-expand-nvidia-vera-rubin-to-multi-gigawatt-scale-and-bring-nvidia-vera-cpu-to-oracle-cloud-infrastructure
+- ServeTheHome, March 24, 2025, SOCAMM beside Grace on GB300 boards:
+  https://www.servethehome.com/micron-socamm-memory-powers-next-gen-nvidia-grace-gb300-servers/
+- Tom's Hardware, March 22, 2023, Grace systems in the second half of 2023:
+  https://www.tomshardware.com/news/nvidia-ceo-jensen-huang-grace-delay
+- Inside Deep Tech, September 8, 2026, SOCAMM guide (third-party; Grace's
+  memory soldered):
   https://www.insidedeeptech.com/socamm-lpddr5x-ai-server-memory-full-guide/
 
-All of the above were read through a fetch-and-summarise tool, not a browser,
-so quotations are as that tool returned them.
+Read through a summarising fetch, asked for verbatim quotations only (the
+maker's own site returned 403 to a direct download):
 
-Read second-hand (search-result summaries only, not opened):
+- Supermicro press release, October 18, 2023, first MGX shipments:
+  https://ir.supermicro.com/news/news-details/2023/Supermicro-Starts-Shipments-of-NVIDIA-GH200-Grace-Hopper-Superchip-Based-Servers-the-Industrys-First-Family-of-NVIDIA-MGX-Systems/default.aspx
 
-- The ACM paper evaluating Isambard 3 (six racks of 64 HPE Cray XD224 servers).
-- News coverage of Vera at AWS (August 2026) and on Oracle Cloud
-  Infrastructure (October 27, 2026); coverage of Vera's SOCAMM capacity (up
-  to 1.5 TB per processor).
+Read second-hand (search-result excerpts only, not opened):
+
 - A range of per-DIMM DDR5 power figures (roughly 2 to 8 W per 64 GB module),
   used only as a sanity check on the counterfactual's 8 W per DIMM.
+- The headline of Tom's Hardware's July 21, 2026 article on Grace shipments
+  was read from the raw page; the "2.5 million Grace CPUs" figure in its
+  first paragraph is not used in the twin.
 
-Could not be opened: none were attempted and refused.
+Looked for and not found: an NVIDIA, HPE, Supermicro or other server-maker
+service document saying what is replaced when Grace's memory fails.
 
 ## Cross-references
 

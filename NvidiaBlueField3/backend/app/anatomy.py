@@ -73,7 +73,7 @@ ANATOMY = DpuAnatomy(
         plain=(
             "A DPU (data processing unit) is a network card with a second "
             "computer on it. The NVIDIA BlueField-3 has up to 16 Arm "
-            "processor cores, 16 GB of memory, its own operating system, a "
+            "processor cores, 32 GB of memory, its own operating system, a "
             "hardware packet pipeline and a separate management port. A "
             "cloud operator runs its networking, storage virtualisation and "
             "security policy on the card, not on the server the card is "
@@ -94,9 +94,10 @@ ANATOMY = DpuAnatomy(
         standard=(
             "The NVIDIA BlueField-3 is a data processing unit (DPU): a PCIe "
             "card that looks to a server like a network adapter and is in "
-            "fact a second computer. NVIDIA's datasheet lists up to 16 Arm "
-            "Cortex-A78 cores, 16 GB of on-board DDR5 memory, one, two or "
-            "four network ports at up to 400 Gb/s, 32 lanes of PCIe Gen 5, "
+            "fact a second computer. NVIDIA's current datasheet (July 2025) lists up to 16 Arm "
+            "Cortex-A78 cores, 32 GB of on-board DDR5 memory, one or "
+            "two network ports at up to 400 Gb/s, 32 lanes of PCIe Gen "
+            "5, "
             "hardware engines for packet processing and encryption, and a "
             "1GbE out-of-band management port. The twin's one idea is that "
             "the infrastructure runs on its own computer. A cloud "
@@ -117,26 +118,32 @@ ANATOMY = DpuAnatomy(
             "called restricted mode, a variant of DPU mode in which the "
             "host is blocked from owning the ports, reading hardware "
             "counters, using the tracer, using the RShim interface and "
-            "flashing firmware. The trace runs in Zero Trust mode and the "
+            "flashing firmware. NVIDIA's table calls both NIC mode and "
+            "DPU mode host-trusted, and says the restriction takes "
+            "effect only after the card is reset, with a power cycle "
+            "recommended. The trace runs in Zero Trust mode and the "
             "page shows the same six attempts under the other two. The copy "
             "does not claim the card cannot be broken: NVIDIA's July 2026 "
-            "security bulletin (CVE-2026-65094) is in the trace. BlueField-4 "
-            "was announced in October 2025; NVIDIA said to expect early "
-            "availability with its Vera Rubin platforms in 2026. Core "
+            "security bulletin (CVE-2026-65094) is in the trace. BlueField-4 was announced in October 2025 and has had an "
+            "NVIDIA datasheet since June 2026; NVIDIA said to expect "
+            "early availability with its Vera Rubin platforms in 2026, "
+            "and no notice of general availability as a card was found "
+            "on 27 November 2026. Core "
             "counts for the tasks, packet counts and timings are "
             "illustrative."
         ),
         technical=(
-            "BlueField-3 per NVIDIA's datasheet: up to 16 Armv8.2+ A78 "
-            "cores, 16 GB DDR5, 1/2/4 ports to 400 Gb/s Ethernet or NDR "
-            "InfiniBand, 32 lanes PCIe Gen 5, ASAP2 switch offload, "
+            "BlueField-3 per NVIDIA's datasheet (July 2025 edition): up "
+            "to 16 Armv8.2+ A78 cores, 32 GB DDR5, 1 or 2 ports to 400 "
+            "Gb/s Ethernet or NDR InfiniBand, 32 lanes PCIe Gen 5, ASAP2 switch offload, "
             "connection tracking, IPsec/TLS/MACsec, SNAP NVMe and "
-            "virtio-blk emulation, PKA root-of-trust secure boot, 1GbE OOB "
-            "port. Modes per NVIDIA's DOCA documentation: NIC (Arm inactive "
-            "on BlueField-3; default on SuperNIC SKUs), DPU/ECPF (Arm owns "
-            "the eswitch; default on DPU SKUs), Zero Trust/restricted (ECPF "
+            "virtio-blk emulation, secure boot with a hardware root of "
+            "trust, integrated BMC, 1GbE OOB port. Modes per NVIDIA's DOCA documentation: NIC (host-trusted; Arm inactive on BlueField-3; default on "
+            "SuperNIC SKUs), DPU/ECPF (host-trusted; Arm owns the "
+            "eswitch; default on DPU SKUs), Zero Trust/restricted (ECPF "
             "plus mlxprivhost restrictions set from the Arm side: port "
-            "owner, counter read, tracer, RShim, firmware flash). Asserted: "
+            "owner, counter read, tracer, RShim, firmware flash; "
+            "applied after a reset, power cycle for RShim). Asserted: "
             "hostCoresSpentOnInfrastructure == 0, computed from task "
             "placement and zones; policyChangesFromHost == 0 with six "
             "attempts adjudicated in Zero Trust mode, where the host's "
@@ -144,11 +151,13 @@ ANATOMY = DpuAnatomy(
             "same attempts in DPU mode give 3 changes and 2 reads. Packet "
             "ledger: sent = forwarded + dropped = via Arm + in hardware. "
             "Limits: CVE-2026-65094 (Virtio-Net, CVSS 9.0, NVIDIA bulletin "
-            "July 2026). BlueField-4: announced 28 October 2025, early "
-            "availability with Vera Rubin platforms in 2026 per NVIDIA."
+            "July 2026). BlueField-4: announced 28 October 2025, datasheet June "
+            "2026 (64 Neoverse V2 cores, up to 128 GB, PCIe Gen 6, 800 "
+            "Gb/s), early availability with Vera Rubin platforms in "
+            "2026 per NVIDIA; no general-availability notice found."
         ),
         expert=(
-            "16x A78, 16 GB DDR5, eswitch owned by ECPF, OOB + BMC. Infra "
+            "16x A78, 32 GB DDR5, eswitch owned by ECPF, OOB + BMC. Infra "
             "on the card: host cores 0, computed. Host-side policy changes "
             "0 in Zero Trust mode (mlxprivhost), 3 of 6 in plain DPU mode. "
             "CVE-2026-65094 in the limits step. BlueField-4 announced, "
@@ -269,11 +278,12 @@ ANATOMY = DpuAnatomy(
             ),
         ),
         DpuRegion(
-            id="dpu-memory", kind="dpumemory", label="DPU memory (16 GB)", zone="dpu",
+            id="dpu-memory", kind="dpumemory", label="DPU memory (32 GB)", zone="dpu",
             x=66, y=5, w=13, h=9,
             description=(
-                "16 GB of on-board DDR5 with error correction (NVIDIA's "
-                "datasheet). It holds the card's operating system, the "
+                "32 GB of on-board DDR5 with error correction (NVIDIA's "
+                "current datasheet; the 2021 launch datasheet listed 16 GB, "
+                "which is what SuperNIC models carry). It holds the card's operating system, the "
                 "virtual switch's tables and the operator's rule set. The "
                 "host cannot map it. This is the half of the claim that is "
                 "physical: the policy is in memory the host's processors "
@@ -287,10 +297,12 @@ ANATOMY = DpuAnatomy(
                 "The card's own Linux and the services the operator runs on "
                 "it through NVIDIA's DOCA software framework: the control "
                 "plane of a virtual switch, the storage emulation service, "
-                "and agents that receive policy from the operator. It is "
-                "also the only place the card's privilege level can be "
-                "set. NVIDIA documents the command, mlxprivhost, as one to "
-                "run from the Arm side. This is a computer with software "
+                "and agents that receive policy from the operator. The card's privilege level is set from this side and never "
+                "from the host's. NVIDIA documents the command, "
+                "mlxprivhost, as one to run from the Arm side, shows a "
+                "Redfish request to the card's own controller that does the "
+                "same, and marks the change as always blocked from the "
+                "host. This is a computer with software "
                 "on it, so it has to be patched like one: NVIDIA's July "
                 "2026 bulletin fixed CVE-2026-65094 in the Virtio-Net "
                 "service for BlueField-3, in versions 25.10.6 and later of "
@@ -333,9 +345,9 @@ ANATOMY = DpuAnatomy(
             id="network-ports", kind="ports", label="Network ports", zone="dpu",
             x=82, y=26, w=5, h=14,
             description=(
-                "The ports on the card's bracket: one, two or four, at up "
-                "to 400 Gb/s Ethernet, or InfiniBand, per NVIDIA's "
-                "datasheet. The trace's server has two. They are the "
+                "The ports on the card's bracket: one or two, at up to 400 "
+                "Gb/s Ethernet, or InfiniBand, per NVIDIA's current "
+                "datasheet (the 2021 launch datasheet also listed four). The trace's server has two. They are the "
                 "host's only way to the network, and they are behind the "
                 "packet pipeline."
             ),
@@ -381,32 +393,50 @@ ANATOMY = DpuAnatomy(
     ],
     stats=[
         Stat(label="Arm cores (NVIDIA)", value="Up to 16 Cortex-A78"),
-        Stat(label="On-board memory (NVIDIA)", value="16 GB DDR5"),
-        Stat(label="Network ports (NVIDIA)", value="1, 2 or 4, up to 400 Gb/s"),
+        Stat(label="On-board memory (NVIDIA)", value="32 GB DDR5"),
+        Stat(label="Network ports (NVIDIA)", value="1 or 2, up to 400 Gb/s"),
         Stat(label="Host interface (NVIDIA)", value="32 lanes of PCIe Gen 5"),
         Stat(label="Management (NVIDIA)", value="1GbE out-of-band port, on-card BMC"),
         Stat(label="Default mode, DPU models (NVIDIA)", value="DPU mode"),
         Stat(label="Default mode, SuperNIC models (NVIDIA)", value="NIC mode, Arm cores inactive"),
         Stat(label="Mode the zero belongs to", value="Zero Trust (restricted) mode"),
         Stat(label="Cores each task needs, packet counts", value="Not published; illustrative here"),
-        Stat(label="BlueField-4 (NVIDIA, October 2025)", value="Announced; early availability 2026"),
+        Stat(label="BlueField-4 (NVIDIA)", value="Announced "
+        "October 2025; datasheet June 2026; no general-availability "
+        "notice found"),
     ],
     sources=[
         SourceLink(
-            label="NVIDIA BlueField-3 DPU datasheet (NVIDIA)",
+            label="NVIDIA BlueField-3 Networking Platform datasheet, July 2025 edition (NVIDIA; the current one)",
+            url="https://resources.nvidia.com/en-us-accelerated-networking-resource-library/datasheet-nvidia-bluefield",
+        ),
+        SourceLink(
+            label="NVIDIA BlueField-3 DPU datasheet, April 2021 launch edition (NVIDIA; superseded: it lists 16 GB and 1, 2 or 4 ports)",
             url="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/documents/datasheet-nvidia-bluefield-3-dpu.pdf",
         ),
         SourceLink(
-            label="BlueField Modes of Operation, DOCA documentation (NVIDIA, read November 2026)",
+            label="NVIDIA BlueField-3 Networking Platform User Guide, ordering part numbers (NVIDIA, page updated 24 November 2026)",
+            url="https://networking-docs.nvidia.com/bf3dpu",
+        ),
+        SourceLink(
+            label="BlueField Modes of Operation, DOCA documentation 3.6.0 (NVIDIA, page updated 16 November 2026)",
             url="https://networking-docs.nvidia.com/doca/sdk/bluefield+modes+of+operation",
         ),
         SourceLink(
-            label="Get Started with DPF Zero Trust, DOCA Platform Framework 26.4.1 (NVIDIA)",
-            url="https://networking-docs.nvidia.com/dpf/26.4.1/dpf-zero-trust",
+            label="mlxprivhost, NIC Configuration by the Host Restriction Tool (Zero Trust Mode), NVIDIA Firmware Tools 4.38.0 (NVIDIA)",
+            url="https://networking-docs.nvidia.com/mftswum/4.38.0/mlxprivhost-nic-configuration-by-the-host-restriction-tool-zero-trust-mode",
         ),
         SourceLink(
-            label="Security Bulletin: NVIDIA Networking BlueField, ConnectX, July 2026 (CVE-2026-65094)",
+            label="Get Started with DPF Zero Trust, DOCA Platform Framework 26.8.0 (NVIDIA)",
+            url="https://networking-docs.nvidia.com/dpf/26.8.0/dpf-zero-trust",
+        ),
+        SourceLink(
+            label="Security Bulletin: NVIDIA Networking Bluefield, ConnectX - July 2026 (CVE-2026-65094), NVIDIA's support site",
             url="https://nvidia.custhelp.com/app/answers/detail/a_id/5815",
+        ),
+        SourceLink(
+            label="The same bulletin as NVIDIA publishes it on GitHub (NVIDIA/product-security, 2026/5815)",
+            url="https://github.com/NVIDIA/product-security/tree/main/2026/5815",
         ),
         SourceLink(
             label="NVIDIA Extends Data Center Infrastructure Processing Roadmap with BlueField-3 (NVIDIA, 12 April 2021)",
@@ -415,6 +445,14 @@ ANATOMY = DpuAnatomy(
         SourceLink(
             label="NVIDIA Launches BlueField-4 (NVIDIA blog, 28 October 2025)",
             url="https://blogs.nvidia.com/blog/bluefield-4-ai-factory/",
+        ),
+        SourceLink(
+            label="NVIDIA BlueField-4 DPU datasheet, June 2026 (NVIDIA)",
+            url="https://resources.nvidia.com/en-us-accelerated-networking-resource-library/bluefield-4-dpu-datasheet",
+        ),
+        SourceLink(
+            label="NVIDIA Vera Rubin Ramps Into Full Production (NVIDIA, 31 May 2026)",
+            url="https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory",
         ),
         SourceLink(
             label="NVIDIA BlueField-4 with 64 Arm cores and 800G networking announced for 2026 (ServeTheHome, 28 October 2025)",

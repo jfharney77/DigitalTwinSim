@@ -179,6 +179,10 @@ def test_sources_include_the_datasheet_the_modes_and_the_bulletin():
     assert "modes+of+operation" in urls
     assert "dpf-zero-trust" in urls
     assert "a_id/5815" in urls
+    # Sources added by the 2026-11-27 verification pass.
+    assert "datasheet-nvidia-bluefield" in urls.replace("datasheet-nvidia-bluefield-3-dpu", "")
+    assert "mlxprivhost" in urls and "bf3dpu" in urls
+    assert "product-security" in urls and "bluefield-4-dpu-datasheet" in urls
     assert "bluefield-4" in urls
     for s in ANATOMY.sources:
         assert s.url.startswith("https://") and s.label.strip()
@@ -213,5 +217,23 @@ def test_sourced_stats_are_labelled_and_unpublished_ones_say_so():
     values = {s.label: s.value for s in ANATOMY.stats}
     assert "Not published" in values["Cores each task needs, packet counts"]
     assert values["Arm cores (NVIDIA)"].startswith("Up to 16")
-    assert "Announced" in values["BlueField-4 (NVIDIA, October 2025)"]
+    assert "Announced" in values["BlueField-4 (NVIDIA)"]
+    assert "no general-availability notice" in values["BlueField-4 (NVIDIA)"]
+    # The current (July 2025) datasheet, not the 2021 launch edition.
+    assert values["On-board memory (NVIDIA)"] == "32 GB DDR5"
+    assert values["Network ports (NVIDIA)"].startswith("1 or 2")
     assert "illustrative" in BY_ID["host-cpu"].description
+
+
+def test_the_memory_figure_is_the_current_datasheets_everywhere():
+    """NVIDIA's July 2025 datasheet and user guide give DPU models 32 GB. The
+    2021 launch datasheet's 16 GB may appear only where it is named as the
+    older figure."""
+    from app.leveling import LEVELS, leveled
+
+    assert "32 GB" in BY_ID["dpu-memory"].label
+    for level in LEVELS:
+        text = leveled(ANATOMY, level).overview
+        assert "16 GB" not in text, level
+    assert "32 GB" in leveled(ANATOMY, 3).overview
+    assert "2021" in BY_ID["dpu-memory"].description

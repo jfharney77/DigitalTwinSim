@@ -16,40 +16,50 @@
   },
   {
    "twin": "NvidiaReflex",
-   "claim": "Reflex 2 / Frame Warp was announced in January 2025 and had no public release; NVIDIA's page read \"coming soon\".",
-   "checked": "2026-11-16",
-   "recheckBy": "2027-02-15",
+   "claim": "Reflex 2 / Frame Warp was announced in January 2025 and is still unreleased: both NVIDIA pages read \"coming soon\" on 27 November 2026.",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-27",
    "basis": "README: where research changed the brief",
    "history": []
   },
   {
    "twin": "NvidiaBlueField3",
-   "claim": "BlueField-4 was announced in October 2025 with early availability in Vera Rubin platforms in 2026; no general-availability notice or datasheet was found.",
-   "checked": "2026-11-16",
-   "recheckBy": "2027-02-15",
+   "claim": "BlueField-4 has an NVIDIA datasheet (June 2026) and ships inside Vera Rubin platforms; no notice of general availability as a card was found.",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-27",
    "basis": "README: shipping status",
-   "history": []
+   "history": [
+    {
+     "date": "2026-11-27",
+     "note": "Was: no general-availability notice or datasheet was found (the datasheet half was wrong)."
+    }
+   ]
   },
   {
    "twin": "NvidiaJetsonAGXThor",
-   "claim": "Jetson T3000 and T2000 were announced in July 2026 for Q1 2027 and are in the catalog as announced, not shipping.",
-   "checked": "2026-11-16",
+   "claim": "Jetson T3000 and T2000 are announced for Q1 2027 with no price; T3000 emulation on the kit was promised for JetPack 7.2.1 and not confirmed shipped.",
+   "checked": "2026-11-27",
    "recheckBy": "2027-04-01",
    "basis": "README: shipping status",
    "history": []
   },
   {
    "twin": "NvidiaOmniverse",
-   "claim": "The ovrtx, ovphysx and ovstorage libraries were early access as of April 2026 with production release promised later in 2026; the 2024 Omniverse Cloud APIs are absent from NVIDIA's developer page with no notice found.",
-   "checked": "2026-11-16",
-   "recheckBy": "2027-01-15",
+   "claim": "The ov* libraries are all below 1.0 and flagged pre-release on GitHub (mid-November 2026). Omniverse on DGX Cloud: docs still served, product page redirects, one press report says it ended in August 2025. The 2024 Cloud APIs have no stated fate.",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-27",
    "basis": "README: shipping status and names that moved",
-   "history": []
+   "history": [
+    {
+     "date": "2026-11-27",
+     "note": "Was: early access as of April 2026."
+    }
+   ]
   },
   {
    "twin": "NvidiaDRIVEHyperion",
-   "claim": "No Hyperion level 4 vehicle was found confirmed in public service; the first NVIDIA names is Uber's, in the first half of 2027. Halos OS was announced on a when-and-if-available basis.",
-   "checked": "2026-11-16",
+   "claim": "No Hyperion-based level 4 vehicle was found in public driverless service; NVIDIA's 2026 releases describe Uber's first-half 2027 start and others as planned. The product was renamed NVIDIA Hyperion in September 2026.",
+   "checked": "2026-11-27",
    "recheckBy": "2027-04-01",
    "basis": "README: shipping status",
    "history": []
@@ -69,11 +79,16 @@
   },
   {
    "twin": "NvidiaVeraRubinNVL72",
-   "claim": "In production with shipments from autumn 2026 and volume still ahead; no November 2026 status update was found.",
-   "checked": "2026-11-16",
-   "recheckBy": "2027-02-15",
+   "claim": "Shipping: NVIDIA's results of 17 November 2026 say Vera Rubin NVL72 has shipped, with racks running at five named cloud providers. Volume and per-site detail are not published.",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-05-01",
    "basis": "README: shipping status",
-   "history": []
+   "history": [
+    {
+     "date": "2026-11-27",
+     "note": "Was: in production with shipments from autumn 2026 and volume still ahead."
+    }
+   ]
   },
   {
    "twin": "NvidiaQuantumXPhotonics",
@@ -90,24 +105,34 @@
   },
   {
    "twin": "NvidiaGraceCPU",
-   "claim": "The Vera CPU successor was in full production per NVIDIA (March 2026) with partner systems in 2H 2026; cloud availability rests on press coverage only.",
-   "checked": "2026-11-16",
-   "recheckBy": "2027-02-15",
+   "claim": "Vera has shipped: AWS received its first server (NVIDIA, 27 August 2026) and Oracle announced general availability on 27 October 2026.",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-05-01",
    "basis": "README: shipping status",
-   "history": []
+   "history": [
+    {
+     "date": "2026-11-27",
+     "note": "Was: in full production with partner systems in 2H 2026, cloud availability from press coverage only."
+    }
+   ]
   },
   {
    "twin": "NvidiaDLSS",
-   "claim": "Second-generation Ray Reconstruction is reported for August 2026 second-hand only; no figures are quoted.",
-   "checked": "2026-11-16",
-   "recheckBy": "2027-02-15",
+   "claim": "DLSS 5 was released in September 2026 as an optional feature the twin does not model; DLSS 4.5 Ray Reconstruction shipped 25 August 2026.",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-05-01",
    "basis": "README: shipping status",
-   "history": []
+   "history": [
+    {
+     "date": "2026-11-27",
+     "note": "Was: second-generation Ray Reconstruction reported second-hand."
+    }
+   ]
   },
   {
    "twin": "NvidiaConnectX8",
-   "claim": "ConnectX-9 is the successor and has firmware release notes; the catalog says ConnectX-8 is no longer the newest.",
-   "checked": "2026-11-16",
+   "claim": "ConnectX-8 is in full production (NVIDIA, May 2025). ConnectX-9 firmware has been GA since February 2026; volume availability of ConnectX-9 cards is unconfirmed.",
+   "checked": "2026-11-27",
    "recheckBy": "2027-05-01",
    "basis": "README: shipping status",
    "history": []

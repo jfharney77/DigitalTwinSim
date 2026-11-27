@@ -58,9 +58,12 @@ CATALOG: list[CatalogCategory] = [
                 name="OCP 3.0 and on-board ConnectX-8",
                 summary="The same device as an OCP 3.0 card or soldered onto a GPU baseboard.",
                 details=(
-                    "NVIDIA also documents an OCP 3.0 card, a standard "
-                    "small form factor that slots into the rear of a "
-                    "server. The device also appears built in. The "
+                    "NVIDIA's datasheet also lists an OCP 3.0 card with "
+                    "one OSFP cage, a standard small form factor that "
+                    "slots into the rear of a server, and a dual "
+                    "ConnectX-8 mezzanine. The user manual covers only "
+                    "the plug-in PCIe cards. The device also appears "
+                    "built in. The "
                     "DellPowerEdgeXE9780/ twin is about a server whose HGX "
                     "B300 GPU board carries ConnectX-8 devices on the board "
                     "itself, one network path per GPU, and the "
@@ -110,8 +113,9 @@ CATALOG: list[CatalogCategory] = [
                     "loss away by other means, congestion marking and "
                     "adaptive routing, which is the subject of the "
                     "DellPowerSwitchSN6000/ twin. On this card Ethernet "
-                    "tops out at 400 GbE per port, so 800 Gb/s is two "
-                    "ports."
+                    "tops out at 400 GbE per port (NVIDIA's datasheet "
+                    "lists one port at 800 Gb/s for InfiniBand only), so "
+                    "800 Gb/s is two ports."
                 ),
             ),
         ],
@@ -145,17 +149,25 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="pcie-extra-lanes",
                 name="Additional lanes through an auxiliary card",
-                summary="A second x16 link through an auxiliary card; the datasheet lists up to 48 lanes for the device.",
+                summary="A second x16 link through an auxiliary card; the device itself has up to 48 lanes and an integrated PCIe switch.",
                 details=(
                     "The manual describes an optional additional PCIe x16 "
                     "link, Gen5, through an auxiliary card and cable "
-                    "harness, used to connect the adapter to a second "
-                    "processor socket or to downstream devices. NVIDIA's "
-                    "datasheet gives the device's host interface as PCIe "
-                    "Gen6 with up to 48 lanes (read here from a reseller "
-                    "mirror). Resellers describe this as an integrated "
-                    "PCIe switch; that wording is theirs. The twin draws "
-                    "one x16 link per server."
+                    "harness. On the C8180 it gives a second processor "
+                    "socket its own path to the adapter (the manual calls "
+                    "this Socket Direct and describes the card's 32-lane "
+                    "PCIe bus split into two 16-lane buses). A "
+                    "downstream-port option instead lets the adapter "
+                    "act as the root for devices such as drives. "
+                    "NVIDIA's datasheet gives the device's host interface "
+                    "as PCIe Gen6 with up to 48 lanes, and an NVIDIA "
+                    "developer article of May 2025 describes the device "
+                    "as integrating 48 lanes of PCIe Gen6 with an "
+                    "integrated PCIe Gen6 switch, so that GPUs can hang "
+                    "off the adapter with no separate switch chip. An "
+                    "earlier version of this twin attributed the "
+                    "integrated-switch wording to resellers; it is "
+                    "NVIDIA's. The twin draws one x16 link per server."
                 ),
             ),
         ],
@@ -213,7 +225,7 @@ CATALOG: list[CatalogCategory] = [
             "What memory the adapter is allowed to reach directly, and how "
             "it is pinned. This is where the setup cost is paid."
         ),
-        limits="Registered memory is pinned and counts against the process's locked-memory limit.",
+        limits="Registered memory is pinned. Host pages count against the process's locked-memory limit; GPU memory is bounded by how much the GPU can expose over PCIe.",
         region_ids=[
             "gpu-mem-a", "gpu-mem-b", "rdma-control-a", "rdma-control-b",
             "host-ram-a", "host-ram-b",
@@ -234,7 +246,16 @@ CATALOG: list[CatalogCategory] = [
                     "documentation recommends registering through dma-buf, "
                     "the kernel's standard interface for sharing buffers "
                     "between drivers, where the kernel and drivers support "
-                    "it. The trace takes this option."
+                    "it. NVIDIA's GPUDirect RDMA guide says pinning GPU "
+                    "memory is expensive, \"taking up to milliseconds\", "
+                    "gives no region size, and recommends keeping regions "
+                    "pinned between transfers; the trace's 1.5 seconds for "
+                    "64 GB is this twin's illustration, not NVIDIA's "
+                    "figure. The guide also says the amount that can be "
+                    "pinned is limited by the size of the memory window "
+                    "(the BAR) the GPU exposes over PCIe, which differs "
+                    "from GPU to GPU; the twin assumes 64 GB fits. The "
+                    "trace takes this option."
                 ),
             ),
             CatalogOption(
@@ -341,9 +362,10 @@ CATALOG: list[CatalogCategory] = [
                     "communication framework commonly underneath it that "
                     "selects RDMA transports and caches memory "
                     "registrations. NVIDIA's datasheet also lists adapter "
-                    "features aimed at MPI, such as offloads for the "
-                    "rendezvous protocol used for large messages (read "
-                    "from a partly legible copy of the datasheet)."
+                    "features aimed at MPI: burst-buffer offloads, "
+                    "collective operations, enhanced atomic operations, "
+                    "and offloads for the rendezvous protocol used for "
+                    "large messages."
                 ),
             ),
             CatalogOption(
@@ -475,11 +497,13 @@ CATALOG: list[CatalogCategory] = [
                     "The subject of this twin. NVIDIA named it as the "
                     "adapter of the Quantum-X800 platform in March 2024 "
                     "and said the platform would be available the "
-                    "following year. It is sold as cards, and NVIDIA has "
-                    "published general-availability firmware releases for "
-                    "it through 2025 and 2026. It "
-                    "is the adapter of the Blackwell generation of GPU "
-                    "systems."
+                    "following year. In May 2025 NVIDIA described it as "
+                    "in full production and integrated with its HGX B300 "
+                    "and GB300 NVL72 systems. It is sold as cards, and "
+                    "NVIDIA has published firmware releases for it "
+                    "through 2025 and 2026 (40.51.1002 was current in "
+                    "November 2026). It is the adapter of the Blackwell "
+                    "generation of GPU systems."
                 ),
             ),
             CatalogOption(
@@ -488,12 +512,19 @@ CATALOG: list[CatalogCategory] = [
                 summary="The successor: up to 1.6 Tb/s per GPU (NVIDIA), for the Vera Rubin generation.",
                 details=(
                     "NVIDIA's product page says ConnectX-9 delivers up to "
-                    "1.6 Tb/s of throughput per GPU, and NVIDIA has "
-                    "published firmware release notes for it dated "
-                    "February 2026 that describe its feature set as the "
-                    "same as ConnectX-8's. It belongs to the Vera Rubin "
-                    "platform. The idea this twin traces is unchanged by "
-                    "the speed."
+                    "1.6 Tb/s of throughput per GPU. Its datasheet gives "
+                    "one device the same 800 Gb/s total as ConnectX-8, "
+                    "and unlike ConnectX-8 lists 800 Gb/s on a single "
+                    "port for Ethernet as well as InfiniBand; the "
+                    "1.6 Tb/s is what reaches one Rubin GPU. NVIDIA's "
+                    "first firmware release notes for it, a "
+                    "general-availability release of February 2026, say "
+                    "it provides the same feature set as the ConnectX-8, "
+                    "and releases have followed through November 2026 "
+                    "(82.50.1300). It belongs to the Vera Rubin platform, "
+                    "which NVIDIA said in May 2026 was ramping into full "
+                    "production. The idea this twin traces is unchanged "
+                    "by the speed."
                 ),
             ),
         ],

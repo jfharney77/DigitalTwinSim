@@ -25,10 +25,16 @@ def run(scenario: Scenario):
     return simulate(scenario)
 
 
-# Scenario-driven: no step index or phase order to check, but the tick has to
-# advance and the same scenario has to give the same trace. The conservation
-# identities below are this app's own.
-PROFILE = TraceProfile()
+# Scenario-driven: one state per tick and no narrative phases, which the
+# profile says out loud. What it does check on every tick: the named clock
+# advances, and the map-colouring field paints exactly the map's regions — no
+# id the map does not draw, no region left grey.
+PROFILE = TraceProfile(
+    no_phases="per-tick physics trace: one state per timestep, no narrative phases",
+    anatomy=ANATOMY,
+    painted=("region_states",),
+    clock="t",
+)
 
 
 def test_trace_invariants():
@@ -261,6 +267,45 @@ def test_region_states_match_anatomy():
     trace, _, _ = run(Scenario(config=ENTRY, workload=OLTP, duration_min=30))
     for st in trace:
         assert set(st.region_states.keys()) == region_ids
+
+
+# Every state string the engine can write into ``region_states``; the
+# frontend's ``STATE_FILL`` table in ``ArrayView.tsx`` has a colour for each.
+PAINTABLE_STATES = {
+    "ok", "failed", "rebuilding", "queued", "spare", "empty", "offline",
+    "write-through",
+}
+
+
+def test_region_keys_match_map():
+    """The contract again, where it is likeliest to break: while things are
+    failing. Every preset, with a drive and a controller dying mid-run and a
+    second drive loss that takes RAID 5 offline, must still key
+    ``region_states`` by exactly the map's region ids — rename a region in
+    ``anatomy.py`` or a key in ``engine.py`` and this fails on the tick it
+    happens — and write only states the enclosure drawing has a colour for."""
+    region_ids = {r.id for r in ANATOMY.regions}
+    assert {f"drive-{i}" for i in range(24)} <= region_ids
+    events = [
+        SimEvent(at_min=10, action="fail-drive", index=3),
+        SimEvent(at_min=20, action="fail-controller"),
+        SimEvent(at_min=30, action="fail-drive", index=5),
+        SimEvent(at_min=40, action="restore-controller"),
+        SimEvent(at_min=50, action="replace-drive", index=3),
+    ]
+    seen: set[str] = set()
+    for config in (ENTRY, R10_PERF, R6_CAPACITY, ALL_FLASH):
+        for evs in ([], events):
+            trace, _, _ = run(Scenario(
+                config=config, workload=OLTP, duration_min=120, events=evs,
+            ))
+            assert_trace_invariants(trace, PROFILE)
+            for st in trace:
+                assert set(st.region_states) == region_ids, (config, st.t)
+                seen |= set(st.region_states.values())
+    assert seen <= PAINTABLE_STATES, seen - PAINTABLE_STATES
+    # The failure states were actually reached, so the check above saw them.
+    assert {"failed", "write-through"} <= seen
 
 
 def test_timestep_and_trace_length():

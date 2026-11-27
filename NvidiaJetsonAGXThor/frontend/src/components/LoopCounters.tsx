@@ -143,7 +143,10 @@ export function LoopCounters({
             inside NVIDIA's {arithmetic.envelopeMinWatts} to{" "}
             {arithmetic.envelopeMaxWatts} W range. The table is the twin's
             simple model: a stage that would draw more than the cap takes
-            proportionally longer.
+            proportionally longer. NVIDIA's stock modes (MAXN, 120W by
+            default, 90W and 70W) cap clocks and switch off cores instead;
+            120W clocks the GPU lower than MAXN, which this model does not
+            show.
           </div>
         </>
       )}
@@ -151,8 +154,10 @@ export function LoopCounters({
         Both counters are computed. A deadline is missed when the running
         total passes the period; a hop is a stage that lights the wireless
         round trip on the map. Stage times and watts are illustrative; the
-        41 ms of inference follows an independent forum measurement, and the
-        module's specifications are NVIDIA's.
+        41 ms of inference and its split follow an independent developer's
+        engine (FlashRT, GR00T N1.6), not NVIDIA's stack: NVIDIA's own
+        published figures on Thor are 92 ms for that model and 35.6 ms for
+        GR00T N1.7. The module's specifications are NVIDIA's.
       </div>
     </div>
   );

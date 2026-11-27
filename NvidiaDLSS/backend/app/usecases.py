@@ -109,7 +109,7 @@ USE_CASES: list[UseCase] = [
         ],
         config=[
             UseCaseItem(category_id="version", option_id="dlss-4-5", qty=1,
-                        rationale="For the current Super Resolution model."),
+                        rationale="For the second-generation Super Resolution model."),
             UseCaseItem(category_id="sr-mode", option_id="performance", qty=1,
                         rationale="Raises the rendered rate, which is the rate input follows."),
             UseCaseItem(category_id="sr-model", option_id="model-m", qty=1,
@@ -179,7 +179,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="Rendered share", value="4 pixels in 9 at Quality (exact)"),
             Stat(label="Generated frames", value="0"),
-            Stat(label="Model cost", value="Heavier than on newer cards (NVIDIA); no figure published on the pages opened"),
+            Stat(label="Model cost", value="Heavier than on newer cards (NVIDIA). Its programming guide lists, per 4K frame in a Performance-mode test on an RTX 3060, 5.05 ms for Model K and 11.10 ms for Model M"),
         ],
     ),
 ]

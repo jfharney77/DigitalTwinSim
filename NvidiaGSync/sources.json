@@ -2,66 +2,247 @@
  {
   "url": "https://blogs.nvidia.com/blog/mediatek-g-sync-displays/",
   "label": "NVIDIA Blog — NVIDIA, MediaTek to bring G-SYNC display technologies to more gamers (20 August 2024: G-SYNC in the scaler, no separate module)",
-  "publisher": "blogs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw page text. Dated 20 August 2024.",
+   "'integrates the full suite of NVIDIA G-SYNC technologies into the world's most popular scalers'",
+   "'eliminates the need for a separate G-SYNC module'",
+   "Pulsar monitors then 'expected later this year' (2024); they shipped January 2026"
+  ],
   "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/",
+  "label": null,
+  "publisher": "Blur Busters",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "HTTP 403 on 27 November 2026 (this URL and the www. /2/ page). Nothing is quoted from it; the 2015 driver option and the automatic cap are now sourced to NVIDIA."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://pcper.com/2015/03/dissecting-g-sync-and-freesync-how-the-technologies-differ/",
+  "label": "PC Perspective — Dissecting G-Sync and FreeSync (27 March 2015: the module re-scans the panel below its minimum; measured frame doubling and quadrupling; repeats centred between frames)",
+  "publisher": "PC Perspective",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw page text. Dated 27 March 2015 (Ryan Shrout; measurements by Allyn Malventano).",
+   "Below the panel minimum 'the module in the G-Sync display is responsible for auto-refreshing the screen'; needs 'a local frame buffer'",
+   "Measured on a 30-144 Hz monitor: 29 FPS at 58 Hz, 25 FPS at 50 Hz, 14 FPS drawn four times (56 Hz); doubling from about 37 FPS",
+   "Author's comment replies: insertions paced 'centered within the incoming frames'; module tries to avoid 'a frame incoming during a redraw'",
+   "Partly supports and partly contradicts the twin's repeat-placement rule; the copy now says so"
+  ],
+  "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://tftcentral.co.uk/articles/nvidia-g-sync-pulsar-explored-a-new-standard-for-monitor-motion-blur-reduction",
   "label": "TFTCentral — NVIDIA G-SYNC Pulsar explored (ten backlight segments, compensation pulse, 90 fps default and 75 fps setting, variable overdrive, module moved to MediaTek scalers)",
-  "publisher": "tftcentral.co.uk",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "publisher": "TFTCentral",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw page text. Dated 16 March 2026.",
+   "10 backlight segments, 25% duty cycle, compensation pulse, amplitude and width varied with frame rate",
+   "Pulsar turns off at 90 fps by default, adjustable down to 75 fps; a 48 fps limit was considered and dropped",
+   "Vertical-dependent overdrive; ULMB 2014, ULMB 2 2023; Pulsar only on GeForce GPUs; 'the old module was expensive'; ASUS model has 2x HDMI 2.1"
+  ],
   "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://tftcentral.co.uk/reviews/asus-rog-strix-pulsar-xg27aqngv",
+  "label": "TFTCentral — ASUS ROG Strix Pulsar XG27AQNGV review (13 March 2026: variable refresh range 1 to 360 Hz after firmware 1.1.4, 75 to 360 Hz with LFC below before it; 2x HDMI 2.1; $650)",
+  "publisher": "TFTCentral",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw page text. Review dated 13 March 2026.",
+   "VRR range '1 – 360Hz (after firmware update)'; launch firmware 75 – 360Hz 'with LFC used below that'",
+   "Firmware 1.1.4 'opened up the full intended 1 – 360Hz VRR range from the driver'; 'LFC is not used at any frame rate any more'",
+   "Pulsar active 91 – 360 at the default; HDMI limited to 120Hz; VRR also works from AMD GPUs; $650 / £629 at time of writing",
+   "Changed the twin: the 48 Hz floor is no longer described as 'no figure found' but as the twin's illustrative panel hold limit, distinct from the reported range"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://vesa.org/featured-articles/vesa-adds-adaptive-sync-to-popular-displayport-video-standard/",
+  "label": "VESA — Adaptive-Sync added to the DisplayPort 1.2a standard (12 May 2014)",
+  "publisher": "VESA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Verbatim quotations requested from a summarising fetch. Dated 12 May 2014.",
+   "Adaptive-Sync added to DisplayPort 1.2a; 'enables the display to dynamically match a GPU's rendering rate, on a frame-by-frame basis'",
+   "Does not describe vertical blanking; the mechanism stays general knowledge"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.anandtech.com/show/21528/nvidia-mediatek-gsync-scaler",
+  "label": null,
+  "publisher": "AnandTech",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Site closed; the address returns 301 to forums.anandtech.com (27 November 2026). The archive copy could not be fetched. Nothing is attributed to it."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.hdmi.org/spec21sub/variablerefreshrate",
+  "label": "HDMI Licensing Administrator — Variable Refresh Rate (the source waits until the next frame is ready to send it)",
+  "publisher": "HDMI Licensing Administrator",
+  "howRead": "summarised",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Verbatim quotations requested from a summarising fetch.",
+   "'By waiting until the next frame is ready to transport it, a smoother gaming experience can be provided'",
+   "Does not describe the signalling; the mechanism stays general knowledge"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/",
+  "label": "NVIDIA — How to reduce lag: a guide to better system latency (1 October 2020: V-SYNC on with Reflex or Ultra Low Latency Mode caps the frame rate below the refresh rate)",
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw text (.md rendering). Dated 1 October 2020.",
+   "With G-SYNC, VSYNC ON plus Reflex or Ultra Low Latency Mode 'will automatically cap the framerate below the refresh rate'"
+  ],
+  "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-ces-2019-announcements/",
   "label": "NVIDIA — G-SYNC Compatible monitors (20 March 2019: 2.4:1 range requirement, 1 Hz to maximum for G-SYNC processors, over 300 tests, G-SYNC since 2013)",
-  "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw text (.md rendering). Dated 20 March 2019.",
+   "G-SYNC Compatible: no 'blanking, pulsing, flickering, ghosting or other artifacts'; 'can operate in VRR at any game frame rate by supporting a VRR range of at least 2.4:1 (e.g. 60Hz-144Hz)'",
+   "Support began with the first 2019 Game Ready driver; GTX 10-Series and later",
+   "G-SYNC processors: over 300 tests, 'from 1Hz to the display panel's max refresh rate', variable overdrive; ULTIMATE '1000 nits, full matrix backlight and DCI-P3 color'"
+  ],
   "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-compatible-validation/",
   "label": "NVIDIA — G-SYNC Compatible testing, phase 1 (27 May 2019: 503 monitors tested, 28 passed, 273 failed on range)",
-  "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw text (.md rendering). Dated 27 May 2019.",
+   "503 VRR monitors tested, 28 validated; 273 failed for lacking a 2.4:1 range, 202 for image quality or other issues",
+   "'All G-SYNC and G-SYNC ULTIMATE displays activate G-SYNC VRR from 1Hz'; 'since we invented G-SYNC in 2013'"
+  ],
   "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-gets-even-better/",
+  "label": "NVIDIA — G-SYNC gets even better (31 May 2015: driver 353.06 lets V-SYNC off disable G-SYNC above the maximum refresh rate; 'no minimum refresh rate')",
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw text (.md rendering). Dated 31 May 2015. Replaces the second-hand Blur Busters attribution.",
+   "Driver 353.06: with Vertical sync Off, G-SYNC is disabled when the frame rate exceeds the monitor's maximum refresh rate; 'reintroduce tearing', improves input latency 'ever so slightly'",
+   "'there's no minimum refresh rate, meaning G-SYNC works even when your frame rate is low'"
+  ],
+  "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-pulsar-gaming-monitors-available-january-7-2026/",
   "label": "NVIDIA — G-SYNC Pulsar gaming monitors available January 7, 2026 (models, 360 Hz, $599, 25% pulse, 90 FPS default floor, MediaTek scalers)",
-  "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw text (NVIDIA's .md rendering of the page). Article dated 5 January 2026.",
+   "Pulsar displays from Acer, AOC, ASUS and MSI available from 7 January 2026; prices start at $599 in the United States",
+   "All four: 27 inch 2560x1440 IPS, 360Hz, 500 nits peak HDR",
+   "'G-SYNC Pulsar pulses at 25% of a frame time'; horizontal backlight sections pulsed top to bottom (rolling scan)",
+   "'By default, Pulsar works from 90 FPS to the maximum refresh rate of the monitor'",
+   "'perceived effective motion clarity of over 1,000 Hz' (NVIDIA's claim)",
+   "First displays built with MediaTek, G-SYNC in the display scaler; Ambient Adaptive Technology; 63 new G-SYNC Compatible displays incl. 2026 TVs from LG and Samsung",
+   "Firmware 1.1.4 note: fixed 60Hz strobing mode, no sharp double images under 90 FPS"
+  ],
   "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/",
   "label": "NVIDIA — G-SYNC monitors product page (the tiers as NVIDIA describes them today; Pulsar as variable-frequency backlight strobing)",
-  "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw text (.md rendering).",
+   "Tier wording: G-SYNC ULTIMATE, G-SYNC ('a NVIDIA G-SYNC processor', 'full variable refresh rate (VRR) range and variable overdrive'), G-SYNC Compatible ('Doesn't use NVIDIA processors but is validated by NVIDIA')",
+   "Pulsar: 'variable frequency backlight strobing to deliver over 1000Hz effective motion clarity'",
+   "No brightness figure for ULTIMATE; 'Certified +300 Tests' column"
+  ],
   "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/update/",
+  "label": "NVIDIA — G-SYNC Pulsar monitor firmware update (versions 1.1.4, 1.1.6 and 1.1.8 and what each changes; the four supported monitors)",
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as raw text (.md rendering); the HTML page builds its content in script.",
+   "Firmware 1.1.4, 1.1.6, 1.1.8 and what each changes; 1.1.8 is the newest listed",
+   "Supported monitors: Acer Predator XB273U F5, AOC AGON PRO AG276QSG2, ASUS ROG STRIX Pulsar XG27AQNGV, MSI MPG 272QRF X36",
+   "Does not list 1.1.10, which trade press reports (search excerpts only)"
+  ],
+  "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  }

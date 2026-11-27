@@ -70,21 +70,61 @@ _ELAPSED_FIELDS = (
 _STEP_FIELDS = ("step", "cycle")
 
 
+#: The state fields that list lit region ids on the narrative twins. A profile
+#: adds its own with ``region_fields`` (ids that must exist) and ``painted``
+#: (dicts that must colour exactly the map).
+_REGION_FIELDS = ("active_regions", "active_blocks", "active_pillars")
+
+
+def _reason(value: Any, name: str) -> bool:
+    """Is ``value`` a written reason? ``None`` is "not given"; anything else
+    must be a sentence, so that ``allow_bare=True`` cannot stand in for one."""
+    if value is None:
+        return False
+    assert isinstance(value, str) and len(value.strip()) >= 12, (
+        f"TraceProfile.{name} must be a written reason (a sentence saying why), "
+        f"not {value!r}"
+    )
+    return True
+
+
 @dataclass(frozen=True)
 class TraceProfile:
     """What a trace should be true of.
 
+    A profile has to take a position on two things, phases and regions, and a
+    profile that takes none is refused at construction: with neither declared
+    :func:`assert_trace_invariants` used to collapse silently to "the trace is
+    not empty and the clock advances", which is how seventeen scenario apps
+    ran two checks under a docstring that promised six.
+
     ``phases`` is the phase order in full — the invariant is both that the
     trace never runs backwards through it *and* that every declared phase
     actually appears, because a phase nobody reaches is a phase nobody tested.
+    A per-tick physics trace has no narrative phases; say so with
+    ``no_phases="<why>"``. That is checked too (no state may then carry a
+    ``phase``), and it obliges the profile to name its ``clock``, because the
+    clock is then the only ordering the trace has.
 
     ``anatomy`` is the component's map (anything with a ``.regions`` or
     ``.blocks`` or ``.pillars`` list of id-bearing items); pass it and every
     lit region id is checked to exist. ``region_ids`` is the same check given
-    the ids directly.
+    the ids directly. A trace that paints nothing says ``no_regions="<why>"``.
 
-    ``strict_clock`` turns off the strictly-increasing elapsed-clock check for
-    the handful of components whose trace deliberately holds the clock still.
+    ``painted`` names the state fields that colour the map — the physics
+    apps' ``region_temps`` / ``region_load`` dicts. Each must be present on
+    every state and its keys must be exactly the map's ids: an id the map
+    does not draw is a typo, and a region the engine never paints is a grey
+    box on the diagram. ``region_fields`` names further id-bearing fields
+    (``limiting_regions``) whose entries must merely exist on the map.
+
+    ``clock`` names the elapsed-time field. Given, it must be on every state;
+    omitted, the first of the known clock fields the trace carries is used.
+    ``strict_clock=False`` relaxes "strictly increasing" to "never runs
+    backwards" for a trace that deliberately holds the clock still.
+
+    ``allow_bare="<why>"`` is the opt-out: a profile that declares nothing
+    and checks only that the trace is ordered. It needs a written reason.
     """
 
     phases: Sequence[str] | None = None
@@ -93,6 +133,51 @@ class TraceProfile:
     strict_clock: bool = True
     min_cycle_cost: int = 1
     extra: dict[str, Any] = field(default_factory=dict)
+    no_phases: str | None = None
+    no_regions: str | None = None
+    painted: Sequence[str] = ()
+    region_fields: Sequence[str] = ()
+    clock: str | None = None
+    allow_bare: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("painted", "region_fields"):
+            assert not isinstance(getattr(self, name), str), (
+                f"TraceProfile.{name} takes a sequence of field names, not a bare string"
+            )
+        has_phases = self.phases is not None
+        has_regions = self.anatomy is not None or self.region_ids is not None
+        no_phases = _reason(self.no_phases, "no_phases")
+        no_regions = _reason(self.no_regions, "no_regions")
+        if _reason(self.allow_bare, "allow_bare"):
+            assert not (has_phases or has_regions or no_phases or no_regions), (
+                "TraceProfile: allow_bare is for a profile that declares nothing; "
+                "this one declares phases or regions, so drop allow_bare"
+            )
+            return
+        assert has_phases or has_regions or no_phases or no_regions, (
+            "bare TraceProfile(): it declares no phases and no regions, which "
+            "leaves assert_trace_invariants checking only that the trace is "
+            "ordered. Declare phases= (or no_phases='<why>') and anatomy= (or "
+            "no_regions='<why>'), or opt out with allow_bare='<why>'"
+        )
+        assert has_phases != no_phases, (
+            "TraceProfile: declare phases= or no_phases='<why>' — exactly one. "
+            "A profile silent about phases skips the phase checks without saying so"
+        )
+        assert has_regions != no_regions, (
+            "TraceProfile: declare anatomy=/region_ids= or no_regions='<why>' — "
+            "exactly one. A profile silent about regions skips the region check "
+            "without saying so"
+        )
+        assert has_regions or not (self.painted or self.region_fields), (
+            "TraceProfile: painted=/region_fields= need a map to check against; "
+            "pass anatomy= or region_ids="
+        )
+        assert has_phases or self.clock is not None, (
+            "TraceProfile: a trace with no phases is ordered only by its clock; "
+            "name it with clock='<field>'"
+        )
 
     def known_region_ids(self) -> set[str] | None:
         if self.region_ids is not None:
@@ -120,8 +205,23 @@ def _where(state: Any) -> Any:
     return "?"
 
 
+def _ids_in(value: Any) -> list[str]:
+    """Region ids carried by a state field: a dict's keys or a list's items."""
+    if value is None:
+        return []
+    return list(value.keys()) if hasattr(value, "keys") else list(value)
+
+
 def assert_trace_invariants(trace: Sequence[Any], profile: TraceProfile) -> None:
-    """Assert the six invariants every trace in this repo has.
+    """Assert the invariants every trace in this repo has.
+
+    Six families, each run whenever the profile and the trace give it
+    something to check, and none skipped silently: (1) step indices are
+    sequential from zero; (2) phases never regress and every declared phase is
+    reached — or, declared absent, are absent; (3) the clock advances; (4)
+    every lit region exists on the map; (5) every ``painted`` field colours
+    exactly the map; (6) every step costs at least one cycle. A trace must
+    carry a step index or a clock, so "ordered" is never vacuous.
 
     Raises ``AssertionError`` with the offending step named, in the house
     style — the message should tell you which step broke, not merely that one
@@ -130,8 +230,10 @@ def assert_trace_invariants(trace: Sequence[Any], profile: TraceProfile) -> None
     assert trace, "empty trace"
 
     # 1. Steps are sequential from zero.
+    has_steps = False
     for name in _STEP_FIELDS:
         if hasattr(trace[0], name):
+            has_steps = True
             steps = [getattr(s, name) for s in trace]
             assert steps == list(range(len(trace))), (
                 f"{name}s are not sequential from zero: {steps[:12]}..."
@@ -151,29 +253,60 @@ def assert_trace_invariants(trace: Sequence[Any], profile: TraceProfile) -> None
             )
         missing = set(order) - set(seen)
         assert not missing, f"declared phases never reached: {sorted(missing)}"
+    elif profile.no_phases is not None:
+        for state in trace:
+            assert _state_phase(state) is None, (
+                f"step {_where(state)}: the profile declares no phases, but the "
+                f"state carries phase {_state_phase(state)!r} — declare phases="
+            )
 
     # 3. The clock never runs backwards.
-    if profile.strict_clock:
-        for name in _ELAPSED_FIELDS:
-            if hasattr(trace[0], name):
-                elapsed = [getattr(s, name) for s in trace]
-                for i, (a, b) in enumerate(zip(elapsed, elapsed[1:]), start=1):
-                    assert a < b, (
-                        f"step {i}: {name} did not advance ({a} -> {b})"
-                    )
-                break
+    clock = profile.clock
+    if clock is None:
+        clock = next((n for n in _ELAPSED_FIELDS if hasattr(trace[0], n)), None)
+    assert has_steps or clock is not None, (
+        "trace carries neither a step index nor a clock field — nothing orders it"
+    )
+    if clock is not None:
+        for state in trace:
+            assert hasattr(state, clock), (
+                f"step {_where(state)}: no clock field {clock!r} on the state"
+            )
+        elapsed = [getattr(s, clock) for s in trace]
+        for i, (a, b) in enumerate(zip(elapsed, elapsed[1:]), start=1):
+            if profile.strict_clock:
+                assert a < b, f"step {i}: {clock} did not advance ({a} -> {b})"
+            else:
+                assert a <= b, f"step {i}: {clock} ran backwards ({a} -> {b})"
 
     # 4. Every lit region exists on the map.
     known = profile.known_region_ids()
     if known is not None:
+        painted = tuple(profile.painted)
+        fields = _REGION_FIELDS + tuple(profile.region_fields) + painted
+        assert any(hasattr(s, f) for s in trace for f in fields), (
+            f"the profile declares a map but no state carries a region field "
+            f"(looked for {list(fields)}) — the region check would be vacuous"
+        )
         for state in trace:
-            for attr in ("active_regions", "active_blocks", "active_pillars"):
-                for rid in getattr(state, attr, ()) or ():
+            for attr in tuple(profile.region_fields) + painted:
+                assert hasattr(state, attr), (
+                    f"step {_where(state)}: no region field {attr!r} on the state"
+                )
+            for attr in fields:
+                for rid in _ids_in(getattr(state, attr, None)):
                     assert rid in known, (
-                        f"step {_where(state)}: unknown region {rid!r}"
+                        f"step {_where(state)}: unknown region {rid!r} in {attr}"
                     )
+            # 5. Every painted field colours the whole map.
+            for attr in painted:
+                unpainted = known - set(_ids_in(getattr(state, attr)))
+                assert not unpainted, (
+                    f"step {_where(state)}: {attr} leaves map regions unpainted: "
+                    f"{sorted(unpainted)}"
+                )
 
-    # 5. Every step costs at least one cycle.
+    # 6. Every step costs at least one cycle.
     if hasattr(trace[0], "cycle_cost"):
         for state in trace:
             assert state.cycle_cost >= profile.min_cycle_cost, (
@@ -188,7 +321,8 @@ def assert_deterministic(produce: Any) -> None:
     ``produce`` is a zero-argument callable — ``simulate`` itself for the
     twins, ``lambda: simulate(SCENARIO)`` for the scenario-driven apps. Traces
     are compared through ``model_dump`` where the states are pydantic models,
-    so a float that differs in the last bit fails.
+    so a float that differs in the last bit fails. A run that produces nothing
+    fails too: ``None == None`` is not determinism.
     """
 
     def dump(value: Any) -> Any:
@@ -199,6 +333,10 @@ def assert_deterministic(produce: Any) -> None:
         return value
 
     first, second = dump(produce()), dump(produce())
+    assert first is not None and first != [], (  # dump() turns tuples into lists
+        "the simulation produced nothing — two empty results are equal, "
+        "and prove nothing"
+    )
     assert first == second, "the same input produced two different traces"
 
 
@@ -462,7 +600,7 @@ def assert_lab_invariants(
     explain_ids: Iterable[str],
     registry: dict[str, dict[int, str]],
     parse_start: Any,
-    gaming_attempts: dict[str, dict[str, Any]] | None = None,
+    gaming_attempts: dict[str, dict[str, Any]],
     module: Any = None,
 ) -> None:
     """Assert the graded-lab invariants of ``docs/LAB_PATTERN.md``.
@@ -473,9 +611,10 @@ def assert_lab_invariants(
     the app's Explain entries carry; ``registry`` is the app's leveling
     registry (``app.leveling.registry()``); ``parse_start`` turns a lab's
     ``start`` JSON back into the app's Scenario (usually
-    ``Scenario.model_validate``). Optional: ``gaming_attempts`` — per lab, named
-    scenarios that must NOT pass (zero load is mandatory when given);
-    ``module`` — the app's ``labs`` module, AST-checked for purity like an
+    ``Scenario.model_validate``). ``gaming_attempts`` — per lab, named
+    scenarios that must NOT pass; it is required, and every lab needs one
+    whose name says ``zero`` or ``idle``, because the anti-gaming block used
+    to vanish when the argument was left out. Optional: ``module`` — the app's ``labs`` module, AST-checked for purity like an
     engine.
 
     What it pins:
@@ -496,6 +635,10 @@ def assert_lab_invariants(
 
     labs = list(labs)
     assert labs, "no labs"
+    assert gaming_attempts is not None, (
+        "gaming_attempts is required — without it nothing checks that an idle "
+        "or tripped system cannot pass a lab"
+    )
     known_explains = set(explain_ids)
 
     ids = [lab.id for lab in labs]
@@ -512,6 +655,10 @@ def assert_lab_invariants(
         "every lab needs a reference solution: "
         f"missing {sorted(set(ids) - set(reference_solutions))}, "
         f"extra {sorted(set(reference_solutions) - set(ids))}"
+    )
+    assert set(gaming_attempts) <= set(ids), (
+        "gaming attempts are filed under lab ids that do not exist: "
+        f"{sorted(set(gaming_attempts) - set(ids))}"
     )
 
     def _levelled(text: str, where: str) -> None:
@@ -586,15 +733,16 @@ def assert_lab_invariants(
         assert again.model_dump() == ref.model_dump(), f"{where}: grading is not deterministic"
 
         # The cheap ways out are closed.
-        if gaming_attempts is not None:
-            attempts = gaming_attempts.get(lab.id, {})
-            assert any("zero" in name or "idle" in name for name in attempts), (
-                f"{where}: no zero-load gaming attempt is tested"
+        attempts = gaming_attempts.get(lab.id, {})
+        assert any("zero" in name or "idle" in name for name in attempts), (
+            f"{where}: no zero-load gaming attempt is tested"
+        )
+        for name, scenario in attempts.items():
+            result = grade(lab.id, scenario)
+            assert not result.passed, f"{where}: gamed by {name!r} (score {result.score})"
+            assert result.score < PASS_FLOOR, (
+                f"{where}: gaming attempt {name!r} failed but scored {result.score}"
             )
-            for name, scenario in attempts.items():
-                result = grade(lab.id, scenario)
-                assert not result.passed, f"{where}: gamed by {name!r} (score {result.score})"
-                assert result.score < PASS_FLOOR
 
     if module is not None:
         assert_engine_is_pure(module)

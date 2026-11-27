@@ -20,6 +20,7 @@ from app.engine import (
     GENERATE_MODEL_VRAM_MB,
     MULTIPLIERS,
     NVIDIA_GENERATED_OF,
+    NVIDIA_GENERATED_OF_6X,
     OUTPUT_FRAME_PIXELS,
     OUTPUT_HEIGHT_PX,
     OUTPUT_WIDTH_PX,
@@ -163,6 +164,32 @@ def test_the_ledger_reproduces_nvidias_fifteen_of_sixteen():
     inferred = g.upscaled_pixels + g.generated_pixels
     assert Fraction(inferred, g.displayed_pixels) == Fraction(*NVIDIA_GENERATED_OF)
     assert g.frame_multiplier == 4 and (g.render_width_px, g.render_height_px) == (1920, 1080)
+
+
+def test_the_ledger_reproduces_nvidias_twenty_three_of_twenty_four():
+    """NVIDIA's statement about DLSS 4.5 (its DLSS 5 pages): AI draws 23 out
+    of every 24 pixels. Performance mode at 6X is the arithmetic."""
+    s = BY_PHASE["shift"]
+    inferred = s.upscaled_pixels + s.generated_pixels
+    assert Fraction(inferred, s.displayed_pixels) == Fraction(*NVIDIA_GENERATED_OF_6X)
+    assert s.frame_multiplier == 6 and (s.render_width_px, s.render_height_px) == (1920, 1080)
+    assert "23 out of every 24" in s.description and "NVIDIA" in s.description
+
+
+def test_sr_scales_are_the_programming_guides_scaling_ratios():
+    """NVIDIA's DLSS programming guide: scaling ratio 1.5 Quality, 2.0
+    Performance, 3.0 Ultra Performance (Balanced, 1.724, is not exact at 4K
+    and stays out of the ledger)."""
+    assert SR_SCALES["quality"] == (2, 3)
+    assert SR_SCALES["performance"] == (1, 2)
+    assert SR_SCALES["ultra-performance"] == (1, 3)
+    assert "balanced" not in SR_SCALES
+
+
+def test_the_hold_back_ordering_is_attributed_to_nvidias_guide():
+    text = BY_PHASE["latency"].description
+    assert "held back" in text and "programming guide" in text
+    assert "twin's arithmetic" in text
 
 
 def test_with_dlss_off_the_same_model_renders_every_displayed_pixel():
@@ -330,7 +357,9 @@ def test_model_memory_follows_the_models_running():
         )
         assert s.model_vram_mb == expected, s.step
     assert BY_PHASE["native"].model_vram_mb == 0
-    assert BY_PHASE["cost"].model_vram_mb == 800
+    # NVIDIA's approximate 4K figures: 456 MB (SR Preset M) + 598 MB (FG).
+    assert (UPSCALE_MODEL_VRAM_MB, GENERATE_MODEL_VRAM_MB) == (456, 598)
+    assert BY_PHASE["cost"].model_vram_mb == 1054
     cost = BY_PHASE["cost"]
     assert set(cost.active_regions) == {"renderer", "sr-model", "fg-model", "tensor-cores", "vram"}
 
@@ -425,7 +454,7 @@ def test_render_sizes_are_whole_pixels_and_refuse_otherwise():
 
 def test_nvidias_figures_are_attributed_wherever_they_are_quoted():
     for s in TRACE:
-        for needle in ("15 of every 16", "15 of 16", "35%", "five times", "up to 8X"):
+        for needle in ("15 of every 16", "15 of 16", "23 out of every 24", "35%", "five times", "up to 8X"):
             if needle in s.description:
                 assert "NVIDIA" in s.description, (s.step, needle)
 

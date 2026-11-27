@@ -70,9 +70,10 @@ DISPLAY_MS = 1.5
 #: stand-in: NVIDIA has published no figure.
 WARP_MS = 1.0
 
-#: Reflex 2 Frame Warp had not been released when this twin was written
-#: (announced January 2025; still "coming soon" in the latest reporting
-#: found, July 2026).
+#: Reflex 2 Frame Warp had not been released when this twin was last
+#: verified (announced January 2025; no release in July 2026 reporting;
+#: still "coming soon" on NVIDIA's Reflex page and "sign up to be notified"
+#: on its developer page on November 27, 2026).
 FRAME_WARP_SHIPPING = False
 
 #: The CPU-bound contrast: a light esports scene where the CPU is the slower
@@ -82,7 +83,9 @@ GPU_BOUND = dict(sim=SIM_MS, submit=SUBMIT_MS, driver=DRIVER_MS, gpu=GPU_MS)
 
 #: Frames allowed to wait in the render queue, by mode. One queued frame with
 #: everything off is the twin's choice; real queue depths vary by game and
-#: driver.
+#: driver (the example in NVIDIA's 2020 launch post runs two frames ahead).
+#: Depth 0 for the driver's Ultra setting follows NVIDIA's SDK integration
+#: guide: Present-block based, queueing minimized, backpressure kept.
 QUEUE_DEPTH = {"off": 1, "driver-ultra": 0}
 
 MODES = ("off", "driver-ultra", "reflex")
@@ -575,7 +578,11 @@ def _steps() -> list[dict]:
                     "moved it in front of the input sample. The 10 ms of "
                     "queueing exists only without it. Click age: 11.5 ms "
                     "with Reflex, 26.5 ms without. NVIDIA describes this as "
-                    "effectively eliminating the render queue."
+                    "effectively eliminating the render queue, and is "
+                    "precise that the queue is not disabled, only emptied; "
+                    "its SDK guide says the stall that would have happened "
+                    "in Present is moved to the sleep at the start of the "
+                    "frame."
                 ),
                 technical=(
                     "Reflex: driver completion coincides with GPU free; "
@@ -729,7 +736,9 @@ def _steps() -> list[dict]:
                     "and it states that Reflex Low Latency is most "
                     "effective when the PC is GPU bottlenecked. The table "
                     "beside the map runs the same model CPU-bound, where "
-                    "the saving is zero."
+                    "the saving is zero. One simplification to keep in "
+                    "mind: NVIDIA notes that real pipeline stages overlap, "
+                    "so measured stage times do not add up this cleanly."
                 ),
                 technical=(
                     "Display 1.5 ms. Ledger: 1.5 + 5 + 2 + 2 + 1 + 0 + 10 + "
@@ -763,8 +772,8 @@ def _steps() -> list[dict]:
                     "click itself: a shot being fired is something the game "
                     "has to work out, and it still takes the 25 "
                     "milliseconds. In the latest reports found, from July "
-                    "2026, no game had Frame Warp and NVIDIA's page said "
-                    "coming soon."
+                    "2026, no game had Frame Warp, and NVIDIA's own page "
+                    "still said coming soon on November 27, 2026."
                 ),
                 plain=(
                     "An epilogue, not part of the ledger. Reflex 2's Frame "
@@ -777,8 +786,9 @@ def _steps() -> list[dict]:
                     "stand-in 1 ms warp cost). The click itself still "
                     "takes 25 ms, because a shot is game state, not camera "
                     "position. As of the latest reporting found (July "
-                    "2026), Frame Warp was in no shipping game and NVIDIA's "
-                    "page read coming soon."
+                    "2026), Frame Warp was in no shipping game, and "
+                    "NVIDIA's page still read coming soon on November 27, "
+                    "2026."
                 ),
                 standard=(
                     "An epilogue outside the ledger. NVIDIA announced "
@@ -799,11 +809,14 @@ def _steps() -> list[dict]:
                     "click in this trace is not helped: a warp moves the "
                     "camera, and a shot is game state that must be "
                     "simulated and rendered, so its ledger stays at 25 ms. "
+                    "NVIDIA's announcement is consistent with that reading "
+                    "without stating it: it describes the gain as reduced "
+                    "latency for actions that shift the in-game camera. "
                     "Availability: announced for THE FINALS and VALORANT "
                     "on GeForce RTX 50 Series first; in the latest "
-                    "reporting found, from July 2026, no game shipped it, "
-                    "no driver exposed it, and NVIDIA's page still read "
-                    "coming soon."
+                    "reporting found, from July 2026, no game shipped it "
+                    "and no driver exposed it, and on November 27, 2026 "
+                    "NVIDIA's Reflex page still read coming soon."
                 ),
                 technical=(
                     "Epilogue, outside the ledger. Reflex 2 Frame Warp "
@@ -812,10 +825,11 @@ def _steps() -> list[dict]:
                     "1.5 + 1.0 + 2.0 + 1.5 = 6.0 ms (stand-in warp cost; "
                     "the twin's arithmetic). Click ledger unchanged at "
                     "25 ms: game state is not warped. NVIDIA's claim: up "
-                    "to 75%. Not released as of July 2026 reporting."
+                    "to 75%. Not released: still coming soon on NVIDIA's "
+                    "pages, November 27, 2026."
                 ),
                 expert=(
-                    "Frame Warp: announced, unreleased (July 2026). "
+                    "Frame Warp: announced, unreleased (November 2026). "
                     "Modelled aim age 6.0 ms; click still 25 ms."
                 ),
             ),

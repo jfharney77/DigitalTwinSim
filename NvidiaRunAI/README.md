@@ -160,10 +160,22 @@ eight GPUs that changed hands).
   fence; a second run, borrowing with no reclaim, is what makes
   `guaranteesViolated` a measured claim.
 - **Open source is wider than the brief knew.** KAI Scheduler has been
-  Apache 2.0 since April 1, 2025 and is a CNCF Sandbox project. On October
-  13, 2026 NVIDIA announced the full Run:ai platform as open source, with a
-  Community Product on NGC (Helm chart, no subscription, no enterprise
-  support) and supported commercial offerings continuing.
+  Apache 2.0 since April 1, 2025 and has been a CNCF Sandbox project since
+  December 21, 2025 (CNCF's project page). On October 13, 2026 NVIDIA
+  announced the full Run:ai platform as open source, with a Community
+  Product on NGC (Helm chart, no subscription, no enterprise support) and
+  supported commercial offerings continuing. The source is
+  `dsx-ai-factory/run-ai` on GitHub, Apache 2.0, with releases numbered
+  3.0.x (3.0.0 on September 7, 2026; 3.0.26 on November 16, 2026).
+- **The twin was first written against the 2.26 documentation.** The
+  current self-hosted documentation is version 3.0, at
+  `docs.nvidia.com/run-ai`. The verification pass (see `VERIFICATION.md`)
+  read both. The scheduling rules in the trace read the same in each.
+  Three things differ in 3.0 and the catalog now says so: a
+  semi-preemptible workload mode, GPU fractions enforced by CUDA 13.4
+  in place of Run:ai's own implementation, and compute modes
+  (time-slicing or SM-sharing) in place of the strict and fair
+  time-slicing modes.
 - **Fractional GPUs are not in the trace.** They are a second axis of
   sharing (memory split of one device). The trace uses whole GPUs so the
   ledgers stay integer; fractions, time-slicing and MIG are in the catalog.
@@ -178,9 +190,13 @@ priorities 40 / 125 / 150; reclaim versus preempt; evicted workloads return
 to pending and resume automatically; gang scheduling; the scheduling cycle
 (snapshot, fair-share computation, allocate / consolidate / reclaim /
 preempt); the 30-second default and 5-minute maximum to save on exit; shared
-storage for checkpoints; fractions enforce memory and not compute; fractions
-and MIG not on the same node; KAI's licence, date and CNCF status; the
-October 2026 open source announcement and its terms.
+storage for checkpoints; fractions enforce memory and compute is a separate
+setting; fractions and MIG not on the same node (2.26 documentation only);
+KAI's licence, date and CNCF status and acceptance date; the October 2026
+open source announcement and its terms; the platform repository, its Apache
+2.0 licence and its 3.0.x releases. From KAI Scheduler's own documentation
+and source: the conditions for a reclaim and the order in which victims are
+considered.
 
 **Illustrative (invented for the twin, labelled in the copy):** the pool (32
 GPUs, four 8-GPU nodes), the three projects and their quotas, all eight
@@ -188,54 +204,72 @@ workloads, every time of day, the checkpoint intervals, the one-minute
 eviction, GPU placement (first free GPU, gangs may span nodes), and every
 GPU-minute total.
 
-**The twin's own reading, labelled as such:** the order in which reclaim
-picks a victim (the project furthest over quota, then lowest priority, then
-most recently started); that a reclaim evicts only as many workloads as the
-request needs; that over-quota GPUs go to whoever asks while any are idle
+**The twin's own simplification, labelled as such:** the order in which
+reclaim picks a victim (the project with the most GPUs over quota, then
+lowest priority, then most recently started). KAI Scheduler's source gives
+the real order: queues above their fair share or quota, in reverse
+scheduling order (at equal queue priority, the largest
+allocated-to-fair-share ratio first), then the lowest workload priority,
+then the most recently created. Both pick Vision's sweep on this day, and
+the engine was not changed.
+
+**The twin's own reading, labelled as such:** that a reclaim evicts only as
+many workloads as the request needs (KAI adds victims in order until a
+simulation places the whole pending workload, which is consistent with it
+and is not a stated minimum); that over-quota GPUs go to whoever asks while
+any are idle
 (the over-quota weights and time-based fairshare are not simulated, and the
 trace never has two projects competing for the last idle GPUs); the
 definitions of the two hero counters.
 
-**Unpublished or not found:** the licences of the open-sourced platform
-components other than KAI Scheduler (the announcement names none); a version
-number for the open source release (one third-party page says 3.0,
-unconfirmed, not used); the exact victim-selection rule for reclaim. The
-date the CNCF accepted KAI Scheduler is given as December 2025 by one page
-and as KubeCon Europe 2026 by another, so the copy gives no date. The docs
-pages read carry no version label; third-party pages mention commercial
-releases 2.24 and 2.25.
+**Unpublished or not found:** a figure for the training grace period (the
+checkpointing page gives 30 seconds and 5 minutes for the exit hook and
+describes the grace period without a number); whether GPU fractions and MIG
+can share a node in 3.0 (the sentence forbidding it is in the 2.26 page and
+not in the 3.0 one); the fair-share weights a real pool like this one would
+compute. Settled by the verification pass and no longer open: the platform
+licence (Apache 2.0), its version (3.0.x), the reclaim victim order (KAI's
+source) and the CNCF date (December 21, 2025; the onboarding issue in
+`cncf/sandbox` closed on April 1, 2026, which is probably what the page
+giving KubeCon Europe 2026 reported).
 
 ## Sources
 
-All pages were read through a fetch tool that returns a summary, not the raw
-page, so quotations in the copy are kept to short rule statements.
+Every source below was read as raw text on November 27, 2026 (markdown or
+HTML fetched with curl, repositories cloned); `VERIFICATION.md` has one row
+per source with what it settled. The first build read them through a fetch
+tool that returns a summary.
 
-Opened:
+Opened, raw text:
 
-- NVIDIA Run:ai docs, "How the Scheduler works" (self-hosted edition)
-- NVIDIA Run:ai docs, "The Scheduler: concepts and principles" (self-hosted)
-- NVIDIA Run:ai docs, "Workload priority and preemption" (SaaS edition)
-- NVIDIA Run:ai docs, "Best practices: checkpointing preemptible training
-  workloads" (SaaS edition)
-- NVIDIA Developer Blog, April 1, 2025, "NVIDIA open sources Run:ai
-  Scheduler to foster community collaboration"
-- NVIDIA Developer Blog, October 13, 2026, "NVIDIA Run:ai is now open source
-  as part of the NVIDIA DSX AI Factory Platform"
-- GitHub, `kai-scheduler/KAI-Scheduler` (redirected from `NVIDIA/KAI-Scheduler`)
+- NVIDIA Run:ai docs, self-hosted 3.0 (`docs.nvidia.com/run-ai`): "How the
+  Scheduler Works", "The NVIDIA Run:ai Scheduler: Concepts and Principles",
+  "Workload Priority and Preemption", "Best Practices: Checkpointing
+  Preemptible Training Workloads", "GPU Memory Fractions", "GPU Compute
+  Modes", "What's New in Version 3.0", "Migrate GPU Fractions"
+- NVIDIA Run:ai docs, 2.26 (`run-ai-docs.nvidia.com`, self-hosted and SaaS):
+  the same four scheduling pages, "GPU Fractions" and "GPU Time-Slicing"
+- NVIDIA Developer Blog, April 1, 2025, "NVIDIA Open Sources Run:ai
+  Scheduler to Foster Community Collaboration"
+- NVIDIA Developer Blog, October 13, 2026, "NVIDIA Run:ai Is Now Open
+  Source as Part of NVIDIA DSX AI Factory Platform"
+- GitHub, `kai-scheduler/KAI-Scheduler` at commit 9b8f4b3 (README,
+  CHANGELOG, `docs/scheduling-deep-dive`, `docs/fairness`, and the reclaim
+  action, session and proportion plugin sources)
+- GitHub, `dsx-ai-factory/run-ai` (LICENSE, README, CHANGELOG, SUPPORT,
+  release list through the GitHub API)
+- CNCF, KAI Scheduler project page; `cncf/sandbox` issues 372 and 458
 
-Read second-hand (search-result excerpts only, page not opened):
+Read second-hand: none.
 
-- NVIDIA Run:ai docs, "GPU fractions" and "GPU time-slicing" (the fractions
-  and time-slicing catalog entries rest on these excerpts)
-- Nebius and CNCF pages on the open source release and Sandbox status
-
-Could not be opened: none was refused. No Dell or NVIDIA page returned an
-error in this session.
+Could not be opened: none.
 
 ## Not modelled
 
 Consolidation, preemption inside a project, over-quota weights and
-time-based fairshare, department-level quotas that bind, limits, CPU and
-memory quotas, node topology and fragmentation, fractional GPUs, more than
-one node pool, and inference autoscaling. Each is named in the catalog or
-the anatomy where a reader would look for it.
+time-based fairshare, project and department rank, the guaranteed
+min-runtime setting, semi-preemptible workloads, department-level quotas
+that bind, limits, CPU and memory quotas, node topology and fragmentation,
+fractional GPUs, more than one node pool, and inference autoscaling. All
+but rank and min-runtime are named in the catalog or the anatomy where a
+reader would look for them.

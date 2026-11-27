@@ -91,14 +91,18 @@ ANATOMY = RobotAnatomy(
             "the deadline. The drawing puts everything the loop touches to "
             "the left of a gap and the remote GPU to the right of it. The "
             "period, the stage times and the watts are illustrative; the "
-            "inference time follows an independent forum measurement."
+            "inference time follows an independent developer's published "
+            "measurement made with his own engine, and NVIDIA's own "
+            "figures for the same hardware differ (they are given on the "
+            "GPU block and in the trace)."
         ),
         technical=(
             "Jetson AGX Thor (T5000): 2,560-core Blackwell GPU, 96 "
             "tensor cores, 14x Neoverse-V3AE at 2.6 GHz, 128 GB LPDDR5X at "
             "273 GB/s, 40-130 W, 2,070 sparse FP4 TFLOPS (NVIDIA). Dev kit "
             "I/O: QSFP28 (4x 25 GbE), 5 GbE, 2x CAN, M.2 NVMe, Wi-Fi 6E. "
-            "JetPack 7, kernel 6.8, preemptible real-time kernel. Trace: "
+            "JetPack 7 (7.2.2 current), kernel 6.8, preemptible real-time "
+            "kernel; nvpmodel modes MAXN, 120W (default), 90W, 70W. Trace: "
             "one 50,000 us control cycle (20 Hz, illustrative) as an "
             "integer ledger: tick, sense, ingest, reason, act, check, "
             "actuate, slack. Asserted: stage durations sum to the period "
@@ -235,7 +239,12 @@ ANATOMY = RobotAnatomy(
                 "runs both halves of the vision-language-action model. It "
                 "is the largest block on the module because inference is "
                 "the largest share of the cycle: 41 of 50 milliseconds in "
-                "this twin. NVIDIA's Multi-Instance GPU feature can split "
+                "this twin. That 41 ms is an independent engine's figure "
+                "(FlashRT, GR00T N1.6). NVIDIA's own Isaac-GR00T "
+                "repository reports 92 ms for N1.6 on Jetson AGX Thor with "
+                "TensorRT, and 35.6 ms (about 28 Hz) for the current N1.7 "
+                "with TensorRT and mixed NVFP4 in MAXN. "
+                "NVIDIA's Multi-Instance GPU feature can split "
                 "it into isolated slices so that a second model does not "
                 "disturb the control model's timing. Why inference takes "
                 "the time it does is the subject of the GPU twin."
@@ -288,13 +297,20 @@ ANATOMY = RobotAnatomy(
             tile="module", x=42, y=48, w=32, h=12,
             description=(
                 "The module's power management. NVIDIA gives the T5000 a "
-                "configurable range of 40 to 130 W, and Jetson Linux "
-                "selects a mode with the nvpmodel tool; the stock modes "
-                "reported for the T5000 are MAXN and 120W (RidgeRun's "
-                "wiki; read second-hand). A lower cap slows the clocks, so "
-                "inference takes longer and the loop rate falls. The twin "
-                "computes that trade with a simple stated model: the same "
-                "joules at fewer watts take proportionally longer."
+                "range of 40 to 130 W, and Jetson Linux selects a mode "
+                "with the nvpmodel tool. NVIDIA's developer guide lists "
+                "four stock modes for the T5000: MAXN (unconstrained, no "
+                "power budget), 120W (the default), 90W and 70W; the last "
+                "two arrived after JetPack 7.0. A mode caps clock "
+                "frequencies and takes cores offline: 120W holds the GPU "
+                "to 1,386 MHz against 1,575 MHz in MAXN, and 90W and 70W "
+                "run 12 of the 14 CPU cores and 6 of the GPU's 10 "
+                "processing clusters. NVIDIA calls MAXN experimental and "
+                "advises against long heavy workloads in it. The twin "
+                "does not model any of that. It computes the trade with a "
+                "simple stated model of its own, the same joules at fewer "
+                "watts take proportionally longer, which understates the "
+                "cost of the 120W mode for GPU-bound work."
             ),
         ),
         # --- the radio: the last thing on the robot ----------------------
@@ -331,11 +347,14 @@ ANATOMY = RobotAnatomy(
             tile="offboard", x=88, y=26, w=10, h=18,
             description=(
                 "A GPU server somewhere else. It is faster than the module: "
-                "an independent post on NVIDIA's developer forum measured "
-                "the same class of model at about 76 to 80 Hz on a desktop "
-                "RTX 5090 against 22 to 24 Hz on Jetson AGX Thor, and the "
+                "an independent developer's post on NVIDIA's developer "
+                "forum gives GR00T N1.6 76 to 80 Hz (13.08 and 12.53 ms) "
+                "on a desktop RTX 5090 against 22 to 24 Hz (45 and 41 ms) "
+                "on Jetson AGX Thor, using his own engine, and the "
                 "twin's counterfactual gives the remote GPU 13 ms where the "
-                "module takes 41. The counterfactual still misses the "
+                "module takes 41. NVIDIA's own table for N1.6 with "
+                "TensorRT has the same ratio at slower speeds: 31 ms on an "
+                "RTX 5090, 92 ms on Thor. The counterfactual still misses the "
                 "deadline, because the round trip costs more than the "
                 "faster GPU saves. On a wired tether with a 2 ms round trip "
                 "it would win; a robot that walks is not on a tether. The "
@@ -353,43 +372,70 @@ ANATOMY = RobotAnatomy(
         Stat(label="Module power (NVIDIA)", value="40–130 W, configurable"),
         Stat(label="Sensor inputs (NVIDIA)", value="QSFP28 4× 25 GbE (Holoscan Sensor Bridge) · 16-lane MIPI CSI-2"),
         Stat(label="Control I/O on the kit (NVIDIA)", value="2× CAN headers · 5 GbE RJ45 · USB"),
-        Stat(label="Software (NVIDIA)", value="JetPack 7 · Linux 6.8 · Ubuntu 24.04 · preemptible real-time kernel"),
+        Stat(label="Software (NVIDIA)", value="JetPack 7 (7.2.2 current, November 2026) · Linux 6.8 · Ubuntu 24.04 · preemptible real-time kernel"),
+        Stat(label="Stock power modes (NVIDIA)", value="MAXN · 120W (default) · 90W · 70W"),
         Stat(label="Loop in this twin (illustrative)", value="20 Hz: 50,000 µs period, 41,000 µs of inference"),
+        Stat(label="Inference time used (independent engine)", value="GR00T N1.6: 41 ms on Thor, FlashRT, action horizon 16"),
+        Stat(label="NVIDIA's own VLA timing on Thor", value="GR00T N1.6: 92 ms (TensorRT) · N1.7: 35.6 ms (TensorRT + mixed NVFP4, MAXN)"),
         Stat(label="Price and availability (NVIDIA)", value="$3,499 developer kit · generally available August 25, 2025"),
         Stat(label="Family since", value="T4000 (January 2026) · T3000 and T2000 announced for Q1 2027"),
     ],
     sources=[
         SourceLink(
-            label="NVIDIA developer blog — Introducing NVIDIA Jetson Thor (T5000 specifications, developer kit I/O, JetPack 7, benchmark table). Opened.",
+            label="NVIDIA developer blog, August 25, 2025 — Introducing NVIDIA Jetson Thor (T5000 specifications, developer kit I/O, JetPack 7, benchmark table). Read as raw page text, November 27, 2026.",
             url="https://developer.nvidia.com/blog/introducing-nvidia-jetson-thor-the-ultimate-platform-for-physical-ai/",
         ),
         SourceLink(
-            label="NVIDIA newsroom, August 25, 2025 — Jetson Thor now available ($3,499 developer kit, 130 W, named adopters). Opened.",
+            label="NVIDIA newsroom, August 25, 2025 — Jetson Thor now available ($3,499 developer kit, 130 W, named adopters). Read as raw page text, November 27, 2026.",
             url="https://nvidianews.nvidia.com/news/nvidia-blackwell-powered-jetson-thor-now-available-accelerating-the-age-of-general-robotics",
         ),
         SourceLink(
-            label="NVIDIA blog, July 15, 2026 — new Jetson Thor computers (T3000 and T2000 for Q1 2027; companies building on Jetson AGX Thor). Opened.",
+            label="NVIDIA blog, July 15, 2026 — new Jetson Thor computers (T3000 and T2000 for Q1 2027; emulation on the developer kit; companies building on Jetson AGX Thor). Read as raw page text, November 27, 2026.",
             url="https://blogs.nvidia.com/blog/2026/07/15/jetson-thor-robotics-edge-ai-agent/",
         ),
         SourceLink(
-            label="NVIDIA developer blog — Jetson T4000 and JetPack 7.1 (the 64 GB, 40–70 W sibling). Read as search excerpts only.",
+            label="NVIDIA developer blog, January 5, 2026 — Jetson T4000 and JetPack 7.1 (the 64 GB, 40–70 W sibling; same form factor and pin compatibility as the T5000). Read as raw page text, November 27, 2026.",
             url="https://developer.nvidia.com/blog/accelerate-ai-inference-for-edge-and-robotics-with-nvidia-jetson-t4000-and-nvidia-jetpack-7-1",
         ),
         SourceLink(
-            label="arXiv 2503.14734 — GR00T N1: An Open Foundation Model for Generalist Humanoid Robots (two-part model, 16-action chunks). Read as search excerpts only.",
+            label="arXiv 2503.14734 — GR00T N1: An Open Foundation Model for Generalist Humanoid Robots (System 2 backbone and System 1 action head, action horizon 16, four denoising steps). Read as PDF text, November 27, 2026.",
             url="https://arxiv.org/abs/2503.14734",
         ),
         SourceLink(
-            label="NVIDIA developer forum — real-time inference on Thor and RTX (an independent user's measurement: GR00T N1.6 at 41–45 ms on Jetson AGX Thor, 76–80 Hz on an RTX 5090). Read as search excerpts only.",
+            label="NVIDIA developer forum, May 2, 2026 — real-time inference on Thor and RTX (an independent developer's figures from his own engine: GR00T N1.6 at 41–45 ms on Jetson AGX Thor, 12.53–13.08 ms on an RTX 5090). Read as raw post text, November 27, 2026.",
             url="https://forums.developer.nvidia.com/t/real-time-inference-on-thor-rtx-pi0-5-gr00t-n1-6-1-7-thor-23-hz-rtx-5090-50-80hz/368788",
         ),
         SourceLink(
-            label="RidgeRun wiki — Jetson AGX Thor, JetPack 7.0, tuning power (stock nvpmodel modes MAXN and 120W). Read as search excerpts only.",
+            label="RidgeRun wiki — Jetson AGX Thor, JetPack 7.0, tuning power (MAXN and 120W, default 120W; superseded by NVIDIA's later four-mode table). Read as raw page text, November 27, 2026.",
             url="https://developer.ridgerun.com/wiki/index.php/NVIDIA_Jetson_AGX_Thor/JetPack_7.0/Performance_Tuning/Tuning_Power",
         ),
         SourceLink(
-            label="NVIDIA — Jetson Thor product page. Listed for reference; not opened.",
+            label="NVIDIA — Jetson Thor product page (T5000 and T4000 specification table, developer kit I/O). Read as raw page text, November 27, 2026.",
             url="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/",
+        ),
+        SourceLink(
+            label="NVIDIA Jetson Linux Developer Guide r39.2 — Jetson Thor power, Supported Modes and Power Efficiency (T5000 nvpmodel modes MAXN, 120W default, 90W, 70W, with clock and core limits). Read as raw page text, November 27, 2026.",
+            url="https://docs.nvidia.com/jetson/archives/r39.2/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonThor.html",
+        ),
+        SourceLink(
+            label="NVIDIA Isaac-GR00T repository, main branch README — GR00T N1.7 (about 28 Hz on Jetson AGX Thor with TensorRT; action horizon 40; JetPack 7.2). Read as raw Markdown, November 27, 2026.",
+            url="https://github.com/NVIDIA/Isaac-GR00T/blob/main/README.md",
+        ),
+        SourceLink(
+            label="NVIDIA Isaac-GR00T repository, main branch deployment guide — N1.7 benchmark table (AGX Thor in MAXN: 76.8 ms TensorRT, 35.6 ms TensorRT with mixed NVFP4). Read as raw Markdown, November 27, 2026.",
+            url="https://github.com/NVIDIA/Isaac-GR00T/blob/main/scripts/deployment/README.md",
+        ),
+        SourceLink(
+            label="NVIDIA Isaac-GR00T repository, n1d6 branch deployment guide — N1.6 timing table (Thor with TensorRT: backbone 38 ms, action head 49 ms, 92 ms end to end; RTX 5090: 31 ms). Read as raw Markdown, November 27, 2026.",
+            url="https://github.com/NVIDIA/Isaac-GR00T/blob/n1d6/scripts/deployment/README.md",
+        ),
+        SourceLink(
+            label="FlashRT project, Thor examples README — the forum poster's engine: GR00T N1.6 stage breakdown on Jetson AGX Thor (6.0 ms vision encoder, 8.8 ms language model, 26 ms action head, 41 ms at action horizon 16). Read as raw Markdown, November 27, 2026.",
+            url="https://github.com/flashrt-project/FlashRT/blob/main/examples/thor/README.md",
+        ),
+        SourceLink(
+            label="NVIDIA JetPack downloads page — current release JetPack 7.2.2 with Jetson Linux 39.2.2. Read as raw page text, November 27, 2026.",
+            url="https://developer.nvidia.com/embedded/jetpack/downloads",
         ),
     ],
 )
@@ -446,7 +492,8 @@ LOOP_INTRO = L(
         "deadlinesMissed and networkHopsInLoop computed, both 0. "
         "Counterfactual: 13 ms remote inference + 4 ms codec + 30 ms round "
         "trip, 2 hops, overruns by 4 ms. Stage times and watts "
-        "illustrative."
+        "illustrative; the 41 ms of inference is a third-party engine's "
+        "figure, not NVIDIA's."
     ),
     expert=(
         "50 ms VLA cycle, exact µs ledger; 0 misses, 0 hops. Offloaded "

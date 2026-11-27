@@ -158,9 +158,20 @@ def test_photo_is_local_and_credited():
         assert r.photo is None
 
 
-def test_sources_are_listed_and_second_hand_ones_say_so():
+def test_sources_are_listed_and_the_datasheet_is_nvidias_own_copy():
+    """The November 2026 verification pass read every listed source as raw
+    text (VERIFICATION.md). The datasheet is cited at NVIDIA's own address,
+    not at the reseller mirror the first build read it from."""
     assert len(ANATOMY.sources) >= 5
     for s in ANATOMY.sources:
         assert s.url.startswith("https://")
-    unopened = [s for s in ANATOMY.sources if "search excerpt" in s.label]
-    assert unopened, "sources read second-hand must be labelled as such"
+        assert "search excerpt" not in s.label and "mirror" not in s.label
+    datasheets = [s for s in ANATOMY.sources if "ConnectX-8 SuperNIC datasheet" in s.label]
+    assert len(datasheets) == 1
+    assert datasheets[0].url.startswith("https://resources.nvidia.com/")
+
+
+def test_the_root_complex_limitation_is_attributed_to_nvidia():
+    for sfx in ("a", "b"):
+        d = BY_ID[f"pcie-{sfx}"].description
+        assert "same upstream PCIe root complex" in d and "NVIDIA" in d

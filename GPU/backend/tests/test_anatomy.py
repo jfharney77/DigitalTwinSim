@@ -56,3 +56,28 @@ def test_has_metadata(anatomy: DieAnatomy) -> None:
     assert anatomy.stats, "die has no stats"
     assert anatomy.sources, "die has no sources"
     assert anatomy.overview
+
+
+def _photos(anatomy: DieAnatomy):
+    return [p for p in [anatomy.photo, *(r.photo for r in anatomy.regions)] if p is not None]
+
+
+def test_photos_are_local_files_with_a_credit(anatomy: DieAnatomy) -> None:
+    # Nothing is hotlinked: every photo is a file under frontend/public/photos/
+    # that scripts/fetch_images.py fetched and locked (docs/IMAGE_PIPELINE.md).
+    # twinkit/tests/test_images.py holds each credit equal to GPU/photos.lock.json.
+    import pathlib
+
+    public = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "public"
+    for p in _photos(anatomy):
+        assert p.url.startswith("/photos/") and p.url.endswith(".webp"), (
+            f"{anatomy.id}: {p.url!r} is not a local locked photo"
+        )
+        assert "//" not in p.url and ":" not in p.url, f"{anatomy.id}: {p.url!r} names a host"
+        assert (public / p.url.lstrip("/")).is_file(), f"{anatomy.id}: {p.url} does not exist"
+        assert p.credit.strip(), f"{anatomy.id}: {p.url} has no credit"
+        assert p.caption.strip(), f"{anatomy.id}: {p.url} has no caption"
+
+
+def test_some_die_still_shows_a_photo() -> None:
+    assert any(_photos(a) for a in ANATOMIES.values()), "the local-photo test would check nothing"

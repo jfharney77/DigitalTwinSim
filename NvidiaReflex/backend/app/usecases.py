@@ -89,8 +89,9 @@ USE_CASES: list[UseCase] = [
                 "cost in power. And NVIDIA claims Reflex 2's Frame Warp "
                 "helps in CPU-bottlenecked scenarios too, quoting under "
                 "3 ms in VALORANT on a GeForce RTX 5090; Frame Warp had not "
-                "been released in the latest reporting found, so that "
-                "figure could not be tried by anyone outside NVIDIA."
+                "been released when NVIDIA's pages were last read "
+                "(November 27, 2026: still coming soon), so that figure "
+                "has not been open to public test."
             ),
         ],
         config=[

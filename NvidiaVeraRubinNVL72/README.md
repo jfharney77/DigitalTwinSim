@@ -44,52 +44,89 @@ beyond the rack manifold is `DellIR7000/`.
 
 - **The name.** The brief said NVL144. The product is Vera Rubin NVL72;
   NVL144 was the March 2025 announcement name. A separate "NVL144 CPX"
-  variant appears in some coverage and is not this twin's subject.
+  variant appears in some coverage and is not this twin's subject. NVIDIA's
+  March 2026 developer blog reuses the label for a later rack, "Kyber
+  NVL144", so the old name now points somewhere else.
 - **"Cable-free" is a claim about the tray, not the rack.** NVIDIA's own
   developer blog says the rack's NVLink spine is four cable cartridges
   holding about 5,000 copper cables. Network cables also plug into the
   tray's faceplate. The twin therefore counts edge joins separately,
   draws the spine and the faceplate cables, and keeps a non-zero
   `faceplateCables` counter beside the zero.
-- **The time claims do not agree with each other.** NVIDIA's developer
-  blog: "nearly two hours" down to five minutes, "up to 20x faster assembly
-  and serviceability". NVIDIA at CES (via StorageReview): about 100 minutes
-  for a GB300 tray and 18x. Search summaries of other outlets give "about
-  one minute", "six minutes" and "two to three hours". The twin fits its
-  three time constants to five minutes and 100 minutes (which gives 20x)
-  and says in the UI that the totals restate NVIDIA's claims and measure
-  nothing.
+- **The time claims do not agree with each other.** All were checked
+  verbatim in November 2026 (see `VERIFICATION.md`). NVIDIA, January 5,
+  2026 (developer blog): "more than 1.5 hours for Blackwell now takes only
+  ~5 minutes", "up to 18x". NVIDIA's CES press release: "up to 18x faster
+  assembly and servicing than Blackwell". Jensen Huang, CES Q&A: "it used
+  to take two hours to assemble this node. But now, Vera Rubin takes five
+  minutes". StorageReview's CES report: "approximately 100 minutes" for a
+  GB300 tray and 18x. NVIDIA, March 16, 2026 (developer blog): "nearly two
+  hours to just five minutes—up to 20x faster assembly and serviceability".
+  NVIDIA, July 21, 2026 (blog): "from hours to one minute". A Fast Company
+  article that could not be opened is summarised by a search engine as
+  "two to three hours". The 100 minutes is StorageReview's figure, not a
+  sentence NVIDIA wrote; the copy now says so. The twin fits its three time
+  constants to five minutes and 100 minutes (which gives 20x) and says in
+  the UI that the totals restate claims and measure nothing.
 - **The counterfactual is a model, not the Blackwell tray.** The brief
   asked for a Blackwell-generation counterfactual "from a simple connection
   model". The model is this drawing's module list with one cable per
   electrical medium: 38. NVIDIA's own figure for the Blackwell tray is 43
-  cables (Jensen Huang). The copy gives both and does not tune one to
-  match the other.
-- **The tray's edge is disputed.** NVIDIA says hose-free and describes
-  blind mates into the rack. StorageReview's launch report says two liquid
-  hoses are the tray's only external connections. A search summary of Fast
-  Company says a power and a network connection remain. The twin draws the
-  rack joins as edge mates, outside the internal count either way, and
-  states the disagreement in the region descriptions and the trace.
-- **No per-module service time exists.** NVIDIA claims faster
-  serviceability and gives details only for NVLink switch trays (replaced
-  while the rack runs). The front-bay swap, its times, and the tray staying
-  racked for it are the twin's reading; the trace drains the tray first
-  because a live swap is not documented in what was read.
+  cables (Jensen Huang, confirmed in the Tom's Hardware transcript). The
+  copy gives both and does not tune one to match the other.
+- **The tray's edge: mostly settled by NVIDIA's own specification.** The
+  MGX 1.2 rack and trays specification NVIDIA contributed to the Open
+  Compute Project (effective October 6, 2026) describes the coolant join as
+  a blind mate: a UQD-08 insert on the tray, held in a spring-loaded float
+  mechanism, meets a UQDB-08 socket on the rack manifold. It describes
+  "common blind mate power and liquid cooling interfaces". StorageReview's
+  launch report says "two liquid inlet and outlet hoses" are the only
+  external connections; reading that as the supply and return fittings is
+  the twin's interpretation. Fast Company (still HTTP 403; search summary
+  only) quotes NVIDIA's Andrew Bell: "We call it cableless—it actually has
+  two cables", one for power and one for networking. The twin draws the
+  rack joins as edge mates, outside the internal count either way.
+- **The published design contradicts three things the drawing does.** The
+  same specification shows an example fanless tray. It does not name Vera
+  Rubin, but it is the design NVIDIA contributed as the Vera Rubin tray.
+  (1) It has three wide front bays (Bay B, Bay C, Bay B), not eleven
+  single-card slots. (2) The coolant manifold is one "manifold and midplane
+  assembly" in the former fan zone, not a rail between the superchips.
+  (3) The front bays "support blind mate liquid cooling through MQD-03
+  quick disconnects", so coolant joins exist beyond the two the twin
+  counts. The ledger (15 parts, 16 internal mates, 38 cables and 4 hoses in
+  the counterfactual) was not changed, because the specification gives no
+  module or connector count for the Vera Rubin tray to replace it with. The
+  copy states the contradiction in the overview, the region descriptions,
+  the stats, the trace and the tour.
+- **Service: one reading replaced by documentation.** NVIDIA's January 2026
+  developer blog says "the compute tray must be taken offline during
+  maintenance". The trace already drained the tray before the swap; the
+  copy now cites NVIDIA for it. NVIDIA gives details of live replacement
+  only for NVLink switch trays. The front-bay swap, its times, one card
+  being a module on its own, and the tray staying racked for it are still
+  the twin's reading.
 - The suggested signature step id `tray-without-cables` and the suggested
   hero counters were kept.
 
 ## Shipping status
 
-- NVIDIA, May 31, 2026: ramping into full production, "production shipments
-  ... set to begin starting this fall".
+Shipping, as of November 27, 2026.
+
+- NVIDIA, May 31, 2026: ramping into full production, "Production shipments
+  of Vera Rubin are set to begin starting this fall."
 - The Next Web, July 21, 2026: systems shipping to named customers (OpenAI,
   CoreWeave, Google Cloud, Microsoft Azure, Meta, Dell), volume shipments
   still ahead.
+- Tom's Hardware, August 27, 2026: first revenue shipments of NVL72 racks
+  in August.
 - NVIDIA contributed the rack and tray designs to the Open Compute Project
-  in October 2026 (SDxCentral, October 12, 2026).
-- No status update dated November 2026 was found. The copy says "in
-  production" and reports the two dates above.
+  as MGX 1.2 (specification effective October 6, 2026; SDxCentral, October
+  12, 2026).
+- NVIDIA, November 17, 2026 (third-quarter fiscal 2027 results): "Vera
+  Rubin NVL72 ... has shipped"; "Ramped production and began shipping
+  NVIDIA Vera Rubin NVL72", with racks running at CoreWeave, Google Cloud,
+  Microsoft Azure, Oracle Cloud Infrastructure and Nebius.
 
 ## Sourced, illustrative, unpublished
 
@@ -97,17 +134,27 @@ beyond the rack manifold is `DellIR7000/`.
 
 - 72 Rubin GPUs, 36 Vera CPUs, 18 compute trays, 9 NVLink switch trays; a
   PCB midplane; "cable-free, hose-free, and fanless"; two Vera Rubin
-  superchips per tray (about 17,000 components each); eight ConnectX-9
+  superchips per tray (17,000 components each); eight ConnectX-9
   SuperNICs and one BlueField-4 DPU in front modular bays, connected
   through the midplane; nearly two hours to five minutes; the spine's four
-  cartridges and about 5,000 cables; 45 °C coolant; 5,000 A liquid-cooled
-  busbar; about 1.3 million components and 4,000 lb (NVIDIA developer
-  blog).
-- "uses only PCBs and connectors"; blind-mate into the rack; about 100
-  minutes for a GB300 tray; 18x; 88-core Vera (StorageReview, CES 2026).
-- MGX 1.2, up to 250 kW, cold plates swapped without spillage (SDxCentral).
-- 43 cables in the Blackwell tray, 80% against 100% liquid cooling (Jensen
-  Huang, via a search extract of Tom's Hardware).
+  cartridges and 5,000 copper cables; 45 °C coolant; "new internal tray
+  manifolds"; 5,000 A liquid-cooled busbar; 1.3 million components and
+  roughly 4,000 lb (NVIDIA developer blog, March 16, 2026).
+- "more than 1.5 hours" to about 5 minutes; "up to 18x"; "the compute tray
+  must be taken offline during maintenance" (NVIDIA developer blog,
+  January 5, 2026).
+- "uses only PCBs and connectors"; blind-mate into the rack; approximately
+  100 minutes for a GB300 tray; 18x; 88-core Vera; "two liquid inlet and
+  outlet hoses" (StorageReview, CES 2026).
+- Fanless tray with a manifold and midplane assembly; three front bays in
+  the example; blind-mate quick disconnects to the modules and to the rack
+  manifold; 5,000 A busbar; 250 kW maximum rack power (OCP MGX 1.2.0
+  specification, NVIDIA).
+- MGX 1.2, cold plates swapped "without any unwanted spillage"
+  (SDxCentral's wording; the specification itself does not use it).
+- "it used to take two hours to assemble this node"; "no cables, instead
+  of 43 cables"; "100% liquid-cooled instead of 80% liquid-cooled" (Jensen
+  Huang, Tom's Hardware Q&A, read in full).
 
 **Arithmetic on sourced figures**
 
@@ -126,49 +173,70 @@ beyond the rack manifold is `DellIR7000/`.
 
 **Unpublished, and said to be**
 
-- The tray's test procedure and duration; its power stage; how front-bay
-  modules are cooled; port counts per module; whether a front-bay module
-  can be swapped live; any failure rate; how the tray's coolant and power
-  joins at the rack are made in detail.
+- The tray's test procedure and duration; its power stage; how the eight
+  SuperNICs and the DPU are divided among the front bays; port counts per
+  module; whether a front-bay module can be changed with the tray still
+  racked; any failure rate; module and connector counts for the Vera Rubin
+  tray (the OCP specification says specific module and IO board designs
+  are not included).
 
 **The twin's own reading**
 
 - That the cost of blind mates sits in test and in the midplane as a
   single point of failure.
 - That a front-bay module is changed with the tray still in the rack.
-- That each module needs one cable per medium when cabled.
+- That one SuperNIC is a module on its own (the published example tray has
+  three front bays, which argues against it).
+- That each module needs one cable per medium when cabled. NVIDIA says only
+  that the design removes "many manual PCIe, networking, and management
+  connections within the tray".
+- That StorageReview's "two hoses" are the supply and return fittings.
 
 ## Sources
 
-Opened and read:
+All re-read on November 27, 2026; `VERIFICATION.md` has one row per source
+and `sources.json` the same in machine-readable form.
+
+Opened and read as raw page text or PDF text:
 
 - NVIDIA developer blog, "Vera Rubin POD: seven chips, five rack-scale
-  systems, one AI supercomputer".
-- StorageReview, "NVIDIA launches Vera Rubin architecture at CES 2026".
-- SDxCentral, "NVIDIA opens up Vera Rubin rack and tray designs to OCP".
+  systems, one AI supercomputer" (March 16, 2026).
+- NVIDIA developer blog, "Inside the NVIDIA Vera Rubin Platform" (January
+  5, 2026).
+- NVIDIA press release, "NVIDIA Kicks Off the Next Generation of AI With
+  Rubin" (January 5, 2026).
+- Open Compute Project, "MGX Accelerated Computing Rack and Trays Design
+  Specification", revision 1.2.0 (92 pages; text extracted with mutool,
+  figure 20 viewed as an image).
 - NVIDIA press release, "Vera Rubin ramps into full production" (May 31,
   2026).
-- The Next Web, "NVIDIA says Vera Rubin is in full production" (July 21,
+- NVIDIA press release, third-quarter fiscal 2027 results (November 17,
+  2026).
+- NVIDIA blog, "Vera Rubin driving performance per watt" (July 21, 2026).
+- NVIDIA blog on the 2025 OCP Global Summit (October 13, 2025).
+- StorageReview, "NVIDIA launches Vera Rubin architecture at CES 2026".
+- SDxCentral, "NVIDIA opens up Vera Rubin rack and tray designs to OCP".
+- The Next Web, "NVIDIA says Vera Rubin is in full production".
+- The Register, "Nvidia unpacks Vera Rubin rack system at CES".
+- Tom's Hardware, Jensen Huang CES 2026 Q&A (the "43 cables" quote, now
+  read in the page itself).
+- Tom's Hardware, "$20 billion of Vera Rubin systems in Q3" (August 27,
   2026).
 
 Read second-hand (search extracts or summaries only):
 
-- Tom's Hardware, Jensen Huang CES 2026 Q&A (the "43 cables" quote). The
-  page loaded truncated.
-- Tom's Hardware, behind the scenes at NVIDIA's SuperLab (robot assembly,
-  about two and a half hours for a Grace Blackwell tray). Truncated.
-- The Register and SemiAnalysis on the NVL144 to NVL72 naming.
-- HPCwire and IT Brief ("about one minute"), Implicator ("six minutes").
-  Not used for any figure.
-- GCN and a StorageReview item on partner shipments in August 2026.
+- Fast Company, "Where Nvidia is going, it doesn't need cables" (HTTP 403
+  to every fetch tried; no Internet Archive copy). The Andrew Bell quote,
+  "two to three hours", "50 to 60 cables" and the first-pass yield figures
+  are known only from a search summary and are labelled so wherever used.
+- Tom's Hardware, behind the scenes at NVIDIA's SuperLab (about two and a
+  half hours for a Grace Blackwell tray). Not re-read; not used for any
+  figure.
+- SemiAnalysis on the NVL144 to NVL72 naming. Not used; The Register and
+  NVIDIA's own editor's note carry the claim.
+- Implicator ("six minutes"). Not used.
 
-Could not be opened:
-
-- Fast Company, "NVIDIA Vera Rubin" (HTTP 403). Its statement that a power
-  and a network connection remain at the tray is known only from a search
-  summary.
-
-## Invariants (backend/tests, 71 tests)
+## Invariants (backend/tests, 73 tests)
 
 Trace (`test_engine.py`), phase order
 `kit → midplane → power → compute → frontbays → test → insert → fabric → run → fault → service → returned`:
@@ -207,6 +275,9 @@ Geometry (`test_anatomy.py`):
   cabled design turns each into cables or hoses and changes nothing at the
   edge.
 - Region counts match NVIDIA's (2 superchips, 8 SuperNICs, 1 DPU).
+- The copy states the documented departures (three front bays, the
+  manifold-and-midplane assembly, offline for maintenance, shipped) and
+  names StorageReview as the source of the 100 minutes.
 
 Tour (`test_tour.py`): signature step `tray-without-cables`, pinned to the
 `run` trace step by label; the longest stage has its own beat; the cables

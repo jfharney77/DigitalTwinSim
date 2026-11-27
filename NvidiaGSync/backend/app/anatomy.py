@@ -58,7 +58,9 @@ ANATOMY = ChainAnatomy(
             "newest addition, G-SYNC Pulsar, has been on sale since "
             "January 2026. It has limits at both ends of the monitor's "
             "speed range, and this twin shows those too. The frame times "
-            "used here are illustrative."
+            "used here are illustrative, and so is the slow limit of 48 "
+            "redraws a second: a reviewer reports that the 2026 monitors "
+            "themselves accept anything down to one frame a second."
         ),
         plain=(
             "G-SYNC is NVIDIA's variable refresh rate (VRR) technology. A "
@@ -77,7 +79,9 @@ ANATOMY = ChainAnatomy(
             "went on sale in January 2026. The idea holds only inside "
             "the panel's refresh range: below it the display repeats "
             "frames, and above it the old trade returns. Frame times and "
-            "the 48 Hz floor here are illustrative."
+            "the 48 Hz floor here are illustrative: TFTCentral reports "
+            "that the 2026 monitors offer a 1 to 360 Hz range, and how "
+            "long their panels are left between scans is not published."
         ),
         standard=(
             "G-SYNC is NVIDIA's variable refresh rate (VRR) technology, "
@@ -103,7 +107,14 @@ ANATOMY = ChainAnatomy(
             "minimum the display must re-scan the old frame (low "
             "framerate compensation); above the maximum a frame arrives "
             "mid-scan and must wait or tear. Frame times, the 48 Hz "
-            "floor and the repeat-placement rule are illustrative."
+            "floor and the repeat-placement rule are illustrative. The "
+            "floor is not a figure for the 2026 monitors: TFTCentral "
+            "reports that since firmware 1.1.4 they offer the driver 1 "
+            "to 360 Hz and use no low framerate compensation at any "
+            "frame rate, and the hold time of the panel inside is not "
+            "published. PC Perspective's 2015 measurements of a "
+            "module-based monitor show the module, not the GPU, placing "
+            "the repeat scans, and more of them than the twin's rule."
         ),
         technical=(
             "NVIDIA G-SYNC: VRR, scan-out started by the source on frame "
@@ -116,7 +127,9 @@ ANATOMY = ChainAnatomy(
             "1440 IPS, 360 Hz, G-SYNC Pulsar, from $599). Pulsar: "
             "variable-frequency backlight strobing, 25% pulse, default "
             "window 90 fps to maximum. Twin: 72,000 ticks/s, scan 200 "
-            "ticks, hold 1,500 ticks (48 Hz, illustrative); tornFrames "
+            "ticks, hold 1,500 ticks (48 Hz, illustrative; the shipped "
+            "monitors report 1 to 360 Hz since firmware 1.1.4 per "
+            "TFTCentral, panel hold time unpublished); tornFrames "
             "and msWaitedForRefresh = 0 for in-range frames, computed; "
             "LFC below the floor, V-SYNC behaviour above the ceiling."
         ),
@@ -173,7 +186,12 @@ ANATOMY = ChainAnatomy(
                 "when the lines arrive. That is why this region is on "
                 "the GPU's side of the cable: the display waits for the "
                 "GPU. The gap may not be shorter than the panel's "
-                "fastest scan allows or longer than its slowest."
+                "fastest scan allows or longer than its slowest. The "
+                "blanking mechanism is described from general knowledge: "
+                "VESA's public page says the display matches the GPU's "
+                "rendering rate frame by frame, HDMI's says the source "
+                "waits until the next frame is ready to send it, and "
+                "neither describes the signalling."
             ),
         ),
         ChainRegion(
@@ -188,10 +206,15 @@ ANATOMY = ChainAnatomy(
                 "frame-rate cap, which keeps a game just under the "
                 "maximum so the question does not arise. The trace "
                 "lights this region on the two steps outside the panel's "
-                "range, where a setting decides the outcome. That the "
-                "V-SYNC choice above the range became optional in a 2015 "
-                "driver is reported by Blur Busters and was read "
-                "second-hand."
+                "range, where a setting decides the outcome. The V-SYNC "
+                "choice above the range dates from NVIDIA's driver "
+                "353.06 of 31 May 2015: with 'Vertical sync' set to Off, "
+                "G-SYNC is disabled once the frame rate exceeds the "
+                "monitor's maximum, which NVIDIA said would 'reintroduce "
+                "tearing' and improve input latency 'ever so slightly'. "
+                "NVIDIA's latency guide adds that V-SYNC on together "
+                "with Reflex or Ultra Low Latency Mode caps the frame "
+                "rate below the refresh rate automatically."
             ),
         ),
         ChainRegion(
@@ -201,8 +224,12 @@ ANATOMY = ChainAnatomy(
                 "The cable. It carries pixels one line at a time, and "
                 "the blanking gap between frames, in one direction. "
                 "Variable refresh is carried by DisplayPort Adaptive-Sync "
-                "and by HDMI 2.1's variable refresh rate feature; both "
-                "work by letting the source vary the gap. The cable is "
+                "(added to DisplayPort 1.2a in May 2014, VESA) and by "
+                "HDMI's variable refresh rate feature; both work by "
+                "letting the source vary the gap, which is general "
+                "knowledge and not stated on either body's public page. "
+                "On the ASUS Pulsar monitor TFTCentral found 360 Hz over "
+                "DisplayPort and 120 Hz at most over HDMI. The cable is "
                 "the boundary on this map: everything left of it is the "
                 "computer, everything right of it is the monitor."
             ),
@@ -216,7 +243,12 @@ ANATOMY = ChainAnatomy(
                 "place of its ordinary scaler. NVIDIA described monitors "
                 "with its processor as covering 1 Hz to the panel's "
                 "maximum, with variable overdrive, after more than 300 "
-                "tests. The module was expensive, as TFTCentral notes, "
+                "tests. In 2015 PC Perspective measured what that meant "
+                "at low frame rates: the module, with a frame buffer of "
+                "its own, re-scanned the panel itself when frames came "
+                "slower than the panel's minimum. On those monitors a "
+                "repeat scan was started on the monitor's side of the "
+                "cable. The module was expensive, as TFTCentral notes, "
                 "and in August 2024 NVIDIA and MediaTek announced that "
                 "its functions would be built into MediaTek's scaler "
                 "chips, which 'eliminates the need for a separate G-SYNC "
@@ -237,8 +269,14 @@ ANATOMY = ChainAnatomy(
                 "timing for G-SYNC Pulsar. In a G-SYNC Compatible "
                 "monitor the scaler is an ordinary one that supports "
                 "Adaptive-Sync and has passed NVIDIA's validation. "
-                "Either way the scaler does not decide when a frame "
-                "starts; it follows the signal."
+                "Inside the panel's range the scaler does not decide "
+                "when a frame starts; it follows the signal. At low "
+                "frame rates that is less certain. TFTCentral reports "
+                "that these monitors offer the driver a 1 to 360 Hz "
+                "range since firmware 1.1.4 and that the driver no "
+                "longer repeats frames for them; whether the scaler "
+                "then re-scans the panel by itself, as the 2013 module "
+                "was measured doing, is not published."
             ),
         ),
         ChainRegion(
@@ -265,8 +303,13 @@ ANATOMY = ChainAnatomy(
                 "its value, but not indefinitely: left too long the "
                 "picture drifts and flickers, so the panel has a minimum "
                 "refresh rate as well as a maximum. The twin uses 48 Hz "
-                "as an illustrative floor; no figure was found for these "
-                "monitors. Those two rates are the range inside which "
+                "as an illustrative floor. It is not these monitors' "
+                "figure: TFTCentral's review of the ASUS model gives a "
+                "variable refresh range of 1 to 360 Hz since firmware "
+                "1.1.4 (75 to 360 Hz on the launch firmware), which is "
+                "what the monitor accepts, and no source gives how long "
+                "the panel itself is left between scans. Those two rates "
+                "are the range inside which "
                 "the display can wait for the GPU. Two other display twins "
                 "in this repository look at different questions: "
                 "DellAlienwareOLED39 at a panel whose pixels make their "
@@ -288,7 +331,9 @@ ANATOMY = ChainAnatomy(
                 "Because the frame time changes every frame, the pulse "
                 "timing and brightness have to change with it. By "
                 "default it works from 90 frames a second to the "
-                "monitor's maximum. The trace lights this region only on "
+                "monitor's maximum (NVIDIA); TFTCentral reports a "
+                "setting that lowers the cut-off to 75. The trace lights "
+                "this region only on "
                 "the Pulsar step. PhysicsDisplay models what a backlight "
                 "costs in watts; DellAlienwareOLED39 models a panel that "
                 "has no backlight to strobe."
@@ -305,8 +350,10 @@ ANATOMY = ChainAnatomy(
         Stat(label="Pulsar launch monitors", value="27-inch, 2560 x 1440 IPS, 360 Hz, 500 nits peak HDR (NVIDIA)"),
         Stat(label="Pulsar pulse", value="25% of the frame time, rolling top to bottom (NVIDIA)"),
         Stat(label="Pulsar default window", value="90 frames a second to the monitor's maximum (NVIDIA)"),
+        Stat(label="Pulsar firmware", value="NVIDIA's update page lists 1.1.4, 1.1.6 and 1.1.8 (read 27 November 2026); trade press reports 1.1.10 from September 2026 (search excerpts only)"),
         Stat(label="Motion clarity", value="'Over 1,000 Hz' effective: NVIDIA's claim"),
-        Stat(label="Panel minimum refresh", value="Not found for these monitors; the twin uses 48 Hz, illustrative"),
+        Stat(label="Variable refresh range, Pulsar monitors", value="1 to 360 Hz since firmware 1.1.4; 75 to 360 Hz at launch (TFTCentral, ASUS model)"),
+        Stat(label="Panel hold limit", value="Not published; the twin uses 48 Hz, illustrative"),
         Stat(label="Frame times in the trace", value="Illustrative"),
     ],
     sources=[
@@ -333,6 +380,34 @@ ANATOMY = ChainAnatomy(
         SourceLink(
             label="TFTCentral — NVIDIA G-SYNC Pulsar explored (ten backlight segments, compensation pulse, 90 fps default and 75 fps setting, variable overdrive, module moved to MediaTek scalers)",
             url="https://tftcentral.co.uk/articles/nvidia-g-sync-pulsar-explored-a-new-standard-for-monitor-motion-blur-reduction",
+        ),
+        SourceLink(
+            label="TFTCentral — ASUS ROG Strix Pulsar XG27AQNGV review (13 March 2026: variable refresh range 1 to 360 Hz after firmware 1.1.4, 75 to 360 Hz with LFC below before it; 2x HDMI 2.1; $650)",
+            url="https://tftcentral.co.uk/reviews/asus-rog-strix-pulsar-xg27aqngv",
+        ),
+        SourceLink(
+            label="NVIDIA — G-SYNC Pulsar monitor firmware update (versions 1.1.4, 1.1.6 and 1.1.8 and what each changes; the four supported monitors)",
+            url="https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/update/",
+        ),
+        SourceLink(
+            label="NVIDIA — G-SYNC gets even better (31 May 2015: driver 353.06 lets V-SYNC off disable G-SYNC above the maximum refresh rate; 'no minimum refresh rate')",
+            url="https://www.nvidia.com/en-us/geforce/news/g-sync-gets-even-better/",
+        ),
+        SourceLink(
+            label="NVIDIA — How to reduce lag: a guide to better system latency (1 October 2020: V-SYNC on with Reflex or Ultra Low Latency Mode caps the frame rate below the refresh rate)",
+            url="https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/",
+        ),
+        SourceLink(
+            label="PC Perspective — Dissecting G-Sync and FreeSync (27 March 2015: the module re-scans the panel below its minimum; measured frame doubling and quadrupling; repeats centred between frames)",
+            url="https://pcper.com/2015/03/dissecting-g-sync-and-freesync-how-the-technologies-differ/",
+        ),
+        SourceLink(
+            label="VESA — Adaptive-Sync added to the DisplayPort 1.2a standard (12 May 2014)",
+            url="https://vesa.org/featured-articles/vesa-adds-adaptive-sync-to-popular-displayport-video-standard/",
+        ),
+        SourceLink(
+            label="HDMI Licensing Administrator — Variable Refresh Rate (the source waits until the next frame is ready to send it)",
+            url="https://www.hdmi.org/spec21sub/variablerefreshrate",
         ),
     ],
 )

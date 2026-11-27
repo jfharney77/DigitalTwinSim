@@ -341,4 +341,7 @@ def test_stand_ins_are_labelled_in_the_prose():
     assert "NVIDIA" in _at("low").description
     assert "interpolation" in _at("high").description
     assert "does not publish" in _at("high").description
-    assert "twin's reading" in _at("switch").description
+    # The live switch is NVIDIA's reboot rule applied to NVIDIA's shipped
+    # file, and the copy says it was not observed on hardware.
+    assert "NVIDIA's file" in _at("switch").description
+    assert "not timed it on a kit" in _at("switch").description

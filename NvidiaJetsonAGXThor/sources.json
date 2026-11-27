@@ -1,88 +1,229 @@
 [
  {
   "url": "https://arxiv.org/abs/2503.14734",
-  "label": "arXiv 2503.14734 — GR00T N1: An Open Foundation Model for Generalist Humanoid Robots (two-part model, 16-action chunks). Read as search excerpts only.",
+  "label": "arXiv 2503.14734 — GR00T N1: An Open Foundation Model for Generalist Humanoid Robots (System 2 backbone and System 1 action head, action horizon 16, four denoising steps). Read as PDF text, November 27, 2026.",
   "publisher": "arxiv.org",
-  "howRead": "search-excerpt",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read as PDF text (mutool) from arxiv.org/pdf/2503.14734, v2 of March 27, 2025",
+   "System 2 vision-language module and System 1 diffusion-transformer action module",
+   "Action horizon H = 16; sampling a chunk of 16 actions",
+   "K = 4 denoising steps"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://blogs.nvidia.com/blog/2026/07/15/jetson-thor-robotics-edge-ai-agent/",
-  "label": "NVIDIA blog, July 15, 2026 — new Jetson Thor computers (T3000 and T2000 for Q1 2027; companies building on Jetson AGX Thor). Opened.",
+  "label": "NVIDIA blog, July 15, 2026 — new Jetson Thor computers (T3000 and T2000 for Q1 2027; emulation on the developer kit; companies building on Jetson AGX Thor). Read as raw page text, November 27, 2026.",
   "publisher": "blogs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text",
+   "T3000: 865 FP4 teraflops, eight-core Arm CPU, 32 GB; T2000: 400 FP4 teraflops, 16 GB",
+   "Both scheduled for Q1 2027; no prices",
+   "IGX T3000 with integrated functional safety",
+   "T3000 emulation promised with JetPack 7.2.1, T2000 emulation in a future release",
+   "Companies building on Jetson AGX Thor"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://developer.nvidia.com/blog/accelerate-ai-inference-for-edge-and-robotics-with-nvidia-jetson-t4000-and-nvidia-jetpack-7-1",
-  "label": "NVIDIA developer blog — Jetson T4000 and JetPack 7.1 (the 64 GB, 40–70 W sibling). Read as search excerpts only.",
+  "label": "NVIDIA developer blog, January 5, 2026 — Jetson T4000 and JetPack 7.1 (the 64 GB, 40–70 W sibling; same form factor and pin compatibility as the T5000). Read as raw page text, November 27, 2026.",
   "publisher": "developer.nvidia.com",
-  "howRead": "search-excerpt",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text; dated January 5, 2026",
+   "T4000: 1,200 sparse FP4 TFLOPS, 1,536-core GPU, 12 cores, 64 GB, 40-70 W",
+   "Same form factor and pin compatibility as the T5000",
+   "Jetson T4000 modules are available"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://developer.nvidia.com/blog/introducing-nvidia-jetson-thor-the-ultimate-platform-for-physical-ai/",
-  "label": "NVIDIA developer blog — Introducing NVIDIA Jetson Thor (T5000 specifications, developer kit I/O, JetPack 7, benchmark table). Opened.",
+  "label": "NVIDIA developer blog, August 25, 2025 — Introducing NVIDIA Jetson Thor (T5000 specifications, developer kit I/O, JetPack 7, benchmark table). Read as raw page text, November 27, 2026.",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text; dated August 25, 2025",
+   "T5000: 2,560-core Blackwell GPU, 96 tensor cores, 14 Neoverse-V3AE cores, 128 GB LPDDR5X at 273 GB/s, 2,070 sparse / 1,035 dense FP4 TFLOPS, 1.57 GHz GPU, 2.6 GHz CPU, PVA v3.0, 40-130 W",
+   "Camera limits (20 over HSB, 6 over 16-lane MIPI CSI-2, 32 with virtual channels)",
+   "Developer kit: QSFP28 4x 25 GbE, 5 GbE, 2x CAN headers, M.2 Key M 1 TB NVMe, M.2 Key E Wi-Fi 6E, 243.19 x 112.40 x 56.88 mm, $3,499",
+   "JetPack 7: Linux 6.8, Ubuntu 24.04, preemptable real-time kernel, MIG, Holoscan Sensor Bridge",
+   "'sensor data streams directly into GPU memory' (verbatim)",
+   "Up to 7.5x the AI compute of Jetson AGX Orin",
+   "Benchmark table: GR00T N1.5 speedup 2.74; VLA models run with TensorRT, MAXN"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/embedded/jetpack/downloads",
+  "label": "NVIDIA JetPack downloads page — current release JetPack 7.2.2 with Jetson Linux 39.2.2. Read as raw page text, November 27, 2026.",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text",
+   "Current release: JetPack 7.2.2 with Jetson Linux 39.2.2",
+   "JetPack 7 still on Linux kernel 6.8 and Ubuntu 24.04 with the preemptable real-time kernel"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://developer.ridgerun.com/wiki/index.php/NVIDIA_Jetson_AGX_Thor/JetPack_7.0/Performance_Tuning/Tuning_Power",
-  "label": "RidgeRun wiki — Jetson AGX Thor, JetPack 7.0, tuning power (stock nvpmodel modes MAXN and 120W). Read as search excerpts only.",
+  "label": "RidgeRun wiki — Jetson AGX Thor, JetPack 7.0, tuning power (MAXN and 120W, default 120W; superseded by NVIDIA's later four-mode table). Read as raw page text, November 27, 2026.",
   "publisher": "developer.ridgerun.com",
-  "howRead": "search-excerpt",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text",
+   "JetPack 7.0: two modes, MAXN and 120W; default 120W (mode ID 1)",
+   "Superseded for later releases by NVIDIA's four-mode table"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/jetson/archives/r39.2/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonThor.html",
+  "label": "NVIDIA Jetson Linux Developer Guide r39.2 — Jetson Thor power, Supported Modes and Power Efficiency (T5000 nvpmodel modes MAXN, 120W default, 90W, 70W, with clock and core limits). Read as raw page text, November 27, 2026.",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text; r38.2 and r38.4 of the same page also read",
+   "T5000 nvpmodel modes: MAXN (ID 0, no power budget), 120W (ID 1, default), 90W (ID 2), 70W (ID 3)",
+   "GPU maximum frequency 1,575 MHz in MAXN, 1,386 MHz in 120W; 90W and 70W: 12 CPUs online, 6 GPU TPCs",
+   "MAXN is unconstrained, experimental, 'not the maximum performance mode'; heavy workloads for prolonged periods not recommended",
+   "r38.2 (JetPack 7.0) listed only MAXN and 120W",
+   "T4000 modes: MAXN and 70W (default)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://forums.developer.nvidia.com/t/real-time-inference-on-thor-rtx-pi0-5-gr00t-n1-6-1-7-thor-23-hz-rtx-5090-50-80hz/368788",
-  "label": "NVIDIA developer forum — real-time inference on Thor and RTX (an independent user's measurement: GR00T N1.6 at 41–45 ms on Jetson AGX Thor, 76–80 Hz on an RTX 5090). Read as search excerpts only.",
+  "label": "NVIDIA developer forum, May 2, 2026 — real-time inference on Thor and RTX (an independent developer's figures from his own engine: GR00T N1.6 at 41–45 ms on Jetson AGX Thor, 12.53–13.08 ms on an RTX 5090). Read as raw post text, November 27, 2026.",
   "publisher": "forums.developer.nvidia.com",
-  "howRead": "search-excerpt",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw post text (Discourse /raw/368788 and .json); posted May 2, 2026 by an independent developer",
+   "GR00T N1.6 on Jetson AGX Thor: 45 ms (T=50) / 41 ms (T=16), 22 / 24 Hz",
+   "GR00T N1.6 on RTX 5090: 13.08 ms (T=50) / 12.53 ms (T=16), 76 / 80 Hz",
+   "Measured with the poster's own engine of hand-written CUDA kernels (FlashRT), not NVIDIA's stack"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/README.md",
+  "label": "NVIDIA Isaac-GR00T repository, main branch README — GR00T N1.7 (about 28 Hz on Jetson AGX Thor with TensorRT; action horizon 40; JetPack 7.2). Read as raw Markdown, November 27, 2026.",
+  "publisher": "github.com/NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw Markdown from raw.githubusercontent.com",
+   "GR00T N1.7 runs at ~40 Hz on RTX PRO 6000 Blackwell Server Edition and ~28 Hz on Jetson AGX Thor with TensorRT (Thor MAXN + jetson_clocks)",
+   "action_horizon expanded from 16 to 40 in N1.7",
+   "Jetson Thor tested with JetPack 7.2"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/scripts/deployment/README.md",
+  "label": "NVIDIA Isaac-GR00T repository, main branch deployment guide — N1.7 benchmark table (AGX Thor in MAXN: 76.8 ms TensorRT, 35.6 ms TensorRT with mixed NVFP4). Read as raw Markdown, November 27, 2026.",
+  "publisher": "github.com/NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw Markdown",
+   "N1.7 median policy-call latency on AGX Thor (MAXN): 106.8 ms eager, 100.5 ms torch.compile, 76.8 ms TensorRT full pipeline, 35.6 ms TensorRT optimized + mixed NVFP4",
+   "RTX Pro 6000 Blackwell Server Edition 24.7 ms, H100 22.9 ms with TensorRT",
+   "Action horizon 40, four denoising steps, two 256x256 cameras"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/n1d6/scripts/deployment/README.md",
+  "label": "NVIDIA Isaac-GR00T repository, n1d6 branch deployment guide — N1.6 timing table (Thor with TensorRT: backbone 38 ms, action head 49 ms, 92 ms end to end; RTX 5090: 31 ms). Read as raw Markdown, November 27, 2026.",
+  "publisher": "github.com/NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw Markdown",
+   "GR00T N1.6 on Thor with TensorRT: 5 ms data processing, 38 ms backbone, 49 ms action head, 92 ms end to end, 10.9 Hz",
+   "RTX 5090 with TensorRT: 31 ms, 32.1 Hz",
+   "Default action horizon 16, 4 denoising steps"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/flashrt-project/FlashRT/blob/main/examples/thor/README.md",
+  "label": "FlashRT project, Thor examples README — the forum poster's engine: GR00T N1.6 stage breakdown on Jetson AGX Thor (6.0 ms vision encoder, 8.8 ms language model, 26 ms action head, 41 ms at action horizon 16). Read as raw Markdown, November 27, 2026.",
+  "publisher": "github.com/flashrt-project",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw Markdown; the forum poster's own repository (redirected from LiangSu8899/FlashRT)",
+   "GR00T N1.6 on Thor at T=16: SigLIP 6.0 ms, Qwen3 16L 8.8 ms, DiT 32L x 4 steps 26 ms, full end to end 41 ms (24 Hz)",
+   "T is the action horizon; T=16 is LIBERO-specific, T=50 the padded maximum",
+   "No stage breakdown published for the RTX 5090"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-powered-jetson-thor-now-available-accelerating-the-age-of-general-robotics",
-  "label": "NVIDIA newsroom, August 25, 2025 — Jetson Thor now available ($3,499 developer kit, 130 W, named adopters). Opened.",
+  "label": "NVIDIA newsroom, August 25, 2025 — Jetson Thor now available ($3,499 developer kit, 130 W, named adopters). Read as raw page text, November 27, 2026.",
   "publisher": "nvidianews.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text",
+   "General availability August 25, 2025; developer kit from $3,499",
+   "2,070 FP4 teraflops within a 130-watt power envelope",
+   "Early adopters: Agility Robotics, Amazon Robotics, Boston Dynamics, Caterpillar, Figure, Hexagon, Medtronic, Meta",
+   "T5000 production modules from distribution partners"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/",
-  "label": "NVIDIA — Jetson Thor product page. Listed for reference; not opened.",
+  "label": "NVIDIA — Jetson Thor product page (T5000 and T4000 specification table, developer kit I/O). Read as raw page text, November 27, 2026.",
   "publisher": "nvidia.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text",
+   "T5000 / T4000 specification table agrees with the launch blog (2,560-core GPU, 14 cores, 40-130 W, camera limits, 2x 13-pin CAN header, QSFP28 4x 25 GbE)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerScaleMetadataIQ anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="201.6" y="44.5" width="34.7" height="85.6" rx="2" fill="#e0a33a"/>
+<rect x="51.3" y="35.2" width="39.3" height="30.1" rx="2" fill="#e0a33a"/>
+<rect x="51.3" y="72.2" width="39.3" height="30.1" rx="2" fill="#e0a33a"/>
+<rect x="51.3" y="109.2" width="39.3" height="30.1" rx="2" fill="#e0a33a"/>
+<rect x="187.8" y="32.9" width="9.2" height="108.7" rx="2" fill="#d66bb0"/>
+<rect x="243.2" y="44.5" width="25.4" height="34.7" rx="2" fill="#9aa7b5"/>
+<rect x="243.2" y="95.4" width="25.4" height="34.7" rx="2" fill="#4f9cf0"/>
+<rect x="125.3" y="35.2" width="27.8" height="30.1" rx="2" fill="#5b6878"/>
+<rect x="125.3" y="72.2" width="27.8" height="30.1" rx="2" fill="#5b6878"/>
+<rect x="125.3" y="109.2" width="27.8" height="30.1" rx="2" fill="#5b6878"/>
+<rect x="95.2" y="35.2" width="25.4" height="30.1" rx="2" fill="#e0a33a"/>
+<rect x="95.2" y="72.2" width="25.4" height="30.1" rx="2" fill="#e0a33a"/>
+<rect x="95.2" y="109.2" width="25.4" height="30.1" rx="2" fill="#e0a33a"/>
+<rect x="157.7" y="35.2" width="23.1" height="30.1" rx="2" fill="#35b8a6"/>
+<rect x="157.7" y="72.2" width="23.1" height="30.1" rx="2" fill="#35b8a6"/>
+<rect x="157.7" y="109.2" width="23.1" height="30.1" rx="2" fill="#35b8a6"/>
+</g>
+<g fill="none" stroke-width="1.2" stroke-dasharray="4 3">
+<rect x="51.3" y="150.9" width="217.4" height="16.2" rx="2" stroke="#9aa7b5"/>
+</g>
+</svg>

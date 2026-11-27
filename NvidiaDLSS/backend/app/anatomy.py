@@ -103,8 +103,11 @@ ANATOMY = PipelineAnatomy(
             "pictures just before. Multi Frame Generation invents whole "
             "extra pictures to go in between the ones the game drew. A third "
             "part, Ray Reconstruction, cleans up the grainy lighting that "
-            "realistic light simulation produces. The current version is "
-            "DLSS 4.5, released in stages during 2026. With the settings "
+            "realistic light simulation produces. The version these parts "
+            "belong to is DLSS 4.5, released in stages during 2026. In "
+            "September 2026 NVIDIA added DLSS 5, a separate network that "
+            "changes how lighting and materials look and adds no pixels, "
+            "so this page does not follow it. With the settings "
             "this page follows, only 1 pixel in every 16 you see was drawn "
             "by the game; NVIDIA itself says DLSS generates 15 of every 16. "
             "The top of the map is the path a picture takes from the game to "
@@ -121,11 +124,15 @@ ANATOMY = PipelineAnatomy(
             "Reconstruction does the same while also replacing the "
             "denoisers that ray-traced lighting needs. Frame Generation "
             "creates whole frames between rendered ones, and Multi Frame "
-            "Generation creates several. The current version is DLSS 4.5: a "
+            "Generation creates several. The current version of these "
+            "features is DLSS 4.5: a "
             "second-generation transformer model for Super Resolution "
             "(January 2026), Dynamic Multi Frame Generation and a 6X mode "
             "(March 2026, RTX 50 Series only), and second-generation Ray "
-            "Reconstruction (reported for August 2026). This twin follows "
+            "Reconstruction (25 August 2026, as an early-access release). "
+            "DLSS 5 (September 2026, RTX 50 Series) adds a neural "
+            "rendering stage for lighting and materials; it is optional, "
+            "changes no pixel count, and is not modelled here. This twin follows "
             "one second of 4K output at 240 Hz as a pixel ledger. With "
             "Performance upscaling and 4X generation, 1 displayed pixel in "
             "16 is rendered; NVIDIA's statement for DLSS 4 is that it "
@@ -147,7 +154,13 @@ ANATOMY = PipelineAnatomy(
             "Dynamic Multi Frame Generation shipped on 31 March 2026 for "
             "GeForce RTX 50 Series cards. DLSS 4.5 also replaced the Super "
             "Resolution transformer with a second-generation model in "
-            "January 2026. The map has two halves. The top is the pipeline, "
+            "January 2026. DLSS 5, released in September 2026 for RTX 50 "
+            "Series cards, adds 3D-Guided Neural Rendering, which "
+            "alters lighting and materials one frame in, one frame out; "
+            "NVIDIA calls it optional and independent of the features "
+            "followed here, and it adds no term to the pixel ledger, so "
+            "Super Resolution and Multi Frame Generation are still the "
+            "DLSS 4.5 ones. The map has two halves. The top is the pipeline, "
             "left to right, from the game and the player's input to the "
             "panel; input is wired to the game and nowhere else. The bottom "
             "is the ledger drawn to scale: one rendered frame cut in "
@@ -156,17 +169,18 @@ ANATOMY = PipelineAnatomy(
             "follows one second of 3840 x 2160 at 240 Hz and keeps "
             "rendered + upscaled + generated equal to displayed, to the "
             "pixel. NVIDIA states the result for DLSS 4 as 15 of every 16 "
-            "pixels generated. Then it shows what that buys and what it "
+            "pixels generated, and for DLSS 4.5 as 23 of every 24. Then it shows what that buys and what it "
             "does not: 240 frames a second of motion, input read 60 times "
             "a second, and a quarter of the GPU's time spent on inference. "
-            "The pixel arithmetic is exact; GPU times, memory and the "
-            "scene's frame rates are illustrative, and image quality is "
+            "The pixel arithmetic is exact; GPU times and the scene's "
+            "frame rates are illustrative, the two video-memory figures "
+            "are NVIDIA's approximate ones, and image quality is "
             "not modelled."
         ),
         technical=(
             "DLSS 4.5 on GeForce RTX: Super Resolution (second-generation "
             "transformer, Models M and L; all RTX GPUs, FP8 on RTX 40/50), "
-            "Ray Reconstruction (second-generation, reported August 2026), "
+            "Ray Reconstruction (second-generation, 25 August 2026, early access), "
             "Multi Frame Generation to 6X and Dynamic MFG (RTX 50, 31 March "
             "2026, with flip metering in the display engine). Map: pipeline "
             "above (game, renderer, colour / depth / motion-vector buffers, "
@@ -175,8 +189,10 @@ ANATOMY = PipelineAnatomy(
             "frames, areas to scale: 1 : 3 : 12). Trace: one second of "
             "3840 x 2160 at 240 Hz; rendered + upscaled + generated = "
             "displayed exactly; share 1/16 at Performance + 4X (NVIDIA: 15 "
-            "of 16 generated), 1/24 at 6X. Input sampled at the rendered "
-            "rate. GPU time, VRAM and frame rates illustrative."
+            "of 16 generated), 1/24 at 6X (NVIDIA: 23 of 24). Input sampled "
+            "at the rendered rate. GPU time and frame rates illustrative; "
+            "VRAM from NVIDIA's guides. DLSS 5 neural rendering (September "
+            "2026, RTX 50) is not modelled: no pixel-count change."
         ),
         expert=(
             "DLSS 4.5: SR, RR, MFG to 6X. Pipeline map above a to-scale "
@@ -207,13 +223,15 @@ ANATOMY = PipelineAnatomy(
                 "the game. Nothing connects it to either neural network, "
                 "which is the latency lesson in one wire: a frame the game "
                 "did not run for has no way of knowing what the player did. "
-                "NVIDIA Reflex, the low-latency feature NVIDIA pairs with "
+                "NVIDIA Reflex, the low-latency feature NVIDIA requires with "
                 "frame generation, works on this path by reducing how long "
                 "a rendered frame waits in queues; NVIDIA says the "
                 "additional frames then have minimal impact on "
-                "responsiveness. A further technique, Reflex 2 Frame Warp, "
-                "was announced in January 2025; its current availability "
-                "was not checked for this twin."
+                "responsiveness. A further technique, Reflex Frame Warp, "
+                "was announced in January 2025: NVIDIA's research page "
+                "describes it as shifting an already rendered frame to "
+                "the newest camera position just before display. Its "
+                "current availability was not checked for this twin."
             ),
         ),
         # --- the GPU ---------------------------------------------------
@@ -229,11 +247,11 @@ ANATOMY = PipelineAnatomy(
                 "per frame where the panel has 8,294,400. It also shifts "
                 "the camera by a fraction of a pixel each frame (jitter), "
                 "so that successive frames sample slightly different "
-                "points of the scene. The published per-axis scales are "
-                "about 67% for Quality, 58% for Balanced, 50% for "
-                "Performance and 33% for Ultra Performance; those figures "
-                "were read from a secondary summary, not from NVIDIA's "
-                "programming guide."
+                "points of the scene. NVIDIA's DLSS programming guide gives "
+                "the scaling ratio of each mode: 1.5 for Quality, 1.724 "
+                "for Balanced, 2.0 for Performance and 3.0 for Ultra "
+                "Performance, which is about 67%, 58%, 50% and 33% of "
+                "the output on each axis."
             ),
         ),
         PipelineRegion(
@@ -265,11 +283,13 @@ ANATOMY = PipelineAnatomy(
                 "in the previous frame. The game knows this exactly because "
                 "it moved the objects and the camera itself. Super "
                 "Resolution uses the vectors to line its history up with "
-                "the present frame. NVIDIA described the DLSS 3 frame "
-                "generator as using motion vectors and depth with an "
-                "optical flow field; for DLSS 4 it says the optical flow "
-                "hardware was replaced by an AI model, and does not restate "
-                "the inputs."
+                "the present frame. Frame generation uses them as well: "
+                "NVIDIA's Frame Generation programming guide lists its "
+                "inputs as the colour buffers of the current and previous "
+                "frames, with depth, per-pixel motion vectors, camera "
+                "matrices and optional user-interface hints, combined "
+                "with an optical flow that an AI model predicts (DLSS 3 "
+                "took that flow from dedicated hardware)."
             ),
         ),
         PipelineRegion(
@@ -288,9 +308,9 @@ ANATOMY = PipelineAnatomy(
                 "with the earlier Model K kept for the other modes. Ray "
                 "Reconstruction is the variant of this network for "
                 "ray-traced games, which also takes over from the "
-                "hand-tuned denoisers; a second-generation version was "
-                "reported for August 2026 in coverage this twin did not "
-                "open directly."
+                "hand-tuned denoisers; NVIDIA released a second-generation "
+                "version of it on 25 August 2026, at first as an "
+                "early-access update in the NVIDIA app."
             ),
         ),
         PipelineRegion(
@@ -301,8 +321,11 @@ ANATOMY = PipelineAnatomy(
                 "consecutive finished frames and produces the frames "
                 "between them: one in Frame Generation (2X), up to three in "
                 "DLSS 4's Multi Frame Generation (4X), up to five in DLSS "
-                "4.5's 6X mode. NVIDIA says the DLSS 4 model runs once per "
-                "rendered frame however many frames it produces, and is 40% "
+                "4.5's 6X mode. NVIDIA says the DLSS 4 model needs to run only "
+                "once per rendered frame to generate multiple frames (its "
+                "research page says half of the network runs once per pair "
+                "of frames and a much smaller half once per generated "
+                "frame), and is 40% "
                 "faster and uses 30% less video memory than the DLSS 3 "
                 "model it replaced. Look at its wires: frames from Super "
                 "Resolution, depth and motion vectors from the buffers, "
@@ -336,10 +359,11 @@ ANATOMY = PipelineAnatomy(
                 "of the model in a group, not evenly, so something has to "
                 "hold each frame until its moment. NVIDIA says the GeForce "
                 "RTX 50 Series shifted that frame pacing logic into the "
-                "display engine and calls it hardware flip metering. It "
-                "is the reason the rendered frame that completes an "
-                "interval is shown last: the generated frames before it "
-                "go first."
+                "display engine and calls it hardware flip metering. The "
+                "order it keeps is the one NVIDIA's Frame Generation "
+                "programming guide sets out: the generated frames go "
+                "first, and the rendered frame that completes the "
+                "interval, which was held back for them, is shown last."
             ),
         ),
         PipelineRegion(
@@ -348,9 +372,12 @@ ANATOMY = PipelineAnatomy(
             description=(
                 "The GPU's memory. The networks' weights and working "
                 "buffers live here beside the game's textures and "
-                "geometry. The twin uses about 300 MB for upscaling and "
-                "500 MB for frame generation at 4K; both are illustrative "
-                "stand-ins. On a card with little memory this is a real "
+                "geometry. The twin uses 456 MB for upscaling and 598 MB for "
+                "frame generation at 4K. Both are NVIDIA's approximate "
+                "figures from its programming guides: 456.02 MB for the "
+                "Super Resolution model Preset M at 3840 x 2160, and an "
+                "estimate of 598 MB for frame generation at 4K, which "
+                "NVIDIA says hardly changes with the multiplier. On a card with little memory this is a real "
                 "trade: memory given to the models is memory taken from "
                 "the game."
             ),
@@ -438,21 +465,25 @@ ANATOMY = PipelineAnatomy(
         Wire(a="tensor-cores", b="fg-model", path="compute"),
     ],
     stats=[
-        Stat(label="Current version", value="DLSS 4.5 (Super Resolution January 2026; Dynamic and 6X Multi Frame Generation 31 March 2026)"),
+        Stat(label="Version followed", value="DLSS 4.5 (Super Resolution 6 January 2026; Dynamic and 6X Multi Frame Generation 31 March 2026; Ray Reconstruction 25 August 2026)"),
+        Stat(label="Newest DLSS release (not modelled)", value="DLSS 5, 3D-Guided Neural Rendering: September 2026, RTX 50 Series, optional, no pixel-count change"),
         Stat(label="Super Resolution model (NVIDIA)", value="Second-generation transformer, five times the compute of the first; Models M and L"),
         Stat(label="Multi Frame Generation (NVIDIA)", value="Up to 3 generated frames per rendered frame in DLSS 4; up to 5 (6X) in DLSS 4.5"),
         Stat(label="Pixels generated (NVIDIA, DLSS 4)", value="15 of every 16"),
+        Stat(label="Pixels drawn with AI (NVIDIA, DLSS 4.5)", value="23 of every 24"),
         Stat(label="This twin's ledger at Performance + 4X", value="1 rendered pixel in 16, exactly"),
         Stat(label="This twin's ledger at Performance + 6X", value="1 rendered pixel in 24, exactly"),
         Stat(label="Display in the trace", value="3840 x 2160 at 240 Hz: 1,990,656,000 pixels a second"),
         Stat(label="GPU support (NVIDIA)", value="Super Resolution on all RTX; 2X Frame Generation on RTX 40 and 50; Multi Frame Generation, Dynamic and 6X on RTX 50"),
         Stat(label="6X against 4X (NVIDIA's claim)", value="Up to 35% higher 4K frame rate in path-traced titles"),
-        Stat(label="GPU time, video memory, scene frame rates, timings", value="Illustrative"),
-        Stat(label="Latency hold-back", value="The twin's arithmetic; NVIDIA publishes no figure on the pages opened"),
+        Stat(label="Render scales (NVIDIA programming guide)", value="Scaling ratio 1.5 Quality, 1.724 Balanced, 2.0 Performance, 3.0 Ultra Performance"),
+        Stat(label="Video memory at 4K (NVIDIA programming guides, approximate)", value="456 MB Super Resolution Preset M; 598 MB frame generation"),
+        Stat(label="GPU time, scene frame rates, timings", value="Illustrative; the 2.4 ms of 4X frame generation is below the 3.32 ms NVIDIA lists for an RTX 5090"),
+        Stat(label="Latency hold-back", value="Ordering documented by NVIDIA (rendered frame held back, shown last); the milliseconds are the twin's arithmetic, NVIDIA publishes none"),
     ],
     sources=[
         SourceLink(
-            label="NVIDIA — DLSS 4 introduces Multi Frame Generation (January 2025: '15 out of every 16 pixels', up to three generated frames per rendered frame, the frame generation model's speed and memory figures, flip metering, transformer models, GPU support)",
+            label="NVIDIA — DLSS 4 introduces Multi Frame Generation (January 2025: '15 out of every 16 pixels', up to three generated frames per rendered frame, up to 8X, the frame generation model's speed and memory figures, flip metering, transformer models, GPU support)",
             url="https://www.nvidia.com/en-us/geforce/news/dlss4-multi-frame-generation-ai-innovations/",
         ),
         SourceLink(
@@ -464,20 +495,44 @@ ANATOMY = PipelineAnatomy(
             url="https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-generation-6x-mode-released/",
         ),
         SourceLink(
-            label="TechPowerUp — GeForce RTX 50 technical deep dive (could not be opened; read only as a search excerpt: frame generation between rendered frames, flip metering)",
+            label="NVIDIA — DLSS Super Resolution Programming Guide, revision 310.6.0 (March 2026: the scaling ratio of each mode, the required inputs and sub-pixel jitter, motion vector definition, execution times and video memory per preset)",
+            url="https://github.com/NVIDIA/DLSS/blob/main/doc/DLSS_Programming_Guide_Release.pdf",
+        ),
+        SourceLink(
+            label="NVIDIA — DLSS Frame Generation SDK Programming Guide, version 310.7.0 (June 2026: frame generation's inputs, the held-back rendered frame and presentation order, execution times, 598 MB at 4K)",
+            url="https://github.com/NVIDIA/DLSS/blob/main/doc/DLSS-FG%20Programming%20Guide.pdf",
+        ),
+        SourceLink(
+            label="NVIDIA — RTX UI Developer Guidelines (2026: Reflex required with frame generation; 2X on RTX 40 Series or higher, Dynamic and 3X to 6X on RTX 50 Series)",
+            url="https://github.com/NVIDIA/DLSS/blob/main/doc/RTX%20UI%20Developer%20Guidelines.pdf",
+        ),
+        SourceLink(
+            label="NVIDIA Research — DLSS 4 (frame generation as interpolation with motion vectors and depth, the split network, about 1 ms per generated 4K frame on an RTX 5090, Reflex Frame Warp)",
+            url="https://research.nvidia.com/labs/adlr/DLSS4",
+        ),
+        SourceLink(
+            label="NVIDIA — GeForce at Gamescom 2026: DLSS 4.5 Ray Reconstruction available now (25 August 2026: second-generation transformer Ray Reconstruction, early access, Preset F)",
+            url="https://www.nvidia.com/en-us/geforce/news/gamescom-2026-nvidia-geforce-rtx-dlss-4-5-announcements/",
+        ),
+        SourceLink(
+            label="NVIDIA — DLSS 5 available now: 3D-Guided Neural Rendering (1 September 2026: RTX 50 Series, optional and independent of the other features; 'DLSS 4.5 technologies can use AI to draw 23 out of every 24 pixels')",
+            url="https://www.nvidia.com/en-us/geforce/news/dlss-5-3d-guided-neural-rendering/",
+        ),
+        SourceLink(
+            label="NVIDIA Developer — DLSS (overview, last updated October 2026: DLSS 4.5 feature list, SDK 310.9.16)",
+            url="https://developer.nvidia.com/rtx/dlss",
+        ),
+        SourceLink(
+            label="TechPowerUp — GeForce RTX 50 technical deep dive (January 2025, read from the Internet Archive copy: Multi Frame Generation limited to RTX 50 because of the flip-metering hardware and the improved tensor cores)",
             url="https://www.techpowerup.com/review/nvidia-geforce-rtx-50-technical-deep-dive/4.html",
         ),
         SourceLink(
-            label="HotHardware — NVIDIA debuts DLSS 4.5 Ray Reconstruction (could not be opened; read only as a search excerpt: second-generation Ray Reconstruction, August 2026)",
+            label="HotHardware — NVIDIA debuts DLSS 4.5 Ray Reconstruction (25 August 2026, read from the Internet Archive copy: second-generation Ray Reconstruction; no figure quoted)",
             url="https://hothardware.com/news/nvidia-debuts-dlss-45-ray-reconstruction",
         ),
         SourceLink(
-            label="Wikipedia — Deep Learning Super Sampling (not opened; the per-axis render scales of the quality modes were read from a search summary of its table)",
+            label="Wikipedia — Deep Learning Super Sampling (wikitext read: quality-preset table, which agrees with NVIDIA's programming guide; DLSS 5 and Ray Reconstruction dates, each checked against NVIDIA's own pages)",
             url="https://en.wikipedia.org/wiki/Deep_Learning_Super_Sampling",
-        ),
-        SourceLink(
-            label="NVIDIA Developer — DLSS (not opened; the integration inputs named here, jittered colour, depth and motion vectors, are from its programming guide as generally described)",
-            url="https://developer.nvidia.com/rtx/dlss",
         ),
     ],
 )
@@ -530,8 +585,9 @@ PIXELS_INTRO = L(
         "unspent = one second. The costs each get a step: input is read "
         "60 times a second under a 240 Hz picture, and the newest rendered "
         "frame waits behind the generated ones. The last step shifts to "
-        "DLSS 4.5's 6X mode, where the share is 1/24. The pixel arithmetic "
-        "is exact; the scene, GPU times and memory are illustrative."
+        "DLSS 4.5's 6X mode, where the share is 1/24, NVIDIA's 23 of every "
+        "24. The pixel arithmetic is exact; the scene and GPU times are "
+        "illustrative, and the memory figures are NVIDIA's approximate ones."
     ),
     technical=(
         "Pixel trace: native 4K at 20 fps; 1080p60 render with depth and "

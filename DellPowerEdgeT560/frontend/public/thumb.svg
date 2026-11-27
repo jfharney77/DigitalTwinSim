@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeT560 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="17.7" y="26" width="284.6" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="40.5" y="31.7" width="34.2" height="136.6" rx="2" fill="#e0a33a"/>
+<rect x="17.7" y="26" width="17.1" height="148" rx="2" fill="#5b6878"/>
+<rect x="137.2" y="50.2" width="56.9" height="37" rx="2" fill="#4f9cf0"/>
+<rect x="137.2" y="112.8" width="56.9" height="37" rx="2" fill="#4f9cf0"/>
+<rect x="285.2" y="51.6" width="17.1" height="122.4" rx="2" fill="#5b6878"/>
+<rect x="222.6" y="108.5" width="51.2" height="39.8" rx="2" fill="#5b6878"/>
+<rect x="114.5" y="31.7" width="102.5" height="14.2" rx="2" fill="#9b7bea"/>
+<rect x="114.5" y="154.1" width="102.5" height="14.2" rx="2" fill="#9b7bea"/>
+<rect x="222.6" y="31.7" width="51.2" height="17.1" rx="2" fill="#e36a5c"/>
+<rect x="222.6" y="51.6" width="51.2" height="17.1" rx="2" fill="#e36a5c"/>
+<rect x="222.6" y="151.2" width="51.2" height="17.1" rx="2" fill="#e0a33a"/>
+<rect x="114.5" y="91.5" width="102.5" height="7.8" rx="2" fill="#9b7bea"/>
+<rect x="114.5" y="100.7" width="102.5" height="7.8" rx="2" fill="#9b7bea"/>
+<rect x="77.5" y="60.2" width="10" height="79.7" rx="2" fill="#e0a33a"/>
+<rect x="222.6" y="74.4" width="51.2" height="14.2" rx="2" fill="#9aa7b5"/>
+<rect x="222.6" y="91.5" width="51.2" height="14.2" rx="2" fill="#35b8a6"/>
+<rect x="91.7" y="33.1" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="91.7" y="49.9" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="91.7" y="66.7" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="91.7" y="83.5" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="91.7" y="100.3" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="91.7" y="117.1" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="91.7" y="133.9" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="91.7" y="150.7" width="17.1" height="14.8" rx="2" fill="#5cc8e8"/>
+<rect x="285.2" y="31.7" width="14.2" height="14.2" rx="2" fill="#e36a5c"/>
+</g>
+</svg>

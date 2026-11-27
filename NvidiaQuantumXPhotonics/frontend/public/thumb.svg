@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>NvidiaQuantumXPhotonics anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="54.3" y="26" width="211.4" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="96.6" y="76.7" width="50.7" height="42.3" rx="2" fill="#4f9cf0"/>
+<rect x="160" y="57.7" width="50.7" height="16.9" rx="2" fill="#35b8a6"/>
+<rect x="96.6" y="148.6" width="50.7" height="16.9" rx="2" fill="#5b6878"/>
+<rect x="58.5" y="76.7" width="29.6" height="25.4" rx="2" fill="#5cc8e8"/>
+<rect x="160" y="121.1" width="50.7" height="12.7" rx="2" fill="#35b8a6"/>
+<rect x="219.2" y="114.8" width="21.1" height="29.6" rx="2" fill="#35b8a6"/>
+<rect x="219.2" y="53.5" width="21.1" height="25.4" rx="2" fill="#5b6878"/>
+<rect x="58.5" y="110.6" width="29.6" height="16.9" rx="2" fill="#e36a5c"/>
+<rect x="97.6" y="61.9" width="14.8" height="12.7" rx="2" fill="#4f9cf0"/>
+<rect x="114.5" y="61.9" width="14.8" height="12.7" rx="2" fill="#4f9cf0"/>
+<rect x="131.5" y="61.9" width="14.8" height="12.7" rx="2" fill="#4f9cf0"/>
+<rect x="97.6" y="121.1" width="14.8" height="12.7" rx="2" fill="#4f9cf0"/>
+<rect x="114.5" y="121.1" width="14.8" height="12.7" rx="2" fill="#4f9cf0"/>
+<rect x="131.5" y="121.1" width="14.8" height="12.7" rx="2" fill="#4f9cf0"/>
+</g>
+<g fill="none" stroke-width="1.2" stroke-dasharray="4 3">
+<rect x="248.8" y="53.5" width="12.7" height="90.9" rx="2" stroke="#9aa7b5"/>
+<rect x="151.5" y="89.4" width="63.4" height="12.7" rx="2" stroke="#9aa7b5"/>
+<rect x="219.2" y="85.2" width="21.1" height="21.1" rx="2" stroke="#9aa7b5"/>
+</g>
+</svg>

@@ -444,6 +444,25 @@ def test_booting_the_second_computer_is_the_longest_stage():
 # --- limits and labelling --------------------------------------------------------
 
 
+def test_the_lockdown_step_says_the_restriction_needs_a_restart_at_every_level():
+    """NVIDIA: "For the configuration to take effect, Arm and NIC components
+    must undergo a reset. Power cycle is recommended." The trace does not
+    draw that restart, so every register has to say it exists."""
+    s = next(x for x in simulate() if x.phase == "lockdown")
+    for level in LEVELS:
+        text = leveled(s, level).description.lower()
+        assert "restart" in text or "reset" in text or "power cycle" in text, level
+    assert "power cycle" in s.description and "does not draw" in s.description
+    assert "host-trusted" in s.description
+
+
+def test_the_unrestricted_modes_are_labelled_host_trusted_with_the_twins_reading():
+    rows = {r.id: r for r in mode_rows()}
+    assert "host-trusted" in rows["dpu"].basis and "host-trusted" in rows["nic"].basis
+    assert "twin's" in rows["dpu"].basis and "twin's reading" in rows["nic"].basis
+    assert "reset" in rows["zero-trust"].basis
+
+
 def test_the_limits_step_names_the_mode_and_the_cve_at_every_level():
     s = next(x for x in simulate() if x.phase == "limits")
     assert {"dpu-os", "emulated-devices"} <= set(s.active_regions)
@@ -493,7 +512,8 @@ def test_bluefield_4_is_described_as_announced():
     for level in (1, 2, 3, 4):
         text = leveled(s, level).description
         assert "BlueField-4" in text and "announced" in text.lower(), level
-    assert "no general-availability notice was found" in s.description
+    assert "No notice of general availability" in s.description
+    assert "27 November 2026" in s.description and "datasheet" in s.description
 
 
 def test_illustrative_figures_are_labelled_in_the_copy():

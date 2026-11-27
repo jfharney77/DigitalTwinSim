@@ -2,7 +2,7 @@
 
 - **Category:** Verification
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-11-27 — bare profiles 21 → 0; every product map of the multi-map apps is checked. `PhysicsME5` already had a contract test (the spec's claim was stale); a stronger one was added.
 
 ## Problem
 

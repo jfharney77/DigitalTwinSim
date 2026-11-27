@@ -1,11 +1,69 @@
 [
  {
+  "url": "https://blogs.nvidia.com/blog/vera-cpu-delivery/",
+  "label": "NVIDIA blog, August 27, 2026: Vera shipping; first Vera CPU server delivered to AWS, after Oracle, Anthropic, OpenAI and SpaceXAI",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text, August 27, 2026. Vera \"Is Shipping Now\"; \"AWS has received its first NVIDIA Vera CPU server\"; earlier deliveries to Oracle Cloud Infrastructure, Anthropic, OpenAI and SpaceXAI. Replaces the search-summary basis for Vera at AWS"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://cug.org/proceedings/cug2025_proceedings/includes/files/pap139s2-file1.pdf",
+  "label": "Green et al., Cray User Group 2025: Evaluation of the NVIDIA Grace Superchip in the HPE/Cray XD Isambard 3 supercomputer (six racks of 64 XD224 servers, 256 GB LPDDR5X per node, 240 GB usable)",
+  "publisher": "cug.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "PDF text (mutool). \"Isambard 3 consists of 6 racks of 64 XD224 servers each, for a total of 384 nodes\"; 55,296 cores; \"256GB of LP-DDR (240GB useable)\" per node, so Isambard uses the 240 GB option and not the trace's 480 GB; L3 114 MB per CPU, 228 MB per Superchip. Previously read only as a search summary"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth",
   "label": "NVIDIA developer blog, 2023: Grace CPU Superchip architecture in depth (co-packaged LPDDR5X with ECC, 500 W TDP with memory, one-eighth the power per GB/s vs eight-channel DDR5)",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text, published January 20, 2023. \"LPDDR5X with ECC, co-packaged\"; \"500 W TDP with memory, 12 V supply\"; \"up to 53% more bandwidth at one-eighth the power per gigabyte per second\" against an eight-channel DDR5 design; L3 234 MB per superchip (117 MB per processor is a division); 8x PCIe Gen 5 x16, 128 lanes; \"2x the density of a typical DIMM-based design\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://ir.supermicro.com/news/news-details/2023/Supermicro-Starts-Shipments-of-NVIDIA-GH200-Grace-Hopper-Superchip-Based-Servers-the-Industrys-First-Family-of-NVIDIA-MGX-Systems/default.aspx",
+  "label": "Supermicro press release, October 18, 2023: shipments begin for its NVIDIA MGX family, which lists Grace CPU Superchip servers",
+  "publisher": "ir.supermicro.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Verbatim quotations requested from a summarising fetch (supermicro.com returned 403 to a direct download). Dateline \"SAN JOSE, Calif., Oct. 18, 2023\"; headline \"Supermicro Starts Shipments of NVIDIA GH200 Grace Hopper Superchip-Based Servers, the Industry's First Family of NVIDIA MGX Systems\"; family lists \"ARS-121L-DNR – 2 NVIDIA Grace CPU Superchips in each of 2 Nodes\". The other half of the basis for \"shipping since 2023\"; it does not say which models shipped first"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-and-oracle-expand-nvidia-vera-rubin-to-multi-gigawatt-scale-and-bring-nvidia-vera-cpu-to-oracle-cloud-infrastructure",
+  "label": "NVIDIA and Oracle press release, October 27, 2026: Vera CPUs generally available on Oracle Cloud Infrastructure",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text. October 27, 2026: \"general availability of NVIDIA Vera Rubin NVL72 and NVIDIA Vera CPUs on OCI\". No mention of limited regions or of OCI being first. Replaces the search-summary basis"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -15,9 +73,11 @@
   "url": "https://nvidianews.nvidia.com/news/nvidia-grace-drives-wave-of-new-energy-efficient-arm-supercomputers",
   "label": "NVIDIA press release, May 21, 2023: Isambard 3, 384 Grace CPU Superchips in under 270 kW",
   "publisher": "nvidianews.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text. May 21, 2023; 384 Grace CPU Superchips; \"about 2.7 petaflops of FP64 peak performance\"; \"less than 270 kilowatts\"; \"expected to deliver 6x the performance and energy efficiency of Isambard 2\"; \"among the world's three greenest non-accelerated supercomputers\"; built by Hewlett Packard Enterprise"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -27,9 +87,25 @@
   "url": "https://nvidianews.nvidia.com/news/nvidia-launches-vera-cpu-purpose-built-for-agentic-ai",
   "label": "NVIDIA press release, March 16, 2026: Vera CPU, 88 Olympus cores, up to 1.2 TB/s LPDDR5X, in full production, partners in the second half of 2026",
   "publisher": "nvidianews.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text. March 16, 2026; 88 custom Olympus cores, two tasks per core; LPDDR5X \"up to 1.2 TB/s of bandwidth — twice the bandwidth and at half the power compared with general-purpose CPUs\"; rack of 256 liquid-cooled Vera CPUs; dual and single-socket partner servers; \"in full production and will be available from partners in the second half of this year\". Does not mention SOCAMM"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://web.archive.org/web/20251029203700/https://www.amax.com/content/files/2023/12/NVIDIA_Grace_CPU_Superchip_Datasheet.pdf",
+  "label": "NVIDIA: Grace CPU Superchip datasheet, October 2023, archived copy of a reseller mirror (co-packaged memory's provisioning and error detection eliminate the need to service or replace failed memory in the field; 500 W module; 234 MB L3)",
+  "publisher": "nvidia.com (via web.archive.org copy of amax.com)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "PDF text (mutool) of NVIDIA's October 2023 datasheet, from an Internet Archive capture of a reseller mirror. \"The co-packaged memory employs a novel provisioning and error-detection technique, which eliminates the need to service or replace failed memory in the field\": contradicts the premise of the trace's fault, now stated in the fault and swap steps, tour, catalog and anatomy. Also \"500W module (CPU + memory)\", L3 234MB, \"twice the performance per watt of the latest conventional x86-64 platforms\", \"Preliminary Product Specifications\""
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -37,11 +113,13 @@
  },
  {
   "url": "https://www.insidedeeptech.com/socamm-lpddr5x-ai-server-memory-full-guide/",
-  "label": "Inside Deep Tech: SOCAMM guide (Vera's LPDDR5X on removable SOCAMM2 modules; Grace's memory described as soldered)",
+  "label": "Inside Deep Tech, September 2026: SOCAMM guide (third-party; Grace's memory described as soldered, a bad package as a board event)",
   "publisher": "insidedeeptech.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text, published September 8, 2026. Third-party. \"Soldered LPDDR5X solved Grace-class bandwidth and power... When a package fails... the board leaves with it\"; \"a bad package is a board event\". Agrees with the twin's reading of the service unit; it is not NVIDIA documentation. Its SOCAMM2 naming and eight-modules-per-CPU detail are not used"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -51,9 +129,39 @@
   "url": "https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/",
   "label": "NVIDIA: Grace CPU Superchip product page (cores, cache, LPDDR5X sizes and bandwidth, 500 W, 16 W per 500 GB/s, one-fifth of DDR5, PCIe)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text. 144 Neoverse V2 cores as 2 x 72; 240/480/960 GB; \"Up to 1024 GB/s for 240GB, 480GB\" and \"Up to 768 GB/s for 960GB\"; \"up to 500 GB/s in only about 16W, approximately one fifth the power of conventional DDR5 memory\"; \"requiring only 500W for the CPU and memory\"; L3 114 MB (C1) and 228 MB (Superchip); NVLink-C2C up to 900 GB/s; up to 8x PCIe Gen 5 x16; C1 configurable 140W to 250W; \"2x the performance per watt\" against leading servers"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/vera-cpu/",
+  "label": "NVIDIA: Vera CPU product page (LPDDR5X on SOCAMM, detachable and field-replaceable modules with upgradable capacity; up to 1.5 TB)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text. \"NVIDIA Vera pairs LPDDR5X memory with SOCAMM, detachable, field-replaceable modules that deliver low-power (LP) efficiency with server-class flexibility and upgradable capacity\"; \"up to 1.5 TB of memory\". Replaces the third-party and press basis for Vera on SOCAMM"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/micron-socamm-memory-powers-next-gen-nvidia-grace-gb300-servers/",
+  "label": "ServeTheHome, March 24, 2025: Micron SOCAMM beside Grace processors on GB300 boards at GTC 2025",
+  "publisher": "servethehome.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text, March 24, 2025. GB300 boards shown at GTC 2025 with Micron SOCAMM modules beside the Grace CPUs; GB200 boards have LPDDR5X \"mounted on the PCB\". Added: the slot came back within Grace's generation"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -63,9 +171,25 @@
   "url": "https://www.servethehome.com/nvidia-notches-a-modest-grace-superchip-win-at-isc-2023-arm-hpe/",
   "label": "ServeTheHome: Isambard 3 at ISC 2023 (144 cores per Superchip, about 700 W each all-in by the author's estimate)",
   "publisher": "servethehome.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text, May 22, 2023. \"around 700W/super chip all-in with networking\"; ~144 cores each, over 55,000 cores"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/news/nvidia-ceo-jensen-huang-grace-delay",
+  "label": "Tom's Hardware, March 22, 2023: NVIDIA says Grace systems ship in the second half of 2023; Grace in production and sampling",
+  "publisher": "tomshardware.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw page text, March 22, 2023. NVIDIA's \"announcement that systems will now ship in the second half of this year\"; Huang: \"Grace and Grace Hopper are both in production\"; customers being sampled. Half of the basis for \"shipping since 2023\""
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

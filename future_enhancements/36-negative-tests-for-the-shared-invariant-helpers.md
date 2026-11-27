@@ -2,7 +2,7 @@
 
 - **Category:** Verification
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-11-27 — 144 negative cases and a mutation test (216 mutants, 0 survivors) in the normal suite; five vacuous or skippable checks fixed in `twinkit/testing.py`.
 
 ## Problem
 

@@ -252,9 +252,10 @@ def build_tour(anatomy: KitAnatomy) -> Tour:
                 ),
                 standard=(
                     "One command: sudo nvpmodel -m 1. Row 1 of the Super "
-                    "table is applied live; both rows power-gate the same "
-                    "GPU cores, which is the case NVIDIA documents as "
-                    "needing no reboot. The budget goes from 15 to 25 W, "
+                    "table is applied live; NVIDIA's file gives both rows "
+                    "the same GPU power-gating mask, and the reboot NVIDIA "
+                    "documents is for a mask that differs. The budget goes "
+                    "from 15 to 25 W, "
                     "the GPU cap from 612 to 918 MHz, and the memory "
                     "controller from 2,133 to 3,199 MHz, which NVIDIA "
                     "quotes as 68 to 102 GB/s. The CPU cap falls from "

@@ -97,6 +97,7 @@ def test_the_frame_warp_beat_is_pinned_to_the_epilogue_and_says_its_status():
         body = client.get(f"/api/tour?level={level}").json()
         script = next(s["script"] for s in body["tour"]["steps"] if s["id"] == beat.id)
         assert "2026" in script, level
+        assert "November" in script, level
         assert "NVIDIA" in script, level
 
 

@@ -57,9 +57,11 @@ PROFILES = {
 }
 
 #: Where each profile may start, in memory-slice positions. These are the
-#: placements the MIG guide prints for an A100 (``nvidia-smi mig -lgipp``);
-#: the H100 table gives the same instance counts per profile, and the guide
-#: shows the H100 placements only as a diagram.
+#: placements the MIG guide prints for an A100 (``nvidia-smi mig -lgipp``).
+#: NVIDIA prints no such listing for an H100: its H100 table gives the same
+#: instance counts per profile, and its H100 diagram (h100-profiles-v1.png,
+#: config 12) lists 2 + 2 + 2 + 1 SM slices as supported. Scaleway's
+#: documentation shows the identical listing taken on an H100 PCIe.
 PLACEMENTS = {
     "1g.10gb": (0, 1, 2, 3, 4, 5, 6),
     "1g.20gb": (0, 2, 4, 6),

@@ -65,24 +65,39 @@ CONSTANTS: dict[str, Constant] = {
         value=0.5, unit="fraction",
         source="Design choice (docs/COMPOSITION_DESIGN.md section 4, C2).",
         estimated=False,
-        blurb="Each closed-loop iteration moves the carried cap half way to the new value.",
+        blurb="Each closed-loop iteration moves the carried cap, and the coolant supply "
+              "series handed to the rack, half way to the new value.",
     ),
     "fixed_point_max_iter": Constant(
-        value=48, unit="iterations",
+        value=64, unit="iterations",
         source="Design choice (docs/COMPOSITION_DESIGN.md section 4, C2), raised from the "
-               "design's 12 to cover the whole range PhysicsCDU accepts: the map still "
-               "contracts on 45 °C facility water, only far more slowly, and the worst valid "
-               "day measured took 37 passes. compose/tests/test_edges.py pins that.",
+               "design's 12 to cover the whole range PhysicsCDU accepts. Raised again from "
+               "48 in November 2026, when PhysicsCDU's silicon target moved from 63 °C to a "
+               "published-range 85 °C: on warm water the rack's own 65 °C coolant-return "
+               "throttle now acts before the CDU's cap, the loop settles onto a throttling "
+               "sawtooth instead of a steady cap, and it needs 20 to 40 passes on facility "
+               "water from 26 to 45 °C (45 on the factory's bad day). "
+               "compose/tests/test_edges.py pins the headroom.",
         estimated=False,
         blurb="The closed loop stops here whether or not it has settled, and says which. "
-              "The preset days settle in one to five passes; the cap is sized for the "
-              "hottest facility water the CDU model accepts.",
+              "A design day settles in one pass and the preset warm-water day in 26; the "
+              "cap is sized for the hottest facility water the CDU model accepts.",
     ),
     "fixed_point_tol": Constant(
         value=0.005, unit="relative",
         source="Design choice (docs/COMPOSITION_DESIGN.md section 4, C2).",
         estimated=False,
         blurb="The loop has settled when run-integrated liquid energy moves less than this.",
+    ),
+    "fixed_point_supply_tol_c": Constant(
+        value=0.5, unit="°C",
+        source="Design choice, November 2026: the supply the rack was handed and the supply "
+               "the CDU then produced must agree this closely before the loop may call "
+               "itself settled. It is the allowance the C2 seam already gave a settled "
+               "loop (compose/tests/test_seam_integrity.py), made a condition of settling.",
+        estimated=False,
+        blurb="The closed loop has not settled while the coolant supply the rack ran on "
+              "differs from the CDU's by more than this on any tick.",
     ),
     "heatwave_days_per_year": Constant(
         value=12, unit="days per site-year",

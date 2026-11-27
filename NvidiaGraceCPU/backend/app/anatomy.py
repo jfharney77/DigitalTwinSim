@@ -58,7 +58,11 @@ _MEM_DESC = (
     "DDR5, and up to 1,024 GB/s for the Superchip at 240 or 480 GB (up to "
     "768 GB/s at 960 GB). The price is in what is missing. There is no "
     "slot, so no memory can be added after purchase, and a failed memory "
-    "device cannot be exchanged on its own. The drawing shows two banks "
+    "device cannot be exchanged on its own. NVIDIA's datasheet answers "
+    "the second point with a design claim, that provisioning and error "
+    "detection in the co-packaged memory eliminate the need to service "
+    "or replace failed memory in the field; the trace's fault is the "
+    "case outside that claim. The drawing shows two banks "
     "per processor to make the position clear; the number of memory "
     "packages on a real module is not given in the NVIDIA sources this "
     "twin read."
@@ -85,8 +89,9 @@ _CPU_DESC = (
     "One of the module's two Grace processors: 72 Arm Neoverse V2 cores, "
     "each with 64 KB instruction and data caches and 1 MB of second-level "
     "cache, on a mesh NVIDIA calls the Scalable Coherency Fabric. NVIDIA's "
-    "product page lists 114 MB of shared third-level cache per processor; "
-    "its 2023 architecture post said 117 MB. The two processors on the "
+    "product page lists 114 MB of shared third-level cache per processor "
+    "(228 MB per Superchip); its 2023 architecture post and datasheet said "
+    "234 MB per Superchip, which is 117 MB each. The two processors on the "
     "module give 144 cores, which NVIDIA sizes against a two-socket x86 "
     "server. The processor has no memory channels leaving the module: its "
     "LPDDR5X sits beside it, drawn here as the two banks on either side. "
@@ -100,7 +105,7 @@ ANATOMY = NodeAnatomy(
     name="NVIDIA Grace CPU Superchip · 144 cores with their memory on the module",
     vendor="NVIDIA",
     form_factor="One processor module in a CPU-only server node (node layout illustrative)",
-    generation="Grace (Arm Neoverse V2), shipping since 2023; successor Vera announced in full production March 2026",
+    generation="Grace (Arm Neoverse V2), shipping since 2023; successor Vera announced in full production March 2026, generally available on Oracle's cloud since October 27, 2026",
     year=2023,
     width=100,
     height=60,
@@ -181,8 +186,13 @@ ANATOMY = NodeAnatomy(
             "illustrative. NVIDIA's broader claim of twice the "
             "performance per watt against x86 servers is not modelled. "
             "The successor, the Vera CPU, was announced as in full "
-            "production in March 2026, and press coverage reports it "
-            "carrying LPDDR5X on removable SOCAMM modules."
+            "production in March 2026, and NVIDIA's Vera page puts "
+            "its LPDDR5X on SOCAMM, detachable and field-replaceable "
+            "modules. One caution on the fault: NVIDIA's datasheet says "
+            "the co-packaged memory's provisioning and error detection "
+            "eliminate the need to service or replace failed memory in "
+            "the field, so the fault here is the case NVIDIA's claim "
+            "does not cover."
         ),
         technical=(
             "Grace CPU Superchip: 2 x 72 Neoverse V2 on one module, "
@@ -202,15 +212,19 @@ ANATOMY = NodeAnatomy(
             "figures, DIMM sizes, fault and service times are "
             "illustrative; NVIDIA's 2x perf/W claim vs x86 is not "
             "modelled. Successor: Vera, 88 Olympus cores, up to 1.2 TB/s "
-            "LPDDR5X, full production announced March 2026, reported on "
-            "SOCAMM modules."
+            "LPDDR5X, full production announced March 2026, on "
+            "field-replaceable SOCAMM modules (NVIDIA). NVIDIA's "
+            "datasheet claims memory provisioning and error detection "
+            "eliminate field memory service; the fault step is the case "
+            "outside that claim."
         ),
         expert=(
             "Grace CPU Superchip: 2 x 72 V2, LPDDR5X+ECC co-packaged, "
             "500 W with memory (NVIDIA). Model: 32 W memory vs 160 W in "
             "DIMMs at NVIDIA's 5x; 600 vs 728 W nodes; 33 vs 27 in 20 kW "
             "(illustrative). dimmSlots 0, upgradable 0, service unit = "
-            "module. Vera follows, reportedly on SOCAMM."
+            "module (twin's reading; NVIDIA's datasheet says no field "
+            "memory service is needed). Vera follows on SOCAMM."
         ),
     ),
     regions=[
@@ -349,7 +363,8 @@ ANATOMY = NodeAnatomy(
         ),
     ],
     stats=[
-        Stat(label="Status", value="Shipping since 2023. Successor Vera: in full production per NVIDIA, March 2026"),
+        Stat(label="Status", value="Shipping since 2023. Successor Vera: in full production per NVIDIA, March 2026; generally available on Oracle's cloud, October 27, 2026"),
+        Stat(label="Memory service", value="NVIDIA's datasheet: provisioning and error detection eliminate the need to service or replace failed memory in the field. The trace's fault is the case outside that claim"),
         Stat(label="Cores", value="144 Arm Neoverse V2, as two 72-core processors on one module (NVIDIA)"),
         Stat(label="Memory", value="LPDDR5X with ECC, co-packaged: 240, 480 or 960 GB (NVIDIA)"),
         Stat(label="Memory bandwidth", value="Up to 1,024 GB/s at 240 or 480 GB; up to 768 GB/s at 960 GB (NVIDIA)"),
@@ -384,8 +399,40 @@ ANATOMY = NodeAnatomy(
             url="https://nvidianews.nvidia.com/news/nvidia-launches-vera-cpu-purpose-built-for-agentic-ai",
         ),
         SourceLink(
-            label="Inside Deep Tech: SOCAMM guide (Vera's LPDDR5X on removable SOCAMM2 modules; Grace's memory described as soldered)",
+            label="Inside Deep Tech, September 2026: SOCAMM guide (third-party; Grace's memory described as soldered, a bad package as a board event)",
             url="https://www.insidedeeptech.com/socamm-lpddr5x-ai-server-memory-full-guide/",
+        ),
+        SourceLink(
+            label="NVIDIA: Grace CPU Superchip datasheet, October 2023, archived copy of a reseller mirror (co-packaged memory's provisioning and error detection eliminate the need to service or replace failed memory in the field; 500 W module; 234 MB L3)",
+            url="https://web.archive.org/web/20251029203700/https://www.amax.com/content/files/2023/12/NVIDIA_Grace_CPU_Superchip_Datasheet.pdf",
+        ),
+        SourceLink(
+            label="NVIDIA: Vera CPU product page (LPDDR5X on SOCAMM, detachable and field-replaceable modules with upgradable capacity; up to 1.5 TB)",
+            url="https://www.nvidia.com/en-us/data-center/vera-cpu/",
+        ),
+        SourceLink(
+            label="NVIDIA and Oracle press release, October 27, 2026: Vera CPUs generally available on Oracle Cloud Infrastructure",
+            url="https://nvidianews.nvidia.com/news/nvidia-and-oracle-expand-nvidia-vera-rubin-to-multi-gigawatt-scale-and-bring-nvidia-vera-cpu-to-oracle-cloud-infrastructure",
+        ),
+        SourceLink(
+            label="NVIDIA blog, August 27, 2026: Vera shipping; first Vera CPU server delivered to AWS, after Oracle, Anthropic, OpenAI and SpaceXAI",
+            url="https://blogs.nvidia.com/blog/vera-cpu-delivery/",
+        ),
+        SourceLink(
+            label="ServeTheHome, March 24, 2025: Micron SOCAMM beside Grace processors on GB300 boards at GTC 2025",
+            url="https://www.servethehome.com/micron-socamm-memory-powers-next-gen-nvidia-grace-gb300-servers/",
+        ),
+        SourceLink(
+            label="Green et al., Cray User Group 2025: Evaluation of the NVIDIA Grace Superchip in the HPE/Cray XD Isambard 3 supercomputer (six racks of 64 XD224 servers, 256 GB LPDDR5X per node, 240 GB usable)",
+            url="https://cug.org/proceedings/cug2025_proceedings/includes/files/pap139s2-file1.pdf",
+        ),
+        SourceLink(
+            label="Tom's Hardware, March 22, 2023: NVIDIA says Grace systems ship in the second half of 2023; Grace in production and sampling",
+            url="https://www.tomshardware.com/news/nvidia-ceo-jensen-huang-grace-delay",
+        ),
+        SourceLink(
+            label="Supermicro press release, October 18, 2023: shipments begin for its NVIDIA MGX family, which lists Grace CPU Superchip servers",
+            url="https://ir.supermicro.com/news/news-details/2023/Supermicro-Starts-Shipments-of-NVIDIA-GH200-Grace-Hopper-Superchip-Based-Servers-the-Industrys-First-Family-of-NVIDIA-MGX-Systems/default.aspx",
         ),
     ],
 )

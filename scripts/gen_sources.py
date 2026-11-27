@@ -183,6 +183,11 @@ def report() -> str:
 
 
 def main() -> int:
+    known = {"--check", "--report"}
+    if set(sys.argv[1:]) - known:
+        # An unknown flag (or --help) must never fall through to a write.
+        print(__doc__)
+        return 0 if {"-h", "--help"} & set(sys.argv[1:]) else 2
     if "--report" in sys.argv:
         print(report())
         return 0

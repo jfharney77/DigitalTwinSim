@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://datacenterdynamics.com/en/news/accelsius-tests-ability-to-cool-4500-watt-chips",
+  "label": null,
+  "publisher": "datacenterdynamics.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "chip_trip_c: 'Nvidia's thermal throttle limit (~87 °C)', as reported from an Accelsius test; the page returned 403 and was not opened"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.ashrae.org/file%20library/technical%20resources/bookstore/emergence-and-expansion-of-liquid-cooling-in-mainstream-data-centers_wp.pdf",
   "label": null,
   "publisher": "ashrae.org",
@@ -53,6 +66,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/msi-xpertstation-ws300-thermals-why-a-1300w-gb300-does-not-throttle-on-a-desk",
+  "label": null,
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "r_chip_k_per_kw: MSI bench curves for a GB300 GPU cold plate, 0.031 / 0.017 / 0.012 °C/W at 0.3 / 1.5 / 3 L/min",
+   "r_chip_k_per_kw: ~995 W die at 60 °C on coolant entering at 37 °C and leaving at 47 °C",
+   "chip_trip_c: clocks hold until the die is 'well into the 80s' (unsourced general statement in the review)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  }
 ]

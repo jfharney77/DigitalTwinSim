@@ -3,9 +3,13 @@
   "url": "https://developer.nvidia.com/blog/nvidia-open-sources-runai-scheduler-to-foster-community-collaboration/",
   "label": "NVIDIA Developer Blog, April 1, 2025 — NVIDIA open sources Run:ai Scheduler (KAI Scheduler, Apache 2.0)",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "KAI Scheduler announced April 1, 2025 under Apache 2.0",
+   "Queue properties: quota, over-quota weight, limit, queue priority",
+   "Cycle: snapshot, fair-share computation, then allocate, consolidation, reclaim, preempt"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -14,53 +18,182 @@
   "url": "https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/",
   "label": "NVIDIA Developer Blog, October 13, 2026 — NVIDIA Run:ai is now open source as part of the NVIDIA DSX AI Factory Platform",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Full Run:ai platform announced as open source on October 13, 2026",
+   "Community Product on NGC with a Helm chart; no subscription, no enterprise support; NGC download needs NVIDIA's licence agreement",
+   "Supported offerings continue: standalone, Mission Control, AI Enterprise, select marketplaces",
+   "Four separable components: KAI Scheduler, GPU Fractioning Operator, KAI Resource Management, Workload Map",
+   "Proprietary fractions implementation retired in favour of CUDA 13.4"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/resource-optimization/gpu-fractions/compute-modes",
+  "label": "NVIDIA Run:ai docs, self-hosted 3.0 — GPU compute modes (time-slicing and SM-sharing)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Two compute modes in 3.0: time-slicing (default) and SM-sharing"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/resource-optimization/gpu-fractions/memory-fractions",
+  "label": "NVIDIA Run:ai docs, self-hosted 3.0 — GPU memory fractions (CUDA-based from 3.0)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Requested GPU memory size is enforced per workload",
+   "From 3.0 enforcement is by CUDA (13.4+, driver r615+, GPU Operator 26.7.1+), replacing the proprietary implementation",
+   "Compute is a separate setting"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/scheduling/concepts-and-principles",
+  "label": "NVIDIA Run:ai docs, self-hosted 3.0 — The Scheduler: concepts and principles (deserved quota, over quota, limit, non-preemptible in quota only)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Deserved quota, over quota, over-quota weight, limit (Unlimited by default)",
+   "PriorityClass >= 100 non-preemptible, < 100 preemptible when no policy is set",
+   "Non-preemptible workloads scheduled only in quota and never preempted",
+   "Queue per project/node pool and department/node pool",
+   "Bin-pack or spread per node pool; node first, then device",
+   "Time-based fairshare applies only to over-quota resources"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/scheduling/how-the-scheduler-works",
+  "label": "NVIDIA Run:ai docs, self-hosted 3.0 — How the Scheduler works (in-quota before over quota, fairshare, reclaim and preempt, gang scheduling)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "In-quota requests are allocated before any over-quota resources",
+   "Only preemptible workloads use over-quota resources",
+   "Order tried for an entitled workload: consolidation, reclaim, preempt within the queue",
+   "Reclaim acts between projects and rests on fairness, not workload priority",
+   "Gang: all pods bound together or all pending, retried next cycle",
+   "Fairshare example: 3 of 6 weight units of 20 unused GPUs = 10",
+   "Weight follows quota when the over-quota weight setting is off"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/scheduling/workload-priority-control",
+  "label": "NVIDIA Run:ai docs, self-hosted 3.0 — Workload priority and preemption (default priority and preemptibility per workload type; semi-preemptible)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Priority values: low 40, high 125, very-high 150",
+   "Defaults: build high non-preemptible, train low preemptible, deploy very-high non-preemptible",
+   "Semi-preemptible mode (3.0)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/workloads-in-nvidia-run-ai/using-training/checkpointing-preemptible-workloads",
+  "label": "NVIDIA Run:ai docs, self-hosted 3.0 — Best practices: checkpointing preemptible training workloads",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "30 seconds by default to save on the exit signal, configurable up to 5 minutes",
+   "Grace period mechanism for standard and distributed training (no figure given)",
+   "Shared network storage for checkpoints",
+   "Preempted workloads resume automatically and rerun the same startup script"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/dsx-ai-factory/run-ai",
+  "label": "GitHub — dsx-ai-factory/run-ai (the open source Run:ai platform: Apache 2.0 LICENSE, release branch 3.0)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Repository exists; LICENSE is Apache 2.0",
+   "Release branch 3.0; 3.0.0 on September 7, 2026; 3.0.26 on November 16, 2026",
+   "Scheduler extends native Kubernetes scheduling rather than replacing it"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://github.com/kai-scheduler/KAI-Scheduler",
-  "label": "GitHub — kai-scheduler/KAI-Scheduler (licence, CNCF Sandbox status, feature list)",
+  "label": "GitHub — kai-scheduler/KAI-Scheduler (licence, CNCF Sandbox status, feature list; reclaim rules and victim order in docs/ and pkg/scheduler)",
   "publisher": "github.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Apache 2.0 licence; CNCF Sandbox project",
+   "Reclaim conditions: different queues, preemptible victim, victim queue above fair share or quota",
+   "Victim order: reverse queue order, lowest workload priority, most recently created",
+   "Version 0.19.0 on November 11, 2026"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://run-ai-docs.nvidia.com/saas/platform-management/runai-scheduler/scheduling/workload-priority-control",
-  "label": "NVIDIA Run:ai docs — Workload priority and preemption (default priority and preemptibility per workload type)",
+  "url": "https://run-ai-docs.nvidia.com/self-hosted/platform-management/runai-scheduler/resource-optimization/fractions",
+  "label": "NVIDIA Run:ai docs, 2.26 — GPU fractions (the earlier, proprietary implementation; fractions and MIG not on one node)",
   "publisher": "run-ai-docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "2.26: fractions control memory, not compute",
+   "2.26: GPU fractions and MIG mode cannot be used on the same node"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://run-ai-docs.nvidia.com/saas/workloads-in-nvidia-run-ai/using-training/checkpointing-preemptible-workloads",
-  "label": "NVIDIA Run:ai docs — Best practices: checkpointing preemptible training workloads",
+  "url": "https://run-ai-docs.nvidia.com/self-hosted/platform-management/runai-scheduler/resource-optimization/time-slicing",
+  "label": "NVIDIA Run:ai docs, 2.26 — GPU time-slicing (strict and fair modes, absent from the 3.0 pages)",
   "publisher": "run-ai-docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "2.26: strict and fair time-slicing modes"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://run-ai-docs.nvidia.com/self-hosted/",
-  "label": null,
-  "publisher": "run-ai-docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "url": "https://www.cncf.io/projects/kai-scheduler/",
+  "label": "CNCF — KAI Scheduler project page (accepted December 21, 2025 at the Sandbox maturity level)",
+  "publisher": "cncf.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "KAI Scheduler accepted to CNCF on December 21, 2025 at the Sandbox maturity level"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

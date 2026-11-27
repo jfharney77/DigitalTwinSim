@@ -29,3 +29,6 @@ e2e/playwright-report/
 # Static hosting (docs/STATIC_HOSTING.md): generated per-twin builds and the assembled site
 dist-static/
 /site/
+
+# Image pipeline (docs/IMAGE_PIPELINE.md): downloaded originals, kept out of the repo
+tools/images/.cache/

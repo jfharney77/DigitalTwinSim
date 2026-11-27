@@ -1,0 +1,113 @@
+/* PhotoKey: the photograph and the twin's schematic side by side. Dell
+   clean-design skin: flat, Roboto, 2-4px radii; no eyebrow text, no divider
+   rules, no highlighted text. Every colour falls back so the component also
+   renders outside `.app.dell`. */
+
+.pk {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 12px 20px;
+  align-items: start;
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+}
+@media (max-width: 1100px) {
+  .pk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pk-photo {
+  margin: 0;
+  min-width: 0;
+}
+.pk-frame {
+  position: relative;
+  line-height: 0;
+  border: 1px solid var(--dell-border, #d2d2d2);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.pk-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pk-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A hotspot at rest is a faint two-tone trace, enough to show the photo can
+   be pointed at. Active (hover, focus, or the same region pointed at in the
+   schematic) it becomes the full outline: dark under light. */
+.pk-hotspot {
+  cursor: pointer;
+  outline: none;
+}
+.pk-hotspot polygon {
+  fill: transparent;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  pointer-events: all;
+}
+.pk-dark {
+  stroke: #0b1220;
+  stroke-width: 3px;
+  stroke-opacity: 0.25;
+}
+.pk-light {
+  stroke: #fff;
+  stroke-width: 1px;
+  stroke-opacity: 0.55;
+}
+.pk-on .pk-dark,
+.pk-hotspot:focus-visible .pk-dark {
+  stroke-width: 7px;
+  stroke-opacity: 1;
+}
+.pk-on .pk-light,
+.pk-hotspot:focus-visible .pk-light {
+  stroke-width: 3px;
+  stroke-opacity: 1;
+  fill: rgba(255, 255, 255, 0.14);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pk-hotspot polygon {
+    transition: stroke-opacity 120ms, stroke-width 120ms;
+  }
+}
+
+.pk-photo figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-text, #161616);
+}
+.pk-credit {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--dell-muted, #636363);
+}
+
+.pk-schematic {
+  min-width: 0;
+}
+.pk-schematic > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pk-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-muted, #636363);
+}

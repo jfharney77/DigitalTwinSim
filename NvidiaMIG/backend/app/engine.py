@@ -616,7 +616,9 @@ def _script() -> list[dict]:
                     "application crashes stay in one process. And MIG's "
                     "isolation has an edge: for an uncontained memory "
                     "error (Xid 95) with MIG enabled, NVIDIA's guidance is "
-                    "to drain the other instances and reset the GPU."
+                    "to drain the other instances and reset the GPU. "
+                    "NVIDIA's table labels that entry \"A100 only\"; "
+                    "carrying it to an H100 is this twin's reading."
                 ),
                 technical=(
                     "GI 2's application faults; its contexts are torn "

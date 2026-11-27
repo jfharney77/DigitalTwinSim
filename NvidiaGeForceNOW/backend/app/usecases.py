@@ -48,7 +48,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="network", option_id="wired-ethernet", qty=1,
                         rationale="A cable keeps the downlink's entry at its minimum and the queue empty."),
             UseCaseItem(category_id="device", option_id="pc-mac-app", qty=1,
-                        rationale="The native app is the only client NVIDIA lists for 4K at 120 fps."),
+                        rationale="NVIDIA lists 4K at 120 fps for the native computer apps and supported smart TVs."),
             UseCaseItem(category_id="library", option_id="ready-to-play", qty=1,
                         rationale="No install on either side."),
             UseCaseItem(category_id="session-limits", option_id="monthly-100-hours", qty=1,
@@ -76,9 +76,9 @@ USE_CASES: list[UseCase] = [
                 "per second. A frame interval falls from 8.3 ms to 2.8, "
                 "so the waits to render and to display shrink, and Reflex "
                 "stops a click from queueing behind a frame already "
-                "being drawn. Press coverage reports about 30 ms "
-                "click-to-pixel in this mode; NVIDIA's own statement is "
-                "that most players see under 30 ms of network latency."
+                "being drawn. NVIDIA claims click-to-pixel times as low "
+                "as 30 ms in this mode, and separately that most players "
+                "see under 30 ms of network latency."
             ),
             (
                 "The lesson of the ledger is sharper here than in the 4K "
@@ -110,7 +110,7 @@ USE_CASES: list[UseCase] = [
                         rationale="The native app, and a 360 Hz display to show the frames."),
         ],
         outcomes=[
-            Stat(label="Click-to-pixel in this mode (as reported by press)", value="About 30 ms"),
+            Stat(label="Click-to-pixel in this mode (NVIDIA's claim)", value="As low as 30 ms"),
             Stat(label="Connection NVIDIA asks for", value="55 Mbit/s"),
             Stat(label="Frame interval", value="2.8 ms at 360 fps, against 8.3 ms at 120"),
             Stat(label="What decides the result", value="Network distance to the data center"),
@@ -151,7 +151,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="membership", option_id="ultimate", qty=1,
                         rationale="Handheld modes above 60 fps need Ultimate (NVIDIA)."),
             UseCaseItem(category_id="rig", option_id="rtx-4080-class", qty=1,
-                        rationale="Away from home the nearest data center may not have a 5080-class rig free; the fallback is reported."),
+                        rationale="Away from home the nearest data center may not have a 5080-class rig free; NVIDIA's terms give the next available rig type."),
             UseCaseItem(category_id="stream-mode", option_id="1080p-60", qty=1,
                         rationale="The mode the stream can hold when the hotel's network is busy."),
             UseCaseItem(category_id="network", option_id="wifi-5ghz", qty=1,

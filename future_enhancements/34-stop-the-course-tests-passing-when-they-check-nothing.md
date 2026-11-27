@@ -2,7 +2,7 @@
 
 - **Category:** Verification
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-11-27 — ten vacuous paths fixed; twins are read in-process; the suite prints what it compared and `LEARN_REQUIRE_TRACES=1` is set in CI.
 
 ## Problem
 

@@ -155,9 +155,10 @@ def test_assembly_time_is_exact_arithmetic():
 
 
 def test_the_fitted_totals_land_on_nvidias_published_times():
-    """Five minutes for this tray and about 100 minutes for the GB300 tray
-    are NVIDIA's figures; the constants are fitted to them, and the ratio
-    is NVIDIA's 'up to 20x'."""
+    """Five minutes for this tray is NVIDIA's figure and about 100 minutes
+    for the GB300 tray is StorageReview's report of NVIDIA's CES 2026
+    launch; the constants are fitted to them, and the ratio matches
+    NVIDIA's 'up to 20x'."""
     a = arithmetic()
     assert a.assembly_seconds == 5 * 60
     assert a.cf_assembly_seconds == 100 * 60

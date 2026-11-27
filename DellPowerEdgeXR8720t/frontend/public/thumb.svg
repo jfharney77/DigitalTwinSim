@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeXR8720t anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="14" y="32.8" width="292" height="134.3" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="101.6" y="65" width="58.4" height="70.1" rx="2" fill="#4f9cf0"/>
+<rect x="101.6" y="35.8" width="87.6" height="20.4" rx="2" fill="#9b7bea"/>
+<rect x="101.6" y="143.8" width="87.6" height="20.4" rx="2" fill="#9b7bea"/>
+<rect x="14" y="53.3" width="35" height="29.2" rx="2" fill="#35b8a6"/>
+<rect x="14" y="85.4" width="35" height="29.2" rx="2" fill="#35b8a6"/>
+<rect x="14" y="117.5" width="35" height="29.2" rx="2" fill="#35b8a6"/>
+<rect x="206.7" y="35.8" width="40.9" height="23.4" rx="2" fill="#e0a33a"/>
+<rect x="288.5" y="73.7" width="17.5" height="52.6" rx="2" fill="#e36a5c"/>
+<rect x="162.9" y="82.5" width="26.3" height="35" rx="2" fill="#4f9cf0"/>
+<rect x="259.3" y="35.8" width="23.4" height="29.2" rx="2" fill="#5cc8e8"/>
+<rect x="259.3" y="67.9" width="23.4" height="29.2" rx="2" fill="#5cc8e8"/>
+<rect x="259.3" y="100" width="23.4" height="29.2" rx="2" fill="#5cc8e8"/>
+<rect x="259.3" y="132.1" width="23.4" height="29.2" rx="2" fill="#5cc8e8"/>
+<rect x="14" y="32.8" width="35" height="17.5" rx="2" fill="#5b6878"/>
+<rect x="14" y="149.6" width="35" height="17.5" rx="2" fill="#9aa7b5"/>
+</g>
+</svg>

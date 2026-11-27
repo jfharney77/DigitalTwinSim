@@ -215,8 +215,11 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
                     "a remote key. NVIDIA's name for registering GPU memory "
                     "this way is GPUDirect RDMA. It is the longest stage of "
                     "the trace, an illustrative 1.5 seconds against 0.64 "
-                    "for the transfer, and pinned memory stays unavailable "
-                    "to anything else until it is deregistered."
+                    "for the transfer. That figure is this twin's. "
+                    "NVIDIA's own guide says only that pinning GPU memory "
+                    "is expensive, taking up to milliseconds, and gives no "
+                    "region size. Pinned memory stays unavailable to "
+                    "anything else until it is deregistered."
                 ),
                 expert=(
                     "Reg MR on GPU memory, both hosts: pin, DMA map, "
@@ -328,7 +331,9 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
                     "such as MPI and NCCL work this way, registering "
                     "buffers once and keeping connections open for the life "
                     "of a job, which is what turns the setup from a cost "
-                    "per transfer into a cost per job."
+                    "per transfer into a cost per job. NVIDIA's GPUDirect "
+                    "RDMA guide recommends the same thing for GPU memory "
+                    "and calls it lazy unpinning."
                 ),
                 expert="Second tensor on the same MR and QP: +640 ms, 0 new kernel calls.",
             ),

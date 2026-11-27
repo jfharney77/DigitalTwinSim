@@ -33,6 +33,18 @@ figures for the January 2026 Pulsar monitors. The 48 Hz panel floor, every
 render time, the rule low framerate compensation uses to place its repeats,
 and the simplification that a scan takes exactly one ceiling period are the
 twin's own, and are labelled illustrative wherever they are shown.
+
+Two documented facts sit beside the floor and the placement rule, and the
+copy states both. TFTCentral's review of one of those monitors reports that
+since firmware 1.1.4 it offers the driver a 1 to 360 Hz range and that low
+framerate compensation "is not used at any frame rate any more" (75 to 360 Hz
+with LFC below on the launch firmware); how long the panel itself is left
+between scans is not published, so the 48 Hz hold limit stays illustrative.
+And PC Perspective measured the 2013-era module in 2015: the module, inside
+the monitor, re-scanned the panel, with repeats centred between incoming
+frames, and it repeated more often than the minimum required (a frame at 14
+frames a second was drawn four times on a 30 to 144 Hz monitor), which is not
+this twin's smallest-whole-number rule.
 """
 
 from __future__ import annotations
@@ -58,8 +70,9 @@ PULSE_DIVISOR = 4
 
 # --- the twin's own numbers (illustrative) --------------------------------------
 
-#: Slowest rate the panel can be left between scans. Illustrative: no figure
-#: was found for the scaler-integrated G-SYNC monitors.
+#: Slowest rate the panel can be left between scans. Illustrative. It is not
+#: the range these monitors report: TFTCentral gives 1 to 360 Hz for the ASUS
+#: model since firmware 1.1.4. The panel's own hold limit is not published.
 MIN_REFRESH_HZ = 48
 
 #: One scan at the ceiling rate, in ticks. The twin takes every scan to last
@@ -195,7 +208,12 @@ def present_variable(
     whole number that brings it inside the range; otherwise a repeat happens
     only when the hold limit is reached. A frame that arrives while a repeat
     scan is under way waits for it. That placement rule is the twin's reading
-    of a published behaviour, not a published algorithm.
+    of a published behaviour, not a published algorithm. PC Perspective's
+    2015 oscilloscope measurements of a G-SYNC module agree that repeats are
+    spaced evenly between incoming frames and that a frame can arrive during
+    one; they disagree on the multiple (doubling began near 37 frames a second,
+    and on a 30 to 144 Hz monitor 14 frames a second was drawn four times,
+    where three would fit).
 
     Returns the per-frame records and the list of every scan start, so tests
     can check that no two scans are closer than ``scan`` or further apart
@@ -496,7 +514,15 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
                 "to keep its redraws clear of that moment. "
                 f"{n['collision_words']} This is the honest edge of the "
                 "idea: the display waits for the GPU, but only for so "
-                "long."
+                "long. Two things about real monitors belong here. The "
+                "48 is this twin's figure, not a published one: a "
+                "reviewer, TFTCentral, reports that the January 2026 "
+                "monitors accept frames from 360 a second down to 1 a "
+                "second, and nobody has published how often the screen "
+                "inside is really redrawn. And when PC Perspective "
+                "measured an early G-SYNC monitor in 2015, the redraws "
+                "were spaced evenly between frames, as here, but there "
+                "were more of them than this twin's rule would make."
             ),
             plain=(
                 f"{n['frames']} slow frames, between {n['slow_fps']} and "
@@ -511,7 +537,13 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
                 f"{n['collision_words']} The fixed-refresh display still "
                 f"tears {n['tear_torn']} frames or waits "
                 f"{n['vsync_wait']} ms. This step stays on screen longest: "
-                "it is the limit of the idea."
+                "it is the limit of the idea. The 48 Hz is the twin's own "
+                "figure. TFTCentral reports that the January 2026 Pulsar "
+                "monitors offer the driver a range of 1 to 360 Hz since "
+                "firmware 1.1.4; how long the panel inside is really left "
+                "between scans is not published. PC Perspective's 2015 "
+                "measurements of a G-SYNC module show evenly spaced "
+                "repeats, as here, but more of them than this rule makes."
             ),
             standard=(
                 f"{n['frames']} frames between {n['slow_fps']} and "
@@ -530,10 +562,24 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
                 "counted outside the hero counters, which cover frames "
                 "inside the range and still read zero. The fixed display "
                 f"tears {n['tear_torn']} of these frames or waits "
-                f"{n['vsync_wait']} ms. NVIDIA has described its "
-                "processor-based G-SYNC displays as working from 1 Hz; "
-                "that frame repetition is how such a figure is reached, "
-                "and the placement rule used here, are the twin's reading."
+                f"{n['vsync_wait']} ms. What is documented differs from "
+                "this model in two ways. First, the range: NVIDIA says "
+                "its processor-based G-SYNC displays work from 1 Hz, and "
+                "TFTCentral reports that the January 2026 Pulsar monitors "
+                "have offered the driver 1 to 360 Hz since firmware 1.1.4, "
+                "with LFC 'not used at any frame rate any more' (on the "
+                "launch firmware it was 75 to 360 Hz with LFC below). "
+                "The driver therefore never sees a floor on these "
+                "monitors; how long the panel is left between scans "
+                "inside them is not published, and the 48 Hz hold limit "
+                "is the twin's. Second, the rule: PC Perspective measured "
+                "a module-based G-SYNC monitor in 2015 and found the "
+                "module itself re-scanning the panel, with repeats "
+                "centred between incoming frames, as here, but doubling "
+                "from about 37 frames a second and, on a 30 to 144 Hz "
+                "monitor, drawing a 14 frames-a-second frame four times "
+                "where three would fit. That is more repeats than the "
+                "smallest whole number this twin uses."
             ),
             technical=(
                 f"{n['frames']} frames, {n['slow_fps']} to {n['fast_fps']} "
@@ -546,12 +592,18 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
                 "scan, 2.78 ms, per frame). Scan intervals stay within "
                 "200 to 1,500 ticks. In-range hero counters unchanged at "
                 f"0. Fixed: {n['tear_torn']} torn or {n['vsync_wait']} ms. "
-                "Longest dwell."
+                "Longest dwell. Documented, and different: the Pulsar "
+                "monitors report 1 to 360 Hz to the driver since firmware "
+                "1.1.4, no driver LFC (TFTCentral); panel hold time "
+                "unpublished. The 2015 module (PC Perspective, measured) "
+                "centred its repeats but multiplied early: x2 from about "
+                "37 fps, x4 at 14 fps on a 30 to 144 Hz monitor."
             ),
             expert=(
                 f"Below floor: LFC, {n['var_repeats']} repeats, "
                 f"{n['collisions_txt']}, {n['var_wait']} ms. "
-                "In-range counters still 0."
+                "In-range counters still 0. Floor and rule illustrative; "
+                "shipped range is 1 to 360 Hz (TFTCentral)."
             ),
         )
     if phase == "ceiling":
@@ -638,7 +690,8 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
             f"backlight was on for {n['strobe_on']} ms out of "
             f"{n['strobe_span']} ms, exactly one quarter. NVIDIA says "
             "Pulsar works from 90 frames a second upward by default; "
-            "below that the flashing would be visible as flicker."
+            "the reviewer TFTCentral reports that it switches off below "
+            "that so the flashing is not seen as flicker."
         ),
         plain=(
             f"{n['frames']} uneven frames between {n['slow_fps']} and "

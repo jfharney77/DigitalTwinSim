@@ -154,28 +154,6 @@
   ]
  },
  {
-  "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/RTX_3060_12GB_GDDR6_with_GA104.png",
-  "label": "Inobump · CC0 · Wikimedia Commons",
-  "publisher": "upload.wikimedia.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
-  "citedIn": [
-   "backend/app/anatomy.py"
-  ]
- },
- {
-  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb",
-  "label": null,
-  "publisher": "upload.wikimedia.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
-  "citedIn": [
-   "backend/app/anatomy.py"
-  ]
- },
- {
   "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf",
   "label": "AMD CDNA 3 Architecture Whitepaper",
   "publisher": "amd.com",

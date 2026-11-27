@@ -199,9 +199,14 @@ def test_a_physics_trace_is_checked_on_its_clock():
         def __init__(self, t):
             self.t = t
 
-    assert_trace_invariants([_Tick(0), _Tick(1), _Tick(2)], TraceProfile())
+    profile = TraceProfile(
+        no_phases="a scenario app's per-tick trace has no phases",
+        no_regions="this toy tick carries no region field",
+        clock="t",
+    )
+    assert_trace_invariants([_Tick(0), _Tick(1), _Tick(2)], profile)
     with pytest.raises(AssertionError, match="t did not advance"):
-        assert_trace_invariants([_Tick(0), _Tick(1), _Tick(1)], TraceProfile())
+        assert_trace_invariants([_Tick(0), _Tick(1), _Tick(1)], profile)
 
 
 def test_cycle_is_accepted_as_the_step_index():
@@ -209,9 +214,10 @@ def test_cycle_is_accepted_as_the_step_index():
         def __init__(self, cycle):
             self.cycle = cycle
 
-    assert_trace_invariants([_Cycle(0), _Cycle(1)], TraceProfile())
+    bare = TraceProfile(allow_bare="only the step index is under test here")
+    assert_trace_invariants([_Cycle(0), _Cycle(1)], bare)
     with pytest.raises(AssertionError, match="cycles are not sequential"):
-        assert_trace_invariants([_Cycle(0), _Cycle(2)], TraceProfile())
+        assert_trace_invariants([_Cycle(0), _Cycle(2)], bare)
 
 
 def test_determinism_compares_the_whole_trace():

@@ -17,14 +17,20 @@ coolant supply   +  ½·rise + cold-plate R_th·q     =  silicon
 
 Both loops carry the same heat on every tick (`ṁ·cp·ΔT` primary =
 IT heat = `ṁ·cp·ΔT` secondary) — asserted in the tests, the IR7000
-twin's identity with two liquids instead of air. Above the loop sits
-the **Integrated Rack Controller** and the twin's real argument: on a
-warm-water day, a coordinated policy caps every tray bank a little,
-together (zero trips), while uncoordinated tray-level panic becomes a
-staggered cascade that sheds more compute than the physics required —
-the loop's 60 s thermal lag keeps survivors hot after the first trip,
-so the cascade overshoots. Delivered kilowatt-hours, compared across
-the two runs, is the IRC's reason to exist.
+twin's identity with two liquids instead of air. The test rebuilds each
+side from the trace's reported flows and temperatures with hand-written
+fluid properties, and a companion test nudges each engine term by 1%
+and requires the balance to fail (see "What changed in November 2026").
+Above the loop sits the **Integrated Rack Controller** and the twin's
+argument: when the facility water gets warm enough to matter, a
+coordinated policy caps every tray bank a little, together (zero
+trips), while uncoordinated tray-level panic becomes a staggered
+cascade that sheds more compute than the physics required — the loop's
+60 s thermal lag keeps survivors hot after the first trip, so the
+cascade overshoots. Delivered kilowatt-hours, compared across the two
+runs, is the IRC's reason to exist. "Warm enough to matter" is about
+28 °C for a full rack in this model: a 17 → 23 °C day is absorbed by
+either policy with 2.4 K of silicon margin left.
 
 Also modeled: pump hydraulics (parallel pumps add flow like k^0.65;
 power goes with speed³; N+1 vs N priced by one A/B), the heat
@@ -52,11 +58,14 @@ bottom of the loop.
 
 ## Guided scenarios
 
-Size the CDU (add banks until the heat exchanger binds — near the
-220 kW nameplate) · Warm water day, coordinated (graceful shed) · Warm
-water day, panic (the trip cascade) · One pump down on N+1 (a boring
-failure) · No spare pump (the derate) · The dew-point floor (the room
-sets your supply temperature).
+Size the CDU (six banks fit on 17 °C water with 8.4 K of silicon
+margin; capacity is what the facility water leaves) · Warm water day,
+coordinated (17 → 23 °C absorbed, then 30 °C shed gracefully: caps near
+91%) · Warm water day, panic (the same water: two banks trip, 80 kW
+shed where about 21 kW was required) · One pump down on N+1 (a boring
+failure) · No spare pump (the failure spends 12 K of margin and no
+compute on 17 °C water; it caps from about 20 °C) · The dew-point
+floor (the room sets your supply temperature).
 
 ## Companions in this repo
 
@@ -82,6 +91,62 @@ trip thresholds) is an **estimate and labeled so** in
 `backend/app/constants.py`, each with units and a source field, served
 over `/api/constants` so the UI can badge estimate-derived readouts.
 
+## What changed in November 2026
+
+Two things were wrong and are fixed; the second changed what the app
+teaches.
+
+**The balance test was a tautology.** It divided the engine's own
+return temperatures back out with the engine's own `cp`, `ρ` and unit
+conversion, and compared `heat_removed_kw` with the `it_load_kw` it was
+copied from. It now computes IT heat from the load (banks online × bank
+heat × cap), rack-loop heat from reported flow × ρ × cp × measured
+rise, facility-loop heat likewise, and the exchanger's leg from UA ×
+flow factor × reported approach, all with literals written in the test.
+`test_heat_balance_fails_on_a_one_percent_error` skews seven engine
+terms by 1% in turn and each one fails the balance.
+
+**Silicon tripped at 65 °C.** The cold-plate resistance was 0.18 K per
+kW of bank heat (7.2 K at a full bank), below every published figure,
+and the target and trip had been set to 63 / 65 °C to make the story
+work. They are now:
+
+| Constant | Was | Is | Basis |
+|---|---|---|---|
+| `r_chip_k_per_kw` | 0.18 K/kW | 0.5 K/kW (20 K at a 40 kW bank) | estimate inside a published 9–31 K per kW-chip range: MSI curves for a GB300 GPU plate 0.031–0.012 °C/W (via StorageReview, which also measured a ~995 W die 18 K above mean coolant); CoolIT < 0.009 °C/W; Uptime ~0.02 °C/W |
+| `chip_trip_c` | 65 °C | 87 °C | estimate inside 83–95 °C; NVIDIA publishes no limit. 87 °C is the figure DatacenterDynamics attributes to NVIDIA's throttle point |
+| `chip_target_c` | 63 °C | 85 °C | unchanged rule: 2 K under the trip |
+
+Both remain `estimated=True`; the `source` fields give the range and
+say which pages were opened and which were read from search excerpts.
+No other constant was changed to compensate. What the physics now
+shows, and what the copy was rewritten to say:
+
+- **A +6 K warm-water day no longer does anything.** Six banks run at
+  76.6 °C on 17 °C water; 23 °C water takes them to 82.6 °C, under the
+  85 °C target. The coordinated and uncoordinated runs are identical.
+- **The cascade still over-sheds, on hotter water.** At 30 °C the
+  coordinated rack caps to about 91% (about 21 kW shed) and the
+  uncoordinated rack trips two banks (80 kW), nearly four times what
+  was required. It used to be three banks on a 6 K step. The two
+  guided scenarios now step 17 → 23 → 30 °C so both halves are visible.
+- **The sixth bank no longer binds.** All six fit on 17 °C water, at
+  109% of the 220 kW class. Capacity is a function of facility water:
+  capping starts at about 26 °C and settles near 219 kW at 30 °C.
+- **Losing the only spare-less pump no longer derates on 17 °C water.**
+  It costs 12 K of silicon margin, leaving 2.6 K; it caps from about
+  20 °C.
+- **Coordination's margin over a careful static derate is small.** In
+  the chiller-trip lab the coordinated run delivers about 236
+  kW-compute and the best fixed derate about 233.
+
+Still wrong, and not changed here: the heat exchanger's approach is
+about 30 K at rated load where a real unit runs 2–5 K. That is now the
+reason the model's coolant supply is 51 °C for a full rack on 17 °C
+water, above the 45 °C NVIDIA quotes as its warm-water limit, and why
+its facility-temperature thresholds (26, 28, 30 °C) should not be read
+as a real C7000's.
+
 **What we don't model:** NTU heat-exchanger integration, pump heat into
 the coolant, filter fouling, glycol aging, water-side economizer
 dynamics, leak events (Dell's headline IRC claim is leak detection and
@@ -98,9 +163,9 @@ idle, zero for a tripped bank. Every constraint is measured from the trace.
 
 | Lab | Difficulty | The lesson |
 |---|---|---|
-| `full-rack-lean-pumps` | 1 | Flow clears the cap, and the cube law prices it: 355 L/min does what 400 does for 5.1 kW instead of 7.3. |
-| `ride-the-chiller-trip` | 2 | Coordinated capping pays only while the water is warm; a static derate pays all run, and panic trips banks. |
-| `pump-down-warm-day` | 3 | The spare pump makes it possible, the lower setpoint makes it affordable, and spreading load over six banks buys back the silicon margin. |
+| `full-rack-lean-pumps` | 1 | On 27 °C water, flow clears the cap, and the cube law prices it: 365 L/min does what 400 does for 5.6 kW instead of 7.3. |
+| `ride-the-chiller-trip` | 2 | A chiller trip to 32 °C: panic trips three banks; coordinated capping pays only while the water is warm (about 236 kW-compute) and narrowly beats the best static derate (about 233). |
+| `pump-down-warm-day` | 3 | On 30 °C water the spare pump makes it possible, the lower setpoint makes it affordable, and spreading load over six banks (84%, about 202) beats five (96%, 192). |
 
 Reference solutions and named gaming attempts stay server-side and are pinned
 in `backend/tests/test_labs.py`. On the hosted static site grading runs in the

@@ -35,9 +35,15 @@ CATALOG: list[CatalogCategory] = [
                     "The documentation lists what can be restricted, each "
                     "individually: the host assigning itself port owner, "
                     "access to hardware counters, the tracer, the RShim "
-                    "interface, and firmware flashing. It is set with the "
-                    "mlxprivhost tool from the DPU's own command line, and "
-                    "the DOCA Platform Framework then manages the card "
+                    "interface, and firmware flashing. It is set with the mlxprivhost tool from the DPU's own "
+                    "command line, and NVIDIA marks the change as always "
+                    "blocked from the host. It is not live at once: NVIDIA says "
+                    "the card must be reset for it to take effect and "
+                    "recommends a power cycle, and the tool's manual says "
+                    "disabling RShim needs a power cycle. The manual documents "
+                    "flags for RShim, the tracer, counter reads and port "
+                    "ownership, and none for firmware flashing. The DOCA "
+                    "Platform Framework then manages the card "
                     "through its management controller. In this twin the "
                     "host's privilege set in this mode is empty, and all six "
                     "of the trace's attempts fail."
@@ -53,9 +59,14 @@ CATALOG: list[CatalogCategory] = [
                     "the embedded switch, and all traffic to and from the "
                     "host goes through a virtual switch whose control plane "
                     "is on the Arm cores. That is enough to run the "
-                    "infrastructure on the card. It is not enough to keep a "
-                    "hostile host out, because the five management channels "
-                    "are still the host's. Counted the same way as the "
+                    "infrastructure on the card. It is not enough to keep a hostile host out. NVIDIA's "
+                    "table lists DPU mode as host-trusted, says the host "
+                    "administrator can update the firmware and change the "
+                    "card's mode, and shows the switch to NIC mode as available "
+                    "from the host's command line by default. So the five "
+                    "management channels are still the host's (NVIDIA gives no "
+                    "per-channel list for this mode; the twin reads it from "
+                    "those statements). Counted the same way as the "
                     "trace, the same six attempts give 3 policy changes and "
                     "2 reads of the card's state."
                 ),
@@ -65,16 +76,17 @@ CATALOG: list[CatalogCategory] = [
                 name="NIC mode",
                 summary="The card is an ordinary adapter and the Arm cores are inactive.",
                 details=(
-                    "In NVIDIA's words the card behaves as a network adapter "
-                    "for the host. On BlueField-3 the Arm cores are inactive "
-                    "in this mode, which NVIDIA says reduces power "
-                    "consumption. The hardware offloads still work, driven "
+                    "In NVIDIA's words the card \"operates as a ConnectX network "
+                    "adapter for the external host\". On BlueField-3 the Arm cores are inactive "
+                    "in this mode, which NVIDIA says reduces power consumption "
+                    "on BlueField-3. The hardware offloads still work, driven "
                     "from the host. The control software has to run on the "
                     "host's processors, which is why this twin's count of "
                     "host cores spent on infrastructure is 5 for this mode "
                     "and 0 for the other two (task core counts are "
-                    "illustrative). NVIDIA notes that moving directly from "
-                    "Zero Trust mode to NIC mode is not supported. NIC mode "
+                    "illustrative). NVIDIA notes that moving directly from Zero Trust mode to "
+                    "NIC mode is not supported, and that NIC mode with the "
+                    "restriction left on may lead to undefined behaviour. NIC mode "
                     "is a reasonable choice where the host and the card have "
                     "the same owner."
                 ),
@@ -89,18 +101,24 @@ CATALOG: list[CatalogCategory] = [
             "differ in what they ship configured to do. BlueField-4 is the "
             "announced successor."
         ),
-        limits="1, 2 or 4 ports; half-height or full-height half-length cards (NVIDIA's datasheet)",
+        limits="1 or 2 ports; half-height or full-height half-length cards (NVIDIA's datasheet, July 2025)",
         region_ids=["arm-cores", "dpu-memory", "network-ports"],
         options=[
             CatalogOption(
                 id="bf3-dpu",
                 name="BlueField-3 DPU",
-                summary="The card in the trace: 16 Arm cores, 16 GB of memory, ships in DPU mode.",
+                summary="The card in the trace: 16 Arm cores, 32 GB of memory, ships in DPU mode.",
                 details=(
-                    "NVIDIA's datasheet: up to 16 Arm Cortex-A78 cores, 16 GB "
-                    "of on-board DDR5, one, two or four ports with up to 400 "
-                    "Gb/s connectivity, 32 lanes of PCIe Gen 5, and a 1GbE "
-                    "out-of-band management port. NVIDIA announced it in "
+                    "NVIDIA's current datasheet (July 2025): up to 16 Arm "
+                    "Cortex-A78 cores, 32 GB of on-board DDR5, 128 GB of "
+                    "on-board SSD, one or two ports with up to 400 Gb/s "
+                    "connectivity, 32 lanes of PCIe Gen 5, an integrated "
+                    "management controller and a 1GbE out-of-band management "
+                    "port. Every DPU model in NVIDIA's user guide has 16 Arm "
+                    "cores, 32 GB and two ports. The April 2021 launch "
+                    "datasheet listed 16 GB and one, two or four ports; this "
+                    "twin was first written from that edition and has been "
+                    "corrected. NVIDIA announced it in "
                     "April 2021 with the claim that one BlueField-3 delivers "
                     "the equivalent data-centre services of up to 300 CPU "
                     "cores. That figure is NVIDIA's and this twin does not "
@@ -113,7 +131,8 @@ CATALOG: list[CatalogCategory] = [
                 summary="The same family, shipped in NIC mode for GPU-to-GPU networking.",
                 details=(
                     "NVIDIA's documentation says BlueField-3 SuperNIC models "
-                    "ship in NIC mode by default. They are the cards used "
+                    "ship in NIC mode by default. NVIDIA's user guide lists "
+                    "them with 8 Arm cores and 16 GB of memory. They are the cards used "
                     "one per GPU in servers like the one in the "
                     "DellPowerEdgeXE9680 twin, where the job is fast "
                     "Ethernet between GPUs and the host and the card have "
@@ -124,7 +143,8 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="bf4",
                 name="BlueField-4 (announced)",
-                summary="Announced October 2025: a Grace processor with ConnectX-9 networking at 800 Gb/s.",
+                summary="Announced October 2025, datasheet June 2026: a 64-core "
+                "Grace processor with ConnectX-9 networking at 800 Gb/s.",
                 details=(
                     "NVIDIA announced BlueField-4 on 28 October 2025, "
                     "describing it as combining an NVIDIA Grace CPU with "
@@ -132,11 +152,17 @@ CATALOG: list[CatalogCategory] = [
                     "times the compute power of BlueField-3 (NVIDIA's "
                     "comparison). NVIDIA said it is expected to launch in "
                     "early availability as part of Vera Rubin platforms in "
-                    "2026. Trade reporting gave a 64-core Arm processor. No "
-                    "general-availability notice and no datasheet were found "
-                    "when this twin was written in November 2026, so the "
-                    "trace does not model it. Nothing found suggests the "
-                    "operating modes change."
+                    "2026. NVIDIA's BlueField-4 datasheet, dated June 2026, "
+                    "lists a Grace CPU with 64 Arm Neoverse V2 cores, up to 128 "
+                    "GB of LPDDR5x memory, a PCIe Gen 6 x16 host interface, an "
+                    "integrated management controller and a 1GbE out-of-band "
+                    "port. It also names a feature called ASTRA for bare-metal "
+                    "instances with zero-trust tenant isolation. NVIDIA's "
+                    "release of 31 May 2026 said Vera Rubin production "
+                    "shipments were set to begin in the autumn. No notice of "
+                    "general availability as a card was found on 27 November "
+                    "2026, so the trace does not model it. Whether its "
+                    "operating modes match BlueField-3's was not checked."
                 ),
             ),
         ],
@@ -148,7 +174,7 @@ CATALOG: list[CatalogCategory] = [
             "What makes the card a DPU and not an adapter: a processor, "
             "memory and an operating system that are not the host's."
         ),
-        limits="Up to 16 cores and 16 GB on board (NVIDIA's datasheet); 5 cores busy in the trace (illustrative)",
+        limits="Up to 16 cores and 32 GB on board (NVIDIA's datasheet, July 2025); 5 cores busy in the trace (illustrative)",
         region_ids=["arm-cores", "dpu-memory", "dpu-os"],
         options=[
             CatalogOption(
@@ -166,12 +192,13 @@ CATALOG: list[CatalogCategory] = [
                 ),
             ),
             CatalogOption(
-                id="dpu-memory-16",
-                name="16 GB of on-board DDR5",
+                id="dpu-memory-32",
+                name="32 GB of on-board DDR5",
                 summary="Holds the policy and the switch state where the host cannot map it.",
                 details=(
-                    "NVIDIA's datasheet lists 16 GB of on-board DDR5 with "
-                    "error correction. The rule table and the virtual "
+                    "NVIDIA's current datasheet lists 32 GB of on-board DDR5 "
+                    "with error correction (the 2021 launch datasheet listed 16 "
+                    "GB). The rule table and the virtual "
                     "switch's state live here. A host-side design keeps the "
                     "same data in host memory, which root can read and "
                     "write."
@@ -268,11 +295,13 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="storage-direct",
                 name="Direct-attached drive on the card",
-                summary="An M.2 or U.2 drive connected to the card itself.",
+                summary="An M.2 or U.2 drive connected to the card itself (2021 "
+                "datasheet only).",
                 details=(
-                    "The datasheet lists M.2 and U.2 connector options for "
-                    "direct-attached storage on the card. The twin does not "
-                    "use them."
+                    "NVIDIA's April 2021 launch datasheet listed M.2 and U.2 "
+                    "connector options for direct-attached storage on the card. "
+                    "The current datasheet (July 2025) does not list them; it "
+                    "lists 128 GB of on-board SSD. The twin uses neither."
                 ),
             ),
         ],
@@ -304,7 +333,8 @@ CATALOG: list[CatalogCategory] = [
                 summary="The card verifies its own software before running it.",
                 details=(
                     "The datasheet lists secure boot with a hardware root of "
-                    "trust, secure firmware update and flash encryption. "
+                    "trust, secure firmware update, flash encryption and device "
+                    "attestation. "
                     "This is what the DPU's first boot in the trace relies "
                     "on. It establishes that the software is the vendor's. "
                     "It does not establish that the software has no bugs."
@@ -316,11 +346,13 @@ CATALOG: list[CatalogCategory] = [
                 summary="A second computer per server is a second thing to keep current.",
                 details=(
                     "NVIDIA's security bulletin of July 2026 covers "
-                    "CVE-2026-65094: a vulnerability in Virtio-Net on "
-                    "BlueField-3 where, in NVIDIA's words, a VM user may "
-                    "cause a write-what-where condition by crafted message, "
-                    "which may lead to code execution within the Virtio-Net "
-                    "scope. NVIDIA scores it 9.0, critical. Fixed versions "
+                    "CVE-2026-65094: a vulnerability in Virtio-Net on BlueField-3 \"where a VM "
+                    "user may cause a Write-What-Where condition by crafted "
+                    "message\", and a successful exploit \"may lead to Code "
+                    "Execution in Virtio-Net scope\" (NVIDIA's wording). NVIDIA "
+                    "scores it 9.0, critical. The bulletin's revision history "
+                    "says this identifier replaced a withdrawn one, "
+                    "CVE-2025-33209. Fixed versions "
                     "are Virtio-Net 25.10.6 and, on the long-term-support "
                     "lines, 25.10.2, 24.10.50 and 23.10.23. Earlier "
                     "bulletins exist; this twin read only this one."
@@ -346,10 +378,8 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "NVIDIA's DOCA Platform Framework documentation for Zero "
                     "Trust deployments says DPUs are managed through their "
-                    "management controller using the Redfish protocol, with "
-                    "management traffic on the DPU's out-of-band network, "
-                    "isolated from the host and from production traffic. "
-                    "Redfish is the same management interface server "
+                    "management controller using the Redfish protocol, with all management traffic on the DPU's out-of-band "
+                    "network \"for secure isolation\" (NVIDIA's phrase). Redfish is the same management interface server "
                     "controllers such as Dell's iDRAC speak."
                 ),
             ),
@@ -363,8 +393,8 @@ CATALOG: list[CatalogCategory] = [
                     "that the host sees the DPU as a standard network card "
                     "with no access to its management plane. It requires "
                     "bare-metal servers with BlueField-3 DPUs and access to "
-                    "their management controllers. Version 26.4.1 was "
-                    "current when this twin was written."
+                    "their management controllers. The twin was written against version 26.4.1; version "
+                    "26.8.0, current on 27 November 2026, says the same."
                 ),
             ),
             CatalogOption(
@@ -431,10 +461,10 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="ports-ethernet",
                 name="Ethernet, up to 400 Gb/s",
-                summary="One, two or four ports. The trace's server has two.",
+                summary="One or two ports. The trace's server has two.",
                 details=(
-                    "The datasheet lists one, two or four Ethernet ports "
-                    "with up to 400 Gb/s connectivity. They plug into a "
+                    "The current datasheet lists one or two ports with up to "
+                    "400 Gb/s Ethernet connectivity. They plug into a "
                     "fabric such as the one in the DellPowerSwitchSN6000 "
                     "twin."
                 ),
@@ -442,10 +472,11 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="ports-infiniband",
                 name="InfiniBand",
-                summary="A single NDR port at 400 Gb/s, or two at 200 Gb/s.",
+                summary="NDR at up to 400 Gb/s per port, or NDR200 at 200 Gb/s.",
                 details=(
-                    "The datasheet lists a single port of NDR InfiniBand or "
-                    "dual ports of NDR200 or HDR. The trace is an Ethernet "
+                    "The current datasheet lists NDR InfiniBand at up to 400 "
+                    "Gb/s, and NVIDIA's user guide lists two-port DPU models at "
+                    "NDR (400 Gb/s) and at NDR200 (200 Gb/s). The trace is an Ethernet "
                     "story; the operating modes are the same."
                 ),
             ),

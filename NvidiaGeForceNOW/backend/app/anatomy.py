@@ -135,8 +135,8 @@ ANATOMY = StackAnatomy(
                 "so a decoded frame waits for the next refresh and then for "
                 "the pixels to change. This twin charges 5 ms for that "
                 "(illustrative). A 120 Hz panel is needed to show a 120 "
-                "frames-per-second stream, and NVIDIA notes that the 360 "
-                "frames-per-second mode needs a 360 Hz display."
+                "frames-per-second stream, and a 360 Hz panel to show "
+                "the 360 frames-per-second mode."
             ),
         ),
         StackRegion(
@@ -198,10 +198,12 @@ ANATOMY = StackAnatomy(
                 "at 100 megabits per second), and any time spent waiting "
                 "in a queue when more bits arrive than the path can "
                 "carry. It is the largest single entry in the budget and "
-                "the one the stream adapts to. NVIDIA and its partners "
-                "(it names Comcast and Deutsche Telekom) are deploying "
-                "low-latency network features to shorten it; press "
-                "coverage identifies the technology as L4S."
+                "the one the stream adapts to. NVIDIA names Comcast, "
+                "Deutsche Telekom and BT Group as network partners. Its "
+                "press release says Comcast is working through the "
+                "DOCSIS standard, Deutsche Telekom through its 5G "
+                "network, and that BT Group plans to trial L4S; Tom's "
+                "Hardware describes all three as L4S partners."
             ),
         ),
         StackRegion(
@@ -259,10 +261,12 @@ ANATOMY = StackAnatomy(
                 "5080-class, with 62 teraflops of compute and a 48 GB "
                 "frame buffer, which is three times the memory of the "
                 "desktop GeForce RTX 5080 card; it is a server part with "
-                "that class of performance, not the retail card. If no "
-                "such rig is free nearby, press coverage reports that an "
-                "Ultimate session may be given an RTX 4080-class rig "
-                "instead. Rendering costs 7 ms in this twin, a little "
+                "that class of performance, not the retail card. "
+                "NVIDIA's membership terms say that when a plan's rig is "
+                "not available the member gets the next available rig "
+                "type; the Ultimate rig before this one was RTX "
+                "4080-class, so that is what this twin takes the "
+                "fallback to be. Rendering costs 7 ms in this twin, a little "
                 "under one frame at 120 frames per second (illustrative). "
                 "NVIDIA Reflex, which removes queueing between the game "
                 "and the GPU, and DLSS frame generation both act here."
@@ -317,6 +321,7 @@ ANATOMY = StackAnatomy(
         Stat(label="Connection for 1080p at 60 fps (NVIDIA)", value="25 Mbit/s"),
         Stat(label="Network latency required (NVIDIA)", value="Less than 80 ms to an NVIDIA data center"),
         Stat(label="Network latency claimed (NVIDIA)", value="Under 30 ms for most players in supported regions"),
+        Stat(label="Click-to-pixel claimed (NVIDIA)", value="As low as 30 ms, at up to 360 fps and 1080p with Reflex; not this trace's mode"),
         Stat(label="Cinematic Quality Streaming (NVIDIA)", value="AV1, 4:4:4 chroma, AI sharpening; 100 Mbit/s recommended"),
         Stat(label="Monthly playtime (NVIDIA)", value="100 hours on Performance and Ultimate; up to 15 unused hours roll over"),
         Stat(label="Stage-by-stage latency", value="Not published by NVIDIA; this twin's split is illustrative"),
@@ -330,11 +335,11 @@ ANATOMY = StackAnatomy(
             url="https://www.nvidia.com/en-us/geforce-now/system-reqs/",
         ),
         SourceLink(
-            label="NVIDIA — GeForce NOW memberships (Performance, Ultimate, Day Pass; 5K at 120 fps and 360 fps on 50-series servers; Install-to-Play)",
-            url="https://www.nvidia.com/en-us/geforce-now/memberships/",
+            label="NVIDIA — GeForce NOW premium memberships (Performance, Ultimate, Day Pass; 5K at 120 fps and 360 fps on 50-series servers; DLSS 5 on RTX 5080 rigs; 90 fps on Steam Deck; Install-to-Play)",
+            url="https://www.nvidia.com/en-us/geforce-now/premium-memberships/",
         ),
         SourceLink(
-            label="NVIDIA — GeForce NOW FAQ (100 hours of monthly playtime, 15-hour rollover, tier resolutions, RTX 5080 rigs, 100 Mbit/s recommended for Cinematic Quality Streaming)",
+            label="NVIDIA — GeForce NOW FAQ (100 hours of monthly playtime, 15-hour rollover, tier resolutions, RTX 5080 rigs for most games based on availability, DLSS 5, storage add-on prices, 100 Mbit/s recommended for Cinematic Quality Streaming)",
             url="https://www.nvidia.com/en-us/geforce-now/faq/",
         ),
         SourceLink(
@@ -342,20 +347,40 @@ ANATOMY = StackAnatomy(
             url="https://blogs.nvidia.com/blog/geforce-now-thursday-gamescom-2025",
         ),
         SourceLink(
-            label="NVIDIA press release — NVIDIA Blackwell Architecture Comes to GeForce NOW (sub-30 ms network latency for most players; L4S; read from a search excerpt, not opened)",
-            url="https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Blackwell-Architecture-Comes-to-GeForce-NOW/",
+            label="NVIDIA press release — NVIDIA Blackwell Architecture Comes to GeForce NOW (August 18, 2025: click-to-pixel as low as 30 ms at up to 360 fps and 1080p with Reflex; sub-30 ms network latency for the majority of gamers in supported regions; Comcast, Deutsche Telekom, BT Group and L4S)",
+            url="https://nvidianews.nvidia.com/news/nvidia-blackwell-architecture-comes-to-geforce-now",
         ),
         SourceLink(
-            label="Tom's Hardware — Nvidia's GeForce Now gets an RTX 5080 upgrade (30 ms click-to-pixel in the 360 Hz mode as reported; read from a search excerpt, not opened)",
+            label="NVIDIA — GeForce NOW membership terms (rigs by plan, subject to availability; the next available rig type when a plan's rig is not available; session length per plan)",
+            url="https://www.nvidia.com/en-us/geforce-now/membership-terms/",
+        ),
+        SourceLink(
+            label="NVIDIA blog — GeForce NOW Performance membership and the 100-hour allowance (November 2024: 15-hour rollover; extra 15 hours for $2.99 or $5.99)",
+            url="https://blogs.nvidia.com/blog/geforce-now-thursday-performance-membership/",
+        ),
+        SourceLink(
+            label="Tom's Hardware — Nvidia's GeForce Now gets an RTX 5080 upgrade (the previous Ultimate rig as RTX 4080-class; Comcast, Deutsche Telekom and BT Group as L4S partners)",
             url="https://www.tomshardware.com/video-games/cloud-gaming/nvidias-geforce-now-gets-an-rtx-5080-upgrade-ultimate-subscribers-now-get-blackwell-benefits-in-the-cloud",
         ),
         SourceLink(
-            label="9to5Google — GeForce NOW 100-hour limit from January 1, 2026 (read from a search excerpt, not opened)",
+            label="9to5Google — GeForce NOW 100-hour limit from January 1, 2026 (quotes NVIDIA's statement; 15-hour blocks; one-hour sessions on the free tier)",
             url="https://9to5google.com/2025/12/23/nvidia-geforce-now-100-hour-limit-2026/",
         ),
         SourceLink(
-            label="Neowin — GeForce NOW RTX 5080 server upgrade is complete (worldwide rollout; RTX 4080 fallback; read from a search excerpt, not opened)",
-            url="https://www.neowin.net/amp/nvidia-geforce-now-rtx-5080-server-upgrade-is-complete-offering-up-to-5k-120fps-streaming/",
+            label="Neowin — GeForce NOW RTX 5080 server upgrade is complete (November 20, 2025: rollout complete in supported regions; not every game on the new servers yet; read from the Internet Archive copy)",
+            url="https://web.archive.org/web/20260109173726/https://www.neowin.net/news/nvidia-geforce-now-rtx-5080-server-upgrade-is-complete-offering-up-to-5k-120fps-streaming/",
+        ),
+        SourceLink(
+            label="PCGamesN — GeForce NOW 100-hour cap (December 2025: six-hour sessions on Performance, eight-hour sessions on Ultimate)",
+            url="https://www.pcgamesn.com/nvidia/geforce-now-100-hour-cap-2026",
+        ),
+        SourceLink(
+            label="Wccftech — GeForce NOW RTX Blackwell upgrade hands-on (the Cinematic streaming setting allows up to 60 fps; Custom mode allows 120)",
+            url="https://wccftech.com/geforce-now-rtx-blackwell-upgrade-cloud-experience-closer-ever-local/",
+        ),
+        SourceLink(
+            label="Beebom — GeForce NOW powered by RTX 5080 (30 ms click-to-photon in the 360 Hz mode, repeating NVIDIA's figure)",
+            url="https://beebom.com/nvidia-geforce-now-powered-by-rtx-5080-supports-low-latency-streaming/",
         ),
     ],
 )

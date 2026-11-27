@@ -296,7 +296,7 @@ CATALOG: list[CatalogCategory] = [
             "What has to be kept on the shelf, and what leaves the node "
             "when memory fails."
         ),
-        limits="Replaceable unit for a memory fault: the module (the twin's reading)",
+        limits="Replaceable unit for a memory fault: the module (the twin's reading; NVIDIA's datasheet says failed memory needs no field service)",
         region_ids=[*_CPUS, "c2c", *_MEMS],
         options=[
             CatalogOption(
@@ -312,9 +312,14 @@ CATALOG: list[CatalogCategory] = [
                     "allows 120 minutes against 20 (both illustrative). "
                     "NVIDIA publishes no field procedure in the sources "
                     "this twin read, so this is a reading of the "
-                    "hardware, not documented practice. An operator "
-                    "plans for it by holding spare modules or spare "
-                    "nodes."
+                    "hardware, not documented practice. NVIDIA's "
+                    "datasheet in fact says the opposite is intended: "
+                    "the co-packaged memory uses a provisioning and "
+                    "error-detection technique that, in NVIDIA's words, "
+                    "eliminates the need to service or replace failed "
+                    "memory in the field. The twin could not check that "
+                    "claim. An operator who does not rely on it plans "
+                    "by holding spare modules or spare nodes."
                 ),
             ),
             CatalogOption(
@@ -376,14 +381,18 @@ CATALOG: list[CatalogCategory] = [
                     "was in full production with partner systems in the "
                     "second half of 2026, sold both alone in one- and "
                     "two-socket servers and beside Rubin GPUs (see "
-                    "DellPowerEdgeXE8812/). Press coverage, not NVIDIA's "
-                    "release, reports the memory on SOCAMM modules, a "
-                    "removable form of LPDDR5X, up to 1.5 TB per "
-                    "processor, and reports general availability on "
-                    "Oracle's cloud from late October 2026. If that is "
-                    "right, Vera keeps Grace's low-power memory and "
+                    "DellPowerEdgeXE8812/). NVIDIA's Vera product page, "
+                    "not that release, puts the memory on SOCAMM, which "
+                    "it calls detachable, field-replaceable modules "
+                    "with upgradable capacity, up to 1.5 TB per "
+                    "processor. NVIDIA and Oracle announced general "
+                    "availability on Oracle's cloud on October 27, "
+                    "2026. Vera keeps Grace's low-power memory and "
                     "takes back the slot this twin shows Grace giving "
-                    "up; DellProPrecision5/ is the twin about the same "
+                    "up. ServeTheHome photographed the same modules "
+                    "beside Grace processors on GB300 boards in March "
+                    "2025, so the move began before Vera. "
+                    "DellProPrecision5/ is the twin about the same "
                     "move in a laptop, where LPDDR5X sits on a "
                     "screwed-down LPCAMM2 module. The twin does not "
                     "model Vera."

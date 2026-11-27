@@ -370,7 +370,11 @@ def build_tour(anatomy: StageAnatomy) -> Tour:
                     "limit reads 1.5 again. Look at the ledger: not one "
                     "fingerprint changed at this step. The earlier number "
                     "came back because it never went anywhere. It was in "
-                    "the simulation engineer's file the whole time."
+                    "the simulation engineer's file the whole time. This "
+                    "is plain OpenUSD muting, which is not saved. Omniverse "
+                    "applications have a setting that saves it into the "
+                    "root layer's file, and with that on, one file would "
+                    "change here."
                 ),
                 standard=(
                     "The review layer is muted: still on disk, still "
@@ -379,11 +383,16 @@ def build_tour(anatomy: StageAnatomy) -> Tour:
                     "file was written at this step and every digest "
                     "matches the step before, because muting is state on "
                     "the open stage and not content in a layer. Nothing "
-                    "was restored, because nothing had been overwritten."
+                    "was restored, because nothing had been overwritten. "
+                    "That is OpenUSD's own muting. Omniverse Kit has a "
+                    "global mute scope that saves the state in the root "
+                    "layer's custom data, and under it this step would "
+                    "write the root layer."
                 ),
                 expert=(
                     "Review layer muted. Speed limit 1.5 from the "
-                    "simulation layer. Zero writes; digests identical."
+                    "simulation layer. Zero writes; digests identical. "
+                    "Kit's global mute scope would write the root layer."
                 ),
             ),
             camera=frame("layer-review", "layer-sim", "resolver", "stage"),

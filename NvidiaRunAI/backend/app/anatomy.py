@@ -32,8 +32,6 @@ from __future__ import annotations
 from .leveling import L
 from .models import PoolAnatomy, PoolRegion, SourceLink, Stat
 
-_DOCS = "https://run-ai-docs.nvidia.com/self-hosted/"
-
 #: project id -> (x, w). Widths are in proportion to the quotas 12 : 12 : 8.
 _PROJECT_X = {"vision": (4.0, 33.0), "nlp": (39.0, 33.0), "robotics": (74.0, 22.0)}
 
@@ -100,7 +98,7 @@ ANATOMY = PoolAnatomy(
     name="NVIDIA Run:ai · one pool of GPUs, three projects, no fences",
     vendor="NVIDIA",
     form_factor="Software: a control plane and a scheduler on Kubernetes (no hardware of its own)",
-    generation="NVIDIA Run:ai, with KAI Scheduler; full platform open-sourced October 2026",
+    generation="NVIDIA Run:ai 3.0, with KAI Scheduler; full platform announced as open source October 2026",
     year=2026,
     width=100,
     height=66,
@@ -198,27 +196,36 @@ ANATOMY = PoolAnatomy(
                 "through, and policies that set defaults for them. It "
                 "declares; it does not place anything on a GPU. NVIDIA "
                 "offers it as a service or self-hosted, and in October "
-                "2026 published the full platform as open source."
+                "2026 announced the full platform as open source. The "
+                "source is the repository dsx-ai-factory/run-ai on "
+                "GitHub, under the Apache 2.0 licence, on a 3.0 release "
+                "branch."
             ),
         ),
         PoolRegion(
             id="kai-scheduler", kind="scheduler", label="Scheduler (KAI Scheduler)",
             x=52, y=2, w=44, h=6,
             description=(
-                "The component that binds workloads to GPUs. It replaces "
-                "the default Kubernetes scheduler for GPU workloads. "
+                "The component that binds workloads to GPUs. It runs "
+                "beside the default Kubernetes scheduler and schedules "
+                "the workloads that name it; NVIDIA's repository says it "
+                "extends native scheduling and does not replace it. "
                 "NVIDIA released it as open source in April 2025 under the "
-                "Apache 2.0 licence as KAI Scheduler, and it is a Cloud "
-                "Native Computing Foundation Sandbox project. NVIDIA "
+                "Apache 2.0 licence as KAI Scheduler, and the Cloud "
+                "Native Computing Foundation accepted it as a Sandbox "
+                "project on December 21, 2025. NVIDIA "
                 "describes each cycle as a snapshot of the cluster, a "
                 "fair-share computation (deserved quota first, then "
                 "over-quota by weight) and a set of actions: allocate, "
                 "consolidate, reclaim and preempt. Reclaim takes GPUs back "
                 "from a project running over quota; preempt lets a "
                 "higher-priority workload displace a lower one inside the "
-                "same project. This twin models allocate and reclaim. "
-                "Consolidation, preemption inside a project and the "
-                "over-quota weights are named and not simulated."
+                "same project. NVIDIA's documentation lists the order "
+                "tried for a workload that is owed GPUs and cannot be "
+                "placed: consolidation, then reclaim, then preemption "
+                "inside its own project. This twin models allocate and "
+                "reclaim. Consolidation, preemption inside a project and "
+                "the over-quota weights are named and not simulated."
             ),
         ),
         PoolRegion(
@@ -280,38 +287,51 @@ ANATOMY = PoolAnatomy(
         ),
     ],
     stats=[
-        Stat(label="What it is", value="GPU orchestration platform on Kubernetes: a control plane, and a scheduler that replaces the default one for GPU workloads"),
-        Stat(label="Open source", value="KAI Scheduler: Apache 2.0, announced April 1, 2025, CNCF Sandbox. Full Run:ai platform: announced open source October 13, 2026 (NVIDIA); licences other than KAI's not named in the announcement"),
-        Stat(label="How it is offered", value="Community Product on NGC with a Helm chart (no subscription, no NVIDIA enterprise support); supported commercial offerings continue, including with NVIDIA Mission Control and NVIDIA AI Enterprise (NVIDIA)"),
+        Stat(label="What it is", value="GPU orchestration platform on Kubernetes: a control plane, and a scheduler that runs beside the default one and places the GPU workloads assigned to it"),
+        Stat(label="Open source", value="KAI Scheduler: Apache 2.0, announced April 1, 2025, CNCF Sandbox since December 21, 2025 (CNCF). Full Run:ai platform: announced open source October 13, 2026 (NVIDIA); repository dsx-ai-factory/run-ai, Apache 2.0, release branch 3.0 (3.0.26 on November 16, 2026)"),
+        Stat(label="How it is offered", value="Open source on GitHub, and a Community Product on NGC with a Helm chart (no subscription, no NVIDIA enterprise support); supported commercial offerings continue, including with NVIDIA Mission Control and NVIDIA AI Enterprise, and the 3.0 documentation names a Support-Entitled Release (NVIDIA)"),
         Stat(label="Sharing hierarchy", value="Department > project, each with a deserved quota per node pool"),
         Stat(label="Queue properties (KAI)", value="Quota, over-quota weight, limit, priority"),
         Stat(label="Scheduler actions", value="Allocate, consolidate, reclaim (between projects), preempt (within a project)"),
-        Stat(label="Default priorities", value="Deploy 150 and build 125, non-preemptible; train 40, preemptible. 100 and above is non-preemptible"),
+        Stat(label="Default priorities", value="Deploy 150 and build 125, non-preemptible; train 40, preemptible. 100 and above is non-preemptible unless set otherwise. Version 3.0 adds a semi-preemptible mode, not used in this twin"),
         Stat(label="Over quota", value="Only preemptible workloads, and only after all in-quota requests are satisfied"),
         Stat(label="Checkpoint on exit", value="30 seconds by default to save when signalled, configurable up to 5 minutes (NVIDIA docs)"),
+        Stat(label="Documentation read", value="Self-hosted 3.0 (docs.nvidia.com/run-ai) and 2.26 (run-ai-docs.nvidia.com); the scheduling rules in this twin read the same in both"),
         Stat(label="Pool in this twin", value="32 GPUs in four 8-GPU nodes; quotas 12 / 12 / 8; eight workloads over one day: illustrative"),
     ],
     photo=None,
     sources=[
         SourceLink(
-            label="NVIDIA Run:ai docs — How the Scheduler works (in-quota before over quota, fairshare, reclaim and preempt, gang scheduling)",
-            url=_DOCS + "platform-management/runai-scheduler/scheduling/how-the-scheduler-works",
+            label="NVIDIA Run:ai docs, self-hosted 3.0 — How the Scheduler works (in-quota before over quota, fairshare, reclaim and preempt, gang scheduling)",
+            url="https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/scheduling/how-the-scheduler-works",
         ),
         SourceLink(
-            label="NVIDIA Run:ai docs — The Scheduler: concepts and principles (deserved quota, over quota, limit, non-preemptible in quota only)",
-            url=_DOCS + "platform-management/runai-scheduler/scheduling/concepts-and-principles",
+            label="NVIDIA Run:ai docs, self-hosted 3.0 — The Scheduler: concepts and principles (deserved quota, over quota, limit, non-preemptible in quota only)",
+            url="https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/scheduling/concepts-and-principles",
         ),
         SourceLink(
-            label="NVIDIA Run:ai docs — Workload priority and preemption (default priority and preemptibility per workload type)",
-            url="https://run-ai-docs.nvidia.com/saas/platform-management/runai-scheduler/scheduling/workload-priority-control",
+            label="NVIDIA Run:ai docs, self-hosted 3.0 — Workload priority and preemption (default priority and preemptibility per workload type; semi-preemptible)",
+            url="https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/scheduling/workload-priority-control",
         ),
         SourceLink(
-            label="NVIDIA Run:ai docs — Best practices: checkpointing preemptible training workloads",
-            url="https://run-ai-docs.nvidia.com/saas/workloads-in-nvidia-run-ai/using-training/checkpointing-preemptible-workloads",
+            label="NVIDIA Run:ai docs, self-hosted 3.0 — Best practices: checkpointing preemptible training workloads",
+            url="https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/workloads-in-nvidia-run-ai/using-training/checkpointing-preemptible-workloads",
         ),
         SourceLink(
-            label="NVIDIA Run:ai docs — GPU fractions (read from a search excerpt, page not opened)",
-            url=_DOCS + "platform-management/runai-scheduler/resource-optimization/fractions",
+            label="NVIDIA Run:ai docs, self-hosted 3.0 — GPU memory fractions (CUDA-based from 3.0)",
+            url="https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/resource-optimization/gpu-fractions/memory-fractions",
+        ),
+        SourceLink(
+            label="NVIDIA Run:ai docs, self-hosted 3.0 — GPU compute modes (time-slicing and SM-sharing)",
+            url="https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/platform-management/runai-scheduler/resource-optimization/gpu-fractions/compute-modes",
+        ),
+        SourceLink(
+            label="NVIDIA Run:ai docs, 2.26 — GPU fractions (the earlier, proprietary implementation; fractions and MIG not on one node)",
+            url="https://run-ai-docs.nvidia.com/self-hosted/platform-management/runai-scheduler/resource-optimization/fractions",
+        ),
+        SourceLink(
+            label="NVIDIA Run:ai docs, 2.26 — GPU time-slicing (strict and fair modes, absent from the 3.0 pages)",
+            url="https://run-ai-docs.nvidia.com/self-hosted/platform-management/runai-scheduler/resource-optimization/time-slicing",
         ),
         SourceLink(
             label="NVIDIA Developer Blog, April 1, 2025 — NVIDIA open sources Run:ai Scheduler (KAI Scheduler, Apache 2.0)",
@@ -322,8 +342,16 @@ ANATOMY = PoolAnatomy(
             url="https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/",
         ),
         SourceLink(
-            label="GitHub — kai-scheduler/KAI-Scheduler (licence, CNCF Sandbox status, feature list)",
+            label="GitHub — kai-scheduler/KAI-Scheduler (licence, CNCF Sandbox status, feature list; reclaim rules and victim order in docs/ and pkg/scheduler)",
             url="https://github.com/kai-scheduler/KAI-Scheduler",
+        ),
+        SourceLink(
+            label="GitHub — dsx-ai-factory/run-ai (the open source Run:ai platform: Apache 2.0 LICENSE, release branch 3.0)",
+            url="https://github.com/dsx-ai-factory/run-ai",
+        ),
+        SourceLink(
+            label="CNCF — KAI Scheduler project page (accepted December 21, 2025 at the Sandbox maturity level)",
+            url="https://www.cncf.io/projects/kai-scheduler/",
         ),
     ],
 )

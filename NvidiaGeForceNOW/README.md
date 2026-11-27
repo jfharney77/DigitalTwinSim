@@ -97,11 +97,14 @@ decode → photon → steady → degrade → adapt → end` (13 steps, one per p
   of network latency (inside NVIDIA's "under 30 ms for most players"), the
   network is 55% of this twin's ledger; the twin states the split is
   illustrative and tests the claim against its own numbers.
-- **NVIDIA's "under 30 ms" is network latency, not click-to-pixel.** The
-  NVIDIA blog and press release say network latency. The "about 30 ms
-  click-to-pixel" figure comes from press coverage of the 360 fps mode and
-  is labelled as reported. The trace's 42.5 ms is for a different mode (4K
-  at 120 fps) and is not NVIDIA's.
+- **NVIDIA makes two separate 30 ms claims.** Its August 18, 2025 press
+  release says the 360 fps mode at 1080p with Reflex has "click-to-pixel
+  response times as low as 30 milliseconds", and that "the majority of
+  gamers in GeForce NOW-supported regions will see sub-30-millisecond
+  network latency". An earlier version of this twin attributed the
+  click-to-pixel figure to press coverage only; the November 2026
+  verification pass found it in NVIDIA's own release. The trace's 42.5 ms is
+  for a different mode (4K at 120 fps) and is not NVIDIA's.
 - **The server is "RTX 5080-class", not an RTX 5080.** NVIDIA quotes a
   48 GB frame buffer, three times the retail card's 16 GB. The copy says so.
 - **No zero-lateness claim.** The brief suggested `framesPastDeadline`
@@ -111,34 +114,53 @@ decode → photon → steady → degrade → adapt → end` (13 steps, one per p
 - **Bitrate is not published.** NVIDIA publishes the connection speed it
   asks for per mode (45 Mbit/s for 4K at 120 fps). The stream's 42 Mbit/s
   is this twin's figure, chosen to sit under it.
-- **Session limits moved.** A 100-hour monthly allowance now applies to
-  Performance and Ultimate (NVIDIA FAQ); press reports it took effect for
-  most members on January 1, 2026.
-- **DLSS 5.** NVIDIA's membership page now mentions DLSS 5 streaming on RTX
-  5080 rigs; the August 2025 announcement said DLSS 4. The twin mentions it
-  once in the catalog and does not model it.
+- **Session limits moved.** A 100-hour monthly allowance applies to
+  Performance and Ultimate (NVIDIA FAQ and November 2024 blog). NVIDIA's
+  statement, quoted by 9to5Google, kept existing members unlimited until
+  their first billing date on or after January 1, 2026; NVIDIA's FAQ today
+  says January 15, 2026 for grandfathered members.
+- **DLSS 5.** NVIDIA's membership page and FAQ say DLSS 5 is available to
+  Ultimate members streaming from RTX 5080 rigs (wording checked in the raw
+  page on 2026-11-27); the August 2025 announcement said DLSS 4. The twin
+  mentions it once in the catalog and does not model it.
+- **The fallback rig is NVIDIA's "next available rig type".** NVIDIA's
+  membership terms say so; they do not name it. Calling it RTX 4080-class
+  (the previous Ultimate rig, per Tom's Hardware) is this twin's reading.
+  No source read says "RTX 4080 fallback" in those words.
 
 ## Sourced, illustrative, unpublished
 
-**Sourced to NVIDIA (pages opened):** connection speed per mode (15, 25,
-35, 45, 55, 65 Mbit/s), less than 80 ms of network latency, Ethernet or
-5 GHz Wi-Fi, per-device modes (system requirements page); Performance,
-Ultimate and Day Pass, 5K at 120 fps and 360 fps on 50-series servers,
-Install-to-Play, DLSS 5 on RTX 5080 rigs (memberships page); 100 hours a
-month and 15-hour rollover, 1440p at 60 fps on Performance, basic rigs on
-Free, 100 Mbit/s recommended for Cinematic Quality Streaming (FAQ); 62
-teraflops, 48 GB frame buffer, AMD Zen 5, ConnectX-7, 4:4:4 chroma, AV1 and
-AI sharpening, 360 fps at 1080p with network latency under 30 ms, Comcast
-and Deutsche Telekom, NVMesh storage, 100 GB single-session storage and the
-add-on prices, $19.99 and $9.99 a month (NVIDIA blog, August 2025).
+**Sourced to NVIDIA (pages read as raw text, 2026-11-27; see
+`VERIFICATION.md`):** connection speed per mode (15, 25, 35, 45, 55, 65
+Mbit/s), less than 80 ms of network latency, Ethernet or 5 GHz Wi-Fi,
+per-device modes (system requirements page); Performance, Ultimate and Day
+Pass, 5K at 120 fps and 360 fps on 50-series servers, Install-to-Play,
+DLSS 5 on RTX 5080 rigs, 90 fps on Steam Deck (premium memberships page);
+100 hours a month and 15-hour rollover, 1440p at 60 fps on Performance,
+basic rigs on Free, RTX 5080 rigs for most games based on availability,
+100 Mbit/s recommended for Cinematic Quality Streaming (FAQ); the next
+available rig type when a plan's rig is not available (membership terms);
+62 teraflops, 48 GB frame buffer, AMD Zen 5, ConnectX-7, 4:4:4 chroma, AV1
+and AI sharpening, 360 fps at 1080p with network latency under 30 ms,
+Comcast and Deutsche Telekom, NVMesh storage, 100 GB single-session storage
+and the add-on prices, $19.99 and $9.99 a month (NVIDIA blog, August 2025);
+click-to-pixel as low as 30 ms, sub-30 ms network latency for the majority
+of gamers in supported regions, BT Group's planned L4S trial (NVIDIA press
+release, August 18, 2025); $2.99 and $5.99 for 15 extra hours (NVIDIA blog,
+November 2024).
 
-**Read second-hand (search excerpts, not opened):** NVIDIA's investor press
-release (sub-30 ms network latency for most players, L4S); press coverage
-returned by search, Tom's Hardware and Beebom among it (about 30 ms
-click-to-pixel in the 360 Hz mode, L4S by name); 9to5Google (the January 1, 2026 date); Neowin and
-others (rollout complete, RTX 4080-class fallback); session lengths of one,
-six and eight hours; Cinematic Quality Streaming's reported 60 fps limit.
-Each is labelled "as reported" or "press coverage reports" where used.
+**From press, read as raw text and labelled as press where used:** 9to5Google
+(the January 1, 2026 date, quoting NVIDIA; one-hour free sessions); PCGamesN
+(six-hour and eight-hour sessions); Wccftech hands-on (the Cinematic setting
+allows up to 60 fps); Tom's Hardware (the previous rig as RTX 4080-class;
+Comcast, Deutsche Telekom and BT Group as L4S partners); Neowin, from the
+Internet Archive copy (rollout complete on November 20, 2025, not every
+game on the new servers); Beebom (repeats NVIDIA's 30 ms figure).
+
+**Still not read:** NVIDIA's membership plan table (rendered by script; it
+would carry the session lengths and today's prices, so the prices here are
+those of the August 2025 announcement); NVIDIA's knowledge-base articles
+(`nvidia.custhelp.com`, HTTP 403).
 
 **Illustrative (this twin's stand-ins):** the whole stage split (1, 10, 7,
 3, 13.5, 3, 5 ms); the 20 ms of network latency; stream bitrates of 42, 18
@@ -153,10 +175,12 @@ basic rig's hardware, and the adaptation rules.
 **The twin's own reading:** the FIFO queue as the model of late frames; the
 step down from 4K to 1080p at an unchanged 120 fps; charging the encoder's
 power to the GPU; routing saves to the cloud column (they sync through the
-game's store).
+game's store); naming the fallback rig RTX 4080-class.
 
 **Could not be opened:** `nvidia.com/en-us/geforce/news/geforce-now-blackwell-rtx-5080-upgrade/`
-(HTTP 404; the blogs.nvidia.com post was used instead).
+(HTTP 404 again on 2026-11-27; the blogs.nvidia.com post and the press
+release were used instead). `investor.nvidia.com`'s copy of the press
+release returns 403; the same release was read at `nvidianews.nvidia.com`.
 
 ## Cross-references
 

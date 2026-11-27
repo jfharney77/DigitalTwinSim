@@ -91,7 +91,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "boundary. Left: the host, meaning the tenant's "
                     "workload, the tenant's operating system, the "
                     "server's processors and memory. Right: the DPU, a "
-                    "PCIe card with up to 16 Arm cores, 16 GB of memory, "
+                    "PCIe card with up to 16 Arm cores, 32 GB of memory, "
                     "its own operating system, a hardware packet pipeline "
                     "and its own management controller and out-of-band "
                     "port. Between them: the PCIe link. Beyond the card: "
@@ -161,9 +161,9 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "company reaches in through the card's management "
                     "socket and switches the card into what NVIDIA calls "
                     "Zero Trust mode. After this, the card turns down "
-                    "those requests when they come from the server. The "
-                    "switch can only be thrown from the card's side. As "
-                    "delivered, the card does not have it thrown, and "
+                    "those requests when they come from the server. The switch can only be thrown from the card's side, and "
+                    "NVIDIA says it takes hold only after the card is "
+                    "restarted. As delivered, the card does not have it thrown, and "
                     "everything that follows depends on this step."
                 ),
                 standard=(
@@ -174,12 +174,14 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "called restricted mode, with mlxprivhost from the "
                     "DPU's own command line. NVIDIA lists what the host "
                     "can then be blocked from: port ownership, hardware "
-                    "counters, the tracer, the RShim interface and "
-                    "firmware flashing. The host is still off."
+                    "counters, the tracer, the RShim interface and firmware "
+                    "flashing. NVIDIA says the restriction takes effect after "
+                    "the card is reset and recommends a power cycle; the trace "
+                    "does not draw that restart. The host is still off."
                 ),
                 expert=(
-                    "ECPF default is unrestricted. mlxprivhost from the "
-                    "Arm side: Zero Trust mode. Host privilege set empty."
+                    "ECPF default is unrestricted. mlxprivhost from the Arm side, live after a reset: Zero "
+                    "Trust mode. Host privilege set empty."
                 ),
             ),
             camera=frame("dpu-os", "arm-cores", "oob-port", "operator-control"),
@@ -433,9 +435,10 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "1,000,001 forwarded, 7,000 dropped, 51 by way of "
                     "the Arm cores. Host cores spent on infrastructure: "
                     "0 on all thirteen steps. The host is rebuilt and "
-                    "the DPU is not. BlueField-4 was announced in "
-                    "October 2025; NVIDIA said to expect early "
-                    "availability with Vera Rubin platforms in 2026."
+                    "the DPU is not. BlueField-4 was announced in October 2025 and has had a "
+                    "datasheet since June 2026; NVIDIA said to expect early "
+                    "availability with Vera Rubin platforms in 2026, and no "
+                    "general-availability notice was found on 27 November 2026."
                 ),
                 expert=(
                     "6 attempts, 0 host-side changes, policy v2 by the "

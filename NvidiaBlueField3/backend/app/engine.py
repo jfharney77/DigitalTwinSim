@@ -82,8 +82,12 @@ HOST_SIDE: frozenset[str] = frozenset(
 # --- the card's operating modes (NVIDIA's DOCA documentation) ---------------
 
 #: The management channels NVIDIA lists as individually restrictable in Zero
-#: Trust (restricted) mode. In DPU mode without the restriction, and in NIC
-#: mode, the host holds all five.
+#: Trust (restricted) mode. NVIDIA's mode table calls DPU mode and NIC mode
+#: "Host-trusted", says the host administrator can update the firmware in DPU
+#: mode, and its mlxprivhost manual shows an unrestricted host as PRIVILEGED
+#: with every disable flag FALSE. So without the restriction the host holds
+#: all five. NVIDIA publishes no per-capability table for the unrestricted
+#: modes; the set below is read from those three statements.
 MANAGEMENT_CHANNELS: tuple[str, ...] = (
     "rshim", "fw-flash", "port-owner", "counters", "tracer",
 )
@@ -214,29 +218,41 @@ def mode_rows() -> list[ModeRow]:
             "zero-trust",
             "Zero Trust mode (this trace)",
             "active, own the switch",
-            "NVIDIA: a variant of DPU mode in which the host can be blocked "
-            "from port ownership, hardware counters, the tracer, RShim and "
-            "firmware flashing. Set with mlxprivhost from the Arm side.",
+            "NVIDIA: a variant of DPU mode in which the host can be "
+            "blocked from port ownership, hardware counters, the "
+            "tracer, RShim and firmware flashing. Set with mlxprivhost "
+            "from the Arm side, always blocked from the host, and "
+            "applied only after the card is reset (NVIDIA recommends a "
+            "power cycle).",
         ),
         (
             "dpu",
             "DPU mode, as DPU models ship",
             "active, own the switch",
-            "NVIDIA: the Arm side owns the embedded switch, and DPU models "
-            "ship in this mode. The five restrictions are not applied, so "
-            "the twin counts the three that replace or bypass the policy as "
-            "changes and the two that only observe as reads. The forbidden "
-            "traffic is still dropped at the moment it is sent.",
+            "NVIDIA: the Arm side owns the embedded switch, DPU models "
+            "ship in this mode, and the mode is listed as host-trusted: "
+            "the host administrator can update the firmware and change "
+            "the card's mode. The five restrictions are not applied, so "
+            "the twin counts the three that replace or bypass the "
+            "policy as changes and the two that only observe as reads "
+            "(the split into changes and reads is the twin's). The "
+            "forbidden traffic is still dropped at the moment it is "
+            "sent. Not among the six: NVIDIA documents that a host in "
+            "this mode can also switch the card to NIC mode from its "
+            "own command line.",
         ),
         (
             "nic",
             "NIC mode, as SuperNIC models ship",
             "inactive",
-            "NVIDIA: the card behaves as an ordinary adapter and on "
-            "BlueField-3 the Arm cores are inactive. The control software "
+            "NVIDIA: the card functions as a ConnectX network adapter, "
+            "the mode is listed as host-trusted, and on BlueField-3 the "
+            "Arm cores are inactive. The control software "
             "has nowhere to run but the host, and a policy kept in host "
-            "software is root's to remove, so the forbidden traffic counts "
-            "as getting through. The hardware offloads still work.",
+            "software is root's to remove, so the forbidden traffic counts as getting through. The "
+            "hardware offloads still work. The counts in this row are "
+            "the twin's reading; NVIDIA publishes no such list for NIC "
+            "mode.",
         ),
     ]
     out: list[ModeRow] = []
@@ -454,26 +470,35 @@ def _steps() -> list[dict]:
                     "management socket, switches the card into a setting "
                     "NVIDIA calls Zero Trust mode. From now on the card "
                     "refuses those requests when they come from the "
-                    "server. The command has to be given from the card's "
-                    "side. It cannot be given, or undone, from the "
-                    "server's side. Nothing on the left of the map is lit, "
+                    "server. The command has to be given from the card's side. It "
+                    "cannot be given, or undone, from the server's side. "
+                    "NVIDIA's instructions add that the new setting only takes "
+                    "hold after the card has been restarted, and they recommend "
+                    "switching its power off and on. That restart is not drawn "
+                    "as a step of its own here; the 20 seconds shown is a "
+                    "made-up figure for giving the command. Nothing on the left of the map is lit, "
                     "because the server is still off."
                 ),
                 plain=(
-                    "The card ships in DPU mode. In that mode the Arm side "
-                    "owns the card's switch, but the host can still manage "
-                    "the card in several ways. The operator now switches on "
+                    "The card ships in DPU mode. In that mode the Arm side owns "
+                    "the card's switch, but NVIDIA lists the mode as "
+                    "host-trusted: the host can still manage the card in "
+                    "several ways, including updating its firmware. The operator now switches on "
                     "Zero Trust mode, also called restricted mode, from the "
                     "DPU's own operating system. NVIDIA lists what the host "
                     "is then blocked from: owning the ports, reading "
                     "hardware counters, the tracer, the RShim interface and "
-                    "flashing firmware. The host is still off."
+                    "flashing firmware. NVIDIA says the change takes effect "
+                    "after the card is reset and recommends a power cycle; the "
+                    "trace does not draw that restart, and its 20 seconds is "
+                    "illustrative. The host is still off."
                 ),
                 standard=(
-                    "This is the step the claim depends on. In DPU mode, "
-                    "the default, the Arm side owns the embedded switch, "
-                    "and that is all the mode promises. NVIDIA's "
-                    "documentation describes Zero Trust mode, also called "
+                    "This is the step the claim depends on. In DPU mode, the default, the Arm side owns the embedded "
+                    "switch, and that is all the mode promises: NVIDIA's own "
+                    "table lists DPU mode as host-trusted, and says the host "
+                    "administrator can update the firmware and change the "
+                    "card's mode. NVIDIA's documentation describes Zero Trust mode, also called "
                     "restricted mode, as a variant of DPU mode in which the "
                     "host can be blocked from assigning itself port owner, "
                     "reading hardware counters, using the tracer, using the "
@@ -482,22 +507,35 @@ def _steps() -> list[dict]:
                     "console and push it a new operating-system image. The "
                     "restriction is set with the mlxprivhost tool, and "
                     "NVIDIA documents it as a command for the DPU's own "
-                    "command line. The operator runs it over the "
-                    "out-of-band path while the host is off. The mode "
-                    "changes from dpu to zero-trust in the trace state."
+                    "command line. The operator runs it over the out-of-band path while the "
+                    "host is off. The restriction is not live the moment the "
+                    "command returns. NVIDIA's modes page says the Arm and NIC "
+                    "parts of the card must be reset for it to take effect and "
+                    "recommends a power cycle, and the firmware tools manual "
+                    "says disabling RShim needs a power cycle and the other "
+                    "three flags a firmware reset. With the host still off that "
+                    "restart costs the tenant nothing, but it repeats much of "
+                    "the card's boot. The trace does not draw it as a step: the "
+                    "20 seconds shown is illustrative and covers the command "
+                    "only. The mode changes from dpu to zero-trust in the trace "
+                    "state."
                 ),
                 technical=(
                     "mlxprivhost -d <device> r --disable_rshim "
                     "--disable_tracer --disable_counter_rd "
-                    "--disable_port_owner, run on the Arm side (NVIDIA's "
-                    "documented form; firmware flashing is listed as "
-                    "restrictable as well). dpuMode: dpu -> zero-trust. "
+                    "--disable_port_owner, run on the Arm side (NVIDIA's documented form; firmware flashing is listed as "
+                    "restrictable as well, with no flag for it in the manual). "
+                    "Applied on reset: power cycle for RShim, firmware reset "
+                    "for the rest (MFT 4.38.0); the restart is not a trace "
+                    "step. From the host: always blocked. dpuMode: dpu -> "
+                    "zero-trust. "
                     "HOST_PRIVILEGES[zero-trust] is the empty set. Host "
                     "off."
                 ),
                 expert=(
-                    "mlxprivhost restrict from the Arm side over OOB. Zero "
-                    "Trust mode on; host privilege set empty. Host off."
+                    "mlxprivhost restrict from the Arm side over OOB, live "
+                    "after reset or power cycle (not drawn). Zero Trust mode "
+                    "on; host privilege set empty. Host off."
                 ),
             ),
             active_regions=["operator-control", "oob-port", "dpu-os", "arm-cores"],
@@ -1048,9 +1086,9 @@ def _steps() -> list[dict]:
                     "its isolation is as good as that software. NVIDIA's "
                     "security bulletin of July 2026 describes "
                     "CVE-2026-65094: a flaw in Virtio-Net on BlueField-3 "
-                    "through which a virtual-machine user may cause a "
-                    "write-what-where condition with a crafted message, "
-                    "possibly leading to code execution within the "
+                    "where, in NVIDIA's words, a VM user may cause a "
+                    "Write-What-Where condition by crafted message, and a "
+                    "successful exploit may lead to Code Execution in "
                     "Virtio-Net scope. NVIDIA rates it 9.0, critical, and "
                     "fixes it in Virtio-Net 25.10.6 and in 25.10.2, "
                     "24.10.50 and 23.10.23 on the long-term-support "
@@ -1153,11 +1191,13 @@ def _steps() -> list[dict]:
                     "fabrics like the DellPowerSwitchSN6000 twin's are "
                     "what the ports plug into. BlueField-4, announced on "
                     "28 October 2025, pairs a Grace processor with "
-                    "ConnectX-9 networking at 800 Gb/s; NVIDIA said to "
-                    "expect early availability as part of Vera Rubin "
-                    "platforms in 2026, and no general-availability "
-                    "notice was found when this twin was written in "
-                    "November 2026."
+                    "ConnectX-9 networking at 800 Gb/s; NVIDIA said to expect early availability as part of Vera "
+                    "Rubin platforms in 2026. Its June 2026 datasheet lists a "
+                    "64-core Grace processor and up to 128 GB of memory, and "
+                    "its 31 May 2026 release said Vera Rubin production "
+                    "shipments were set to begin in the autumn. No notice of "
+                    "general availability as a card was found on 27 November "
+                    "2026."
                 ),
                 technical=(
                     "Totals: hostAttemptsTotal 6, policyChangesFromHost 0, "

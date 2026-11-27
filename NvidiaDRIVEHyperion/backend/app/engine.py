@@ -28,7 +28,10 @@ The two computers, the sensor suite, DriveOS and the safety statements are
 NVIDIA's. Every duration, the speed, the 120 ms command hold, the 200 ms
 budget, and the handover itself (hot standby, cross-check, no arbiter,
 actuators holding the last command, a stop on the surviving channel) are
-this twin's reading: NVIDIA publishes none of them.
+this twin's reading: NVIDIA publishes none of them. NVIDIA does publish the
+goal (its safety report: a level 3 or 4 system must continue to operate
+safely and reach a minimal-risk condition; a September 2026 post: the
+redundant design supports fail-operational driving), and no mechanism.
 """
 
 from __future__ import annotations
@@ -435,7 +438,9 @@ def _script() -> list[dict]:
                     "authority for 660 seconds and B has computed for 660 "
                     "seconds unused. The sensor suite is redundant in a "
                     "different way from the compute. There are not two of "
-                    "everything; there is one lidar. There are three "
+                    "everything; there is one lidar in NVIDIA's October "
+                    "2025 count (a September 2026 NVIDIA post says three). "
+                    "There are three "
                     "kinds of long-range sensor, so the loss of any one "
                     "kind leaves two. NVIDIA calls the sensors diverse, "
                     "and the single-points-of-failure counter, computed "
@@ -570,10 +575,15 @@ def _script() -> list[dict]:
                     "controller is enough to drive and not enough to keep "
                     "driving: a second fault now would leave none. So "
                     "over these two seconds B selects a minimal-risk "
-                    "manoeuvre. That policy is the twin's reading of "
-                    "level 4 practice and of the one description on "
-                    "record, reported by Fierce Sensors, that a redundant "
-                    "system steps in so the vehicle can reach a safe stop."
+                    "manoeuvre. NVIDIA's safety report sets the goal: "
+                    "after a failure a level 3 or 4 system must continue "
+                    "to operate safely and reach a minimal-risk condition, "
+                    "and that condition varies with the type and extent of "
+                    "the failure. Choosing a stop on the shoulder for this "
+                    "fault is the twin's reading. A Fierce Sensors report, "
+                    "read only from a search excerpt, has NVIDIA's "
+                    "automotive lead saying a redundant system steps in so "
+                    "the vehicle can reach a safe stop."
                 ),
                 technical=(
                     "Authority to B; link-b lit; cross-check dark (no "
@@ -633,9 +643,13 @@ def _script() -> list[dict]:
                     "to stop being a hazard, and no longer than that "
                     "pretends to have a spare it has already spent. "
                     "Minimal-risk manoeuvre is the regulators' and "
-                    "standards bodies' term for this controlled stop; "
-                    "what NVIDIA's software does after a compute fault, "
-                    "and how long it takes, are not published. Every "
+                    "standards bodies' term for this controlled stop, and "
+                    "NVIDIA's safety report calls where it ends a "
+                    "minimal-risk condition. NVIDIA says its redundant "
+                    "design supports fail-operational driving if a compute "
+                    "component fails. Whether its software would stop as "
+                    "here or carry on in a degraded mode, and how long "
+                    "either takes, are not published. Every "
                     "millisecond of this stretch goes into B's column of "
                     "the ledger. Compare the DellPowerStore twin's "
                     "node-loss failover, where the surviving node keeps "

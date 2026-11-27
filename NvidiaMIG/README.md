@@ -135,7 +135,8 @@ surviving lanes and is the longest beat; the long stage has its own beat.
 
 ## Sourced / illustrative / the twin's reading
 
-**Sourced (NVIDIA documentation, opened November 16, 2026):**
+**Sourced (NVIDIA documentation; re-read as raw page text on November 27,
+2026, see `VERIFICATION.md`):**
 
 - 8 memory slices and 7 SM slices; definitions of memory slice, SM slice,
   GPU engine, GPU instance, compute instance (MIG User Guide, concepts).
@@ -146,32 +147,59 @@ surviving lanes and is the longest beat; the long stage has its own beat.
 - Supported GPUs and maximum instances, page dated November 4, 2026.
 - Enabling MIG, no reset and no persistence of the mode on Hopper and
   newer, instances not persistent across reboot, DCGM for per-instance
-  utilization (getting started).
+  utilization (getting started). The guide's note that nvidia-smi shows N/A
+  for per-instance utilization is scoped to Ampere GPUs (A100 or A30); it
+  recommends DCGM v3 or later for MIG devices generally.
 - No graphics except `+gfx`, P2P and CUDA IPC limits, MPS on top of MIG
   (deployment considerations).
 - Time-slicing: equal share of time to all GPU processes, no proportional
   guarantee for more replicas, no memory or fault isolation (GPU Operator,
-  time-slicing page; the page's Helm example names v26.7.2).
+  time-slicing page; the page's Helm example names v26.7.3 on November 27,
+  2026, and named v26.7.2 when the twin was built).
 - MIG Manager, single and mixed strategies, workloads stopped to
   reconfigure (GPU Operator, MIG page).
 - Xid 94 / Xid 95 handling with and without MIG (GPU debug guidelines; the
-  page labels these entries "A100 only").
+  page labels these entries "A100 only", and the catalog and the fault step
+  now say that carrying them to an H100 is the twin's reading).
+- SM counts per H100 80 GB profile: the GPU Operator MIG page prints node
+  labels with 16 SMs for `1g.10gb`, 32 for `2g.20gb` and 60 for `3g.40gb`,
+  and memory of 9,984, 20,096 and 40,320 MiB; the MIG guide's own H100
+  example shows 60 SMs and 40,448 MiB for `3g.40gb`. The 2g instance has
+  exactly twice the 1g's SMs, which is what the trace's 200 and 100 units
+  assume.
 
 **Sourced with a caveat:** the placement positions (`2g` at {0,2,4},
 `1g.20gb` at {0,2,4,6}, `1g.10gb` at {0..6}) are the guide's
-`nvidia-smi mig -lgipp` listing for an **A100-40GB**. The guide shows H100
-placements only as a diagram, which could not be read as text. The H100
-table's "instances available" column (3, 4 and 7) is consistent with them.
+`nvidia-smi mig -lgipp` listing for an **A100-40GB**. NVIDIA prints no such
+listing for an H100. Two things support the drawn cut on an H100:
+
+- NVIDIA's H100 profile diagram
+  (https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/h100-profiles-v1.png,
+  downloaded and read as an image) lists 19 supported configurations by SM
+  slice. Config 12 is 2 + 2 + 2 + 1. The diagram does not say whether a
+  "1" is `1g.10gb` or `1g.20gb`.
+- Scaleway's documentation
+  (https://www.scaleway.com/en/docs/gpu/how-to/use-nvidia-mig-technology/,
+  read from an Internet Archive copy; the live page returned 403) shows
+  `nvidia-smi mig -lgipp` output from an H100 PCIe that is identical to the
+  A100 listing, with `1g.20gb` (profile ID 15) at `{0,2,4,6}:2`. This is a
+  third party, not NVIDIA. Its `-lgip` output for that H100 PCIe gives 14,
+  30, 46, 62 and 114 SMs for the 1g, 2g, 3g, 4g and 7g profiles, which
+  differs from NVIDIA's H100 80GB HBM3 figures above.
+
+No NVIDIA page shows the exact command or output for three `2g.20gb` plus
+one `1g.20gb` on an H100.
 
 **Illustrative:** every demand figure, the unit of work (1/100 of an SM
 slice), the 30% stranded figure (it follows from the demand chosen), all
 watts (90 W idle to 700 W), all timings and `cycleCost` values, and the
 three use cases, which are representative and not named customers.
 
-**Unpublished or not found, and stated as such:** the H100's SM count in
-MIG mode; usable GiB per H100 instance (profile names are nominal); any
-per-instance power, thermal or PCIe share; where on the die a slice sits
-(the map is logical).
+**Unpublished or not found, and stated as such:** the SM count of
+`1g.20gb` and of the whole H100 in MIG mode, and the usable memory of
+`1g.20gb`, in NVIDIA's own pages (the other profiles are in the list
+above); any per-instance power, thermal or PCIe share; where on the die a
+slice sits (the map is logical).
 
 **The twin's own reading:**
 
@@ -192,15 +220,22 @@ per-instance power, thermal or PCIe share; where on the die a slice sits
 ## Sources not opened
 
 - NVIDIA's H100 datasheet (the 700 W figure in the trace is illustrative
-  and is not attributed).
-- The H100 and Blackwell placement diagrams in the profiles page (images).
+  and is not attributed; the MIG guide's `nvidia-smi` example for an H100
+  80GB HBM3 does show a 700 W power cap).
+- The Blackwell placement diagrams in the profiles page (images). The H100
+  diagram was opened on November 27, 2026.
+- NVIDIA's Xid catalog and A100 memory-error-management pages, for whether
+  Xid 94 and 95 handling is documented for Hopper. Only their index pages
+  were fetched.
 - Anything on NVIDIA Run:ai. The sibling `NvidiaRunAI/` twin is named in
   the copy and nothing about its behaviour is claimed.
 - MPS documentation. MPS appears as a catalog option with the one sourced
   fact from the MIG guide (supported on top of MIG, 48 clients scaled).
 
-All listed anatomy sources were opened through a fetch tool that returns a
-summarised reading of the page, with short quotations, not the raw text.
+When the twin was built, all listed anatomy sources were opened through a
+fetch tool that returns a summarised reading of the page. On November 27,
+2026 all nine were downloaded and read as raw page text; `VERIFICATION.md`
+records the outcome per source and `sources.json` the claims each carries.
 
 ## Cross-references
 

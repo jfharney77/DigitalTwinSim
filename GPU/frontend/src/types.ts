@@ -207,8 +207,9 @@ export type RegionKind =
   | "cache"
   | "fabric";
 
-// Real photograph of a part (hotlinked from Wikimedia Commons; credit is the
-// attribution the CC license requires — always render it next to the image).
+// Real photograph of a part, served as a local file from public/photos/ (never
+// hotlinked). `credit` is the attribution recorded in GPU/photos.lock.json —
+// always render it next to the image.
 export interface Photo {
   url: string;
   caption: string;

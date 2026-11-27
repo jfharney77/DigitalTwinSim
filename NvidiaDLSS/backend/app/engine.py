@@ -25,12 +25,16 @@ running. Everything else is computed here and recomputed in
 * the counterfactual: the frame rate the same renderer reaches when all of
   that second goes on rendering every output pixel.
 
-"15 of every 16 pixels" is NVIDIA's statement about DLSS 4; the ledger here
-reproduces it by arithmetic. The render scales are the published DLSS modes.
-The scene, the frame rates, every microsecond and megabyte, the
-linear-in-pixels render cost and the timings are illustrative. The hold-back
-arithmetic is the twin's model of interpolation, not a figure NVIDIA
-publishes.
+"15 of every 16 pixels" is NVIDIA's statement about DLSS 4 and "23 out of
+every 24" its statement about DLSS 4.5; the ledger here reproduces both by
+arithmetic. The render scales are the scaling ratios in NVIDIA's DLSS
+programming guide (3.0, 2.0, 1.724, 1.5). The two video-memory figures are
+NVIDIA's approximate 4K figures from its programming guides. The scene, the
+frame rates, every microsecond, the linear-in-pixels render cost and the
+timings are illustrative. That the newest rendered frame is held back and
+shown after the generated ones is documented by NVIDIA (DLSS Frame Generation
+programming guide); the millisecond figure is the twin's arithmetic on that
+ordering, not a figure NVIDIA publishes.
 """
 
 from __future__ import annotations
@@ -60,6 +64,10 @@ SR_SCALES: dict[str, tuple[int, int]] = {
 #: NVIDIA's statement about DLSS 4: it generates 15 of every 16 pixels.
 NVIDIA_GENERATED_OF = (15, 16)
 
+#: NVIDIA's statement about DLSS 4.5 (DLSS 5 pages, March and September
+#: 2026): it "can use AI to draw 23 out of every 24 pixels".
+NVIDIA_GENERATED_OF_6X = (23, 24)
+
 #: Frame multipliers DLSS offers: off, Frame Generation (2X), Multi Frame
 #: Generation 3X and 4X (DLSS 4), 5X and 6X (DLSS 4.5).
 MULTIPLIERS = (1, 2, 3, 4, 5, 6)
@@ -75,9 +83,14 @@ UPSCALE_US_PER_FRAME = 1_600
 GENERATE_US_BASE = 1_200
 GENERATE_US_PER_EXTRA_FRAME = 400
 
-#: Illustrative video memory, megabytes, at 4K output.
-UPSCALE_MODEL_VRAM_MB = 300
-GENERATE_MODEL_VRAM_MB = 500
+#: Video memory, megabytes, at 4K output. NVIDIA's approximate figures, not
+#: illustrative ones: 456.02 MB for Super Resolution Preset M at 3840 x 2160
+#: on RTX 40 / 50 Series (DLSS programming guide 310.6.0, which calls its
+#: table a ballpark), and a 598 MB estimate for frame generation at 4K, which
+#: NVIDIA says does not change significantly between single- and multi-frame
+#: generation (DLSS Frame Generation programming guide 310.7.0).
+UPSCALE_MODEL_VRAM_MB = 456
+GENERATE_MODEL_VRAM_MB = 598
 
 
 def render_size(mode: str) -> tuple[int, int]:
@@ -165,7 +178,7 @@ _MODE_ROWS: list[tuple[str, str, str, int, str]] = [
     ("performance-4x", "Performance + Multi Frame Generation 4X", "performance", 4,
      "The arithmetic behind NVIDIA's 15 of 16; used in the trace."),
     ("performance-6x", "Performance + Multi Frame Generation 6X", "performance", 6,
-     "DLSS 4.5's highest multiplier; the trace's last step."),
+     "DLSS 4.5's highest multiplier; NVIDIA's 23 of 24; the trace's last step."),
     ("ultra-6x", "Ultra Performance + Multi Frame Generation 6X", "ultra-performance", 6,
      "The furthest the published settings go: 1280 x 720 rendered."),
 ]
@@ -345,8 +358,10 @@ def _steps() -> list[dict]:
                     "in the previous frame. The game also jitters the "
                     "camera by a sub-pixel offset every frame, so that "
                     "over several frames the same surface is sampled at "
-                    "different points. That is NVIDIA's documented "
-                    "integration contract for DLSS, and it is why this is "
+                    "different points. That is the integration contract "
+                    "in NVIDIA's DLSS programming guide (colour, motion "
+                    "vectors and depth on every frame, with sub-pixel "
+                    "jitter), and it is why this is "
                     "reconstruction over time and not the enlarging of one "
                     "picture. Input is now read 60 times a second. The "
                     "ledger still has one column: 124,416,000 rendered."
@@ -399,8 +414,10 @@ def _steps() -> list[dict]:
                     "second column: 60 frames x 6,220,800 = 373,248,000 "
                     "upscaled pixels beside 124,416,000 rendered, "
                     "497,664,000 in all. The rendered share is 1 in 4. "
-                    "The model takes about 1.6 ms a frame and 300 MB of "
-                    "video memory here; both numbers are illustrative."
+                    "The model takes about 1.6 ms a frame here, which is "
+                    "illustrative, and about 456 MB of video memory, "
+                    "which is NVIDIA's approximate figure for this model "
+                    "at 4K."
                 ),
                 standard=(
                     "Super Resolution reconstructs a 3840 x 2160 frame "
@@ -422,8 +439,12 @@ def _steps() -> list[dict]:
                     "is exactly 1/4. Counting one output pixel as rendered "
                     "per shaded sample is an accounting convention, the "
                     "one behind NVIDIA's own figure; in practice the model "
-                    "writes every output pixel. Cost: 1.6 ms a frame and "
-                    "300 MB (both illustrative). The panel is still owed "
+                    "writes every output pixel. Cost: 1.6 ms a frame "
+                    "(illustrative; NVIDIA's programming guide lists 1.05 "
+                    "ms on a GeForce RTX 5090 and 2.98 ms on an RTX 5070 "
+                    "for this model at 4K, measured without a game) and "
+                    "about 456 MB of video memory (NVIDIA's approximate "
+                    "figure for Preset M at 4K). The panel is still owed "
                     "three quarters of its pixels, because 60 frames are "
                     "not 240."
                 ),
@@ -432,8 +453,10 @@ def _steps() -> list[dict]:
                     "compute of the first) : 1080p + depth + MVs + history "
                     "-> 2160p. Per frame 2,073,600 rendered + 6,220,800 "
                     "upscaled. Second: 124,416,000 + 373,248,000 = "
-                    "497,664,000; share 1/4. +96,000 us and 300 MB "
-                    "(illustrative). 1,492,992,000 px/s short of the panel."
+                    "497,664,000; share 1/4. +96,000 us (illustrative; "
+                    "NVIDIA guide, Preset M at 4K: 1.05 ms RTX 5090 to "
+                    "2.98 ms RTX 5070) and 456 MB (NVIDIA guide, ~456.02 "
+                    "MB). 1,492,992,000 px/s short of the panel."
                 ),
                 expert="SR 1080p->2160p. 124.4 + 373.2 = 497.7 Mpx/s. Share 1/4.",
             ),
@@ -485,10 +508,12 @@ def _steps() -> list[dict]:
                     "GeForce RTX 50 Series cards, generates up to three "
                     "additional frames per rendered frame. The model takes "
                     "two consecutive output frames and produces the "
-                    "frames between them; NVIDIA says it replaced the "
-                    "hardware optical flow of DLSS 3 with an AI model and "
-                    "that it runs once per rendered frame however many "
-                    "frames it produces. At 4X the second now holds 60 "
+                    "frames between them, helped by the game's depth "
+                    "buffer and motion vectors; NVIDIA says it replaced "
+                    "the hardware optical flow of DLSS 3 with an AI model "
+                    "and that the model needs to run only once per "
+                    "rendered frame to generate multiple "
+                    "frames. At 4X the second now holds 60 "
                     "rendered frames and 180 generated ones. The ledger's "
                     "third column is 180 x 8,294,400 = 1,492,992,000, and "
                     "it closes: 124,416,000 rendered + 373,248,000 "
@@ -502,8 +527,12 @@ def _steps() -> list[dict]:
                     "frames is the arithmetic that produces it. The "
                     "generated frames are whole frames that no game code "
                     "ran for, which is where the next steps' costs come "
-                    "from. Generation adds 2.4 ms per rendered frame and "
-                    "500 MB (illustrative)."
+                    "from. Generation adds 2.4 ms per rendered frame "
+                    "here, which is illustrative and optimistic: NVIDIA's "
+                    "frame generation guide lists 3.32 ms for 4X at 4K on "
+                    "a GeForce RTX 5090 and 5.25 ms on an RTX 5080. It "
+                    "also adds about 598 MB of video memory, NVIDIA's "
+                    "estimate at 4K."
                 ),
                 technical=(
                     "MFG 4X: 3 generated per rendered, one model run per "
@@ -511,7 +540,9 @@ def _steps() -> list[dict]:
                     "Ledger: 124,416,000 + 373,248,000 + 1,492,992,000 = "
                     "1,990,656,000 = 3840 x 2160 x 240; pixelsUnaccounted "
                     "0; renderedPixelShare 1/16 (NVIDIA for DLSS 4: 15 of "
-                    "16 generated). +144,000 us, +500 MB (illustrative). "
+                    "16 generated). +144,000 us (illustrative, 2.4 ms per "
+                    "rendered frame; NVIDIA FG guide: 3.32 ms on RTX 5090 "
+                    "at 4K, 4X), +598 MB (NVIDIA FG guide, 4K estimate). "
                     "Frames exist; not yet paced."
                 ),
                 expert="MFG 4X: 60 + 180 frames. 124.4 + 373.2 + 1493.0 = 1990.7 Mpx. Share 1/16.",
@@ -671,10 +702,12 @@ def _steps() -> list[dict]:
                     "before the in-between ones can be made. It is "
                     "finished first and shown last, after the three "
                     "generated pictures ahead of it: a wait of three "
-                    "screen refreshes, 12.5 thousandths of a second. That "
-                    "figure is this page's own arithmetic. NVIDIA "
-                    "publishes no such number on the pages read for this "
-                    "twin; it says that with its Reflex feature the extra "
+                    "screen refreshes, 12.5 thousandths of a second. "
+                    "NVIDIA's guide for game developers describes this "
+                    "wait: the drawn picture is held back so the "
+                    "in-between ones can go first. The 12.5 is this "
+                    "page's own arithmetic; NVIDIA gives no such number, "
+                    "and says that with its Reflex feature the extra "
                     "frames have minimal impact on responsiveness. The "
                     "motion is 240 a second. The feel is 60, slightly "
                     "delayed."
@@ -687,8 +720,11 @@ def _steps() -> list[dict]:
                     "the picture: the generated frames lie between two "
                     "rendered frames, so the later rendered frame is "
                     "shown after the three generated before it, a "
-                    "hold-back of 3 display intervals, 12.5 ms. That "
-                    "hold-back is the twin's arithmetic, not a figure "
+                    "hold-back of 3 display intervals, 12.5 ms. NVIDIA's "
+                    "Frame Generation programming guide documents the "
+                    "ordering (the rendered frame is held back and shown "
+                    "after the generated ones). The 12.5 ms is the "
+                    "twin's arithmetic on that ordering, not a figure "
                     "from NVIDIA, which says that with Reflex the "
                     "additional frames have minimal impact on "
                     "responsiveness."
@@ -707,12 +743,19 @@ def _steps() -> list[dict]:
                     "frames N and N+1, so N+1 must be complete before "
                     "they can be made, and it is then shown after them: "
                     "held back by 3 display intervals, 12.5 ms, plus the "
-                    "model's own time. That is the twin's model of "
-                    "interpolation and not a measurement. NVIDIA "
-                    "publishes no per-mode latency figure on the pages "
-                    "opened; it pairs frame generation with Reflex, its "
-                    "low-latency feature, and says the additional "
-                    "frames then have minimal impact on responsiveness. "
+                    "model's own time. The ordering is NVIDIA's own: its "
+                    "Frame Generation programming guide says the later "
+                    "rendered frame \"is essentially held back\" so the "
+                    "interpolated frames can be shown in order, and that "
+                    "with Multi Frame Generation the pacer shows \"three "
+                    "generated frames followed by one rendered frame\". "
+                    "The 12.5 ms is the twin's arithmetic on that "
+                    "ordering with even spacing, and not a measurement. "
+                    "NVIDIA publishes no per-multiplier latency figure in "
+                    "the guide or on its DLSS pages; it requires Reflex, "
+                    "its low-latency feature, with frame generation, and "
+                    "says the additional frames then have minimal impact "
+                    "on responsiveness. "
                     "The practical reading is the one NVIDIA's settings "
                     "imply: frame generation multiplies a frame rate that "
                     "is already responsive enough, and does not repair "
@@ -722,9 +765,12 @@ def _steps() -> list[dict]:
                     "inputSampleHz 60 vs displayedHz 240: 16.667 ms vs "
                     "4.167 ms (cf: 4.167 ms if all frames were rendered). "
                     "Interpolation hold-back = (4 - 1) x 4.167 = 12.5 ms "
-                    "before model time (twin's arithmetic). NVIDIA: with "
-                    "Reflex, minimal impact to responsiveness; no figure "
-                    "published on the pages opened. Ledger unchanged."
+                    "before model time (twin's arithmetic on the ordering "
+                    "NVIDIA's FG programming guide documents: generated "
+                    "frames first, the held-back rendered frame last). "
+                    "NVIDIA: with Reflex, minimal impact to "
+                    "responsiveness; no per-multiplier figure published. "
+                    "Ledger unchanged."
                 ),
                 expert="Input 60 Hz under 240 Hz output. Hold-back 3 intervals = 12.5 ms.",
             ),
@@ -744,11 +790,13 @@ def _steps() -> list[dict]:
                     "thousandths go on drawing the 60 small pictures, 96 "
                     "on enlarging them, 144 on generating the extra "
                     "pictures, and 10 are left over. The networks also "
-                    "hold about 800 megabytes of the card's memory, "
-                    "which matters on cards that have little. All of "
-                    "these numbers are made up to be plausible; NVIDIA "
-                    "does not publish them on the pages read for this "
-                    "twin. What NVIDIA does say is that its newest "
+                    "hold about 1,054 megabytes of the card's memory, "
+                    "which matters on cards that have little. The memory "
+                    "figure is NVIDIA's own estimate from its guides for "
+                    "game developers. The times are made up to be "
+                    "plausible, and they are on the kind side: NVIDIA's "
+                    "guides list longer times for generating pictures "
+                    "than this example uses. NVIDIA also says that its newest "
                     "enlarging network needs five times the computing "
                     "work of the previous one, and that older cards, the "
                     "RTX 20 and 30 series, pay a heavier price for it "
@@ -761,9 +809,15 @@ def _steps() -> list[dict]:
                     "The models run on the GPU and take time and memory "
                     "from the game. The second's GPU time here: 750 ms "
                     "rendering, 96 ms Super Resolution, 144 ms frame "
-                    "generation, 10 ms unspent, which is 1,000 ms. The "
-                    "models hold about 800 MB of video memory. All of "
-                    "these are illustrative. NVIDIA's statements are "
+                    "generation, 10 ms unspent, which is 1,000 ms. These "
+                    "times are illustrative. The models hold about 1,054 "
+                    "MB of video memory, which is NVIDIA's estimate: 456 "
+                    "MB for Super Resolution and 598 MB for frame "
+                    "generation at 4K. NVIDIA's programming guides also "
+                    "list run times, and its frame generation figure "
+                    "(3.32 ms per rendered frame for 4X at 4K on a "
+                    "GeForce RTX 5090) is higher than the 2.4 ms used "
+                    "here. NVIDIA's other statements are "
                     "relative ones: the DLSS 4.5 Super Resolution model "
                     "uses five times the compute of the first transformer "
                     "model, RTX 40 and 50 Series cards run it in FP8 on "
@@ -777,9 +831,21 @@ def _steps() -> list[dict]:
                     "renderer uses. The time ledger for this second: "
                     "750,000 us rendering 60 frames, 96,000 us of Super "
                     "Resolution, 144,000 us of frame generation and "
-                    "10,000 us unspent make 1,000,000. The models hold "
-                    "about 800 MB of video memory at 4K. Every one of "
-                    "those numbers is illustrative. NVIDIA's published "
+                    "10,000 us unspent make 1,000,000. Those times are "
+                    "illustrative. The models hold about 1,054 MB of "
+                    "video memory at 4K, and that figure is NVIDIA's: its "
+                    "programming guides give about 456 MB for the Super "
+                    "Resolution model used in Performance mode (Preset "
+                    "M) and an estimate of 598 MB for frame generation. "
+                    "The same guides publish run times: Super Resolution, "
+                    "measured without a game, takes 1.05 ms per "
+                    "4K frame on a GeForce RTX 5090 and 2.98 ms on an RTX "
+                    "5070, so the 1.6 ms here is inside NVIDIA's range; "
+                    "4X frame generation at 4K, measured in games, costs 3.32 ms per "
+                    "rendered frame on an RTX 5090 and 5.25 ms on an RTX "
+                    "5080, so the 2.4 ms here is lower than NVIDIA "
+                    "lists for any card, and a real card gives up more "
+                    "of its second than this trace shows. NVIDIA's other "
                     "statements are comparisons: the second-generation "
                     "Super Resolution transformer uses five times the "
                     "compute of the first; on GeForce RTX 40 and 50 "
@@ -796,13 +862,17 @@ def _steps() -> list[dict]:
                 ),
                 technical=(
                     "GPU second: render 750,000 + SR 96,000 + FG 144,000 "
-                    "+ unspent 10,000 = 1,000,000 us; models ~800 MB "
-                    "(all illustrative). NVIDIA: SR gen-2 transformer = "
+                    "+ unspent 10,000 = 1,000,000 us (illustrative); "
+                    "models 456 + 598 = 1,054 MB (NVIDIA guides, 4K, "
+                    "approximate). NVIDIA guides, 4K: SR Preset M 1.05 "
+                    "ms (RTX 5090) to 2.98 ms (RTX 5070) vs 1.6 ms here; "
+                    "FG 4X 3.32 ms (RTX 5090), 5.25 ms (RTX 5080) vs 2.4 "
+                    "ms here. NVIDIA: SR gen-2 transformer = "
                     "5x compute of gen-1; FP8 on RTX 40/50 doubles "
                     "inference throughput; RTX 20/30 heavier; DLSS 4 FG "
                     "model 40% faster, 30% less VRAM than DLSS 3's."
                 ),
-                expert="750 + 96 + 144 + 10 = 1000 ms. ~800 MB models. Illustrative.",
+                expert="750 + 96 + 144 + 10 = 1000 ms (illustrative). 1,054 MB models (NVIDIA, 4K).",
             ),
             scene="standard", mode="performance", fps=60, mult=4,
             upscaling=True, generating=True, paced=True, on_panel=True,
@@ -815,7 +885,7 @@ def _steps() -> list[dict]:
                 novice=(
                     "The game moves into a harder scene, and drawing each "
                     "small picture now takes longer: the card manages 40 "
-                    "a second where it managed 60. DLSS 4.5, the current "
+                    "a second where it managed 60. DLSS 4.5, the 2026 "
                     "version, has a feature for this. NVIDIA compares it "
                     "to an automatic gearbox. It watches the gap between "
                     "what the card is producing and what the screen can "
@@ -825,7 +895,9 @@ def _steps() -> list[dict]:
                     "40 drawn plus 200 generated is still 240, so the "
                     "screen looks as smooth as before. But look at the "
                     "other numbers. Only 1 pixel in 24 now comes from the "
-                    "game. The game reads your hands 40 times a second, "
+                    "game, and NVIDIA says the same of DLSS 4.5: it can "
+                    "draw 23 of every 24 pixels. The game reads your "
+                    "hands 40 times a second, "
                     "not 60. And the newest drawn picture waits behind "
                     "five generated ones, about 21 thousandths of a "
                     "second. The smoothness was kept by spending "
@@ -842,8 +914,10 @@ def _steps() -> list[dict]:
                     "generated = 240 frames. The ledger closes again: "
                     "82,944,000 + 248,832,000 + 1,658,880,000 = "
                     "1,990,656,000. The rendered share falls to 1 in 24, "
-                    "input is read at 40 Hz, and the hold-back grows to "
-                    "5 display intervals, 20.833 ms."
+                    "which NVIDIA states as DLSS 4.5 drawing 23 out of "
+                    "every 24 pixels with AI. Input is read at 40 Hz, and "
+                    "the hold-back grows to 5 display intervals, "
+                    "20.833 ms."
                 ),
                 standard=(
                     "The scene gets heavier, 20 ms per rendered frame "
@@ -860,9 +934,16 @@ def _steps() -> list[dict]:
                     "with different terms: 82,944,000 rendered + "
                     "248,832,000 upscaled + 1,658,880,000 generated = "
                     "1,990,656,000, and the rendered share is exactly "
-                    "1/24. Every cost from the last two steps moved the "
+                    "1/24. NVIDIA states this one too: its DLSS 5 pages "
+                    "say the DLSS 4.5 technologies \"can use AI to draw 23 "
+                    "out of every 24 pixels seen on the screen\". Every "
+                    "cost from the last two steps moved the "
                     "wrong way. Input is read at 40 Hz, every 25 ms. The "
-                    "hold-back is 5 display intervals, 20.833 ms. And "
+                    "hold-back is 5 display intervals, 20.833 ms; almost "
+                    "all of that growth comes from the lower rendered "
+                    "rate, since at an unchanged 60 rendered frames a "
+                    "second 6X would hold back 13.9 ms against 4X's "
+                    "12.5. And "
                     "each generated frame now spans a longer gap in game "
                     "time, which gives the model more motion to estimate. "
                     "The displayed rate did not change at all, and that "
@@ -881,7 +962,8 @@ def _steps() -> list[dict]:
                     "hold-back 5 x 4.167 = 20.833 ms. GPU: 800,000 + "
                     "64,000 + 128,000 + 8,000 us. cf native 12.5 fps; "
                     "19.2x frames from 24x pixels. NVIDIA: 6X up to 35% "
-                    "over 4X in 4K path-traced titles."
+                    "over 4X in 4K path-traced titles; DLSS 4.5 draws 23 "
+                    "of every 24 pixels with AI."
                 ),
                 expert="Dynamic MFG -> 6X: 40 + 200 frames, share 1/24, input 40 Hz, hold-back 20.8 ms.",
             ),

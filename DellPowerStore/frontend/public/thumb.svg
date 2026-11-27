@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerStore anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="14" y="32.8" width="292" height="134.3" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="14" y="32.8" width="26.3" height="108" rx="2" fill="#e0a33a"/>
+<rect x="211.1" y="35.8" width="46.7" height="58.4" rx="2" fill="#5b6878"/>
+<rect x="211.1" y="105.8" width="46.7" height="58.4" rx="2" fill="#5b6878"/>
+<rect x="262.2" y="35.8" width="40.9" height="58.4" rx="2" fill="#e36a5c"/>
+<rect x="262.2" y="105.8" width="40.9" height="58.4" rx="2" fill="#e36a5c"/>
+<rect x="129.3" y="65" width="40.9" height="29.2" rx="2" fill="#9aa7b5"/>
+<rect x="129.3" y="135" width="40.9" height="29.2" rx="2" fill="#9aa7b5"/>
+<rect x="94.3" y="35.8" width="32.1" height="35" rx="2" fill="#4f9cf0"/>
+<rect x="94.3" y="105.8" width="32.1" height="35" rx="2" fill="#4f9cf0"/>
+<rect x="129.3" y="35.8" width="40.9" height="26.3" rx="2" fill="#35b8a6"/>
+<rect x="129.3" y="105.8" width="40.9" height="26.3" rx="2" fill="#35b8a6"/>
+<rect x="44.7" y="35.8" width="17.5" height="58.4" rx="2" fill="#5cc8e8"/>
+<rect x="44.7" y="105.8" width="17.5" height="58.4" rx="2" fill="#5cc8e8"/>
+<rect x="176.1" y="35.8" width="29.2" height="27.7" rx="2" fill="#35b8a6"/>
+<rect x="176.1" y="66.4" width="29.2" height="27.7" rx="2" fill="#35b8a6"/>
+<rect x="176.1" y="105.8" width="29.2" height="27.7" rx="2" fill="#35b8a6"/>
+<rect x="176.1" y="136.5" width="29.2" height="27.7" rx="2" fill="#35b8a6"/>
+<rect x="65.1" y="65" width="26.3" height="29.2" rx="2" fill="#9b7bea"/>
+<rect x="65.1" y="135" width="26.3" height="29.2" rx="2" fill="#9b7bea"/>
+<rect x="65.1" y="35.8" width="26.3" height="26.3" rx="2" fill="#e36a5c"/>
+<rect x="65.1" y="105.8" width="26.3" height="26.3" rx="2" fill="#e36a5c"/>
+<rect x="14" y="143.8" width="26.3" height="23.4" rx="2" fill="#9b7bea"/>
+<rect x="101.6" y="97.7" width="116.8" height="4.7" rx="1.2" fill="#5b6878"/>
+</g>
+</svg>

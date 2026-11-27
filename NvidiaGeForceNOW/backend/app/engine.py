@@ -357,13 +357,13 @@ def _steps() -> list[dict]:
                     "center, because the network delay to it is paid "
                     "twice on every later round trip. The tier decides "
                     "what is assigned and how soon: Free members queue "
-                    "for a basic rig and are limited to one-hour "
-                    "sessions, and Performance and Ultimate members get "
+                    "for a basic rig and, as reported, are limited to "
+                    "one-hour sessions, and Performance and Ultimate members get "
                     "priority and, since January 2026, 100 hours of play "
                     "a month. This session is on Ultimate, on a rig NVIDIA "
-                    "describes as GeForce RTX 5080-class; press coverage "
-                    "reports that an RTX 4080-class rig may be substituted "
-                    "when none is free. The rig idles at about 72 W in "
+                    "describes as GeForce RTX 5080-class; NVIDIA's terms "
+                    "say the next available rig type is given when none "
+                    "is free. The rig idles at about 72 W in "
                     "this twin (illustrative), counted in the cloud "
                     "column."
                 ),
@@ -372,7 +372,7 @@ def _steps() -> list[dict]:
                     "center (network delay is paid twice per round trip). "
                     "Tier sets queue priority, rig class and session "
                     "limits. Ultimate here: RTX 5080-class per NVIDIA, "
-                    "4080-class fallback as reported. Rig idle ~72 W "
+                    "next available rig type as fallback (NVIDIA's terms). Rig idle ~72 W "
                     "(illustrative), cloud column only."
                 ),
                 expert=(
@@ -660,8 +660,8 @@ def _steps() -> list[dict]:
                     "honest cost of renting the GPU, and it holds the "
                     "trace's longest dwell. NVIDIA recommends wired "
                     "Ethernet or 5 GHz Wi-Fi, and is working with "
-                    "internet providers (it names Comcast and Deutsche "
-                    "Telekom) on low-latency delivery."
+                    "internet providers (it names Comcast, Deutsche "
+                    "Telekom and BT Group) on low-latency delivery."
                 ),
                 technical=(
                     "Downlink 13,500 us: 10,000 one-way delay + 3,500 to "
@@ -772,8 +772,8 @@ def _steps() -> list[dict]:
                     "At NVIDIA's stated limit of 80 ms of network latency "
                     "the total is 102.5 ms. NVIDIA's own headline figures "
                     "are for a different mode: up to 360 frames per "
-                    "second at 1080p, where press coverage reports about "
-                    "30 ms click-to-pixel. The stage split here is "
+                    "second at 1080p with Reflex, where NVIDIA claims "
+                    "click-to-pixel times as low as 30 ms. The stage split here is "
                     "illustrative; the sum is exact. For what happens to "
                     "the render stage alone, see this repo's NvidiaReflex "
                     "twin."
@@ -785,8 +785,9 @@ def _steps() -> list[dict]:
                     "term. Counterfactuals from the same ledger: local PC "
                     "13,000 (streaming stages zeroed), NVIDIA's 80 ms "
                     "network limit 102,500. Split illustrative; NVIDIA's "
-                    "published figures are the 80 ms ceiling and its "
-                    "sub-30 ms network claim."
+                    "published figures are the 80 ms ceiling, its "
+                    "sub-30 ms network claim and click-to-pixel as low "
+                    "as 30 ms in the 360 fps mode."
                 ),
                 expert=(
                     "Display 5 ms. Round trip 42.5 ms exact; network 23.5. "

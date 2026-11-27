@@ -53,8 +53,9 @@ ANATOMY = PipelineAnatomy(
         "and as source on GitHub"
     ),
     generation=(
-        "Renamed from NVIDIA Triton Inference Server in March 2025; "
-        "release 2.74.0 (container 26.10) when this twin was built"
+        "Renamed from NVIDIA Triton Inference Server on March 18, 2025; "
+        "release 2.75.0 (container 26.11) when last checked, "
+        "November 27, 2026"
     ),
     year=2025,
     width=100,
@@ -122,7 +123,7 @@ ANATOMY = PipelineAnatomy(
         ),
         technical=(
             "NVIDIA Dynamo-Triton (formerly Triton Inference Server; "
-            "release 2.74.0 / NGC container 26.10 at build time), "
+            "release 2.75.0 / NGC container 26.11 as of November 2026), "
             "BSD-3-Clause, part of NVIDIA AI Enterprise. KServe-style "
             "HTTP/REST and gRPC frontends, C and Java APIs, Prometheus "
             "metrics. Model repository with config.pbtxt per model; "
@@ -160,7 +161,7 @@ ANATOMY = PipelineAnatomy(
                 "many items can send them as one request with a batch "
                 "dimension, and Triton counts that toward the model's "
                 "maximum batch size. NVIDIA publishes client libraries for "
-                "Python, C++ and Java, and a load tool, Performance "
+                "Python and C++, with Java examples, and a load tool, Performance "
                 "Analyzer, that plays this role in tests."
             ),
         ),
@@ -215,7 +216,12 @@ ANATOMY = PipelineAnatomy(
                 "a request on purpose and batches only what has piled up "
                 "while the instance was busy. Preferred batch sizes can "
                 "also be listed; NVIDIA advises against them for most "
-                "models, and the twin sets none. It sits alone between "
+                "models, and the twin sets none. In the scheduler's "
+                "source code the delay is compared with the time since "
+                "the oldest queued request arrived, and only once an "
+                "instance can take a batch, so a request that has "
+                "already waited that long for a busy instance leaves the "
+                "moment the instance is free. It sits alone between "
                 "the queue and the instance because that is the only "
                 "place the deliberate wait happens."
             ),
@@ -231,8 +237,9 @@ ANATOMY = PipelineAnatomy(
                 "instance_group setting says how many instances to create "
                 "and where; the default is one per GPU. More instances "
                 "let several batches run at once and shorten the queue, "
-                "at the cost of memory, and NVIDIA's tutorial warns that "
-                "the gain is not linear. This twin keeps one. Its "
+                "at the cost of memory, and NVIDIA's tutorial says of its "
+                "own example that linear scaling will not be achieved. "
+                "This twin keeps one. Its "
                 "execution time is modelled as 2 ms plus 0.5 ms per "
                 "request in the batch, which is illustrative."
             ),
@@ -318,13 +325,13 @@ ANATOMY = PipelineAnatomy(
         ),
     ],
     stats=[
-        Stat(label="Current name", value="NVIDIA Dynamo-Triton, formerly NVIDIA Triton Inference Server (renamed March 2025)"),
+        Stat(label="Current name", value="NVIDIA Dynamo-Triton, formerly NVIDIA Triton Inference Server (renamed March 18, 2025)"),
         Stat(label="Licence", value="Open source, BSD 3-Clause; also supported in NVIDIA AI Enterprise"),
-        Stat(label="Release when built", value="2.74.0, NGC container 26.10 (GitHub README)"),
+        Stat(label="Current release", value="2.75.0, NGC container 26.11, published November 17, 2026 (GitHub; checked November 27, 2026). The twin was built against 2.74.0 / 26.10"),
         Stat(label="Protocols", value="HTTP/REST and gRPC; C API and Java API in process"),
         Stat(label="Backends", value="TensorRT, PyTorch, ONNX, OpenVINO, Python, RAPIDS FIL and more"),
         Stat(label="Default queue delay", value="0 microseconds: the batcher does not hold requests unless told to"),
-        Stat(label="NVIDIA's tutorial figure", value="975 to 3,188 inferences a second with dynamic batching, one text-recognition model, one GPU, client concurrency 16"),
+        Stat(label="NVIDIA's tutorial figure", value="975 to 3,188 inferences a second with dynamic batching, one text-recognition model, one GPU, Performance Analyzer concurrency 16, two items per request"),
         Stat(label="This twin's cost model", value="2 ms per execution + 0.5 ms per request (illustrative)"),
         Stat(label="This twin's example", value="68 requests: 19 executions and 72 ms of GPU time batched, 68 and 170 ms unbatched (illustrative)"),
     ],
@@ -347,11 +354,23 @@ ANATOMY = PipelineAnatomy(
             url="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tutorials/Conceptual_Guide/Part_2-improving_resource_utilization/README.html",
         ),
         SourceLink(
-            label="GitHub — triton-inference-server/server (release 2.74.0, BSD 3-Clause, feature list)",
+            label="GitHub — triton-inference-server/server (release 2.75.0 / container 26.11, BSD 3-Clause, feature list)",
             url="https://github.com/triton-inference-server/server",
         ),
         SourceLink(
-            label="NVIDIA Developer Forums — NVIDIA Dynamo FAQ (Triton under the Dynamo Platform brand)",
+            label="dynamic_batch_scheduler.cc in triton-inference-server/core — the batcher's source (delay measured from the oldest request's enqueue time; batch formed once an instance slot is available)",
+            url="https://github.com/triton-inference-server/core/blob/main/src/dynamic_batch_scheduler.cc",
+        ),
+        SourceLink(
+            label="NVIDIA Developer blog — editor's note on a Triton post: as of March 18, 2025, part of the NVIDIA Dynamo Platform and renamed NVIDIA Dynamo Triton",
+            url="https://developer.nvidia.com/blog/fast-and-scalable-ai-model-deployment-with-nvidia-triton-inference-server/",
+        ),
+        SourceLink(
+            label="NVIDIA press release, March 18, 2025 — NVIDIA Dynamo, 'the successor to NVIDIA Triton Inference Server'",
+            url="https://nvidianews.nvidia.com/news/nvidia-dynamo-open-source-library-accelerates-and-scales-ai-reasoning-models",
+        ),
+        SourceLink(
+            label="NVIDIA Developer Forums — NVIDIA Dynamo FAQ, opened March 18, 2025, last edited April 15, 2025 (Triton under the Dynamo Platform brand)",
             url="https://forums.developer.nvidia.com/t/nvidia-dynamo-faq/327484",
         ),
     ],

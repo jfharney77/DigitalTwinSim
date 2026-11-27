@@ -24,7 +24,10 @@ What is NVIDIA's and what is this twin's: the two computers, the sensor
 counts, DriveOS and the safety statements are NVIDIA's and are sourced
 below. The separate power feeds, the separate command paths, the cross-check
 and the absence of an arbiter are this twin's reading of "redundant
-compute"; NVIDIA publishes no wiring for them.
+compute"; NVIDIA publishes no wiring for them. NVIDIA does publish the goal:
+its September 2026 post says the redundant design "supports fail-operational
+driving if a sensor or compute component fails", and its safety report says a
+level 3 or 4 system must reach a minimal-risk condition after a failure.
 """
 
 from __future__ import annotations
@@ -54,7 +57,9 @@ SPAN_Y = LANE_Y["a"]
 SPAN_H = LANE_Y["b"] + LANE_H - LANE_Y["a"]
 
 #: NVIDIA's published sensor counts for DRIVE AGX Hyperion 10 (October 2025
-#: release): region id -> number of units.
+#: release): region id -> number of units. An NVIDIA blog post of September
+#: 10, 2026 gives three lidars for Hyperion 10 where the release gives one;
+#: the map keeps the release's count and the lidar's description says so.
 SENSOR_COUNTS = {"cameras": 14, "radars": 9, "lidar": 1, "ultrasonics": 12}
 
 _FEED_DESC = (
@@ -77,7 +82,11 @@ _THOR_DESC = (
     "yardstick for running neural networks). Hyperion carries two. NVIDIA "
     "says its Thor-X SoC is assessed as ASIL D conformant; ASIL is the "
     "Automotive Safety Integrity Level of the ISO 26262 standard, and D is "
-    "its strictest grade. The two computers are drawn identical because "
+    "its strictest grade. That sentence does not say which part of the "
+    "standard it covers. NVIDIA's safety brief for IGX Thor, an industrial "
+    "product on the same chip, splits the grade: the development process "
+    "meets ASIL D, and the Thor SoC meets ASIL B for random hardware "
+    "faults. The two computers are drawn identical because "
     "they are the same part. Which one drives, and what the other does "
     "meanwhile, is not published; the twin models the second as a hot "
     "standby that computes the same drive in parallel."
@@ -204,14 +213,21 @@ ANATOMY = VehicleAnatomy(
             "is the vehicle maker's to certify. This twin's one idea is "
             "what the redundancy is for. A vehicle with no driver cannot "
             "reboot at speed, so it must stay controllable through a "
-            "fault, a property engineers call fail-operational. The word "
-            "is the industry's, not NVIDIA's. The map draws two identical "
+            "fault, a property engineers call fail-operational. NVIDIA "
+            "uses the word too: a September 2026 NVIDIA post says the "
+            "redundant compute and sensing design supports fail-operational "
+            "driving if a sensor or compute component fails. The map draws two identical "
             "control channels with nothing shared between them, and the "
             "trace faults the one that is driving. The other is already "
             "computing, takes authority after a short gap that the trace "
             "counts, and performs a minimal-risk manoeuvre: it stops the "
-            "vehicle safely, it does not finish the trip. NVIDIA does not "
-            "publish the handover; it is the twin's reading. Compare the "
+            "vehicle safely, it does not finish the trip. NVIDIA's safety "
+            "report says a level 3 or 4 system must keep operating safely "
+            "and reach a minimal-risk condition after a failure, and that "
+            "the condition varies with the type and extent of the failure. "
+            "It does not publish how the two computers hand over, how long "
+            "that takes, or which condition a compute fault leads to; the "
+            "handover and the stop shown here are the twin's reading. Compare the "
             "DellPowerEdgeC6600 twin, where a faulted sled's neighbours "
             "never notice, and the DellProRugged14 twin, which also never "
             "turns off."
@@ -224,8 +240,15 @@ ANATOMY = VehicleAnatomy(
             "announced March 2026. NVIDIA: redundant compute, sensors and "
             "safety mechanisms meet ISO 26262 ASIL D; Thor-X SoC assessed "
             "ASIL D conformant. Vehicle-level certification is the OEM's. "
+            "NVIDIA (September 2026): the design supports fail-operational "
+            "driving on a sensor or compute fault; safety report: L3/L4 "
+            "must reach a minimal-risk condition, which varies with the "
+            "failure. NVIDIA's IGX Thor brief: process ASIL D, Thor SoC "
+            "random hardware integrity ASIL B. A September 2026 NVIDIA post "
+            "gives three lidars where the October 2025 release gives one. "
             "Unpublished: sensor fan-out per computer, power topology, "
-            "authority arbitration, handover time, fallback behaviour. "
+            "authority arbitration, handover time, which minimal-risk "
+            "condition follows a compute fault. "
             "Modelled here as 1oo2 hot standby: two symmetric channels "
             "(feed, SoC, software, command path), cross-monitoring, no "
             "central arbiter, actuators hold the last valid command across "
@@ -274,7 +297,10 @@ ANATOMY = VehicleAnatomy(
                 "the loss of the lidar leaves two other long-range sensor "
                 "types. Whether the driving software would continue a trip "
                 "without it is the software's decision and is not "
-                "published."
+                "published. NVIDIA's own counts differ: its October 2025 "
+                "release for Hyperion 10 says one lidar, and an NVIDIA blog "
+                "post of September 10, 2026 says three. The map draws the "
+                "release's one, the harder case for this argument."
             ),
         ),
         VehicleRegion(
@@ -327,13 +353,16 @@ ANATOMY = VehicleAnatomy(
     stats=[
         Stat(label="Computers", value="2 DRIVE AGX Thor (Blackwell architecture)"),
         Stat(label="Each computer (NVIDIA's figure)", value="More than 2,000 FP4 teraflops, 1,000 INT8 TOPS"),
-        Stat(label="Exterior sensors", value="14 cameras, 9 radars, 1 lidar, 12 ultrasonics"),
+        Stat(label="Exterior sensors", value="14 cameras, 9 radars, 1 lidar, 12 ultrasonics (October 2025 release; a September 2026 NVIDIA post says three lidars)"),
+        Stat(label="Name", value="NVIDIA renamed DRIVE Hyperion to NVIDIA Hyperion in September 2026"),
         Stat(label="Operating system", value="NVIDIA DriveOS; Halos OS announced March 2026"),
         Stat(label="NVIDIA's safety statement", value="Redundant compute, sensors and safety mechanisms meet ISO 26262 ASIL D"),
         Stat(label="DriveOS 6.0 (NVIDIA's statement)", value="Certified ASIL D conformant by TÜV SÜD"),
         Stat(label="Vehicle-level certification", value="The vehicle maker's, not NVIDIA's"),
-        Stat(label="Handover between computers", value="Not published; modelled here"),
+        Stat(label="After a failure (NVIDIA's safety report)", value="Level 3 and 4 systems must reach a minimal-risk condition; it varies with the failure"),
+        Stat(label="Handover between computers", value="Mechanism and timing not published; modelled here"),
         Stat(label="First driverless service named", value="Uber, Los Angeles and San Francisco Bay Area, first half of 2027"),
+        Stat(label="In public driverless service on Hyperion", value="None found as of November 27, 2026"),
     ],
     sources=[
         SourceLink(
@@ -357,12 +386,24 @@ ANATOMY = VehicleAnatomy(
             url="https://nvidianews.nvidia.com/news/drive-hyperion-level-4",
         ),
         SourceLink(
-            label="ANSI, June 22, 2026: ANAB accredits the NVIDIA Halos AI Systems Inspection Lab (read from a search excerpt, page not opened)",
+            label="ANSI, June 22, 2026: ANAB accredits the NVIDIA Halos AI Systems Inspection Lab (page returned 403 again in November 2026; read from a search excerpt)",
             url="https://www.ansi.org/standards-news/all-news/6-22-26-anab-accredits-nvidia-halos-ai-inspection-lab",
         ),
         SourceLink(
-            label="Fierce Sensors, October 2025: a redundant system steps in so the vehicle can reach a safe stop (page returned 403; read from a search excerpt)",
+            label="Fierce Sensors, October 2025: a redundant system steps in so the vehicle can reach a safe stop (page returned 403 again in November 2026; read from a search excerpt)",
             url="https://www.fiercesensors.com/sensors/sensors-are-key-nvidia-tie-uber-100k-robotaxis",
+        ),
+        SourceLink(
+            label="NVIDIA Autonomous Vehicles Safety Report, June 2026 edition (PDF text): L3/L4 must reach a minimal-risk condition; fallback strategy; redundant and diverse functionality; DriveOS 6.0 certified by TÜV SÜD; Orin ASIL D systematic and ASIL B random-fault split",
+            url="https://images.nvidia.com/aem-dam/en-zz/Solutions/auto-self-driving-safety-report.pdf",
+        ),
+        SourceLink(
+            label="NVIDIA blog, Ali Kani, September 10, 2026: Hyperion 10's redundant compute and sensing design supports fail-operational driving; gives three lidars (verbatim quotes through a summarising fetch)",
+            url="https://blogs.nvidia.com/blog/robotaxi-leaders-full-stack-open-platform/",
+        ),
+        SourceLink(
+            label="NVIDIA IGX Thor functional safety product brief (PDF text): development process ASIL D, Thor SoC random hardware integrity ASIL B",
+            url="https://developer.download.nvidia.com/assets/igx/robotics-product-brief-igx-thor-safety-4473375.pdf",
         ),
     ],
 )

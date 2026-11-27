@@ -1,12 +1,15 @@
 [
  {
-  "url": "https://developer.nvidia.com/blog/integrate-physical-ai-",
-  "label": null,
-  "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "url": "https://blogs.nvidia.com/blog/omniverse-cloud-services-microsoft-azure/",
+  "label": "NVIDIA blog — Omniverse services on Microsoft Azure (editor's note: on DGX Cloud as of 24 July 2025)",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'Editor's note: This blog has been updated to reflect that as of July 24, 2025, NVIDIA Omniverse on cloud is being offered as a part of NVIDIA DGX Cloud.'"
+  ],
   "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
@@ -14,9 +17,19 @@
   "url": "https://developer.nvidia.com/blog/integrate-physical-ai-capabilities-into-existing-apps-with-nvidia-omniverse-libraries/",
   "label": "NVIDIA Developer blog, 8 April 2026 — Integrate physical AI capabilities into existing apps with Omniverse libraries",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Dated Apr 08, 2026",
+   "ovrtx, ovphysx, ovstorage are 'in early access on GitHub and NGC'; 'production release planned for later in 2026'; early-access APIs may change between releases",
+   "Headless-first C APIs with C++ and Python bindings",
+   "ovstorage: 'avoiding costly manual data migrations'; back ends 'such as S3 or Azure'; PLM/PDM",
+   "Kit 'remains the ideal choice for developers building entirely new, feature-rich applications'",
+   "Partners named: ABB Robotics, Adobe, Cadence, PTC, Siemens, Synopsys",
+   "Isaac Lab transitioning from Kit to ovphysx and ovrtx",
+   "DSX Blueprint uses Omniverse libraries",
+   "Does not mention Nucleus"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -24,11 +37,16 @@
  },
  {
   "url": "https://developer.nvidia.com/omniverse",
-  "label": "NVIDIA Developer — Omniverse (libraries, blueprints)",
+  "label": "NVIDIA Developer — Omniverse Libraries (libraries, blueprints)",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Page title 'Omniverse Libraries'; libraries are 'part of NVIDIA Agent Toolkit'",
+   "Lists ovphysx (open source), ovrtx, ovstorage, ovstage, ovnewton (open source), ovui, ovstream with the one-line descriptions the catalog paraphrases",
+   "Blueprint names: DSX Gigawatt-Scale AI Factories, GR00T-Mimic Synthetic Robot Manipulation, Mega Multi-Robot Fleet Simulation, Digital Twin for Interactive Fluid Simulation",
+   "Does not mention Omniverse Cloud APIs or a status label for the libraries"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -38,22 +56,67 @@
   "url": "https://developer.nvidia.com/omniverse/legacy-tools",
   "label": "NVIDIA Developer — Omniverse Launcher (deprecated) and legacy tools",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Launcher 'deprecated as of October 1, 2025'; includes Nucleus Workstation",
+   "Installers no longer downloadable; applies to the Enterprise/IT Managed Launcher; 'NVIDIA Omniverse is not going away'",
+   "Enterprise Nucleus Server on NGC, free for testing and development, enterprise licence for production; no direct migration; Live Sync remains through it",
+   "USD Composer and USD Explorer built from Kit App Template",
+   "End-of-life list incl. Create XR, Code, Kaolin, Machinima, Marbles RTX, Showroom, USD Presenter, Drive, Nucleus Cache, Nucleus Navigator, Nucleus Workstation",
+   "Connectors on NGC; 'many of these are now in maintenance mode'; native USD support recommended; third-party extensions no longer supported",
+   "Isaac Sim listed as open-source and still supported"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://docs.nvidia.com/learn-openusd/latest/creating-",
-  "label": null,
-  "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "url": "https://docs-prod.omniverse.nvidia.com/kit/docs/omni.kit.usd.layers/latest/Overview.html",
+  "label": "Omniverse Kit — omni.kit.usd.layers overview (local and global muteness scope)",
+  "publisher": "docs-prod.omniverse.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'Muteness in USD is not serialized'",
+   "Global scope: 'mute states will be saved for the next session and live-synced in Live Session ... persistent inside the customLayerData of root layer'",
+   "Qualifies the mute step for Omniverse Kit: under global scope a mute writes the root layer. Added to the copy",
+   "Page shows extension omni.kit.usd.layers-2.4.4; read at docs-prod because docs.omniverse.nvidia.com returned 403"
+  ],
   "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs-prod.omniverse.nvidia.com/omniverse-dgxc/latest/index.html",
+  "label": "NVIDIA documentation — Omniverse on DGX Cloud (read at the docs-prod address)",
+  "publisher": "docs-prod.omniverse.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'Omniverse on DGX Cloud is a fully managed platform that enables the simple and scalable deployment of application streaming'",
+   "Release notes: August 2025 (initial platform release) to February 2026; pages last updated Mar 04, 2026",
+   "Read at docs-prod because docs.omniverse.nvidia.com returned 403"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/learn-openusd/latest/beyond-basics/edit-targets-layer-muting.html",
+  "label": "NVIDIA Learn OpenUSD — Edit Targets and Layer Muting",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'muting is stage-level state, not scene description. It is not recorded in any layer, it is not saved, and another stage opened on the same root layer will not see it'",
+   "Confirms the mute step's claim that no file is written, for OpenUSD"
+  ],
+  "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
@@ -61,9 +124,79 @@
   "url": "https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/strength-ordering/what-is-liverps.html",
   "label": "NVIDIA Learn OpenUSD — What is LIVERPS? (strength ordering)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'What was previously known as LIVRPS is now LIVERPS, with the E representing rElocates'",
+   "Layer stack: the layer itself first and strongest, sublayers gathered recursively, depth-first",
+   "Opinions in root layer and sublayers are all 'local'"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-Omniverse/PhysX/tree/main/ovphysx",
+  "label": "NVIDIA-Omniverse on GitHub — PhysX repository, ovphysx (0.8.0, 13 November 2026, pre-release)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Latest release ovphysx-0.8.0, 13 November 2026 (GitHub API)",
+   "README: 'ovphysx is a pre-release software and not yet mature ... may change before 1.0'",
+   "Source Apache 2.0; pre-built binaries under NVIDIA Omniverse License"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-Omniverse/ovrtx",
+  "label": "NVIDIA-Omniverse on GitHub — ovrtx releases (0.7.0, 14 November 2026, pre-release)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Latest release v0.7.0, 14 November 2026, flagged pre-release (GitHub API)",
+   "README: 'ovrtx is currently pre-release software'; SDK licence NVIDIA proprietary; integrates with ovstage",
+   "Settles: no production release as of 27 November 2026"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-Omniverse/ovstorage",
+  "label": "NVIDIA-Omniverse on GitHub — ovstorage (0.4.0, 15 October 2026, preview)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Latest release v0.4.0, 15 October 2026 (GitHub API)",
+   "README: 'Preview ... Public C++ headers may change before 1.0'; includes an OpenUSD ArResolver plugin",
+   "Published on GitHub (the April post said NGC)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/aousd/specifications-public",
+  "label": "AOUSD — USD Core Specification, versions 1.0.1 (12 December 2025) and 1.1.0 (13 August 2026)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Repository cloned; core/README.md lists 1.0.1 (2025-12-12) and 1.1.0 (2026-08-13)",
+   "1.1.0 'correlates with OpenUSD v25.08'",
+   "Strength Ordering: local opinions stronger than remote; LIVERPS; an arc authored deeper in namespace is stronger",
+   "Layer Stack: 'plus the Layer itself as first and strongest'; sublayers weaker than the listing layer, stronger than its weaker siblings",
+   "Contains no definition of layer muting"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -71,12 +204,18 @@
  },
  {
   "url": "https://nvidianews.nvidia.com/news/omniverse-cloud-apis-industrial-digital-twin",
-  "label": "NVIDIA newsroom, March 2024 — Omniverse Cloud APIs (not opened; read from search excerpts)",
+  "label": "NVIDIA newsroom, 18 March 2024 — Omniverse Cloud APIs",
   "publisher": "nvidianews.nvidia.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Dated March 18, 2024",
+   "Five APIs: USD Render, USD Write, USD Query, USD Notify, Omniverse Channel",
+   "'Available first on Microsoft Azure'",
+   "Says nothing about their later status"
+  ],
   "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
@@ -84,9 +223,13 @@
   "url": "https://openusd.org/release/api/class_usd_stage.html",
   "label": "OpenUSD API — UsdStage (MuteLayer, layer stack)",
   "publisher": "openusd.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "MuteLayer: 'Muted layers are ignored by the stage; they do not participate in value resolution or composition and do not appear in any LayerStack'",
+   "'The root layer of this stage may not be muted'",
+   "A muted reference root layer produces a composition error (engine skips silently; noted in its docstring)"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -94,24 +237,35 @@
  },
  {
   "url": "https://openusd.org/release/glossary.html",
-  "label": "OpenUSD glossary (opened in part; definitions not reached)",
+  "label": "OpenUSD glossary — LayerStack, LIVERPS Strength Ordering, Direct Opinion, List Editing, Opinions, SubLayers",
   "publisher": "openusd.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Read in full (OpenUSD 26.11 documentation)",
+   "'LIVERPS Strength Ordering': Local, Inherits, VariantSets, Relocates, References, Payload, Specializes",
+   "LayerStack: 'all SubLayers of a Layer, plus the layer itself as first and strongest'",
+   "Direct Opinion: 'Ancestral references are weaker than direct references' — the engine's ordering is documented, not the twin's reading",
+   "List Editing: an explicit list resets the result 'ignoring all list ops from weaker layers' — engine changed to match",
+   "An Index is computed and cached per prim (supports the 'real implementations cache' caveat)",
+   "Has no entry on layer muting"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://www.linuxfoundation.org/press/alliance-for-openusd-",
-  "label": null,
-  "publisher": "linuxfoundation.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "url": "https://openusd.org/release/press_opensource_release.html",
+  "label": "Pixar, 26 July 2016 — Open Source Release of Universal Scene Description",
+  "publisher": "openusd.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'July 26, 2016 - Pixar Animation Studios announced today the official open source release of Universal Scene Description'"
+  ],
   "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
@@ -119,9 +273,13 @@
   "url": "https://www.linuxfoundation.org/press/alliance-for-openusd-announces-core-specification-1.0-the-universal-language-for-building-3d-worlds",
   "label": "Linux Foundation, 17 December 2025 — Alliance for OpenUSD announces Core Specification 1.0",
   "publisher": "linuxfoundation.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Dated 17 December 2025",
+   "'The working group is already advancing Core Specification 1.1 for 2026'",
+   "Contributors include Adobe, Apple, Autodesk, NVIDIA, Pixar"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

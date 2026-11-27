@@ -39,9 +39,13 @@ What is sourced and what is this twin's reading (see README.md): the rules
 between projects, eviction back to pending, gang scheduling, the default
 priorities 40 / 125 / 150) are from NVIDIA's Run:ai documentation. The pool,
 the projects, the workloads, every time of day, the checkpoint intervals,
-the one-minute eviction, and the order in which reclaim picks its victim
-(the project furthest over quota, then lowest priority, then most recently
-started) are illustrative.
+and the one-minute eviction are illustrative. The order in which reclaim
+picks its victim (the project furthest over quota, then lowest priority,
+then most recently started) is a simplification of KAI Scheduler's, read
+from its source: queues above fair share in reverse scheduling order (at
+equal queue priority, the largest allocated-to-fair-share ratio first),
+then the lowest workload priority, then the most recently created. Both
+give the same victim on this day.
 """
 
 from __future__ import annotations
@@ -255,8 +259,11 @@ def _pick_victims(
 ) -> list[dict]:
     """Reclaim: take back over-quota GPUs from other projects until ``need``
     is covered. Whole workloads are evicted, since a gang cannot run on part
-    of its GPUs. Order (this twin's reading): the project furthest over its
-    quota, then lowest priority, then most recently started."""
+    of its GPUs. Order: the project furthest over its quota, then lowest
+    priority, then most recently started. That simplifies KAI Scheduler's
+    order (largest allocated-to-fair-share ratio, then lowest priority, then
+    most recently created; pkg/scheduler/framework/session_plugins.go and
+    plugins/proportion/queue_order) and picks the same victim in the trace."""
     quotas = quotas or QUOTAS
     over = over_quota_gpus(jobs, quotas)
     by_project = {

@@ -1,11 +1,30 @@
 [
  {
+  "url": "https://developer.nvidia.com/blog/fast-and-scalable-ai-model-deployment-with-nvidia-triton-inference-server/",
+  "label": "NVIDIA Developer blog — editor's note on a Triton post: as of March 18, 2025, part of the NVIDIA Dynamo Platform and renamed NVIDIA Dynamo Triton",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Editor's note, verbatim: 'As of March 18, 2025, NVIDIA Triton Inference Server is now part of the NVIDIA Dynamo Platform and has been renamed to NVIDIA Dynamo Triton, accordingly.'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/dynamo-triton",
   "label": "NVIDIA Developer — NVIDIA Dynamo-Triton, formerly NVIDIA Triton Inference Server (name, backends, AI Enterprise)",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Verbatim: 'NVIDIA Dynamo-Triton, formerly NVIDIA Triton Inference Server, enables deployment of AI models across major frameworks, including TensorRT, PyTorch, ONNX, OpenVINO, Python, and RAPIDS FIL.'",
+   "Runs on NVIDIA GPUs, non-NVIDIA accelerators, x86 and ARM CPUs; real-time, batched, ensemble and audio/video streaming workloads",
+   "Kubernetes for scaling, Prometheus for monitoring; part of NVIDIA AI Enterprise ('secure, production-ready environment with stable APIs and support'); 90-day evaluation licence",
+   "NVIDIA Dynamo 'designed for LLM inference and multi-mode deployment' (the page's wording, not multi-node); 'complements Dynamo-Triton' with disaggregated serving, prefix caching, key-value caching to storage",
+   "The page carries no rename date; earliest Internet Archive capture is 2025-11-07"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -14,9 +33,17 @@
   "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tutorials/Conceptual_Guide/Part_2-improving_resource_utilization/README.html",
   "label": "Triton conceptual guide, part 2 — dynamic batching and concurrent model execution, with Performance Analyzer results",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "perf_analyzer -m text_recognition -b 2 --concurrency-range 2:16:2 --percentile=95 (two items per request)",
+   "Concurrency 16: 975.048 / 3187.76 / 4134.09 infer/sec; client p95 34035 / 10567 / 8244 usec",
+   "Concurrency 2: 955.708 / 998.141 / 1446.26 infer/sec",
+   "Baseline has no instance_group or dynamic_batching; 'dynamic_batching { }' is the default block (no delay); third run adds instance_group count 2; --gpus=1",
+   "Maximum batch size capped at 8; 'linear perf scaling will not be achieved in this case'; 'A100 in this case' mentioned in passing",
+   "Verbatim: 'not all elements of execution can be perfectly parallelized, resulting in longer execution time for larger batches'",
+   "Also read as raw Markdown from triton-inference-server/tutorials (main); the two agree"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -25,20 +52,31 @@
   "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html",
   "label": "Triton Inference Server documentation — Batchers (dynamic batcher, queue delay, preferred sizes, queue policy, recommended process)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Verbatim: 'Dynamic batching is a feature of Triton that allows inference requests to be combined by the server, so that a batch is created dynamically.'",
+   "Default: batches as large as possible up to the maximum batch size, 'will not delay when forming batches'",
+   "Delayed batching: 'the dynamic batcher will delay sending the batch as long as no request is delayed longer than the configured max_queue_delay_microseconds value'; a maximum or preferred size batch 'is sent immediately'; on expiry 'sends the batch as is'",
+   "Recommended configuration process; preferred batch sizes 'should not be used for most models'; priority levels; ModelQueuePolicy settings",
+   "'When a model instance becomes available for inferencing, the dynamic batcher will attempt to create batches from the requests that are available in the scheduler'",
+   "Also read as raw Markdown (docs/user_guide/batcher.md, server main); the two agree"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://forums.developer.nvidia.com/t/nvidia-dynamo-faq/327484",
-  "label": "NVIDIA Developer Forums — NVIDIA Dynamo FAQ (Triton under the Dynamo Platform brand)",
+  "label": "NVIDIA Developer Forums — NVIDIA Dynamo FAQ, opened March 18, 2025, last edited April 15, 2025 (Triton under the Dynamo Platform brand)",
   "publisher": "forums.developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Verbatim: 'No, NVIDIA remains committed to supporting the Triton Inference Server under the NVIDIA Dynamo Platform brand. Moving forward Triton Inference Server will be referred to as NVIDIA Dynamo-Triton. Dynamo is the successor of Triton, building upon its success and offering a new modular architecture designed to serve generative AI models in multi-node distributed environments.'",
+   "Thread opened 2025-03-18; first post last edited 2025-04-15 (revision 6), so the wording read is the April text",
+   "Dynamo: 'open source modular inference framework designed for serving generative AI and reasoning models in multi-node distributed environments'"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -47,20 +85,62 @@
   "url": "https://github.com/triton-inference-server/common/blob/main/protobuf/model_config.proto",
   "label": "model_config.proto — field comments and defaults (max_queue_delay_microseconds, ModelQueuePolicy, instance_group)",
   "publisher": "github.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "max_queue_delay_microseconds: 'The maximum time, in microseconds, a request will be delayed in the scheduling queue to wait for additional requests for batching. Default is 0.'",
+   "preferred_batch_size: 'If a batch of one of these sizes can be formed it will be executed immediately.'",
+   "preserve_ordering default false; priority_levels; default_queue_policy ('If not specified, a policy with default field values will be used')",
+   "ModelQueuePolicy: timeout_action default REJECT; DELAY defers; default_timeout_microseconds default 0 'no timeout is set'; max_queue_size default 0 'no maximum queue size is enforced'; a request 'will be rejected immediately if it can't be enqueued because the queue is full'",
+   "max_batch_size: 'This can only decrease what is allowed by the model itself. A max_batch_size value of 0 indicates that batching is not allowed for the model'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/triton-inference-server/core/blob/main/src/dynamic_batch_scheduler.cc",
+  "label": "dynamic_batch_scheduler.cc in triton-inference-server/core — the batcher's source (delay measured from the oldest request's enqueue time; batch formed once an instance slot is available)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "GetDynamicBatch: delay_ns = now_ns - queue_.OldestEnqueueTime(); delay_is_exceeded when delay_ns >= pending_batch_delay_ns_ — the delay is measured from the oldest queued request's enqueue time",
+   "BatcherThread calls WaitForPayloadSlotAvailable before GetDynamicBatch — a batch is formed only once an instance slot is available, so busy-instance wait is not limited by the delay",
+   "A batch at max size is sent at once; with delay 0 whatever is pending is sent",
+   "No order is defined for simultaneous events (separate enqueue, batcher and instance threads): the twin's order at one instant stays its own reading"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://github.com/triton-inference-server/server",
-  "label": "GitHub — triton-inference-server/server (release 2.74.0, BSD 3-Clause, feature list)",
+  "label": "GitHub — triton-inference-server/server (release 2.75.0 / container 26.11, BSD 3-Clause, feature list)",
   "publisher": "github.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Current release 2.75.0, NGC container 26.11 (README on main; GitHub releases API: v2.75.0 published 2026-11-17, v2.74.0 published 2026-11-02)",
+   "BSD 3-Clause; part of NVIDIA AI Enterprise; backends TensorRT, PyTorch, ONNX, OpenVINO, Python, RAPIDS FIL, and more",
+   "Feature list: concurrent model execution, dynamic batching, sequence batching and implicit state management, ensembling and BLS, HTTP/REST and GRPC based on the community developed KServe protocol, C API and Java API, metrics",
+   "docs/user_guide/model_configuration.md: 'By default, a single execution instance of the model is created for each GPU available in the system.'",
+   "docs/user_guide/metrics.md: nv_inference_request_success, nv_inference_count, nv_inference_exec_count, nv_inference_queue_duration_us, nv_inference_compute_infer_duration_us"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-dynamo-open-source-library-accelerates-and-scales-ai-reasoning-models",
+  "label": "NVIDIA press release, March 18, 2025 — NVIDIA Dynamo, 'the successor to NVIDIA Triton Inference Server'",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Dated March 18, 2025 (GTC). Verbatim: 'NVIDIA Dynamo, the successor to NVIDIA Triton Inference Server™, is new AI inference-serving software'",
+   "The release does not mention the Dynamo-Triton name"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

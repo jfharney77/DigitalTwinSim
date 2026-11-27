@@ -353,5 +353,11 @@ def test_illustrative_figures_and_vendor_claims_are_labelled_in_the_trace():
     assert "NVIDIA" in load and "one-fifth" in load and "subtraction" in load
     swap = trace[_first(trace, "swap")].description
     assert "twin's reading" in swap and "publishes no field-replacement procedure" in swap
+    # NVIDIA's datasheet contradicts the premise of the fault; both steps say so.
+    fault = trace[_first(trace, "fault")].description
+    for text in (fault, swap):
+        assert "datasheet" in text and "service or replace failed memory in the field" in text
     last = trace[-1].description
     assert "Vera" in last and "March 2026" in last and "SOCAMM" in last
+    assert "field-replaceable" in last and "October 27, 2026" in last
+    assert "press coverage" not in last

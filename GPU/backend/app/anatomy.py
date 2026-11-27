@@ -32,10 +32,11 @@ RegionKind = Literal[
 
 
 class Photo(CamelModel):
-    """A real photograph of the part (hotlinked from Wikimedia Commons).
+    """A real photograph of the part, served as a local file.
 
-    All photos are freely licensed (CC0 / CC BY / CC BY-SA); ``credit``
-    carries the attribution the license requires and the UI must show it.
+    ``url`` is a path under ``frontend/public/`` (never another host). Every
+    photo is under CC0, CC BY or CC BY-SA and locked in ``GPU/photos.lock.json``;
+    ``credit`` is the lock's credit line and the UI must show it.
     """
 
     url: str
@@ -106,45 +107,52 @@ def _gpc_row(prefix: str, count: int, x0: float, x1: float, y: float,
     ]
 
 
-# --- Part photographs (Wikimedia Commons, freely licensed) -------------------
+# --- Part photographs (local files, locked) -----------------------------------
+#
+# Every photograph is a local file under frontend/public/photos/, fetched and
+# converted by scripts/fetch_images.py from GPU/images.json and recorded in
+# GPU/photos.lock.json (docs/IMAGE_PIPELINE.md). Nothing is hotlinked. The
+# ``url`` and ``credit`` below are copied from the lock (``fetch_images.py
+# --show GPU`` prints them) and twinkit/tests/test_images.py holds them equal
+# to it, so change the manifest and refetch instead of editing a credit here.
+#
+# Two earlier hotlinks were declined and their regions now show no photo: the
+# GA100 die shot (its Commons page names a source that reserves all rights)
+# and the A100 card render (an NVIDIA marketing image with no permission on
+# record). GPU/images.json lists both under "declined" with the reason.
 
-_WM = "https://upload.wikimedia.org/wikipedia/commons/thumb"
+_PHOTOS = "/photos"
 
 P_GP100_PKG = Photo(
-    url=f"{_WM}/4/4c/Nvidia%4016nm%40Pascal%40GP100%40Tesla_P100%40T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSCx01%40SWIR.jpg/960px-Nvidia%4016nm%40Pascal%40GP100%40Tesla_P100%40T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSCx01%40SWIR.jpg",
+    url=f"{_PHOTOS}/gp100-package-1600.webp",
     caption=("HBM stacks flanking a GPU die on its silicon interposer — a "
              "Pascal GP100 package photographed in infrared."),
-    credit="Fritzchens Fritz · CC0 · Wikimedia Commons",
-)
-
-P_GA100_DIE = Photo(
-    url=f"{_WM}/b/be/GA100_Die_Shot.jpg/960px-GA100_Die_Shot.jpg",
-    caption=("The actual GA100 silicon: GPC columns of SMs around the split "
-             "L2, HBM PHYs on the flanks."),
-    credit="CC BY 3.0 · Wikimedia Commons",
+    credit="FritzchensFritz · CC0 · Wikimedia Commons",
 )
 
 P_AD102_DIE = Photo(
-    url=f"{_WM}/d/d4/Nvidia%405nm%40AdaLovelace%40AD102%40GeForce_RTX_4090%40S_TW_2324A1_U2F028.MOW_AD102-301-A1_DSCx3%40VIS.jpg/960px-Nvidia%405nm%40AdaLovelace%40AD102%40GeForce_RTX_4090%40S_TW_2324A1_U2F028.MOW_AD102-301-A1_DSCx3%40VIS.jpg",
+    url=f"{_PHOTOS}/ad102-die-1600.webp",
     caption="The AD102 die of an RTX 4090, photographed on its board.",
     credit="Fritzchens Fritz · CC0 · Wikimedia Commons",
 )
 
 P_NAVI22_DIE = Photo(
-    url=f"{_WM}/b/bc/AMD%407nm%40RDNA_2nd_gen%40Navi22%40Radeon_RX_6700_XT%40215-0932396%40_DSCx04%40SWIR.jpg/960px-AMD%407nm%40RDNA_2nd_gen%40Navi22%40Radeon_RX_6700_XT%40215-0932396%40_DSCx04%40SWIR.jpg",
+    url=f"{_PHOTOS}/navi22-die-1600.webp",
     caption=("RDNA shader engines under infrared — the Navi 22 die (RDNA 2), "
-             "Navi 31's monolithic cousin; no free Navi 31 die shot exists yet."),
-    credit="Fritzchens Fritz · CC0 · Wikimedia Commons",
+             "Navi 31's monolithic cousin; no free Navi 31 die shot exists "
+             "yet."),
+    credit="FritzchensFritz · CC0 · Wikimedia Commons",
 )
 
 P_RX7900_CARD = Photo(
-    url=f"{_WM}/a/a8/Sapphire_AMD_Radeon_RX_7900_XTX.jpg/960px-Sapphire_AMD_Radeon_RX_7900_XTX.jpg",
-    caption="A Radeon RX 7900 XTX — the Navi 31 package lives under this cooler.",
+    url=f"{_PHOTOS}/rx7900xtx-card-1600.webp",
+    caption=("A Radeon RX 7900 XTX — the Navi 31 package lives under this "
+             "cooler."),
     credit="Geni · CC BY-SA 4.0 · Wikimedia Commons",
 )
 
 P_GDDR6_PCB = Photo(
-    url="https://upload.wikimedia.org/wikipedia/commons/7/75/RTX_3060_12GB_GDDR6_with_GA104.png",
+    url=f"{_PHOTOS}/rtx3060-gddr6-board-820.webp",
     caption=("GDDR6 memory chips ringing a GPU on its board (RTX 3060 shown) "
              "— unlike HBM, GDDR lives outside the package, so its PHYs sit "
              "on the die edges."),
@@ -152,29 +160,24 @@ P_GDDR6_PCB = Photo(
 )
 
 P_H100_CARD = Photo(
-    url=f"{_WM}/a/a6/NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_018.png/960px-NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_018.png",
-    caption="An H100 PCIe accelerator — the GH100 die sits under this shroud.",
-    credit="Geekerwan · CC BY 3.0 · Wikimedia Commons",
+    url=f"{_PHOTOS}/h100-card-1600.webp",
+    caption=("An H100 PCIe accelerator — the GH100 die sits under this "
+             "shroud."),
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
 )
 
 P_NVLINK_CARDS = Photo(
-    url=f"{_WM}/6/66/NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_022.png/960px-NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_022.png",
+    url=f"{_PHOTOS}/h100-nvlink-connectors-1600.webp",
     caption=("The black NVLINK connector strips on top of stacked H100 cards "
              "— where the on-die NVLink ports surface for bridges."),
-    credit="Geekerwan · CC BY 3.0 · Wikimedia Commons",
-)
-
-P_A100_CARD = Photo(
-    url=f"{_WM}/3/3b/Nvidia_Tesla_A100.png/960px-Nvidia_Tesla_A100.png",
-    caption="An NVIDIA A100 accelerator, home of the GA100 die.",
-    credit="NVIDIA · CC BY-SA 4.0 · Wikimedia Commons",
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
 )
 
 P_GB200_BOARD = Photo(
-    url=f"{_WM}/f/f3/AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_07.png/960px-AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_07.png",
+    url=f"{_PHOTOS}/gb200-board-1600.webp",
     caption=("A bare GB200 board at COMPUTEX: two Blackwell GPU packages "
              "(each holding the dual dies + HBM3e) beside the Grace CPU."),
-    credit="Geekerwan · CC BY 3.0 · Wikimedia Commons",
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
 )
 
 
@@ -338,10 +341,8 @@ GH100 = DieAnatomy(
         DieRegion(id="l2-b", kind="l2", label="L2 · 25 MB",
                   x=51, y=30, w=39, h=4.5,
                   description=_L2_DESC_GH100),
-        *_gpc_row("gpc-t", 4, 10, 90, 8, 21, "GPC · 18 SM", _GPC_DESC_GH100,
-                  photo=P_GA100_DIE),
-        *_gpc_row("gpc-b", 4, 10, 90, 35.5, 21, "GPC · 18 SM", _GPC_DESC_GH100,
-                  photo=P_GA100_DIE),
+        *_gpc_row("gpc-t", 4, 10, 90, 8, 21, "GPC · 18 SM", _GPC_DESC_GH100),
+        *_gpc_row("gpc-b", 4, 10, 90, 35.5, 21, "GPC · 18 SM", _GPC_DESC_GH100),
         DieRegion(id="nvlink", kind="nvlink", label="NVLink 4 × 18",
                   x=2, y=58, w=96, h=4, photo=P_NVLINK_CARDS,
                   description=_NVLINK_DESC_GH100),
@@ -496,15 +497,13 @@ GA100 = DieAnatomy(
                     description=_HBM2E_DESC_GA100)
           for i in range(3)],
         DieRegion(id="l2-a", kind="l2", label="L2 · 20 MB",
-                  x=10, y=30, w=39, h=4.5, photo=P_GA100_DIE,
+                  x=10, y=30, w=39, h=4.5,
                   description=_L2_DESC_GA100),
         DieRegion(id="l2-b", kind="l2", label="L2 · 20 MB",
-                  x=51, y=30, w=39, h=4.5, photo=P_GA100_DIE,
+                  x=51, y=30, w=39, h=4.5,
                   description=_L2_DESC_GA100),
-        *_gpc_row("gpc-t", 4, 10, 90, 8, 21, "GPC · 16 SM", _GPC_DESC_GA100,
-                  photo=P_GA100_DIE),
-        *_gpc_row("gpc-b", 4, 10, 90, 35.5, 21, "GPC · 16 SM", _GPC_DESC_GA100,
-                  photo=P_GA100_DIE),
+        *_gpc_row("gpc-t", 4, 10, 90, 8, 21, "GPC · 16 SM", _GPC_DESC_GA100),
+        *_gpc_row("gpc-b", 4, 10, 90, 35.5, 21, "GPC · 16 SM", _GPC_DESC_GA100),
         DieRegion(id="nvlink", kind="nvlink", label="NVLink 3 × 12",
                   x=2, y=58, w=96, h=4, photo=P_NVLINK_CARDS,
                   description=_NVLINK_DESC_GA100),
@@ -517,7 +516,6 @@ GA100 = DieAnatomy(
         Stat(label="Memory", value="80 GB HBM2e · ~2 TB/s"),
         Stat(label="NVLink", value="600 GB/s"),
     ],
-    photo=P_A100_CARD,
     sources=[
         SourceLink(label="NVIDIA A100 / Ampere Architecture Whitepaper",
                    url="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/nvidia-ampere-architecture-whitepaper.pdf"),

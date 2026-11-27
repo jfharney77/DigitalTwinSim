@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>PhysicsCompute anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="17.7" y="26" width="284.6" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="40.5" y="27.4" width="19.9" height="145.2" rx="2" fill="#5cc8e8"/>
+<rect x="19.1" y="27.4" width="17.1" height="145.2" rx="2" fill="#e0a33a"/>
+<rect x="111.6" y="34.5" width="17.1" height="130.9" rx="2" fill="#9b7bea"/>
+<rect x="68.9" y="34.5" width="37" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="68.9" y="108.5" width="37" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="137.2" y="34.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="171.4" y="34.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="205.5" y="34.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="239.7" y="34.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="137.2" y="108.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="171.4" y="108.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="205.5" y="108.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="239.7" y="108.5" width="28.5" height="56.9" rx="2" fill="#4f9cf0"/>
+<rect x="276.7" y="108.5" width="22.8" height="56.9" rx="2" fill="#e36a5c"/>
+<rect x="276.7" y="34.5" width="22.8" height="22.8" rx="2" fill="#9aa7b5"/>
+</g>
+</svg>

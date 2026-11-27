@@ -1,11 +1,103 @@
 [
  {
+  "url": "https://blogs.nvidia.com/blog/jetson-generative-ai-supercomputer/",
+  "label": "NVIDIA Blog: NVIDIA Unveils Its Most Affordable Generative AI Supercomputer (December 17, 2024)",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Announced December 17, 2024",
+   "$249, down from $499",
+   "up to 1.7x generative AI, 67 INT8 TOPS (70% more), 102 GB/s (50% more)",
+   "existing developer-kit owners get the gain by upgrading the JetPack SDK",
+   "kit is an Orin Nano 8GB module on a reference carrier"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/2ug686w80406gxf6q8uv7r3l7265m2n8.pdf",
+  "label": "NVIDIA: Jetson Orin Nano Super Developer Kit datasheet (December 2024)",
+  "publisher": "NVIDIA (dam-cdn.nvd.orangelogic.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "103 x 90.5 x 34.77 mm including feet, carrier, module and thermal solution",
+   "6 x Cortex-A78AE with 1.5 MB L2 + 4 MB L3; 1,024 CUDA cores, 32 tensor cores; 8 GB 128-bit LPDDR5, 102 GB/s",
+   "Power 7W-25W",
+   "carrier ports, M.2 slots, 40-pin header buses",
+   "DC power supply and wireless card in the box",
+   "prints $249 (document dated December 2024)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules",
   "label": "NVIDIA Technical Blog: JetPack 6.2 brings Super Mode to Jetson Orin Nano and Orin NX modules (January 16, 2025)",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Dated January 16, 2025; JetPack 6.2 brings Super Mode to production modules",
+   "Orin Nano 8GB modes: 7W, 15W existing; 15W, 25W, MAXN SUPER new, only with the new flashing configuration",
+   "MAXN SUPER is uncapped and throttled if module power exceeds the TDP budget",
+   "Table 2: 40 to 67 TOPS sparse, GPU 625 to 1,020 MHz, CPU 1.5 to 1.7 GHz, 68 to 102 GB/s; 4GB 34 TOPS; NX 16GB 157 TOPS",
+   "Llama 3.2 3B 27.7 to 43.1 tokens/s, Llama 3.1 8B 14.0 to 19.1, Gemma 2 9B 7.2 to 9.2 (INT4, MLC)",
+   "ViT gains 1.43 to 1.69 on Orin Nano 8GB; CLIP ViT-B/16 95 to 161 fps (FP16, TensorRT)",
+   "check the thermal design against the new modes; updated Thermal Design Guide",
+   "sudo nvpmodel -m 2 selects MAXN SUPER on Orin Nano",
+   "JetPack 5.1.5 to enable Super Mode"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/downloads/assets/embedded/secure/jetson/orin_nano/docs/jetson_orin_nano_devkit_carrier_board_specification_sp.pdf",
+  "label": "NVIDIA: Jetson Orin Nano Developer Kit Carrier Board Specification SP-11324-001 v1.3 (December 2024)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "DC jack 9-20 V, 19 V supply provided",
+   "barrel 5.5 mm, accepts 2.5 mm pin, centre positive",
+   "carrier supplies 5 V to the module",
+   "M.2 Key M x4 and x2 (PCIe Gen3), Key E; 2 x 22-position CSI; 40-pin header",
+   "103.00 x 90.50 x 34.77 mm developer kit",
+   "Orin NX 40W (MAXN_SUPER) is not supported on the developer kit carrier",
+   "no wattage is given for the supply"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/embedded/jetpack-sdk-61",
+  "label": "NVIDIA: JetPack 6.1 page (revision 1 brought the boosted mode to the developer kit)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "JetPack 6.1 (rev. 1) supports the Jetson Orin Nano Super Developer Kit with a boosted MAXN mode",
+   "existing developer kits unlock it with the new SD card image or SDK Manager"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/embedded/jetson-linux-archive",
+  "label": "NVIDIA: Jetson Linux archive (release list and dates)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "36.4.3 January 2025; 36.5.2 August 2026",
+   "39.2 June 2026, 39.2.1 August 2026, 39.2.2 November 2026, all supporting Jetson Orin Nano"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -14,9 +106,34 @@
   "url": "https://docs.nvidia.com/jetson/archives/r36.4.3/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html",
   "label": "NVIDIA Jetson Linux Developer Guide r36.4.3: platform power and performance, Jetson Orin Nano series (power-mode tables, thermal trip points, fan profiles)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Orin Nano 8GB rows: 15W 6/1510.4/624.75/2133, 7W 4/960/408/2133; Super 15W 6/1497.6/612/2133, 25W 6/1344/918/3199, MAXN_SUPER 6/1728/1020/3199",
+   "GPU TPC 4 in every row but 7W (2)",
+   "default mode 25W (ID 1) with the super configuration",
+   "mode persists across power cycles and SC7",
+   "reboot required when the mode change needs a different tpc_pg_mask",
+   "custom modes in /etc/nvpmodel.conf, subject to the MAXN limit",
+   "SW throttling 99.0 C, HW throttling 103.0 C, SW shutdown 104.5 C, HW shutdown 105.0 C",
+   "fan profiles; quiet is the default on Orin NX and Orin Nano; 0, 4000, 6000 rpm steps",
+   "module TDP limit 15 W average / 20 W instantaneous; 25 W (Super) with the super flash configurations; hardware clock throttling past it",
+   "MAXN and MAXN_SUPER are experimental modes, not recommended for prolonged heavy workloads"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html",
+  "label": "NVIDIA Jetson Linux Developer Guide r39.2.2 (November 2026): the same page in the current release; the Orin Nano 8GB mode table is unchanged",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "the Orin Nano 8GB and 8GB Super rows are identical to r36.4.3",
+   "same persistence, reboot rule, fan default, trip points and 25 W (Super) limit"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -25,9 +142,32 @@
   "url": "https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/hardware_layout.html",
   "label": "NVIDIA: Jetson Orin Nano Developer Kit user guide, hardware layout",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "microSD slot on the module; 4 x USB 3.2 Type-A 10 Gbps; USB-C data only, no display; DisplayPort; GbE",
+   "DC jack 5.5 mm x 2.5 mm",
+   "2 x 22-pin CSI: CAM0 x2 lanes, CAM1 x2 or x4; 15-to-22-pin cable",
+   "M.2 Key-M 2280 PCIe 3.0 x4, Key-M 2230 x2, Key-E with the wireless module",
+   "sibling pages: included 19 V supply; default mode typically 25W; current flow is the JetPack 7.2.1 ISO"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://repo.download.nvidia.com/jetson/t234/pool/main/n/nvidia-l4t-nvpmodel/nvidia-l4t-nvpmodel_36.4.3-20250107174145_arm64.deb",
+  "label": "NVIDIA: nvidia-l4t-nvpmodel 36.4.3 package, which holds nvpmodel_p3767_0003_super.conf (the rows nvpmodel reads, with their power-gating masks)",
+  "publisher": "repo.download.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Super rows: 15W CPU 1497600 kHz, GPU 612000000 Hz, EMC 2133000000 Hz; 25W 1344000 / 918000000 / 3199000000; MAXN_SUPER -1 / -1 / -1",
+   "TPC_PG_MASK 240 in all three Super rows",
+   "PM_CONFIG DEFAULT=1",
+   "no watt figure in a row other than its name",
+   "original file: 15W uncapped with mask 240, 7W with mask 252 and four cores"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -36,9 +176,27 @@
   "url": "https://www.cnx-software.com/2024/12/18/249-nvidia-jetson-orin-nano-super-developer-kit-targets-generative-ai-applications-at-the-edge/",
   "label": "CNX Software: $249 NVIDIA Jetson Orin Nano Super Developer Kit (December 18, 2024)",
   "publisher": "cnx-software.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "$249 at launch",
+   "the software for the kit at launch was JetPack 6.1 (rev. 1)",
+   "dimensions and TOPS figures, now attributed to NVIDIA's own documents"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/",
+  "label": "CNX Software: NVIDIA increases the price of Jetson modules and devkits by up to 101% (July 22, 2026)",
+  "publisher": "cnx-software.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Jetson Orin Nano Super Developer Kit $249 to $399",
+   "prices updated on NVIDIA's store and most partners in July 2026"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -47,9 +205,14 @@
   "url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/",
   "label": "NVIDIA: Jetson Orin Nano Super Developer Kit product page",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "still listed and sold through partners on the access date",
+   "67 TOPS up from 40, 102 GB/s up from 68, 1.7 GHz up from 1.5",
+   "Power 7W-25W",
+   "existing kits get the gain through a software update"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

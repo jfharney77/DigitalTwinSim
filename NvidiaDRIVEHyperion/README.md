@@ -27,9 +27,12 @@ at 90 km/h. The other channel was verified before departure and has computed
 the same drive in parallel ever since. It takes authority after a short
 command hold and brings the vehicle to a stop.
 
-Engineers call this property fail-operational. The word is the industry's;
-NVIDIA's published wording is "redundant compute, sensors, and functional
-safety mechanisms".
+Engineers call this property fail-operational. NVIDIA's product page says
+"redundant compute, sensors, and functional safety mechanisms"; an NVIDIA
+blog post of September 10, 2026 uses the word itself ("Its redundant compute
+and sensing design supports fail-operational driving if a sensor or compute
+component fails."). NVIDIA renamed DRIVE Hyperion to NVIDIA Hyperion in
+September 2026; the directory and titles keep the older name.
 
 The idea is carried three ways:
 
@@ -89,12 +92,12 @@ region the trace has dark; scripts authored at levels 1, 3 and 5.
 
 ## Where research changed the brief
 
-- **"Fail-operational" is not NVIDIA's word.** None of the NVIDIA pages or releases read uses it, or "minimal-risk manoeuvre". NVIDIA says the compute and sensors are redundant. The twin uses the industry terms and says they are the industry's.
-- **The handover is not published.** NVIDIA publishes the parts list and no arbitration, no handover time, no fallback behaviour, no sensor fan-out and no power topology. The brief's suggested trace is therefore built as an explicitly labelled model (hot standby, cross-check, no arbiter, command hold, stop on the survivor), not as a description of NVIDIA's design.
+- **"Fail-operational" is NVIDIA's word after all (corrected November 2026).** The first build said no NVIDIA page used it. The verification pass found it in NVIDIA's September 10, 2026 blog post, and found "minimal-risk condition" and "fallback strategy" in the NVIDIA Autonomous Vehicles Safety Report. The copy now says so. "Minimal-risk manoeuvre" (the stop itself) is still the regulators' term; NVIDIA's is "minimal risk condition".
+- **The handover mechanism is not published; the goal is.** NVIDIA's safety report says a level 3 or 4 system "must continue to operate safely and reach a minimal-risk condition", that redundant and diverse functionality lets the vehicle "continue to operate safely when a fault is detected or reconfigure itself to compensate for a fault", and that "the minimal risk conditions vary according to the type and extent of a given failure". It publishes no arbitration, no handover time, no sensor fan-out, no power topology, and does not say which condition follows the loss of one computer. The trace is therefore an explicitly labelled model (hot standby, cross-check, no arbiter, command hold, stop on the survivor). A stop is one documented outcome, not the only one, and the copy says that too.
 - **A second honest counter was added.** A redundant design has a real gap in fresh commands while the fault is detected. Claiming zero for that would be false, so the hero counter is defined as time without a healthy, verified, computing channel aboard, and the command hold is counted separately and shown as 120 ms.
-- **The honest cost is a stop.** Research (the one reported NVIDIA description, via Fierce Sensors) and level 4 practice both point to a safe stop, not trip continuation, so the longest stage is the minimal-risk manoeuvre.
-- **The certification claims are narrower than "ASIL D vehicle".** NVIDIA's statements cover its development process, DriveOS 6.0 and the Thor-X SoC ("assessed as ASIL D conformant"). In January 2025 the DriveOS statement was "pending certification release". Vehicle-level certification is the vehicle maker's. The Halos AI Systems Inspection Lab is an inspection body, not a vehicle certifier.
-- **Sensor redundancy is diversity, not duplication.** There is one lidar. The twin's fault analysis treats cameras, radars and lidar as three long-range kinds and ultrasonics as short range only.
+- **The honest cost is a stop.** NVIDIA's safety report ("If significant danger is detected, the system is designed to come to a safe stop"), the reported Ali Kani remark (Fierce Sensors, search excerpt only) and level 4 practice point to a safe stop, so the longest stage is the minimal-risk manoeuvre. NVIDIA does not rule out continued, degraded operation.
+- **The certification claims are narrower than "ASIL D vehicle".** NVIDIA's statements cover its development process, DriveOS 6.0 and the Thor-X SoC ("assessed as ASIL D conformant"). In January 2025 the DriveOS statement was "pending certification release". NVIDIA's IGX Thor safety brief (PDF text read) splits the grade: development process ASIL D, Thor SoC random hardware integrity ASIL B; the safety report gives the same split for Orin. No document read gives a random-hardware grade for DRIVE AGX Thor by name. Vehicle-level certification is the vehicle maker's. The Halos AI Systems Inspection Lab is an inspection body, not a vehicle certifier, and was first accredited by ANAB by January 2025, not June 2026.
+- **Sensor redundancy is diversity, not duplication.** The October 2025 release says one lidar; NVIDIA's September 10, 2026 blog post says three. The twin draws one and reports both. The fault analysis treats cameras, radars and lidar as three long-range kinds and ultrasonics as short range only.
 
 ## Sourced, illustrative, unpublished
 
@@ -104,18 +107,29 @@ region the trace has dark; scripts authored at levels 1, 3 and 5.
 - "Redundant compute, sensors, and functional safety mechanisms meet all ISO 26262 ASIL-D requirements"; dual Thor SoCs (Hyperion product page).
 - "Hyperion integrates DRIVE AGX compute and diverse sensors in a redundant safety architecture"; DriveOS 6.0 "certified ASIL D conformant"; Thor-X SoC "assessed as ASIL D conformant"; TÜV SÜD process certification; 22,000+ platform safety monitors; classical stack beside the AI stack (Halos page).
 - ISO 21434 process certification by TÜV SÜD; TÜV Rheinland UNECE assessment of DRIVE AV; DriveOS 6.0 ASIL D "pending certification release"; Thor designed to run an end-to-end stack and a safety stack in parallel (January 6, 2025 release).
-- Halos OS three-layer architecture; BYD, Geely, Isuzu, Nissan; Uber rollout from Los Angeles and the San Francisco Bay Area in the first half of 2027, 28 cities by 2028; "when and if available" caveat (March 16, 2026 release).
+- Halos OS three-layer architecture; BYD, Geely, Isuzu, Nissan; Uber rollout from Los Angeles and the San Francisco Bay Area in the first half of 2027, "28 cities and four continents by 2028" (the release's summary says "28 markets"); "when and if available" caveat (March 16, 2026 release).
+- "For L2/L2+, we must detect and mitigate failures (returning control to the driver), and for L3/L4 we must continue to operate safely and reach a minimal-risk condition"; "Every NVIDIA autonomous driving system includes a fallback strategy"; "The minimal risk conditions vary according to the type and extent of a given failure"; "TÜV SÜD certified the NVIDIA DriveOS 6.0 operating system to be conformant with ISO 26262 Automotive Safety Integrity Level (ASIL) D standards"; Thor at "1,000 INT8 TOPS/1,000 FP8 TFLOPS/500 FP16 TFLOPS" (NVIDIA Autonomous Vehicles Safety Report, June 2026 edition, PDF text).
+- "Its redundant compute and sensing design supports fail-operational driving if a sensor or compute component fails"; Hyperion 10 with "three lidars" (NVIDIA blog, Ali Kani, September 10, 2026).
+- "Thor SoC meets the applicable ISO 26262 requirements for random hardware integrity of ASIL B" (NVIDIA IGX Thor functional safety brief, PDF text).
 - Uber target of 100,000 vehicles; Stellantis, Lucid, Mercedes-Benz; partner lists (October 2025 release).
 
-**Shipping status:** NVIDIA calls Hyperion "production-ready". DRIVE AGX
-Thor was to be available in the first half of 2025 by NVIDIA's January 2025
-release. The first driverless service NVIDIA names on Hyperion is Uber's, in
-the first half of 2027. No level 4 vehicle on Hyperion 10 was confirmed in
-public service in the material read (November 2026).
+**Shipping status (re-checked November 27, 2026):** NVIDIA calls Hyperion
+"production-ready". The Hyperion iteration with DRIVE AGX Thor was to be
+available in the first half of 2025 by NVIDIA's January 2025 release. The
+first driverless service NVIDIA names on Hyperion is Uber's, in the first
+half of 2027. NVIDIA's May 31, 2026 release adds an Uber and Autobrains
+programme in Munich "later this year" and a Foxconn service in 2028; its
+October 21, 2026 release describes European programmes as future. No level 4
+vehicle on Hyperion was found in public driverless service. Press reports
+(search excerpts) have Uber, Lucid and Nuro in driverless testing without
+public riders in the Bay Area in late November 2026; whether that vehicle is
+a Hyperion build was not established.
 
-**Names:** NVIDIA's October 2025 release says "DRIVE AGX Hyperion 10"; its
-current product page and 2026 releases say "NVIDIA Hyperion" or "DRIVE
-Hyperion" with no version number. The twin uses DRIVE Hyperion and names
+**Names:** NVIDIA's October 2025 release says "DRIVE AGX Hyperion 10". An
+editor's note on NVIDIA's 2026 releases says "The name of NVIDIA DRIVE
+Hyperion was changed to NVIDIA Hyperion in September 2026", and the current
+product page says "NVIDIA Hyperion" with no version number. The twin keeps
+DRIVE Hyperion in its directory and titles, states the rename, and names
 Hyperion 10 where the sensor and computer counts come from.
 
 **Illustrative (the twin's stand-in numbers):** every duration (20 s
@@ -130,35 +144,47 @@ reaching both); separate power feeds and separate command paths (drawn one
 per channel; the vehicle maker's to build); the cross-check; the absence of
 an arbiter; actuators holding the last valid command; engagement gated on
 two verified channels; a minimal-risk manoeuvre on the surviving channel;
-the rule that ultrasonics alone cannot drive. The vehicle's actuators are
+the rule that ultrasonics alone cannot drive. NVIDIA's safety report
+documents the goal these serve (reach a minimal-risk condition; redundant
+and diverse functionality) and none of the mechanisms. The vehicle's actuators are
 excluded from the single-point-of-failure count because their redundancy is
 the vehicle maker's, and the copy says so. No Thor power draw is quoted
 anywhere; the cost of the standby is counted in time, not watts.
 
 ## Sources
 
-Opened and read:
+Re-read on November 27, 2026; `VERIFICATION.md` has one row per source.
 
-- NVIDIA DRIVE Hyperion product page — https://www.nvidia.com/en-us/solutions/autonomous-vehicles/drive-hyperion/
+Read as raw PDF text:
+
+- NVIDIA Autonomous Vehicles Safety Report (June 2026 edition) — https://images.nvidia.com/aem-dam/en-zz/Solutions/auto-self-driving-safety-report.pdf
+- NVIDIA IGX Thor functional safety product brief — https://developer.download.nvidia.com/assets/igx/robotics-product-brief-igx-thor-safety-4473375.pdf
+
+Read through a summarising fetch that was asked for exact sentences; every
+quoted phrase in the twin was returned verbatim:
+
+- NVIDIA Hyperion product page — https://www.nvidia.com/en-us/solutions/autonomous-vehicles/drive-hyperion/
 - NVIDIA press release, October 28, 2025 (Uber, Hyperion 10) — https://nvidianews.nvidia.com/news/nvidia-uber-robotaxi
 - NVIDIA press release, January 6, 2025 (safety and cybersecurity milestones) — https://nvidianews.nvidia.com/news/nvidia-drive-hyperion-platform-achieves-critical-automotive-safety-and-cybersecurity-milestones-for-av-development
 - NVIDIA Halos for autonomous vehicles — https://www.nvidia.com/en-us/ai-trust-center/halos/autonomous-vehicles/
 - NVIDIA press release, March 16, 2026 (Hyperion level 4 adoptions, Halos OS) — https://nvidianews.nvidia.com/news/drive-hyperion-level-4
+- NVIDIA blog, Ali Kani, September 10, 2026 (fail-operational; three lidars) — https://blogs.nvidia.com/blog/robotaxi-leaders-full-stack-open-platform/
 
-All five were read through a fetch tool that summarises the page, so quoted
-phrases are as that tool returned them.
+Also read the same way for shipping status and the inspection lab, and not
+cited in the app: NVIDIA's May 31, 2026 and October 21, 2026 Hyperion
+releases, the Halos OS blog post of June 10, 2026, NVIDIA's robotaxi glossary
+page and its Halos safety-certification page.
 
 Read second-hand (search excerpts only):
 
-- ANSI/ANAB, June 22, 2026, accreditation of the Halos AI Systems Inspection Lab (ISO/IEC 17020; first participants; onsemi first to pass).
 - Counterpoint Research on Hyperion 10 and NVIDIA's spec table (also lists 4 interior cameras and a microphone array, which the twin does not draw).
 - eeNews Europe, "Nvidia certifies Drive OS to ASIL-D, but on Orin".
-- NVIDIA IGX Thor safety brief (Thor SoC, ASIL B for random hardware integrity). It appears to differ from the Halos page's "ASIL D conformant" wording; the twin reports both and does not reconcile them.
-- A third-party note that an L2++ configuration is in production in the Mercedes-Benz CLA; not used in the copy.
+- Press reports of Uber, Lucid and Nuro driverless testing in the Bay Area, November 2026.
 
-Could not be opened:
+Could not be opened (HTTP 403 in November 2026, as before):
 
-- Fierce Sensors, "Sensors are key to Nvidia tie-up with Uber for 100k robotaxis" (HTTP 403). The statement attributed to NVIDIA's Ali Kani, that a redundant system steps in so a moving vehicle can get to a safe stop, is used from a search excerpt and labelled as such wherever it appears.
+- ANSI/ANAB, June 22, 2026, on the Halos AI Systems Inspection Lab — https://www.ansi.org/standards-news/all-news/6-22-26-anab-accredits-nvidia-halos-ai-inspection-lab. The accreditation itself is confirmed from NVIDIA's pages; what the June 2026 announcement added is not stated in the twin.
+- Fierce Sensors, "Sensors are key to Nvidia tie-up with Uber for 100k robotaxis" — https://www.fiercesensors.com/sensors/sensors-are-key-nvidia-tie-uber-100k-robotaxis. The statement attributed to NVIDIA's Ali Kani, that a redundant system steps in so a moving vehicle can get to a safe stop, is used from a search excerpt and labelled as such wherever it appears.
 
 ## Cross-references
 

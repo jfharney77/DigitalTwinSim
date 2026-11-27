@@ -21,8 +21,8 @@ tests feed it both.
 What is sourced and what is not. NVIDIA states: 144 Arm Neoverse V2 cores as
 two 72-core processors, LPDDR5X with ECC co-packaged in 240, 480 or 960 GB,
 up to 1,024 GB/s at 480 GB, 500 W for the module including memory, LPDDR5X
-delivering "up to 500 GB/s in about 16 W", and that this is about one-fifth
-the power of conventional DDR5. DDR5-6400's 51.2 GB/s per channel is
+delivering "up to 500 GB/s in only about 16W", and that this is
+"approximately one fifth the power of conventional DDR5 memory". DDR5-6400's 51.2 GB/s per channel is
 arithmetic on the standard (6,400 million transfers a second of 8 bytes).
 Everything else here is the twin's: the rack budget, the rest-of-node watts,
 the idle and standby figures, the split of the 500 W into cores and memory
@@ -32,6 +32,13 @@ product: it keeps the cores identical so that the only thing that differs
 is where the memory is. NVIDIA's separate claim of twice the performance per
 watt against x86 servers is a claim about the whole processor and is not
 modelled.
+
+The fault is the twin's scenario, and NVIDIA's own datasheet argues against
+its premise: it says the co-packaged memory "employs a novel provisioning and
+error-detection technique, which eliminates the need to service or replace
+failed memory in the field". The fault and swap steps say so at every reading
+level. What the model computes is narrower and survives that: if memory ever
+does have to leave a node with no slots, the unit that leaves is the module.
 """
 
 from __future__ import annotations
@@ -54,7 +61,7 @@ CORES_PER_CPU = 72
 CORES = CPUS_PER_MODULE * CORES_PER_CPU
 #: NVIDIA: "500 W TDP with memory".
 MODULE_WATTS = 500
-#: NVIDIA: LPDDR5X delivers "up to 500 GB/s in about 16 W". One figure per
+#: NVIDIA: LPDDR5X delivers "up to 500 GB/s in only about 16W". One figure per
 #: processor; the module has two processors.
 LPDDR_GBPS_PER_CPU = 500
 LPDDR_WATTS_PER_CPU = 16
@@ -67,8 +74,8 @@ DIMM_SLOTS = 0
 
 # --- derived costs, in milliwatts per GB/s of bandwidth --------------------
 LPDDR_MW_PER_GBPS = LPDDR_WATTS_PER_CPU * 1000 // LPDDR_GBPS_PER_CPU
-#: NVIDIA's product page: LPDDR5X at "one-fifth the power of conventional
-#: DDR5". Its 2023 architecture post says one-eighth per GB/s against
+#: NVIDIA's product page: LPDDR5X at "approximately one fifth the power of
+#: conventional DDR5 memory". Its 2023 architecture post says one-eighth per GB/s against
 #: eight-channel DDR5; the twin uses the smaller advantage.
 DDR5_POWER_RATIO = 5
 DDR5_MW_PER_GBPS = DDR5_POWER_RATIO * LPDDR_MW_PER_GBPS
@@ -707,22 +714,30 @@ def simulate() -> list[WattsState]:
                     "administrator moves the server's work elsewhere "
                     "and shuts it down to its 10-watt standby state. "
                     "The rack now has 32 servers working and draws "
-                    "19,210 watts. Memory chips do fail now and then in "
-                    "any large group of servers. The fault in this "
-                    "story, and its timing, are made up for the "
+                    "19,210 watts. This step needs a warning. NVIDIA's "
+                    "datasheet says this memory is built with spare "
+                    "capacity and error checking so that failed memory "
+                    "does not need to be serviced or replaced on site. "
+                    "The story here is the case where that is not "
+                    "enough. NVIDIA does not describe that case, so the "
+                    "fault and its timing are made up for the "
                     "simulation and the figures are illustrative."
                 ),
                 plain=(
                     "Later, the node in focus logs memory errors that "
                     "its error correction cannot fix. ECC corrects "
-                    "small errors silently; an uncorrectable one means "
-                    "a memory device has to be replaced. The node's "
-                    "work is moved off and it is powered down to "
-                    "standby. Nodes online falls to 32 and the rack "
-                    "draws 19,210 W. The counterfactual rack has the "
-                    "same fault in one DIMM and drains one node too. "
-                    "The fault is illustrative, not a reported failure "
-                    "rate."
+                    "small errors silently; in this trace the errors "
+                    "persist and the operator decides the memory has to "
+                    "come out. The node's work is moved off and it is "
+                    "powered down to standby. Nodes online falls to 32 "
+                    "and the rack draws 19,210 W. The counterfactual "
+                    "rack has the same fault in one DIMM and drains one "
+                    "node too. NVIDIA's datasheet says the opposite of "
+                    "this step's premise: that the co-packaged memory's "
+                    "provisioning and error detection remove the need "
+                    "to service or replace failed memory in the field. "
+                    "The fault is illustrative, the case that claim "
+                    "does not cover, and not a reported failure rate."
                 ),
                 standard=(
                     "Some time into service the node in focus begins "
@@ -730,8 +745,16 @@ def simulate() -> list[WattsState]:
                     "LPDDR5X carries ECC, which NVIDIA describes as "
                     "giving server-class reliability, and ECC corrects "
                     "the errors it can and reports the ones it cannot. "
-                    "A device that produces uncorrectable errors has to "
-                    "come out. The scheduler drains the node and it is "
+                    "NVIDIA's datasheet goes further and contradicts "
+                    "the premise of this step: it says the co-packaged "
+                    "memory uses a provisioning and error-detection "
+                    "technique that eliminates the need to service or "
+                    "replace failed memory in the field. The trace "
+                    "takes the case that claim does not cover, a fault "
+                    "the module cannot absorb, and NVIDIA does not "
+                    "describe that case. Here the operator decides the "
+                    "memory has to come out. The scheduler drains the "
+                    "node and it is "
                     "powered down to standby: nodesOnline falls to 32 "
                     "and rackWatts to 32 x 600 + 10 = 19,210. The "
                     "counterfactual rack is given the identical fault, "
@@ -747,11 +770,14 @@ def simulate() -> list[WattsState]:
                     "Focus node logs uncorrectable ECC errors; drained "
                     "and dropped to standby. nodesOnline 32, rackWatts "
                     "32 x 600 + 10 = 19,210. Counterfactual: same "
-                    "single-device fault, 26 online. Fault and timing "
-                    "illustrative; no failure rate is claimed for "
-                    "LPDDR5X or DDR5."
+                    "single-device fault, 26 online. NVIDIA's datasheet "
+                    "says provisioning and error detection eliminate "
+                    "the need to service or replace failed memory in "
+                    "the field; this is the case it does not cover. "
+                    "Fault and timing illustrative; no failure rate is "
+                    "claimed for LPDDR5X or DDR5."
                 ),
-                expert="Uncorrectable memory errors on one node; drained. 32 online, 19,210 W (illustrative).",
+                expert="Uncorrectable memory errors on one node; drained. 32 online, 19,210 W (illustrative; NVIDIA's datasheet says field memory service is not needed).",
             ),
             active_regions=[*PSUS, "bmc", *RACK],
             elapsed_seconds=97_080,
@@ -782,10 +808,13 @@ def simulate() -> list[WattsState]:
                     "server is tested again. Call it two hours. This is "
                     "the slowest step in the simulation, and it is the "
                     "price of the power saved earlier. The times are "
-                    "illustrative. NVIDIA has not published a repair "
-                    "procedure in anything this project read, so the "
-                    "steps described are a reasoned guess from how the "
-                    "part is built."
+                    "illustrative. NVIDIA's datasheet says this memory "
+                    "is designed so that it never needs repair on "
+                    "site, and NVIDIA has not published a repair "
+                    "procedure in anything this project read. So the "
+                    "steps described are a reasoned guess, from how "
+                    "the part is built, at what happens if a repair is "
+                    "needed anyway."
                 ),
                 plain=(
                     "The node is opened. With DIMMs the fix is one "
@@ -798,9 +827,13 @@ def simulate() -> list[WattsState]:
                     "The trace allows 120 minutes (illustrative) for "
                     "removing the cooling, changing the module and "
                     "re-testing. This is the longest stage and the cost "
-                    "of having no slots. NVIDIA publishes no field "
+                    "of having no slots. NVIDIA's datasheet says the "
+                    "memory's provisioning and error detection "
+                    "eliminate the need to service or replace failed "
+                    "memory in the field, and NVIDIA publishes no field "
                     "procedure in the sources read; this sequence is "
-                    "the twin's reading of a co-packaged part."
+                    "the twin's reading of what a co-packaged part "
+                    "costs if it has to be serviced anyway."
                 ),
                 standard=(
                     "The node is powered off and opened, and here the "
@@ -826,7 +859,15 @@ def simulate() -> list[WattsState]:
                     "is the twin's reading of the hardware: NVIDIA says "
                     "the memory is co-packaged and lists no memory "
                     "slot, but publishes no field-replacement procedure "
-                    "in the sources this twin read. rackWatts is 32 x "
+                    "in the sources this twin read. What NVIDIA does "
+                    "publish points the other way. Its datasheet says "
+                    "the co-packaged memory's provisioning and "
+                    "error-detection technique eliminates the need to "
+                    "service or replace failed memory in the field, so "
+                    "by NVIDIA's account this step should be rare or "
+                    "absent; the twin could not check that claim and "
+                    "shows what the layout costs when it does not "
+                    "hold. rackWatts is 32 x "
                     "600 = 19,200 while the node is dark."
                 ),
                 technical=(
@@ -836,9 +877,12 @@ def simulate() -> list[WattsState]:
                     "whole Superchip or its board. Max cycleCost. "
                     "rackWatts 32 x 600 = 19,200. Times illustrative; "
                     "the procedure is the twin's reading, since NVIDIA "
-                    "publishes none in the sources read."
+                    "publishes none in the sources read and its "
+                    "datasheet says memory provisioning and error "
+                    "detection eliminate the need for field memory "
+                    "service."
                 ),
-                expert="Replaceable unit is the module: 480 GB + 144 cores for one bad device, ~120 min (illustrative). CF: one 24 GB DIMM.",
+                expert="Replaceable unit is the module: 480 GB + 144 cores for one bad device, ~120 min (illustrative; twin's reading, NVIDIA's datasheet says no field memory service is needed). CF: one 24 GB DIMM.",
             ),
             active_regions=RACK,
             elapsed_seconds=104_280,
@@ -872,10 +916,11 @@ def simulate() -> list[WattsState]:
                     "to or repaired on its own. NVIDIA's next "
                     "processor, called Vera, changes the trade. It "
                     "keeps the same low-power kind of memory but puts "
-                    "it on small modules that can be removed. NVIDIA "
-                    "said in March 2026 that Vera was in full "
-                    "production, and news reports say the first cloud "
-                    "service offered it in October 2026. The figures "
+                    "it on small modules that NVIDIA says can be "
+                    "detached and replaced on site. NVIDIA said in "
+                    "March 2026 that Vera was in full production, and "
+                    "NVIDIA and Oracle said it was generally available "
+                    "on Oracle's cloud in October 2026. The figures "
                     "in this simulation are illustrative."
                 ),
                 plain=(
@@ -888,12 +933,14 @@ def simulate() -> list[WattsState]:
                     "the trade: fewer memory watts and more nodes "
                     "inside the budget, for memory that cannot be "
                     "added or replaced on its own. Grace's successor, "
-                    "the Vera CPU, keeps LPDDR5X but, according to "
-                    "press coverage, carries it on removable SOCAMM "
-                    "modules. NVIDIA announced Vera as in full "
-                    "production in March 2026, and news reports "
-                    "describe general availability on one cloud from "
-                    "October 2026."
+                    "the Vera CPU, keeps LPDDR5X but carries it on "
+                    "SOCAMM modules, which NVIDIA's Vera page calls "
+                    "detachable and field-replaceable with upgradable "
+                    "capacity. NVIDIA announced Vera as in full "
+                    "production in March 2026, and NVIDIA and Oracle "
+                    "announced general availability on Oracle's cloud "
+                    "on October 27, 2026. Module sizes and counts here "
+                    "are illustrative."
                 ),
                 standard=(
                     "The node is back at load and the rack at 33 nodes "
@@ -916,12 +963,19 @@ def simulate() -> list[WattsState]:
                     "88 NVIDIA-designed cores with up to 1.2 TB/s of "
                     "LPDDR5X bandwidth, was announced in March 2026 as "
                     "in full production with partner systems in the "
-                    "second half of the year; press coverage reports "
-                    "its memory on SOCAMM modules, LPDDR5X in a "
-                    "removable form, and reports general availability "
-                    "on Oracle's cloud from late October 2026. If that "
-                    "coverage is right, the successor keeps the "
-                    "low-power memory and takes back the slot. Budget, "
+                    "second half of the year. NVIDIA's Vera page puts "
+                    "its memory on SOCAMM, which it describes as "
+                    "detachable, field-replaceable modules with "
+                    "upgradable capacity, and NVIDIA and Oracle "
+                    "announced general availability on Oracle's cloud "
+                    "on October 27, 2026. The successor keeps the "
+                    "low-power memory and takes back the slot. The move "
+                    "began inside Grace's own generation: ServeTheHome "
+                    "photographed GB300 boards at GTC 2025 with SOCAMM "
+                    "modules beside their Grace processors, so the "
+                    "zero in this trace belongs to the Grace CPU "
+                    "Superchip module and not to every board that "
+                    "carries a Grace processor. Budget, "
                     "node counts and module sizes here are "
                     "illustrative."
                 ),
@@ -932,12 +986,14 @@ def simulate() -> list[WattsState]:
                     "vs 160 W memory, 33 vs 27 nodes, against no field "
                     "upgrade and a whole-module service unit. Vera (88 "
                     "Olympus cores, up to 1.2 TB/s LPDDR5X; NVIDIA, "
-                    "March 2026: full production, partners 2H 2026) is "
-                    "reported in the press to use removable SOCAMM "
-                    "modules and to be generally available on OCI since "
-                    "late October 2026."
+                    "March 2026: full production, partners 2H 2026) "
+                    "carries its LPDDR5X on SOCAMM, detachable and "
+                    "field-replaceable per NVIDIA's Vera page, and has "
+                    "been generally available on OCI since October 27, "
+                    "2026 (NVIDIA and Oracle). GB300 boards already "
+                    "paired Grace with SOCAMM in 2025 (ServeTheHome)."
                 ),
-                expert="33 nodes, 19,800 W. Upgradable 0; CF 4,640 GB (illustrative). Vera reportedly moves LPDDR5X to SOCAMM.",
+                expert="33 nodes, 19,800 W. Upgradable 0; CF 4,640 GB (illustrative). Vera moves LPDDR5X to field-replaceable SOCAMM (NVIDIA).",
             ),
             active_regions=everything,
             elapsed_seconds=104_580,

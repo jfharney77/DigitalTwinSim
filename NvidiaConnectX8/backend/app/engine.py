@@ -70,8 +70,12 @@ SOCKET_CROSSINGS = kernel_crossings_per_message(SOCKET_PATH)  # 2
 
 #: The verbs control calls each server makes, by phase. Each goes through
 #: the kernel (resource management is the kernel's job; see the kernel's
-#: user-verbs documentation). The names are the standard verbs; the exact
-#: count on a real system varies with the library and the connection manager.
+#: user-verbs documentation, and rdma-core's libibverbs, where each of these
+#: is one write() or ioctl() on the uverbs device). The names are the
+#: standard verbs. The ledger counts these verbs calls and nothing else: the
+#: exchange of queue pair numbers, addresses and keys between the servers
+#: (the RDMA connection manager, or a small socket) makes kernel calls of its
+#: own, which vary with the method and are not counted.
 CONTROL_CALLS: dict[str, tuple[str, ...]] = {
     "open": (
         "open the RDMA device",
@@ -371,7 +375,9 @@ def simulate() -> list[TransferState]:
                     "adapter is given a translation table for them, and the "
                     "application gets back two keys, a local one and a "
                     "remote one that the other side must present. This is "
-                    "the longest stage (1.5 seconds here, illustrative), "
+                    "the longest stage (1.5 seconds here, illustrative; "
+                    "NVIDIA says only that pinning GPU memory can take "
+                    "milliseconds and is worth doing once), "
                     "longer than the transfer itself. Pinned memory is "
                     "also reserved memory: it cannot be paged or reused "
                     "until it is deregistered."
@@ -389,10 +395,18 @@ def simulate() -> list[TransferState]:
                     "illustrative 1.5 seconds, against 0.64 seconds for the "
                     "transfer it enables. It is why RDMA suits large or "
                     "repeated transfers and is a poor trade for one small "
-                    "message. Pinned memory is counted against the "
-                    "process's locked-memory limit, and it is unavailable "
-                    "to anything else until released. pinnedGb goes from 0 "
-                    "to 64 on each server. Two more kernel calls: 10."
+                    "message. The 1.5 seconds is this twin's figure. "
+                    "NVIDIA's GPUDirect RDMA guide says only that pinning "
+                    "GPU memory is expensive, \"taking up to "
+                    "milliseconds\", without a region size, and for that "
+                    "reason recommends keeping memory pinned between "
+                    "transfers. Pinned memory is unavailable to anything "
+                    "else until released. For host memory the kernel "
+                    "counts pinned pages against the process's "
+                    "locked-memory limit; GPU memory is limited instead by "
+                    "how much of it the GPU can expose over PCIe, and the "
+                    "twin assumes 64 GB fits. pinnedGb goes from 0 to 64 "
+                    "on each server. Two more kernel calls: 10."
                 ),
                 technical=(
                     "Register MR over GPU memory on both hosts (GPUDirect "
@@ -400,9 +414,13 @@ def simulate() -> list[TransferState]:
                     "program the adapter's translation table, return "
                     "lkey/rkey. pinnedGb 0 to 64 per host; "
                     "controlPathKernelCalls = 10. Unique max dwell, "
-                    "1,500 ms illustrative, above the 640 ms transfer. "
-                    "Pinned pages count against RLIMIT_MEMLOCK and stay "
-                    "unavailable until deregistration."
+                    "1,500 ms illustrative, above the 640 ms transfer; "
+                    "NVIDIA's guide says only \"up to milliseconds\" per "
+                    "pin, no size given. Pinning is bounded by the GPU's "
+                    "BAR size (64 GB assumed to fit). RLIMIT_MEMLOCK "
+                    "accounting applies to host pages pinned with "
+                    "get_user_pages, not to the dma-buf path. Pinned "
+                    "memory stays unavailable until deregistration."
                 ),
                 expert=(
                     "Reg MR on GPU memory both sides: pin, DMA map, "
@@ -450,21 +468,26 @@ def simulate() -> list[TransferState]:
                 standard=(
                     "The ends exchange queue pair numbers, and server B "
                     "tells server A the address and rkey of its registered "
-                    "region, here through the RDMA connection manager. "
-                    "Each kernel then walks its queue pair through the "
-                    "three transitions the specification requires, RESET "
-                    "to INIT to ready-to-receive (RTR) to ready-to-send "
-                    "(RTS). Three calls per server: "
+                    "region, through the RDMA connection manager or a "
+                    "small socket. Each kernel then walks its queue pair "
+                    "through the three transitions the specification "
+                    "requires, RESET to INIT to ready-to-receive (RTR) to "
+                    "ready-to-send (RTS). Three calls per server: "
                     "controlPathKernelCalls reads 16, and it will read 16 "
-                    "until teardown. The link is lit for the first time, "
+                    "until teardown. The counter counts the verbs calls "
+                    "only. The exchange itself also enters the kernel, a "
+                    "handful of times that depends on how it is done, and "
+                    "those calls are not in the count. The link is lit for the first time, "
                     "carrying only the handshake. Note what the rkey is: "
                     "permission for the far adapter to write this memory "
                     "without asking the receiving host's software again."
                 ),
                 technical=(
-                    "Exchange QPN, remote address and rkey (rdma_cm here); "
-                    "modify QP INIT, RTR, RTS on each host. "
-                    "controlPathKernelCalls = 16, final until teardown. "
+                    "Exchange QPN, remote address and rkey out of band "
+                    "(rdma_cm or a socket; its own kernel calls are not "
+                    "in the ledger); modify QP INIT, RTR, RTS on each "
+                    "host. controlPathKernelCalls = 16 verbs calls, final "
+                    "until teardown. "
                     "Link carries CM traffic only. The rkey delegates "
                     "remote write access to the MR, enforced by the "
                     "receiving adapter."

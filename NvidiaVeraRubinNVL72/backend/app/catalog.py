@@ -22,7 +22,7 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="vr-nvl72",
                 name="NVIDIA Vera Rubin NVL72",
-                summary="72 Rubin GPUs and 36 Vera CPUs in one liquid-cooled rack; announced as NVL144, in production in 2026.",
+                summary="72 Rubin GPUs and 36 Vera CPUs in one liquid-cooled rack; announced as NVL144, shipping since 2026.",
                 details=(
                     "The rack this twin draws a tray of. NVIDIA first "
                     "showed it in March 2025 as Vera Rubin NVL144, a name "
@@ -35,7 +35,14 @@ CATALOG: list[CatalogCategory] = [
                     "into full production with shipments to begin in the "
                     "fall, and press reports from July 2026 describe "
                     "systems reaching named cloud customers, with volume "
-                    "still ahead. What the rack does once its 72 GPUs "
+                    "still ahead. Tom's Hardware dates the first revenue "
+                    "shipments of racks to August 2026, and NVIDIA's "
+                    "results release of November 17, 2026 says Vera "
+                    "Rubin NVL72 'has shipped', with racks running at "
+                    "CoreWeave, Google Cloud, Microsoft Azure, Oracle "
+                    "Cloud Infrastructure and Nebius. NVIDIA now uses "
+                    "the name NVL144 for a later rack design, Kyber. "
+                    "What the rack does once its 72 GPUs "
                     "are joined is the subject of DellPowerEdgeXE9712/, "
                     "which models the previous generation."
                 ),
@@ -47,10 +54,14 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "The Blackwell Ultra rack that Vera Rubin follows. "
                     "Its compute tray is what NVIDIA compares against: "
-                    "about 100 minutes to assemble by NVIDIA's CES 2026 "
-                    "figure, 'nearly two hours' in NVIDIA's later "
-                    "developer blog, and 43 cables by Jensen Huang's "
-                    "count. He also described it as 80 percent "
+                    "about 100 minutes to assemble in StorageReview's "
+                    "report of the CES 2026 launch, 'more than 1.5 "
+                    "hours' and 'nearly two hours' in NVIDIA's two "
+                    "developer blogs, two hours and 43 cables by Jensen "
+                    "Huang's count. A Fast Company article that could "
+                    "not be opened is summarised as giving two to three "
+                    "hours and 50 to 60 cables. He also described it as "
+                    "80 percent "
                     "liquid-cooled, against 100 percent for the new "
                     "tray. The twin "
                     "does not reconstruct that tray. Its counterfactual "
@@ -82,7 +93,12 @@ CATALOG: list[CatalogCategory] = [
                     "see or reach the joint. Together they replace the "
                     "harness: power, data and management all cross one "
                     "connector per module. NVIDIA says this took tray "
-                    "assembly from nearly two hours to five minutes. The "
+                    "assembly from nearly two hours to five minutes. In "
+                    "NVIDIA's MGX 1.2 specification the midplane carries "
+                    "'IO and management signals between modules and "
+                    "HPMs' (host processor modules, the superchip "
+                    "boards), and it is one assembly with the coolant "
+                    "manifold. The "
                     "costs are tolerance (many parts must line up at "
                     "once), test (a hidden joint has to be proven "
                     "electrically) and dependency (the midplane is one "
@@ -224,7 +240,7 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="cooling",
         name="Liquid cooling",
-        blurb="Coolant reaches the superchips through rigid passages and blind-mate couplings.",
+        blurb="Coolant reaches the modules through an internal manifold and blind-mate couplings.",
         limits="45 °C coolant supply by design (NVIDIA); fully liquid-cooled, no fans in the tray",
         region_ids=["liquid-rail", "rack-coolant"],
         options=[
@@ -236,13 +252,20 @@ CATALOG: list[CatalogCategory] = [
                     "NVIDIA calls the tray hose-free and fanless and "
                     "designs the rack for coolant supplied at 45 "
                     "degrees Celsius, warm enough that many sites can "
-                    "reject the heat without chillers. Its Open Compute "
-                    "contribution describes connectors that let a cold "
-                    "plate be swapped without spilling coolant. One "
-                    "launch report says two liquid hoses remain at the "
-                    "tray's exterior. The twin counts couplings only "
-                    "for the two superchip modules, and how the front "
-                    "bays are cooled is not modelled. A machine with no "
+                    "reject the heat without chillers. Its MGX 1.2 "
+                    "specification, contributed to the Open Compute "
+                    "Project, says all of the tray's cooling is done by "
+                    "the liquid loop, with blind-mate quick disconnects "
+                    "feeding the modules from a manifold on the "
+                    "midplane assembly and joining the tray to the rack "
+                    "manifold. SDxCentral describes these as connectors "
+                    "that let a cold plate be swapped without spillage. "
+                    "StorageReview's launch report says two liquid "
+                    "hoses remain at the tray's exterior. The twin "
+                    "counts couplings only for the two superchip "
+                    "modules. That undercounts: the specification's "
+                    "front bays are liquid-cooled through their own "
+                    "quick disconnects. A machine with no "
                     "fans is the subject of DellPowerEdgeXE8812/, and "
                     "the loop outside the rack of DellIR7000/."
                 ),
@@ -252,7 +275,7 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="power",
         name="Power entry",
-        blurb="Direct current arrives on a busbar; the midplane distributes it.",
+        blurb="Direct current arrives on a busbar; in this drawing the midplane distributes it.",
         limits="Busbar rated up to 5,000 A, liquid-cooled (NVIDIA); MGX 1.2 supports racks up to 250 kW",
         region_ids=["power-board", "rack-busbar"],
         options=[
@@ -299,14 +322,16 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="nvlink-switch-tray",
                 name="NVLink switch tray",
-                summary="Nine per rack; NVIDIA says they can be replaced while the rack runs.",
+                summary="Nine per rack; NVIDIA says they can be replaced while the rack runs, where a compute tray must go offline.",
                 details=(
                     "The switch trays sit among the compute trays and "
                     "terminate the spine. NVIDIA says a switch tray can "
                     "be put in maintenance mode and replaced while the "
                     "rack keeps running, and that the rack tolerates "
                     "several being unavailable. That is the "
-                    "serviceability claim NVIDIA spells out. This twin "
+                    "serviceability claim NVIDIA spells out. For the "
+                    "compute tray NVIDIA says the opposite: it 'must be "
+                    "taken offline during maintenance'. This twin "
                     "services a front-bay module of a compute tray, "
                     "which is its own scenario."
                 ),
@@ -364,7 +389,8 @@ CATALOG: list[CatalogCategory] = [
                     "Supermicro, Foxconn, Quanta and Wistron, and "
                     "NVIDIA contributed the Vera Rubin rack and tray "
                     "designs to the Open Compute Project in October "
-                    "2026. A rack that arrives built and tested is the "
+                    "2026, as revision 1.2.0 of the MGX rack and trays "
+                    "specification. A rack that arrives built and tested is the "
                     "subject of DellPowerRack/; the tray design moves "
                     "the same kind of work one level down, from the "
                     "rack to the tray."

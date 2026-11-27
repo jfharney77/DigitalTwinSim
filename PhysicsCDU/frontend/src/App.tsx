@@ -465,8 +465,8 @@ export function App() {
             is either at full speed or tripped off, so the uncoordinated mode
             is a worst case; real trays slow their own clocks before a hard
             trip), a realistic heat-exchanger approach (this model's is about
-            30 K at rated load where real plate exchangers run 2–5 K, set so
-            the 220 kW class binds on 17 °C water), leak events (the IRC's headline feature —
+            30 K at rated load where real plate exchangers run 2–5 K, so its
+            coolant runs hotter than a real rack's on the same water), leak events (the IRC's headline feature —
             a detection story, not a thermodynamics one), and CFD (computational fluid dynamics) anywhere.
             The C7000 and PowerRack were announced in May 2026 (the IRC in
             November 2025); press-release depth is what's public, so nearly every constant is an estimate and says

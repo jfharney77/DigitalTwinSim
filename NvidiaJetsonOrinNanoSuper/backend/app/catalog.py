@@ -3,9 +3,10 @@
 
 Each category maps to regions of the map through ``region_ids`` (checked in
 tests/test_catalog.py). Option facts follow NVIDIA's JetPack 6.2 Super Mode
-blog post, the Jetson Linux Developer Guide (r36.4.3), NVIDIA's product page
-and developer-kit user guide, and CNX Software's launch report; anything
-else is labelled as this twin's reading. Benchmark figures are NVIDIA's.
+blog post, the Jetson Linux Developer Guide (r36.4.3, checked against
+r39.2.2), NVIDIA's shipped nvpmodel file, its announcement, product page,
+datasheet, carrier board specification and developer-kit user guide, and
+CNX Software's reports; anything else is labelled as this twin's reading. Benchmark figures are NVIDIA's.
 Watts quoted for components are illustrative unless they are a mode budget.
 """
 
@@ -29,7 +30,7 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="super-devkit",
                 name="Jetson Orin Nano Super Developer Kit",
-                summary="Announced December 17, 2024, at $249.",
+                summary="Announced December 17, 2024, at $249; $399 since July 2026.",
                 details=(
                     "The kit this twin draws. NVIDIA halved the price of "
                     "its predecessor ($499) and quoted 67 INT8 TOPS, up "
@@ -37,16 +38,21 @@ CATALOG: list[CatalogCategory] = [
                     "performance; those are NVIDIA's claims. It is sold "
                     "through NVIDIA's partners. Early stock was short "
                     "(buyers on NVIDIA's forum reported waits into April "
-                    "2025)."
+                    "2025; read second-hand). In July 2026 NVIDIA raised "
+                    "Jetson prices and the kit went to $399, as CNX "
+                    "Software reported on July 22, 2026; NVIDIA gave no "
+                    "reason, and its December 2024 datasheet still prints "
+                    "$249."
                 ),
             ),
             CatalogOption(
                 id="original-devkit-updated",
                 name="Original Jetson Orin Nano Developer Kit, updated",
-                summary="The 2023 kit with JetPack 6.2 installed.",
+                summary="The 2023 kit reflashed with the Super configuration.",
                 details=(
                     "NVIDIA says owners of the original kit get the same "
-                    "gain by installing the update. This option is the "
+                    "gain by upgrading the software (JetPack 6.1 revision "
+                    "1 or later). This option is the "
                     "twin's argument as a line item: the parts list is "
                     "the one already on the bench, and the hardware "
                     "changed counter is zero."
@@ -82,7 +88,7 @@ CATALOG: list[CatalogCategory] = [
                 summary="Half the memory and half the GPU; 34 TOPS in Super mode.",
                 details=(
                     "The smaller module also received Super rows (34 "
-                    "INT8 TOPS, as reported by CNX Software). With 4 GB "
+                    "INT8 TOPS sparse, NVIDIA). With 4 GB "
                     "shared with the system, the model in this twin's "
                     "trace would be a tight fit; that is this twin's "
                     "arithmetic, not a published result."
@@ -94,10 +100,12 @@ CATALOG: list[CatalogCategory] = [
                 summary="A larger module: 16 GB and 157 TOPS in Super mode.",
                 details=(
                     "The step up when the limit is capacity. It received "
-                    "Super rows in the same update (157 INT8 TOPS, as "
-                    "reported by CNX Software). Fitting it is a hardware "
+                    "Super rows in the same update (157 INT8 TOPS "
+                    "sparse, NVIDIA). Fitting it is a hardware "
                     "change: the parts list differs, which is exactly "
-                    "what a power mode never does."
+                    "what a power mode never does. NVIDIA's carrier "
+                    "specification says the kit's carrier does not "
+                    "support that module's 40 W MAXN SUPER mode."
                 ),
             ),
         ],
@@ -106,10 +114,11 @@ CATALOG: list[CatalogCategory] = [
         id="power-mode",
         name="Power mode",
         blurb=(
-            "A row of the table nvpmodel applies: a watt budget for the "
-            "module, the number of CPU cores online, and maximum clocks "
-            "for the CPU, the GPU and the memory controller. The mode is "
-            "stored and survives a power cycle."
+            "A row of the table nvpmodel applies: the number of CPU "
+            "cores online and maximum clocks for the CPU, the GPU and "
+            "the memory controller, qualified by NVIDIA to keep the "
+            "module inside the row's watt budget. The mode is stored "
+            "and survives a power cycle."
         ),
         limits="Rows come from the flashed configuration; custom rows are capped by the MAXN limits",
         region_ids=["mode-15w", "mode-25w", "mode-maxn", "nvpmodel"],
@@ -142,10 +151,13 @@ CATALOG: list[CatalogCategory] = [
                 summary="No budget; CPU 1,728 MHz, GPU 1,020 MHz, memory 3,199 MHz.",
                 details=(
                     "NVIDIA's uncapped mode, and the top of the table "
-                    "its headline figures refer to. NVIDIA warns that "
+                    "its headline figures refer to (the last is this "
+                    "twin's reading). NVIDIA warns that "
                     "the module is throttled to a lower frequency if its "
                     "power exceeds the thermal design budget, so the "
-                    "mode is not guaranteed to be fastest. With no "
+                    "mode is not guaranteed to be fastest; its Developer "
+                    "Guide calls the mode experimental and advises "
+                    "against long heavy workloads in it. With no "
                     "budget there is nothing for the over-budget counter "
                     "to compare with, which is why the trace stays out "
                     "of it."
@@ -192,9 +204,27 @@ CATALOG: list[CatalogCategory] = [
                 summary="Released January 16, 2025; carries the Super rows.",
                 details=(
                     "The release that brought Super mode to Orin Nano "
-                    "and Orin NX modules. The developer kit could reach "
+                    "and Orin NX production modules, and the one this "
+                    "twin's table is read from. The developer kit got "
                     "the new mode a month earlier on JetPack 6.1 "
-                    "(revision 1), as CNX Software reported at launch."
+                    "(revision 1), where NVIDIA named the top mode MAXN. "
+                    "The latest JetPack 6 is 6.2.3 (Jetson Linux 36.5.2, "
+                    "August 2026); its guide lists the same rows."
+                ),
+            ),
+            CatalogOption(
+                id="jetpack-7-2",
+                name="JetPack 7.2 (Jetson Linux 39.2)",
+                summary="The current line, November 2026; the same rows.",
+                details=(
+                    "Jetson Linux 39.2 (June 2026) brought the Orin "
+                    "modules onto JetPack 7; 39.2.2 followed in November "
+                    "2026. NVIDIA's guide for it lists the same five rows "
+                    "for this module. On NVIDIA's forum, buyers who "
+                    "installed 7.2 from the ISO image found the Super "
+                    "rows missing and the GPU held at 624.75 MHz; an "
+                    "NVIDIA moderator called it a bug in that image and "
+                    "said flashing with SDK Manager gives Super mode."
                 ),
             ),
             CatalogOption(
@@ -352,18 +382,20 @@ CATALOG: list[CatalogCategory] = [
             "cover the module's mode budget plus the carrier, a drive "
             "and whatever the USB ports feed."
         ),
-        limits="5.5 mm x 2.5 mm barrel jack; the accepted voltage range was not verified for this twin",
+        limits="5.5 mm x 2.5 mm barrel jack, 9 to 20 V (NVIDIA carrier board specification)",
         region_ids=["dc-jack"],
         options=[
             CatalogOption(
                 id="bundled-supply",
                 name="Bundled power supply",
-                summary="Described by retailers as 19 V, 45 W.",
+                summary="19 V (NVIDIA); described by owners as 45 W.",
                 details=(
-                    "Read second-hand from retail listings and "
-                    "JetsonHacks; NVIDIA's carrier board specification "
-                    "was not opened. A 45 W supply leaves a 25 W module "
-                    "room for peripherals."
+                    "NVIDIA's carrier board specification and user guide "
+                    "say a 19 V supply is included. The 45 W rating is "
+                    "second-hand (owners on NVIDIA's forum report a label "
+                    "of 19 V, 2.37 A); NVIDIA's documents give no "
+                    "wattage. A 45 W supply leaves a 25 W module room "
+                    "for peripherals."
                 ),
             ),
             CatalogOption(
@@ -373,8 +405,8 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "On a battery the figure that matters is tokens per "
                     "joule, which the trace shows is better in the 15 W "
-                    "row. Check the carrier specification for the input "
-                    "range before wiring a pack to the jack."
+                    "row. The carrier's jack accepts 9 to 20 V (NVIDIA); "
+                    "a pack has to stay inside that as it discharges."
                 ),
             ),
         ],

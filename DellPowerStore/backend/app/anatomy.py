@@ -17,7 +17,14 @@ nodes stack vertically, Node A on the bottom and Node B inverted on top
 from __future__ import annotations
 
 from .leveling import L
-from .models import ChassisAnatomy, ChassisRegion, Photo, SourceLink, Stat
+from .models import ChassisAnatomy, ChassisRegion, Photo, PhotoHotspot, SourceLink, Stat
+
+
+def _box(region_id: str, x0: float, y0: float, x1: float, y1: float) -> PhotoHotspot:
+    """A rectangular hotspot, corners in 0-1 photo coordinates."""
+    return PhotoHotspot(region_id=region_id,
+                        points=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+
 
 # --- Product photographs (local files served from frontend/public) ----------
 
@@ -31,13 +38,41 @@ P_FRONT = Photo(
     credit=_CREDIT,
 )
 
+# Hotspots on the front-and-rear photo, traced by eye with
+# tools/hotspot_editor.html. Only what shows from outside is outlined: the
+# fans, battery backup units, DIMMs, CPUs, node boards and the interconnect
+# are inside the canisters, and the four NVRAM slots cannot be told from the
+# other drives through the bezel. Slot 0 is taken to be the I/O module slot
+# nearer the embedded module on each node (Node B is inverted, so its order
+# mirrors Node A's).
+_REAR_HOTSPOTS = [
+    _box("drive-bay", 0.125, 0.040, 0.950, 0.345),
+    # Node B, the upper canister.
+    _box("psu-b", 0.035, 0.605, 0.228, 0.755),
+    _box("iomod-b2", 0.236, 0.610, 0.415, 0.750),
+    _box("iomod-b1", 0.421, 0.610, 0.605, 0.750),
+    _box("mgmt-b", 0.742, 0.615, 0.862, 0.750),
+    _box("embedded-b", 0.868, 0.620, 0.998, 0.750),
+    # Node A, the lower canister.
+    _box("embedded-a", 0.030, 0.785, 0.200, 0.930),
+    _box("mgmt-a", 0.206, 0.785, 0.330, 0.930),
+    _box("iomod-a1", 0.465, 0.780, 0.645, 0.930),
+    _box("iomod-a2", 0.651, 0.780, 0.836, 0.930),
+    _box("psu-a", 0.846, 0.775, 0.998, 0.935),
+]
+
 P_REAR = Photo(
     url="/powerstore4.webp",
     caption=("Front bezel and rear view of the appliance. The rear is two "
              "stacked 1U controller canisters — Node B on top, inverted, "
              "above Node A — each a complete x86 computer with its own power "
-             "supply. The floorplan here lays them side by side instead."),
+             "supply. The floorplan here lays them side by side instead. "
+             "From outside you can see the drive bay behind the bezel and, "
+             "on each node, the power supply, two I/O module slots, the "
+             "embedded module's four-port card and the management ports; "
+             "everything else in the drawing is inside the canisters."),
     credit=_CREDIT,
+    hotspots=_REAR_HOTSPOTS,
 )
 
 P_NODES = Photo(

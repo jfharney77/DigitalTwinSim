@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-11-27 — `scripts/fetch_images.py`, `twinkit/images.py`, `docs/IMAGE_PIPELINE.md`; piloted on GPU (8 photos locked, 2 declined on provenance). Nine Dell-credited photos already in the repo have no recorded source or licence and sit on a named exemption list.
 
 ## Problem
 

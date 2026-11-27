@@ -168,9 +168,11 @@ def _server_regions(side: str) -> list[PathRegion]:
                 f"user manual), and the adapter's DMA reads and writes of "
                 f"GPU memory travel here as peer-to-peer traffic between "
                 f"two PCIe devices, without the host processor handling the "
-                f"payload. Whether the GPU and the adapter must share a "
-                f"PCIe root, and how that is arranged, depends on the "
-                f"server."
+                f"payload. NVIDIA's GPUDirect RDMA guide states the main "
+                f"limitation: the GPU and the adapter must share the same "
+                f"upstream PCIe root complex, and a path through PCIe "
+                f"switches only performs best. How that is arranged "
+                f"depends on the server."
             ),
         ),
         PathRegion(
@@ -362,7 +364,8 @@ ANATOMY = PathAnatomy(
     stats=[
         Stat(label="Maximum speed", value="800 Gb/s, InfiniBand or Ethernet (NVIDIA)"),
         Stat(label="Port options", value="1 × 800 Gb/s InfiniBand XDR, or 2 × 400 Gb/s (C8180); 2 × QSFP112 at 400 GbE (C8240)"),
-        Stat(label="Host interface", value="PCIe Gen6 x16, 64 GT/s; datasheet lists up to 48 lanes"),
+        Stat(label="Host interface", value="PCIe Gen6 x16 edge connector, 64 GT/s; the device has up to 48 lanes and an integrated PCIe switch (NVIDIA)"),
+        Stat(label="NVIDIA's published pinning cost", value="\"up to milliseconds\" per pin, no region size given; the trace's 1.5 s for 64 GB is illustrative and far above it"),
         Stat(label="RDMA path in this twin", value="0 writes into host RAM, 0 system calls per message (computed from the map)"),
         Stat(label="Socket path on the same map", value="4 writes into host RAM, 2 system calls per message (plain send and recv)"),
         Stat(label="Tensor, message size, timings", value="64 GB, 1 GB, milliseconds: illustrative"),
@@ -382,8 +385,20 @@ ANATOMY = PathAnatomy(
             url="https://www.nvidia.com/en-us/networking/products/ethernet/supernic",
         ),
         SourceLink(
-            label="NVIDIA — ConnectX-8 SuperNIC datasheet (reseller mirror; read from a search excerpt and a partly legible text layer: up to 48 PCIe lanes, 16 million I/O channels)",
-            url="https://resource.naddod.com/files/Products-NIC/2025-06-03/connectx-datasheet-connectx-8-supernic-nvidia-3679250-011571.pdf",
+            label="NVIDIA — ConnectX-8 SuperNIC user manual, PCIe Auxiliary Card Kit (Socket Direct: the card's 32-lane PCIe bus split into two 16-lane buses)",
+            url="https://networking-docs.nvidia.com/connectx8hw/pcie-auxiliary-card-kit",
+        ),
+        SourceLink(
+            label="NVIDIA — ConnectX-8 SuperNIC datasheet, September 2025 revision (PCIe Gen6 up to 48 lanes; InfiniBand 1 port x 800 Gb/s, Ethernet 400 Gb/s per port; 16 million I/O channels; MPI accelerations; OCP 3.0 and mezzanine forms)",
+            url="https://resources.nvidia.com/en-us-accelerated-networking-resource-library/connectx-datasheet-c",
+        ),
+        SourceLink(
+            label="NVIDIA Developer blog, May 18, 2025 — ConnectX-8 SuperNICs and PCIe Gen6 (48 lanes with an integrated PCIe Gen6 switch; in full production)",
+            url="https://developer.nvidia.com/blog/nvidia-connectx-8-supernics-advance-ai-platform-architecture-with-pcie-gen6-connectivity/",
+        ),
+        SourceLink(
+            label="NVIDIA — GPUDirect RDMA guide, CUDA documentation (same upstream PCIe root complex; pinning GPU memory takes up to milliseconds; lazy unpinning and registration caches; BAR size limits)",
+            url="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html",
         ),
         SourceLink(
             label="NVIDIA Developer — GPUDirect (RDMA gives PCIe devices direct access to GPU memory; the 10X figure is NVIDIA's)",
@@ -396,6 +411,26 @@ ANATOMY = PathAnatomy(
         SourceLink(
             label="NVIDIA — GPU Operator: GPUDirect RDMA and GPUDirect Storage (dma-buf recommended over the legacy nvidia-peermem module)",
             url="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html",
+        ),
+        SourceLink(
+            label="rdma-core — libibverbs manual pages and source (each control verb is a command to the kernel; ibv_reg_dmabuf_mr; the queue-pair state table)",
+            url="https://github.com/linux-rdma/rdma-core/tree/master/libibverbs/man",
+        ),
+        SourceLink(
+            label="Linux kernel source — drivers/infiniband/core/umem.c and umem_dmabuf.c (host pages are charged to RLIMIT_MEMLOCK; the dma-buf path makes no such charge)",
+            url="https://github.com/torvalds/linux/tree/master/drivers/infiniband/core",
+        ),
+        SourceLink(
+            label="NVIDIA — ConnectX-8 firmware release notes (general-availability releases; 40.51.1002 current in November 2026)",
+            url="https://networking-docs.nvidia.com/connectx8fwrn",
+        ),
+        SourceLink(
+            label="NVIDIA — ConnectX-9 firmware release notes (first release February 2026: the same feature set as ConnectX-8; 82.50.1300 current in November 2026)",
+            url="https://networking-docs.nvidia.com/connectx9fwrn",
+        ),
+        SourceLink(
+            label="NVIDIA — ConnectX-9 SuperNIC datasheet (800 Gb/s per port on InfiniBand and Ethernet; up to 1.6 Tb/s to Rubin GPUs)",
+            url="https://resources.nvidia.com/en-us-accelerated-networking-resource-library/connectx-9-supernic-datasheet",
         ),
         SourceLink(
             label="NVIDIA newsroom — Quantum-X800 and Spectrum-X800 announcement, March 18, 2024 (ConnectX-8 named as the Quantum-X800 adapter; availability stated for the following year)",

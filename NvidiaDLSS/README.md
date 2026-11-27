@@ -1,7 +1,7 @@
 # NvidiaDLSS — most of the pixels you see were never rendered
 
 Same architecture as the other twins in this repo, applied to **NVIDIA DLSS**
-in its current generation, **DLSS 4.5**: Super Resolution (the game renders
+as **DLSS 4.5**, the current generation of its pixel-making features: Super Resolution (the game renders
 small and a neural network reconstructs each frame at the display's
 resolution), Ray Reconstruction (the same, also replacing the denoisers of
 ray-traced lighting) and Multi Frame Generation (whole frames the game never
@@ -9,15 +9,24 @@ drew, placed between frames it did). It is software for GeForce RTX graphics
 cards and it is shipping: the second-generation transformer Super Resolution
 model was released with the announcement on 6 January 2026 for all RTX cards,
 and Dynamic Multi Frame Generation and the 6X mode on 31 March 2026 for RTX 50
-Series cards. A second-generation Ray Reconstruction model was reported for
-August 2026 (read second-hand only).
+Series cards. NVIDIA released a second-generation Ray Reconstruction model on
+25 August 2026 (early access in the NVIDIA app at first).
+
+**DLSS 5 is newer and is not modelled.** NVIDIA announced it on 16 March 2026
+and released it in September 2026 (release page dated 1 September; GeForce RTX
+50 Series and GeForce NOW, driver 616.64). It adds "3D-Guided Neural
+Rendering", which changes lighting and materials one frame in, one frame out.
+NVIDIA calls it "an optional and independent feature" beside Super Resolution,
+Multi Frame Generation and Ray Reconstruction, and it adds no pixels, so the
+ledger here is unchanged and those three features are still the DLSS 4.5 ones.
 
 The one idea: **most of the pixels you see were never rendered.** With
 Performance-mode upscaling (half the output on each axis, so a quarter of the
 pixels) and 4X Multi Frame Generation (one rendered frame in four), 1
 displayed pixel in 16 comes from the renderer. NVIDIA states the complement
 for DLSS 4: it "generate[s] 15 out of every 16 pixels". At DLSS 4.5's 6X the
-share is 1 in 24.
+share is 1 in 24, and NVIDIA states that complement too: DLSS 4.5 "can use AI
+to draw 23 out of every 24 pixels seen on the screen" (its DLSS 5 pages).
 
 The trace is one second of 3840 x 2160 at 240 Hz, 1,990,656,000 pixels,
 assembled a stage at a time, with the costs on screen:
@@ -33,6 +42,8 @@ assembled a stage at a time, with the costs on screen:
 - **latency**: input is read once per rendered frame, so 60 Hz under a 240 Hz
   picture (40 Hz at 6X), and interpolation holds the newest rendered frame
   back by `multiplier - 1` display intervals: 12.5 ms at 4X, 20.833 ms at 6X.
+  NVIDIA documents the ordering (the rendered frame "is essentially held
+  back" and shown after the generated ones); the milliseconds are the twin's.
 - **GPU time**: `renderUs + upscaleUs + generateUs + unspentUs == 1,000,000`.
   The models take about a quarter of the second, which is why the frame-rate
   multiple over native is 12 where the pixel multiple is 16.
@@ -67,7 +78,7 @@ Phase order: `native → render → upscale → generate → pace → display �
 | 4 | pace | flip metering: one frame per refresh slot | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
 | 5 | display | on the panel; 12x frames from 16x pixels | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
 | 6 | latency | the cost: input at the rendered rate (max dwell) | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
-| 7 | cost | the cost: 750 + 96 + 144 + 10 ms, about 800 MB | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
+| 7 | cost | the cost: 750 + 96 + 144 + 10 ms, 1,054 MB | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
 | 8 | shift | heavier scene; Dynamic MFG shifts to 6X | 40 | 240 | 1/24 | 40 Hz | 20.833 ms |
 
 A step authors only the scene, the render mode, the rendered frame rate, the
@@ -84,7 +95,7 @@ Key invariants (enforced in `backend/tests/`):
   `pixelsShortOfPanel` falls to 0 and stays there.
 - **The hero counter is the ledger's ratio in lowest terms**, equals render
   scale squared over the multiplier, and reproduces NVIDIA's 15 of 16 at
-  Performance + 4X.
+  Performance + 4X and NVIDIA's 23 of 24 at Performance + 6X.
 - **Both halves**: with the stages switched off in the same ledger function
   the share is 1/1; with upscaling only, or generation only, it is 1/4.
 - **The ledger matches the map**: rendered : upscaled : generated is 1 : 3 : 12
@@ -118,76 +129,111 @@ Tour: 8 beats, 250 s, signature step **`one-pixel-in-sixteen`**, pinned to the
 
 ## Where research changed the brief
 
-- **The current version is DLSS 4.5, and its top multiplier is 6X, not 4X.**
-  The brief's 1 in 16 is the DLSS 4 arithmetic (and NVIDIA's own statement is
-  about DLSS 4). The twin keeps 4X as the body of the trace, because that is
-  the sourced figure and NVIDIA says 4X works in every Multi Frame Generation
+- **The version followed is DLSS 4.5, and its top multiplier is 6X, not 4X.**
+  The brief's 1 in 16 is the DLSS 4 arithmetic. The twin keeps 4X as the body
+  of the trace, because NVIDIA says 4X works in every Multi Frame Generation
   title while 6X needs newer files, and adds a last step, `shift`, where
   Dynamic Multi Frame Generation moves to 6X and the share becomes 1/24. The
   signature step id is unchanged.
-- **NVIDIA gives "15 of 16" without a derivation.** The DLSS 4 page states the
-  figure; that it is a quarter of the pixels in a quarter of the frames is
-  arithmetic (and, per a search excerpt, TechPowerUp's reading). The copy says
-  so.
+- **NVIDIA gives "15 of 16" and "23 of 24" without a derivation.** That each
+  is a quarter of the pixels in a quarter (a sixth) of the frames is
+  arithmetic. The copy says so.
 - **The frame-rate gain is not the pixel ratio.** NVIDIA claims up to 8X over
   brute-force rendering for DLSS 4, not 16X. The twin models why: the models
   take GPU time. Its own 12X is illustrative.
 - **Counting "rendered" and "upscaled" pixels separately inside one frame is
   an accounting convention.** The network writes every output pixel. The copy
   says so at the upscale step and on the map.
-- **Ray Reconstruction is not a separate ledger stage.** It is a variant of
-  the upscaling network and changes no pixel count, so it lives in the catalog
-  and the copy, not in the trace.
+- **Ray Reconstruction is not a separate ledger stage.** NVIDIA describes it
+  as unified with Super Resolution in one model; it changes no pixel count, so
+  it lives in the catalog and the copy, not in the trace.
+
+## What the November 2026 verification pass changed
+
+Every source was re-read as raw page text or PDF text on 2026-11-27; the
+record is `VERIFICATION.md`. Nothing attributed to NVIDIA turned out to be
+invented. What changed:
+
+- **DLSS 5 exists** and the copy no longer calls DLSS 4.5 "the current
+  version" without saying so (see the top of this file).
+- **"23 out of every 24 pixels" is NVIDIA's own sentence**, so the 6X share is
+  now sourced, pinned by `test_the_ledger_reproduces_nvidias_twenty_three_of_twenty_four`.
+- **The render scales are now from NVIDIA's DLSS programming guide**
+  (scaling ratio 3.0, 2.0, 1.724, 1.5), not from a search summary of
+  Wikipedia. The values did not change.
+- **The hold-back is documented, not only the twin's reading.** NVIDIA's
+  Frame Generation programming guide says the later rendered frame "is
+  essentially held back" and that the pacer shows "three generated frames
+  followed by one rendered frame". The millisecond figures remain the twin's
+  arithmetic; NVIDIA publishes none.
+- **Video memory is now NVIDIA's figure, and the trace number changed:**
+  300 + 500 = 800 MB (illustrative) became 456 + 598 = 1,054 MB (NVIDIA's
+  approximate 4K figures for Super Resolution Preset M and for frame
+  generation).
+- **NVIDIA does publish model run times, and one contradicts the twin's
+  illustrative figure.** The frame generation guide lists 3.32 ms for 4X at 4K
+  on a GeForce RTX 5090 and 5.25 ms on an RTX 5080; the trace uses 2.4 ms per
+  rendered frame. The trace was not changed (with NVIDIA's figure the
+  illustrative second no longer fits 60 rendered frames), and the copy says
+  at the generate and cost steps that the figure is optimistic. The 1.6 ms
+  for Super Resolution is inside NVIDIA's range (1.05 ms on an RTX 5090 to
+  2.98 ms on an RTX 5070, Preset M, 4K).
+- **Second-generation Ray Reconstruction** is confirmed on NVIDIA's own page
+  (25 August 2026), no longer second-hand.
+- **The map's flip-metering text** no longer gives flip metering as the reason
+  the rendered frame is shown last; the reason is interpolation order.
 
 ## What is sourced, and what is not
 
-- **NVIDIA's statements** (pages opened): "15 out of every 16 pixels" (DLSS
-  4); up to three generated frames per rendered frame, up to 8X over
-  brute-force rendering, the frame generation model 40% faster with 30% less
-  VRAM and run once per rendered frame, optical flow hardware replaced by an
-  AI model, flip metering in the display engine with twice the pixel
-  processing capability, transformer with double the parameters of the CNN,
-  up to 2.5X more AI processing performance (DLSS 4 page). Second-generation
-  transformer with five times the compute, Models M / L / K and what each is
-  for, FP8 on RTX 40 and 50 doubling inference throughput, heavier cost on RTX
-  20 and 30, 6X as five generated frames per rendered frame, "up to 35%" over
-  4X in 4K path-traced titles, Dynamic mode as an "automatic transmission",
-  "minimal impact to responsiveness" with Reflex, 400+ and 250+ title counts
-  (DLSS 4.5 pages). Release on 31 March 2026, driver 595.97, RTX 50 Series
-  only, Dynamic mode's incompatibility with frame limiters and V-Sync, 4X in
-  all MFG titles and 6X in select ones (release page). All are labelled as
-  NVIDIA's in the copy; tests check the attribution.
+- **NVIDIA's statements, confirmed verbatim in raw page text**: "15 out of
+  every 16 pixels" (DLSS 4); up to three generated frames per rendered frame,
+  up to 8X over brute-force rendering, the frame generation model 40% faster
+  with 30% less VRAM and run once per rendered frame, optical flow hardware
+  replaced by an AI model, flip metering in the display engine with twice the
+  pixel processing capability, transformer with double the parameters of the
+  CNN, up to 2.5X more AI processing performance (DLSS 4 page).
+  Second-generation transformer with five times the compute, Models M / L / K
+  and what each is for, FP8 on RTX 40 and 50 doubling inference throughput,
+  heavier cost on RTX 20 and 30, 6X as five generated frames per rendered
+  frame, "up to 35%" over 4X in 4K path-traced titles, Dynamic mode as an
+  "automatic transmission", "minimal impact to responsiveness" with Reflex,
+  400+ and 250+ title counts (DLSS 4.5 page, 6 January 2026). Release on 31
+  March 2026, driver 595.97, RTX 50 Series only, Dynamic mode's
+  incompatibility with frame limiters and V-Sync, 4X in all MFG titles and 6X
+  in select ones (release page). "23 out of every 24 pixels" (DLSS 5 pages).
+  Second-generation Ray Reconstruction, 20% more parameters (Gamescom page).
+- **NVIDIA's programming guides, read as PDF text**: the scaling ratio of each
+  mode; colour, motion vectors and depth on every frame with sub-pixel jitter;
+  frame generation's inputs; the held-back rendered frame and the presentation
+  order; execution times and video memory at 4K; Reflex required with frame
+  generation; 2X on RTX 40 or higher and Dynamic / 3X to 6X on RTX 50.
 - **Exact arithmetic**: every pixel, frame and slot count; every share.
 - **Illustrative**: the scene and its frame rates (20 native, 60 and 40
   rendered); every GPU microsecond (12.5 ms and 20 ms per 1080p frame, 1.6 ms
   upscale, 1.2 ms + 0.4 ms per generated frame); render cost linear in pixel
-  count; 300 MB and 500 MB of video memory; the narration clock and dwell
-  costs; the 4K 240 Hz panel as the example display.
-- **The twin's own reading, labelled in the copy**: the hold-back of
-  `multiplier - 1` display intervals (a model of interpolation; it leaves out
-  the model's run time and anything Reflex does); that the rendered frame of
-  each interval is shown last; "responsiveness follows the rendered rate";
-  that Dynamic Multi Frame Generation would choose 6X at 40 rendered frames a
+  count; the narration clock and dwell costs; the 4K 240 Hz panel as the
+  example display.
+- **The twin's own reading, labelled in the copy**: the hold-back in
+  milliseconds, `multiplier - 1` display intervals (arithmetic on NVIDIA's
+  documented order, assuming even spacing; it leaves out the model's run time
+  and anything Reflex does); "responsiveness follows the rendered rate"; that
+  Dynamic Multi Frame Generation would choose 6X at 40 rendered frames a
   second on a 240 Hz panel.
-- **Not published on the pages opened, and not invented**: any latency figure
-  per multiplier; per-model GPU time or video memory at 4K; the frame
-  generation model's inputs in DLSS 4 (NVIDIA restates only that optical flow
-  became an AI model); Dynamic mode's lowest multiplier and its switching
-  rule; the derivation of 15 of 16. Image quality is not modelled at all.
-- **Read second-hand only** (search excerpts, not the page): the per-axis
-  render scales of the quality modes (Wikipedia's table; NVIDIA's programming
-  guide was not opened); the Balanced figure of about 2227 x 1253; DLSS 4.5
-  Ray Reconstruction and its August 2026 timing (several secondary outlets;
-  no figure from them is quoted); TechPowerUp's account of flip metering as
-  the reason Multi Frame Generation is limited to RTX 50 cards.
-- **Sources that could not be opened**: TechPowerUp's RTX 50 technical deep
-  dive (HTTP 403); HotHardware's DLSS 4.5 Ray Reconstruction article (HTTP
-  403). **Not opened**: Wikipedia's DLSS article; NVIDIA's developer DLSS page
-  and programming guide (the integration inputs, jittered colour, depth and
-  motion vectors, are stated from general knowledge of that guide); any
-  NVIDIA Reflex or Reflex 2 page (Reflex 2 Frame Warp's current availability
-  was not checked and the copy says so). Each is marked in its label in the
-  anatomy's source list.
+- **Not published by NVIDIA in anything read, and not invented**: any latency
+  figure per multiplier; frame generation run times at 5X or 6X; Dynamic
+  mode's lowest multiplier and its switching rule; the derivation of 15 of 16
+  or 23 of 24. Image quality is not modelled at all.
+- **Read from an Internet Archive copy** (the live sites refuse automated
+  fetches): TechPowerUp's RTX 50 technical deep dive (Multi Frame Generation
+  limited to RTX 50 because of the flip-metering hardware and the improved
+  tensor cores); HotHardware's DLSS 4.5 Ray Reconstruction article (no figure
+  quoted).
+- **Still not checked**: Reflex 2 Frame Warp's current availability (the copy
+  says so); NVIDIA's Ray Reconstruction integration guide was downloaded but
+  nothing in the twin rests on it. An independent measurement (Tom's
+  Hardware, RTX 5070, Cyberpunk 2077: 53.2 ms at 4X, 52.6 ms at 6X) was read
+  and is consistent with the twin's model, in which the hold-back at a fixed
+  rendered rate barely moves between 4X and 6X; it is not quoted in the copy.
 
 Cross-references: `GPU/` (tensor cores, where the models run),
 `DellAlienwareOLED39/` and `DellUltraSharp52/` (what a panel does with the

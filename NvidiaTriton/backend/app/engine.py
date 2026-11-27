@@ -31,8 +31,14 @@ held, with an instance free, for longer than the configured delay. Both
 exist to be 0, and the tests show each can be non-zero under a different
 configuration of the same scheduler.
 
-Order of events at one instant is the twin's own reading (Triton does not
-publish one): completions first, then arrivals, then the batcher's decision.
+Order of events at one instant is the twin's own reading: completions first,
+then arrivals, then the batcher's decision. Triton's scheduler is
+multi-threaded (enqueue threads, a batcher thread, instance threads) and
+defines no order for simultaneous events. That the delay is measured from the
+oldest request's enqueue time, and that a batch is formed only once an
+instance slot is available, is from ``dynamic_batch_scheduler.cc`` in
+``triton-inference-server/core`` (``GetDynamicBatch`` and
+``WaitForPayloadSlotAvailable``), read 2026-11-27.
 """
 
 from __future__ import annotations
@@ -1015,9 +1021,11 @@ def simulate() -> list[BatchState]:
                 "for a busy instance is a separate thing, and nothing "
                 "bounds it by default. Bounding it takes more model "
                 "instances, or a queue policy with a timeout, which "
-                "rejects late requests. That is this twin's reading of "
-                "the definition; the documentation does not spell the "
-                "case out."
+                "rejects late requests. The documentation does not "
+                "spell the case out; the scheduler's source code does: "
+                "it compares the delay with the time since the oldest "
+                "queued request arrived, and forms a batch only when an "
+                "instance can take one."
             ),
             technical=(
                 "t = 306 ms. Second batch of 8 dispatched on "

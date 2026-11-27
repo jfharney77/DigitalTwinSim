@@ -38,6 +38,29 @@ p.lede { margin: 12px 0 0; max-width: 78ch; color: var(--dell-muted); line-heigh
 
 .crumb { margin-bottom: 16px; font-size: 14px; }
 
+/* Photo strip — licensed photographs of the real site, between the lede and
+   the diagram. Files come from the image pipeline (docs/IMAGE_PIPELINE.md):
+   <Folder>/photos/*.webp, locked in <Folder>/photos.lock.json. Every figure
+   shows its caption and the lock's credit line; both registers share it. */
+.photos {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px; margin-top: 24px;
+}
+.photos.single { grid-template-columns: minmax(0, 520px); }
+.photo { margin: 0; background: #fff; border-radius: 8px; overflow: hidden;
+  display: flex; flex-direction: column; }
+.photo a { display: block; background: var(--dell-border); }
+.photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.photo figcaption { padding: 10px 14px 12px; font-size: 14px; line-height: 1.45; }
+.photo .photo-caption { display: block; color: var(--dell-text); }
+.photo .photo-credit { display: block; margin-top: 6px; font-size: 12px;
+  color: var(--dell-muted); overflow-wrap: anywhere; }
+p.photos-none { margin-top: 20px; max-width: 78ch; font-size: 14px;
+  color: var(--dell-muted); line-height: 1.5; }
+@media (max-width: 560px) {
+  .photos, .photos.single { grid-template-columns: 1fr; }
+}
+
 .diagram { background: var(--bg); border-radius: 8px; margin-top: 24px; padding: 18px; }
 svg text { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
 

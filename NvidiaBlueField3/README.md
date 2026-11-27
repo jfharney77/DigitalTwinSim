@@ -2,7 +2,7 @@
 
 A digital twin of the **NVIDIA BlueField-3 DPU** (data processing unit): a PCIe
 card that takes the place of a server's network adapter and is a second
-computer, with up to 16 Arm cores, 16 GB of memory, its own operating system, a
+computer, with up to 16 Arm cores, 32 GB of memory, its own operating system, a
 hardware packet pipeline, its own management controller and a 1GbE out-of-band
 management port.
 
@@ -47,7 +47,9 @@ The twin is deliberately not a claim that the card cannot be broken:
 - **"The tenant cannot touch them" is true in one of three modes, and it is
   not the default.** NVIDIA's documentation lists what Zero Trust mode takes
   from the host (port ownership, hardware counters, the tracer, RShim, firmware
-  flashing), which means a card in plain DPU mode leaves them with the host.
+  flashing). Its mode table lists plain DPU mode as "Host-trusted" and says the
+  host administrator can update the firmware and change the card's mode there,
+  so a card in plain DPU mode leaves them with the host.
   The trace gained a `lockdown` phase before the host is powered, the attempts
   are the documented channels, and the counterfactual table runs them under
   all three modes.
@@ -64,11 +66,22 @@ The twin is deliberately not a claim that the card cannot be broken:
 - **The longest stage is the DPU's own boot,** with the host off. That is the
   honest cost: a second computer per server to boot, patch and power.
 - **BlueField-4** is announced (28 October 2025), with early availability
-  expected "as part of NVIDIA Vera Rubin platforms in 2026" (NVIDIA). No
-  general-availability notice or datasheet was found on 2026-11-16, so it is a
-  catalog entry and a sentence in the trace, not a model.
+  expected "as part of NVIDIA Vera Rubin platforms in 2026" (NVIDIA). NVIDIA's
+  datasheet for it is dated June 2026 (the first version of this twin said no
+  datasheet was found; that was wrong). No notice of general availability as a
+  card was found on 2026-11-27, so it is a catalog entry and a sentence in the
+  trace, not a model.
+- **The verification pass of 2026-11-27 changed four things.** See
+  `VERIFICATION.md`. The twin had been written from the April 2021 launch
+  datasheet: the current one (July 2025) and the user guide give DPU models
+  32 GB, not 16 GB, and one or two ports, not up to four. The restriction is
+  not live when the command returns: NVIDIA says the card must be reset and
+  recommends a power cycle, and the trace does not draw that restart (the
+  lockdown step says so at every level). The "host holds all five in DPU mode"
+  reading now rests on NVIDIA's "Host-trusted" label and its mlxprivhost
+  manual, not on inference alone. And BlueField-4 has a datasheet.
 
-## Invariants (`backend/tests/`, 93 tests)
+## Invariants (`backend/tests/`, 96 tests)
 
 - `hostCoresSpentOnInfrastructure == 0` on every step, recomputed from the task
   ledger and the drawing's geometry; the engine's zone table agrees with the
@@ -82,7 +95,11 @@ The twin is deliberately not a claim that the card cannot be broken:
 - The same attempts in DPU mode: 3 changes, 2 reads. Adjudicated against the
   mode of the step just before `lockdown`, the trace's own attempts succeed.
   Lockdown precedes host power.
-- Mode table: (0, 0, 0), (0, 3, 2), (5, 4, 2) for zero-trust, dpu, nic.
+- Mode table: (0, 0, 0), (0, 3, 2), (5, 4, 2) for zero-trust, dpu, nic. The
+  dpu and nic rows say "host-trusted" (NVIDIA's label) and say which part is
+  the twin's reading.
+- The lockdown step says at every level that the restriction needs a restart
+  of the card, and at the standard level that the trace does not draw it.
 - Policy version is a ledger of who changed it; rules do not move during the
   attack.
 - The DPU is up, restricted and programmed before the host has power, and no
@@ -132,32 +149,57 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 
 ## Sourced, illustrative, unpublished
 
-**Sourced (all NVIDIA's statements)**
+**Sourced (all NVIDIA's statements; every one re-read as raw text or PDF text on 2026-11-27)**
 
-- BlueField-3 DPU datasheet: up to 16 Armv8.2+ A78 cores; 16 GB on-board DDR5;
-  1, 2 or 4 ports up to 400 Gb/s Ethernet, or NDR InfiniBand; 32 lanes of PCIe
-  Gen 5; 1GbE out-of-band management port; programmable datapath accelerator
-  (16 cores, 256 threads); ASAP2; VXLAN/GENEVE/NVGRE; connection tracking;
-  MACsec/IPsec/TLS; SNAP NVMe and virtio-blk emulation; secure boot with a
-  root of trust; M.2/U.2 options.
-- BlueField Modes of Operation (DOCA documentation, read 2026-11-16): the three
-  modes; DPU SKUs ship in DPU mode, SuperNIC SKUs in NIC mode; Zero Trust is a
-  variation of DPU mode; the five restrictable host capabilities; mlxprivhost
-  run from the Arm side; Arm cores inactive in NIC mode on BlueField-3; no
-  direct move from Zero Trust to NIC mode.
-- DOCA Platform Framework 26.4.1, Zero Trust guide: the host is untrusted and
-  sees a standard NIC with no access to the DPU's management plane; DPUs are
-  managed through their BMC with Redfish over the out-of-band network.
-- Security bulletin, July 2026 (answer 5815): CVE-2026-65094, description,
-  CVSS 9.0 vector, fixed versions 25.10.6, 25.10.2, 24.10.50, 23.10.23.
-- April 2021 press release: the "up to 300 CPU cores" claim.
+- BlueField-3 Networking Platform datasheet, July 2025 edition (the one
+  NVIDIA's product page links today): up to 16 Armv8.2+ A78 cores; 32 GB
+  on-board DDR5; 128 GB on-board SSD; 1 or 2 ports up to 400 Gb/s Ethernet or
+  NDR InfiniBand; 32 lanes of PCIe Gen 5; integrated BMC; 1GbE out-of-band
+  management port; programmable datapath accelerator (16 cores, 256 threads);
+  ASAP2; VXLAN/GENEVE/NVGRE; connection tracking; MACsec/IPsec/TLS; SNAP NVMe
+  and Virtio-blk emulation; secure boot with a hardware root of trust.
+- BlueField-3 DPU datasheet, April 2021 launch edition: superseded. It lists
+  16 GB, 1, 2 or 4 ports and M.2/U.2 options, which is where the twin's
+  earlier figures came from. The M.2/U.2 catalog entry is labelled as 2021 only.
+- BlueField-3 user guide, ordering table (page updated 24 November 2026): every
+  DPU model has 16 Arm cores, 32 GB and two ports; every SuperNIC model has 8
+  Arm cores and 16 GB.
+- BlueField Modes of Operation (DOCA 3.6.0, page updated 16 November 2026): the
+  three modes; NIC and DPU mode both "Host-trusted"; DPU SKUs ship in DPU mode,
+  SuperNIC SKUs in NIC mode; Zero Trust is "a specialized variation of DPU
+  Mode"; the five restrictable host operations; mlxprivhost run from the Arm
+  side and "Always blocked" from the host; "For the configuration to take
+  effect, Arm and NIC components must undergo a reset. Power cycle is
+  recommended."; in DPU mode the host administrator can update the firmware
+  and change the mode; Arm cores inactive in NIC mode on BlueField-3; no direct
+  move from Zero Trust to NIC mode.
+- mlxprivhost manual (NVIDIA Firmware Tools 4.38.0): four flags (RShim, tracer,
+  counter read, port owner) and none for firmware flashing; RShim needs a power
+  cycle and the others a firmware reset; an unrestricted host is shown as
+  PRIVILEGED with every flag FALSE.
+- DOCA Platform Framework, Zero Trust guide (26.8.0, and 26.4.1 which reads the
+  same): the host is untrusted and sees a standard NIC with no access to the
+  DPU's management plane; DPUs are managed through their BMC with Redfish over
+  the out-of-band network.
+- Security bulletin, July 2026 (answer 5815, read from NVIDIA's GitHub copy):
+  CVE-2026-65094, description, CWE-123, CVSS 9.0 and its vector, updated
+  versions 25.10.6, 25.10.2, 24.10.50, 23.10.23. The CVE record is on cve.org
+  and NVD (published 20 November 2026). The bulletin says the identifier
+  replaced a withdrawn CVE-2025-33209.
+- April 2021 press release: "One BlueField-3 DPU delivers the equivalent data
+  center services of up to 300 CPU cores".
 - BlueField-4 blog (28 October 2025): Grace CPU plus ConnectX-9, 800 Gb/s,
   "6x the compute power", early availability with Vera Rubin platforms in 2026.
+- BlueField-4 datasheet (June 2026): 64 Neoverse V2 cores, up to 128 GB
+  LPDDR5x, PCIe Gen 6 x16.
+- Vera Rubin release (31 May 2026): the platform integrates BlueField-4 DPUs;
+  "Production shipments of Vera Rubin are set to begin starting this fall."
 
 **Illustrative (the twin's stand-ins, labelled in the copy)**
 
 - The host's 64 cores; the cores each task occupies (1, 2, 2); 12 and 2 policy
-  rules; every packet and flow count; every timing.
+  rules; every packet and flow count; every timing, including the 20 seconds
+  for the lockdown command.
 - The three organizations in the use cases (all representative).
 
 **The twin's reading, labelled as such**
@@ -165,38 +207,54 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 - Which attempts count as "changes" (RShim image push, firmware flash, port
   ownership) and which as "reads" (counters, tracer). NVIDIA lists the five
   capabilities; the classification is the twin's.
-- That a host in unrestricted DPU mode holds all five (inferred from NVIDIA
-  listing them as what restricted mode can remove).
+- That a host in unrestricted DPU mode holds all five. NVIDIA publishes no
+  per-capability table for that mode. The reading rests on three documented
+  statements: the mode is "Host-trusted"; the host administrator can "update
+  the firmware, change the mode of operation"; and mlxprivhost shows an
+  unrestricted host as PRIVILEGED with all four disable flags FALSE.
+- The NIC-mode row (4 changes, 2 reads). NVIDIA calls NIC mode host-trusted
+  and says the card functions as a ConnectX adapter; the per-attempt outcomes
+  are the twin's.
+- Leaving the post-lockdown restart out of the trace. NVIDIA documents that a
+  reset is needed; the twin states it and does not give it a step or a
+  duration. With one it would repeat much of the DPU's boot, which stays the
+  unique longest stage only because the restart is not drawn.
 - The tenant booting from a SNAP-emulated NVMe volume; the quarantine response;
   forbidden first packets being denied on the Arm cores with a drop rule
   offloaded; the operator powering the host through the server's BMC only
-  after the DPU is ready.
+  after the DPU is ready; the DPU's controller installing the card's operating
+  system without the host (not checked against NVIDIA's BMC documentation).
 - The block diagram. It is a functional map, not a board layout.
 
 **Unpublished or not found**
 
 - Any NVIDIA sizing for Arm cores per service; boot time of the DPU.
-- BlueField-4 general availability, datasheet, and whether its modes differ.
-- Whether the Zero Trust restriction needs a reset to take effect (the twin
-  does not say).
+- BlueField-4 general availability as a card, and whether its modes differ.
+- How firmware flashing is restricted individually: NVIDIA's modes page lists
+  it among the five, and the mlxprivhost manual has no flag for it.
+- NVIDIA's modes page contradicts itself on one point: its summary table marks
+  setting Zero Trust through the DPU's BMC (Redfish) as "Roadmap", and its
+  command section gives a Redfish request for it ("Power cycle is required to
+  apply configuration"). The twin's trace uses the Arm-side command.
 
-**Sources: opened, second-hand, not opened**
+**Sources: opened, second-hand, not opened** (per-source detail in
+`VERIFICATION.md` and `sources.json`)
 
-- Opened: the datasheet (PDF, text extracted locally), the modes page, the DPF
-  Zero Trust page, the security bulletin, the 2021 press release, the
-  BlueField-4 blog, ServeTheHome's BlueField-4 article, and Cyber Security
-  News's article on the CVE (used only to find the bulletin).
-- Second-hand (search-result summaries only, not relied on for any figure in
-  the trace): HPCwire/Converge Digest BlueField-4 specifications (64 Neoverse
-  V2 cores, 128 GB, PCIe Gen 6) — the twin says only "trade reporting gave a
-  64-core Arm processor", which ServeTheHome confirms; Armada, Netris and
-  Mirantis pages on BlueField-3 tenant isolation; NVIDIA's mention of Baidu's
-  bare-metal deployment (not used).
-- Not opened: Dell's DSA-2026-119/121 advisories for BlueField, earlier NVIDIA
-  BlueField bulletins, the DPF prerequisites pages, and any Dell page for the
+- Opened as raw text or locally extracted PDF text on 2026-11-27: both
+  BlueField-3 datasheets, the user guide's ordering table, the modes page, the
+  mlxprivhost manual (4.36.0 and 4.38.0), the DPF Zero Trust page (26.4.1 and
+  26.8.0), the security bulletin (NVIDIA's GitHub copy) with the cve.org and
+  NVD records, the 2021 press release, the BlueField-4 blog and datasheet, the
+  Vera Rubin release, and ServeTheHome's BlueField-4 article.
+- Second-hand (search-result summaries only, not relied on for any figure):
+  a GCN article said to report Vera Rubin systems shipping in July 2026;
+  Armada, Netris and Mirantis pages on BlueField-3 tenant isolation.
+- Not opened: the bulletin on NVIDIA's support site (HTTP 403 to a raw fetch;
+  the same bulletin was read from GitHub), Dell's DSA-2026-119/121 advisories
+  for BlueField, earlier NVIDIA BlueField bulletins, the DPF prerequisites
+  pages, NVIDIA's BlueField BMC documentation, and any Dell page for the
   XE9680's BlueField-3 option (that cross-reference rests on the
   `DellPowerEdgeXE9680/` twin's own catalog).
-- No source failed to open.
 
 ## Related twins
 

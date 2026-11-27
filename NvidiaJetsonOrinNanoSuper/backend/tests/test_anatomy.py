@@ -170,7 +170,14 @@ def test_vendor_claims_and_stand_ins_are_labelled():
     assert sum("NVIDIA's" in label for label in stats) >= 3
     assert "Illustrative" in stats["Watts and temperatures in this twin"]
     assert "illustrative" in BY_ID["gpu"].description
-    assert "not opened" in BY_ID["dc-jack"].description
+    # The input range and the 19 V are NVIDIA's carrier specification; the
+    # supply's wattage is still second-hand, and the copy says so.
+    assert "9 to 20 V" in BY_ID["dc-jack"].description
+    assert "second-hand" in BY_ID["dc-jack"].description
+    # The no-reboot claim rests on NVIDIA's rule and NVIDIA's shipped mask.
+    assert "240" in BY_ID["nvpmodel"].description
+    # The price moved in 2026 and the map says so, with its source.
+    assert "$399" in stats["List price now"] and "CNX" in stats["List price now"]
     assert "NVIDIA" in BY_ID["mode-maxn"].description
     assert "NVIDIA's claim" in ANATOMY.overview
 

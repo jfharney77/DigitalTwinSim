@@ -310,7 +310,8 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "screen. The click would not be helped: firing a shot "
                     "has to be worked out by the game, and that still "
                     "takes 25. In the latest reports found, from July "
-                    "2026, no game had it."
+                    "2026, no game had it, and NVIDIA's own page still "
+                    "said coming soon in November 2026."
                 ),
                 standard=(
                     "Below the GPU, dashed: Reflex 2 Frame Warp. NVIDIA "
@@ -323,11 +324,12 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "ledger stays at 25 ms, since a shot is game state and "
                     "not camera position; that is the twin's reading. In "
                     "the latest reporting found, July 2026, no game "
-                    "shipped Frame Warp."
+                    "shipped Frame Warp, and NVIDIA's page still read "
+                    "coming soon on November 27, 2026."
                 ),
                 expert=(
-                    "Frame Warp: NVIDIA claims up to 75%; unreleased (July "
-                    "2026). Modelled aim age 6 ms; click still 25 ms."
+                    "Frame Warp: NVIDIA claims up to 75%; unreleased "
+                    "(November 2026). Modelled aim age 6 ms; click still 25 ms."
                 ),
             ),
             camera=frame("gpu", "frame-warp", "scanout", "panel"),

@@ -30,7 +30,7 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="dlss-4-5",
                 name="DLSS 4.5 (2026)",
-                summary="The current version: a second-generation transformer and frame generation up to 6X.",
+                summary="The current version of Super Resolution, Ray Reconstruction and frame generation: second-generation transformers and up to 6X.",
                 details=(
                     "Announced at CES on 6 January 2026 and released in "
                     "stages. The second-generation transformer Super "
@@ -39,8 +39,15 @@ CATALOG: list[CatalogCategory] = [
                     "and the 6X mode were released on 31 March 2026 for "
                     "GeForce RTX 50 Series cards, with GeForce driver "
                     "595.97 or newer. A second-generation Ray "
-                    "Reconstruction model was reported for August 2026; "
-                    "that coverage was read only as search excerpts."
+                    "Reconstruction model followed on 25 August 2026, at "
+                    "first as an early-access update in the NVIDIA app. "
+                    "DLSS 5 (September 2026, RTX 50 Series) is a newer "
+                    "release but a different thing: 3D-Guided Neural "
+                    "Rendering changes lighting and materials and no "
+                    "pixel count, NVIDIA calls it optional and "
+                    "independent of these features, and the twin does "
+                    "not model it. NVIDIA's DLSS 5 pages describe DLSS "
+                    "4.5 as drawing 23 out of every 24 pixels with AI."
                 ),
             ),
             CatalogOption(
@@ -74,7 +81,7 @@ CATALOG: list[CatalogCategory] = [
         options=[
             CatalogOption(
                 id="quality",
-                name="Quality (about 67% per axis)",
+                name="Quality (scaling ratio 1.5, about 67% per axis)",
                 summary="2560 x 1440 rendered for a 4K display: four ninths of the pixels.",
                 details=(
                     "The mildest upscaling in common use. On its own it "
@@ -85,17 +92,19 @@ CATALOG: list[CatalogCategory] = [
             ),
             CatalogOption(
                 id="balanced",
-                name="Balanced (about 58% per axis)",
+                name="Balanced (scaling ratio 1.724, about 58% per axis)",
                 summary="Roughly 2227 x 1253 for a 4K display: about a third of the pixels.",
                 details=(
-                    "Between Quality and Performance. The scale does not "
+                    "Between Quality and Performance. The ratio is the one "
+                    "in NVIDIA's DLSS programming guide, as are the other "
+                    "three. It does not "
                     "land on whole pixels at 4K, so the twin leaves it out "
                     "of its exact ledger table."
                 ),
             ),
             CatalogOption(
                 id="performance",
-                name="Performance (50% per axis)",
+                name="Performance (scaling ratio 2.0, 50% per axis)",
                 summary="1920 x 1080 rendered for a 4K display: a quarter of the pixels.",
                 details=(
                     "The mode in the trace, and half of the arithmetic "
@@ -107,7 +116,7 @@ CATALOG: list[CatalogCategory] = [
             ),
             CatalogOption(
                 id="ultra-performance",
-                name="Ultra Performance (about 33% per axis)",
+                name="Ultra Performance (scaling ratio 3.0, about 33% per axis)",
                 summary="1280 x 720 rendered for a 4K display: one ninth of the pixels.",
                 details=(
                     "The most aggressive mode. NVIDIA tuned the DLSS 4.5 "
@@ -195,10 +204,12 @@ CATALOG: list[CatalogCategory] = [
                     "Ray Reconstruction replaces the hand-tuned denoisers "
                     "a ray-traced game would otherwise run with a network "
                     "that does denoising as part of reconstruction. DLSS "
-                    "4 moved it to a transformer for all RTX cards. A "
-                    "second-generation model was reported as arriving in "
-                    "August 2026; this twin read that coverage only "
-                    "second-hand and quotes no figures from it."
+                    "4 moved it to a transformer for all RTX cards. NVIDIA "
+                    "released a second-generation transformer model for "
+                    "it on 25 August 2026 (Preset F, early access in the "
+                    "NVIDIA app at first), and says it processes 20% more "
+                    "parameters at similar performance to the model "
+                    "before it."
                 ),
             ),
             CatalogOption(
@@ -252,8 +263,11 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "The setting in the trace. With Performance upscaling "
                     "one displayed pixel in sixteen is rendered, which is "
-                    "the arithmetic that gives NVIDIA's 15 of 16. In the "
-                    "twin's model the newest rendered frame is held back "
+                    "the arithmetic that gives NVIDIA's 15 of 16. NVIDIA's "
+                    "Frame Generation programming guide says the pacer "
+                    "shows three generated frames followed by one "
+                    "rendered frame; by the twin's arithmetic the newest "
+                    "rendered frame is therefore held back "
                     "three display intervals."
                 ),
             ),
@@ -267,7 +281,9 @@ CATALOG: list[CatalogCategory] = [
                     "4X and aims it at 240 Hz and 360 Hz monitors. It "
                     "works in select titles with newer frame generation "
                     "files. With Performance upscaling one displayed "
-                    "pixel in twenty-four is rendered."
+                    "pixel in twenty-four is rendered, which NVIDIA states "
+                    "as DLSS 4.5 drawing 23 out of every 24 pixels with "
+                    "AI."
                 ),
             ),
             CatalogOption(
@@ -305,10 +321,11 @@ CATALOG: list[CatalogCategory] = [
                     "NVIDIA says the GeForce RTX 50 Series shifted frame "
                     "pacing logic to the display engine, and that the "
                     "engine has twice the pixel processing capability of "
-                    "its predecessor. Search excerpts of TechPowerUp's "
-                    "technical article give this hardware as the reason "
-                    "Multi Frame Generation is limited to those cards; "
-                    "the article itself could not be opened."
+                    "its predecessor. TechPowerUp's technical article "
+                    "(read from an archived copy) gives this hardware, "
+                    "together with the cards' improved tensor cores, as "
+                    "the reason Multi Frame Generation is limited to "
+                    "those cards."
                 ),
             ),
         ],
@@ -321,21 +338,26 @@ CATALOG: list[CatalogCategory] = [
             "is on the screen. Frame generation raises the displayed frame "
             "rate without raising the rate at which input is read."
         ),
-        limits="Input rate equals the rendered frame rate; the twin's hold-back is (multiplier - 1) display intervals",
+        limits="Input rate equals the rendered frame rate; the hold-back NVIDIA documents comes to (multiplier - 1) display intervals by the twin's arithmetic",
         region_ids=["input", "game", "sample-tick"],
         options=[
             CatalogOption(
                 id="reflex",
                 name="NVIDIA Reflex",
-                summary="The low-latency feature NVIDIA pairs with frame generation.",
+                summary="The low-latency feature NVIDIA requires with frame generation.",
                 details=(
                     "Reflex coordinates the game and the GPU so that "
                     "rendered frames spend less time waiting in queues. "
                     "NVIDIA says that paired with Reflex, DLSS 4.5 "
                     "generates its additional frames with minimal impact "
-                    "to responsiveness. NVIDIA gives no latency figure "
-                    "per multiplier on the pages opened; the twin's "
-                    "numbers are its own arithmetic."
+                    "to responsiveness. NVIDIA's developer guidelines "
+                    "require Reflex whenever frame generation is on. Its "
+                    "Frame Generation programming guide says plainly that "
+                    "the rendered frame is held back so the generated "
+                    "ones can be shown first, and calls the extra latency "
+                    "of Multi Frame Generation minimal. NVIDIA gives no "
+                    "latency figure per multiplier; the twin's "
+                    "milliseconds are its own arithmetic."
                 ),
             ),
             CatalogOption(

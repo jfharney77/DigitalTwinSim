@@ -112,8 +112,9 @@ def test_the_counterfactual_beat_quotes_the_engines_numbers():
 def test_the_longest_stage_gets_a_beat():
     trace = simulate()
     longest = max(range(len(trace)), key=lambda i: trace[i].cycle_cost)
-    step = STEPS["the-model-runs-on-the-module"]
+    step = STEPS["a-chunk-of-actions"]
     assert longest == step.trace_cursor
+    assert trace[longest].phase == "act"
     assert "gpu" in step.region_ids
 
 

@@ -185,3 +185,28 @@ def test_the_copy_says_whose_claims_they_are():
     stats = {s.label: s.value for s in ANATOMY.stats}
     assert "NVIDIA" in stats["Assembly time"]
     assert "illustrative" in stats["This drawing"]
+
+
+def test_documented_departures_are_stated_in_the_copy():
+    """The November 2026 source pass found documentation the drawing departs
+    from (NVIDIA's MGX 1.2 specification at OCP: three front bays, a
+    manifold-and-midplane assembly, liquid to the front bays) and one
+    statement that replaced a reading (the tray is taken offline for
+    maintenance). The copy has to say so, not only the README."""
+    stats = {s.label: s.value for s in ANATOMY.stats}
+    assert "offline" in stats["Service"] and "NVIDIA" in stats["Service"]
+    assert "three front bays" in stats["This drawing"]
+    assert "shipped" in stats["Status"]
+    assert "three wide front bays" in ANATOMY.overview
+    by_id = {r.id: r for r in ANATOMY.regions}
+    assert "manifold and midplane assembly" in by_id["liquid-rail"].description
+    assert "three wide front bays" in by_id["nic-1"].description
+
+
+def test_the_100_minutes_is_not_attributed_to_nvidia_alone():
+    """About 100 minutes comes from StorageReview's launch report; NVIDIA's
+    own written figures differ. The stat that carries it names its source."""
+    stats = {s.label: s.value for s in ANATOMY.stats}
+    assert "StorageReview" in stats["Reported figure"]
+    assert "1.5 hours" in stats["NVIDIA's other figures"]
+    assert "one minute" in stats["NVIDIA's other figures"]

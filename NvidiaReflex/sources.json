@@ -3,9 +3,82 @@
   "url": "https://developer.nvidia.com/blog/optimizing-system-latency-for-esports-with-nvidia-reflex-sdk",
   "label": "NVIDIA Developer — Optimizing System Latency with the Reflex SDK (latency markers and their stages; up to 33%)",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML fetched with curl and read as text (by Phillip Singh, Sep 01, 2020); the page's 'AI-Generated Summary' block was not used",
+   "Latency markers by stage: Input, Simulation, Render Submission, Graphics Driver, Render Queue, GPU Render",
+   "'Up to 33% reduction in system latency with the NVIDIA Reflex SDK'",
+   "Low Latency Mode 'aligns game engine work to complete just-in-time for rendering'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/performance-rendering-tools/reflex",
+  "label": "NVIDIA Developer — Reflex page (Frame Warp: sign up to be notified, re-read November 27, 2026)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML fetched with curl and read as text on 2026-11-27",
+   "Status today: 'Sign up to be notified when Frame Warp is available for general integration'",
+   "Frame Warp 'Lowers latency in GPU- and CPU-bound scenarios' for 'mouse and camera movements'",
+   "Latency markers: 'input, simulation, render submission, graphics driver, render queue, and GPU render'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-RTX/REFLEX/blob/main/NVIDIA%20Reflex%20SDK%20Integration%20Guide.pdf",
+  "label": "NVIDIA — Reflex SDK Integration Guide, document v1.6 (where the sleep is called; Ultra Low Latency as Present-block based; marker list; overlap caution; QA checklist)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "PDF downloaded (37 pages, document v1.6, file updated 2026-09-01) and text extracted with mutool",
+   "Sleep placement: 'at the start of the main / simulation thread's per-frame loop... before any mouse or keyboard input is gathered'; once per frame",
+   "'you should never hit a stall in Present, since you are effectively moving that delay to this NvAPI_D3D_Sleep call at the start of the pipeline'",
+   "Sleep time is dynamically adapted by the driver",
+   "Ultra Low Latency Mode is 'Present-block based', 'still works to minimize the OS command buffer queueing, but also still exerts backpressure on the application threads'",
+   "Markers: simulation start/end, render submit start/end, present start/end, trigger flash, latency ping; input-sample marker deprecated; driver supplies driver, OS render queue and GPU render timestamps",
+   "'it is not safe to assume that the sum of all regions' latency marker timings will provide an accurate Game->Render latency measurement'",
+   "Reflex Low Latency: NVIDIA only, GeForce 900 Series+, driver 456.38+; PC Latency Stats on all vendors",
+   "'a game would need to have a fixed framerate cap' for the lowest latency before Reflex",
+   "QA checklist: 'Reflex does not significantly impact FPS (more than 4%)'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS_G.md",
+  "label": "NVIDIA — Streamline DLSS Frame Generation programming guide (Reflex integration is required)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw markdown fetched from raw.githubusercontent.com (main branch)",
+   "'It is required for sl.reflex to be integrated in the host application' for DLSS Frame Generation"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideReflex.md",
+  "label": "NVIDIA — Streamline Reflex programming guide, version 2.14.16 (GeForce 900 Series and newer, driver 456.38+; supported-configurations table)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw markdown fetched from raw.githubusercontent.com (main branch, 'Version 2.14.16'; Streamline SDK 2.14.16 released 2026-10-16)",
+   "Reflex Low Latency: 'GeForce 900 Series and newer', driver 456.38+",
+   "Supported configurations: GPU bound, any VRR, any FG: reduces latency; CPU bound: no latency reduction",
+   "No Frame Warp feature is listed in the guide's feature table"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -14,9 +87,14 @@
   "url": "https://hwbusters.com/news/nvidia-reflex-2-is-18-months-old-and-still-hasnt-shipped/",
   "label": "Hardware Busters — Reflex 2 is 18 months old and still hasn't shipped (July 28, 2026)",
   "publisher": "hwbusters.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML fetched with curl and read as text; datePublished 2026-07-28",
+   "'still no public release, no driver toggle, and no shipping game that uses it' (late July 2026)",
+   "October 2025 unofficial Frame Warp demo built from test-build components; NVIDIA neither released nor endorsed it",
+   "Neither RTX 50 debut nor wider RTX support had happened"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -25,9 +103,20 @@
   "url": "https://www.nvidia.com/en-us/geforce/news/reflex-2-even-lower-latency-gameplay-with-frame-warp",
   "label": "NVIDIA — Reflex 2 with Frame Warp (January 2025: how Frame Warp works, THE FINALS and VALORANT figures, RTX 50 first, GPU-bound statement)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML fetched with curl and read as text (January 06, 2025)",
+   "'reduces PC latency in top competitive games by an average of 50%'",
+   "'integrated in over 100 games'",
+   "'Reflex better paces the CPU ... just in time ... effectively eliminating the render queue'",
+   "'Reflex Low Latency mode is most effective when a PC is GPU bottlenecked'",
+   "Frame Warp mechanism: CPU computes the next camera position, frame warped as late as possible, holes in-painted from prior frames' camera, colour and depth",
+   "'reducing latency for any actions that shift the in-game camera'",
+   "THE FINALS, 4K max settings, RTX 5070: 56 ms, 27 ms with Reflex Low Latency, 14 ms with Frame Warp; 'up to 75%'",
+   "VALORANT at 800+ FPS on RTX 5090: under 3 ms",
+   "'coming soon to THE FINALS and VALORANT, and will debut first on GeForce RTX 50 Series GPUs, with support added for other GeForce RTX GPUs in a future update'"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -36,20 +125,40 @@
   "url": "https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/",
   "label": "NVIDIA — Introducing NVIDIA Reflex (September 2020: latency definitions, render queue and back pressure, Low Latency Boost, driver Ultra Low Latency, GTX 900 support)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML fetched with curl and read as text, whole page including the 'Expert Mode' section (by Seth Schneider, September 01, 2020)",
+   "Latency definitions: peripheral, game, render, PC, display and system latency",
+   "'eliminating the GPU render queue and reducing CPU back pressure in GPU-bound scenarios'",
+   "'While the Ultra Low Latency mode can often reduce the render queue, it can not remove the increased back-pressure on the game and CPU side'",
+   "'The Reflex SDK doesn't disable it though, it just empties it'",
+   "'In the case above, the CPU is allowed to run two frames ahead'",
+   "'this is like using a good in-game framerate limiter' / a 'dynamic' framerate limiter",
+   "Scanout counted under display latency; a composition stage before scanout",
+   "Sampling latency: a click waits for the next opportunity to be sampled by the game",
+   "Game and render latency overlap: 'simply adding them together won't produce a correct latency sum'",
+   "Low Latency Boost: can consume significantly more power, can reduce latency slightly",
+   "Reflex takes higher priority over driver Ultra Low Latency when both are on",
+   "'supports GPUs all the way back to 2014's GeForce GTX 900 Series'",
+   "'up to a 33% improvement in PC responsiveness' (GeForce GTX 1660 Super)",
+   "Being CPU bound is a lower latency state than being GPU bound; no render queue when CPU-bound"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/geforce/technologies/reflex/",
-  "label": "NVIDIA — Reflex technology page (Frame Warp listed as coming soon; Reflex Analyzer)",
+  "label": "NVIDIA — Reflex technology page (Frame Warp listed as coming soon, re-read November 27, 2026; Reflex Analyzer)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML fetched with curl and read as text on 2026-11-27",
+   "Status today: 'Reflex 2 introduces Frame Warp (coming soon!)' and 'Reflex Frame Warp (coming soon)'",
+   "Reflex Analyzer: G-SYNC displays that detect clicks from Reflex-compatible mice and measure the time for the resulting pixels to change"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

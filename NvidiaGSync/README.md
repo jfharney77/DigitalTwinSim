@@ -11,8 +11,14 @@ are *G-SYNC Compatible*: standard Adaptive-Sync displays with no NVIDIA
 hardware, validated by NVIDIA. In August 2024 NVIDIA and MediaTek announced
 G-SYNC integrated into MediaTek's display scalers; the first such monitors,
 with **G-SYNC Pulsar**, went on sale on 7 January 2026 (Acer, AOC, ASUS, MSI;
-27-inch 2560 x 1440 IPS, 360 Hz, from $599, all NVIDIA's figures). The twin
-builds on that current form and draws the 2013 module as history.
+27-inch 2560 x 1440 IPS, 360 Hz, from $599, all NVIDIA's figures). They are
+still the only four as of 27 November 2026, and NVIDIA has updated their
+firmware three times (1.1.4, 1.1.6, 1.1.8 on its update page). The twin builds
+on that current form and draws the 2013 module as history.
+
+**The 48 Hz floor is the twin's, not these monitors'.** TFTCentral reports
+that since firmware 1.1.4 they offer the driver a 1 to 360 Hz range. See
+"Where the documents differ from the model" below.
 
 The one idea: **the display waits for the GPU.** A fixed-refresh display scans
 out on its own clock, so a frame that finishes mid-scan either tears (shown at
@@ -127,47 +133,111 @@ on a 60 Hz fixed display wait 753 ms in this model.
 
 ## Sourced, illustrative, unpublished
 
-**Sourced (pages opened; URLs in the anatomy `sources`):**
+A source-verification pass on 27 November 2026 re-read every source; the
+per-source record is in `VERIFICATION.md` and `sources.json`.
 
-- Pulsar availability 7 January 2026, four brands, 27-inch 2560 x 1440 IPS,
-  360 Hz, 500 nits peak HDR, from $599; pulse is 25% of the frame time in a
-  rolling scan; default window 90 FPS to maximum; MediaTek scaler integration;
-  Ambient Adaptive Technology; 63 more G-SYNC Compatible displays (NVIDIA).
+**Sourced (raw page text read on 27 November 2026):**
+
+- Pulsar availability 7 January 2026 (article dated 5 January), four brands,
+  27-inch 2560 x 1440 IPS, 360 Hz, 500 nits peak HDR, from $599 in the United
+  States; pulse is 25% of the frame time in a rolling scan; default window
+  90 FPS to maximum; MediaTek scaler integration; Ambient Adaptive Technology;
+  63 more G-SYNC Compatible displays; "over 1,000 Hz" effective motion
+  clarity, which is NVIDIA's claim and labelled so (NVIDIA).
 - MediaTek integration announced 20 August 2024, "eliminates the need for a
-  separate G-SYNC module" (NVIDIA blog).
+  separate G-SYNC module" (NVIDIA blog). That post expected the monitors
+  "later this year"; they arrived in January 2026.
 - Tier descriptions on NVIDIA's product page; G-SYNC Compatible from the first
-  2019 driver, range at least 2.4:1, 1 Hz to maximum for G-SYNC processors,
-  over 300 tests, G-SYNC since 2013; 503 tested, 28 passed, 273 failed on range
-  (NVIDIA, 2019 articles, historical).
+  2019 driver, range at least 2.4:1 so the monitor "can operate in VRR at any
+  game frame rate", 1 Hz to maximum for G-SYNC processors, over 300 tests,
+  G-SYNC since 2013; 503 tested, 28 passed, 273 failed on range (NVIDIA, 2019
+  articles, historical).
+- The V-SYNC choice above the range: driver 353.06, 31 May 2015, V-SYNC off
+  disables G-SYNC above the maximum refresh rate (NVIDIA). The automatic cap
+  below the refresh rate with V-SYNC on and Reflex or Ultra Low Latency Mode
+  (NVIDIA's latency guide, 2020).
+- Firmware 1.1.4, 1.1.6 and 1.1.8 for the four Pulsar monitors (NVIDIA's
+  update page).
 - Ten backlight segments, compensation pulse, 75 fps setting, variable and
   position-dependent overdrive, ULMB 2014 / ULMB 2 2023, GeForce-only, the
-  module described as expensive (TFTCentral).
-- "Over 1,000 Hz effective motion clarity" is NVIDIA's claim and is labelled so.
+  module described as expensive (TFTCentral's Pulsar article).
+- **The launch monitors' variable refresh range**: 75 to 360 Hz with LFC below
+  on the launch firmware, and "the full intended 1 – 360Hz VRR range from the
+  driver" with LFC "not used at any frame rate any more" since firmware 1.1.4;
+  two HDMI 2.1 ports limited to 120 Hz; $650 in March 2026 (TFTCentral's
+  review of the ASUS ROG Strix Pulsar XG27AQNGV).
+- **What the 2013-era module did below the panel's minimum**: the module, with
+  a local frame buffer, re-scanned the panel itself; doubling from about 37
+  frames a second, 14 frames a second drawn four times on a 30 to 144 Hz
+  monitor; repeats "centered within the incoming frames" (PC Perspective,
+  March 2015; the last point is the author's reply in the comments).
 
 **Illustrative (the twin's numbers):** every render time; the 48 Hz panel
 floor; the tick of 1/72,000 s; a scan taking exactly one ceiling period with
 no separate blanking; the cycle costs.
 
-**The twin's reading, not documented vendor behaviour:** the rule that places
-repeat scans (previous interval as the guess, divided by the smallest whole
-number that fits); that frame repetition is how a "1 Hz" range is met; that
-2.4:1 exists to leave room for frame doubling; each Pulsar pulse as a quarter
-of the interval just measured; the GPU blocking on the flip with V-SYNC on;
-that above the ceiling every waiting frame would tear with V-SYNC off (a count
-for this run, not a re-simulation).
+**Where the documents differ from the model, stated in the copy as well:**
 
-**Unpublished or not found:** the minimum refresh rate of the
-scaler-integrated G-SYNC monitors; NVIDIA's LFC algorithm; which G-SYNC
-features beyond Pulsar are in the scaler (NVIDIA says "the full suite"); how
-G-SYNC ULTIMATE is defined today.
+- The 48 Hz floor is not a figure for the Pulsar monitors. They report 1 to
+  360 Hz to the driver (TFTCentral), so on them the driver never sees a floor.
+  The twin's floor stands for the panel's own hold limit, which is not
+  published. The below-floor step is therefore a model of frame repetition in
+  general, not a description of what those monitors do at 25 to 44 frames a
+  second.
+- The repeat-placement rule (previous interval as the guess, divided by the
+  smallest whole number that fits) matches PC Perspective's measurement in
+  spacing repeats evenly and in allowing a collision, and differs in the
+  count: the measured module repeated more often than the minimum required.
+- On module-based monitors the repeat scans were started by the module, on
+  the monitor's side of the cable. The map's single `timing` region on the
+  GPU's side describes frames inside the range.
+- Pulsar's default: NVIDIA says it "works from 90 FPS"; TFTCentral describes
+  the setting as the rate it turns off at (active from 91). The engine
+  strobes at exactly 90, following NVIDIA.
 
-**Read second-hand (search summaries only):** Blur Busters' G-SYNC 101 guide
-(HTTP 403) for the V-SYNC behaviour above the range, the 2015 driver option
-and frame-cap advice; general descriptions of LFC. **Could not be opened:**
-AnandTech's article on the MediaTek announcement (connection refused), so the
-module's internals are not described. HDMI 2.1 VRR and DisplayPort
-Adaptive-Sync signalling are described from general knowledge, and the copy
-says so.
+**The twin's reading, not documented vendor behaviour:** that frame repetition
+is how a "1 Hz" range is met on current monitors; that 2.4:1 exists to leave
+room for frame doubling (NVIDIA gives the purpose, not the means); each Pulsar
+pulse as a quarter of the interval just measured; the GPU blocking on the flip
+with V-SYNC on; that above the ceiling every waiting frame would tear with
+V-SYNC off (a count for this run, not a re-simulation).
+
+**Unpublished or not found:** the hold limit of the Pulsar monitors' panel;
+whether their scaler re-scans the panel by itself at low frame rates; NVIDIA's
+repeat-placement algorithm; which G-SYNC features beyond Pulsar are in the
+scaler (NVIDIA says "the full suite"); how G-SYNC ULTIMATE is defined today;
+any new Pulsar monitor after the first four (none found in November 2026).
+
+## Sources
+
+Opened and read as raw text on 27 November 2026:
+
+- https://www.nvidia.com/en-us/geforce/news/g-sync-pulsar-gaming-monitors-available-january-7-2026/
+- https://blogs.nvidia.com/blog/mediatek-g-sync-displays/
+- https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/
+- https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/update/
+- https://www.nvidia.com/en-us/geforce/news/g-sync-ces-2019-announcements/
+- https://www.nvidia.com/en-us/geforce/news/g-sync-compatible-validation/
+- https://www.nvidia.com/en-us/geforce/news/g-sync-gets-even-better/
+- https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/
+- https://tftcentral.co.uk/articles/nvidia-g-sync-pulsar-explored-a-new-standard-for-monitor-motion-blur-reduction
+- https://tftcentral.co.uk/reviews/asus-rog-strix-pulsar-xg27aqngv
+- https://pcper.com/2015/03/dissecting-g-sync-and-freesync-how-the-technologies-differ/
+
+Read through a summarising fetch, quotations only (27 November 2026):
+
+- https://vesa.org/featured-articles/vesa-adds-adaptive-sync-to-popular-displayport-video-standard/ (summarised)
+- https://www.hdmi.org/spec21sub/variablerefreshrate (summarised)
+
+Neither page describes the blanking mechanism, so how DisplayPort Adaptive-Sync
+and HDMI VRR are signalled is still stated from general knowledge, and the
+copy says so.
+
+Still unavailable:
+
+- https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/ could not be opened (HTTP 403, again). Nothing is attributed to it any more except that it is the usual reference for a manual frame-rate cap; no figure is quoted from it.
+- https://www.anandtech.com/show/21528/nvidia-mediatek-gsync-scaler could not be opened (the site has closed and the address redirects to its forums). The module's internals are described only as far as PC Perspective measured them.
+- Firmware 1.1.10 (reported for 11 September 2026 by Guru3D, Club386 and TweakTown) was seen in search excerpts only; those pages returned HTTP 403 and NVIDIA's update page text lists 1.1.8 as the newest.
 
 Not modelled: scan-out blanking, overdrive, Pulsar's rolling sections and
 brightness compensation, frame pacing in the game, NVIDIA Reflex, HDR.

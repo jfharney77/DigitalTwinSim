@@ -19,13 +19,43 @@
   p.lede { margin: 12px 0 0; max-width: 82ch; color: var(--dell-muted); line-height: 1.55; }
   a { color: var(--dell-blue); text-decoration: none; }
   a:hover { color: var(--dell-blue-hover); text-decoration: underline; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-top: 16px; }
-  .twin { background: #fff; border: 1px solid var(--dell-border); border-radius: 8px; padding: 14px 16px; }
-  .twin .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .twin h3 { font-size: 15px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; margin-top: 16px;
+          align-content: start; min-height: 100vh; }
+  .twin { background: #fff; border: 1px solid var(--dell-border); border-radius: 8px; overflow: hidden;
+          display: flex; flex-direction: column; min-width: 0; }
+  .twin[hidden] { display: none; }
+  .twin .body { padding: 12px 16px 14px; }
+  .twin .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; }
+  .twin h3 { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
   .twin .idea { color: var(--dell-muted); font-size: 13px; line-height: 1.45; margin-top: 4px; }
-  .twin .meta { font-size: 12px; color: var(--dell-muted); margin-top: 8px; }
+  .twin .meta { font-size: 12px; color: var(--dell-muted); margin-top: 8px; overflow-wrap: anywhere; }
   .twin code { font-size: 11px; }
+  /* The picture: a box whose shape is fixed before the image arrives, so the
+     grid never jumps. The diagram stays dark; the chrome around it is light. */
+  .thumb { position: relative; display: block; aspect-ratio: 16 / 10; background: #0f1722; }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .thumb .kind { position: absolute; top: 6px; left: 6px; font-size: 11px; line-height: 1; padding: 4px 7px;
+                 border-radius: 10px; background: rgba(15, 23, 34, .78); color: #dfe6ee; }
+  .thumb .credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font-size: 11px;
+                   line-height: 1.35; background: rgba(15, 23, 34, .86); color: #fff; opacity: 0;
+                   transition: opacity .15s; }
+  .twin:hover .credit, .twin:focus-within .credit { opacity: 1; }
+  @media (hover: none) { .thumb .credit { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .thumb .credit { transition: none; } }
+  /* Heights are reserved for the chips and the count before components.json
+     arrives, so the first cards do not push anything that was already drawn. */
+  .filters { display: grid; gap: 10px; margin-top: 12px; align-content: start; min-height: 112px; }
+  .filters .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .filters .name { font-size: 13px; color: var(--dell-muted); min-width: 52px; }
+  .filters button { font: inherit; font-size: 13px; line-height: 1; padding: 7px 12px; border-radius: 16px;
+                    border: 1px solid var(--dell-border); background: #fff; color: var(--dell-text); cursor: pointer; }
+  .filters button:hover { border-color: var(--dell-blue); color: var(--dell-blue); }
+  .filters button[aria-pressed="true"] { background: var(--dell-blue); border-color: var(--dell-blue); color: #fff; }
+  .filters button:focus-visible, .twin a:focus-visible { outline: 2px solid var(--dell-blue); outline-offset: 2px; }
+  .filters .n { opacity: .7; margin-left: 4px; font-size: 12px; }
+  .shown { font-size: 13px; color: var(--dell-muted); margin-top: 12px; min-height: 18px; }
+  @media (max-width: 1240px) { .filters { min-height: 149px; } }
+  @media (max-width: 480px) { main { padding: 24px 16px 48px; } .filters { min-height: 223px; } }
   .chip { display: inline-block; font-size: 11px; border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
   .chip.up { background: #e3f2e8; color: var(--dell-ok); }
   .chip.down { background: #fdecea; color: var(--dell-error); }
@@ -53,6 +83,11 @@
   </p>
 
   <h2>Twins</h2>
+  <div class="filters" id="filters">
+    <div class="row" role="group" aria-label="Filter by family" id="f-family"><span class="name">Family</span></div>
+    <div class="row" role="group" aria-label="Filter by status" id="f-status"><span class="name">Status</span></div>
+  </div>
+  <p class="shown" id="shown" aria-live="polite"></p>
   <div class="grid" id="twins"></div>
 
   <div class="note">
@@ -72,12 +107,53 @@
 
   var grid = document.getElementById("twins");
 
+  // components.json names each picture by its path from the repository root,
+  // and scripts/build_site.sh copies the same paths into the hosted site, so
+  // one relative URL serves both. A locked photo carries its credit; the map
+  // icon is this repo's own drawing (scripts/gen_thumbnails.py).
+  function picture(c, href) {
+    var t = c.thumbnail;
+    var a = document.createElement("a");
+    a.className = "thumb";
+    a.href = href;
+    a.tabIndex = -1;                       // the name below is the one tab stop
+    a.setAttribute("aria-hidden", "true");
+    a.setAttribute("data-twin-start", c.directory);
+    if (!t) return a;
+    var img = document.createElement("img");
+    img.loading = "lazy"; img.decoding = "async";
+    img.width = 320; img.height = 200;
+    img.alt = "";
+    img.onerror = function () { img.remove(); };
+    img.src = t.src;
+    a.appendChild(img);
+    var kind = document.createElement("span");
+    kind.className = "kind";
+    kind.textContent = t.kind === "photo" ? "Photo" : "Map";
+    a.appendChild(kind);
+    if (t.kind === "photo" && t.credit) {
+      var credit = document.createElement("span");
+      credit.className = "credit";
+      credit.textContent = "Photo: " + t.credit;
+      a.appendChild(credit);
+    }
+    return a;
+  }
+
   function card(c) {
-    var box = document.createElement("div");
+    var box = document.createElement("article");
     box.className = "twin";
+    box.setAttribute("data-family", c.family);
+    box.setAttribute("data-status", c.status);
     var port = c.frontendPort;
-    box.innerHTML =
-      '<div class="top"><h3><a href="http://localhost:' + port + '/">' + c.name + "</a></h3>" +
+    var href = "http://localhost:" + port + "/";
+    var photo = c.thumbnail && c.thumbnail.kind === "photo" && c.thumbnail.credit;
+    box.setAttribute("aria-label", c.name + (photo ? ". Photo: " + c.thumbnail.credit : ""));
+    box.appendChild(picture(c, href));
+    var body = document.createElement("div");
+    body.className = "body";
+    body.innerHTML =
+      '<div class="top"><h3><a href="' + href + '">' + c.name + "</a></h3>" +
       '<span class="chip unknown">checking…</span></div>' +
       '<div class="idea"></div>' +
       // On the hosted site there is nothing to start, so the dev command is
@@ -85,8 +161,9 @@
       (window.TWIN_HOSTED
         ? '<div class="meta">' + c.family + "</div>"
         : '<div class="meta">:' + port + " · <code>scripts/dev.sh " + c.directory + "</code></div>");
+    box.appendChild(body);
     box.querySelector(".idea").textContent = c.description;
-    box.querySelector("a").setAttribute("data-twin-start", c.directory);
+    box.querySelector("h3 a").setAttribute("data-twin-start", c.directory);
     grid.appendChild(box);
     var chip = box.querySelector(".chip");
     var ctrl = new AbortController();
@@ -94,6 +171,58 @@
     fetch("http://localhost:" + port + "/", { mode: "no-cors", cache: "no-store", signal: ctrl.signal })
       .then(function () { clearTimeout(timer); chip.className = "chip up"; chip.textContent = "running"; },
             function () { clearTimeout(timer); chip.className = "chip down"; chip.textContent = "not running"; });
+  }
+
+  // Two chip rows, one choice each. A chip is a button with aria-pressed; the
+  // cards are hidden, never removed, so liveness chips keep their state.
+  var chosen = { family: "all", status: "all" };
+
+  function apply() {
+    var cards = grid.querySelectorAll(".twin[data-family]"), n = 0;
+    [].forEach.call(cards, function (el) {
+      var show = (chosen.family === "all" || el.getAttribute("data-family") === chosen.family) &&
+                 (chosen.status === "all" || el.getAttribute("data-status") === chosen.status);
+      el.hidden = !show;
+      if (show) n++;
+    });
+    document.getElementById("shown").textContent =
+      n === cards.length ? n + " twins"
+        : n ? n + " of " + cards.length + " twins"
+        : "No twin is both " + chosen.family + " and " + chosen.status + ". Clear one of the two filters.";
+  }
+
+  function chipRow(host, key, values, counts, total) {
+    [["all", total]].concat(values.map(function (v) { return [v, counts[v]]; })).forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-value", pair[0]);
+      b.setAttribute("aria-pressed", pair[0] === "all" ? "true" : "false");
+      b.textContent = pair[0] === "all" ? "All" : pair[0];
+      var n = document.createElement("span");
+      n.className = "n"; n.textContent = pair[1];
+      b.appendChild(n);
+      b.addEventListener("click", function () {
+        chosen[key] = pair[0];
+        [].forEach.call(host.querySelectorAll("button"), function (o) {
+          o.setAttribute("aria-pressed", o === b ? "true" : "false");
+        });
+        apply();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function filters(list) {
+    var fam = {}, st = {};
+    list.forEach(function (c) { fam[c.family] = (fam[c.family] || 0) + 1; st[c.status] = (st[c.status] || 0) + 1; });
+    var families = Object.keys(fam).sort(function (a, b) {
+      var fa = FAMILY_ORDER.indexOf(a), fb = FAMILY_ORDER.indexOf(b);
+      return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb) || (a < b ? -1 : 1);
+    });
+    var statuses = ["reference", "built", "partial"].filter(function (s) { return st[s]; });
+    chipRow(document.getElementById("f-family"), "family", families, fam, list.length);
+    chipRow(document.getElementById("f-status"), "status", statuses, st, list.length);
+    apply();
   }
 
   fetch("components.json", { cache: "no-store" })
@@ -106,10 +235,11 @@
         return a.name < b.name ? -1 : 1;
       });
       built.forEach(card);
+      filters(built);
     })
     .catch(function () {
       var note = document.createElement("p");
-      note.className = "twin";
+      note.className = "note";
       note.textContent = "This page lists the twins from components.json. Serve this directory " +
         "(python3 -m http.server, or scripts/build_site.sh for the hosted build) and reload.";
       grid.appendChild(note);

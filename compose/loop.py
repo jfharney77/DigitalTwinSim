@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import constants as K
 from .couplings import c1_compute_heat_to_cdu as c1
 from .couplings import c2_cdu_caps_to_compute as c2
 from .models import IterationRecord
@@ -80,6 +81,8 @@ def fixed_point(
     trays = int(open_compute.scenario.config.trays)
     iterations = 0
     supply_residual = 0.0
+    supply_used: list[float] | None = None
+    supply_tol = K.value("fixed_point_supply_tol_c")
 
     for k in range(1, max_iter + 1):
         iterations = k
@@ -88,8 +91,22 @@ def fixed_point(
             damping * (carried[t] * cap[t]) + (1.0 - damping) * carried[t]
             for t in range(n)
         ]
+        # The supply series is under-relaxed with the same damping as the cap.
+        # Until November 2026 it was handed over whole, which was enough while
+        # the CDU's own cap (silicon target 63 °C) acted first on every warm
+        # day. With PhysicsCDU's silicon target at a published-range 85 °C, the
+        # rack's own 65 °C coolant-return throttle acts first instead; it is a
+        # bang-bang protection, and an undamped whole-trace exchange flips
+        # between "throttled, so the supply is cool" and "cool, so unthrottled"
+        # for ever.
+        target_supply = series(cdu.trace, "sec_supply_c")
+        if supply_used is None:
+            supply_used = list(target_supply)
+        else:
+            supply_used = [damping * a + (1.0 - damping) * b
+                           for a, b in zip(target_supply, supply_used)]
         comp_scn, comp_inj, c2_notes = c2.adapt(cdu.trace, compute_base, carried,
-                                                flow_setpoint, trays)
+                                                flow_setpoint, trays, supply=supply_used)
         prev_cdu = cdu
         compute = run_engine("PhysicsCompute", comp_scn)
         cdu_scn, cdu_inj, cdu_cfg, c1_notes = c1.adapt(compute.trace, cdu_base, cdu=consts, racks=racks,
@@ -153,14 +170,16 @@ def fixed_point(
                     "cap_pct": downsample(series(cdu.trace, "cap_pct")),
                     "carried_cap_pct": downsample([100.0 * c for c in carried])},
         ))
+        # How far the supply the rack was handed is from the supply the CDU
+        # then produced for that rack. Zero at a fixed point; the C2 seam's
+        # tolerance carries whatever is left.
         supply_residual = max(
-            abs(a - b) for a, b in zip(series(cdu.trace, "sec_supply_c"),
-                                       series(prev_cdu.trace, "sec_supply_c"))
+            abs(a - b) for a, b in zip(series(cdu.trace, "sec_supply_c"), supply_used)
         )
         for extra in c2_notes + c1_notes:
             if extra not in notes:
                 notes.append(extra)
-        if residual < tol and not moved_trips:
+        if residual < tol and not moved_trips and supply_residual <= supply_tol:
             converged = True
             break
 

@@ -52,7 +52,7 @@ export function LoopControls({
       <div className="mini" style={{ marginTop: 8 }}>
         The cycle is a fixed trace computed by the backend; Run only plays it
         back, far slower than the 50 milliseconds it stands for. Step walks
-        one stage at a time. The longest stage (the model on the GPU) stays
+        one stage at a time. The longest stage (the model's action head on the GPU) stays
         on screen longest, because that is where the period goes.
       </div>
     </div>

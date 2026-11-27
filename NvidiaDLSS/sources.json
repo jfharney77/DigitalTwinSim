@@ -1,33 +1,106 @@
 [
  {
   "url": "https://developer.nvidia.com/rtx/dlss",
-  "label": "NVIDIA Developer — DLSS (not opened; the integration inputs named here, jittered colour, depth and motion vectors, are from its programming guide as generally described)",
+  "label": "NVIDIA Developer — DLSS (overview, last updated October 2026: DLSS 4.5 feature list, SDK 310.9.16)",
   "publisher": "developer.nvidia.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "DLSS 4.5 is the current Super Resolution / frame generation generation (page last updated October 2026, NGX 310.9.16)",
+   "up to five generated frames per rendered frame on RTX 50 Series"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://en.wikipedia.org/wiki/Deep_Learning_Super_Sampling",
-  "label": "Wikipedia — Deep Learning Super Sampling (not opened; the per-axis render scales of the quality modes were read from a search summary of its table)",
+  "label": "Wikipedia — Deep Learning Super Sampling (wikitext read: quality-preset table, which agrees with NVIDIA's programming guide; DLSS 5 and Ray Reconstruction dates, each checked against NVIDIA's own pages)",
   "publisher": "en.wikipedia.org",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "quality-preset table (66.7%, 58.0%, 50.0%, 33.3%), agreeing with NVIDIA's programming guide, which is now the cited source",
+   "pointer to DLSS 5 and the Ray Reconstruction dates, each then read on NVIDIA's pages"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/DLSS/blob/main/doc/DLSS-FG%20Programming%20Guide.pdf",
+  "label": "NVIDIA — DLSS Frame Generation SDK Programming Guide, version 310.7.0 (June 2026: frame generation's inputs, the held-back rendered frame and presentation order, execution times, 598 MB at 4K)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "frame generation is interpolation; the later rendered frame 'is essentially held back'",
+   "Multi Frame Generation paces 'three generated frames followed by one rendered frame'; added latency 'minimal'",
+   "inputs: current and previous colour buffers, depth, motion vectors, camera matrices, optional UI hints, predicted optical flow",
+   "VRAM estimate 598 MB at 4K, not significantly different for multi-frame generation (engine constant 598)",
+   "execution time at 4K: RTX 5090 1.72 ms (2x) / 3.32 ms (4x); RTX 5080 2.84 / 5.25 ms"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/DLSS/blob/main/doc/DLSS_Programming_Guide_Release.pdf",
+  "label": "NVIDIA — DLSS Super Resolution Programming Guide, revision 310.6.0 (March 2026: the scaling ratio of each mode, the required inputs and sub-pixel jitter, motion vector definition, execution times and video memory per preset)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "scaling ratio per mode: 3.0 Ultra Performance, 2.0 Performance, 1.724 Balanced, 1.5 Quality",
+   "inputs on every frame: colour, motion vectors, depth; sub-pixel jitter",
+   "motion vectors map a pixel to its position in the previous frame",
+   "video memory: Preset M at 3840x2160 on RTX 40/50, 456.02 MB (engine constant 456)",
+   "execution times at 4K, Preset M: 1.05 ms RTX 5090, 1.74 ms RTX 5080, 2.98 ms RTX 5070, 11.10 ms RTX 3060; Preset K 5.05 ms RTX 3060"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/DLSS/blob/main/doc/RTX%20UI%20Developer%20Guidelines.pdf",
+  "label": "NVIDIA — RTX UI Developer Guidelines (2026: Reflex required with frame generation; 2X on RTX 40 Series or higher, Dynamic and 3X to 6X on RTX 50 Series)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Reflex Low Latency required with Frame Generation",
+   "2X on RTX 40 Series or higher; Dynamic and 3X to 6X on RTX 50 Series",
+   "DLSS 4.5 feature list"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://hothardware.com/news/nvidia-debuts-dlss-45-ray-reconstruction",
-  "label": "HotHardware — NVIDIA debuts DLSS 4.5 Ray Reconstruction (could not be opened; read only as a search excerpt: second-generation Ray Reconstruction, August 2026)",
+  "label": "HotHardware — NVIDIA debuts DLSS 4.5 Ray Reconstruction (25 August 2026, read from the Internet Archive copy: second-generation Ray Reconstruction; no figure quoted)",
   "publisher": "hothardware.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "mirror",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "second-generation Ray Reconstruction, article dated 25 August 2026 (read from the Internet Archive copy; live page returns 403); no figure quoted"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://research.nvidia.com/labs/adlr/DLSS4",
+  "label": "NVIDIA Research — DLSS 4 (frame generation as interpolation with motion vectors and depth, the split network, about 1 ms per generated 4K frame on an RTX 5090, Reflex Frame Warp)",
+  "publisher": "research.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "frame generation interpolates using motion vectors, depth and masks",
+   "half the network runs once per frame pair, a smaller half once per generated frame",
+   "about 1 ms per generated 4K frame on an RTX 5090",
+   "Reflex Frame Warp description"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -36,9 +109,16 @@
   "url": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/",
   "label": "NVIDIA — DLSS 4.5: Dynamic Multi Frame Generation, 6X mode and second-generation transformer Super Resolution (6 January 2026: five times the compute, Models M and L, FP8, the 35% claim)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "announced 6 January 2026; second-generation transformer Super Resolution available that day on all RTX GPUs",
+   "five times the compute of the first transformer; FP8 on RTX 40/50 doubles inference throughput; heavier on RTX 20/30",
+   "Models M, L and K and the modes each is for",
+   "6X = five generated frames per rendered frame; up to 35% over 4X in 4K path-traced titles",
+   "Dynamic Multi Frame Generation 'like an automatic transmission'; 'minimal impact to responsiveness' with Reflex",
+   "over 400 and over 250 games and apps"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -47,31 +127,75 @@
   "url": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-generation-6x-mode-released/",
   "label": "NVIDIA — DLSS 4.5 Dynamic Multi Frame Generation and 6X mode released (31 March 2026: availability, driver 595.97, RTX 50 Series only, Dynamic mode's limits)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "released 31 March 2026 for GeForce RTX 50 Series",
+   "Game Ready Driver 595.97 WHQL or newer",
+   "Dynamic mode not compatible with frame rate limiters and V-Sync",
+   "4X in all Multi Frame Generation titles, 6X in select titles with newer files"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/dlss-5-3d-guided-neural-rendering/",
+  "label": "NVIDIA — DLSS 5 available now: 3D-Guided Neural Rendering (1 September 2026: RTX 50 Series, optional and independent of the other features; 'DLSS 4.5 technologies can use AI to draw 23 out of every 24 pixels')",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "DLSS 5 released (page dated 1 September 2026) for GeForce RTX 50 Series and GeForce NOW; driver 616.64",
+   "'optional and independent feature' alongside Super Resolution, Multi Frame Generation and Ray Reconstruction; one frame in, one frame out",
+   "'DLSS 4.5 technologies can use AI to draw 23 out of every 24 pixels seen on the screen'"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/geforce/news/dlss4-multi-frame-generation-ai-innovations/",
-  "label": "NVIDIA — DLSS 4 introduces Multi Frame Generation (January 2025: '15 out of every 16 pixels', up to three generated frames per rendered frame, the frame generation model's speed and memory figures, flip metering, transformer models, GPU support)",
+  "label": "NVIDIA — DLSS 4 introduces Multi Frame Generation (January 2025: '15 out of every 16 pixels', up to three generated frames per rendered frame, up to 8X, the frame generation model's speed and memory figures, flip metering, transformer models, GPU support)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'generate 15 out of every 16 pixels' (verbatim)",
+   "up to three additional frames per rendered frame; up to 8X over brute-force rendering",
+   "frame generation model 40% faster, 30% less VRAM, runs once per rendered frame to generate multiple frames",
+   "hardware optical flow replaced by an AI model",
+   "hardware Flip Metering in the display engine, twice the pixel processing capability",
+   "transformer with double the parameters of the CNN; up to 2.5X more AI processing performance"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/news/gamescom-2026-nvidia-geforce-rtx-dlss-4-5-announcements/",
+  "label": "NVIDIA — GeForce at Gamescom 2026: DLSS 4.5 Ray Reconstruction available now (25 August 2026: second-generation transformer Ray Reconstruction, early access, Preset F)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "DLSS 4.5 Ray Reconstruction available 25 August 2026 with a second-generation transformer model",
+   "early access in the NVIDIA app, official release to follow in September; Preset F",
+   "20% more parameters at similar performance; unified with Super Resolution"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.techpowerup.com/review/nvidia-geforce-rtx-50-technical-deep-dive/4.html",
-  "label": "TechPowerUp — GeForce RTX 50 technical deep dive (could not be opened; read only as a search excerpt: frame generation between rendered frames, flip metering)",
+  "label": "TechPowerUp — GeForce RTX 50 technical deep dive (January 2025, read from the Internet Archive copy: Multi Frame Generation limited to RTX 50 because of the flip-metering hardware and the improved tensor cores)",
   "publisher": "techpowerup.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "mirror",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Multi Frame Generation exclusive to RTX 50 because of the flip-metering hardware unit and the improved tensor cores (read from the Internet Archive copy; live page serves a bot check)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

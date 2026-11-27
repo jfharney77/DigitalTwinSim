@@ -16,7 +16,8 @@ it imposes happens before the click is sampled and so never ages it. The
 SDK's latency markers are a strip over the PC stages only, simulation to GPU:
 software in the game cannot see the mouse or the monitor. Frame Warp hangs
 below the GPU, off the row, and is drawn dashed: it was announced and had not
-been released when this twin was written.
+been released when this twin was last verified (NVIDIA's pages still read
+"coming soon" on November 27, 2026).
 """
 
 from __future__ import annotations
@@ -42,7 +43,7 @@ ANATOMY = PipelineAnatomy(
     name="NVIDIA Reflex · click to photons",
     vendor="NVIDIA",
     form_factor="Software: an SDK integrated by each game, plus a driver; no hardware of its own",
-    generation="Reflex Low Latency (2020); Reflex 2 with Frame Warp announced January 2025, not released as of July 2026 reporting",
+    generation="Reflex Low Latency (2020); Reflex 2 with Frame Warp announced January 2025, not released (still coming soon on NVIDIA's pages on November 27, 2026)",
     year=2020,
     width=100,
     height=54,
@@ -96,7 +97,9 @@ ANATOMY = PipelineAnatomy(
             "before its frame starts to render. Reflex has the game call a "
             "sleep before it samples input, sized so that the CPU's work "
             "lands just in time for the GPU; NVIDIA describes the result as "
-            "effectively eliminating the render queue. The map is the "
+            "effectively eliminating the render queue, and its 2020 launch "
+            "post is exact about what that means: the SDK does not disable "
+            "the queue, it empties it. The map is the "
             "click's path as one row, left to right, in the order the "
             "ledger sums it. The render queue is the only shape between "
             "the driver and the GPU and is drawn dashed because the trace "
@@ -107,8 +110,11 @@ ANATOMY = PipelineAnatomy(
             "bottleneck there is no queue to remove; NVIDIA says the mode "
             "is most effective when a PC is GPU bottlenecked. Reflex 2 "
             "with Frame Warp, announced in January 2025, appears below the "
-            "GPU and had not been released in the latest reporting found. "
-            "All timings in the twin are illustrative."
+            "GPU and had not been released: NVIDIA's own pages still "
+            "listed it as coming soon when re-read on November 27, 2026. "
+            "All timings in the twin are illustrative, and the ledger adds "
+            "its stages end to end where NVIDIA notes that real stages "
+            "overlap."
         ),
         technical=(
             "Reflex Low Latency: per-frame SDK sleep ahead of the input "
@@ -118,13 +124,13 @@ ANATOMY = PipelineAnatomy(
             "row in ledger order, render queue between driver and GPU "
             "(dashed, never lit), pacer upstream of simulation, latency "
             "markers over the PC stages only, Frame Warp below the GPU "
-            "(announced January 2025, unreleased as of July 2026 "
-            "reporting). Timings illustrative."
+            "(announced January 2025; still coming soon on NVIDIA's pages, "
+            "November 27, 2026). Timings illustrative; real stages overlap."
         ),
         expert=(
             "JIT frame pacing: sleep pre-sample, queue and back pressure "
             "to 0 when GPU-bound; fps unchanged, nil when CPU-bound. Frame "
-            "Warp announced, unreleased."
+            "Warp announced, unreleased (November 2026)."
         ),
     ),
     regions=[
@@ -159,7 +165,14 @@ ANATOMY = PipelineAnatomy(
                 "comes free: 5 ms per frame in the trace, the difference "
                 "between a 10 ms GPU and a 5 ms CPU. NVIDIA's words are "
                 "that Reflex paces the CPU so it does not run ahead and "
-                "submits work to the GPU just in time. It is drawn above "
+                "submits work to the GPU just in time. NVIDIA's Reflex SDK "
+                "integration guide places the call at the start of the "
+                "main / simulation thread's per-frame loop, before any "
+                "mouse or keyboard input is gathered, once per frame, and "
+                "says the delay that would have been a stall in Present is "
+                "moved to this call. The guide also says the driver adapts "
+                "the sleep dynamically, so a real sleep is a prediction "
+                "and will not land exactly as the trace's does. It is drawn above "
                 "the input buffer and to the left of simulation because its "
                 "wait happens before the click is read, so the wait is "
                 "never added to the click's age. This placement needs the "
@@ -190,7 +203,10 @@ ANATOMY = PipelineAnatomy(
             "NVIDIA Control Panel, for games without Reflex. NVIDIA says "
             "its Ultra setting can reduce the render queue but cannot "
             "remove the CPU back pressure, and that Reflex takes priority "
-            "when a game supports it and both are on.",
+            "when a game supports it and both are on. The SDK integration "
+            "guide calls the Ultra setting Present-block based: it "
+            "minimizes the queueing of command buffers but still exerts "
+            "backpressure on the application's threads.",
         ),
         _stage(
             "render-queue", "queue", "Render queue", 58, 5, "pc",
@@ -202,7 +218,11 @@ ANATOMY = PipelineAnatomy(
             "frame waits 10 ms here, after 5 ms blocked trying to get in. "
             "With Reflex on the trace never lights this block: the frame "
             "arrives as the GPU comes free and time in the queue is 0. It "
-            "is drawn dashed for that reason.",
+            "is drawn dashed for that reason. The block stays on the map "
+            "because the queue still exists: NVIDIA's launch post says the "
+            "Reflex SDK does not disable the render queue, it just empties "
+            "it. In NVIDIA's own illustration the CPU is allowed to run "
+            "two frames ahead; one queued frame is the twin's choice.",
         ),
         _stage(
             "gpu", "gpu", "GPU render", 65, 13, "pc",
@@ -211,21 +231,33 @@ ANATOMY = PipelineAnatomy(
             "per second. It is the widest block on the row because it is "
             "the largest line in the ledger, and Reflex does not shorten "
             "it. NVIDIA states that Reflex supports GPUs back to the "
-            "GeForce GTX 900 Series.",
+            "GeForce GTX 900 Series (driver 456.38 or newer, per the SDK's "
+            "documentation). The trace holds the frame rate at exactly "
+            "100 in both runs; NVIDIA's integration checklist asks only "
+            "that Reflex not cost more than 4% of the frame rate, so a "
+            "small real cost is allowed for and not modelled.",
         ),
         StageRegion(
             id="latency-markers", kind="markers", label="Reflex latency markers",
             zone="pc", x=25, y=8, w=53, h=5,
             description=(
-                "Instrumentation the SDK adds to a game: markers at the "
-                "start and end of each stage, from which NVIDIA says a game "
-                "can show latency broken down into input, simulation, "
-                "render submission, graphics driver, render queue and GPU "
-                "render. The strip covers the PC stages and stops at both "
-                "ends, because software in the game sees neither the mouse "
-                "switch nor the monitor's pixels. Measuring those takes "
-                "hardware, which is what NVIDIA's Reflex Analyzer in "
-                "compatible monitors is for."
+                "Instrumentation the SDK adds to a game, from which NVIDIA "
+                "says a game can show latency broken down into input, "
+                "simulation, render submission, graphics driver, render "
+                "queue and GPU render. Per the SDK integration guide the "
+                "game sets start and end markers for simulation, render "
+                "submission and the Present call, and the driver supplies "
+                "the timestamps for its own work, the operating system's "
+                "render queue and GPU rendering; the separate input-sample "
+                "marker is deprecated. The strip covers the PC stages and "
+                "stops at both ends, because software in the game sees "
+                "neither the mouse switch nor the monitor's pixels. "
+                "Measuring those takes hardware, which is what NVIDIA's "
+                "Reflex Analyzer in compatible monitors is for. One caution "
+                "from the same guide applies to this twin: real stages "
+                "overlap, so NVIDIA says the sum of the marked regions is "
+                "not an accurate total. The trace's ledger adds its stages "
+                "end to end with no overlap, which is a simplification."
             ),
         ),
         StageRegion(
@@ -239,10 +271,14 @@ ANATOMY = PipelineAnatomy(
                 "display, and the holes the shift leaves are filled from "
                 "prior frames' colour and depth. NVIDIA claims up to 75% "
                 "lower latency and says it helps in both CPU- and "
-                "GPU-bottlenecked cases. It was announced for THE FINALS "
-                "and VALORANT on GeForce RTX 50 Series first. In the latest "
-                "reporting found (July 2026) no game shipped it and "
-                "NVIDIA's page read coming soon, so it is drawn dashed and "
+                "GPU-bottlenecked cases; its announcement describes the "
+                "gain as reduced latency for actions that shift the in-game "
+                "camera. It was announced for THE FINALS "
+                "and VALORANT on GeForce RTX 50 Series first. A July 2026 "
+                "report found no game shipping it, and when NVIDIA's pages "
+                "were re-read on November 27, 2026 the Reflex page still "
+                "said coming soon and the developer page still offered a "
+                "sign-up to be notified, so it is drawn dashed and "
                 "off the click's row."
             ),
         ),
@@ -254,7 +290,12 @@ ANATOMY = PipelineAnatomy(
             "ready, and reaching mid-screen takes about 2 ms (illustrative). "
             "With a fixed refresh rate and V-Sync, a frame can also wait "
             "here for the next refresh; that wait is the NvidiaGSync twin's "
-            "subject, not this one's.",
+            "subject, not this one's. The GPU does this work, so the block "
+            "is drawn inside the PC, but NVIDIA counts scanout under "
+            "display latency because it depends on the refresh rate. "
+            "NVIDIA's own pipeline also has a composition stage before "
+            "scanout, minimized in exclusive fullscreen; the trace leaves "
+            "it out.",
         ),
         _stage(
             "panel", "display", "Display", 90, 8, "display",
@@ -268,12 +309,12 @@ ANATOMY = PipelineAnatomy(
     ],
     stats=[
         Stat(label="What it is", value="An SDK each game integrates, plus the driver"),
-        Stat(label="Supported GPUs (NVIDIA)", value="GeForce GTX 900 Series and newer"),
+        Stat(label="Supported GPUs (NVIDIA)", value="GeForce GTX 900 Series and newer, driver 456.38+"),
         Stat(label="NVIDIA's claim, Low Latency", value="Average 50% lower PC latency in top competitive games; up to 33% in the 2020 launch post"),
         Stat(label="When it helps (NVIDIA)", value="Most effective when the PC is GPU bottlenecked"),
         Stat(label="Frame rate", value="Not raised"),
         Stat(label="Games with Reflex (NVIDIA, January 2025)", value="Over 100"),
-        Stat(label="Reflex 2 Frame Warp", value="Announced January 2025; not released as of July 2026 reporting"),
+        Stat(label="Reflex 2 Frame Warp", value="Announced January 2025; not released (still coming soon on NVIDIA's pages, November 27, 2026)"),
         Stat(label="NVIDIA's claim, Frame Warp", value="Up to 75% lower latency"),
         Stat(label="Click to photons in the trace", value="25 ms with Reflex, 40 ms without (illustrative)"),
         Stat(label="Every stage time in the trace", value="Illustrative"),
@@ -292,8 +333,24 @@ ANATOMY = PipelineAnatomy(
             url="https://www.nvidia.com/en-us/geforce/news/reflex-2-even-lower-latency-gameplay-with-frame-warp",
         ),
         SourceLink(
-            label="NVIDIA — Reflex technology page (Frame Warp listed as coming soon; Reflex Analyzer)",
+            label="NVIDIA — Reflex technology page (Frame Warp listed as coming soon, re-read November 27, 2026; Reflex Analyzer)",
             url="https://www.nvidia.com/en-us/geforce/technologies/reflex/",
+        ),
+        SourceLink(
+            label="NVIDIA — Reflex SDK Integration Guide, document v1.6 (where the sleep is called; Ultra Low Latency as Present-block based; marker list; overlap caution; QA checklist)",
+            url="https://github.com/NVIDIA-RTX/REFLEX/blob/main/NVIDIA%20Reflex%20SDK%20Integration%20Guide.pdf",
+        ),
+        SourceLink(
+            label="NVIDIA — Streamline Reflex programming guide, version 2.14.16 (GeForce 900 Series and newer, driver 456.38+; supported-configurations table)",
+            url="https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideReflex.md",
+        ),
+        SourceLink(
+            label="NVIDIA — Streamline DLSS Frame Generation programming guide (Reflex integration is required)",
+            url="https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS_G.md",
+        ),
+        SourceLink(
+            label="NVIDIA Developer — Reflex page (Frame Warp: sign up to be notified, re-read November 27, 2026)",
+            url="https://developer.nvidia.com/performance-rendering-tools/reflex",
         ),
         SourceLink(
             label="Hardware Busters — Reflex 2 is 18 months old and still hasn't shipped (July 28, 2026)",

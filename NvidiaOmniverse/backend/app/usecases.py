@@ -185,8 +185,9 @@ USE_CASES: list[UseCase] = [
             "handling, and takes one Omniverse library for one job."
         ),
         narrative=[
-            "Until 2026 using Omniverse's renderer meant building on Kit, "
-            "or sending data to a Kit application. NVIDIA's April 2026 "
+            "Before the libraries, using Omniverse's renderer meant "
+            "building on Kit or sending data to a Kit application. "
+            "NVIDIA's April 2026 "
             "post on the Omniverse libraries describes a different route: "
             "an existing application links a library such as ovrtx and "
             "calls it. The post names ABB Robotics, Adobe, Cadence, PTC, "
@@ -202,8 +203,10 @@ USE_CASES: list[UseCase] = [
             "The libraries were early access at that date, by NVIDIA's "
             "own account, with interfaces that may change between "
             "releases and a production release planned for later in "
-            "2026. A vendor shipping to customers in the meantime is "
-            "building on something that can move.",
+            "2026. On 27 November 2026 that release had not arrived: "
+            "ovrtx stood at 0.7.0 and ovphysx at 0.8.0, both still "
+            "labelled pre-release. A vendor shipping to customers in the "
+            "meantime is building on something that can move.",
         ],
         config=[
             UseCaseItem(
@@ -247,7 +250,10 @@ USE_CASES: list[UseCase] = [
                 label="Basis",
                 value="Route and partner names: NVIDIA, April 2026. Configuration: representative",
             ),
-            Stat(label="Library status", value="Early access (NVIDIA's description)"),
+            Stat(
+                label="Library status",
+                value="Pre-release, 0.x (GitHub, 27 November 2026)",
+            ),
             Stat(label="Conversions between application and renderer", value="0"),
         ],
     ),

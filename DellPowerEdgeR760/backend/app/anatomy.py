@@ -14,7 +14,47 @@ placement.
 from __future__ import annotations
 
 from .leveling import L
-from .models import ChassisAnatomy, ChassisRegion, Photo, SourceLink, Stat
+from .models import ChassisAnatomy, ChassisRegion, Photo, PhotoHotspot, SourceLink, Stat
+
+
+def _box(region_id: str, x0: float, y0: float, x1: float, y1: float) -> PhotoHotspot:
+    """A rectangular hotspot, corners in 0-1 photo coordinates."""
+    return PhotoHotspot(region_id=region_id,
+                        points=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+
+
+# Hotspots: the parts that can be picked out in the photo, traced by eye with
+# tools/hotspot_editor.html. A region with no entry here could not be located
+# (the PERC, iDRAC, BOSS, OCP card, Riser 1, the power distribution board and
+# the coin cell are hidden under brackets or too small to tell apart at this
+# resolution). PSU 1 is the lower one: the bracket printed "RISER 2" sits
+# toward that side, and the R760 numbers PSU 1 and Riser 1 from the same edge.
+_R760_HOTSPOTS = [
+    _box("backplane", 0.035, 0.060, 0.235, 0.940),
+    _box("fan-0", 0.305, 0.085, 0.380, 0.212),
+    _box("fan-1", 0.305, 0.216, 0.380, 0.342),
+    _box("fan-2", 0.305, 0.346, 0.380, 0.478),
+    _box("fan-3", 0.305, 0.520, 0.380, 0.642),
+    _box("fan-4", 0.305, 0.646, 0.380, 0.772),
+    _box("fan-5", 0.305, 0.776, 0.380, 0.905),
+    _box("dimm-a1", 0.420, 0.080, 0.600, 0.214),
+    _box("cpu1", 0.420, 0.220, 0.600, 0.366),
+    _box("dimm-a2", 0.420, 0.374, 0.600, 0.494),
+    _box("dimm-b1", 0.420, 0.498, 0.600, 0.616),
+    _box("cpu2", 0.420, 0.624, 0.600, 0.768),
+    _box("dimm-b2", 0.420, 0.776, 0.600, 0.906),
+    PhotoHotspot(region_id="board", points=[
+        (0.608, 0.265), (0.885, 0.265), (0.885, 0.375), (0.862, 0.480),
+        (0.780, 0.482), (0.752, 0.432), (0.622, 0.432), (0.608, 0.380),
+    ]),
+    PhotoHotspot(region_id="riser2", points=[
+        (0.622, 0.440), (0.748, 0.440), (0.776, 0.490), (0.866, 0.490),
+        (0.894, 0.388), (0.922, 0.388), (0.922, 0.705), (0.760, 0.705),
+        (0.760, 0.590), (0.622, 0.590),
+    ]),
+    _box("psu2", 0.645, 0.075, 0.922, 0.250),
+    _box("psu1", 0.645, 0.745, 0.922, 0.922),
+]
 
 P_R760_INTERIOR = Photo(
     url="/r760-interior.webp",
@@ -22,9 +62,12 @@ P_R760_INTERIOR = Photo(
         "Top-down view inside the R760 with the lid and air shroud removed: "
         "drive backplane at the front (left), the six-fan cooling wall, two "
         "CPU heatsinks flanked by DDR5 DIMM banks, and risers plus power "
-        "supplies at the rear (right)."
+        "supplies at the rear (right). The build shown has both processors "
+        "fitted, the DIMM slots filled and a power supply in each rear "
+        "corner; the drives themselves are under the front cover."
     ),
     credit="Dell Technologies product image",
+    hotspots=_R760_HOTSPOTS,
 )
 
 _DIMM_DESC = L(

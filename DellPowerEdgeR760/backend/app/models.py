@@ -30,12 +30,25 @@ RegionKind = Literal[
 PowerPhase = Literal["off", "standby", "bmc", "poweron", "post", "boot", "os"]
 
 
+class PhotoHotspot(CamelModel):
+    """One part outlined on a photograph: a polygon for an anatomy region.
+
+    ``points`` are ``[x, y]`` vertices in normalised photo coordinates — 0 to 1
+    from the image's top-left corner — so they survive any resize. Authored
+    with ``tools/hotspot_editor.html``; drawn by twin-ui's ``PhotoKey``.
+    """
+
+    region_id: str
+    points: list[tuple[float, float]]
+
+
 class Photo(CamelModel):
     """A photograph of the part; ``credit`` must always be rendered by the UI."""
 
     url: str
     caption: str
     credit: str
+    hotspots: list[PhotoHotspot] | None = None
 
 
 class ChassisRegion(CamelModel):

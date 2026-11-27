@@ -1,11 +1,29 @@
 [
  {
   "url": "https://9to5google.com/2025/12/23/nvidia-geforce-now-100-hour-limit-2026/",
-  "label": "9to5Google — GeForce NOW 100-hour limit from January 1, 2026 (read from a search excerpt, not opened)",
+  "label": "9to5Google — GeForce NOW 100-hour limit from January 1, 2026 (quotes NVIDIA's statement; 15-hour blocks; one-hour sessions on the free tier)",
   "publisher": "9to5google.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "limit starts January 1, 2026 for existing members, quoting NVIDIA",
+   "15-hour blocks at $2.99/$5.99",
+   "free tier: 1-hour blocks and ads"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://beebom.com/nvidia-geforce-now-powered-by-rtx-5080-supports-low-latency-streaming/",
+  "label": "Beebom — GeForce NOW powered by RTX 5080 (30 ms click-to-photon in the 360 Hz mode, repeating NVIDIA's figure)",
+  "publisher": "beebom.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "30 ms click-to-photon in the 360 Hz mode (repeats NVIDIA's figure)",
+   "L4S named"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -14,53 +32,127 @@
   "url": "https://blogs.nvidia.com/blog/geforce-now-thursday-gamescom-2025",
   "label": "NVIDIA blog — GeForce NOW Brings RTX 5080 Power to the Ultimate Membership (August 2025: 62 teraflops, 48 GB frame buffer, AMD Zen 5, ConnectX-7, 5K at 120 fps, 360 fps at 1080p, Cinematic Quality Streaming, Install-to-Play, storage, prices)",
   "publisher": "blogs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "62 teraflops, 48GB frame buffer, AMD Zen 5, ConnectX-7",
+   "5K at 120 fps with DLSS 4 MFG; 360 fps at 1080p and network latency under 30 milliseconds",
+   "Cinematic Quality Streaming: 4:4:4, AI sharpening, AV1",
+   "Comcast, Deutsche Telekom",
+   "NVMesh; 2,200 Steam titles; over 4,500 games",
+   "$19.99 and $9.99 a month; rollout in September 2025"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Blackwell-Architecture-Comes-to-GeForce-NOW/",
-  "label": "NVIDIA press release — NVIDIA Blackwell Architecture Comes to GeForce NOW (sub-30 ms network latency for most players; L4S; read from a search excerpt, not opened)",
-  "publisher": "investor.nvidia.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "url": "https://blogs.nvidia.com/blog/geforce-now-thursday-performance-membership/",
+  "label": "NVIDIA blog — GeForce NOW Performance membership and the 100-hour allowance (November 2024: 15-hour rollover; extra 15 hours for $2.99 or $5.99)",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "100-hour allowance announced November 2024; 15-hour rollover",
+   "$2.99 (Performance) or $5.99 (Ultimate) for 15 additional hours"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://www.neowin.net/amp/nvidia-geforce-now-rtx-5080-server-upgrade-is-complete-offering-up-to-5k-120fps-streaming/",
-  "label": "Neowin — GeForce NOW RTX 5080 server upgrade is complete (worldwide rollout; RTX 4080 fallback; read from a search excerpt, not opened)",
-  "publisher": "neowin.net",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-architecture-comes-to-geforce-now",
+  "label": "NVIDIA press release — NVIDIA Blackwell Architecture Comes to GeForce NOW (August 18, 2025: click-to-pixel as low as 30 ms at up to 360 fps and 1080p with Reflex; sub-30 ms network latency for the majority of gamers in supported regions; Comcast, Deutsche Telekom, BT Group and L4S)",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'click-to-pixel response times as low as 30 milliseconds' at up to 360 fps, 1080p, Reflex (verbatim)",
+   "'the majority of gamers in GeForce NOW-supported regions will see sub-30-millisecond network latency' (verbatim)",
+   "Comcast via DOCSIS, Deutsche Telekom 5G+, BT Group to trial L4S",
+   "62 teraflops, 48GB frame buffer, Zen 5, ConnectX-7 SmartNICs",
+   "CORRECTED the twin: the click-to-pixel figure is NVIDIA's, not only press"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://wccftech.com/geforce-now-rtx-blackwell-upgrade-cloud-experience-closer-ever-local/",
+  "label": "Wccftech — GeForce NOW RTX Blackwell upgrade hands-on (the Cinematic streaming setting allows up to 60 fps; Custom mode allows 120)",
+  "publisher": "wccftech.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Cinematic streaming setting allows only up to 60 fps; Custom mode allows 5K and 120 fps"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://web.archive.org/web/20260109173726/https://www.neowin.net/news/nvidia-geforce-now-rtx-5080-server-upgrade-is-complete-offering-up-to-5k-120fps-streaming/",
+  "label": "Neowin — GeForce NOW RTX 5080 server upgrade is complete (November 20, 2025: rollout complete in supported regions; not every game on the new servers yet; read from the Internet Archive copy)",
+  "publisher": "web.archive.org",
+  "howRead": "mirror",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "rollout complete, published November 20, 2025 (twin said early 2026: corrected)",
+   "not all games support the upgrade yet",
+   "does NOT mention an RTX 4080 fallback (the twin's old label was wrong)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/en-us/geforce-now/faq/",
-  "label": "NVIDIA — GeForce NOW FAQ (100 hours of monthly playtime, 15-hour rollover, tier resolutions, RTX 5080 rigs, 100 Mbit/s recommended for Cinematic Quality Streaming)",
+  "label": "NVIDIA — GeForce NOW FAQ (100 hours of monthly playtime, 15-hour rollover, tier resolutions, RTX 5080 rigs for most games based on availability, DLSS 5, storage add-on prices, 100 Mbit/s recommended for Cinematic Quality Streaming)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "100 hours monthly playtime, up to 15 hours rollover",
+   "Performance up to 1440p at 60 FPS; Free on basic rigs",
+   "Ultimate: RTX 5080 rigs for most games, based on availability; longest session lengths",
+   "DLSS 5 only for Ultimate on RTX 5080 servers",
+   "100 Mbps recommended for Cinematic Quality Streaming",
+   "100 GB single-session storage; 200 GB/500 GB/1 TB for $2.99/$4.99/$7.99",
+   "grandfathered unlimited playtime until first billing date after January 15, 2026",
+   "48 Mbps for 1080p at 360 FPS (differs from the system requirements page's 55)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://www.nvidia.com/en-us/geforce-now/memberships/",
-  "label": "NVIDIA — GeForce NOW memberships (Performance, Ultimate, Day Pass; 5K at 120 fps and 360 fps on 50-series servers; Install-to-Play)",
+  "url": "https://www.nvidia.com/en-us/geforce-now/membership-terms/",
+  "label": "NVIDIA — GeForce NOW membership terms (rigs by plan, subject to availability; the next available rig type when a plan's rig is not available; session length per plan)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'If a rig indicated for the membership plan is not available, members will receive access to the next available rig type' (verbatim)",
+   "session length is per the plan table"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce-now/premium-memberships/",
+  "label": "NVIDIA — GeForce NOW premium memberships (Performance, Ultimate, Day Pass; 5K at 120 fps and 360 fps on 50-series servers; DLSS 5 on RTX 5080 rigs; 90 fps on Steam Deck; Install-to-Play)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'DLSS 5 ... now available for Ultimate members streaming on GeForce RTX 5080' (verbatim in raw HTML)",
+   "50-Series servers: up to 5K 120 and 360 FPS",
+   "90 FPS on Steam Deck",
+   "Day Pass: 24 hours, cost applicable to first month",
+   "Install-to-Play for Performance and Ultimate",
+   "plan table (prices, session lengths) is script-rendered and was NOT read"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -69,20 +161,43 @@
   "url": "https://www.nvidia.com/en-us/geforce-now/system-reqs/",
   "label": "NVIDIA — GeForce NOW system requirements (connection speed per resolution and frame rate, less than 80 ms of network latency, Ethernet or 5 GHz Wi-Fi, per-device modes)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "15/25/35/45/55/65 Mbit/s per mode (verbatim)",
+   "'We also require less than 80ms of network latency from an NVIDIA data center' (verbatim)",
+   "hardwired Ethernet or 5 GHz WiFi",
+   "per-device modes: 5K/240/360 on Windows, macOS, Linux; 4K 120 on LG/Samsung TVs; 4K 60 on SHIELD; QHD 90/120 on handhelds"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.pcgamesn.com/nvidia/geforce-now-100-hour-cap-2026",
+  "label": "PCGamesN — GeForce NOW 100-hour cap (December 2025: six-hour sessions on Performance, eight-hour sessions on Ultimate)",
+  "publisher": "pcgamesn.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Performance: six-hour limit per session; Ultimate: eight-hour limit per session",
+   "cap applies from January 1, 2026"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.tomshardware.com/video-games/cloud-gaming/nvidias-geforce-now-gets-an-rtx-5080-upgrade-ultimate-subscribers-now-get-blackwell-benefits-in-the-cloud",
-  "label": "Tom's Hardware — Nvidia's GeForce Now gets an RTX 5080 upgrade (30 ms click-to-pixel in the 360 Hz mode as reported; read from a search excerpt, not opened)",
+  "label": "Tom's Hardware — Nvidia's GeForce Now gets an RTX 5080 upgrade (the previous Ultimate rig as RTX 4080-class; Comcast, Deutsche Telekom and BT Group as L4S partners)",
   "publisher": "tomshardware.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "previous Ultimate rig described as RTX 4080-class",
+   "Comcast, Deutsche Telekom and BT Group as L4S partners",
+   "does NOT contain a 30 ms click-to-pixel figure (the twin's old label was wrong)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

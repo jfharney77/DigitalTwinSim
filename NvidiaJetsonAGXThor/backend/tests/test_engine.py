@@ -174,15 +174,42 @@ def test_offloading_fits_exactly_when_the_round_trip_is_short_enough():
 # --- the honest cost --------------------------------------------------------
 
 def test_on_board_inference_is_the_longest_stage():
-    """The vision-language stage holds the unique longest dwell and the
-    longest duration, and inference is most of the cycle."""
+    """The action-head stage holds the unique longest dwell and the longest
+    duration, and inference is most of the cycle. (Until the November 2026
+    source check this was the vision-language stage; the published stage
+    breakdown of the 41 ms puts the action head at 26 ms.)"""
     trace = simulate()
     max_cost = max(s.cycle_cost for s in trace)
     longest = [s for s in trace if s.cycle_cost == max_cost]
-    assert len(longest) == 1 and longest[0].phase == "reason"
+    assert len(longest) == 1 and longest[0].phase == "act"
     assert longest[0].duration_us == max(s.duration_us for s in trace)
     assert onboard_inference_us() == 41_000
     assert onboard_inference_us() > PERIOD_US // 2
+
+
+def test_the_inference_split_is_the_published_breakdown():
+    """FlashRT's GR00T N1.6 breakdown on Thor at an action horizon of 16:
+    6.0 ms vision encoder + 8.8 ms language model (rounded to 15 ms of
+    backbone) and 26 ms of action head, 41 ms end to end. The remote split
+    has no published breakdown and keeps the on-board proportion."""
+    from app.engine import REMOTE_ACT_US, REMOTE_REASON_US
+
+    by_phase = {s.phase: s for s in simulate()}
+    assert by_phase["reason"].duration_us == 15_000
+    assert by_phase["act"].duration_us == 26_000
+    assert abs(by_phase["reason"].duration_us - (6_000 + 8_800)) <= 200
+    assert REMOTE_REASON_US + REMOTE_ACT_US == remote_inference_us() == 13_000
+    assert abs(REMOTE_REASON_US * 26 - REMOTE_ACT_US * 15) <= 26 * 100
+
+
+def test_the_power_table_names_nvidias_stock_modes():
+    """Jetson Linux 39.2 lists MAXN, 120W (default), 90W and 70W for the
+    T5000. The rows carry those names; 40 W is no stock mode."""
+    rows = {r.cap_watts: r.source for r in power_modes()}
+    assert rows[130].startswith("MAXN") and "no power budget" in rows[130]
+    assert rows[120].startswith("120W") and "default" in rows[120]
+    assert rows[90].startswith("90W") and rows[70].startswith("70W")
+    assert "no stock mode" in rows[40]
 
 
 def test_inference_runs_on_the_gpu_and_the_check_does_not():
@@ -221,7 +248,7 @@ def test_the_energy_ledger_closes():
     for s in simulate():
         running += s.module_watts * s.duration_us
         assert s.energy_uj == running, s.step
-    assert arithmetic().energy_per_cycle_uj == running == 5_216_500
+    assert arithmetic().energy_per_cycle_uj == running == 5_162_500
 
 
 def test_the_module_stays_inside_nvidias_envelope():

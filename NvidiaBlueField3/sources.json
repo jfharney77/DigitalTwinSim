@@ -3,42 +3,107 @@
   "url": "https://blogs.nvidia.com/blog/bluefield-4-ai-factory/",
   "label": "NVIDIA Launches BlueField-4 (NVIDIA blog, 28 October 2025)",
   "publisher": "blogs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read. BlueField-4 revealed 28 October 2025 at GTC Washington, D.C.",
+   "Verbatim: 'combines an NVIDIA Grace CPU and NVIDIA ConnectX-9 networking to deliver 6x the compute power'; 800Gb/s",
+   "Verbatim: 'NVIDIA BlueField-4 is expected to launch in early availability as part of NVIDIA Vera Rubin platforms in 2026.'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/product-security/tree/main/2026/5815",
+  "label": "The same bulletin as NVIDIA publishes it on GitHub (NVIDIA/product-security, 2026/5815)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw markdown (5815.md) read from NVIDIA's own repository; the CVE record on cve.org and NVD links to it",
+   "CVE-2026-65094 exists: description, CWE-123, CVSS 3.1 9.0 CRITICAL, vector AV:A/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+   "Affected: VIRTIO-Net GA, LTS25, LTS24, LTS23 on Bluefield-3; updated versions 25.10.6, 25.10.2, 24.10.50, 23.10.23 or newer",
+   "Bulletin dated 2026-07-28; revision 2.0.0 says CVE-2025-33209 was withdrawn and replaced by CVE-2026-65094"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/bf3dpu",
+  "label": "NVIDIA BlueField-3 Networking Platform User Guide, ordering part numbers (NVIDIA, page updated 24 November 2026)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read (page updated 24 November 2026). Every BlueField-3 DPU model: 16 Arm cores, 32GB on-board DDR5, 2 ports, integrated BMC",
+   "Every SuperNIC model: 8 Arm cores, 16GB",
+   "Corrected the twin's 16 GB to 32 GB for the DPU in the trace"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://networking-docs.nvidia.com/doca/sdk/bluefield+modes+of+operation",
-  "label": "BlueField Modes of Operation, DOCA documentation (NVIDIA, read November 2026)",
+  "label": "BlueField Modes of Operation, DOCA documentation 3.6.0 (NVIDIA, page updated 16 November 2026)",
   "publisher": "networking-docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read; the URL redirects to the DOCA 3.6.0 page, last updated 16 November 2026",
+   "Three modes; NIC and DPU mode both listed as 'Host-trusted'; SuperNIC SKUs default NIC mode, DPU SKUs default DPU mode",
+   "Zero Trust: 'a specialized variation of DPU Mode'; five individually restrictable operations (port ownership, hardware counters, tracer, RShim, firmware flash)",
+   "mlxprivhost r --disable_rshim --disable_tracer --disable_counter_rd --disable_port_owner from the Arm OS; from the external host 'Always blocked'",
+   "'For the configuration to take effect, Arm and NIC components must undergo a reset. Power cycle is recommended.' (settles the reset question)",
+   "DPU mode: host administrator can 'update the firmware, change the mode of operation'; DPU to NIC from the host command line available by default",
+   "BlueField-3 Arm cores inactive in NIC mode; Zero Trust to NIC not supported directly"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
-  "url": "https://networking-docs.nvidia.com/dpf/26.4.1/dpf-zero-trust",
-  "label": "Get Started with DPF Zero Trust, DOCA Platform Framework 26.4.1 (NVIDIA)",
+  "url": "https://networking-docs.nvidia.com/dpf/26.8.0/dpf-zero-trust",
+  "label": "Get Started with DPF Zero Trust, DOCA Platform Framework 26.8.0 (NVIDIA)",
   "publisher": "networking-docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read for 26.8.0 (current) and 26.4.1 (the version the twin was written against); the passage is identical",
+   "Host 'considered an untrusted entity'; DPUs managed 'through their Baseboard Management Controller (BMC) via Redfish protocol'; management traffic over the OOB network 'for secure isolation'; host 'sees the DPU as a standard NIC with no access to the internal DPU management plane'",
+   "Version moved 26.4.1 -> 26.8.0"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/mftswum/4.38.0/mlxprivhost-nic-configuration-by-the-host-restriction-tool-zero-trust-mode",
+  "label": "mlxprivhost, NIC Configuration by the Host Restriction Tool (Zero Trust Mode), NVIDIA Firmware Tools 4.38.0 (NVIDIA)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read (MFT 4.38.0, page updated 8 November 2026; 4.36.0 says the same)",
+   "Four flags only: disable_rshim (power cycle required), disable_tracer, disable_counter_rd, disable_port_owner (FW reset required); no flag for firmware flashing",
+   "'Restrict configuration takes effect immediately, but disabling/enabling RShim requires power cycle'",
+   "Query example shows an unrestricted host as PRIVILEGED with all four disable flags FALSE: the basis for the DPU-mode row"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://nvidia.custhelp.com/app/answers/detail/a_id/5815",
-  "label": "Security Bulletin: NVIDIA Networking BlueField, ConnectX, July 2026 (CVE-2026-65094)",
+  "label": "Security Bulletin: NVIDIA Networking Bluefield, ConnectX - July 2026 (CVE-2026-65094), NVIDIA's support site",
   "publisher": "nvidia.custhelp.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "not-opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Returned HTTP 403 to a raw fetch on 2026-11-27. The bulletin's content was read from NVIDIA's GitHub copy instead (see the product-security entry)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -47,20 +112,72 @@
   "url": "https://nvidianews.nvidia.com/news/nvidia-extends-data-center-infrastructure-processing-roadmap-with-bluefield-3",
   "label": "NVIDIA Extends Data Center Infrastructure Processing Roadmap with BlueField-3 (NVIDIA, 12 April 2021)",
   "publisher": "nvidianews.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read. Dated April 12, 2021",
+   "Verbatim: 'One BlueField-3 DPU delivers the equivalent data center services of up to 300 CPU cores, freeing up valuable CPU cycles to run business-critical applications.'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory",
+  "label": "NVIDIA Vera Rubin Ramps Into Full Production (NVIDIA, 31 May 2026)",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read. Dated May 31, 2026",
+   "Vera Rubin 'integrates NVIDIA BlueField-4 DPUs'; 'Production shipments of Vera Rubin are set to begin starting this fall.'",
+   "No statement of BlueField-4 general availability as a card"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://resources.nvidia.com/en-us-accelerated-networking-resource-library/bluefield-4-dpu-datasheet",
+  "label": "NVIDIA BlueField-4 DPU datasheet, June 2026 (NVIDIA)",
+  "publisher": "resources.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "PDF text extracted locally (datasheet dated JUN26)",
+   "Grace CPU with 64x Arm Neoverse V2 cores; up to 128 GB LPDDR5x; PCIe Gen6 x16; 800 Gb/s; integrated DPU BMC; 1GbE OOB; ASTRA",
+   "Corrected the twin's 'no datasheet found' and replaced 'trade reporting gave a 64-core Arm processor'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://resources.nvidia.com/en-us-accelerated-networking-resource-library/datasheet-nvidia-bluefield",
+  "label": "NVIDIA BlueField-3 Networking Platform datasheet, July 2025 edition (NVIDIA; the current one)",
+  "publisher": "resources.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "PDF text extracted locally (BlueField-3 Networking Platform datasheet, JUL25): the edition NVIDIA's product page links today",
+   "Up to 16 Armv8.2+ A78 cores; 32 GB on-board DDR5; 128 GB on-board SSD; 1 or 2 ports up to 400 Gb/s; 32 lanes PCIe Gen 5; integrated BMC; 1 GbE OOB",
+   "ASAP2, VXLAN/GENEVE/NVGRE, connection tracking, IPsec/TLS/MACsec, SNAP NVMe and Virtio-blk, secure boot with hardware root-of-trust, 16-core 256-thread datapath accelerator",
+   "Corrected 16 GB -> 32 GB and '1, 2 or 4 ports' -> '1 or 2 ports'; M.2/U.2 options are not in this edition"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/documents/datasheet-nvidia-bluefield-3-dpu.pdf",
-  "label": "NVIDIA BlueField-3 DPU datasheet (NVIDIA)",
+  "label": "NVIDIA BlueField-3 DPU datasheet, April 2021 launch edition (NVIDIA; superseded: it lists 16 GB and 1, 2 or 4 ports)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "PDF text extracted locally (dated APR21). The twin's original source; superseded",
+   "Lists 16GB on-board DDR5, 1, 2, 4 ports, M.2/U.2 connector options, PKA root-of-trust: the figures the twin carried before this pass"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -69,9 +186,11 @@
   "url": "https://www.servethehome.com/nvidia-bluefield-4-with-64-arm-cores-and-800g-networking-announced-for-2026/",
   "label": "NVIDIA BlueField-4 with 64 Arm cores and 800G networking announced for 2026 (ServeTheHome, 28 October 2025)",
   "publisher": "servethehome.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "Raw HTML read. Reports a 64-core Grace CPU for BlueField-4; now confirmed by NVIDIA's own datasheet, so no claim rests on this article"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

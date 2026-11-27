@@ -109,7 +109,8 @@ def test_the_successor_is_not_drawn_and_carries_its_status():
     vera = next(c for c in CATALOG if c.id == "successor")
     assert vera.region_ids == []
     assert "March 16, 2026" in vera.limits
-    assert "Press coverage" in vera.options[0].details
+    assert "NVIDIA's Vera product page" in vera.options[0].details
+    assert "field-replaceable" in vera.options[0].details
 
 
 def test_use_case_arithmetic_matches_the_engine():

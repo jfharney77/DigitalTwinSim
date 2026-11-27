@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDesksideAgenticAI anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="142.7" y="122.2" width="88.8" height="41.9" rx="2" fill="#4f9cf0"/>
+<rect x="86" y="35.9" width="27.1" height="128.3" rx="2" fill="#4f9cf0"/>
+<rect x="258.7" y="35.9" width="17.3" height="128.3" rx="2" fill="#5b6878"/>
+<rect x="142.7" y="90.1" width="88.8" height="24.7" rx="2" fill="#4f9cf0"/>
+<rect x="120.5" y="35.9" width="14.8" height="128.3" rx="2" fill="#d66bb0"/>
+<rect x="44.1" y="35.9" width="32.1" height="44.4" rx="2" fill="#5b6878"/>
+<rect x="142.7" y="67.9" width="88.8" height="14.8" rx="2" fill="#35b8a6"/>
+<rect x="44.1" y="127.1" width="32.1" height="37" rx="2" fill="#9aa7b5"/>
+<rect x="142.7" y="35.9" width="41.9" height="24.7" rx="2" fill="#4f9cf0"/>
+<rect x="189.6" y="35.9" width="41.9" height="24.7" rx="2" fill="#e0a33a"/>
+<rect x="44.1" y="87.7" width="32.1" height="32.1" rx="2" fill="#5b6878"/>
+<rect x="241.4" y="35.9" width="7.4" height="128.3" rx="1.9" fill="#d66bb0"/>
+</g>
+</svg>

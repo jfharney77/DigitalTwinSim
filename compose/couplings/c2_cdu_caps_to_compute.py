@@ -45,14 +45,19 @@ def tray_span(bank: int, bank_status: Sequence[str], trays: int) -> range:
     return range(rank * trays // n, (rank + 1) * trays // n)
 
 
-def supply_series(cdu_trace: Sequence[Any]) -> list[float]:
+def supply_series(cdu_trace: Sequence[Any],
+                  supply: Sequence[float] | None = None) -> list[float]:
     """The CDU's rack supply with the first tick clamped into PhysicsCompute's
-    config range — the series the events are cut from."""
-    supply = series(cdu_trace, "sec_supply_c")
+    config range — the series the events are cut from.
+
+    ``supply`` overrides the trace's own series: the closed loop passes the
+    under-relaxed supply it actually handed to the rack (``compose/loop.py``)."""
+    supply = list(supply) if supply is not None else series(cdu_trace, "sec_supply_c")
     return [clamp_supply(supply[0])] + supply[1:] if supply else supply
 
 
-def supply_events(cdu_trace: Sequence[Any]) -> tuple[list[tuple[int, float]], float]:
+def supply_events(cdu_trace: Sequence[Any],
+                  supply: Sequence[float] | None = None) -> tuple[list[tuple[int, float]], float]:
     """The ``set-coolant-supply`` pairs and the deadband actually used.
 
     ``to_events`` widens the deadband until the series fits the event cap, and
@@ -60,7 +65,7 @@ def supply_events(cdu_trace: Sequence[Any]) -> tuple[list[tuple[int, float]], fl
     amount. ``adapt`` and ``check`` both come through here, so the seam can
     never be judged against a band the events were not cut at.
     """
-    return to_events(supply_series(cdu_trace), K.value("supply_deadband_c"),
+    return to_events(supply_series(cdu_trace, supply), K.value("supply_deadband_c"),
                      max_events=int(K.value("max_injected_events")), first=False)
 
 
@@ -95,8 +100,12 @@ def adapt(
     carried_cap: Sequence[float],
     flow_setpoint_lpm: float,
     trays: int = 18,
+    supply: Sequence[float] | None = None,
 ) -> tuple[dict, list[dict], list[str]]:
-    """PhysicsCDU trace (+ the carried cap series) -> PhysicsCompute scenario."""
+    """PhysicsCDU trace (+ the carried cap series) -> PhysicsCompute scenario.
+
+    ``supply``, when given, is the supply series to hand the rack in place of
+    the trace's own (the closed loop under-relaxes it between iterations)."""
     n = len(cdu_trace)
     max_ev = int(K.value("max_injected_events"))
     scenario = copy.deepcopy(base_scenario)
@@ -104,13 +113,13 @@ def adapt(
 
     # Supply temperature.
     # SystemConfig bounds the *initial* supply to 17–45 °C; the event takes any value.
-    supply = series(cdu_trace, "sec_supply_c")
+    supply = list(supply) if supply is not None else series(cdu_trace, "sec_supply_c")
     first = clamp_supply(supply[0])
     if abs(first - supply[0]) > 1e-9:
         notes.append("The CDU's starting supply is outside PhysicsCompute's 17–45 °C "
                      "config range; the first tick is clamped and the event at t=1 corrects it.")
     scenario.setdefault("config", {})["coolantSupplyC"] = round(first, 2)
-    pairs, _ = supply_events(cdu_trace)
+    pairs, _ = supply_events(cdu_trace, supply)
     injected = [{"atS": t, "action": "set-coolant-supply", "value": round(v, 2)} for t, v in pairs]
 
     # The carried cap, as scaled demand.

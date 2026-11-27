@@ -42,10 +42,11 @@ CATALOG: list[CatalogCategory] = [
                 name="Jetson T4000",
                 summary="1,536-core GPU, 12 cores, 64 GB, 40–70 W. Available since January 2026.",
                 details=(
-                    "The smaller sibling, announced as available at CES in "
-                    "January 2026 with JetPack 7.1: up to 1,200 sparse FP4 "
-                    "TFLOPS, 64 GB of memory, and a 40 to 70 W range "
-                    "(NVIDIA, read here as search excerpts). Less compute "
+                    "The smaller sibling, announced as available on "
+                    "January 5, 2026, at CES, with JetPack 7.1: up to "
+                    "1,200 sparse FP4 TFLOPS, 64 GB of memory, and a 40 to "
+                    "70 W range (NVIDIA). Its stock power modes are MAXN "
+                    "and 70W, the default. Less compute "
                     "means a longer inference stage, so the same model "
                     "holds a lower loop rate; the twin does not publish a "
                     "T4000 ledger because it has no measured inference "
@@ -62,7 +63,10 @@ CATALOG: list[CatalogCategory] = [
                     "CPU, 32 GB) and the T2000 (400 FP4 teraflops, 16 GB), "
                     "both scheduled for the first quarter of 2027. NVIDIA "
                     "says developers can emulate them on the Jetson AGX "
-                    "Thor developer kit in the meantime. No prices were "
+                    "Thor developer kit in the meantime: the July "
+                    "announcement promised T3000 emulation with JetPack "
+                    "7.2.1 that month and T2000 emulation in a later "
+                    "release. No prices were "
                     "given. They are listed here so the family is "
                     "complete; nothing in the trace depends on them."
                 ),
@@ -86,15 +90,24 @@ CATALOG: list[CatalogCategory] = [
                 summary="NVIDIA's open humanoid model: a vision-language backbone and an action head.",
                 details=(
                     "NVIDIA's Isaac GR00T models pair a vision-language "
-                    "backbone (System 2 in NVIDIA's papers) with a "
+                    "backbone (System 2 in the GR00T N1 paper) with a "
                     "diffusion-transformer action head (System 1) that "
-                    "emits a chunk of 16 future actions per inference "
-                    "(GR00T N1 paper, read as search excerpts). An "
-                    "independent post on NVIDIA's developer forum measured "
-                    "GR00T N1.6 at 41 to 45 ms per inference on Jetson AGX "
-                    "Thor, which is where the twin's 41 ms comes from. "
-                    "NVIDIA's launch blog lists GR00T N1.5 at 2.74 times "
-                    "its Jetson AGX Orin throughput."
+                    "emits a chunk of 16 future actions per inference in "
+                    "four denoising steps (GR00T N1 paper; N1.6 keeps the "
+                    "horizon of 16, and the current N1.7 raises it to 40). "
+                    "The twin's 41 ms is not NVIDIA's figure. An "
+                    "independent developer posted GR00T N1.6 at 41 to "
+                    "45 ms per inference on Jetson AGX Thor on NVIDIA's "
+                    "developer forum, measured with FlashRT, his own "
+                    "engine of hand-written CUDA kernels, which publishes "
+                    "the split the trace uses: about 15 ms of backbone and "
+                    "26 ms of action head. NVIDIA's own Isaac-GR00T "
+                    "repository reports 92 ms (10.9 Hz) for N1.6 on Thor "
+                    "with TensorRT, too slow for the twin's 20 Hz loop, "
+                    "and for N1.7 76.8 ms with TensorRT or 35.6 ms (about "
+                    "28 Hz) with TensorRT and mixed NVFP4 quantization, "
+                    "both in MAXN. NVIDIA's launch blog lists GR00T N1.5 "
+                    "at 2.74 times its Jetson AGX Orin throughput."
                 ),
             ),
             CatalogOption(
@@ -277,7 +290,8 @@ CATALOG: list[CatalogCategory] = [
                 summary="The simplest arrangement, and the one the trace assumes.",
                 details=(
                     "One model, one GPU. The 41 ms of inference in the "
-                    "trace assumes nothing else is competing for the GPU "
+                    "trace (a third-party engine's figure) assumes nothing "
+                    "else is competing for the GPU "
                     "during the reason and act stages."
                 ),
             ),
@@ -297,43 +311,59 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="maxn",
                 name="MAXN",
-                summary="No cap below the module's 130 W ceiling. The mode the trace assumes.",
+                summary="Unconstrained: no power budget. The mode the trace assumes, and not the default.",
                 details=(
                     "Jetson Linux selects power modes with the nvpmodel "
-                    "tool. MAXN removes the cap; NVIDIA's own benchmark "
-                    "table for the module was run in MAXN. In the twin's "
+                    "tool. MAXN (mode 0) is unconstrained: every core "
+                    "online and the highest clocks, with no power budget. "
+                    "NVIDIA's developer guide calls it an experimental "
+                    "mode, says it is not the maximum performance mode "
+                    "because hardware throttling starts when module power "
+                    "passes the thermal design budget, and advises "
+                    "against heavy workloads for prolonged periods in it. "
+                    "NVIDIA's own benchmark tables for the module were "
+                    "nonetheless run in MAXN. In the twin's "
                     "ledger the module peaks at 118 W and averages about "
-                    "104 W over the cycle, both illustrative, and the "
+                    "103 W over the cycle, both illustrative, and the "
                     "20 Hz loop fits with 2,000 µs to spare."
                 ),
             ),
             CatalogOption(
                 id="mode-120w",
                 name="120W",
-                summary="The other stock mode reported for the T5000. The trace's peak fits under it.",
+                summary="The T5000's default mode. The twin's cap model shows no change; NVIDIA's clock table says there would be one.",
                 details=(
-                    "RidgeRun's wiki for JetPack 7.0 reports two stock "
-                    "modes on the T5000, MAXN and 120W (read here as a "
-                    "search excerpt). The twin's illustrative peak of "
-                    "118 W is under 120 W, so its cap model leaves this "
-                    "mode's ledger unchanged."
+                    "NVIDIA's developer guide lists 120W (mode 1) as the "
+                    "T5000's default, with all 14 CPU cores online and the "
+                    "GPU held to 1,386 MHz against 1,575 MHz in MAXN. The "
+                    "twin's illustrative peak of 118 W is under 120 W, so "
+                    "its cap model leaves this mode's ledger unchanged. "
+                    "NVIDIA's table contradicts that: with a GPU clock "
+                    "about 12 percent lower, GPU-bound inference would "
+                    "take longer in this mode, and the trace has only "
+                    "2,000 µs of slack. The source of the 41 ms does not "
+                    "say which mode it was measured in."
                 ),
             ),
             CatalogOption(
                 id="custom-cap",
-                name="A lower custom cap",
-                summary="Down to 40 W. The loop slows: about 13 Hz at 70 W in the twin's model.",
+                name="A lower mode or a custom cap",
+                summary="90W, 70W, or a custom cap down to 40 W. The loop slows: about 13.5 Hz at 70 W in the twin's model.",
                 details=(
-                    "NVIDIA states a 40 to 130 W range, and custom "
-                    "nvpmodel configurations exist for lower caps. The "
-                    "twin models a cap crudely: a stage that would draw "
+                    "NVIDIA states a 40 to 130 W range. Since JetPack 7.1 "
+                    "Jetson Linux ships 90W and 70W modes for the T5000, "
+                    "which run 12 CPU cores and 6 of the GPU's 10 "
+                    "processing clusters (70W also lowers the CPU clock), "
+                    "and custom nvpmodel configurations can go lower. The "
+                    "twin does not model clocks or cores. It models a cap "
+                    "crudely: a stage that would draw "
                     "more than the cap takes proportionally longer, "
                     "spending the same energy. On that model the work per "
-                    "cycle grows from 48,000 µs to 74,658 µs at 70 W and "
-                    "128,313 µs at 40 W, so the highest loop rate falls "
-                    "from 20 Hz to about 13 Hz and about 7.8 Hz. Those "
+                    "cycle grows from 48,000 µs to 73,886 µs at 70 W and "
+                    "126,963 µs at 40 W, so the highest loop rate falls "
+                    "from 20 Hz to about 13.5 Hz and about 7.9 Hz. Those "
                     "figures are arithmetic on illustrative inputs, not "
-                    "measurements."
+                    "measurements, and not NVIDIA's."
                 ),
             ),
         ],
@@ -405,8 +435,9 @@ CATALOG: list[CatalogCategory] = [
                     "remote GPU in 13,000 µs, and unpack the reply "
                     "(1,000 µs). The total is 54,000 µs against a "
                     "50,000 µs period. It fits only when the round trip "
-                    "is 26,000 µs or less. The 13 ms follows an "
-                    "independent forum measurement on a desktop RTX 5090; "
+                    "is 26,000 µs or less. The 13 ms is rounded from an "
+                    "independent developer's figures for a desktop RTX "
+                    "5090 (12.53 and 13.08 ms, his own engine); "
                     "the link and codec figures are illustrative."
                 ),
             ),
@@ -456,7 +487,9 @@ CATALOG: list[CatalogCategory] = [
                     "table states that its VLA results ran on TensorRT in "
                     "MAXN mode. Quantizing to FP8 or FP4, the low-"
                     "precision number formats the Blackwell GPU supports "
-                    "natively, is the main lever on inference time."
+                    "natively, is the main lever on inference time: in "
+                    "NVIDIA's own GR00T N1.7 table, mixed NVFP4 takes a "
+                    "policy call on Thor from 76.8 ms to 35.6 ms."
                 ),
             ),
         ],

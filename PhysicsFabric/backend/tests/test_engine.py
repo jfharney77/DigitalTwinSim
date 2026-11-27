@@ -32,16 +32,37 @@ def run(s: Scenario):
     return simulate(s)
 
 
-# Scenario-driven: no step index or phase order to check, but the tick has to
-# advance and the same scenario has to give the same trace. The conservation
-# identities below are this app's own.
-PROFILE = TraceProfile()
+# Scenario-driven: one state per tick and no narrative phases, which the
+# profile says out loud. What it does check on every tick: the named clock
+# advances, and the map-colouring field paints exactly the map's regions — no
+# id the map does not draw, no region left grey.
+# One profile per product, because each product has its own map.
+def profile_for(config) -> TraceProfile:
+    return TraceProfile(
+        no_phases="per-tick physics trace: one state per timestep, no narrative phases",
+        anatomy=MAPS[config.product],
+        painted=("region_load",),
+        clock="t",
+    )
+
+
+PROFILED_SCENARIOS = [
+    Scenario(config=SN6000_STATIC, workload=ALLREDUCE, duration_s=120),
+    Scenario(config=CAMPUS, workload=STEADY, duration_s=30),
+    Scenario(config=X800_FABRIC, workload=STEADY, duration_s=30),
+]
 
 
 def test_trace_invariants():
-    s = Scenario(config=SN6000_STATIC, workload=ALLREDUCE, duration_s=120)
-    assert_trace_invariants(run(s)[0], PROFILE)
-    assert_deterministic(lambda: run(s))
+    for s in PROFILED_SCENARIOS:
+        assert_trace_invariants(run(s)[0], profile_for(s.config))
+    assert_deterministic(lambda: run(PROFILED_SCENARIOS[0]))
+
+
+def test_every_product_map_is_profiled():
+    """The profile is per product: a product no scenario above reaches would
+    have its engine-to-map contract unchecked."""
+    assert {s.config.product for s in PROFILED_SCENARIOS} == set(MAPS)
 
 
 def test_flow_conservation_in_drop_mode():

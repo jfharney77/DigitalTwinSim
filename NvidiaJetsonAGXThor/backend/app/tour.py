@@ -153,38 +153,44 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
         ),
         TourStep(
             id="the-model-runs-on-the-module",
-            title="The longest stage: the model, on the module",
+            title="The model starts, on the module",
             script=L(
                 novice=(
                     "Now the expensive part. A large AI model looks at the "
                     "pictures and the instruction the robot was given and "
                     "works out what the scene means. It runs on the "
                     "module's own graphics processor, the big block in the "
-                    "drawing, and it takes 24 thousandths of a second, "
-                    "almost half the time available. This is the longest "
-                    "stage of the loop. A computer in a server room would "
-                    "do it about three times faster. The robot does it "
-                    "here anyway, and the rest of the tour shows why. The "
-                    "module draws its highest power in this stage, about "
-                    "118 watts in this illustration, and the fan runs."
+                    "drawing, and it takes 15 thousandths of a second. The "
+                    "second half of the model comes next and takes longer. "
+                    "A computer in a server room would do both about three "
+                    "times faster. The robot does them here anyway, and "
+                    "the rest of the tour shows why. These times were "
+                    "measured by an independent developer with his own "
+                    "software; NVIDIA's own published software has been "
+                    "slower on this model. The module draws its highest "
+                    "power in this stage, about 118 watts in this "
+                    "illustration, and the fan runs."
                 ),
                 standard=(
-                    "The honest cost. The model's vision-language backbone "
-                    "runs on the module's Blackwell GPU for 24,000 µs, "
-                    "nearly half the period and the longest stage in the "
-                    "trace. With the next stage it makes 41 ms of "
-                    "inference, the figure an independent forum post "
-                    "measured for GR00T N1.6 on this hardware; the split "
-                    "is illustrative. The same post measured a desktop RTX "
-                    "5090 about three times faster. The module is the slow "
-                    "option, and the robot uses it anyway. The frames are "
-                    "read from the shared memory where they landed. Module "
-                    "power peaks at 118 W (illustrative)."
+                    "The honest cost begins. The model's vision-language "
+                    "backbone runs on the module's Blackwell GPU for "
+                    "15,000 µs. With the next stage it makes 41 ms of "
+                    "inference, the figure an independent developer "
+                    "posted for GR00T N1.6 on this hardware, measured with "
+                    "his own engine, FlashRT, which also publishes the "
+                    "split. The same post puts a desktop RTX 5090 about "
+                    "three times faster. NVIDIA's own figures differ: its "
+                    "Isaac-GR00T repository reports 92 ms for N1.6 on Thor "
+                    "with TensorRT, which would not fit this period, and "
+                    "35.6 ms for the current N1.7. Either way the module "
+                    "is the slow option, and the robot uses it anyway. The "
+                    "frames are read from the shared memory where they "
+                    "landed. Module power peaks at 118 W (illustrative)."
                 ),
                 expert=(
-                    "VLM backbone on the Blackwell GPU: 24,000 µs, max "
-                    "dwell. 41 ms total inference (forum measurement). "
-                    "118 W illustrative."
+                    "VLM backbone on the Blackwell GPU: 15,000 µs. 41 ms "
+                    "total inference (third-party engine; NVIDIA's own "
+                    "N1.6 figure is 92 ms). 118 W illustrative."
                 ),
             ),
             camera=frame("gpu", "pva", "cpu", "lpddr5x"),
@@ -195,7 +201,7 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
         ),
         TourStep(
             id="a-chunk-of-actions",
-            title="A chunk of sixteen actions",
+            title="The longest stage: a chunk of sixteen actions",
             script=L(
                 novice=(
                     "The second half of the model turns that understanding "
@@ -203,8 +209,10 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "writes sixteen in a row, describing how every joint "
                     "should move over the next fraction of a second, so "
                     "the motors always have a little of the future in "
-                    "hand. That takes 17 thousandths of a second on the "
-                    "same chip. Forty-five of the fifty are now used. Then "
+                    "hand. That takes 26 thousandths of a second on the "
+                    "same chip, more than half the time available. It is "
+                    "the longest stage of the loop. Forty-five of the "
+                    "fifty are now used. Then "
                     "the ordinary processor cores, below the graphics "
                     "chip, check the sixteen movements against the limits "
                     "of each joint before anything is allowed to move."
@@ -212,8 +220,11 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                 standard=(
                     "The action head runs next on the same GPU: a "
                     "diffusion transformer that refines noise into a chunk "
-                    "of 16 future joint targets in a few passes. 17,000 "
-                    "µs, for a running total of 45,000. Because a chunk "
+                    "of 16 future joint targets in four passes. It takes "
+                    "26,000 µs, more than half the period and the longest "
+                    "stage in the trace (FlashRT's published figure; "
+                    "NVIDIA's own table gives this stage 49 ms on Thor). "
+                    "The running total is 45,000. Because a chunk "
                     "covers more than one period, the joint drives always "
                     "hold targets slightly ahead of the present. The "
                     "real-time CPU cores then clamp the chunk to joint "
@@ -222,8 +233,8 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "has to be boring."
                 ),
                 expert=(
-                    "Action head: 16-action chunk, 17,000 µs, cum. "
-                    "45,000. RT-core limit check follows, 2,000 µs."
+                    "Action head: 16-action chunk, 26,000 µs, max dwell, "
+                    "cum. 45,000. RT-core limit check follows, 2,000 µs."
                 ),
             ),
             camera=frame("gpu", "cpu", "lpddr5x", pad=3.0),
@@ -323,7 +334,7 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "left before the next tick. That spare time is the "
                     "margin, and all eight stages now add up to exactly "
                     "fifty. The trip used a little over five joules of "
-                    "energy, an average of about 104 watts, taken from the "
+                    "energy, an average of about 103 watts, taken from the "
                     "same battery that drives the motors. The module can "
                     "be told to use less, as little as 40 watts. Then the "
                     "AI steps take longer, the trip no longer fits, and "
@@ -334,17 +345,20 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "What is left is slack: 2,000 µs, derived as the "
                     "period minus the work. The eight durations sum to "
                     "exactly 50,000 µs. The energy ledger closes too: "
-                    "5,216,500 µJ this cycle, an average of 104.33 W "
+                    "5,162,500 µJ this cycle, an average of 103.25 W "
                     "inside NVIDIA's 40 to 130 W range, with illustrative "
                     "per-stage watts. That is the second lesson. Cap the "
                     "module lower to spare the battery and, on the twin's "
                     "simple model, the same joules take longer, so the "
-                    "rate the loop can hold falls: about 13 Hz at a 70 W "
-                    "cap."
+                    "rate the loop can hold falls: about 13.5 Hz at a 70 W "
+                    "cap. NVIDIA's real modes (MAXN, 120W by default, 90W "
+                    "and 70W) cap clocks and switch off cores instead, and "
+                    "the default 120W mode clocks the GPU lower than MAXN, "
+                    "which the twin's model does not show."
                 ),
                 expert=(
-                    "Slack 2,000 µs, derived; Σ = 50,000 µs. 5.2165 J, "
-                    "104.33 W average. Lower cap, lower loop rate."
+                    "Slack 2,000 µs, derived; Σ = 50,000 µs. 5.1625 J, "
+                    "103.25 W average. Lower cap, lower loop rate."
                 ),
             ),
             camera=frame("power-tree", "battery", "lpddr5x", "fan"),

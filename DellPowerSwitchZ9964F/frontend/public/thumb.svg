@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerSwitchZ9964F anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="60" y="26" width="200" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="148" y="140" width="72" height="28" rx="2" fill="#35b8a6"/>
+<rect x="68" y="68" width="151" height="8" rx="2" fill="#35b8a6"/>
+<rect x="104" y="140" width="40" height="28" rx="2" fill="#4f9cf0"/>
+<rect x="68" y="140" width="32" height="28" rx="2" fill="#5b6878"/>
+<rect x="228" y="140" width="24" height="28" rx="2" fill="#4f9cf0"/>
+<rect x="68" y="48" width="34" height="16" rx="2" fill="#35b8a6"/>
+<rect x="107" y="48" width="34" height="16" rx="2" fill="#35b8a6"/>
+<rect x="146" y="48" width="34" height="16" rx="2" fill="#35b8a6"/>
+<rect x="185" y="48" width="34" height="16" rx="2" fill="#35b8a6"/>
+<rect x="68" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="87" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="106" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="125" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="144" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="163" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="182" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="201" y="106" width="17" height="20" rx="2" fill="#4f9cf0"/>
+<rect x="68" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="87" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="106" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="125" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="144" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="163" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="182" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="201" y="82" width="17" height="16" rx="2" fill="#35b8a6"/>
+<rect x="230" y="50" width="20" height="12" rx="2" fill="#9aa7b5"/>
+</g>
+<g fill="none" stroke-width="1.2" stroke-dasharray="4 3">
+<rect x="68" y="28" width="151" height="14" rx="2" stroke="#9aa7b5"/>
+</g>
+</svg>

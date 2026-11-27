@@ -25,6 +25,15 @@ sides tested. The secondary lesson is the power mode: the energy ledger is
 exact, and a lower module power cap lengthens inference and lowers the rate
 the loop can hold.
 
+**Read this before trusting the 41 ms.** The inference time and its split
+come from FlashRT, an independent developer's engine of hand-written CUDA
+kernels, not from NVIDIA's stack. NVIDIA's own Isaac-GR00T repository reports
+92 ms (10.9 Hz) for the same model, GR00T N1.6, on Jetson AGX Thor with
+TensorRT, which would not fit the twin's 50 ms period, and 35.6 ms (about
+28 Hz) for the current GR00T N1.7 with TensorRT and mixed NVFP4 in MAXN,
+which would. The copy says this in the trace, on the map and in the catalog.
+`VERIFICATION.md` records the November 27, 2026 source check that found it.
+
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{BoardView,AnatomyPage,
@@ -50,13 +59,13 @@ Phase order: `tick → sense → ingest → reason → act → check → actuate
 | 0 | tick | period timer, real-time wake | 500 | 500 | 500 | 45 |
 | 1 | sense | camera frames over QSFP28, joint state over CAN | 2,000 | 2,500 | 2,500 | 55 |
 | 2 | ingest | vision engines prepare inputs | 1,500 | 4,000 | 4,000 | 60 |
-| 3 | reason | vision-language backbone on the GPU (max dwell) | 24,000 | 28,000 | 29,600 (1 hop) | 118 |
-| 4 | act | action head, a 16-action chunk | 17,000 | 45,000 | 51,000 (2 hops, missed) | 112 |
+| 3 | reason | vision-language backbone on the GPU | 15,000 | 19,000 | 26,800 (1 hop) | 118 |
+| 4 | act | action head, a 16-action chunk (max dwell) | 26,000 | 45,000 | 51,000 (2 hops, missed) | 112 |
 | 5 | check | limit check on the real-time CPU cores | 2,000 | 47,000 | 53,000 | 62 |
 | 6 | actuate | joint targets out on CAN | 1,000 | 48,000 | 54,000 | 50 |
 | 7 | slack | derived: period − work | 2,000 | 50,000 | 54,000 | 42 |
 
-Energy for the cycle is 5,216,500 µJ, an average of 104.33 W.
+Energy for the cycle is 5,162,500 µJ, an average of 103.25 W.
 
 ## Invariants (enforced in `backend/tests/`)
 
@@ -76,9 +85,15 @@ Energy for the cycle is 5,216,500 µJ, an average of 104.33 W.
 - **Offloading fits exactly when the round trip is short enough**: at the
   break-even round trip it fits, one microsecond more and it misses; a 2 ms
   wired tether would beat the module.
-- **On-board inference is the longest stage**: the `reason` stage holds the
-  unique max `cycleCost` and the longest duration; inference is more than half
-  the period. This is the honest cost of the idea.
+- **On-board inference is the longest stage**: the `act` stage (the action
+  head) holds the unique max `cycleCost` and the longest duration; inference
+  is more than half the period. This is the honest cost of the idea. Until
+  the November 2026 source check the longest stage was `reason`; the
+  published breakdown of the 41 ms moved it.
+- **The inference split is the published one**: 15,000 µs of backbone
+  (FlashRT's 6.0 + 8.8 ms, rounded) and 26,000 µs of action head.
+- **The power table names NVIDIA's stock modes**: MAXN, 120W (default), 90W
+  and 70W; 40 W is labelled as no stock mode.
 - Inference runs on the GPU and nothing else does; the check runs on the CPU;
   the loop begins at the sensors and ends at the actuators; the CAN bus is lit
   in both directions; storage is never in the loop.
@@ -86,7 +101,10 @@ Energy for the cycle is 5,216,500 µJ, an average of 104.33 W.
   summed with no tolerance. Module power stays inside 40 to 130 W, peaks in
   inference, and the fan runs exactly then.
 - **A lower power cap lowers the loop rate**: work per cycle never shrinks as
-  the cap falls; 130 W and 120 W fit 20 Hz; 70 W and 40 W do not.
+  the cap falls; 130 W and 120 W fit 20 Hz; 90 W, 70 W and 40 W do not. This
+  is the twin's cap model. NVIDIA's documented 120W mode lowers the GPU clock
+  (1,386 against 1,575 MHz), so the model's "120 W: unchanged" row is
+  optimistic, and the copy says so.
 - Geometry (`test_anatomy.py`): a visible gap between everything on the robot
   and everything off it, with no region in the gap; the radio is the last
   thing on the robot; zones read left to right; the GPU is the biggest block
@@ -109,18 +127,31 @@ Energy for the cycle is 5,216,500 µJ, an average of 104.33 W.
   inference stages, `reason` and `act`, and the kilohertz joint loop is placed
   in the joint drives, not on the module.
 - **The counterfactual's server is faster than the module.** An independent
-  forum measurement puts a desktop RTX 5090 at about 76 to 80 Hz against 22 to
-  24 Hz on Jetson AGX Thor for the same model class. The twin therefore gives
-  the remote GPU 13 ms against the module's 41 ms, and the miss comes from the
-  round trip alone. On a wired tether the offloaded loop would win, and the
-  copy says so.
+  developer's forum post gives GR00T N1.6 76 to 80 Hz (13.08 and 12.53 ms) on
+  a desktop RTX 5090 against 22 to 24 Hz (45 and 41 ms) on Jetson AGX Thor,
+  with his own engine. The twin therefore gives the remote GPU 13 ms against
+  the module's 41 ms, and the miss comes from the round trip alone. On a wired
+  tether the offloaded loop would win, and the copy says so. NVIDIA's own N1.6
+  table has the same three-to-one ratio at slower speeds (31 ms on an RTX
+  5090, 92 ms on Thor, both TensorRT).
 - **20 Hz, with thin slack.** The 41 ms inference time fixes how fast the loop
   can go. The twin uses a 50 ms period, which leaves 2 ms of slack; the copy
-  calls that thin.
-- **Power modes.** NVIDIA states a 40 to 130 W range. The only stock modes
-  found for the T5000 are MAXN and 120W (RidgeRun's wiki, read second-hand); a
-  third-party blog listing 40/75/100 W modes conflicts with it and was not
-  used. Lower caps are modelled as illustrative caps, not as named modes.
+  calls that thin. With NVIDIA's own N1.6 figure (92 ms) the loop would not
+  reach 20 Hz at all.
+- **Power modes (corrected November 2026).** NVIDIA states a 40 to 130 W
+  range. The twin was built against JetPack 7.0, whose only stock T5000 modes
+  were MAXN and 120W. NVIDIA's developer guide for Jetson Linux 38.4 and 39.2
+  lists four: MAXN (mode 0, no power budget), 120W (mode 1, the default), 90W
+  (mode 2) and 70W (mode 3). The table's 90 W and 70 W rows now carry those
+  names. The work times in every row are still the twin's cap model; NVIDIA's
+  modes cap clocks and take cores offline, and NVIDIA publishes no inference
+  time per mode. 40 W has no stock mode.
+- **The split of the 41 ms (corrected November 2026).** The twin first split
+  it 24 / 17 ms, backbone longer, and called the split illustrative. FlashRT
+  publishes the breakdown (6.0 ms vision encoder, 8.8 ms language model, 26 ms
+  action head), so the trace now uses 15 / 26 ms and the longest stage is
+  `act`. NVIDIA's own N1.6 table on Thor agrees on the direction (backbone
+  38 ms, action head 49 ms).
 - **The family grew.** The T4000 (64 GB, 40 to 70 W) became available in
   January 2026, and on July 15, 2026 NVIDIA announced the T3000 and T2000 for
   the first quarter of 2027. They appear in the catalog, labelled announced.
@@ -134,19 +165,30 @@ a preemptible real-time kernel, Multi-Instance GPU, the $3,499 price, the
 August 25, 2025 availability date, the adopter list, and the T3000/T2000
 announcement.
 
-**Sourced (not NVIDIA):** 41 ms of inference for GR00T N1.6 on Jetson AGX Thor
-and about 13 ms on an RTX 5090, from one user's post on NVIDIA's developer
-forum; the 16-action chunk, from the GR00T N1 paper.
+**Sourced (NVIDIA), added by the verification pass:** the four stock power
+modes and their clock and core limits; MAXN described as experimental;
+GR00T N1.6 at 92 ms and N1.7 at 76.8 / 35.6 ms on Thor; N1.6's action horizon
+of 16 and N1.7's of 40; JetPack 7.2.2 as the current release; the T4000's pin
+compatibility.
 
-**Illustrative:** the 20 Hz period; every stage time other than the 41 ms
-inference total; the split of that total into 24 and 17 ms and of the remote
-13 ms into 7.6 and 5.4 ms; the 30 ms round trip and 4 ms codec; every
-per-stage wattage; the power-cap model (`t' = t × watts / cap`) and its table.
+**Sourced (not NVIDIA):** 41 ms of inference for GR00T N1.6 on Jetson AGX Thor
+at an action horizon of 16, its split into about 15 and 26 ms, and 12.53 to
+13.08 ms on an RTX 5090, from one developer's forum post and his FlashRT
+repository (his own engine; nobody else's reproduction was found); the
+16-action chunk and four denoising steps, from the GR00T N1 paper.
+
+**Illustrative:** the 20 Hz period; every stage time other than the two
+inference stages; the split of the remote 13 ms into 4.8 and 8.2 ms (no RTX
+5090 breakdown is published; it keeps the on-board proportion); the 30 ms
+round trip and 4 ms codec; every per-stage wattage; the power-cap model
+(`t' = t × watts / cap`) and its table.
 
 **Unpublished, stated as such:** any adopter's control architecture or loop
-timing; NVIDIA's own control-rate or latency figure for a VLA on Thor; the
-real-time kernel's worst-case latency; a robot battery capacity (none is
-given); T3000/T2000 prices.
+timing; the power mode the 41 ms was measured in; NVIDIA's inference time in
+any mode but MAXN; the real-time kernel's worst-case latency; a robot battery
+capacity (none is given); T3000/T2000 prices. (An earlier version of this
+list said NVIDIA publishes no latency figure for a VLA on Thor. It does; see
+above.)
 
 **The twin's own reading, labelled in the copy:** the deterministic limit
 check on the CPU between the model and the motors; the kilohertz inner loop
@@ -157,22 +199,28 @@ third.
 
 ## Sources
 
-Opened:
+All read as raw text on November 27, 2026 (downloaded page text, PDF text or
+raw Markdown; no summarising tool). `VERIFICATION.md` has one row per source
+and `sources.json` has the URLs.
 
 - NVIDIA developer blog, "Introducing NVIDIA Jetson Thor"
 - NVIDIA newsroom, August 25, 2025, Jetson Thor general availability
 - NVIDIA blog, July 15, 2026, new Jetson Thor computers (T3000, T2000)
-
-Read second-hand (search-result excerpts only):
-
 - NVIDIA developer blog on the Jetson T4000 and JetPack 7.1
-- arXiv 2503.14734, the GR00T N1 paper
+- arXiv 2503.14734, the GR00T N1 paper (PDF text)
 - NVIDIA developer forum thread on real-time inference on Thor and RTX
-- RidgeRun wiki, Jetson AGX Thor power tuning
+- RidgeRun wiki, Jetson AGX Thor power tuning (JetPack 7.0)
+- NVIDIA's Jetson Thor product page
+- NVIDIA Jetson Linux Developer Guide, "Supported Modes and Power
+  Efficiency", releases 38.2, 38.4 and 39.2
+- NVIDIA Isaac-GR00T repository: main README, main deployment guide, and the
+  n1d6 branch's deployment guide
+- FlashRT repository: main README and the Thor examples README
+- NVIDIA's JetPack downloads page
 
-Not opened: NVIDIA's Jetson Thor product page (listed for reference), the
-T5000 datasheet, and NVIDIA's Jetson Linux "Supported Modes and Power
-Efficiency" page, which would settle the power-mode list.
+Still not opened: the Jetson T5000 datasheet (the guessed download URL
+returned 404; NVIDIA's download centre needs a sign-in). No claim in the twin
+rests on it alone.
 
 ## Cross-references
 

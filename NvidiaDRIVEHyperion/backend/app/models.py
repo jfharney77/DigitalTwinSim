@@ -14,8 +14,11 @@ ultrasonics in the Hyperion 10 configuration NVIDIA announced in October
 2025). The twin draws it as two control channels, each a computer with its
 own power feed, its own software and its own command path to the vehicle,
 and follows one drive in which the channel holding authority faults at
-speed. What NVIDIA publishes is the parts list and the phrase "redundant
-compute, sensors, and functional safety mechanisms". How authority moves
+speed. What NVIDIA publishes is the parts list, the phrase "redundant
+compute, sensors, and functional safety mechanisms", a September 2026
+statement that the design "supports fail-operational driving if a sensor or
+compute component fails", and a safety report saying a level 3 or 4 system
+must reach a minimal-risk condition after a failure. How authority moves
 between the two computers is not published; the handover modelled here is
 this twin's reading, and every string that describes it says so.
 """

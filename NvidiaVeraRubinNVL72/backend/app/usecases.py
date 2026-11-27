@@ -58,7 +58,7 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=[
             Stat(label="Hands-on assembly per rack", value="18 x 300 s = 1.5 h (fitted to NVIDIA's five minutes)"),
-            Stat(label="Counterfactual per rack", value="18 x 6,000 s = 30 h (fitted to NVIDIA's about 100 minutes)"),
+            Stat(label="Counterfactual per rack", value="18 x 6,000 s = 30 h (fitted to the about 100 minutes reported at NVIDIA's launch)"),
             Stat(label="Internal cables per rack of trays", value="0, against 18 x 38 = 684 in the counterfactual"),
             Stat(label="What it costs", value="every mate verified by test; test time unpublished"),
         ],
@@ -90,9 +90,11 @@ USE_CASES: list[UseCase] = [
                 "in the cabled counterfactual disturbs three cables and "
                 "takes 880 seconds, before any time to open the tray. "
                 "NVIDIA claims faster serviceability but publishes no "
-                "per-module time, and has not said in the sources read "
-                "whether such a swap can be done with the tray live. The "
-                "twin drains the tray first."
+                "per-module time. It does say the compute tray must be "
+                "taken offline during maintenance, so the twin drains "
+                "the tray first. One card as its own module is the "
+                "twin's reading; the published example tray has three "
+                "wide front bays."
             ),
         ],
         config=[
@@ -127,9 +129,14 @@ USE_CASES: list[UseCase] = [
                 "the connectors are. That makes the mechanical "
                 "specification the real product. NVIDIA contributed the "
                 "Vera Rubin rack and tray designs to the Open Compute "
-                "Project in October 2026, tied to version 1.2 of its MGX "
-                "reference design, which is what lets more than one "
-                "company build parts that meet at the same midplane."
+                "Project in October 2026, as version 1.2 of its MGX "
+                "rack and trays specification. That document fixes the "
+                "chassis, the bay sizes, the rack's busbar and the "
+                "positions of the coolant fittings, which is what lets "
+                "more than one company build trays that fit the same "
+                "rack. It says specific module and IO board designs, "
+                "and the electrical details of the tray-to-tray "
+                "interconnect, are not included."
             ),
             (
                 "For a manufacturer the trade is clear. It gives up the "
@@ -156,7 +163,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="Published", value="rack and tray designs, MGX 1.2, via the Open Compute Project (October 2026)"),
             Stat(label="What the builder gives up", value="its own tray layout; loose tolerances"),
-            Stat(label="What it gets", value="trays and modules that interoperate at the midplane"),
+            Stat(label="What it gets", value="trays that fit the same rack, power and coolant interfaces"),
         ],
     ),
 ]

@@ -57,8 +57,8 @@ ANATOMY = StageAnatomy(
     vendor="NVIDIA (OpenUSD: Pixar, now the Alliance for OpenUSD)",
     form_factor="Software: libraries and a development kit over OpenUSD layers",
     generation=(
-        "Omniverse libraries (early access, 2026) and Kit SDK; "
-        "OpenUSD Core Specification 1.0 (December 2025)"
+        "Omniverse libraries (pre-release, 0.x, November 2026) and Kit SDK; "
+        "AOUSD Core Specification 1.0 (December 2025), 1.1.0 (August 2026)"
     ),
     year=2026,
     width=100,
@@ -127,13 +127,13 @@ ANATOMY = StageAnatomy(
         ),
         technical=(
             "Omniverse: NVIDIA's libraries (ovrtx, ovphysx, ovstorage and "
-            "others, early access in 2026) and Kit SDK for applications on "
+            "others, pre-release in 2026) and Kit SDK for applications on "
             "OpenUSD. The unit every one of them consumes is a composed "
             "stage. The map shows a root layer with three sublayers in "
             "strength order, an asset layer reached by a reference arc, the "
             "composition step, and the stage. The engine implements local "
             "(sublayer) and reference strength ordering and layer muting, a "
-            "correct subset of LIVRPS, and omits inherits, variant sets, "
+            "correct subset of LIVERPS, and omits inherits, variant sets, "
             "relocates, payloads and specializes. The trace follows one "
             "attribute through three opinions and a mute against a SHA-256 "
             "ledger of every layer file."
@@ -141,7 +141,7 @@ ANATOMY = StageAnatomy(
         expert=(
             "Omniverse libraries and Kit over OpenUSD. One stage: root "
             "layer, three sublayers, one referenced asset. Resolver models "
-            "L and R of LIVRPS plus muting. One attribute, three opinions, "
+            "L and R of LIVERPS plus muting. One attribute, three opinions, "
             "a mute; per-layer digest ledger shows zero foreign writes."
         ),
     ),
@@ -164,7 +164,10 @@ ANATOMY = StageAnatomy(
                 "data layer at run time), and others. NVIDIA's April 2026 "
                 "post describes ovrtx, ovphysx and ovstorage as early "
                 "access, with a production release planned for later in "
-                "2026. Either way the runtime reads the stage and has no "
+                "2026. On 27 November 2026 that release had not appeared: "
+                "the newest GitHub releases were ovrtx 0.7.0, ovphysx 0.8.0 "
+                "and ovstorage 0.4.0, each still labelled pre-release or "
+                "preview. Either way the runtime reads the stage and has no "
                 "idea which file a value came from. That is the point of "
                 "drawing it above everything, connected only to the result."
             ),
@@ -219,9 +222,9 @@ ANATOMY = StageAnatomy(
                 "free: geometry is tessellated and not every CAD feature "
                 "has a USD equivalent. What OpenUSD removes is the "
                 "conversions after that point, between the tools that "
-                "consume the scene. NVIDIA's own CAD connectors are now "
-                "largely in maintenance mode, and NVIDIA recommends the "
-                "native USD export that application vendors ship."
+                "consume the scene. NVIDIA says many of its own "
+                "connectors are now in maintenance mode, and recommends "
+                "the native USD support that application publishers ship."
             ),
         ),
         StageRegion(
@@ -253,7 +256,11 @@ ANATOMY = StageAnatomy(
                 "it is the strongest sublayer. It can be muted, which leaves "
                 "it on disk and listed while the stage composes as if it "
                 "were absent. OpenUSD's documentation says muted layers "
-                "'do not participate in value resolution or composition'."
+                "'do not participate in value resolution or composition'. "
+                "In OpenUSD the mute is not saved in any file. Omniverse "
+                "Kit can be set to save it in the root layer's custom data "
+                "(its 'global' muteness scope), which would make muting an "
+                "edit to cell.usda; the trace models the unsaved kind."
             ),
         ),
         StageRegion(
@@ -305,9 +312,11 @@ ANATOMY = StageAnatomy(
                 "builds the ordered list of places an opinion could live, "
                 "strongest first, and for each attribute it takes the first "
                 "opinion it finds. OpenUSD's ordering rule is known as "
-                "LIVRPS: Local, Inherits, Variant sets, References, "
-                "Payloads, Specializes. Recent documentation writes "
-                "LIVERPS, adding rElocates. This twin's engine implements "
+                "LIVERPS: Local, Inherits, Variant sets, rElocates, "
+                "References, Payloads, Specializes. That is the spelling "
+                "in the OpenUSD glossary and the AOUSD Core Specification; "
+                "material written before relocates existed says LIVRPS. "
+                "This twin's engine implements "
                 "the L and the R, which is all this stage uses, and names "
                 "what it leaves out. Composition is where the cost of the "
                 "idea is paid: no file holds the answer, so every read "
@@ -345,11 +354,12 @@ ANATOMY = StageAnatomy(
                 "the Omniverse Launcher on October 1, 2025; Enterprise "
                 "Nucleus Server remains available from NVIDIA's NGC "
                 "catalog, and live synchronization between applications "
-                "still runs through it. In 2026 NVIDIA added ovstorage, an "
-                "early-access library that reads and writes layers in "
-                "existing stores such as S3 or Azure object storage and in "
-                "product-data systems, so the files need not be moved to be "
-                "composed."
+                "still runs through it. In 2026 NVIDIA added ovstorage, a "
+                "library (still a pre-1.0 preview in November 2026) that "
+                "reads and writes layers in existing stores such as S3 or "
+                "Azure object storage and, by NVIDIA's description, "
+                "connects product-data systems, so the files need not be "
+                "moved to be composed."
             ),
         ),
     ],
@@ -357,11 +367,14 @@ ANATOMY = StageAnatomy(
         Stat(label="Scene format", value="OpenUSD (open-sourced by Pixar, 2016)"),
         Stat(
             label="Standard",
-            value="AOUSD Core Specification 1.0, announced 17 December 2025",
+            value=(
+                "AOUSD Core Specification 1.0, announced 17 December 2025; "
+                "1.1.0 released 13 August 2026"
+            ),
         ),
         Stat(
             label="Strength order",
-            value="LIVRPS (also written LIVERPS, with relocates)",
+            value="LIVERPS (LIVRPS in material older than relocates)",
         ),
         Stat(label="Arcs this twin models", value="Local (sublayers), References; plus layer muting"),
         Stat(
@@ -370,7 +383,10 @@ ANATOMY = StageAnatomy(
         ),
         Stat(
             label="Omniverse libraries",
-            value="ovrtx, ovphysx, ovstorage: early access (NVIDIA, April 2026)",
+            value=(
+                "ovrtx 0.7.0, ovphysx 0.8.0, ovstorage 0.4.0: still "
+                "pre-release on 27 November 2026"
+            ),
         ),
         Stat(label="Omniverse Launcher", value="Deprecated 1 October 2025"),
         Stat(
@@ -381,9 +397,12 @@ ANATOMY = StageAnatomy(
         Stat(label="Files changed by a non-owner", value="0, counted from digests"),
         Stat(label="Values and timings", value="Illustrative"),
     ],
+    # Each URL is one string literal so that scripts/gen_sources.py reads it
+    # whole. How each source was read is recorded in sources.json and
+    # VERIFICATION.md (all re-read as raw text on 27 November 2026).
     sources=[
         SourceLink(
-            label="NVIDIA Developer — Omniverse (libraries, blueprints)",
+            label="NVIDIA Developer — Omniverse Libraries (libraries, blueprints)",
             url="https://developer.nvidia.com/omniverse",
         ),
         SourceLink(
@@ -391,21 +410,47 @@ ANATOMY = StageAnatomy(
                 "NVIDIA Developer blog, 8 April 2026 — Integrate physical AI "
                 "capabilities into existing apps with Omniverse libraries"
             ),
-            url=(
-                "https://developer.nvidia.com/blog/integrate-physical-ai-"
-                "capabilities-into-existing-apps-with-nvidia-omniverse-libraries/"
-            ),
+            url="https://developer.nvidia.com/blog/integrate-physical-ai-capabilities-into-existing-apps-with-nvidia-omniverse-libraries/",  # noqa: E501
         ),
         SourceLink(
             label="NVIDIA Developer — Omniverse Launcher (deprecated) and legacy tools",
             url="https://developer.nvidia.com/omniverse/legacy-tools",
         ),
         SourceLink(
-            label="NVIDIA Learn OpenUSD — What is LIVERPS? (strength ordering)",
-            url=(
-                "https://docs.nvidia.com/learn-openusd/latest/creating-"
-                "composition-arcs/strength-ordering/what-is-liverps.html"
+            label=(
+                "NVIDIA-Omniverse on GitHub — ovrtx releases (0.7.0, "
+                "14 November 2026, pre-release)"
             ),
+            url="https://github.com/NVIDIA-Omniverse/ovrtx",
+        ),
+        SourceLink(
+            label=(
+                "NVIDIA-Omniverse on GitHub — PhysX repository, ovphysx "
+                "(0.8.0, 13 November 2026, pre-release)"
+            ),
+            url="https://github.com/NVIDIA-Omniverse/PhysX/tree/main/ovphysx",
+        ),
+        SourceLink(
+            label=(
+                "NVIDIA-Omniverse on GitHub — ovstorage (0.4.0, "
+                "15 October 2026, preview)"
+            ),
+            url="https://github.com/NVIDIA-Omniverse/ovstorage",
+        ),
+        SourceLink(
+            label="NVIDIA Learn OpenUSD — What is LIVERPS? (strength ordering)",
+            url="https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/strength-ordering/what-is-liverps.html",  # noqa: E501
+        ),
+        SourceLink(
+            label="NVIDIA Learn OpenUSD — Edit Targets and Layer Muting",
+            url="https://docs.nvidia.com/learn-openusd/latest/beyond-basics/edit-targets-layer-muting.html",  # noqa: E501
+        ),
+        SourceLink(
+            label=(
+                "Omniverse Kit — omni.kit.usd.layers overview (local and "
+                "global muteness scope)"
+            ),
+            url="https://docs-prod.omniverse.nvidia.com/kit/docs/omni.kit.usd.layers/latest/Overview.html",  # noqa: E501
         ),
         SourceLink(
             label="OpenUSD API — UsdStage (MuteLayer, layer stack)",
@@ -413,24 +458,42 @@ ANATOMY = StageAnatomy(
         ),
         SourceLink(
             label=(
-                "Linux Foundation, 17 December 2025 — Alliance for OpenUSD "
-                "announces Core Specification 1.0"
+                "OpenUSD glossary — LayerStack, LIVERPS Strength Ordering, "
+                "Direct Opinion, List Editing, Opinions, SubLayers"
             ),
-            url=(
-                "https://www.linuxfoundation.org/press/alliance-for-openusd-"
-                "announces-core-specification-1.0-the-universal-language-"
-                "for-building-3d-worlds"
-            ),
-        ),
-        SourceLink(
-            label="OpenUSD glossary (opened in part; definitions not reached)",
             url="https://openusd.org/release/glossary.html",
         ),
         SourceLink(
+            label="Pixar, 26 July 2016 — Open Source Release of Universal Scene Description",
+            url="https://openusd.org/release/press_opensource_release.html",
+        ),
+        SourceLink(
             label=(
-                "NVIDIA newsroom, March 2024 — Omniverse Cloud APIs "
-                "(not opened; read from search excerpts)"
+                "Linux Foundation, 17 December 2025 — Alliance for OpenUSD "
+                "announces Core Specification 1.0"
             ),
+            url="https://www.linuxfoundation.org/press/alliance-for-openusd-announces-core-specification-1.0-the-universal-language-for-building-3d-worlds",  # noqa: E501
+        ),
+        SourceLink(
+            label=(
+                "AOUSD — USD Core Specification, versions 1.0.1 "
+                "(12 December 2025) and 1.1.0 (13 August 2026)"
+            ),
+            url="https://github.com/aousd/specifications-public",
+        ),
+        SourceLink(
+            label=(
+                "NVIDIA blog — Omniverse services on Microsoft Azure "
+                "(editor's note: on DGX Cloud as of 24 July 2025)"
+            ),
+            url="https://blogs.nvidia.com/blog/omniverse-cloud-services-microsoft-azure/",
+        ),
+        SourceLink(
+            label="NVIDIA documentation — Omniverse on DGX Cloud (read at the docs-prod address)",
+            url="https://docs-prod.omniverse.nvidia.com/omniverse-dgxc/latest/index.html",
+        ),
+        SourceLink(
+            label="NVIDIA newsroom, 18 March 2024 — Omniverse Cloud APIs",
             url="https://nvidianews.nvidia.com/news/omniverse-cloud-apis-industrial-digital-twin",
         ),
     ],

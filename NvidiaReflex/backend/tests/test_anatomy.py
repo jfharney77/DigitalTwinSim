@@ -147,5 +147,24 @@ def test_every_path_region_but_the_queue_is_lit_somewhere_in_the_trace():
 def test_stats_label_the_claims_and_the_status():
     by_label = {s.label: s.value for s in ANATOMY.stats}
     assert "not released" in by_label["Reflex 2 Frame Warp"]
+    # The status carries the date NVIDIA's own pages were last read.
+    assert "November 27, 2026" in by_label["Reflex 2 Frame Warp"]
     assert any("NVIDIA" in label and "50%" in value for label, value in by_label.items())
     assert by_label["Every stage time in the trace"] == "Illustrative"
+
+
+def test_the_sdk_documentation_is_cited_and_its_cautions_are_in_the_copy():
+    """The verification pass read NVIDIA's SDK documentation; what it says
+    about the queue, the sleep and the markers is in the map's copy."""
+    urls = [s.url for s in ANATOMY.sources]
+    assert any("NVIDIA-RTX/REFLEX" in u for u in urls)
+    assert any("NVIDIA-RTX/Streamline" in u and "Reflex" in u for u in urls)
+    by_id = {r.id: r for r in ANATOMY.regions}
+    # NVIDIA: the queue is emptied, not disabled.
+    assert "empties" in by_id["render-queue"].description
+    # NVIDIA: marked regions overlap, so their sum is not an accurate total.
+    assert "overlap" in by_id["latency-markers"].description
+    # NVIDIA: the sleep is called before input is gathered.
+    assert "before any mouse or keyboard input" in by_id["frame-pacer"].description
+    # NVIDIA counts scanout under display latency although the PC does it.
+    assert "display latency" in by_id["scanout"].description

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellProPrecision5 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="56.4" y="127.1" width="212.1" height="27.1" rx="2" fill="#e36a5c"/>
+<rect x="46.5" y="33.4" width="226.9" height="24.7" rx="2" fill="#5cc8e8"/>
+<rect x="46.5" y="159.2" width="226.9" height="9.9" rx="2" fill="#5b6878"/>
+<rect x="164.9" y="70.4" width="49.3" height="32.1" rx="2" fill="#9b7bea"/>
+<rect x="110.7" y="70.4" width="44.4" height="32.1" rx="2" fill="#4f9cf0"/>
+<rect x="56.4" y="70.4" width="39.5" height="32.1" rx="2" fill="#4f9cf0"/>
+<rect x="224.1" y="70.4" width="44.4" height="14.8" rx="2" fill="#e0a33a"/>
+<rect x="224.1" y="87.7" width="44.4" height="14.8" rx="2" fill="#e36a5c"/>
+<rect x="56.4" y="107.4" width="39.5" height="12.3" rx="2" fill="#9b7bea"/>
+<rect x="157.5" y="70.4" width="7.4" height="32.1" rx="1.9" fill="#35b8a6"/>
+</g>
+</svg>

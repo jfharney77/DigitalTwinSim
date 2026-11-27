@@ -29,7 +29,12 @@ USE_CASES: list[UseCase] = [
                 "20 Hz. Each cycle takes camera frames over Holoscan Sensor "
                 "Bridge, runs 41 ms of inference on the module's GPU, "
                 "checks the result on the real-time CPU cores, and writes "
-                "joint targets to the bus, with 2 ms to spare."
+                "joint targets to the bus, with 2 ms to spare. The 41 ms "
+                "is what an independent engine reached for GR00T N1.6; "
+                "NVIDIA's own published figures on Thor are 92 ms for "
+                "that model with TensorRT and 35.6 ms for the newer N1.7, "
+                "so whether 20 Hz holds depends on the model and the "
+                "inference stack."
             ),
             (
                 "The building's wireless coverage is good in the aisles "
@@ -59,7 +64,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="real-time", option_id="safety-check", qty=1,
                         rationale="Deterministic limits between a learned model and the motors."),
             UseCaseItem(category_id="power-mode", option_id="maxn", qty=1,
-                        rationale="20 Hz needs the full inference speed; the cap model shows what a lower mode would cost."),
+                        rationale="20 Hz needs the full inference speed; the cap model shows what a lower mode would cost. NVIDIA calls MAXN experimental and makes 120W the default."),
             UseCaseItem(category_id="connectivity", option_id="wifi-6e", qty=1,
                         rationale="Tasks, logs and updates. Nothing with a deadline."),
         ],
@@ -84,18 +89,21 @@ USE_CASES: list[UseCase] = [
                 "does not need a humanoid's reflexes, and it does need its "
                 "battery to last. The module's power range is 40 to 130 W "
                 "(NVIDIA). In the twin's ledger a full-rate cycle draws "
-                "about 104 W on average, so the computer alone would use "
+                "about 103 W on average, so the computer alone would use "
                 "roughly 830 watt-hours over an eight-hour shift."
             ),
             (
                 "Capping the module lower cuts that, and the twin's model "
                 "says what it costs: a stage that would draw more than the "
                 "cap takes proportionally longer. At a 70 W cap the work "
-                "in a cycle grows from 48,000 µs to about 75,000 µs, so "
-                "the loop can hold about 13 Hz where it held 20. For a "
+                "in a cycle grows from 48,000 µs to about 74,000 µs, so "
+                "the loop can hold about 13.5 Hz where it held 20. For a "
                 "robot rolling at walking pace that is a fair trade. The "
                 "model is deliberately crude and the figures are "
-                "arithmetic on illustrative inputs; a real deployment "
+                "arithmetic on illustrative inputs. NVIDIA's real 70W "
+                "mode works differently, running 12 CPU cores and 6 of "
+                "the GPU's 10 processing clusters, and NVIDIA publishes "
+                "no inference time for it; a real deployment "
                 "would measure its own model in each mode."
             ),
         ],
@@ -103,7 +111,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="module", option_id="t5000", qty=1,
                         rationale="Headroom for a second model; the cap, not the module, sets the watts."),
             UseCaseItem(category_id="power-mode", option_id="custom-cap", qty=1,
-                        rationale="A lower cap for the shift; the loop rate falls with it."),
+                        rationale="NVIDIA's 70W mode or a custom cap for the shift; the loop rate falls with it."),
             UseCaseItem(category_id="policy-model", option_id="gr00t-vla", qty=1,
                         rationale="The same class of model, held at a lower rate."),
             UseCaseItem(category_id="policy-model", option_id="second-model", qty=1,
@@ -117,8 +125,8 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=[
             Stat(label="Basis", value="Representative"),
-            Stat(label="Average module power at 20 Hz", value="about 104 W (illustrative)"),
-            Stat(label="Highest loop rate at a 70 W cap", value="about 13 Hz (the twin's cap model)"),
+            Stat(label="Average module power at 20 Hz", value="about 103 W (illustrative)"),
+            Stat(label="Highest loop rate at a 70 W cap", value="about 13.5 Hz (the twin's cap model, not NVIDIA's 70W mode)"),
             Stat(label="Module power range", value="40–130 W (NVIDIA)"),
         ],
     ),
@@ -137,8 +145,10 @@ USE_CASES: list[UseCase] = [
                 "brought out. NVIDIA sells it at $3,499 and sells the "
                 "T5000 module separately through distributors for use on "
                 "partner or custom carrier boards. NVIDIA also says the "
-                "kit can emulate the smaller Thor modules, including the "
-                "T3000 and T2000 it has announced for early 2027."
+                "kit can emulate the smaller Thor modules: its July 2026 "
+                "announcement promised T3000 emulation with JetPack 7.2.1 "
+                "and T2000 emulation in a later release. Both modules are "
+                "announced for early 2027."
             ),
             (
                 "What the team does with it is the twin's suggestion: "
@@ -147,7 +157,8 @@ USE_CASES: list[UseCase] = [
                 "stages fit the period with margin, and repeat with the "
                 "target module emulated. The trace in this twin is that "
                 "exercise done once with illustrative numbers and one "
-                "independently measured inference time."
+                "independently measured inference time, taken with a "
+                "third-party engine and not with NVIDIA's stack."
             ),
         ],
         config=[
@@ -162,7 +173,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="software-stack", option_id="holoscan", qty=1,
                         rationale="The sensor pipeline, including Sensor Bridge cameras."),
             UseCaseItem(category_id="power-mode", option_id="mode-120w", qty=1,
-                        rationale="Measure in the mode the robot will ship in, not the fastest one."),
+                        rationale="Measure in the mode the robot will ship in, not the fastest one. 120W is the T5000's default and clocks the GPU lower than MAXN."),
             UseCaseItem(category_id="storage-memory", option_id="unified-128", qty=1,
                         rationale="Room for the policy, a second model and the camera buffers together."),
         ],

@@ -20,7 +20,7 @@ CATALOG: list[CatalogCategory] = [
             "One open-source inference server with two names in "
             "circulation, and a newer sibling for large language models."
         ),
-        limits="Renamed March 2025; documentation and GitHub still say Triton Inference Server; release 2.74.0 (container 26.10) when this twin was built",
+        limits="Renamed March 18, 2025; documentation and GitHub still say Triton Inference Server; release 2.75.0 (container 26.11) when last checked, November 27, 2026",
         region_ids=["frontend", "instance"],
         options=[
             CatalogOption(
@@ -36,9 +36,12 @@ CATALOG: list[CatalogCategory] = [
                     "inference server loads models and answers requests for "
                     "them over the network. NVIDIA's product page now calls "
                     "this one NVIDIA Dynamo-Triton, formerly NVIDIA Triton "
-                    "Inference Server; an NVIDIA developer blog dates the "
-                    "rename to March 18, 2025, when it became part of the "
-                    "NVIDIA Dynamo Platform. The user guide and the GitHub "
+                    "Inference Server. An editor's note NVIDIA added to "
+                    "its older Triton developer-blog posts dates the "
+                    "change: as of March 18, 2025, Triton is part of the "
+                    "NVIDIA Dynamo Platform and has been renamed (the "
+                    "note writes NVIDIA Dynamo Triton, without the "
+                    "hyphen). The user guide and the GitHub "
                     "repository (triton-inference-server/server) still use "
                     "the older name, and the software is the same. It "
                     "serves real-time, batched, ensemble and audio or video "
@@ -55,14 +58,19 @@ CATALOG: list[CatalogCategory] = [
                 ),
                 details=(
                     "NVIDIA Dynamo was announced at GTC in March 2025. "
-                    "NVIDIA's product page describes it as designed for "
-                    "LLM inference and multi-node deployment, adding "
+                    "NVIDIA's Dynamo FAQ describes it as a framework for "
+                    "serving generative AI and reasoning models in "
+                    "multi-node distributed environments. The Dynamo-Triton "
+                    "product page says it is designed for LLM inference "
+                    "(its wording is multi-mode deployment) and that it "
+                    "complements Dynamo-Triton with "
                     "LLM-specific features such as disaggregated serving "
                     "(splitting prompt processing and token generation "
                     "across GPUs), prefix caching and moving the "
                     "key-value cache to storage. NVIDIA's messaging on the "
                     "relationship is mixed: its Dynamo FAQ calls Dynamo "
-                    "the successor of Triton, and the same FAQ answers no "
+                    "the successor of Triton, as does the March 18, 2025 "
+                    "press release, and the same FAQ answers no "
                     "to whether Dynamo replaces Triton, saying NVIDIA "
                     "remains committed to supporting Triton Inference "
                     "Server under the Dynamo Platform brand. Dynamic "
@@ -299,7 +307,13 @@ CATALOG: list[CatalogCategory] = [
                     "it waits the full delay for nothing. NVIDIA's "
                     "guidance is to try a non-zero delay only after "
                     "measuring the default, as a way to trade latency for "
-                    "throughput."
+                    "throughput. The scheduler's source code settles one "
+                    "case the documentation leaves open: the delay is "
+                    "compared with the time since the oldest queued "
+                    "request arrived, and a batch is formed only once an "
+                    "instance can take it. Time spent waiting for a busy "
+                    "instance therefore counts against the delay but is "
+                    "not limited by it."
                 ),
             ),
             CatalogOption(
@@ -532,11 +546,15 @@ CATALOG: list[CatalogCategory] = [
                     "non-zero delay to trade latency for throughput. In "
                     "NVIDIA's tutorial, one text-recognition model on one "
                     "GPU went from 975 to 3,188 inferences a second at "
-                    "client concurrency 16 when dynamic batching was "
-                    "enabled, and 95th-percentile latency fell from 34.0 "
-                    "to 10.6 ms. At concurrency 2 the change was small, "
-                    "956 to 998. The tutorial does not name the GPU used "
-                    "for those runs."
+                    "Performance Analyzer concurrency 16 when dynamic "
+                    "batching was enabled with its default settings, and "
+                    "95th-percentile client latency fell from 34.0 to "
+                    "10.6 ms. At concurrency 2 the change was small, 956 "
+                    "to 998. Each request in those runs carried two "
+                    "items (the tool's -b 2), so the baseline already ran "
+                    "two inferences per execution. The tutorial does not "
+                    "describe its hardware beyond mentioning an A100 in "
+                    "passing."
                 ),
             ),
             CatalogOption(
@@ -590,7 +608,8 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "NVIDIA publishes Triton containers on NGC, its "
                     "container registry, on a monthly numbering scheme; "
-                    "release 2.74.0 corresponds to the 26.10 container. "
+                    "release 2.75.0, published November 17, 2026, "
+                    "corresponds to the 26.11 container. "
                     "The model repository is mounted or pointed at from "
                     "outside the container."
                 ),

@@ -161,8 +161,15 @@ def test_vendor_figures_are_labelled_as_nvidias():
 
 
 def test_every_source_says_how_it_was_read():
+    """After the November 2026 verification pass every listed source was
+    read as raw text (page text, PDF text or raw Markdown) and says so with
+    the date; the older markers stay valid for any source added unread."""
     for s in ANATOMY.sources:
-        assert any(t in s.label for t in ("Opened.", "search excerpts only.", "not opened.")), s.label
+        assert any(t in s.label for t in (
+            "Read as raw", "Read as PDF text", "search excerpts only.", "not opened.",
+        )), s.label
+        if "Read as" in s.label:
+            assert "2026" in s.label, s.label
 
 
 def test_camel_case_wire_format():

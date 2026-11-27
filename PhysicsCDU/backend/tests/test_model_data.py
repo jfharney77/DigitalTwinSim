@@ -214,24 +214,50 @@ def test_guided_answers_are_read_off_their_own_traces():
     for g in GUIDED_SCENARIOS:
         assert g.answer.strip(), g.id
 
-    day, _, day_sum = simulate(by_id["warm-water-day"].scenario)
-    event_t = by_id["warm-water-day"].scenario.events[0].at_s
-    before = day[event_t - 1].heat_removed_kw
-    after = day[-1].heat_removed_kw
-    # The baseline has settled (and already caps slightly) before the step,
-    # so the question's subtraction isolates the warm water.
-    assert abs(day[event_t - 1].chip_temp_c - day[event_t - 60].chip_temp_c) < 0.5
-    assert 97 <= day[event_t - 1].cap_pct < 100
-    assert 232 <= before <= 238 and 202 <= after <= 208
-    assert 25 <= before - after <= 35          # "about 30 kW"
-    assert day_sum.trips == 0 and 70 <= day_sum.delivered_kwh <= 74
+    day_sc = by_id["warm-water-day"].scenario
+    day, _, day_sum = simulate(day_sc)
+    first_t, second_t = (e.at_s for e in day_sc.events)
+    assert [e.value for e in day_sc.events] == [23, 30]
+    # Settled at 76.6 °C and uncapped before the first step ...
+    cold = day[first_t - 1]
+    assert abs(cold.chip_temp_c - day[first_t - 60].chip_temp_c) < 0.5
+    assert abs(cold.chip_temp_c - 76.6) <= 0.1 and cold.cap_pct == 100
+    # ... the first six degrees are absorbed (82.6 °C, nothing shed) ...
+    before = day[second_t - 1]
+    assert abs(before.chip_temp_c - 82.6) <= 0.1
+    assert before.cap_pct == 100 and before.heat_removed_kw == 240
+    # ... and 30 °C water costs "about 21 kW", caps near 91%.
+    after = day[-1]
+    assert 216 <= after.heat_removed_kw <= 222
+    assert 18 <= before.heat_removed_kw - after.heat_removed_kw <= 24
+    assert 90 <= after.cap_pct <= 92.5
+    first_cap = next(s.t for s in day if s.capping)
+    assert 815 <= first_cap <= 830           # "near t=822"
+    assert day_sum.trips == 0 and 95 <= day_sum.delivered_kwh <= 97.5
 
-    panic, log, panic_sum = simulate(by_id["warm-water-panic"].scenario)
-    assert panic_sum.trips == 3 and 53 <= panic_sum.delivered_kwh <= 57
+    panic_sc = by_id["warm-water-panic"].scenario
+    assert panic_sc.events == day_sc.events
+    panic, log, panic_sum = simulate(panic_sc)
+    # Identical to the coordinated run until the second step bites.
+    assert ([s.chip_temp_c for s in panic[:second_t]]
+            == [s.chip_temp_c for s in day[:second_t]])
+    assert panic_sum.trips == 2 and 84.5 <= panic_sum.delivered_kwh <= 87.5
+    assert panic[-1].heat_removed_kw == 160
     first_trip = next(s.t for s in panic if s.trips > 0)
-    assert 450 <= first_trip <= 460
+    assert 857 <= first_trip <= 867
     # The stagger is said out loud, once, before the first trip line.
     assert sum("staggered" in e.message for e in log) == 1
+
+    # The other two rewritten answers, read off their traces.
+    size, _, size_sum = simulate(by_id["size-the-cdu"].scenario)
+    assert size_sum.capped_seconds == 0 and size[-1].heat_removed_kw == 240
+    assert abs(size[-1].chip_temp_c - 76.6) <= 0.1      # "about 8.4 K" left
+    spare_sc = by_id["no-spare"].scenario
+    spare, _, spare_sum = simulate(spare_sc)
+    fail_t = spare_sc.events[0].at_s
+    assert abs(spare[fail_t - 1].chip_temp_c - 70.6) <= 0.1
+    assert abs(spare[-1].chip_temp_c - 82.4) <= 0.1     # "about 2.6 K" left
+    assert spare_sum.capped_seconds == 0 and spare[-1].sec_flow_lpm == 210
 
 
 def test_running_energy_and_steady_targets_ride_the_trace():

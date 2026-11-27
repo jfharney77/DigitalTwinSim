@@ -1,0 +1,3 @@
+# For scripts/fetch_images.py when the Python at hand has no Pillow.
+# python3 -m venv tools/images/.venv && tools/images/.venv/bin/pip install -r tools/images/requirements.txt
+Pillow>=10

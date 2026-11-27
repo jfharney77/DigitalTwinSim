@@ -105,7 +105,8 @@ export function Instruments({
       </div>
       <Info id="pump-flow" />
       <div className="stat"><span>hottest silicon</span><span>{s ? `${s.chipTempC.toFixed(1)} °C` : "—"}</span></div>
-      {s && <MarginBar value={s.chipTempC} limit={65} label="trip margin" />}
+      {/* 87 °C: chip_trip_c in backend/app/constants.py (an estimate). */}
+      {s && <MarginBar value={s.chipTempC} limit={87} label="trip margin" />}
       <Info id="chip-temp" />
       <div className="stat"><span>{plain ? "speed limit set by the rack controller (IRC) — 100% = no slowdown" : "IRC cap (Integrated Rack Controller; 100% = no slowdown)"}</span><span>{!s ? "—" : capOff ? "off" : `${s.capPct.toFixed(0)}%`}</span></div>
       <div className="stat"><span>{plain ? "banks of computers online" : "banks online"}</span><span>{s ? `${s.groupsOnline}/${s.groupsPresent}` : "—"}</span></div>

@@ -2,13 +2,13 @@ import type { LoopMap, LoopRegion, SimState } from "../types";
 
 // The cooling loop drawn as a circuit: facility plant → heat exchanger
 // → manifolds → tray banks, regions colored by temperature on a fixed
-// 10–80 °C scale (color-blind-safe blue→yellow→red ramp). Dashed flow
+// 10–90 °C scale (color-blind-safe blue→yellow→red ramp). Dashed flow
 // lines animate with pump speed. Clicking a pump toggles a failure;
 // clicking anything else pins its detail card.
 
 const MARGIN = 2.5;
 const T_MIN = 10;
-const T_MAX = 80;
+const T_MAX = 90; // silicon runs to its 87 °C trip
 
 const STOPS: [number, string][] = [
   [0.0, "#2c4fd8"],
@@ -184,7 +184,7 @@ export function LoopView({
           </g>
         );
       })}
-      {/* Fixed color legend, 10–80 °C. */}
+      {/* Fixed color legend, 10–90 °C. */}
       <g>
         {Array.from({ length: 30 }, (_, i) => (
           <rect
@@ -200,9 +200,9 @@ export function LoopView({
           10 °C
         </text>
         <text x={MARGIN + 60} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
-          80 °C
+          90 °C
         </text>
-        {/* Own line: on one row it ran into the "80 °C" end label. */}
+        {/* Own line: on one row it ran into the "90 °C" end label. */}
         <text x={W - MARGIN} y={H + 10.2} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
           FACILITY (left) ↔ RACK (right) · click a pump to fail it
         </text>

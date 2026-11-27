@@ -34,10 +34,16 @@ def run(scenario: Scenario):
     return simulate(scenario)
 
 
-# Scenario-driven: no step index or phase order to check, but the tick has to
-# advance and the same scenario has to give the same trace. The conservation
-# identities below are this app's own.
-PROFILE = TraceProfile()
+# Scenario-driven: one state per tick and no narrative phases, which the
+# profile says out loud. What it does check on every tick: the named clock
+# advances, and the map-colouring field paints exactly the map's regions — no
+# id the map does not draw, no region left grey.
+PROFILE = TraceProfile(
+    no_phases="per-tick physics trace: one state per timestep, no narrative phases",
+    anatomy=ANATOMY,
+    painted=("region_temps",),
+    clock="t",
+)
 
 
 def test_trace_invariants():

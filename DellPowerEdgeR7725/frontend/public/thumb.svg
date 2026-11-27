@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeR7725 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="58.2" y="146.2" width="203.5" height="13.9" rx="2" fill="#e36a5c"/>
+<rect x="58.2" y="76.9" width="69.4" height="27.8" rx="2" fill="#4f9cf0"/>
+<rect x="132.2" y="76.9" width="69.4" height="27.8" rx="2" fill="#4f9cf0"/>
+<rect x="224.8" y="82.7" width="37" height="49.7" rx="2" fill="#5b6878"/>
+<rect x="58.2" y="49.1" width="69.4" height="23.1" rx="2" fill="#9b7bea"/>
+<rect x="132.2" y="49.1" width="69.4" height="23.1" rx="2" fill="#9b7bea"/>
+<rect x="58.2" y="109.2" width="143.4" height="9.2" rx="2" fill="#5cc8e8"/>
+<rect x="206.2" y="49.1" width="13.9" height="83.2" rx="2" fill="#35b8a6"/>
+<rect x="224.8" y="49.1" width="37" height="28.9" rx="2" fill="#9b7bea"/>
+<rect x="58.2" y="30.6" width="69.4" height="13.9" rx="2" fill="#9b7bea"/>
+<rect x="132.2" y="30.6" width="69.4" height="13.9" rx="2" fill="#9b7bea"/>
+<rect x="58.2" y="123.1" width="37" height="16.2" rx="2" fill="#e0a33a"/>
+<rect x="99.9" y="123.1" width="37" height="16.2" rx="2" fill="#e0a33a"/>
+<rect x="224.8" y="30.6" width="37" height="13.9" rx="2" fill="#9b7bea"/>
+<rect x="141.5" y="123.1" width="27.8" height="16.2" rx="2" fill="#35b8a6"/>
+<rect x="173.9" y="123.1" width="27.8" height="16.2" rx="2" fill="#9aa7b5"/>
+</g>
+</svg>

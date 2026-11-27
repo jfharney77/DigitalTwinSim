@@ -56,7 +56,10 @@ CATALOG: list[CatalogCategory] = [
                     "maximum and said these displays pass over 300 tests. "
                     "Until 2024 the processor was a separate module; the "
                     "monitors that went on sale in January 2026 carry the "
-                    "same logic inside a MediaTek scaler."
+                    "same logic inside a MediaTek scaler. TFTCentral's "
+                    "review of the ASUS model found a 75 to 360 Hz range "
+                    "on the launch firmware and 'the full intended 1 – "
+                    "360Hz VRR range' after firmware 1.1.4."
                 ),
             ),
             CatalogOption(
@@ -109,9 +112,14 @@ CATALOG: list[CatalogCategory] = [
                     "module. It gave NVIDIA control of the whole range "
                     "and of overdrive, and TFTCentral describes it as "
                     "expensive. It is drawn dashed on the map and no "
-                    "trace step lights it. Details of the module's "
-                    "internals were not confirmed from a source opened "
-                    "for this twin."
+                    "trace step lights it. PC Perspective's 2015 "
+                    "measurements describe one thing it did that a "
+                    "plain scaler did not: with 'a local frame buffer' "
+                    "and its own logic it re-scanned the panel when "
+                    "frames came slower than the panel's minimum. "
+                    "AnandTech's 2024 article on the module could not "
+                    "be read (the site has closed), so nothing else "
+                    "about its internals is stated here."
                 ),
             ),
         ],
@@ -143,13 +151,20 @@ CATALOG: list[CatalogCategory] = [
                 name="The floor: 48 Hz in this twin",
                 summary="Illustrative. The longest the panel is left between scans, 20.8 ms.",
                 details=(
-                    "No minimum refresh rate was found for the "
-                    "scaler-integrated G-SYNC monitors. NVIDIA's 2019 "
-                    "figure of 1 Hz for processor-based displays "
-                    "describes what the display accepts, which is not "
-                    "necessarily how long the panel is physically left "
-                    "unrefreshed. The twin uses 48 Hz so that the "
-                    "below-range case can be shown."
+                    "This is not the January 2026 monitors' figure. "
+                    "TFTCentral's review of the ASUS model reports a "
+                    "variable refresh range of 75 to 360 Hz on the "
+                    "launch firmware and 1 to 360 Hz since firmware "
+                    "1.1.4, in line with NVIDIA's 2019 statement that "
+                    "displays with its processors run from 1 Hz. That "
+                    "is what the monitor accepts from the driver. How "
+                    "long the panel inside is physically left between "
+                    "scans is not published, and that hold limit is "
+                    "what the twin's 48 Hz stands for, so that the "
+                    "below-range case can be shown. The 48 is also "
+                    "unrelated to the 48 frames-a-second lower limit "
+                    "for Pulsar that TFTCentral says NVIDIA considered "
+                    "and dropped; Pulsar's lowest setting stays 75."
                 ),
             ),
             CatalogOption(
@@ -160,9 +175,11 @@ CATALOG: list[CatalogCategory] = [
                     "A range whose maximum is at least twice its minimum "
                     "can show any frame slower than the minimum by "
                     "scanning it twice, because twice the frame rate is "
-                    "still inside the range. NVIDIA states the 2.4 to 1 "
-                    "requirement but not that reasoning; the link to "
-                    "frame repetition is the twin's reading."
+                    "still inside the range. NVIDIA's stated reason for "
+                    "the 2.4 to 1 requirement is that the monitor 'can "
+                    "operate in VRR at any game frame rate'; it does not "
+                    "name frame repetition as the means, and that link "
+                    "is the twin's reading."
                 ),
             ),
         ],
@@ -190,8 +207,20 @@ CATALOG: list[CatalogCategory] = [
                     "interval from the last and spaces repeats evenly "
                     "inside it. In the trace that makes 13 repeat scans "
                     "for 8 slow frames, and one frame waits 1.39 ms. The "
-                    "rule is the twin's own; real implementations are "
-                    "not published."
+                    "rule is the twin's own, and NVIDIA publishes none. "
+                    "The one measurement found, PC Perspective's of a "
+                    "G-SYNC module in 2015, agrees in part: the module "
+                    "paced its repeats 'centered within the incoming "
+                    "frames' and tried to avoid 'a frame incoming during "
+                    "a redraw'. It disagrees on the count: doubling "
+                    "began near 37 frames a second, and on a 30 to 144 "
+                    "Hz monitor a frame at 14 frames a second was drawn "
+                    "four times where three would fit. On the January "
+                    "2026 monitors TFTCentral reports that since "
+                    "firmware 1.1.4 the driver uses no LFC 'at any "
+                    "frame rate'; on the launch firmware LFC below 75 "
+                    "frames a second re-armed Pulsar and caused ghost "
+                    "images."
                 ),
             ),
             CatalogOption(
@@ -239,7 +268,12 @@ CATALOG: list[CatalogCategory] = [
                     "Every frame that waited in the trace arrived while "
                     "a scan was under way; with V-SYNC off each would be "
                     "switched in at that moment instead. The twin "
-                    "reports that count beside the wait."
+                    "reports that count beside the wait. NVIDIA added "
+                    "the option in driver 353.06 on 31 May 2015: with "
+                    "V-SYNC off, G-SYNC is disabled above the monitor's "
+                    "maximum, which in NVIDIA's words will 'reintroduce "
+                    "tearing' and improve input latency 'ever so "
+                    "slightly'."
                 ),
             ),
             CatalogOption(
@@ -249,10 +283,15 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "A limiter holds the game a few frames a second "
                     "below the panel's maximum, so every frame arrives "
-                    "after the previous scan has finished. Blur Busters' "
-                    "G-SYNC guide is the usual reference for this "
-                    "advice; it was read second-hand for this twin. The "
-                    "trace does not include a capped step."
+                    "after the previous scan has finished. NVIDIA's "
+                    "latency guide describes its own version: with "
+                    "G-SYNC, V-SYNC on and Reflex or Ultra Low Latency "
+                    "Mode, the driver 'will automatically cap the "
+                    "framerate below the refresh rate'. Blur Busters' "
+                    "G-SYNC 101 guide is the usual reference for a "
+                    "manual cap and for how far below; it refused the "
+                    "request again (HTTP 403) and no figure is quoted "
+                    "from it. The trace does not include a capped step."
                 ),
             ),
         ],
@@ -317,11 +356,20 @@ CATALOG: list[CatalogCategory] = [
                     "pulse width and amplitude are adjusted, with an "
                     "extra compensation pulse during rapid changes, to "
                     "keep brightness steady. By default it works from 90 "
-                    "frames a second to the maximum; TFTCentral reports "
-                    "a setting that lowers this to 75. NVIDIA's 'over "
-                    "1,000 Hz' effective motion clarity is its own "
-                    "claim. The twin models only the duty: on-time is a "
-                    "quarter of each strobed interval."
+                    "frames a second to the maximum (NVIDIA). TFTCentral "
+                    "describes the same setting as the rate Pulsar turns "
+                    "off at, so that at 90 it is active from 91, and "
+                    "reports that it can be lowered to 75 and no "
+                    "further. NVIDIA's 'over 1,000 Hz' effective motion "
+                    "clarity is its own claim. NVIDIA has updated the "
+                    "monitors' firmware since launch: 1.1.4 added a "
+                    "fixed 60 Hz strobing mode, and 1.1.8 was the "
+                    "newest version in the text of its update page in "
+                    "November 2026 (trade press reports a 1.1.10 from "
+                    "September 2026, seen only in search excerpts). The "
+                    "twin models only the duty: on-time is a quarter of "
+                    "each strobed interval, and it strobes at exactly "
+                    "90 frames a second, following NVIDIA's wording."
                 ),
             ),
             CatalogOption(
@@ -405,7 +453,10 @@ CATALOG: list[CatalogCategory] = [
                     "first of the next, until the next frame is ready. "
                     "This is a general description of how variable "
                     "refresh is signalled, not a quotation from a source "
-                    "opened for this twin."
+                    "opened for this twin. VESA's 2014 announcement, "
+                    "which added Adaptive-Sync to DisplayPort 1.2a, says "
+                    "only that it lets the display 'dynamically match a "
+                    "GPU's rendering rate, on a frame-by-frame basis'."
                 ),
             ),
             CatalogOption(
@@ -415,7 +466,10 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "NVIDIA's validated list includes televisions, and "
                     "TFTCentral notes that the scaler-integrated ASUS "
-                    "Pulsar monitor has two HDMI 2.1 ports."
+                    "Pulsar monitor has two HDMI 2.1 ports, limited to "
+                    "120 Hz when it was reviewed. The HDMI body's page "
+                    "describes the feature as the source 'waiting until "
+                    "the next frame is ready to transport it'."
                 ),
             ),
         ],
@@ -448,10 +502,11 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "G-SYNC Compatible support began with the GTX "
                     "10-series in 2019 (NVIDIA). TFTCentral reports that "
-                    "Pulsar currently works only with GeForce GPUs. A "
-                    "G-SYNC Compatible monitor is a standard "
-                    "variable-refresh display and is not tied to NVIDIA "
-                    "in the other direction."
+                    "Pulsar currently works only with GeForce GPUs, and "
+                    "that plain variable refresh on the Pulsar monitor "
+                    "also works from an AMD GPU. A G-SYNC Compatible "
+                    "monitor is a standard variable-refresh display and "
+                    "is not tied to NVIDIA in the other direction."
                 ),
             ),
         ],

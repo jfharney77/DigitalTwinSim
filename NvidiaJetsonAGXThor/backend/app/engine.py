@@ -26,8 +26,15 @@ which inference is offloaded to a faster remote GPU. That ledger takes two
 hops (out and back) and overruns, and ``offloaded_total_us(round_trip)``
 makes the boundary explicit: it fits exactly when the round trip is at or
 below ``break_even_round_trip_us()``. The unique longest dwell is the
-vision-language stage on the module's own GPU: the honest cost of keeping
-the loop on the robot is that the module is slower than a server.
+action-head stage on the module's own GPU: the honest cost of keeping the
+loop on the robot is that the module is slower than a server.
+
+The 41 ms of on-board inference and its split (about 15 ms of backbone,
+26 ms of action head) follow the FlashRT project's published GR00T N1.6
+timings on Jetson AGX Thor, an independent engine, not NVIDIA's stack.
+NVIDIA's own figures for the same hardware are different and the copy
+states them: 92 ms for N1.6 with TensorRT, 35.6 ms for N1.7 with TensorRT
+and mixed NVFP4.
 """
 
 from __future__ import annotations
@@ -47,11 +54,13 @@ ACTIONS_PER_CHUNK = 16
 ENVELOPE_MIN_W = 40
 ENVELOPE_MAX_W = 130
 
-#: The counterfactual's remote inference time (about 76 Hz on a desktop RTX
-#: 5090, an independent forum measurement), split in the same proportion
-#: the twin splits the on-board time. Illustrative split.
-REMOTE_REASON_US = 7_600
-REMOTE_ACT_US = 5_400
+#: The counterfactual's remote inference time: 13 ms, rounded from the same
+#: independent measurement on a desktop RTX 5090 (12.53 ms at an action
+#: horizon of 16, 13.08 ms at 50). No stage breakdown is published for the
+#: RTX 5090, so it is split in the proportion of the on-board stages
+#: (15 : 26). Illustrative split.
+REMOTE_REASON_US = 4_800
+REMOTE_ACT_US = 8_200
 #: Compressing the camera images before the uplink, and unpacking the
 #: reply after the downlink. Illustrative.
 ENCODE_US = 3_000
@@ -63,10 +72,20 @@ ROUND_TRIP_US = 30_000
 #: Stages that are model inference: the ones offloading would move.
 INFERENCE_PHASES = ("reason", "act")
 
-#: Power caps the arithmetic block tabulates. 130 and 120 correspond to the
-#: reported stock modes (MAXN, 120W); the rest are illustrative caps inside
-#: NVIDIA's 40-130 W range.
+#: Power caps the arithmetic block tabulates. 120, 90 and 70 are the power
+#: budgets of NVIDIA's stock nvpmodel modes for the T5000 (Jetson Linux
+#: 38.4 and 39.2; 38.2 had only MAXN and 120W). MAXN has no power budget;
+#: the twin files it under the module's 130 W ceiling. 40 W is the bottom
+#: of NVIDIA's stated range and has no stock mode. The work times are the
+#: twin's cap model in every row, not NVIDIA's.
 POWER_CAPS_W = (130, 120, 90, 70, 40)
+
+_CAP_SOURCES = {
+    130: "MAXN (NVIDIA stock mode 0: unconstrained, no power budget; 130 W is the module's stated ceiling)",
+    120: "120W (NVIDIA stock mode 1, the default)",
+    90: "90W (NVIDIA stock mode 2)",
+    70: "70W (NVIDIA stock mode 3)",
+}
 
 
 def _work_stages() -> list[dict]:
@@ -252,68 +271,93 @@ def _work_stages() -> list[dict]:
                     "given, such as put the cup on the shelf, and works out "
                     "what the scene means for that task. This model is very "
                     "large, and it runs on the module's own graphics "
-                    "processor, inside the robot. That takes 24 thousandths "
-                    "of a second, nearly half the time available, and it is "
-                    "the longest stage in the loop. A big computer in a "
-                    "server room would do it about three times faster. The "
-                    "robot does it here anyway, because asking that "
+                    "processor, inside the robot. That takes 15 thousandths "
+                    "of a second, and the second half of the model, which "
+                    "comes next, takes longer still. A big computer in a "
+                    "server room would do both about three times faster. "
+                    "The robot does them here anyway, because asking that "
                     "computer would mean sending the pictures out over a "
                     "radio link and waiting for the answer to come back, "
                     "and that wait is longer than the time the faster "
-                    "computer saves. The module draws its highest power "
-                    "here, and the fan runs."
+                    "computer saves. These times were measured by an "
+                    "independent developer using his own software. NVIDIA's "
+                    "own published software has been slower on this model: "
+                    "92 thousandths of a second for both halves, which "
+                    "would not fit this loop at all. The module draws its "
+                    "highest power here, and the fan runs."
                 ),
                 plain=(
                     "The first half of the vision-language-action model "
                     "runs on the module's Blackwell GPU: a vision-language "
                     "backbone reads the camera images and the instruction "
                     "and produces a compact description of what matters. "
-                    "This is the longest stage, 24,000 µs, almost half the "
-                    "period. It is the price of keeping the loop on the "
-                    "robot, since a server GPU would be about three times "
-                    "faster. The offloaded column shows why the robot pays "
-                    "it: sending the images out costs 3 ms to compress and "
-                    "half of a 30 ms round trip before the remote GPU even "
-                    "starts. Module power peaks at 118 W (illustrative)."
+                    "It takes 15,000 µs; the action head that follows takes "
+                    "26,000. Together they are 41 ms, the price of keeping "
+                    "the loop on the robot, since a server GPU would be "
+                    "about three times faster. Those times come from an "
+                    "independent engine, FlashRT, not from NVIDIA: NVIDIA's "
+                    "own repository reports 92 ms for the same model "
+                    "(GR00T N1.6) on Thor with TensorRT, which would not "
+                    "fit a 50 ms period, and 35.6 ms for the newer N1.7. "
+                    "The offloaded column shows why the robot pays the "
+                    "price: sending the images out costs 3 ms to compress "
+                    "and half of a 30 ms round trip before the remote GPU "
+                    "even starts. Module power peaks at 118 W "
+                    "(illustrative)."
                 ),
                 standard=(
-                    "The honest cost of the idea. The model's first part, a "
-                    "vision-language backbone (what NVIDIA's GR00T papers "
-                    "call System 2), reads the frames and the instruction "
-                    "on the module's Blackwell GPU and emits the features "
-                    "the action head will use. It takes 24,000 µs here, "
-                    "nearly half the period. That figure and the next "
-                    "stage's 17,000 µs add up to 41 ms, which is what an "
-                    "independent post on NVIDIA's developer forum measured "
-                    "for GR00T N1.6 on Jetson AGX Thor; the split between "
-                    "the two parts is illustrative. The same post measured "
-                    "a desktop RTX 5090 at about 76 to 80 Hz, roughly "
-                    "three times faster. So the module is the slow option "
-                    "for this stage, and the offloaded column shows why it "
-                    "is still the right one: the counterfactual spends "
+                    "The first half of the honest cost. The model's first "
+                    "part, a vision-language backbone (what the GR00T N1 "
+                    "paper calls System 2), reads the frames and the "
+                    "instruction on the module's Blackwell GPU and emits "
+                    "the features the action head will use. It takes "
+                    "15,000 µs here. That figure and the next stage's "
+                    "26,000 µs add up to 41 ms, which is what an "
+                    "independent developer posted on NVIDIA's developer "
+                    "forum for GR00T N1.6 on Jetson AGX Thor at an action "
+                    "horizon of 16. His project, FlashRT, publishes the "
+                    "breakdown: 6.0 ms of vision encoder and 8.8 ms of "
+                    "language model, then 26 ms of action head; the twin "
+                    "rounds the first two to 15,000 µs. The same post gives "
+                    "a desktop RTX 5090 12.5 to 13.1 ms (76 to 80 Hz), "
+                    "roughly three times faster. This is not NVIDIA's "
+                    "figure, and NVIDIA's own are different. Its "
+                    "Isaac-GR00T repository reports 92 ms (10.9 Hz) for "
+                    "N1.6 on Thor with TensorRT, 38 ms of it backbone, "
+                    "which would not fit this 50 ms period; for the "
+                    "current N1.7 it reports 35.6 ms (about 28 Hz) on Thor "
+                    "in MAXN with TensorRT and mixed NVFP4, which would. "
+                    "FlashRT is an engine of hand-written CUDA kernels, not "
+                    "NVIDIA's stack. Either way the module is the slow "
+                    "option, and the offloaded column shows why it is "
+                    "still the right one: the counterfactual spends "
                     "3,000 µs compressing the images and 15,000 µs on the "
-                    "uplink before the remote GPU's 7,600 µs, and has "
+                    "uplink before the remote GPU's 4,800 µs, and has "
                     "already used more time than the module did. Module "
                     "power peaks at 118 W (illustrative), inside NVIDIA's "
                     "130 W ceiling."
                 ),
                 technical=(
-                    "VLM backbone (System 2) on the Blackwell GPU: 24,000 "
-                    "µs, the unique max dwell. With the action head, 41 ms "
-                    "total, matching an independent forum measurement of "
-                    "GR00T N1.6 on Thor; split illustrative. "
+                    "VLM backbone (System 2) on the Blackwell GPU: 15,000 "
+                    "µs (FlashRT's published 6.0 ms SigLIP + 8.8 ms LLM, "
+                    "rounded). With the action head, 41 ms total: an "
+                    "independent engine's GR00T N1.6 figure on Thor at "
+                    "T=16, not NVIDIA's. NVIDIA's Isaac-GR00T repository: "
+                    "N1.6 on Thor 92 ms with TensorRT (backbone 38 ms); "
+                    "N1.7 on Thor 35.6 ms, MAXN, TensorRT + mixed NVFP4. "
                     "Counterfactual stage: 3,000 encode + 15,000 uplink + "
-                    "7,600 remote = 25,600 µs, 1 hop. 118 W (illustrative). "
-                    "Cumulative 28,000 µs."
+                    "4,800 remote = 22,800 µs, 1 hop. 118 W (illustrative). "
+                    "Cumulative 19,000 µs."
                 ),
                 expert=(
-                    "VLM backbone on-module, 24,000 µs, max dwell. CF: "
-                    "25,600 µs, 1 hop. Cum. 28,000."
+                    "VLM backbone on-module, 15,000 µs (third-party "
+                    "engine; NVIDIA's own N1.6: 38 of 92 ms). CF: 22,800 "
+                    "µs, 1 hop. Cum. 19,000."
                 ),
             ),
             active_regions=["gpu", "lpddr5x", "fan"],
             cf_regions=["wifi", "round-trip", "remote-gpu"],
-            us=24_000, watts=118, cost=5,
+            us=15_000, watts=118, cost=4,
             cf_us=ENCODE_US + ROUND_TRIP_US // 2 + REMOTE_REASON_US,
         ),
         dict(
@@ -328,8 +372,10 @@ def _work_stages() -> list[dict]:
                     "fraction of a second. It starts from random noise and "
                     "refines it in a few passes until a smooth motion "
                     "appears, a little like a sculptor roughing out a shape "
-                    "and then tidying it. This takes 17 thousandths of a "
-                    "second on the same graphics processor. Forty-five of "
+                    "and then tidying it. This takes 26 thousandths of a "
+                    "second on the same graphics processor, more than half "
+                    "the time available, and it is the longest stage in "
+                    "the loop. Forty-five of "
                     "the fifty are now used. In the other version of this "
                     "trip, where the model lives on a far-away computer, "
                     "the answer is still on its way back at this point and "
@@ -339,24 +385,33 @@ def _work_stages() -> list[dict]:
                     "The second half of the model, the action head, turns "
                     "the backbone's output and the joint state into "
                     "motion: a chunk of 16 future joint targets, produced "
-                    "by a few denoising passes on the GPU. 17,000 µs "
-                    "(illustrative split of the measured 41 ms). The "
+                    "by a few denoising passes on the GPU. This is the "
+                    "longest stage, 26,000 µs, more than half the period "
+                    "(an independent engine's published figure, not "
+                    "NVIDIA's). The "
                     "running total is 45,000 of 50,000 µs. In the offloaded "
                     "column the reply is still crossing the downlink: that "
                     "ledger reaches 51,000 µs at this stage, past the "
                     "period, and its deadline counter turns to 1."
                 ),
                 standard=(
+                    "The honest cost of the idea, and the longest stage. "
                     "The model's second part, the action head (System 1 in "
-                    "the GR00T papers), takes the backbone's features and "
+                    "the GR00T N1 paper), takes the backbone's features and "
                     "the joint state and produces an action chunk: 16 "
-                    "consecutive joint targets, refined from noise in a "
-                    "few denoising passes of a diffusion transformer. It "
-                    "costs 17,000 µs on the GPU, bringing the on-robot "
-                    "total to 45,000 µs. The chunk matters for timing. "
-                    "Sixteen targets cover more than one period, so the "
-                    "joint drives always hold targets a little into the "
-                    "future. Now read the offloaded column: 5,400 µs of "
+                    "consecutive joint targets, refined from noise in four "
+                    "denoising passes of a diffusion transformer (the "
+                    "paper's figures). It costs 26,000 µs on the GPU, more "
+                    "than half the period: FlashRT's published time for "
+                    "N1.6's 32-layer action head at four steps on Thor. "
+                    "NVIDIA's own table for the same model on Thor gives "
+                    "the action head 49 ms with TensorRT. The on-robot "
+                    "total is 45,000 µs. The chunk matters for timing. "
+                    "Sixteen targets cover more than one period (the "
+                    "twin's reading), so the joint drives always hold "
+                    "targets a little into the future. The current GR00T "
+                    "N1.7 predicts 40 actions per call. Now read the "
+                    "offloaded column: 8,200 µs of "
                     "remote inference, 15,000 µs of downlink and 1,000 µs "
                     "to unpack put that ledger at 51,000 µs, past the "
                     "50,000 µs period. Its deadline counter turns to 1 "
@@ -364,22 +419,24 @@ def _work_stages() -> list[dict]:
                     "counters still read zero."
                 ),
                 technical=(
-                    "Action head (System 1): diffusion transformer, a few "
-                    "denoising steps, emits a 16-action chunk. 17,000 µs "
-                    "(illustrative split), cumulative 45,000 µs, 112 W "
-                    "(illustrative). Counterfactual stage: 5,400 remote + "
-                    "15,000 downlink + 1,000 decode = 21,400 µs; "
+                    "Action head (System 1): diffusion transformer, 4 "
+                    "denoising steps, emits a 16-action chunk. 26,000 µs, "
+                    "the unique max dwell (FlashRT's published DiT time "
+                    "for N1.6 on Thor; NVIDIA's own table: 49 ms with "
+                    "TensorRT), cumulative 45,000 µs, 112 W "
+                    "(illustrative). Counterfactual stage: 8,200 remote + "
+                    "15,000 downlink + 1,000 decode = 24,200 µs; "
                     "cumulative 51,000 µs > period; cfDeadlinesMissed = 1, "
                     "cfNetworkHops = 2."
                 ),
                 expert=(
-                    "Action head, 16-action chunk, 17,000 µs, cum. 45,000. "
-                    "CF cum. 51,000: missed, 2 hops."
+                    "Action head, 16-action chunk, 26,000 µs, max dwell, "
+                    "cum. 45,000. CF cum. 51,000: missed, 2 hops."
                 ),
             ),
             active_regions=["gpu", "lpddr5x", "fan"],
             cf_regions=["remote-gpu", "round-trip", "wifi"],
-            us=17_000, watts=112, cost=4,
+            us=26_000, watts=112, cost=5,
             cf_us=REMOTE_ACT_US + ROUND_TRIP_US // 2 + DECODE_US,
         ),
         dict(
@@ -506,7 +563,7 @@ _SLACK = dict(
             "runs out. Add up all eight stages and you get exactly fifty "
             "thousandths of a second, with nothing unaccounted for. Over "
             "this one trip the module used about five joules of energy, "
-            "an average of roughly 104 watts. Turn the module's power "
+            "an average of roughly 103 watts. Turn the module's power "
             "limit down to save battery and the AI steps take longer, so "
             "the robot must loop more slowly. Meanwhile the version with "
             "the far-away computer finished four thousandths of a second "
@@ -515,11 +572,14 @@ _SLACK = dict(
         plain=(
             "What is left of the period is slack: 2,000 µs, the margin "
             "that absorbs a stage running long. The eight stages sum to "
-            "exactly 50,000 µs. Energy for the cycle is 5.2165 joules, an "
-            "average of about 104 W, inside NVIDIA's 130 W ceiling "
+            "exactly 50,000 µs. Energy for the cycle is 5.1625 joules, an "
+            "average of about 103 W, inside NVIDIA's 130 W ceiling "
             "(stage watts illustrative). A lower power cap stretches "
             "inference and lowers the rate the loop can hold; the table "
-            "beside the counters works that out. The offloaded ledger "
+            "beside the counters works that out with a simple model of "
+            "the twin's own. NVIDIA's real power modes (MAXN, 120W, 90W "
+            "and 70W) work differently, by capping clocks and switching "
+            "off cores. The offloaded ledger "
             "ended at 54,000 µs: two hops, 4,000 µs late."
         ),
         standard=(
@@ -528,25 +588,38 @@ _SLACK = dict(
             "absorbs a stage running long, and four percent is thin; a "
             "builder who wanted more would shorten the model or lengthen "
             "the period. The ledger closes exactly: eight durations, "
-            "50,000 µs. The energy ledger closes too: 5,216,500 µJ this "
-            "cycle, an average of 104.33 W, inside NVIDIA's 40 to 130 W "
+            "50,000 µs. The energy ledger closes too: 5,162,500 µJ this "
+            "cycle, an average of 103.25 W, inside NVIDIA's 40 to 130 W "
             "range (the per-stage watts are illustrative). That is the "
             "second lesson. Cap the module lower to spare the battery and "
             "the same joules take longer, so the highest rate the loop "
             "can hold falls; the power table shows the twin's arithmetic "
-            "for it. The offloaded ledger finished at 54,000 µs, 4,000 µs "
+            "for it. The table's model is the twin's and NVIDIA's "
+            "documentation contradicts it in one row. Jetson Linux "
+            "ships four modes for the T5000: MAXN, 120W (the default), "
+            "90W and 70W. They cap clock frequencies and take cores "
+            "offline. The 120W mode limits the GPU to 1,386 MHz against "
+            "1,575 MHz in MAXN, so GPU-bound inference would be slower "
+            "in the default mode than in MAXN, where the twin's model "
+            "shows no change; with 2,000 µs of slack, that could cost "
+            "the 20 Hz loop its deadline. NVIDIA also calls MAXN "
+            "experimental and advises against long heavy workloads in "
+            "it. The offloaded ledger finished at 54,000 µs, 4,000 µs "
             "late after two hops. It would fit only if the round trip "
             "were 26,000 µs or less."
         ),
         technical=(
             "Slack = period - work = 2,000 µs (4%), derived. Sum of "
-            "durations = 50,000 µs exactly. Energy 5,216,500 µJ, average "
-            "104.33 W (stage watts illustrative; envelope 40-130 W, "
-            "NVIDIA). Counterfactual: 54,000 µs, 2 hops, 4,000 µs "
-            "overrun; break-even round trip 26,000 µs."
+            "durations = 50,000 µs exactly. Energy 5,162,500 µJ, average "
+            "103.25 W (stage watts illustrative; envelope 40-130 W, "
+            "NVIDIA). Cap table is the twin's model; NVIDIA's nvpmodel "
+            "modes (MAXN, 120W default, 90W, 70W) cap clocks and cores: "
+            "120W holds the GPU to 1,386 MHz vs 1,575 MHz in MAXN, which "
+            "the model does not show. Counterfactual: 54,000 µs, 2 hops, "
+            "4,000 µs overrun; break-even round trip 26,000 µs."
         ),
         expert=(
-            "Slack 2,000 µs, derived. Σ = 50,000 µs. 5.2165 J, 104.33 W "
+            "Slack 2,000 µs, derived. Σ = 50,000 µs. 5.1625 J, 103.25 W "
             "avg. CF +4,000 µs, 2 hops; break-even RTT 26,000 µs."
         ),
     ),
@@ -634,10 +707,8 @@ def power_modes() -> list[PowerModeRow]:
                 work_us=w,
                 fits_period=w <= PERIOD_US,
                 max_rate_hz=round(1_000_000 / w, 2),
-                source=(
-                    "MAXN (reported stock mode)" if cap == 130
-                    else "120W (reported stock mode)" if cap == 120
-                    else "illustrative cap"
+                source=_CAP_SOURCES.get(
+                    cap, "illustrative cap (bottom of NVIDIA's range; no stock mode)"
                 ),
             )
         )

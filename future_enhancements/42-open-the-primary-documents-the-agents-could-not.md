@@ -2,7 +2,7 @@
 
 - **Category:** Content and provenance
 - **Effort:** medium (about a week)
-- **Status:** partly built 2026-11-25 — five twins re-verified against primary documents (Kyber 800 VDC, RTX 5090, IGX, Quantum-X Photonics, NIM), each with a `VERIFICATION.md`. The other fifteen NVIDIA twins and the Dell rounds have not had a pass.
+- **Status:** built for the NVIDIA twins 2026-11-27 — all twenty re-verified against primary documents, each with a `VERIFICATION.md`. Every pass found misattributed or unsupported sentences; three changed trace numbers (RTX 5090, DLSS, Jetson AGX Thor). The sixty Dell twins from the November rounds have not had a pass.
 
 ## Problem
 

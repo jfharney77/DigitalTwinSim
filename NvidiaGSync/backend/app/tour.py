@@ -247,7 +247,12 @@ def build_tour(anatomy: ChainAnatomy) -> Tour:
                     "eight slow frames. A redraw cannot be interrupted, "
                     "so once a new frame arrived in the middle of one "
                     "and had to wait just over a millisecond. The "
-                    "display waits for the GPU, but not for ever."
+                    "display waits for the GPU, but not for ever. The "
+                    "twenty milliseconds is this twin's own figure: a "
+                    "reviewer reports that the 2026 monitors accept "
+                    "frames as slow as one a second, and how often the "
+                    "screen inside them is really redrawn is not "
+                    "published."
                 ),
                 standard=(
                     "Below the panel's minimum refresh the display "
@@ -260,11 +265,17 @@ def build_tour(anatomy: ChainAnatomy) -> Tour:
                     "a repeat and waits 1.39 ms. That wait is counted "
                     "apart from the hero counters, which cover frames "
                     "inside the range. This is the step the trace dwells "
-                    "on longest."
+                    "on longest. The floor and the placement rule are "
+                    "the twin's. TFTCentral reports that the 2026 Pulsar "
+                    "monitors offer the driver 1 to 360 Hz since firmware "
+                    "1.1.4, and PC Perspective's 2015 measurements of a "
+                    "G-SYNC module show more repeats than this rule "
+                    "makes."
                 ),
                 expert=(
-                    "Below floor (48 Hz, illustrative): LFC, 13 repeats, "
-                    "1 collision, 1.39 ms."
+                    "Below floor (48 Hz, illustrative; shipped range 1 "
+                    "to 360 Hz per TFTCentral): LFC, 13 repeats, 1 "
+                    "collision, 1.39 ms."
                 ),
             ),
             camera=frame("scaler", "tcon", "panel", "backlight", pad=2.0),

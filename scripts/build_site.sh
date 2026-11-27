@@ -54,6 +54,17 @@ for d in Learn CustomerSetup scenarios; do
   (cd "$d" && tar cf - --exclude=tests --exclude=scripts --exclude=__pycache__ --exclude='*.py' .) | (cd "$SITE/$d" && tar xf -)
 done
 cp components.json "$SITE/components.json" 2>/dev/null || true
+# index.html shows each component's thumbnail by the repo-relative path
+# components.json gives it; copy those files to the same paths, so the page is
+# identical in both layouts and a component that was not built still has one.
+python3 - "$SITE" <<'PY'
+import json, os, shutil, sys
+for c in json.load(open("components.json"))["components"]:
+    src = (c.get("thumbnail") or {}).get("src")
+    if src and os.path.isfile(src):
+        os.makedirs(os.path.dirname(os.path.join(sys.argv[1], src)), exist_ok=True)
+        shutil.copyfile(src, os.path.join(sys.argv[1], src))
+PY
 cp scripts/static/twin-hosted.js "$SITE/twin-hosted.js"
 touch "$SITE/.nojekyll"
 

@@ -44,15 +44,21 @@ CATALOG: list[CatalogCategory] = [
                     "The configuration NVIDIA announced on October 28, 2025: "
                     "two DRIVE AGX Thor in-vehicle computers, 14 cameras, "
                     "nine radars, one lidar and 12 ultrasonics, running "
-                    "DriveOS. NVIDIA says it makes any vehicle level 4 "
+                    "DriveOS. An NVIDIA blog post of September 10, 2026 "
+                    "gives the same counts with three lidars; the twin "
+                    "keeps the release's one. In September 2026 NVIDIA "
+                    "renamed DRIVE Hyperion to NVIDIA Hyperion. NVIDIA says "
+                    "the configuration makes any vehicle level 4 "
                     "ready. Level 4, on the SAE scale of driving automation, "
                     "means the system drives without expecting a human to "
                     "take over inside its approved operating area. That is "
                     "why the design carries two computers: with no driver "
                     "to fall back on, the fallback has to be on board. "
                     "NVIDIA's own product page calls the compute and "
-                    "sensors redundant. It does not publish how the two "
-                    "computers share or pass control."
+                    "sensors redundant, and the September 2026 post says "
+                    "the design supports fail-operational driving if a "
+                    "sensor or compute component fails. NVIDIA does not "
+                    "publish how the two computers share or pass control."
                 ),
             ),
             CatalogOption(
@@ -106,12 +112,22 @@ CATALOG: list[CatalogCategory] = [
                     "vision-language-action models, the large neural "
                     "networks current driving software uses. On safety, "
                     "NVIDIA's Halos page states that the Thor-X SoC is "
-                    "assessed as ASIL D conformant. An NVIDIA brief for its "
-                    "industrial IGX product, read only from a search "
-                    "excerpt, gives the Thor SoC as meeting ASIL B for "
-                    "random hardware faults; the two statements may cover "
-                    "different things and this twin does not reconcile "
-                    "them."
+                    "assessed as ASIL D conformant, without saying which "
+                    "part of ISO 26262 that covers. The standard grades "
+                    "two things separately: how carefully a part was "
+                    "developed (systematic faults) and how well it detects "
+                    "its own random hardware faults. NVIDIA's functional "
+                    "safety brief for IGX Thor, an industrial product on "
+                    "the Thor SoC, gives both: the development process is "
+                    "compliant up to ASIL D, and the Thor SoC meets the "
+                    "random hardware integrity requirements of ASIL B. "
+                    "NVIDIA's safety report gives the same split for the "
+                    "previous chip, Orin. No NVIDIA document read for this "
+                    "twin gives a random-hardware grade for DRIVE AGX Thor "
+                    "by name, so read the Halos sentence as the process "
+                    "grade unless NVIDIA says otherwise. ASIL B hardware "
+                    "in an ASIL D function is one reason a design carries "
+                    "two computers."
                 ),
             ),
             CatalogOption(
@@ -195,8 +211,10 @@ CATALOG: list[CatalogCategory] = [
                 name="One lidar",
                 summary="A laser scanner that returns a cloud of measured points.",
                 details=(
-                    "There is one, where there are 14 cameras and nine "
-                    "radars. The twin's fault analysis shows why one is "
+                    "There is one in NVIDIA's October 2025 release, where "
+                    "there are 14 cameras and nine radars. An NVIDIA blog "
+                    "post of September 10, 2026 says three; the twin draws "
+                    "one. The twin's fault analysis shows why one is "
                     "not a single point of failure: cameras and radars are "
                     "also long-range sensors, so its loss leaves two "
                     "long-range types. What the driving software does on "
@@ -240,9 +258,12 @@ CATALOG: list[CatalogCategory] = [
                     "grading of the ISO 26262 functional-safety standard, "
                     "from A to D, with D for functions whose failure could "
                     "kill. In January 2025 NVIDIA said DriveOS 6.0 conforms "
-                    "to ASIL D pending certification release, quoting TÜV "
-                    "SÜD, a German test house; NVIDIA's Halos page now says "
-                    "it is certified ASIL D conformant. Read the wording "
+                    "to ASIL D pending certification release, listing it "
+                    "with the work of TÜV SÜD, a German test house. "
+                    "NVIDIA's Halos page now says it is certified ASIL D "
+                    "conformant, and NVIDIA's safety report says TÜV SÜD "
+                    "certified DriveOS 6.0 as conformant with ASIL D "
+                    "standards. Read the wording "
                     "with care. It certifies an operating system as fit to "
                     "be a component of an ASIL D function. It does not "
                     "certify a vehicle, and it says nothing about what "
@@ -318,7 +339,8 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "NVIDIA lists level 4 software companies building on "
                     "the platform, among them Wayve, Nuro, Momenta, "
-                    "Pony.ai, WeRide, Avride, May Mobility, Aurora and "
+                    "Pony.ai, WeRide, Avride and May Mobility, and in "
+                    "trucking Aurora, Volvo Autonomous Solutions and "
                     "Waabi. In March 2026 NVIDIA said Nissan's level 4 "
                     "programme on Hyperion is powered by Wayve software. A "
                     "partner that supplies the driving stack also decides "
@@ -357,19 +379,26 @@ CATALOG: list[CatalogCategory] = [
                 id="halos-lab",
                 name="Halos AI Systems Inspection Lab",
                 summary=(
-                    "An NVIDIA-run inspection body, accredited in June 2026, "
-                    "that reviews partners' safety cases."
+                    "An NVIDIA-run inspection body, accredited by ANAB, "
+                    "that reviews how partners integrate NVIDIA's safety "
+                    "elements."
                 ),
                 details=(
-                    "ANAB, the ANSI National Accreditation Board, announced "
-                    "on June 22, 2026 that it had accredited the lab as an "
-                    "inspection body under ISO/IEC 17020. Bosch, Nuro and "
-                    "Wayve were among the first participants. An inspection "
-                    "of this kind reviews how a partner's product "
-                    "integrates with NVIDIA's platform; it is not a "
-                    "certificate for a finished vehicle. This entry rests "
-                    "on a search excerpt of ANSI's announcement; the page "
-                    "itself was not opened."
+                    "NVIDIA said in January 2025 that it was accredited by "
+                    "ANAB, the ANSI National Accreditation Board, to "
+                    "inspect partners' safety and cybersecurity work, under "
+                    "the lab's first name, the DRIVE AI Systems Inspection "
+                    "Lab. NVIDIA's Halos page says ANAB accredited the "
+                    "Halos AI Systems Inspection Lab as an ISO/IEC 17020 "
+                    "inspection body. NVIDIA's October 2025 release names "
+                    "AUMOVIO, Bosch, Nuro and Wayve among the inaugural "
+                    "members. An inspection of this kind reviews how a "
+                    "partner's product integrates with NVIDIA's platform; "
+                    "it is not a certificate for a finished vehicle. ANSI "
+                    "published a further announcement about the lab on "
+                    "June 22, 2026; that page could not be opened and is "
+                    "known here only from a search excerpt, so what it "
+                    "added is not stated."
                 ),
             ),
             CatalogOption(
@@ -393,10 +422,12 @@ CATALOG: list[CatalogCategory] = [
         name="Redundancy and handover",
         blurb=(
             "What the second computer does and how control passes to it. "
-            "NVIDIA publishes that the compute is redundant and nothing "
-            "further; this category is the twin's model."
+            "NVIDIA publishes that the compute is redundant, that the "
+            "design supports fail-operational driving, and that a level 4 "
+            "system must reach a minimal-risk condition after a failure. "
+            "It publishes no mechanism; this category is the twin's model."
         ),
-        limits="Unpublished by NVIDIA; every option here is the twin's reading",
+        limits="Mechanism unpublished by NVIDIA; every option here is the twin's reading",
         region_ids=["crosscheck", *_LINK],
         options=[
             CatalogOption(
@@ -432,10 +463,18 @@ CATALOG: list[CatalogCategory] = [
                     "minimal-risk condition for the stopped state it "
                     "reaches. The trace allows 45 seconds, illustrative, to "
                     "slow from 90 km/h and reach the shoulder. NVIDIA's "
+                    "safety report uses the same vocabulary: every NVIDIA "
+                    "driving system includes a fallback strategy that lets "
+                    "the vehicle return to a minimal-risk condition "
+                    "independently, and minimal-risk conditions vary with "
+                    "the type and extent of the failure. So a stop is one "
+                    "documented outcome, not the only one; NVIDIA does not "
+                    "say which follows the loss of one computer. NVIDIA's "
                     "automotive lead was reported by Fierce Sensors as "
                     "saying a redundant system steps in so a moving "
                     "vehicle can get to a safe stop; that report was read "
-                    "from a search excerpt."
+                    "from a search excerpt and the page could not be "
+                    "opened."
                 ),
             ),
         ],

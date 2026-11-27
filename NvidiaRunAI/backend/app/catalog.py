@@ -24,7 +24,7 @@ CATALOG: list[CatalogCategory] = [
             "The same scheduler arrives three ways: inside a supported "
             "product, inside an open source platform, or alone."
         ),
-        limits="NVIDIA's October 2026 announcement names Apache 2.0 for KAI Scheduler only; the licences of the other platform components are not named there",
+        limits="NVIDIA's October 2026 announcement names Apache 2.0 for KAI Scheduler and says only that the platform source is under its applicable open source licences; the platform repository, dsx-ai-factory/run-ai, carries an Apache 2.0 LICENSE file",
         region_ids=["control-plane", "kai-scheduler"],
         options=[
             CatalogOption(
@@ -42,9 +42,13 @@ CATALOG: list[CatalogCategory] = [
                     "as the one DellPowerEdgeXE9712/ draws), through "
                     "NVIDIA AI Enterprise, and in some cloud marketplaces. "
                     "Licensing and support terms vary by offering. The "
-                    "documentation exists in a SaaS edition and a "
-                    "self-hosted edition; the scheduling behaviour this "
-                    "twin models is described identically in both."
+                    "version 3.0 documentation calls the supported build "
+                    "the Support-Entitled Release, installed from "
+                    "separate artifacts from the open source one. The "
+                    "documentation exists for the self-hosted product "
+                    "(3.0 is current; 2.26 came before it) and for the "
+                    "SaaS edition; the scheduling rules this twin models "
+                    "read the same in the 2.26 and 3.0 pages."
                 ),
             ),
             CatalogOption(
@@ -64,9 +68,17 @@ CATALOG: list[CatalogCategory] = [
                     "to install an application on Kubernetes. NVIDIA "
                     "states that no paid subscription or support "
                     "entitlement is needed for it and that enterprise "
-                    "support is not included. Using it still means "
-                    "accepting NVIDIA's software licence agreement and "
-                    "product-specific terms."
+                    "support is not included. Downloading it from NGC "
+                    "still means accepting NVIDIA's software licence "
+                    "agreement and product-specific terms. The source "
+                    "is the repository dsx-ai-factory/run-ai, whose "
+                    "LICENSE file is Apache 2.0. Its releases are "
+                    "numbered 3.0.x: 3.0.0 is dated September 7, 2026, "
+                    "five weeks before the announcement, and 3.0.26 "
+                    "November 16, 2026. The announcement names four "
+                    "parts that can be used separately: KAI Scheduler, "
+                    "GPU Fractioning Operator, KAI Resource Management "
+                    "and Workload Map."
                 ),
             ),
             CatalogOption(
@@ -79,18 +91,19 @@ CATALOG: list[CatalogCategory] = [
                 ),
                 details=(
                     "KAI Scheduler was open-sourced on April 1, 2025 "
-                    "under Apache 2.0 and is a Cloud Native Computing "
-                    "Foundation Sandbox project. It was developed inside "
+                    "under Apache 2.0. The Cloud Native Computing "
+                    "Foundation's project page says it was accepted at "
+                    "the Sandbox level on December 21, 2025. It was "
+                    "developed inside "
                     "Run:ai and still ships as part of it. Used alone it "
                     "gives hierarchical queues with quota, over-quota "
                     "weight, limit and priority, gang scheduling, GPU "
                     "sharing and the reclaim behaviour in this twin's "
                     "trace. What it does not bring is the control plane: "
                     "projects are queue objects written as Kubernetes "
-                    "resources, and there is no user interface. The two "
-                    "sources read for this twin disagree on when the "
-                    "CNCF accepted it (December 2025 or at KubeCon Europe "
-                    "2026), so no date is given here."
+                    "resources, and there is no user interface. The "
+                    "repository's changelog shows version 0.19.0 on "
+                    "November 11, 2026."
                 ),
             ),
         ],
@@ -240,8 +253,9 @@ CATALOG: list[CatalogCategory] = [
         id="workload-priority",
         name="What may be interrupted",
         blurb=(
-            "Every workload is either safe from eviction or allowed to "
-            "borrow. Not both."
+            "A workload is either safe from eviction or allowed to "
+            "borrow. Version 3.0 lets one workload be split between the "
+            "two; no single pod is both."
         ),
         limits="A priority of 100 or more is treated as non-preemptible unless preemptibility is set explicitly (NVIDIA docs)",
         region_ids=_QUEUES,
@@ -283,6 +297,25 @@ CATALOG: list[CatalogCategory] = [
                     "own checkpointing."
                 ),
             ),
+            CatalogOption(
+                id="semi-preemptible",
+                name="Semi-preemptible workload (version 3.0)",
+                summary=(
+                    "A guaranteed minimum of replicas inside quota, and "
+                    "any more as preemptible."
+                ),
+                details=(
+                    "NVIDIA's version 3.0 documentation adds a third "
+                    "mode. A semi-preemptible workload runs its minimum "
+                    "required replicas inside the project's deserved "
+                    "quota, where they are not interrupted; replicas "
+                    "above the minimum behave as preemptible ones and "
+                    "may use over-quota GPUs. The rule under it is "
+                    "unchanged: an over-quota GPU is always held by "
+                    "something that can be evicted. No workload in this "
+                    "twin's trace uses the mode."
+                ),
+            ),
         ],
     ),
     CatalogCategory(
@@ -322,12 +355,27 @@ CATALOG: list[CatalogCategory] = [
                     "Reclaim acts between projects and between "
                     "departments. It rests on fairness between queues, "
                     "not on workload priority. The evicted workload goes "
-                    "back to pending. Which over-quota workload is "
-                    "chosen is not specified in the pages read for this "
-                    "twin beyond that principle; the twin takes from the "
-                    "project furthest over its quota, then the lowest "
-                    "priority, then the most recently started, and "
-                    "labels that as its own reading."
+                    "back to pending. NVIDIA's Run:ai pages do not say "
+                    "which over-quota workload is chosen. KAI "
+                    "Scheduler's documentation and source do: the victim "
+                    "must be preemptible, in another queue, and that "
+                    "queue must be above its fair share or its deserved "
+                    "quota; a queue using only its quota is not "
+                    "reclaimed from by default. Candidate queues are "
+                    "taken in the reverse of scheduling order, so "
+                    "between queues of equal priority the one holding "
+                    "the most against its fair share goes first, and "
+                    "inside a queue the lowest-priority "
+                    "workload goes first and then the most recently "
+                    "created. Victims are added until a simulation "
+                    "places the whole pending workload. The twin uses a "
+                    "simpler rule that gives the same victim on this "
+                    "day: the project with the most GPUs over quota "
+                    "(Vision, 8, against Robotics, 2), then the lowest "
+                    "priority, then the most recently started. Taking "
+                    "quota as a stand-in for fair share, a ratio puts "
+                    "Vision first as well: it holds 20 GPUs against 12, "
+                    "and Robotics 10 against 8."
                 ),
             ),
             CatalogOption(
@@ -461,7 +509,7 @@ CATALOG: list[CatalogCategory] = [
             "Several small workloads on one device. The trace uses whole "
             "GPUs; this is the other axis of sharing."
         ),
-        limits="Not in the trace. NVIDIA's documentation says Run:ai GPU fractions and MIG mode cannot be used on the same node",
+        limits="Not in the trace. NVIDIA's 2.26 documentation says Run:ai GPU fractions and MIG mode cannot be used on the same node; the 3.0 fractions page does not repeat the sentence",
         region_ids=_NODES,
         options=[
             CatalogOption(
@@ -475,25 +523,41 @@ CATALOG: list[CatalogCategory] = [
                     "A notebook that needs a quarter of a GPU's memory "
                     "requests a fraction. NVIDIA's documentation says the "
                     "requested memory size is enforced, so one workload "
-                    "cannot use another's. Fractions divide memory, not "
-                    "compute: by default the workloads share the GPU's "
-                    "processing time without limits on each. The October "
-                    "2026 release publishes the fractioning operator as "
-                    "its own open source component."
+                    "cannot use another's. Fractions divide memory; how "
+                    "the workloads share the GPU's compute is a separate "
+                    "setting. The mechanism changed in version 3.0. "
+                    "Through 2.26 the enforcement was Run:ai's own "
+                    "software on each node. In 3.0 NVIDIA's "
+                    "documentation says that implementation is replaced "
+                    "by memory partitioning built into CUDA, which needs "
+                    "CUDA 13.4 or later, driver r615 or later and GPU "
+                    "Operator 26.7.1 or later on every GPU node. The "
+                    "October 2026 release publishes the GPU Fractioning "
+                    "Operator as its own open source component."
                 ),
             ),
             CatalogOption(
                 id="time-slicing",
-                name="GPU time-slicing",
+                name="GPU compute modes: time-slicing and SM-sharing",
                 summary=(
-                    "Adds a compute share to a fraction, strict or fair."
+                    "How workloads holding fractions of one GPU divide "
+                    "its compute: in turns, or at the same time."
                 ),
                 details=(
-                    "With Run:ai's time-slicing enabled, a strict mode "
-                    "gives each workload a compute share equal to its "
-                    "memory fraction, and a fair mode guarantees that "
-                    "share while letting a workload use more when the "
-                    "others are quiet. This is software sharing on one "
+                    "The version 3.0 documentation gives two compute "
+                    "modes, set per workload. Time-slicing is the "
+                    "default: workloads take turns on the whole GPU. "
+                    "SM-sharing divides the GPU's streaming "
+                    "multiprocessors so the workloads run at once, and "
+                    "they then share one error domain. In both, each "
+                    "workload gets a roughly equal share when all are "
+                    "busy and unused compute goes to the others. The "
+                    "2.26 documentation described something else under "
+                    "the name time-slicing: a strict mode that gave "
+                    "each workload a compute share equal to its memory "
+                    "fraction, and a fair mode that guaranteed that "
+                    "share and let it use more. Those modes are not in "
+                    "the 3.0 pages. This is software sharing on one "
                     "device."
                 ),
             ),
@@ -511,7 +575,10 @@ CATALOG: list[CatalogCategory] = [
                     "that mechanism. It is the fence done properly, at "
                     "the level of one chip, where this twin's subject is "
                     "the absence of fences at the level of a pool. The "
-                    "two are not combined on one node."
+                    "2.26 documentation says fractions and MIG mode "
+                    "cannot be used on the same node; the 3.0 fractions "
+                    "page does not repeat that sentence, and this twin "
+                    "does not conclude from its absence that they can be."
                 ),
             ),
         ],
@@ -551,10 +618,13 @@ CATALOG: list[CatalogCategory] = [
                     "the workload is stopped."
                 ),
                 details=(
-                    "NVIDIA's documentation describes a grace period for "
-                    "standard and distributed training: by default a "
-                    "workload has 30 seconds to save after it is "
-                    "signalled, configurable up to 5 minutes. The signal "
+                    "NVIDIA's documentation describes a hook called "
+                    "before a workload is suspended: by default it has "
+                    "30 seconds to save its checkpoints, configurable up "
+                    "to 5 minutes. The same page describes a grace "
+                    "period for standard and distributed training, a "
+                    "configurable delay before a workload is forcibly "
+                    "stopped, and gives no figure for it. The signal "
                     "has to be passed from the startup script to the "
                     "training process for the handler to see it. A "
                     "workload that does this loses almost nothing at a "

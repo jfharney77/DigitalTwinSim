@@ -29,9 +29,11 @@ per joule, and the thermal steady state, which holds the unique longest
 dwell, is where that heat has to be carried away by the same heatsink.
 
 Sourced: every clock cap, core count and budget in :data:`MODES` (Jetson
-Linux Developer Guide r36.4.3), the 99 C software-throttling trip point
-(same), the 8 GB of unified memory, and the two ends of the token-rate
-interpolation (NVIDIA's JetPack 6.2 benchmark of Llama 3.2 3B). Illustrative:
+Linux Developer Guide r36.4.3, read in full and unchanged in r36.5.2 and
+r39.2.2; the caps also match NVIDIA's shipped nvpmodel_p3767_0003_super.conf),
+the 99 C software-throttling trip point (same guide), the 8 GB of unified
+memory, and the two ends of the token-rate interpolation (NVIDIA's JetPack
+6.2 benchmark of Llama 3.2 3B). Illustrative:
 every per-component watt, the 25 W token rate (an interpolation on GPU
 clock), the memory uses, the thermal resistance and time constant, and the
 fan duty.
@@ -49,7 +51,10 @@ from .models import ModeState, PowerMode
 
 #: Rows for the Jetson Orin Nano 8GB, from NVIDIA's Jetson Linux Developer
 #: Guide r36.4.3. ``original`` rows shipped before the Super update;
-#: ``super`` rows are what JetPack 6.2 installs.
+#: ``super`` rows are what the Super flashing configuration installs
+#: (JetPack 6.1 rev. 1 on the developer kit, JetPack 6.2 onward). In
+#: NVIDIA's file the MAXN_SUPER caps are -1 (uncapped); the megahertz
+#: figures are the maxima the guide's table lists.
 MODES: list[PowerMode] = [
     PowerMode(id="original-15w", name="15W", nvpmodel_id=0, config="original",
               budget_watts=15.0, cpu_cores_online=6,
@@ -72,7 +77,10 @@ MODES: list[PowerMode] = [
 ]
 MODE = {m.id: m for m in MODES}
 
-#: The settings a row holds. Everything a power mode is.
+#: The properties NVIDIA's table lists for a row. nvpmodel writes the core
+#: count and the three caps; the budget is the figure the caps were
+#: qualified to keep, and appears in the file nvpmodel reads only as the
+#: row's name.
 SETTING_KEYS = (
     "budget_watts", "cpu_cores_online", "cpu_max_mhz", "gpu_max_mhz",
     "memory_max_mhz",
@@ -159,9 +167,10 @@ def settings_changed(before: PowerMode, after: PowerMode) -> int:
 
 
 def needs_reboot(before: PowerMode, after: PowerMode) -> bool:
-    """NVIDIA: a reboot is required only when the new row changes which GPU
-    cores are power-gated. Every Orin Nano 8GB row lists four, so within one
-    table no switch needs one; moving between tables means reflashing."""
+    """NVIDIA: a reboot is required when the new row needs a different GPU
+    power-gating mask (tpc_pg_mask). NVIDIA's shipped file for this module
+    sets the mask to 240 in all three Super rows, so within that table no
+    switch needs one; moving between tables means reflashing."""
     return before.config != after.config
 
 
@@ -352,7 +361,10 @@ def _steps() -> list[dict]:
                     "2,133 MHz (Jetson Linux Developer Guide). Those caps "
                     "are how a budget is kept: the regulators deliver "
                     "whatever the silicon asks for, so the software limits "
-                    "what it can ask. The module ledger reads 8 W during "
+                    "what it can ask. The 15 W is the row's name in "
+                    "NVIDIA's file, not a limit the tool writes; it is "
+                    "the budget NVIDIA qualified these caps to keep. The "
+                    "module ledger reads 8 W during "
                     "boot, 5 W of it in the CPU, with the carrier adding "
                     "2 W for the fan and the card; these are illustrative "
                     "figures, and the sum is exact. Headroom is 7 W. The "
@@ -562,11 +574,13 @@ def _steps() -> list[dict]:
                     "Generation pauses and one command is run: sudo "
                     "nvpmodel -m 1. The tool applies row 1 of the Super "
                     "table, the 25 W mode. NVIDIA documents that a reboot "
-                    "is needed only when the new row changes which GPU "
-                    "cores are power-gated; both rows list four, so the "
-                    "switch is live and the weights stay resident (the "
-                    "no-reboot conclusion is this twin's reading of that "
-                    "rule). Four of the row's five settings differ. The "
+                    "is required when the new row needs a different GPU "
+                    "power-gating mask; the file NVIDIA ships for this "
+                    "module gives both rows the same mask (240), so the "
+                    "switch is live and the weights stay resident. That "
+                    "conclusion is NVIDIA's rule applied to NVIDIA's file; "
+                    "this twin has not timed it on a kit. Four of the "
+                    "five properties NVIDIA lists for a row differ. The "
                     "budget goes from 15 W to 25 W, the GPU cap from 612 "
                     "to 918 MHz, and the memory controller from 2,133 to "
                     "3,199 MHz, the step NVIDIA quotes as 68 to 102 GB/s "
@@ -576,13 +590,17 @@ def _steps() -> list[dict]:
                     "of the GPU and the memory. Settings changed reads 4. "
                     "Hardware changed reads 0: the engine's mode switch "
                     "returns the parts list it was given. This row is the "
-                    "Super update itself. Before JetPack 6.2 the table "
-                    "for this module held a 15 W and a 7 W row, and the "
-                    "same silicon had no way to be asked for more."
+                    "Super update itself. Before it the table for this "
+                    "module held a 15 W and a 7 W row, and the same "
+                    "silicon had no way to be asked for more. The kit got "
+                    "the new table with JetPack 6.1 (revision 1) in "
+                    "December 2024, and production modules with JetPack "
+                    "6.2 a month later."
                 ),
                 technical=(
-                    "nvpmodel -m 1, live (TPC mask unchanged: 4 in both "
-                    "rows; the twin's reading of NVIDIA's reboot rule). "
+                    "nvpmodel -m 1, live (tpc_pg_mask 240 in both rows of "
+                    "NVIDIA's file, so NVIDIA's reboot rule does not "
+                    "fire; not timed on a kit). "
                     "Delta: budget 15 to 25 W, GPU 612 to 918 MHz, EMC "
                     "2,133 to 3,199 MHz (68 to 102 GB/s, NVIDIA), CPU "
                     "1,497.6 to 1,344 MHz; cores 6. settingsChanged 4, "
@@ -782,7 +800,8 @@ def _steps() -> list[dict]:
                     "the Super kit. NVIDIA did not sell a faster chip in "
                     "December 2024. It published a table with more "
                     "generous rows for a chip people already had, and cut "
-                    "the price of the kit to $249. The power mode is a "
+                    "the price of the kit to $249 (it has been $399 since "
+                    "July 2026). The power mode is a "
                     "budget that software chooses, and you can choose "
                     "again whenever you like. What you cannot choose is "
                     "the memory: it was 8 gigabytes at every step."

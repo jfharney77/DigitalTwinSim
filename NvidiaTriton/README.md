@@ -1,7 +1,7 @@
 # NvidiaTriton — dynamic-batching digital twin
 
 A digital twin of **NVIDIA Dynamo-Triton**, the open-source inference server
-NVIDIA called **Triton Inference Server** until March 2025. It loads trained
+NVIDIA called **Triton Inference Server** until March 18, 2025. It loads trained
 models from a model repository, serves them over HTTP/REST and gRPC, runs
 them through backends (TensorRT, PyTorch, ONNX, OpenVINO, Python, RAPIDS FIL
 and more) on GPUs or CPUs, and schedules the requests for each model. The
@@ -11,8 +11,11 @@ Inference Server.
 
 NVIDIA Dynamo is a different thing: a newer framework for serving large
 language models across many nodes. NVIDIA's messaging on the relationship is
-mixed (its FAQ calls Dynamo "the successor of Triton" and also answers "No"
-to whether Dynamo replaces it). This twin is about the Triton mechanism.
+mixed: its FAQ calls Dynamo "the successor of Triton" and, in the same
+answer, says "No" to whether Dynamo replaces it; the March 18, 2025 press
+release says "the successor to NVIDIA Triton Inference Server"; the product
+page says Dynamo "complements Dynamo-Triton". This twin is about the Triton
+mechanism.
 
 ## The one idea
 
@@ -129,9 +132,15 @@ runs, the dynamic run's `batches`, the three-row `comparison`, and the
   batching". Time spent waiting for a busy instance is separate and
   unbounded by default. `maxQueueDelayExceeded` therefore counts requests
   held past the delay *while the instance was free*, and the trace shows a
-  6 ms queue wait under a 2 ms delay. That the definition excludes
-  busy-instance time is this twin's reading; the documentation does not
-  spell the case out.
+  6 ms queue wait under a 2 ms delay. The documentation does not spell
+  the case out. The scheduler's source does (`dynamic_batch_scheduler.cc`
+  in `triton-inference-server/core`, read 2026-11-27): the batcher thread
+  waits for an instance slot before it forms a batch, and compares the
+  delay with the time since the oldest queued request was enqueued. So time
+  spent waiting for a busy instance counts against the delay and is not
+  limited by it, and a request that has already waited that long leaves as
+  soon as the instance is free. The engine's rule (`now - oldest arrival >=
+  delay`, evaluated only when the instance is free) is the same one.
 - **The default delay is 0.** By default the dynamic batcher does not hold
   requests at all and batches only what queued while the instance was busy.
   NVIDIA's recommended process is to measure that default first and try a
@@ -145,9 +154,15 @@ runs, the dynamic run's `batches`, the three-row `comparison`, and the
   `ModelQueuePolicy` set, requests can be rejected; the catalog says so and
   a test exercises it.
 - **Name.** The product page says "NVIDIA Dynamo-Triton, formerly NVIDIA
-  Triton Inference Server"; the rename dates to March 2025. Shipping status:
-  generally available open-source software; release 2.74.0 (NGC container
-  26.10) per the GitHub README when built.
+  Triton Inference Server". The date is from an editor's note on NVIDIA's
+  older Triton developer-blog posts: "As of March 18, 2025, NVIDIA Triton
+  Inference Server is now part of the NVIDIA Dynamo Platform and has been
+  renamed to NVIDIA Dynamo Triton, accordingly." Shipping status: generally
+  available open-source software. The twin was built against release 2.74.0
+  (NGC container 26.10, published November 2, 2026); the current release on
+  November 27, 2026 is 2.75.0 (container 26.11, published November 17,
+  2026), and the copy now says so. No batcher setting or default the twin
+  uses differs on `main`.
 
 ## Sourced, illustrative, unpublished
 
@@ -158,9 +173,13 @@ dynamic batching; `max_batch_size`, `max_queue_delay_microseconds`,
 immediately; on delay expiry the batch is sent as is; `instance_group` count
 defaults to 1; the backend and feature lists; BSD 3-Clause; NVIDIA AI
 Enterprise; the tutorial's Performance Analyzer figures (975 / 3,188 / 4,134
-inferences a second and 34.0 / 10.6 / 8.2 ms p95 at concurrency 16; 956 /
-998 / 1,446 at concurrency 2), which are NVIDIA's measurements of its own
-example.
+inferences a second and 34.0 / 10.6 / 8.2 ms client p95 at Performance
+Analyzer concurrency 16; 956 / 998 / 1,446 at concurrency 2), which are
+NVIDIA's measurements of its own example. Each request in those runs carried
+two items (`-b 2`) and the batched runs used an empty `dynamic_batching { }`
+block, so the delay was the default 0. That the delay is measured from the
+oldest request's enqueue time and a batch is formed only when an instance
+slot is available is sourced from the scheduler's code.
 
 **Illustrative** (this twin's, labelled in the copy): the cost model of 2 ms
 per execution plus 0.5 ms per request; the 2,000 µs delay; the arrival
@@ -168,33 +187,46 @@ sequence; every latency, throughput and GPU-time figure derived from them;
 the model name in the configuration text.
 
 **The twin's own reading**: the order of events at one instant (completions,
-then arrivals, then the batcher's decision), which Triton does not publish;
-that batcher delay and busy-instance wait are separate quantities; the
+then arrivals, then the batcher's decision); Triton's scheduler is
+multi-threaded and defines none. Reporting the batcher's hold (time queued
+with the instance free) as a quantity separate from queue wait is the twin's
+bookkeeping; Triton's metrics report one queue time. The real scheduler
+stages a batch as a payload that can still grow until an instance picks it
+up; the twin decides once, when the instance is free. The
 "batching off" lane as one request per execution (true when clients send
 single items to a model with no `dynamic_batching` block); drawing two
 configurations side by side, which a real server would not run together.
 
-**Not published / not modelled**: the GPU used for NVIDIA's tutorial runs is
-not named (the page mentions an A100 only in passing); frontend and network
+**Not published / not modelled**: NVIDIA's tutorial does not describe its
+hardware beyond "(A100 in this case)" in a sentence about GPU utilization;
+frontend and network
 time, multiple instances, sequence batching, priorities, preferred batch
 sizes and ensembles are described in the catalog and left out of the
 numbers.
 
 ## Sources
 
-Opened and read (through a fetch tool that summarises pages, so quotations
-were taken from its extracts):
+All read directly on 2026-11-27 (raw files and page HTML, no summarising
+tool); `VERIFICATION.md` has one row per source with the URL and what it
+settled, and `sources.json` carries the same per source.
 
-- NVIDIA Developer — NVIDIA Dynamo-Triton product page
-- Triton documentation — Batchers
+- NVIDIA Developer — NVIDIA Dynamo-Triton product page (page HTML)
+- Triton documentation — Batchers (docs page HTML and the raw Markdown in
+  `triton-inference-server/server`)
 - `model_config.proto` in `triton-inference-server/common` (raw file)
-- Triton conceptual guide, part 2 — dynamic batching and concurrent execution
-- GitHub — `triton-inference-server/server` README
-- NVIDIA Developer Forums — NVIDIA Dynamo FAQ
+- Triton conceptual guide, part 2 (docs page HTML and the raw Markdown in
+  `triton-inference-server/tutorials`)
+- GitHub — `triton-inference-server/server` README, releases API,
+  `model_configuration.md`, `metrics.md` (raw)
+- `dynamic_batch_scheduler.cc` in `triton-inference-server/core` (raw)
+- NVIDIA Developer Forums — NVIDIA Dynamo FAQ (raw post text; opened March
+  18, 2025, last edited April 15, 2025)
+- NVIDIA Developer blog — the editor's note dating the rename (page HTML)
+- NVIDIA press release, March 18, 2025 — NVIDIA Dynamo (page HTML)
 
-Read second-hand (search-result summaries only): the NVIDIA developer blog
-note dating the rename to March 18, 2025, and press coverage of the Dynamo
-announcement at GTC 2025. No source failed to open.
+Nothing is second-hand any more and no source failed to open. The Internet
+Archive has no capture of the FAQ before its April 15, 2025 edit, so the
+March wording of that post was not seen.
 
 ## Cross-references
 

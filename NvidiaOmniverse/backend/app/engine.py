@@ -23,10 +23,12 @@ every step comes out of that resolver.
 What the resolver models, and what it leaves out
 ------------------------------------------------
 
-OpenUSD orders opinions by a rule known as LIVRPS — Local, Inherits,
-Variant sets, References, Payloads, Specializes — strongest first, applied
-recursively. Recent OpenUSD documentation spells it LIVERPS, with the E for
-rElocates. This engine implements two of those arcs, correctly:
+OpenUSD orders opinions by a rule known as LIVERPS — Local, Inherits,
+Variant sets, rElocates, References, Payloads, Specializes — strongest
+first, applied recursively. That is the spelling in the OpenUSD glossary and
+in the AOUSD Core Specification (1.0.1 and 1.1.0); older material, written
+before relocates existed, says LIVRPS. This engine implements two of those
+arcs, correctly:
 
 * **L, local**: the root layer and its sublayers, gathered depth-first in
   listed order, earlier entries stronger. The whole list is one layer
@@ -38,15 +40,31 @@ rElocates. This engine implements two of those arcs, correctly:
   layer's own layer stack is resolved by the same rule, recursively.
 
 It also models **layer muting**, which is not an arc: a muted layer stays
-on disk and stays listed, and the stage composes as if it were absent.
+on disk and stays listed, and the stage composes as if it were absent. This
+is OpenUSD's ``UsdStage::MuteLayer``: state on the open stage, recorded in
+no layer and not saved (NVIDIA's Learn OpenUSD says so in those words, and
+the AOUSD Core Specification does not define muting at all). Omniverse Kit
+adds something OpenUSD does not have: a "global" muteness scope in which
+Kit saves the mute state inside the root layer's ``customLayerData``. Under
+that setting a mute *is* a write to the root layer's file. The trace models
+OpenUSD's own behaviour, which Kit calls the "local" scope, and the ``mute``
+step says so.
 
 It omits inherits, variant sets, relocates, payloads and specializes;
 list-editing of reference lists (prepend, append, delete); time samples
 and value clips; layer offsets; instancing; the session layer; and
-metadata, whose resolution rules differ from attribute values. Where a
-prim's own reference and an ancestor's would both apply, the prim's own is
-taken as stronger. A value is a default value: the strongest opinion wins
-and nothing is merged.
+metadata, whose resolution rules differ from attribute values. Reference
+lists are explicit lists, which is what :func:`serialize` writes: where two
+layers of one stack each give a prim a reference list, the stronger layer's
+list replaces the weaker one's, as OpenUSD's list-editing rules say an
+explicit list does. Where a prim's own reference and an ancestor's would
+both apply, the prim's own is stronger. That is OpenUSD's documented rule,
+not a simplification: the glossary's "Direct Opinion" entry says ancestral
+references are weaker than direct ones, and the Core Specification orders
+an arc authored deeper in namespace above a shallower one of the same type.
+A value is a default value: the strongest opinion wins and nothing is
+merged. A muted reference target is skipped silently here; OpenUSD reports
+a composition error.
 
 The counters
 ------------
@@ -364,16 +382,18 @@ def prim_sites(
     """Every place an opinion about ``path`` could live, strongest first.
 
     Local first: each layer of the stack rooted at ``root``. Then
-    references: for the prim and then each ancestor, for each stack layer
-    in strength order, each reference in listed order — resolved by this
-    same function in the target layer, with the path translated.
+    references: for the prim and then each ancestor (direct before
+    ancestral, as OpenUSD orders them), the reference list of the strongest
+    stack layer that has one, in listed order — resolved by this same
+    function in the target layer, with the path translated. Lists are
+    explicit, so a stronger layer's list replaces a weaker layer's.
     """
     stack = layer_stack(disk, root, muted)
     sites: list[Site] = [(lid, path, arc) for lid in stack]
     for ancestor, suffix in _with_ancestors(path):
         for lid in stack:
             spec = _spec(disk[lid], ancestor)
-            if spec is None:
+            if spec is None or not spec.references:
                 continue
             for target_layer, target_path in spec.references:
                 sites.extend(
@@ -381,6 +401,7 @@ def prim_sites(
                         disk, target_layer, target_path + suffix, muted, "reference"
                     )
                 )
+            break
     return sites
 
 
@@ -1104,7 +1125,14 @@ def _steps() -> list[_Step]:
                     "because muting is a setting on the open scene and not "
                     "an edit to any file. The earlier value came back "
                     "because it never went anywhere. It was in the "
-                    "simulation engineer's file the whole time."
+                    "simulation engineer's file the whole time. One "
+                    "caution if you try this in an NVIDIA Omniverse "
+                    "application: those applications have a setting that "
+                    "remembers which layers are muted by writing a note "
+                    "into the root layer's file. With that setting on, "
+                    "muting does change one file. This story uses plain "
+                    "OpenUSD muting, which is forgotten when the program "
+                    "closes."
                 ),
                 plain=(
                     "The reviewer's limit is no longer wanted. The review "
@@ -1115,7 +1143,11 @@ def _steps() -> list[_Step]:
                     "previous step's, because muting is state held by the "
                     "open stage, not content in a layer. The earlier value "
                     "did not have to be restored from anywhere, since it "
-                    "was never overwritten."
+                    "was never overwritten. This is OpenUSD's own muting, "
+                    "which is not saved anywhere. Omniverse Kit "
+                    "applications can be set to a 'global' mute scope that "
+                    "saves the mute state into the root layer's file; with "
+                    "that on, this step would write cell.usda."
                 ),
                 standard=(
                     "The review layer is muted. A muted layer stays on "
@@ -1126,10 +1158,18 @@ def _steps() -> list[_Step]:
                     "muting is state on the open stage and not content in "
                     "any layer. Nothing was restored, because nothing had "
                     "been overwritten. The value that returned was on disk "
-                    "the whole time, shadowed. Muting is a call on the open "
-                    "stage and not a field in any layer; removing the entry "
-                    "from the sublayer list is the saved equivalent, and "
-                    "that would be an edit to cell.usda by its owner."
+                    "the whole time, shadowed. In OpenUSD muting is a call "
+                    "on the open stage and not a field in any layer: "
+                    "NVIDIA's Learn OpenUSD says it 'is not recorded in any "
+                    "layer, it is not saved'. Omniverse Kit differs here. "
+                    "Its documentation describes a 'global' muteness scope "
+                    "in which mute states are 'persistent inside the "
+                    "customLayerData of root layer', so under that setting "
+                    "this step would write cell.usda. The trace models "
+                    "OpenUSD's behaviour, Kit's 'local' scope. Removing the "
+                    "entry from the sublayer list is the saved equivalent "
+                    "in plain OpenUSD, and that too would be an edit to "
+                    "cell.usda by its owner."
                 ),
                 technical=(
                     "review.usda muted on the stage. It is skipped when "
@@ -1137,12 +1177,16 @@ def _steps() -> list[_Step]:
                     "from sim.usda. Zero files written; all five digests "
                     "equal the previous step's. Eleven authored, seven "
                     "resolved, three shadowed, one ignored. Muting is a "
-                    "stage-level call; no layer records it."
+                    "stage-level call (UsdStage::MuteLayer); in OpenUSD no "
+                    "layer records it. Omniverse Kit's 'global' muteness "
+                    "scope does record it, in the root layer's "
+                    "customLayerData; the trace models the 'local' scope."
                 ),
                 expert=(
                     "review.usda muted. maxSpeed 1.5 from sim.usda. No "
                     "writes; digests identical. Mute is stage state, not "
-                    "layer content."
+                    "layer content (Kit's global muteness scope excepted: "
+                    "it writes root customLayerData)."
                 ),
             ),
             active=(ROOT, SIM, LAYOUT, ASSET, "resolver", "stage", "runtime"),

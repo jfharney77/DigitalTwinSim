@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellProMaxGB300 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="51.5" y="80.3" width="98.7" height="34.5" rx="2" fill="#4f9cf0"/>
+<rect x="51.5" y="30.9" width="217.1" height="14.8" rx="2" fill="#9b7bea"/>
+<rect x="184.7" y="80.3" width="83.9" height="34.5" rx="2" fill="#4f9cf0"/>
+<rect x="51.5" y="50.7" width="98.7" height="24.7" rx="2" fill="#9b7bea"/>
+<rect x="219.2" y="119.7" width="49.3" height="29.6" rx="2" fill="#5cc8e8"/>
+<rect x="201.4" y="50.7" width="50.3" height="24.7" rx="2" fill="#9b7bea"/>
+<rect x="51.5" y="154.3" width="74" height="14.8" rx="2" fill="#e36a5c"/>
+<rect x="155.1" y="129.6" width="54.3" height="19.7" rx="2" fill="#35b8a6"/>
+<rect x="51.5" y="129.6" width="49.3" height="19.7" rx="2" fill="#e0a33a"/>
+<rect x="105.7" y="129.6" width="44.4" height="19.7" rx="2" fill="#5b6878"/>
+<rect x="155.1" y="80.3" width="24.7" height="34.5" rx="2" fill="#35b8a6"/>
+<rect x="51.5" y="119.7" width="157.9" height="4.9" rx="1.2" fill="#35b8a6"/>
+</g>
+</svg>

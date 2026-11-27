@@ -1083,8 +1083,8 @@ window.COURSE = {
        "title": "Warm water day (coordinated)",
        "label": "Warm water day (coordinated)",
        "how": {
-        "standard": "The run starts at ×1 and the water warms at t+420 s, so pick a faster speed — but pause before t+420 if you want the before reading, since at ×60 that moment passes between frames and there is no scrubber. Two things look like events and are not: the cap already sits near 98% in the first minutes because this build is a 240 kW rack on a 220 kW-class CDU, not because it is still warming up; and the facility row reads supply → return, where the return is the supply plus the exchanger's 6 K design rise, so 17.0 → 23.0 °C before the event is normal. The number that steps at t+420 is the supply. When it settles, read banks online and heat moved, then run the other scenario and compare.",
-        "novice": "The run starts slowly and nothing happens for the first seven minutes of model time, so pick a faster speed — but pause before the seven-minute mark if you want to read the before figure, because at the fastest speed that moment slips past and you cannot go back. Two things look like the event and are not. The speed limit already reads about 98% early on: this rack makes a little more heat than the box is built for, so it is trimmed from the start. And the building-water row shows two temperatures, the water going in and the same water coming back six degrees warmer, so 17.0 → 23.0 °C is the quiet state, not the event. When it settles, read two rows: banks online and heat moved. Then run the other link and compare."
+        "standard": "The run starts at ×1 and nothing binds for the first thirteen minutes of model time, so pick a faster speed — but pause before t+780 if you want the before reading, since at ×60 that moment passes between frames and there is no scrubber. The water warms twice. At t+420 s the facility supply steps 17 → 23 °C; the silicon follows it up six kelvin, to about 82.6 °C, and stops under the controller's 85 °C target, so the cap stays at 100% and heat moved stays at 240 kW. That step is in the run to show the margin, not the event. At t+780 s the supply steps again, to 30 °C, and this is the one that binds. One thing looks like an event and is not: the facility row reads supply → return, where the return is the supply plus the exchanger's 6 K design rise, so 17.0 → 23.0 °C before t+420 is normal. When the run settles, read banks online and heat moved, then run the other scenario and compare.",
+        "novice": "The run starts slowly and nothing goes wrong for the first thirteen minutes of model time, so pick a faster speed — but pause before the thirteen-minute mark if you want to read the before figure, because at the fastest speed that moment slips past and you cannot go back. The building's water warms twice. Seven minutes in it gets six degrees warmer; the chips warm by the same six degrees, to about 83 °C, and that is all, because the controller only steps in at 85 °C. Thirteen minutes in the water climbs to 30 °C, and this time something has to give. One thing looks like the event and is not: the building-water row shows two temperatures, the water going in and the same water coming back six degrees warmer, so 17.0 → 23.0 °C at the start is the quiet state. When it settles, read two rows: banks online and heat moved. Then run the other link and compare."
        }
       },
       {
@@ -1105,18 +1105,18 @@ window.COURSE = {
    ],
    "predict": {
     "q": {
-     "standard": "Building water arrives 6 °C warmer, and the loop needs about 15% of the rack's load shed to absorb it. In the run with no coordination, where each bank of trays protects only itself, how much does the rack actually shed?",
-     "novice": "The water from the building arrives six degrees warmer. To cope, the rack has to give up about a seventh of its work. In the version where each group of computers looks after only itself, how much work does the rack actually lose?"
+     "standard": "Building water climbs from 17 °C to 30 °C, and the loop needs about 9% of the rack's load shed to absorb it. In the run with no coordination, where each bank of trays protects only itself, how much does the rack actually shed?",
+     "novice": "The water from the building climbs from 17 °C to 30 °C. To cope, the rack has to give up about a tenth of its work. In the version where each group of computers looks after only itself, how much work does the rack actually lose?"
     },
     "options": [
-     "About a seventh — what the warm water required",
-     "About half — far more than the warm water required",
+     "About a tenth — what the warm water required",
+     "About a third — far more than the warm water required",
      "Nothing — they ride it out"
     ],
     "answer": 1,
     "reveal": {
-     "standard": "About half. The coordinated run caps every bank to about 80%, keeps all six online and settles near 205 kW. The uncoordinated run trips three of six banks, five seconds apart, and settles at 120 kW — roughly half the work, where about 15% was all the warm water demanded. The loop's lag keeps the survivors hot after the first trip, so the trips cascade. Read the size of that gap as the model's worst case rather than a measurement: in this simulator a bank is either at full speed or tripped off, and the app's own footnote says real trays slow their clocks before a hard trip. Its event log adds that all six banks share one silicon reading here, with trip timers staggered five seconds apart, so bank 1 always goes first. Figures are the app's estimates.",
-     "novice": "About half. With a controller, everyone slows a little (to about 80%), nothing shuts down, and all six groups stay on. Without one, three of the six shut off one after another and half the work is lost, when slowing down by about a seventh would have been enough. Two cautions the app itself gives: in this model a group is either at full speed or off, while real computers slow themselves down first, and the order the groups fail in is set by the model rather than worked out, so treat the gap as the worst case and the lesson as the shape."
+     "standard": "About a third. Both runs first take a six-degree step, to 23 °C, and ride it out: the silicon stops at about 82.6 °C, under the controller's 85 °C target, and nothing is shed. At 30 °C the coordinated run caps every bank to about 91%, keeps all six online and settles near 219 kW. The uncoordinated run trips two of six banks, five seconds apart, and settles at 160 kW — a third of the work, where about 9% was all the warm water demanded. The loop's lag keeps the survivors hot after the first trip, so the trips cascade. Read the size of that gap as the model's worst case rather than a measurement: in this simulator a bank is either at full speed or tripped off, and the app's own footnote says real trays slow their clocks before a hard trip. Its event log adds that all six banks share one silicon reading here, with trip timers staggered five seconds apart, so bank 1 always goes first. Figures are the app's estimates. An earlier version of this model tripped silicon at 65 °C, below any published limit, and lost half the rack to the six-degree step; with a limit in the published range that step costs nothing.",
+     "novice": "About a third. The first six degrees of warmer water cost nothing in either version: the chips warm up but stay under the controller's limit. At 30 °C it matters. With a controller, everyone slows a little (to about 91%), nothing shuts down, and all six groups stay on. Without one, two of the six shut off one after the other and a third of the work is lost, when slowing down by about a tenth would have been enough. Two cautions the app itself gives: in this model a group is either at full speed or off, while real computers slow themselves down first, and the order the groups fail in is set by the model rather than worked out, so treat the gap as the worst case and the lesson as the shape."
     },
     "cite": [
      "PhysicsCDU/backend/tests/test_engine.py::test_acceptance_warm_water_day_coordinated_sheds_gracefully",
@@ -1224,8 +1224,8 @@ window.COURSE = {
     "difficulty": 1,
     "label": "Open the lab: Full rack, leanest pumps",
     "goal": {
-     "standard": "A full rack against a CDU near its nameplate: run every bank flat out with no capping and the silicon under the target, then spend as little pump power as you can doing it. The heat identity from this module is what makes it a real trade — the load is pinned by the work floor, so flow is the only free variable left.",
-     "novice": "The rack is full and the cooling unit is near its limit. Keep all the banks running at full speed, with the chips cool enough that nothing gets slowed down — and then use as little electricity in the pumps as you can. Because the heat has to go somewhere, the only thing you can really change is how fast the coolant moves."
+     "standard": "A full rack on 27 °C building water, against a CDU near its nameplate: run every bank flat out with no capping and the silicon under the target, then spend as little pump power as you can doing it. The heat identity from this module is what makes it a real trade — the load is pinned by the work floor, so flow is the only free variable left.",
+     "novice": "The rack is full, the building's water is a warm 27 °C, and the cooling unit is near its limit. Keep all the banks running at full speed, with the chips cool enough that nothing gets slowed down — and then use as little electricity in the pumps as you can. Because the heat has to go somewhere, the only thing you can really change is how fast the coolant moves."
     },
     "lever": {
      "standard": "Pump power goes with speed cubed, so the last few litres a minute are the expensive ones; the approach temperature and half the loop rise are what buying them fixes.",
@@ -1260,21 +1260,21 @@ window.COURSE = {
      "scenario": "warm-water-day",
      "step": -1,
      "field": "heatRemovedKw",
-     "value": 205
+     "value": 219
     },
     {
      "twin": "PhysicsCDU",
      "scenario": "warm-water-panic",
      "step": -1,
      "field": "trips",
-     "value": 3
+     "value": 2
     },
     {
      "twin": "PhysicsCDU",
      "scenario": "warm-water-panic",
      "step": -1,
      "field": "heatRemovedKw",
-     "value": 120
+     "value": 160
     }
    ]
   },
@@ -4174,7 +4174,7 @@ window.COURSE = {
      "compose/tests/test_determinism.py::test_every_preset_chain_is_deterministic_and_its_seams_hold"
     ],
     "text": {
-     "standard": "Every module until now has carried one number across by hand: the rack's liquid watts into the CDU, the CDU's cap back into the rack, the storage platform's delivery into the GPUs' data feed, a gray link into lost tokens. The compose app makes that carry a piece of code with a test on it — one engine's trace becomes the next engine's scenario, and an identity is asserted across the seam. The chain that ends this course is the AI factory fed by real engines rather than by its own first-order aggregates: the capstone's headline instruments, computed from the same traces you have been reading all along.",
+     "standard": "Every module until now has carried one number across by hand: the rack's liquid watts into the CDU, the CDU's supply temperature and cap back into the rack, the storage platform's delivery into the GPUs' data feed, a gray link into lost tokens. The compose app makes that carry a piece of code with a test on it — one engine's trace becomes the next engine's scenario, and an identity is asserted across the seam. The chain that ends this course is the AI factory fed by real engines rather than by its own first-order aggregates: the capstone's headline instruments, computed from the same traces you have been reading all along.",
      "novice": "Until now you have carried a number from one model to the next in your head: the heat the rack makes becomes the heat the cooling unit has to remove, and so on. The compose app does that carrying in code, and checks each hand-off — nothing is lost or invented in between. The last chain runs the AI factory from the other models' own results instead of its own rough estimates, so the big dashboard is built out of the small models you already know."
     },
     "how": {

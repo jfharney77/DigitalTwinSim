@@ -286,9 +286,12 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "board is replaced: 480 gigabytes of memory and 144 "
                     "processor cores, nearly all of it healthy, for one "
                     "bad chip. Allow two hours. The times are "
-                    "illustrative, and NVIDIA has not published a repair "
-                    "procedure in what this project read, so this is a "
-                    "reasoned account, not a documented one."
+                    "illustrative. NVIDIA's datasheet says this memory "
+                    "is built so that it does not need repair on site, "
+                    "and NVIDIA has not published a repair procedure in "
+                    "what this project read. So this is a reasoned "
+                    "account of the case where repair is needed anyway, "
+                    "not a documented one."
                 ),
                 standard=(
                     "One node has logged uncorrectable memory errors and "
@@ -302,12 +305,19 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "it is the cost of the idea. The times are "
                     "illustrative, and the procedure is the twin's "
                     "reading of a co-packaged part, since NVIDIA "
-                    "publishes none in the sources read."
+                    "publishes none in the sources read. NVIDIA's "
+                    "datasheet says the opposite is intended: that the "
+                    "memory's provisioning and error detection "
+                    "eliminate the need to service or replace failed "
+                    "memory in the field. This beat is the case that "
+                    "claim does not cover."
                 ),
                 expert=(
                     "Service unit with no slots is the module: 480 GB + "
                     "144 cores, ~120 min vs one 24 GB DIMM, ~20 min "
-                    "(illustrative; procedure is the twin's reading)."
+                    "(illustrative; procedure is the twin's reading, "
+                    "and NVIDIA's datasheet says field memory service "
+                    "is not needed)."
                 ),
             ),
             camera=frame(*_MODULE, pad=4.0),
@@ -329,9 +339,10 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "and stays that way for life. That is the trade: "
                     "less power for memory and more servers under the "
                     "limit, for memory that cannot be added to or "
-                    "repaired alone. NVIDIA's next processor, Vera, is "
-                    "reported to keep the low-power memory but put it "
-                    "on small removable modules. NVIDIA said in March "
+                    "repaired alone. NVIDIA's next processor, Vera, "
+                    "keeps the low-power memory but puts it on small "
+                    "modules that NVIDIA says can be detached and "
+                    "replaced on site. NVIDIA said in March "
                     "2026 that Vera was in full production. The rack "
                     "figures in this tour are illustrative."
                 ),
@@ -344,14 +355,16 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "27, for no field upgrade and a module-sized spare "
                     "part. Grace's successor, the Vera CPU, was "
                     "announced as in full production in March 2026, and "
-                    "press coverage reports its LPDDR5X on removable "
-                    "SOCAMM modules, which would keep the watts and "
-                    "take back the slot. Rack figures are illustrative."
+                    "NVIDIA's Vera page puts its LPDDR5X on SOCAMM, "
+                    "detachable and field-replaceable modules, which "
+                    "keeps the watts and takes back the slot. Rack "
+                    "figures are illustrative."
                 ),
                 expert=(
                     "33 nodes, 19,800 W. Upgradable 0 vs CF 4,640 GB "
                     "(illustrative). Vera: full production March 2026 "
-                    "(NVIDIA), reportedly LPDDR5X on SOCAMM."
+                    "(NVIDIA), LPDDR5X on field-replaceable SOCAMM "
+                    "(NVIDIA)."
                 ),
             ),
             camera=whole_map(anatomy),

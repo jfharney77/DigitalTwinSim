@@ -11,7 +11,9 @@ The ordering makes the argument. The scene description and its composition
 rules come first, because they are the part that does not change when
 NVIDIA reorganizes the product around it, and the last category lists what
 has been renamed or retired. Statements about status are NVIDIA's own, as
-read in November 2026; the README lists which pages were opened.
+read in November 2026; the README and VERIFICATION.md list which pages
+were opened and how. Library versions are those on GitHub on 27 November
+2026.
 """
 
 from __future__ import annotations
@@ -68,10 +70,11 @@ CATALOG: list[CatalogCategory] = [
             ),
             CatalogOption(
                 id="aousd-spec",
-                name="AOUSD Core Specification 1.0",
+                name="AOUSD Core Specification 1.0 and 1.1",
                 summary=(
-                    "The written standard for OpenUSD's data model, announced "
-                    "17 December 2025."
+                    "The written standard for OpenUSD's data model and "
+                    "composition, announced 17 December 2025; version 1.1.0 "
+                    "followed on 13 August 2026."
                 ),
                 details=(
                     "The Alliance for OpenUSD (AOUSD) is a Linux Foundation "
@@ -79,9 +82,17 @@ CATALOG: list[CatalogCategory] = [
                     "Autodesk and NVIDIA. Until its Core Specification "
                     "1.0, OpenUSD was defined by Pixar's source code. The "
                     "specification gives independent implementations "
-                    "something to conform to. The Linux Foundation's "
-                    "announcement says a 1.1 release is planned for 2026. "
-                    "This twin did not read the specification itself."
+                    "something to conform to. The document published for "
+                    "the 1.0 announcement is numbered 1.0.1 and dated 12 "
+                    "December 2025; version 1.1.0, dated 13 August 2026, is "
+                    "the current one and says it correlates with OpenUSD "
+                    "v25.08. Its composition chapter gives the strength "
+                    "order as LIVERPS and states that local opinions are "
+                    "stronger than those arriving across an arc, and that "
+                    "of two arcs of one type the one authored deeper in "
+                    "namespace is stronger. This twin's resolver was "
+                    "checked against that text. The specification does not "
+                    "define layer muting."
                 ),
             ),
         ],
@@ -93,12 +104,15 @@ CATALOG: list[CatalogCategory] = [
             "The ways one layer brings another in, and the fixed order "
             "that settles disagreements between them."
         ),
-        limits="LIVRPS: Local, Inherits, Variant sets, References, Payloads, Specializes",
+        limits=(
+            "LIVERPS: Local, Inherits, Variant sets, rElocates, References, "
+            "Payloads, Specializes"
+        ),
         region_ids=["resolver", "layer-review", "layer-sim", "layer-layout", "layer-asset"],
         options=[
             CatalogOption(
                 id="sublayers",
-                name="Sublayers (the L in LIVRPS)",
+                name="Sublayers (the L in LIVERPS)",
                 summary=(
                     "A root layer lists other layers; together they are one "
                     "stack, and earlier in the list is stronger."
@@ -127,10 +141,15 @@ CATALOG: list[CatalogCategory] = [
                     "are rewritten into the referencing prim's namespace, "
                     "and its opinions are weaker than every local one, so "
                     "the scene can override the asset and the asset cannot "
-                    "override the scene. Modelled in the engine, with one "
+                    "override the scene. A reference written on a prim "
+                    "itself is stronger than one inherited from a parent "
+                    "prim; the OpenUSD glossary and the AOUSD "
+                    "specification both say so, and the engine follows "
+                    "them. Modelled in the engine, with one "
                     "simplification stated there: reference lists are "
-                    "plain ordered lists, without OpenUSD's prepend, append "
-                    "and delete operations."
+                    "explicit lists, without OpenUSD's prepend, append "
+                    "and delete operations, so a stronger layer's list "
+                    "replaces a weaker layer's."
                 ),
             ),
             CatalogOption(
@@ -147,8 +166,9 @@ CATALOG: list[CatalogCategory] = [
                     "are references that can be left unloaded to keep a "
                     "large scene openable. Specializes is a weaker, "
                     "fallback form of inheritance. Relocates, a newer arc "
-                    "that moves a prim to a different path, is why recent "
-                    "documentation writes LIVERPS. This twin's resolver "
+                    "that moves a prim to a different path, is why the "
+                    "acronym is now LIVERPS where older material says "
+                    "LIVRPS. This twin's resolver "
                     "implements none of these and says so; the factory "
                     "cell in the trace uses none of them."
                 ),
@@ -165,10 +185,20 @@ CATALOG: list[CatalogCategory] = [
                     "open stage. OpenUSD's API documentation says muted "
                     "layers 'are ignored by the stage; they do not "
                     "participate in value resolution or composition', and "
-                    "that the root layer cannot be muted. Because it "
+                    "that the root layer cannot be muted. NVIDIA's Learn "
+                    "OpenUSD adds that muting 'is not recorded in any "
+                    "layer, it is not saved'. Because it "
                     "changes no file, it is the cleanest demonstration that "
                     "an overridden value was never destroyed. Modelled in "
-                    "the engine."
+                    "the engine. One difference matters in Omniverse "
+                    "itself: Kit's layer extension documents a 'global' "
+                    "muteness scope in which mute states are saved in the "
+                    "root layer's customLayerData and synchronized in a "
+                    "live session. With that scope on, muting writes the "
+                    "root layer's file. The twin's trace models the "
+                    "unsaved, 'local' kind. The AOUSD Core Specification "
+                    "does not define muting; it is a feature of the "
+                    "OpenUSD software."
                 ),
             ),
         ],
@@ -196,9 +226,12 @@ CATALOG: list[CatalogCategory] = [
                     "using the USD support that application publishers "
                     "ship. The export is still a conversion from the "
                     "tool's native model, and it is lossy in the ways any "
-                    "such export is: CAD surfaces become triangle meshes, "
-                    "and features without a USD equivalent are dropped or "
-                    "carried as custom data. This twin counts that export "
+                    "such export is: CAD surfaces usually become triangle "
+                    "meshes, and features without a USD equivalent are "
+                    "dropped or carried as custom data. That description "
+                    "is this twin's, not a quotation; NVIDIA's developer "
+                    "page now lists a BReps project for carrying exact CAD "
+                    "geometry in OpenUSD. This twin counts that export "
                     "once per write and does not count it as zero."
                 ),
             ),
@@ -278,7 +311,10 @@ CATALOG: list[CatalogCategory] = [
             "The runtime's pieces, published separately so an existing "
             "application can adopt one without adopting Kit."
         ),
-        limits="C APIs with Python bindings; early access in 2026 (NVIDIA)",
+        limits=(
+            "C APIs with Python bindings; all still 0.x pre-releases on "
+            "27 November 2026"
+        ),
         region_ids=["runtime", "stage"],
         options=[
             CatalogOption(
@@ -296,7 +332,12 @@ CATALOG: list[CatalogCategory] = [
                     "April 2026 post lists it as early access on GitHub, "
                     "warns that early-access interfaces may change between "
                     "releases, and says a production release is planned for "
-                    "later in 2026."
+                    "later in 2026. That had not happened by 27 November "
+                    "2026: the newest release on GitHub is 0.7.0 (14 "
+                    "November 2026), marked pre-release, and the "
+                    "repository's README says ovrtx 'is currently "
+                    "pre-release software'. The library is under NVIDIA's "
+                    "proprietary software licence, not an open-source one."
                 ),
             ),
             CatalogOption(
@@ -312,7 +353,12 @@ CATALOG: list[CatalogCategory] = [
                     "real-time control loops, and its developer page calls "
                     "it open source. It is the kind of consumer the "
                     "simulation layer in this twin's trace is written for. "
-                    "Early access in April 2026, by NVIDIA's account."
+                    "Early access in April 2026, by NVIDIA's account. On 27 "
+                    "November 2026 the newest release is 0.8.0 (13 November "
+                    "2026) and its README still says 'ovphysx is a "
+                    "pre-release software and not yet mature'. The source "
+                    "is Apache 2.0 inside NVIDIA's PhysX repository; the "
+                    "pre-built packages carry NVIDIA's Omniverse licence."
                 ),
             ),
             CatalogOption(
@@ -327,8 +373,11 @@ CATALOG: list[CatalogCategory] = [
                     "shared, GPU-capable scene data layer. It is the "
                     "run-time form of what this twin calls the composed "
                     "stage: the place a renderer and a physics engine both "
-                    "read from. NVIDIA's page gives no status label or "
-                    "version for it, and this twin states none."
+                    "read from. NVIDIA's page gives no status label for "
+                    "it. Its GitHub repository, created in July 2026, "
+                    "shows 0.4.0 (13 November 2026) marked pre-release, "
+                    "under NVIDIA's proprietary licence. The ovrtx README "
+                    "says ovrtx loads its scene through ovstage."
                 ),
             ),
             CatalogOption(
@@ -344,7 +393,9 @@ CATALOG: list[CatalogCategory] = [
                     "ovui, a Python library for tool and review "
                     "interfaces; and ovstream, which streams rendered "
                     "frames, audio and input to remote clients. The page "
-                    "gives no status or version for them."
+                    "gives no status or version for them. On GitHub on 27 "
+                    "November 2026 they stand at ovnewton 0.3.0, ovui 0.3.1 "
+                    "and ovstream 0.5.7."
                 ),
             ),
         ],
@@ -393,7 +444,12 @@ CATALOG: list[CatalogCategory] = [
                     "product-data-management systems to Omniverse through "
                     "an API, with the stated goal of 'avoiding costly "
                     "manual data migrations', and names S3 and Azure as "
-                    "back ends. Early access on NGC at that date. The post "
+                    "back ends. Early access on NGC at that date. It has "
+                    "since been published on GitHub, where release 0.4.0 "
+                    "(15 October 2026) describes itself as a preview whose "
+                    "interfaces may change before 1.0, and includes a "
+                    "plug-in that lets ordinary OpenUSD calls open and save "
+                    "stages in remote stores. The April post "
                     "does not mention Nucleus, and this twin does not "
                     "claim that ovstorage replaces it."
                 ),
@@ -424,7 +480,10 @@ CATALOG: list[CatalogCategory] = [
         blurb=(
             "Running the runtime somewhere else and streaming the result."
         ),
-        limits="Omniverse on DGX Cloud; the 2024 Cloud APIs' status is unverified",
+        limits=(
+            "Omniverse on DGX Cloud (documentation last updated March 2026); "
+            "the 2024 Cloud APIs' status is unverified"
+        ),
         region_ids=["runtime"],
         options=[
             CatalogOption(
@@ -434,12 +493,22 @@ CATALOG: list[CatalogCategory] = [
                     "NVIDIA's hosted way to run and stream Kit applications."
                 ),
                 details=(
-                    "An NVIDIA blog note, read here second-hand from a "
-                    "search excerpt, says that as of 24 July 2025 "
-                    "Omniverse on cloud is offered as part of NVIDIA DGX "
-                    "Cloud. NVIDIA's documentation site carries an "
-                    "'Omniverse on DGX Cloud' section with release notes "
-                    "into 2026. This twin did not open those pages."
+                    "An editor's note on an NVIDIA blog post says that 'as "
+                    "of July 24, 2025, NVIDIA Omniverse on cloud is being "
+                    "offered as a part of NVIDIA DGX Cloud'. NVIDIA's "
+                    "documentation describes Omniverse on DGX Cloud as 'a "
+                    "fully managed platform' for streaming Kit "
+                    "applications to a browser, first released in August "
+                    "2025. Its status in late 2026 is unclear: the newest "
+                    "release note is February 2026, the pages read were "
+                    "last updated on 4 March 2026, and on 27 November 2026 "
+                    "NVIDIA's product page for it redirects to the general "
+                    "Omniverse page. NVIDIA has published no retirement "
+                    "notice that this twin found. Separately, a January "
+                    "2026 press report citing The Information says NVIDIA "
+                    "ended the earlier 'Omniverse Cloud' service in August "
+                    "2025; NVIDIA has not confirmed that in anything read "
+                    "here."
                 ),
             ),
             CatalogOption(
@@ -450,12 +519,15 @@ CATALOG: list[CatalogCategory] = [
                     "watching USD. Current status not verified."
                 ),
                 details=(
-                    "At its 2024 GTC conference NVIDIA announced Omniverse "
-                    "Cloud APIs, including USD Render, USD Write, USD Query "
-                    "and USD Notify, first on Microsoft Azure. NVIDIA's "
+                    "On 18 March 2024, at its GTC conference, NVIDIA "
+                    "announced five Omniverse Cloud APIs: USD Render, USD "
+                    "Write, USD Query, USD Notify and Omniverse Channel, "
+                    "'available first on Microsoft Azure'. NVIDIA's "
                     "current Omniverse developer page does not mention "
-                    "them, and this twin found no statement that they were "
-                    "renamed or withdrawn. Treat their status as unknown "
+                    "them, the address of the old Omniverse Cloud page now "
+                    "leads to DGX Cloud, and this twin found no NVIDIA "
+                    "statement that they were renamed or withdrawn. Treat "
+                    "their status as unknown "
                     "and check with NVIDIA before planning around them."
                 ),
             ),

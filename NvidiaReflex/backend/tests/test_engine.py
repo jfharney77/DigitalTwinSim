@@ -292,6 +292,8 @@ def test_claims_and_status_are_labelled_in_the_prose():
         trace = leveled_all(simulate(), level)
         warp = trace[-1].description
         assert "2026" in warp, level
+        # The date NVIDIA's own pages were last read, not only the reporting.
+        assert "November" in warp, level
         assert any(w in warp.lower() for w in ("not released", "unreleased",
                                        "no game", "no shipping game", "could not yet use")), level
         for s in trace:

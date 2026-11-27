@@ -3,9 +3,15 @@
   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-mig.html",
   "label": "NVIDIA GPU Operator: MIG support (MIG Manager, single and mixed strategies, workloads stopped to reconfigure)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "MIG Manager applies a configuration when the nvidia.com/mig.config node label is set and terminates all GPU pods first, restarting them after",
+   "single strategy exposes MIG devices as nvidia.com/gpu and needs one profile per node; mixed exposes nvidia.com/mig-<profile>",
+   "MIG Manager requires that no user workloads are running on the GPUs being configured",
+   "H100 80GB HBM3 node labels: 16 SMs / 9,984 MiB for 1g.10gb, 32 / 20,096 for 2g.20gb, 60 / 40,320 for 3g.40gb; engine counts per profile",
+   "Helm example names GPU Operator v26.7.3 on 2026-11-27"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -14,20 +20,43 @@
   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html",
   "label": "NVIDIA GPU Operator: time-slicing GPUs in Kubernetes (no memory or fault isolation between replicas; equal share of time per process)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "verbatim: 'Unlike Multi-Instance GPU (MIG), there is no memory or fault-isolation between replicas'",
+   "verbatim: 'The GPU simply provides an equal share of time to all GPU processes, across all of the pods'",
+   "a request for more than one time-sliced GPU does not guarantee a proportional amount of compute",
+   "MIG and time-slicing can be combined"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/h100-profiles-v1.png",
+  "label": null,
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "NVIDIA's H100 profile diagram lists 19 supported configurations by SM slice; config 12 is 2 + 2 + 2 + 1. It does not distinguish 1g.10gb from 1g.20gb"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {
   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/concepts.html",
   "label": "NVIDIA MIG User Guide: concepts (memory slice, SM slice, GPU engine, GPU instance, compute instance)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "memory slice is roughly one eighth of memory capacity and bandwidth, with its controllers and cache; SM slice is roughly one seventh of the SMs in MIG mode",
+   "definitions of GPU engine, GPU instance and compute instance; compute instances share the parent's memory and engines",
+   "A100-40GB described as 8x5GB memory slices and 7 SM slices",
+   "concurrency table: MIG max partitions 7, MPS 48, MIG reconfigure 'When Idle'"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -36,9 +65,15 @@
   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/deployment-considerations.html",
   "label": "NVIDIA MIG User Guide: deployment considerations (no graphics, P2P and IPC limits, MPS on top of MIG)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "no graphics APIs except on +gfx profiles; MIG instances have no display output",
+   "with driver R570, P2P only between MIG instances on the same GPU; CUDA IPC across GPU instances not supported",
+   "MPS supported on top of MIG, 48 clients lowered proportionally to the compute instance size",
+   "profiling of shared GPU resources is not supported",
+   "A100/A30 need a GPU reset to set MIG mode and keep the mode across reboots"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -47,9 +82,16 @@
   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/getting-started-with-mig.html",
   "label": "NVIDIA MIG User Guide: getting started (enabling MIG, placements listing, persistence, utilization reporting)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "nvidia-smi -mig 1, mig -lgip, -lgipp, -cgi and -C commands",
+   "Hopper and later: no GPU reset to enable MIG mode, mode not persistent across reboot",
+   "enabling MIG mode is not sufficient without GPU instances; MIG devices are not persistent across reboots",
+   "A100-40GB placements: 1g.5gb {0..6}:1, 1g.10gb {0,2,4,6}:2, 2g.10gb {0,2,4}:2, 3g.20gb {0,4}:4, 4g.20gb {0}:4, 7g.40gb {0}:8; 98 SMs for the whole A100, 14 per slice",
+   "DCGM v3 or later recommended for monitoring MIG devices; the N/A utilization note is scoped to Ampere GPUs (A100 or A30)",
+   "H100 80GB HBM3 example: 3g.40gb shows 60 SMs and 40,448 MiB; GPU power cap shown as 700 W"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -58,9 +100,13 @@
   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/introduction.html",
   "label": "NVIDIA MIG User Guide: introduction (isolated paths through the memory system, QoS and fault isolation)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "verbatim: 'each instance's processors have separate and isolated paths through the entire memory system - the on-chip crossbar ports, L2 cache banks, memory controllers, and DRAM address busses are all assigned uniquely to an individual instance'",
+   "verbatim: 'a defined quality of service (QoS) with fault isolation for different clients such as VMs, containers or processes'",
+   "up to seven separate GPU instances; same L2 cache allocation and DRAM bandwidth whatever other instances do"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -69,9 +115,13 @@
   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-gpus.html",
   "label": "NVIDIA MIG User Guide: supported GPUs (last updated November 4, 2026)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "page last updated November 4, 2026 (unchanged on 2026-11-27)",
+   "7 instances: GB300 (DGX Station), B300, GB200, B200, H100 (80/94 GB, 96 GB on GH200), H20, H200, A100; 4: RTX PRO 6000 Blackwell, A30; 2: RTX PRO 5000 and 4500 Blackwell, Thor iGPU",
+   "memory sizes: B200 180 GB, B300 288 GB, H200 141 GB, RTX PRO 6000 Blackwell 96 GB, A30 24 GB"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -80,9 +130,13 @@
   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-mig-profiles.html",
   "label": "NVIDIA MIG User Guide: supported MIG profiles (H100 80 GB table: fractions, engines, instances available)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "H100 80 GB table: 1g.10gb 1/8 memory, 1/7 SM, 1/8 L2, 1 CE, 7 instances; 1g.20gb 1/4, 1/7, 1/8, 1 CE, 4; 2g.20gb 2/8, 2/7, 2/8, 2 CE, 3; 3g.40gb 4/8, 3/7, 4/8, 3 CE, 2; 4g.40gb 4/8, 4/7, 4/8, 4 CE, 1; 7g.80gb full, 7/7, full, 8 CE, 1",
+   "H100 NVDEC and JPEG counts equal the SM-slice count; OFA only on 1g.10gb+me (one instance) and 7g.80gb",
+   "smallest B300 profile is 1g.34gb; +gfx and +me profile definitions"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -91,11 +145,28 @@
   "url": "https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html",
   "label": "NVIDIA GPU debug guidelines: node triage (Xid 94 contained and Xid 95 uncontained memory errors, with and without MIG)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "verbatim, Xid 95 'Uncontained ECC error occurred (A100 only)': 'If MIG is enabled, drain any work on the other GPU instances, wait for all work to complete, and reset GPU(s) reporting the XID ... If MIG is disabled, the node should be rebooted immediately'",
+   "Xid 94 'Contained ECC error occurred (A100 only)': the application that hit the error is restarted; all other applications keep running"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.scaleway.com/en/docs/gpu/how-to/use-nvidia-mig-technology/",
+  "label": null,
+  "publisher": "scaleway.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "third party, read from the Internet Archive copy of 2026-09-07: nvidia-smi mig -lgipp on an H100 PCIe prints the same placements as NVIDIA's A100 listing, with 1g.20gb (profile ID 15) at {0,2,4,6}:2 and 2g.20gb at {0,2,4}:2",
+   "its -lgip output gives 14 / 30 / 46 / 62 / 114 SMs for 1g / 2g / 3g / 4g / 7g on that H100 PCIe"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  }
 ]

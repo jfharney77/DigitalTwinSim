@@ -287,7 +287,7 @@
   },
   "NvidiaJetsonOrinNanoSuper": {
    "label": "Jetson Orin Nano Super",
-   "price": 250,
+   "price": 400,
    "unit": "per developer kit"
   },
   "NvidiaIGX": {

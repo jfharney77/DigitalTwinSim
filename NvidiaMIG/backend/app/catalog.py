@@ -39,7 +39,8 @@ CATALOG: list[CatalogCategory] = [
                 summary="The GPU the map draws: eight 10 GB memory slices and seven SM slices.",
                 details=(
                     "NVIDIA's guide lists the H100 in SXM and PCIe forms at "
-                    "80 GB and 94 GB, each with up to seven instances. The "
+                    "80 GB and 94 GB, and at 96 GB on GH200, each with up to "
+                    "seven instances. The "
                     "twin draws the 80 GB part because its profile names "
                     "divide evenly: a memory slice is nominally 10 GB. On "
                     "Hopper and newer GPUs the guide notes two changes from "
@@ -72,6 +73,8 @@ CATALOG: list[CatalogCategory] = [
                     "and GB300, each with up to seven instances, and the "
                     "RTX PRO 6000 Blackwell (96 GB, four instances), RTX PRO "
                     "5000 Blackwell and RTX PRO 4500 Blackwell (two each). "
+                    "The Thor integrated GPU is listed with at most two "
+                    "instances, one for compute and one for graphics. "
                     "The slice arithmetic is the same and the slices are "
                     "larger: the smallest B300 profile is 1g.34gb. Some "
                     "Blackwell profiles carry a +gfx suffix; the guide says "
@@ -153,8 +156,12 @@ CATALOG: list[CatalogCategory] = [
                     "on a node whose other GPUs are cut, so every device is "
                     "addressed the same way. The guide's A100 example lists "
                     "98 SMs for the whole-GPU profile, fourteen per slice. "
-                    "The pages this twin read do not give the H100's SM "
-                    "count in MIG mode, so the trace counts work in "
+                    "For an H100 80 GB, NVIDIA's GPU Operator page prints "
+                    "node labels with 16 SMs for 1g.10gb, 32 for 2g.20gb "
+                    "and 60 for 3g.40gb, so a profile's SM count is not "
+                    "always a whole multiple of the smallest one. NVIDIA's "
+                    "pages show no SM count for 1g.20gb or for the whole "
+                    "H100 in MIG mode, and the trace counts work in "
                     "hundredths of a slice instead."
                 ),
             ),
@@ -179,10 +186,14 @@ CATALOG: list[CatalogCategory] = [
                     "2g.20gb at positions 0, 2 and 4 and 1g.20gb at position "
                     "6. Memory is 2 + 2 + 2 + 2 = 8 slices and compute is 2 "
                     "+ 2 + 2 + 1 = 7. The L2 cache is 2 + 2 + 2 + 1 = 7 "
-                    "eighths. The positions are those the guide lists with "
-                    "nvidia-smi mig -lgipp for an A100; the H100 table gives "
-                    "the same count of instances per profile, and the guide "
-                    "shows H100 placements only as a diagram."
+                    "eighths. NVIDIA's H100 placement diagram lists 2 + 2 + "
+                    "2 + 1 SM slices as a supported combination, without "
+                    "saying which 1g profile the last instance is. The "
+                    "start positions are those the guide prints with "
+                    "nvidia-smi mig -lgipp for an A100. NVIDIA prints no "
+                    "such listing for an H100; a cloud provider's "
+                    "documentation (Scaleway) shows the same listing from "
+                    "an H100 PCIe, with 1g.20gb at positions 0, 2, 4 and 6."
                 ),
             ),
             CatalogOption(
@@ -535,19 +546,24 @@ CATALOG: list[CatalogCategory] = [
                     "other GPU instances, wait for their work to finish and "
                     "reset the GPU; with MIG disabled it is to reboot the "
                     "node immediately. So MIG softens that case and does "
-                    "not remove it. The trace's fault is of the first "
-                    "kind."
+                    "not remove it. NVIDIA's table labels both entries "
+                    "\"A100 only\"; applying them to an H100 is this twin's "
+                    "reading. The trace's fault is an application fault "
+                    "that stays in its instance."
                 ),
             ),
             CatalogOption(
                 id="x-monitoring",
                 name="Monitoring",
-                summary="Per-instance utilization needs DCGM, not nvidia-smi.",
+                summary="NVIDIA recommends DCGM for per-instance metrics.",
                 details=(
-                    "The guide says NVML and nvidia-smi do not attribute "
-                    "utilization to MIG devices, and shows N/A for them on "
-                    "A100 and A30; it recommends DCGM (Data Center GPU "
-                    "Manager) for per-instance metrics. It also says "
+                    "The guide recommends DCGM (Data Center GPU Manager), "
+                    "version 3 or later, for monitoring MIG devices, "
+                    "including utilization per instance. Its note that NVML "
+                    "and nvidia-smi do not attribute utilization to MIG "
+                    "devices, and show N/A, is scoped to Ampere GPUs (A100 "
+                    "or A30); the guide does not say what nvidia-smi "
+                    "reports per instance on an H100. It also says "
                     "profiling of shared GPU resources is not supported."
                 ),
             ),

@@ -177,7 +177,9 @@ def test_stats_and_sources_nonempty():
 
 def test_vendor_claims_and_gaps_are_labelled():
     """NVIDIA's figures are attributed to NVIDIA; what it does not publish
-    is stated as unpublished, not invented; second-hand sources say so."""
+    is stated as unpublished, not invented; a source read from an archive
+    copy says so. (Every listed source was opened in the November 2026
+    verification pass, so none is labelled "not opened" any more.)"""
     stats = {s.label: s.value for s in ANATOMY.stats}
     assert any("80 ms" in v and "NVIDIA" in k for k, v in stats.items())
     assert any("30 ms" in v and "NVIDIA" in k for k, v in stats.items())
@@ -186,8 +188,11 @@ def test_vendor_claims_and_gaps_are_labelled():
         assert stats[label].startswith("Not published by NVIDIA"), label
     assert "illustrative" in BY_ID["facility"].description
     assert "NVIDIA describes" in BY_ID["gpu"].description
-    second_hand = [s for s in ANATOMY.sources if "not opened" in s.label]
-    assert second_hand, "sources read second-hand must be labelled"
+    assert any("30 ms" in v and "NVIDIA" in k and "Click-to-pixel" in k for k, v in stats.items())
+    assert "membership terms" in BY_ID["gpu"].description
+    assert not [s for s in ANATOMY.sources if "not opened" in s.label]
+    archived = [s for s in ANATOMY.sources if "web.archive.org" in s.url]
+    assert archived and all("Internet Archive" in s.label for s in archived)
 
 
 def test_related_twins_are_cross_referenced():

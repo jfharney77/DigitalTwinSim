@@ -21,16 +21,18 @@ USE_CASES: list[UseCase] = [
             (
                 "NVIDIA's conceptual guide takes a text-recognition model, "
                 "caps its batch size at 8, and measures it with Performance "
-                "Analyzer while 2 to 16 clients send requests at once. "
-                "With no dynamic batching and one instance, throughput at "
-                "16 concurrent clients is 975 inferences a second and "
-                "95th-percentile latency is 34.0 ms."
+                "Analyzer at request concurrency 2 to 16 (the number of "
+                "requests the tool keeps outstanding), each request "
+                "carrying two items. With no dynamic batching and one "
+                "instance, throughput at concurrency 16 is 975 inferences "
+                "a second and 95th-percentile client latency is 34.0 ms."
             ),
             (
-                "Adding a dynamic_batching block to the configuration, "
-                "with nothing else changed, gives 3,188 inferences a "
+                "Adding an empty dynamic_batching block to the "
+                "configuration, which leaves the queue delay at its "
+                "default of 0, gives 3,188 inferences a "
                 "second and 10.6 ms. Adding a second model instance gives "
-                "4,134 and 8.2 ms. At 2 concurrent clients the same "
+                "4,134 and 8.2 ms. At concurrency 2 the same "
                 "changes do much less: 956, 998 and 1,446 a second. "
                 "Batching needs company to work, which is the pattern "
                 "this twin's trace shows with its lone requests and its "
@@ -38,7 +40,8 @@ USE_CASES: list[UseCase] = [
             ),
             (
                 "These are NVIDIA's measurements of its own example, and "
-                "the guide does not name the GPU used for the runs. It "
+                "the guide does not describe its hardware beyond "
+                "mentioning an A100 in passing. It "
                 "also states the limit: not all elements of execution can "
                 "be perfectly parallelized, and enabling every feature is "
                 "not a one-size-fits-all solution."
@@ -68,9 +71,9 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=[
             Stat(label="Basis", value="Sourced: NVIDIA's Triton conceptual guide, part 2"),
-            Stat(label="Throughput, 16 clients", value="975, then 3,188, then 4,134 inferences a second"),
-            Stat(label="p95 latency, 16 clients", value="34.0, then 10.6, then 8.2 ms"),
-            Stat(label="Throughput, 2 clients", value="956, then 998, then 1,446 a second"),
+            Stat(label="Throughput, concurrency 16", value="975, then 3,188, then 4,134 inferences a second"),
+            Stat(label="p95 latency, concurrency 16", value="34.0, then 10.6, then 8.2 ms"),
+            Stat(label="Throughput, concurrency 2", value="956, then 998, then 1,446 a second"),
         ],
     ),
     UseCase(

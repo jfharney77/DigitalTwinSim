@@ -395,6 +395,54 @@ def test_a_reference_resolves_the_targets_own_layer_stack():
     assert sites == [ROOT, REVIEW, SIM, LAYOUT, ASSET, "asset-fix"]
 
 
+def test_a_direct_reference_is_stronger_than_an_ancestral_one():
+    """OpenUSD's documented rule (glossary, "Direct Opinion"; AOUSD Core
+    Specification, strength ordering: an arc authored deeper in namespace
+    is stronger). The gripper's own reference outranks the one on its
+    parent, and both sit beneath every local opinion."""
+    disk = _full_disk()
+    disk["grip"] = Layer(
+        "grip", "gripper.usd", CAD_TOOL,
+        prims=(PrimSpec("/Grip", specifier="def",
+                        attrs=(("factory:gripForce", 90.0),)),),
+    )
+    disk[LAYOUT] = replace(
+        disk[LAYOUT],
+        prims=disk[LAYOUT].prims + (
+            PrimSpec("/Cell/Robot/Gripper", references=(("grip", "/Grip"),)),
+        ),
+    )
+    found = opinions_on(disk, ROOT, "/Cell/Robot/Gripper", "factory:gripForce", NONE)
+    assert [(lid, value) for lid, _, _, value in found] == [
+        ("grip", 90.0), (ASSET, 140.0),
+    ]
+    assert resolve(disk, ROOT, "/Cell/Robot/Gripper", "factory:gripForce") == 90.0
+
+
+def test_a_stronger_layers_explicit_reference_list_replaces_a_weaker_one():
+    """The engine's reference lists are explicit lists, as serialize()
+    writes them. OpenUSD's list-editing rule for an explicit list is that
+    it resets the result, ignoring weaker layers' lists; the two are not
+    concatenated."""
+    disk = _full_disk()
+    disk["other"] = Layer(
+        "other", "other_robot.usd", CAD_TOOL,
+        prims=(PrimSpec("/Robot", specifier="def",
+                        attrs=(("physics:mass", 999.0),)),),
+    )
+    disk[SIM] = replace(
+        disk[SIM],
+        prims=tuple(
+            replace(spec, references=(("other", "/Robot"),))
+            if spec.path == WATCHED_PRIM else spec
+            for spec in disk[SIM].prims
+        ),
+    )
+    sites = [lid for lid, _, _ in prim_sites(disk, ROOT, WATCHED_PRIM, NONE)]
+    assert "other" in sites and ASSET not in sites
+    assert resolve(disk, ROOT, WATCHED_PRIM, "physics:mass") == 999.0
+
+
 def test_resolve_returns_none_where_nobody_has_an_opinion():
     disk = _full_disk()
     assert resolve(disk, ROOT, WATCHED_PRIM, "factory:nothing") is None

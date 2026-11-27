@@ -47,9 +47,12 @@ SUPERCHIPS = 2
 NICS = 8
 
 # Time model, in whole seconds of hands-on work. The three constants are
-# fitted, not measured: they are chosen so the model's totals land on the
-# two times NVIDIA has published (five minutes for this tray, about 100
-# minutes for the GB300 tray it replaces). See ``engine.assembly_seconds``.
+# fitted, not measured: they are chosen so the model's totals land on five
+# minutes for this tray (NVIDIA's figure) and about 100 minutes for the GB300
+# tray it replaces (StorageReview's report of NVIDIA's CES 2026 launch).
+# NVIDIA's own written figures for the older tray are "more than 1.5 hours",
+# "two hours" and "nearly two hours", and one NVIDIA blog post says the new
+# tray takes "one minute". See ``engine.assembly_seconds``.
 SEAT_SECONDS = 20    # seat one part against its blind-mate connectors
 CABLE_SECONDS = 140  # route, dress and connect one internal cable
 HOSE_SECONDS = 95    # fit and clamp one internal hose
@@ -73,7 +76,12 @@ _NIC_DESC = (
     "blind-mate connector carries its power, data and management signals. "
     "Its front edge is the tray's faceplate, and the network cable that "
     "plugs in there is a real cable, outside the tray. This is the module "
-    "the trace later replaces."
+    "the trace later replaces. One SuperNIC per bay is the drawing's "
+    "choice, and the published design does not support it: the example "
+    "fanless tray in NVIDIA's MGX 1.2 specification, contributed to the "
+    "Open Compute Project in October 2026, has three wide front bays, so "
+    "a real bay module probably carries several cards. NVIDIA has not "
+    "published how the eight SuperNICs are divided among the bays."
 )
 
 _SUPERCHIP_DESC = (
@@ -197,15 +205,22 @@ REGIONS: list[TrayRegion] = [
         description=(
             "The tray's internal coolant path, drawn as one rail between "
             "the two superchip modules. 'Hose-free' is NVIDIA's word for "
-            "the inside of the tray: rigid passages and blind-mate fluid "
-            "couplings take the place of flexible hoses, and NVIDIA's "
-            "Open Compute contribution describes connectors that let a "
-            "cold plate be swapped without spilling coolant. The rail's "
-            "shape and position are the drawing's. The twin counts a "
-            "coolant coupling only for the two superchip modules. How the "
-            "front-bay modules shed their heat in a tray with no fans was "
-            "not published in what this twin read, and it is not "
-            "modelled. Why a fanless machine works at all is "
+            "the inside of the tray, and NVIDIA describes 'new internal "
+            "tray manifolds'. Blind-mate fluid couplings take the place "
+            "of flexible hoses. The drawing differs from the published "
+            "design in two ways, and the published design is the one to "
+            "trust. First, NVIDIA's MGX 1.2 specification, contributed "
+            "to the Open Compute Project in October 2026, puts the "
+            "manifold beside the midplane, in the zone where fans used "
+            "to be, as one 'manifold and midplane assembly'. It is not a "
+            "rail between the superchips. Second, the specification's "
+            "front bays take liquid too, through blind-mate quick "
+            "disconnects, and it says all of the tray's cooling is done "
+            "by the liquid loop. The twin counts a coolant coupling only "
+            "for the two superchip modules, so its count of fluid joins "
+            "is too low for a tray built to that specification. The "
+            "specification gives an example tray and does not name Vera "
+            "Rubin. Why a fanless machine works at all is "
             "DellPowerEdgeXE8812/."
         ),
     ),
@@ -228,10 +243,12 @@ REGIONS: list[TrayRegion] = [
             "distributes power to every module. NVIDIA has not published "
             "the tray's power stage as a separate board; the block is the "
             "drawing's way of giving the power path one mate to count. "
-            "One press report says a power cable remains at the tray; the "
-            "twin follows NVIDIA's own description of a busbar and shows "
-            "the join as an edge mate, outside the count of internal "
-            "cables either way."
+            "One press report, read only through a search summary, quotes "
+            "an NVIDIA engineer saying a power cable remains at the tray; "
+            "the twin follows NVIDIA's MGX 1.2 specification, which "
+            "describes blind-mate power from a busbar, and shows the join "
+            "as an edge mate, outside the count of internal cables either "
+            "way."
         ),
     ),
     TrayRegion(
@@ -243,7 +260,7 @@ REGIONS: list[TrayRegion] = [
         description=(
             "The rack's NVLink spine, at the back of the rack. NVIDIA "
             "builds it from four preassembled cable cartridges holding "
-            "about 5,000 copper cables, which join the 18 compute trays "
+            "5,000 copper cables (NVIDIA's figure), which join the 18 compute trays "
             "to the 9 NVLink switch trays. So the rack is not cable-free, "
             "and NVIDIA does not say it is: the claim is about the tray. "
             "The cables that remain are in a cartridge built and tested "
@@ -262,13 +279,21 @@ REGIONS: list[TrayRegion] = [
             "The rack's coolant manifold: a supply pipe and a return pipe "
             "running the height of the rack. NVIDIA designs these racks "
             "for coolant delivered at 45 degrees Celsius. The tray's "
-            "coolant rail joins the manifold at the rear. Sources "
-            "disagree on how: NVIDIA calls the tray hose-free, and one "
-            "report from the January 2026 launch says two liquid hoses, "
-            "an inlet and an outlet, are the tray's only external "
-            "connections. The twin draws one edge coupling and does not "
-            "count it as inside the tray. The loop beyond the manifold is "
-            "DellIR7000/."
+            "coolant path joins the manifold at the rear. NVIDIA's MGX "
+            "1.2 specification, contributed to the Open Compute Project "
+            "in October 2026, describes the join: quick-disconnect "
+            "fittings on the tray, each held in a spring-loaded float "
+            "mechanism, push into sockets on the rack manifold as the "
+            "tray slides home. That is a blind mate, with no hose "
+            "connected by hand. StorageReview's report from the January "
+            "2026 launch says 'two liquid inlet and outlet hoses' are "
+            "the tray's only external connections. A coolant loop needs "
+            "a supply and a return, and reading the report as a "
+            "description of those two fittings is the twin's "
+            "interpretation. The twin draws one edge "
+            "coupling, standing for the supply and return pair, and does "
+            "not count it as inside the tray. The loop beyond the "
+            "manifold is DellIR7000/."
         ),
     ),
     TrayRegion(
@@ -415,14 +440,16 @@ ANATOMY = TrayAnatomy(
         Stat(label="Rack", value="72 Rubin GPUs, 36 Vera CPUs in 18 compute trays; 9 NVLink switch trays (NVIDIA)"),
         Stat(label="Per tray", value="2 Vera Rubin superchips, 8 ConnectX-9 SuperNICs, 1 BlueField-4 DPU (NVIDIA)"),
         Stat(label="Tray design", value="'cable-free, hose-free, and fanless', built on a PCB midplane (NVIDIA)"),
-        Stat(label="Assembly time", value="nearly two hours down to five minutes; 'up to 20x faster' (NVIDIA's claims)"),
-        Stat(label="Earlier figures", value="about 100 minutes for a GB300 tray, 18x faster (NVIDIA at CES 2026, via StorageReview)"),
+        Stat(label="Assembly time", value="nearly two hours down to five minutes; 'up to 20x faster' (NVIDIA's claims, March 2026)"),
+        Stat(label="NVIDIA's other figures", value="'more than 1.5 hours' to about 5 minutes and 'up to 18x' (January 2026); 'two hours' to five minutes (Jensen Huang, January 2026); 'from hours to one minute' (July 2026)"),
+        Stat(label="Reported figure", value="about 100 minutes for a GB300 tray (StorageReview's report of the CES 2026 launch); the twin's cabled total is fitted to it"),
         Stat(label="Cables inside the tray", value="0 in this drawing's ledger; 43 in the Blackwell tray per Jensen Huang"),
-        Stat(label="Cables in the rack", value="about 5,000 copper cables in four spine cartridges (NVIDIA)"),
+        Stat(label="Cables in the rack", value="5,000 copper cables in four spine cartridges (NVIDIA)"),
         Stat(label="Coolant", value="designed for 45 °C supply (NVIDIA)"),
-        Stat(label="Status", value="in production; NVIDIA said shipments would begin in fall 2026; press reported systems reaching customers from July 2026"),
-        Stat(label="Name", value="shown in March 2025 as Vera Rubin NVL144; shipping as Vera Rubin NVL72"),
-        Stat(label="This drawing", value="15 parts, 16 internal mates, 4 rack mates, 9 faceplate cables (illustrative)"),
+        Stat(label="Service", value="'the compute tray must be taken offline during maintenance' (NVIDIA)"),
+        Stat(label="Status", value="shipping: NVIDIA reported on November 17, 2026 that Vera Rubin NVL72 'has shipped', with racks running at named cloud partners"),
+        Stat(label="Name", value="shown in March 2025 as Vera Rubin NVL144; shipping as Vera Rubin NVL72. NVIDIA now uses 'NVL144' for a later Kyber rack"),
+        Stat(label="This drawing", value="15 parts, 16 internal mates, 4 rack mates, 9 faceplate cables (illustrative); the published MGX 1.2 example tray has three front bays, not eleven"),
     ],
     overview=L(
         novice=(
@@ -437,7 +464,13 @@ ANATOMY = TrayAnatomy(
             "across the middle of the tray, and every part slides in "
             "until its plug meets a socket on that board. NVIDIA says "
             "building one of these trays takes five minutes, where the "
-            "tray before it took nearly two hours. The picture also shows "
+            "tray before it took nearly two hours. (NVIDIA has given other "
+            "numbers too, from an hour and a half to 'hours' for the "
+            "old tray and as little as one minute for the new one.) "
+            "The picture is a teaching sketch. NVIDIA's published "
+            "design shows three wide bays at the front, where this "
+            "sketch draws eleven narrow ones, and it carries cooling "
+            "liquid to the front parts as well. The picture also shows "
             "what is outside the tray: the rack's power bar, its cooling "
             "pipes and its bundle of link cables at the back, and network "
             "cables at the front. Cables still exist there. The claim "
@@ -456,7 +489,10 @@ ANATOMY = TrayAnatomy(
             "this cut assembly from nearly two hours to five minutes. The "
             "front bays hold eight network cards and a data processing "
             "unit, the rear holds two superchip modules, each with two "
-            "GPUs and one CPU, and the power board. Outside the tray, the "
+            "GPUs and one CPU, and the power board. The layout is a "
+            "sketch: NVIDIA's published MGX 1.2 design shows three wide "
+            "front bays, not eleven slots, and feeds coolant to the "
+            "front bays as well as the superchips. Outside the tray, the "
             "drawing shows the rack's busbar, coolant manifold and NVLink "
             "spine at the rear and the network cables at the front. "
             "Cables remain there; the zero is about the tray. NVIDIA "
@@ -478,9 +514,18 @@ ANATOMY = TrayAnatomy(
             "modules, each two GPUs and one CPU, either side of a coolant "
             "rail, and the power entry board. NVIDIA's claim is assembly "
             "in five minutes against nearly two hours for the Blackwell "
-            "tray. The drawing keeps the rest of the picture in view: the "
+            "tray; its other statements run from 'more than 1.5 hours' "
+            "to 'hours' for the old tray and down to 'one minute' for "
+            "the new one. The drawing is a logical sketch and departs "
+            "from the design NVIDIA contributed to the Open Compute "
+            "Project in October 2026 (MGX 1.2). That specification's "
+            "example fanless tray has three wide front bays where this "
+            "drawing has eleven slots, puts the coolant manifold with "
+            "the midplane and not between the superchips, and feeds "
+            "liquid to the front bays as well. The drawing keeps the "
+            "rest of the picture in view: the "
             "rack's busbar, coolant manifold and NVLink spine sit outside "
-            "the tray at the rear, the spine alone holding about 5,000 "
+            "the tray at the rear, the spine alone holding 5,000 "
             "copper cables, and nine network cables plug into the "
             "faceplate. The twin counts every join and reports the tray's "
             "internal cables as a number derived from that ledger. The "
@@ -499,9 +544,12 @@ ANATOMY = TrayAnatomy(
             "midplane, 2 fluid blind mates to the rail, 4 rack-side edge "
             "mates, 9 faceplate cables. Internal cables are counted from "
             "the ledger's joins. NVIDIA's claims: 'cable-free, hose-free, "
-            "and fanless'; nearly two hours to five minutes. The spine "
-            "holds about 5,000 copper cables. Formerly announced as "
-            "NVL144."
+            "and fanless'; nearly two hours to five minutes. Departures "
+            "from the published MGX 1.2 example tray: it has 3 front "
+            "bays (not 11 slots), a manifold-and-midplane assembly (not "
+            "a rail between the superchips) and liquid to the front "
+            "bays. The spine holds 5,000 copper cables. Formerly "
+            "announced as NVL144."
         ),
         expert=(
             "VR NVL72 compute tray: PCB midplane, 14 electrical + 2 fluid "
@@ -512,15 +560,27 @@ ANATOMY = TrayAnatomy(
     ),
     sources=[
         SourceLink(
-            label="NVIDIA developer blog — Vera Rubin POD: seven chips, five rack-scale systems, one AI supercomputer (2026): PCB midplane, 'cable-free, hose-free, and fanless', nearly two hours to five minutes, tray contents, 18 + 9 trays, spine cartridges, 45 °C coolant",
+            label="NVIDIA developer blog — Vera Rubin POD: seven chips, five rack-scale systems, one AI supercomputer (March 16, 2026): PCB midplane, 'cable-free, hose-free, and fanless', nearly two hours to five minutes, 'up to 20x', tray contents, 18 + 9 trays, four spine cartridges with 5,000 copper cables, 45 °C coolant, 'Kyber NVL144'",
             url="https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer",
         ),
         SourceLink(
-            label="StorageReview — NVIDIA launches Vera Rubin architecture at CES 2026: 'uses only PCBs and connectors', blind-mate into the rack, about 100 minutes for a GB300 tray, 18x, two external liquid hoses",
+            label="NVIDIA developer blog — Inside the NVIDIA Vera Rubin Platform (January 5, 2026): 'more than 1.5 hours' to about 5 minutes, 'up to 18x', 'the compute tray must be taken offline during maintenance', internal liquid manifold and quick-disconnects",
+            url="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/",
+        ),
+        SourceLink(
+            label="NVIDIA press release — NVIDIA Kicks Off the Next Generation of AI With Rubin (January 5, 2026): 'modular, cable-free tray design enables up to 18x faster assembly and servicing than Blackwell'",
+            url="https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer",
+        ),
+        SourceLink(
+            label="Open Compute Project — MGX Accelerated Computing Rack and Trays Design Specification, revision 1.2.0 (NVIDIA, effective October 6, 2026): fanless tray with a manifold and midplane assembly, three front bays in the example, blind-mate quick disconnects to modules and to the rack manifold, 5,000 A busbar, 250 kW. It does not name Vera Rubin",
+            url="https://www.opencompute.org/wp-content/uploads/2026/10/MGX-Accelerated-Computing-Rack-and-Trays-Specification-1.2.0-Final.pdf",
+        ),
+        SourceLink(
+            label="StorageReview — NVIDIA launches Vera Rubin architecture at CES 2026 (January 6, 2026): 'uses only PCBs and connectors', blind-mate into the rack, approximately 100 minutes for a GB300 tray, 18x, 'two liquid inlet and outlet hoses', 88-core Vera",
             url="https://www.storagereview.com/news/nvidia-launches-vera-rubin-architecture-at-ces-2026-the-vr-nvl72-rack",
         ),
         SourceLink(
-            label="SDxCentral — NVIDIA opens up Vera Rubin rack and tray designs to OCP (October 12, 2026): MGX 1.2, cable- and fan-free trays, cold plates swapped without spillage, 5,000 A busbar",
+            label="SDxCentral — NVIDIA opens up Vera Rubin rack and tray designs to OCP (October 12, 2026): MGX 1.2, cable- and fan-free trays, cold plates swapped 'without any unwanted spillage', 5,000 A busbar, up to 250 kW",
             url="https://www.sdxcentral.com/news/nvidia-opens-up-vera-rubin-rack-and-tray-designs-to-ocp/",
         ),
         SourceLink(
@@ -528,19 +588,35 @@ ANATOMY = TrayAnatomy(
             url="https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory",
         ),
         SourceLink(
+            label="NVIDIA press release — financial results for the third quarter of fiscal 2027 (November 17, 2026): Vera Rubin NVL72 'has shipped', racks running at named partners",
+            url="https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+        ),
+        SourceLink(
+            label="NVIDIA blog — Vera Rubin driving performance per watt (July 21, 2026): 'no cables, fans or hoses in the tray', assembly 'from hours to one minute'",
+            url="https://blogs.nvidia.com/blog/vera-rubin/",
+        ),
+        SourceLink(
+            label="NVIDIA blog — gigawatt AI factories at the OCP Global Summit (October 13, 2025): central PCB midplane, 'modular expansion bays', editor's note on the change of name from NVL144 to NVL72",
+            url="https://blogs.nvidia.com/blog/gigawatt-ai-factories-ocp-vera-rubin",
+        ),
+        SourceLink(
             label="The Next Web — NVIDIA says Vera Rubin is in full production (July 21, 2026): systems shipping to named customers, volume shipments still ahead",
             url="https://thenextweb.com/news/nvidia-vera-rubin-full-production-customers",
         ),
         SourceLink(
-            label="Tom's Hardware — Jensen Huang CES 2026 Q&A: 'no cables, instead of 43 cables' (read through a search extract; the page itself would not load in full)",
+            label="Tom's Hardware — NVIDIA expects to sell $20 billion of Vera Rubin systems in Q3 (August 27, 2026): first revenue shipments of NVL72 racks in August 2026",
+            url="https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidia-expects-to-sell-usd20-billion-worth-of-vera-rubin-hardware-this-quarter-would-account-for-20-percent-of-data-center-revenue-its-fastest-ramp-in-company-history",
+        ),
+        SourceLink(
+            label="Tom's Hardware — Jensen Huang CES 2026 Q&A: 'it used to take two hours to assemble this node', 'no cables, instead of 43 cables', '100% liquid-cooled instead of 80% liquid-cooled'",
             url="https://www.tomshardware.com/pc-components/gpus/jensen-huang-ces-2026-q-and-a",
         ),
         SourceLink(
-            label="Fast Company — on the Vera Rubin tray: a power and a network connection remain at the tray (read through a search summary; the page returned 403)",
+            label="Fast Company — Where Nvidia is going, it doesn't need cables: 'We call it cableless—it actually has two cables', one for power and one for networking (read only through a search summary; the page returned 403)",
             url="https://www.fastcompany.com/91578917/nvidia-vera-rubin",
         ),
         SourceLink(
-            label="The Register — CES 2026 coverage: the NVL144 name dropped in favour of counting GPU packages (read through a search extract)",
+            label="The Register — Nvidia unpacks Vera Rubin rack system at CES (January 5, 2026): NVIDIA 'decided not to use the NVL144 naming convention' and counts packages, not dies",
             url="https://www.theregister.com/2026/01/05/ces_rubin_nvidia/",
         ),
     ],
@@ -598,9 +674,12 @@ ASSEMBLE_INTRO = L(
         "management link and two hoses per coolant coupling, which comes "
         "to 38 cables and 4 hoses. That model is the twin's and is not a "
         "reconstruction of the Blackwell tray, for which NVIDIA's own "
-        "figure is 43 cables. The times are fitted to NVIDIA's two "
-        "published figures: five minutes for this tray and about 100 "
-        "minutes for the GB300 tray. The longest stage is the test of "
+        "figure is 43 cables. The times are fitted to two figures: "
+        "NVIDIA's five minutes for this tray, and the roughly 100 "
+        "minutes for the GB300 tray that StorageReview reported from "
+        "NVIDIA's January 2026 launch. NVIDIA's own statements about "
+        "the older tray range from 'more than 1.5 hours' to 'nearly two "
+        "hours'. The longest stage is the test of "
         "every mate. NVIDIA has not published the tray's test procedure, "
         "so that stage is the twin's reading of what a blind joint costs."
     ),
@@ -611,7 +690,8 @@ ASSEMBLE_INTRO = L(
         "returned. internalCablesInTray == 0 on every step, counted from "
         "the ledger; counterfactual 38 cables + 4 hoses from the same "
         "ledger under the cabled design. Time model fitted to NVIDIA's "
-        "published 5 min and about 100 min; test duration illustrative."
+        "5 min and to about 100 min (StorageReview's report of NVIDIA's "
+        "launch); test duration illustrative."
     ),
     expert=(
         "Assemble 15 parts, 16 blind mates, test, insert, cable the "

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>NvidiaVeraRubinNVL72 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="150.1" y="45.7" width="83.9" height="39.5" rx="2" fill="#4f9cf0"/>
+<rect x="150.1" y="95.1" width="83.9" height="39.5" rx="2" fill="#4f9cf0"/>
+<rect x="41.6" y="45.7" width="19.7" height="88.8" rx="2" fill="#35b8a6"/>
+<rect x="150.1" y="139.5" width="83.9" height="14.8" rx="2" fill="#e36a5c"/>
+<rect x="248.8" y="40.8" width="12.3" height="96.2" rx="2" fill="#5b6878"/>
+<rect x="140.3" y="45.7" width="9.9" height="108.5" rx="2" fill="#35b8a6"/>
+<rect x="150.1" y="85.2" width="83.9" height="9.9" rx="2" fill="#5cc8e8"/>
+<rect x="76.1" y="45.7" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="55.6" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="65.5" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="75.3" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="85.2" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="95.1" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="104.9" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="114.8" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="124.7" width="64.1" height="9.9" rx="2" fill="#35b8a6"/>
+<rect x="76.1" y="134.5" width="64.1" height="9.9" rx="2" fill="#e0a33a"/>
+<rect x="76.1" y="144.4" width="64.1" height="9.9" rx="2" fill="#9aa7b5"/>
+<rect x="248.8" y="141.9" width="29.6" height="17.3" rx="2" fill="#e36a5c"/>
+<rect x="266.1" y="75.3" width="12.3" height="29.6" rx="2" fill="#5cc8e8"/>
+</g>
+</svg>

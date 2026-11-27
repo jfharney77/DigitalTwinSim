@@ -121,8 +121,9 @@ export function AssembleCounters({
         counted with one cable per power, data and management link. That
         model gives 38; NVIDIA's own count for the Blackwell tray is 43.
         The time constants (20 s a seat, 140 s a cable, 95 s a hose) are
-        fitted so the totals land on NVIDIA's five minutes and about 100
-        minutes; they are not measurements. Swap times, the test and the
+        fitted so the totals land on NVIDIA's five minutes and on the
+        about 100 minutes reported for the older tray at NVIDIA's launch;
+        they are not measurements. Swap times, the test and the
         clock are illustrative. The faceplate cables and the rack's spine
         are real cables outside the tray.
       </div>

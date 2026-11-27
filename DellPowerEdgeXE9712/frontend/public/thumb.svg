@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeXE9712 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="74" y="26" width="172.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="77.4" y="41.5" width="62" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="77.4" y="65.6" width="62" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="77.4" y="108.6" width="62" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="77.4" y="132.7" width="62" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="77.4" y="27.7" width="120.5" height="10.3" rx="2" fill="#e36a5c"/>
+<rect x="77.4" y="91.4" width="77.4" height="13.8" rx="2" fill="#35b8a6"/>
+<rect x="158.3" y="91.4" width="77.4" height="13.8" rx="2" fill="#35b8a6"/>
+<rect x="187.5" y="41.5" width="48.2" height="20.7" rx="2" fill="#35b8a6"/>
+<rect x="187.5" y="65.6" width="48.2" height="20.7" rx="2" fill="#35b8a6"/>
+<rect x="187.5" y="108.6" width="48.2" height="20.7" rx="2" fill="#35b8a6"/>
+<rect x="187.5" y="132.7" width="48.2" height="20.7" rx="2" fill="#35b8a6"/>
+<rect x="239.2" y="27.7" width="6.9" height="141.1" rx="1.7" fill="#5cc8e8"/>
+<rect x="142.8" y="41.5" width="41.3" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="142.8" y="65.6" width="41.3" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="142.8" y="108.6" width="41.3" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="142.8" y="132.7" width="41.3" height="20.7" rx="2" fill="#4f9cf0"/>
+<rect x="77.4" y="158.5" width="77.4" height="10.3" rx="2" fill="#e36a5c"/>
+<rect x="158.3" y="158.5" width="77.4" height="10.3" rx="2" fill="#5cc8e8"/>
+<rect x="201.3" y="27.7" width="34.4" height="10.3" rx="2" fill="#9aa7b5"/>
+</g>
+</svg>

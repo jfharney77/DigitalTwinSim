@@ -2,7 +2,7 @@
 
 - **Category:** Verification
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-11-27 — the balance test rebuilds each side independently and fails on a 1% error; cold-plate resistance 0.18 → 0.5 K/kW and trip 65 → 87 °C (estimates inside published ranges). The flagship lesson survived only on hotter water (30 °C); two other lessons reversed. The heat exchanger's UA is still unrealistic (about a 30 K approach) and was left alone.
 
 ## Problem
 

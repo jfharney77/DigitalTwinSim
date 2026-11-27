@@ -33,10 +33,19 @@ def factory_scenario(**updates) -> Scenario:
     return Scenario(config=cfg, job=FRONTIER_LLM, duration_h=480)
 
 
-# Scenario-driven: no step index or phase order to check, but the tick has to
-# advance and the same scenario has to give the same trace. The conservation
-# identities below are this app's own.
-PROFILE = TraceProfile()
+# Scenario-driven, one state per hour — and unlike the other physics apps this
+# trace does have phases: the factory is procured, installed, brought up and
+# only then trains. So the profile checks the phase order as well as the clock,
+# that region_status paints exactly the map, and that every id in
+# limiting_regions is a region the map draws.
+PHASES = ("procure", "install", "bringup", "train")
+PROFILE = TraceProfile(
+    phases=PHASES,
+    anatomy=ANATOMY,
+    painted=("region_status",),
+    region_fields=("limiting_regions",),
+    clock="t_h",
+)
 
 
 def test_trace_invariants():

@@ -72,6 +72,21 @@ C1 and C2 form the closed loop. The fixed point is over whole runs, not ticks:
 fixed damping, a fixed iteration cap, a fixed convergence threshold, no
 randomness — the same chain gives the same `CoupledTrace`, byte for byte.
 
+**What the closed loop shows changed in November 2026.** `PhysicsCDU`'s silicon
+target and trip moved from 63 / 65 °C to 85 / 87 °C (its README says why). The
+CDU's controller used to cap on every warm day, and that cap was what came back
+to the rack. Now the CDU reaches a 56 °C supply on the preset 29 °C day without
+capping, and the rack's own protection acts first: `PhysicsCompute` throttles
+when its coolant return passes 65 °C. In the preset chain the CDU's cap reads
+100% on every pass, no bank trips under either IRC policy, and the tokens are
+lost to the rack's throttle (6.48 M against 7.32 M open loop). That throttle is
+bang-bang, so the settled run is a sawtooth and the loop needs 26 passes to
+find it, where the old cap-driven loop took five. Two solver changes follow,
+both in `compose/loop.py`: the supply series handed to the rack is
+under-relaxed with the same damping as the cap, and the loop may not call
+itself settled while that series is more than `fixed_point_supply_tol_c`
+(0.5 °C) from the supply the CDU then produced.
+
 ## C9 and the NVIDIA twins
 
 C1–C8 couple scenario engines: `simulate(Scenario)` in, a per-tick trace out.
@@ -257,5 +272,9 @@ model. Any larger gap must name a cause from a closed list (`stall_power`,
   intervals (0, 60, …, 430, 431, …, 780). `Stage.time_unit` and
   `CoupledTrace.time_unit` accept `"min"`, and C9's timeline carries the minute
   of each tick as `t` instead of an index.
+- **The closed loop under-relaxes the supply series as well as the cap**, and
+  requires the two engines' supply to agree within 0.5 °C before it settles
+  (November 2026; see "What the closed loop shows changed" above). The design
+  damped only the carried cap. `fixed_point_max_iter` went from 48 to 64.
 - **Two of the three NVIDIA couplings in `future_enhancements/47` were not
   built.** See "Proposed and not admitted".

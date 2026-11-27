@@ -48,7 +48,10 @@ CATALOG: list[CatalogCategory] = [
                     "In the twin's model the queue line is 0 ms and click to "
                     "photons is 25 ms, at the same 100 frames per second. "
                     "NVIDIA's own figure is an average 50% lower PC latency "
-                    "in top competitive games."
+                    "in top competitive games. NVIDIA's SDK guide puts the "
+                    "sleep at the start of the frame loop, before input is "
+                    "gathered, and its checklist allows Reflex to cost up "
+                    "to 4% of the frame rate; the model costs none."
                 ),
             ),
             CatalogOption(
@@ -85,7 +88,8 @@ CATALOG: list[CatalogCategory] = [
                     "The default behaviour the counterfactual ledger models, "
                     "with one frame waiting in the render queue. Real queue "
                     "depths vary by game and driver; one is the twin's "
-                    "choice."
+                    "choice. The example in NVIDIA's launch post lets the "
+                    "CPU run two frames ahead."
                 ),
             ),
             CatalogOption(
@@ -97,7 +101,11 @@ CATALOG: list[CatalogCategory] = [
                     "for games without Reflex; it can reduce the render "
                     "queue but cannot remove the increased CPU back "
                     "pressure, so the SDK's results are generally much "
-                    "better. The twin models it as a queue of depth 0: the "
+                    "better. NVIDIA's SDK guide describes the mechanism: "
+                    "the Ultra setting is Present-block based, minimizes "
+                    "the queueing of command buffers, and still exerts "
+                    "backpressure on the application's threads. The twin "
+                    "models it as a queue of depth 0: the "
                     "10 ms queue wait goes, the 5 ms blocked in the driver "
                     "stays, and click to photons is 30 ms."
                 ),
@@ -146,7 +154,8 @@ CATALOG: list[CatalogCategory] = [
         name="Frame-rate cap",
         blurb=(
             "A cap holds the game below what the GPU could do. It is the "
-            "older way to keep the render queue empty, paid for in frames."
+            "older way to keep the render queue empty, paid for in frames. "
+            "NVIDIA makes the comparison itself."
         ),
         limits="Lowers the frame rate by design; not modelled in the trace",
         region_ids=["frame-pacer", "gpu"],
@@ -168,10 +177,15 @@ CATALOG: list[CatalogCategory] = [
                     "If frames are released more slowly than the GPU can "
                     "draw them, the GPU is idle when each one arrives. In "
                     "the twin's terms the cap makes the CPU side the pacing "
-                    "side, which is the CPU-bound row. This is the twin's "
-                    "reasoning from its own model, not a figure from "
-                    "NVIDIA. The price is a lower frame rate; Reflex keeps "
-                    "the rate the GPU can manage."
+                    "side, which is the CPU-bound row. NVIDIA's launch "
+                    "post draws the same comparison: Reflex is like a good "
+                    "in-game framerate limiter that stalls the game in the "
+                    "right spots, except that the frame rate is not locked, "
+                    "a dynamic framerate limiter in NVIDIA's words. Its SDK "
+                    "guide says the lowest latency used to need a fixed "
+                    "framerate cap. The price of a cap is a lower frame "
+                    "rate; Reflex keeps the rate the GPU can manage. No "
+                    "figure here is NVIDIA's."
                 ),
             ),
         ],
@@ -254,7 +268,7 @@ CATALOG: list[CatalogCategory] = [
             "A late shift of the finished frame to the newest camera "
             "position. Announced by NVIDIA in January 2025."
         ),
-        limits="Not released in the latest reporting found (July 2026); announced for GeForce RTX 50 Series first",
+        limits="Not released: still coming soon on NVIDIA's pages on November 27, 2026; announced for GeForce RTX 50 Series first",
         region_ids=["frame-warp", "gpu", "scanout"],
         options=[
             CatalogOption(
@@ -273,8 +287,12 @@ CATALOG: list[CatalogCategory] = [
                     "VALORANT on an RTX 5090. It was announced for those "
                     "two games, with other RTX GPUs to follow at an "
                     "unstated date. A July 2026 report found no public "
-                    "release, no driver toggle and no shipping game, and "
-                    "NVIDIA's page read coming soon. The twin's 6 ms aim "
+                    "release, no driver toggle and no shipping game. When "
+                    "NVIDIA's pages were re-read on November 27, 2026 the "
+                    "Reflex page still said coming soon and the developer "
+                    "page still offered a sign-up to be notified when "
+                    "Frame Warp is available for general integration. The "
+                    "twin's 6 ms aim "
                     "age is its own arithmetic on a stand-in warp cost."
                 ),
             ),
@@ -298,7 +316,12 @@ CATALOG: list[CatalogCategory] = [
                     "NVIDIA: the SDK provides latency metrics broken down "
                     "by pipeline stage, input, simulation, render "
                     "submission, graphics driver, render queue and GPU "
-                    "render. They cover neither the mouse nor the display."
+                    "render. They cover neither the mouse nor the display. "
+                    "The SDK guide warns that the marked regions overlap, "
+                    "so their sum is not an accurate total; the twin's "
+                    "ledger has no overlap, which is a simplification. The "
+                    "SDK's PC Latency Stats work on any vendor's GPU; the "
+                    "low-latency mode is NVIDIA-only."
                 ),
             ),
             CatalogOption(
@@ -328,7 +351,9 @@ CATALOG: list[CatalogCategory] = [
                 summary="NVIDIA's stated support for the original SDK.",
                 details=(
                     "NVIDIA's 2020 launch post says the SDK supports GPUs "
-                    "back to 2014's GeForce GTX 900 Series."
+                    "back to 2014's GeForce GTX 900 Series. The SDK's "
+                    "current documentation (Streamline 2.14.16, October "
+                    "2026) says the same and adds a minimum driver, 456.38."
                 ),
             ),
             CatalogOption(
@@ -337,7 +362,9 @@ CATALOG: list[CatalogCategory] = [
                 summary="Announced; other RTX GPUs in a future update.",
                 details=(
                     "From NVIDIA's January 2025 announcement. Neither had "
-                    "happened publicly in the July 2026 reporting found. An "
+                    "happened publicly in the July 2026 reporting found, "
+                    "and NVIDIA's pages still read coming soon on November "
+                    "27, 2026. An "
                     "unofficial demo built from test-build files in October "
                     "2025 was reported to run on older RTX cards; NVIDIA "
                     "neither released nor endorsed it."
@@ -363,8 +390,14 @@ CATALOG: list[CatalogCategory] = [
                     "raises the frame rate, which also shortens the wait "
                     "to be sampled. Generated frames are a different "
                     "matter: they raise the displayed frame rate without "
-                    "sampling new input. The details are that twin's, and "
-                    "were not researched for this one."
+                    "sampling new input. NVIDIA's Streamline guide for "
+                    "DLSS Frame Generation says a Reflex integration is "
+                    "required, and the Reflex guide's table of supported "
+                    "configurations lists a latency reduction when "
+                    "GPU-bound with frame generation on or off, and none "
+                    "when CPU-bound. How much latency frame generation "
+                    "itself adds is the NvidiaDLSS twin's subject and was "
+                    "not researched for this one."
                 ),
             ),
             CatalogOption(

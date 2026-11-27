@@ -115,8 +115,10 @@ export function AnatomyPage() {
               network cables are outside it at the front. Module counts for
               the superchips, SuperNICs and DPU are NVIDIA's; the storage,
               management and power modules and all dimensions are the
-              drawing's. The geometry is a mental model, not a service
-              manual.
+              drawing's. NVIDIA's published MGX 1.2 example tray has three
+              wide front bays where this drawing has eleven slots, and it
+              keeps the coolant manifold with the midplane. The geometry is
+              a mental model, not a service manual.
             </div>
           </div>
         )}

@@ -24,10 +24,15 @@ def run(scenario: Scenario):
     return simulate(scenario)
 
 
-# Scenario-driven: no step index or phase order to check, but the tick has to
-# advance and the same scenario has to give the same trace. The conservation
-# identities below are this app's own.
-PROFILE = TraceProfile()
+# Scenario-driven: one state per tick, no narrative phases, and no per-region
+# field either — SimState is scalar instruments and the frontend paints the
+# panel map from them, so there is no engine-to-map id contract to hold. Both
+# absences are declared; the clock is what is left to check.
+PROFILE = TraceProfile(
+    no_phases="per-tick physics trace: one state per timestep, no narrative phases",
+    no_regions="SimState carries no region-keyed field; the map is painted from scalar instruments",
+    clock="t",
+)
 
 
 def test_trace_invariants():

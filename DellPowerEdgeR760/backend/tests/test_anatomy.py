@@ -86,3 +86,37 @@ def test_every_block_is_readable_at_level_one():
             f"{region.id} reads the same at level 1 as at level 3 — a newcomer "
             f"who clicks it gets the technical register"
         )
+
+
+# --- Photo hotspots (PhotoKey: the photo as a key to the drawing) -------------
+
+
+def _photos_with_hotspots(anatomy):
+    photos = [anatomy.photo] + [r.photo for r in anatomy.regions]
+    return [p for p in photos if p is not None and p.hotspots]
+
+
+def _check_hotspots(anatomy):
+    ids = {r.id for r in anatomy.regions}
+    assert anatomy.photo is not None and anatomy.photo.hotspots, (
+        "the anatomy photo is the one PhotoKey shows; it must carry hotspots")
+    for photo in _photos_with_hotspots(anatomy):
+        seen = set()
+        for h in photo.hotspots:
+            assert h.region_id in ids, f"{photo.url}: no region {h.region_id!r}"
+            assert h.region_id not in seen, (
+                f"{photo.url}: {h.region_id!r} has two hotspots")
+            seen.add(h.region_id)
+            assert len(h.points) >= 3, f"{h.region_id}: a polygon needs three points"
+            for x, y in h.points:
+                assert 0.0 <= x <= 1.0 and 0.0 <= y <= 1.0, (
+                    f"{h.region_id}: ({x}, {y}) is outside the photo")
+
+
+def test_photo_hotspots_resolve_and_stay_inside_the_photo():
+    _check_hotspots(ANATOMY)
+
+
+def test_hotspots_are_camel_case_on_the_wire():
+    wire = ANATOMY.model_dump(by_alias=True)["photo"]["hotspots"][0]
+    assert set(wire) == {"regionId", "points"}

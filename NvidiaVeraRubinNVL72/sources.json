@@ -1,11 +1,91 @@
 [
  {
-  "url": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer",
-  "label": "NVIDIA developer blog — Vera Rubin POD: seven chips, five rack-scale systems, one AI supercomputer (2026): PCB midplane, 'cable-free, hose-free, and fanless', nearly two hours to five minutes, tray contents, 18 + 9 trays, spine cartridges, 45 °C coolant",
+  "url": "https://blogs.nvidia.com/blog/gigawatt-ai-factories-ocp-vera-rubin",
+  "label": "NVIDIA blog — gigawatt AI factories at the OCP Global Summit (October 13, 2025): central PCB midplane, 'modular expansion bays', editor's note on the change of name from NVL144 to NVL72",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "October 13, 2025: 'central printed circuit board midplane replaces traditional cable-based connections'; 'modular expansion bays'",
+   "editor's note: branding change from Vera Rubin NVL144 to Vera Rubin NVL72",
+   "plan to contribute the rack and compute tray to OCP"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://blogs.nvidia.com/blog/vera-rubin/",
+  "label": "NVIDIA blog — Vera Rubin driving performance per watt (July 21, 2026): 'no cables, fans or hoses in the tray', assembly 'from hours to one minute'",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "July 21, 2026: 'no cables, fans or hoses in the tray, cutting compute tray assembly time from hours to one minute' (a further NVIDIA figure, previously attributed only to other outlets)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/",
+  "label": "NVIDIA developer blog — Inside the NVIDIA Vera Rubin Platform (January 5, 2026): 'more than 1.5 hours' to about 5 minutes, 'up to 18x', 'the compute tray must be taken offline during maintenance', internal liquid manifold and quick-disconnects",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'more than 1.5 hours for Blackwell now takes only ~5 minutes'",
+   "'reduces service time by up to 18x'",
+   "'the compute tray must be taken offline during maintenance' (replaced the twin's reading that a live swap was unpublished)",
+   "internal liquid manifold and universal quick-disconnects; independent front and rear bays"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer",
+  "label": "NVIDIA developer blog — Vera Rubin POD: seven chips, five rack-scale systems, one AI supercomputer (March 16, 2026): PCB midplane, 'cable-free, hose-free, and fanless', nearly two hours to five minutes, 'up to 20x', tray contents, 18 + 9 trays, four spine cartridges with 5,000 copper cables, 45 °C coolant, 'Kyber NVL144'",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'cable-free, hose-free, and fanless'; PCB midplane",
+   "'nearly two hours to just five minutes—up to 20x faster assembly and serviceability'",
+   "72 GPUs, 36 CPUs, 18 compute trays, 9 NVLink switch trays",
+   "two superchips per tray, 17,000 components each; eight ConnectX-9 and one BlueField-4 in front modular bays through the midplane",
+   "four spine cartridges, 5,000 copper cables",
+   "45 °C liquid cooling; new internal tray manifolds; busbars up to 5,000 A",
+   "1.3 million components, roughly 4,000 lb",
+   "'Kyber NVL144' as a later rack"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+  "label": "NVIDIA press release — financial results for the third quarter of fiscal 2027 (November 17, 2026): Vera Rubin NVL72 'has shipped', racks running at named partners",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "November 17, 2026: 'Vera Rubin NVL72 ... has shipped'",
+   "'Ramped production and began shipping NVIDIA Vera Rubin NVL72', racks running at CoreWeave, Google Cloud, Microsoft Azure, Oracle Cloud Infrastructure and Nebius (changed the status from 'in production' to shipping)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer",
+  "label": "NVIDIA press release — NVIDIA Kicks Off the Next Generation of AI With Rubin (January 5, 2026): 'modular, cable-free tray design enables up to 18x faster assembly and servicing than Blackwell'",
+  "publisher": "nvidianews.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'modular, cable-free tray design enables up to 18x faster assembly and servicing than Blackwell' (primary source for 18x)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -14,9 +94,13 @@
   "url": "https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory",
   "label": "NVIDIA press release — Vera Rubin ramps into full production (May 31, 2026): production shipments 'set to begin starting this fall'",
   "publisher": "nvidianews.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "May 31, 2026: 'ramping into full production'",
+   "'Production shipments of Vera Rubin are set to begin starting this fall.'",
+   "system builders including Dell Technologies, HPE, Lenovo, Supermicro, Foxconn, QCT, Wistron"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -25,64 +109,116 @@
   "url": "https://thenextweb.com/news/nvidia-vera-rubin-full-production-customers",
   "label": "The Next Web — NVIDIA says Vera Rubin is in full production (July 21, 2026): systems shipping to named customers, volume shipments still ahead",
   "publisher": "thenextweb.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "July 21, 2026: systems shipping to OpenAI, CoreWeave, Google Cloud, Microsoft Azure, Meta and Dell; volume shipments still ahead"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.fastcompany.com/91578917/nvidia-vera-rubin",
-  "label": "Fast Company — on the Vera Rubin tray: a power and a network connection remain at the tray (read through a search summary; the page returned 403)",
+  "label": "Fast Company — Where Nvidia is going, it doesn't need cables: 'We call it cableless—it actually has two cables', one for power and one for networking (read only through a search summary; the page returned 403)",
   "publisher": "fastcompany.com",
   "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "second-hand only: Andrew Bell, 'We call it cableless—it actually has two cables' (power and networking); two to three hours; 50 to 60 cables in the GB200/GB300 tray"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/wp-content/uploads/2026/10/MGX-Accelerated-Computing-Rack-and-Trays-Specification-1.2.0-Final.pdf",
+  "label": "Open Compute Project — MGX Accelerated Computing Rack and Trays Design Specification, revision 1.2.0 (NVIDIA, effective October 6, 2026): fanless tray with a manifold and midplane assembly, three front bays in the example, blind-mate quick disconnects to modules and to the rack manifold, 5,000 A busbar, 250 kW. It does not name Vera Rubin",
+  "publisher": "opencompute.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "fanless tray: '100% of tray cooling is performed by the liquid loop'",
+   "'manifold and midplane assembly' with blind-mate MQD interfaces and IO connectors (contradicts the drawing's rail between the superchips)",
+   "example front layout Bay B, Bay C, Bay B: three front bays (contradicts the drawing's eleven slots)",
+   "front bays 'support blind mate liquid cooling through MQD-03 quick disconnects' (contradicts coolant couplings only on superchips)",
+   "tray-to-rack coolant join: UQD-08 insert in a float mechanism to a UQDB-08 socket on the rack manifold",
+   "5000 A busbar; max rack power 250 kW",
+   "does not name Vera Rubin; specific module and IO board designs are not included"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.sdxcentral.com/news/nvidia-opens-up-vera-rubin-rack-and-tray-designs-to-ocp/",
-  "label": "SDxCentral — NVIDIA opens up Vera Rubin rack and tray designs to OCP (October 12, 2026): MGX 1.2, cable- and fan-free trays, cold plates swapped without spillage, 5,000 A busbar",
+  "label": "SDxCentral — NVIDIA opens up Vera Rubin rack and tray designs to OCP (October 12, 2026): MGX 1.2, cable- and fan-free trays, cold plates swapped 'without any unwanted spillage', 5,000 A busbar, up to 250 kW",
   "publisher": "sdxcentral.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "October 12, 2026: NVIDIA contributing Vera Rubin rack and tray designs to OCP; MGX 1.2",
+   "cable- and fan-free liquid-cooled compute trays; 5,000-amp busbar; up to 250 kW",
+   "cold plates swapped 'without any unwanted spillage' (SDxCentral's wording, now attributed to it)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.storagereview.com/news/nvidia-launches-vera-rubin-architecture-at-ces-2026-the-vr-nvl72-rack",
-  "label": "StorageReview — NVIDIA launches Vera Rubin architecture at CES 2026: 'uses only PCBs and connectors', blind-mate into the rack, about 100 minutes for a GB300 tray, 18x, two external liquid hoses",
+  "label": "StorageReview — NVIDIA launches Vera Rubin architecture at CES 2026 (January 6, 2026): 'uses only PCBs and connectors', blind-mate into the rack, approximately 100 minutes for a GB300 tray, 18x, 'two liquid inlet and outlet hoses', 88-core Vera",
   "publisher": "storagereview.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'uses only PCBs and connectors'; blind-mate connectors into the rack",
+   "'approximately 100 minutes' for a GB300 NVL72 compute tray (the twin's cabled total is fitted to this; it is StorageReview's figure)",
+   "'reduces assembly and servicing time by 18x'",
+   "'two liquid inlet and outlet hoses' as the only external connections",
+   "88 Olympus cores per Vera CPU"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.theregister.com/2026/01/05/ces_rubin_nvidia/",
-  "label": "The Register — CES 2026 coverage: the NVL144 name dropped in favour of counting GPU packages (read through a search extract)",
+  "label": "The Register — Nvidia unpacks Vera Rubin rack system at CES (January 5, 2026): NVIDIA 'decided not to use the NVL144 naming convention' and counts packages, not dies",
   "publisher": "theregister.com",
-  "howRead": "search-excerpt",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "NVIDIA 'decided not to use the NVL144 naming convention' and counts SXM modules, not dies",
+   "72 Rubin GPUs, 36 Vera CPUs across 18 compute blades and nine switch blades"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
  },
  {
   "url": "https://www.tomshardware.com/pc-components/gpus/jensen-huang-ces-2026-q-and-a",
-  "label": "Tom's Hardware — Jensen Huang CES 2026 Q&A: 'no cables, instead of 43 cables' (read through a search extract; the page itself would not load in full)",
+  "label": "Tom's Hardware — Jensen Huang CES 2026 Q&A: 'it used to take two hours to assemble this node', 'no cables, instead of 43 cables', '100% liquid-cooled instead of 80% liquid-cooled'",
   "publisher": "tomshardware.com",
-  "howRead": "search-excerpt",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "'it used to take two hours to assemble this node. But now, Vera Rubin takes five minutes.'",
+   "'no cables, instead of 43 cables, and that it's 100% liquid-cooled instead of 80% liquid-cooled'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidia-expects-to-sell-usd20-billion-worth-of-vera-rubin-hardware-this-quarter-would-account-for-20-percent-of-data-center-revenue-its-fastest-ramp-in-company-history",
+  "label": "Tom's Hardware — NVIDIA expects to sell $20 billion of Vera Rubin systems in Q3 (August 27, 2026): first revenue shipments of NVL72 racks in August 2026",
+  "publisher": "tomshardware.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-11-27",
+  "supports": [
+   "August 27, 2026: first revenue shipments of VR200 NVL72 racks in August 2026"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

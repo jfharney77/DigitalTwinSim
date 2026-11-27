@@ -18,7 +18,10 @@ def make_workload(n: int) -> Workload:
 
 # One tile (the default) is the case where the five phases run exactly once in
 # order; with tiling, load/compute/writeback repeat per tile by design.
-PROFILE = TraceProfile(phases=PHASE_ORDER)
+PROFILE = TraceProfile(
+    phases=PHASE_ORDER,
+    no_regions="the die has no named regions: SimState paints lanes by index in coreState",
+)
 
 
 @pytest.mark.parametrize("n", [2, 4, 8])

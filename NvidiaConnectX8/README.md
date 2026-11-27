@@ -106,7 +106,8 @@ reuses the registration.
 - The socket path shares both endpoints, the adapters and the link, and
   leaves the row for host RAM and the kernel stack on both servers.
 - No path visits the RDMA control block.
-- The one visual is local and credited; second-hand sources say so.
+- The one visual is local and credited; the datasheet is cited at NVIDIA's
+  own address; the root-complex limitation is attributed to NVIDIA.
 
 `test_tour.py`: the shared tour invariants, the signature step pinned to the
 transfer step by label and by counters, the counterfactual beat as the only
@@ -130,14 +131,26 @@ beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
   user buffer or a socket buffer), which is what the path model counts.
   The field keeps the brief's name `hostMemoryCopies`.
 - **800 Gb/s as one port is InfiniBand only.** NVIDIA's user manual lists
-  Ethernet on the C8180 at up to 400 GbE per port, so 800 Gb/s on Ethernet
-  is 2 × 400. The twin's single 800 Gb/s link is an InfiniBand XDR link.
-- **The "48-lane integrated PCIe switch"** is reseller wording. NVIDIA's
-  user manual says PCIe Gen6 x16 plus an optional auxiliary x16 link; the
-  datasheet lists "up to 48 lanes". The twin says exactly that.
+  Ethernet on the C8180 at up to 400 GbE per port, and the datasheet lists
+  "1 port x 800/400/200/100 Gb/s" under InfiniBand and "1 port x
+  400/200/100 Gb/s" under Ethernet, so 800 Gb/s on Ethernet is 2 × 400.
+  The twin's single 800 Gb/s link is an InfiniBand XDR link. (Confirmed
+  from raw text in the November 2026 verification pass.)
+- **The "48-lane integrated PCIe switch" is NVIDIA's own wording**, not
+  resellers' as the first build said. An NVIDIA developer article of
+  May 18, 2025 describes ConnectX-8 as "integrating 48 lanes of PCIe Gen6
+  connectivity with an integrated PCIe Gen6 switch". The plug-in card is a
+  narrower thing: the user manual gives it a Gen6 x16 edge connector plus
+  an optional auxiliary x16 link, and describes "the SuperNIC's 32-lane
+  PCIe bus" split into two 16-lane buses. The datasheet lists "up to 48
+  lanes" for the device. The catalog now says all three and corrects the
+  attribution in place.
 - **ConnectX-9 exists.** NVIDIA's product page gives it up to 1.6 Tb/s per
-  GPU and firmware release notes for it are dated February 2026.
-  ConnectX-8 is no longer the newest generation; the catalog says so.
+  GPU; its first firmware release (82.48.1000, February 2026 GA) says it
+  "provides the same feature set as the ConnectX-8 adapter card", and
+  82.50.1300 was current in November 2026. Its datasheet lists 800 Gb/s
+  on one port for Ethernet as well as InfiniBand. ConnectX-8 is no longer
+  the newest generation; the catalog says so.
 - A `reuse` step and an `armed` step were added to the suggested
   register / connect / transfer / complete trace, because amortization is
   what makes the setup cost a fair trade.
@@ -152,15 +165,38 @@ beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
 - Models: C8180 and C8180L (single OSFP cage, InfiniBand XDR, Ethernet to
   400 GbE), C8240 (dual QSFP112, 400 GbE default, InfiniBand NDR).
 - Announced March 18, 2024 as the adapter of the Quantum-X800 platform,
-  with availability stated for the following year. General-availability
-  firmware releases exist through February 2026, and resellers list the
-  cards. Shipping.
+  with availability stated for the following year. NVIDIA's developer
+  article of May 18, 2025 says ConnectX-8 SuperNICs "are now in full
+  production and integrated with NVIDIA HGX B300 and NVIDIA GB300 NVL72
+  systems". Firmware releases run through 40.51.1002 (November 2026), and
+  the user manual was last revised in November 2026. Shipping.
+- Datasheet (September 2025 revision, NVIDIA's own copy): PCIe Gen6 up to
+  48 lanes, 16 million I/O channels, MPI accelerations (burst-buffer
+  offloads, collective operations, enhanced atomic operations, rendezvous
+  protocol offloads), and an OCP 3.0 card and a dual mezzanine beside the
+  two PCIe cards. It also lists "1 GB messages" for InfiniBand (the March
+  2025 revision said 2 GB). The trace's 1 GB message size was chosen as an
+  illustration before that line was read and is not derived from it.
+- GPUDirect RDMA guide (CUDA documentation, release 13.5): the GPU and the
+  third-party device "must share the same upstream PCI Express root
+  complex"; pinning GPU memory is "an expensive operation, taking up to
+  milliseconds"; lazy unpinning and registration caches are the
+  recommended remedy; the pinnable amount is limited by the GPU's BAR
+  size.
 - GPUDirect RDMA gives PCIe devices direct access to GPU memory; dma-buf is
   the recommended registration path, nvidia-peermem the legacy one. The
   "10X" and Spectrum-X "1.6x" figures are NVIDIA's claims and are labelled.
 - Linux kernel documentation: control operations go through the kernel,
-  fast-path operations typically make no system call, pinned memory is
-  accounted against `RLIMIT_MEMLOCK`.
+  fast-path operations typically make no system call, and host pages
+  pinned by `ib_uverbs` are accounted against `RLIMIT_MEMLOCK`. The kernel
+  source (`umem.c` against `umem_dmabuf.c`) shows that accounting on the
+  host-page path only; the dma-buf path the trace uses for GPU memory
+  makes no such charge. The first build applied the limit to pinned GPU
+  memory; the register step and the catalog are corrected.
+- rdma-core (libibverbs): every call in the control ledger is one command
+  to the kernel (`write()` or `ioctl()` on the uverbs device);
+  `ibv_reg_dmabuf_mr` is the dma-buf registration call; the manual page
+  for `ibv_modify_qp` gives the INIT, RTR, RTS sequence.
 
 **Illustrative (labelled in the copy)**
 
@@ -177,8 +213,27 @@ beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
   (`MSG_ZEROCOPY`, `sendfile`) and interrupt costs are not modelled, and
   the copy says so.
 - The control-call ledger (4 + 1 + 3 per server in setup, 5 in teardown)
-  uses the standard verbs names; real counts vary with the library and
-  the connection manager.
+  counts the standard verbs calls, each confirmed against rdma-core as one
+  kernel command. It is a count of verbs calls only. rdma-core's
+  `librdmacm` shows that exchanging addresses through the RDMA connection
+  manager makes further kernel calls (`rdma_create_id`,
+  `rdma_resolve_addr`, `rdma_resolve_route`, `rdma_connect` or
+  `rdma_accept`, and each `rdma_get_cm_event` are writes to the rdma_cm
+  device), and an exchange over a socket makes system calls too. Those are
+  not in the 8 / 10 / 16 / 26, and the connect step now says so. The first
+  build said the exchange went "through the RDMA connection manager" and
+  counted three calls, which did not agree with each other.
+- The 1,500 ms registration time. NVIDIA's only published statement is
+  "up to milliseconds" per pin, with no region size, so the documentation
+  does not support a figure of this size and may contradict it for GPU
+  memory. The trace keeps it as an illustration (no sourced figure for a
+  64 GB region exists to replace it), and the register step, the tour and
+  the anatomy page now say whose figure it is. That registration is the
+  longest stage, and longer than the transfer, is therefore the twin's
+  illustration and not a documented property.
+- That 64 GB of one GPU's memory can be pinned at once: NVIDIA's guide
+  says the limit is the GPU's BAR size and gives no figure for current
+  data center GPUs.
 - Completion by polling, a second small `SEND` to notify the receiver, and
   one x16 PCIe link per server with the GPU and adapter as peers.
 
@@ -187,40 +242,48 @@ beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
 - Card power draw: the public user manual gives supply voltages only and
   points to a product specification behind NVIDIA's partner portal. No
   wattage is quoted anywhere in the twin.
-- Registration time for GPU memory, and any NVIDIA latency or throughput
-  measurement for ConnectX-8 RDMA. None is quoted.
+- Registration time for a large GPU memory region (NVIDIA publishes only
+  "up to milliseconds" per pin), and any NVIDIA latency or throughput
+  measurement for ConnectX-8 RDMA. None is quoted as NVIDIA's.
 
 ## Sources
 
-Opened:
+Every source below was read as raw text on 2026-11-27 (HTML fetched and
+stripped locally, PDFs through `mutool`, source files from GitHub). The
+per-source record, with addresses, is in `VERIFICATION.md` and
+`sources.json`.
 
-- NVIDIA ConnectX-8 SuperNIC user manual, Introduction and Specifications
-  (`networking-docs.nvidia.com/connectx8hw/...`)
+Opened, raw text:
+
+- NVIDIA ConnectX-8 SuperNIC user manual: Introduction, Specifications,
+  Supported Interfaces, PCIe Auxiliary Card Kit, Document Revision History
+- NVIDIA ConnectX-8 SuperNIC datasheet, NVIDIA's own copy (September 2025
+  revision), and the March 2025 revision on the reseller mirror the first
+  build used, now fully legible
+- NVIDIA Developer blog, ConnectX-8 SuperNICs and PCIe Gen6 (May 18, 2025)
 - NVIDIA Ethernet SuperNICs product page
 - NVIDIA Developer, GPUDirect
+- NVIDIA GPUDirect RDMA guide (CUDA documentation, release 13.5, HTML)
 - NVIDIA GPU Operator documentation, GPUDirect RDMA and GPUDirect Storage
 - NVIDIA newsroom, Quantum-X800 and Spectrum-X800 announcement
   (March 18, 2024)
-- Linux kernel documentation, Userspace verbs access
+- NVIDIA ConnectX-8 and ConnectX-9 firmware release notes
+- NVIDIA ConnectX-9 SuperNIC datasheet (November 2025)
+- Linux kernel documentation, Userspace verbs access, and the kernel
+  source files `umem.c` and `umem_dmabuf.c`
+- rdma-core: libibverbs manual pages, `cmd.c`, `cmd_mr.c`, and
+  `librdmacm/cma.c`
 
-Read second-hand:
+Not used as sources any more:
 
-- NVIDIA ConnectX-8 SuperNIC datasheet: fetched from a reseller mirror
-  (Naddod) as a PDF whose text layer could be only partly decoded, and read
-  through a search excerpt. Used for "up to 48 lanes", "16 million I/O
-  channels" and the MPI offload list.
-- ConnectX-8 and ConnectX-9 firmware release notes: titles and excerpts
-  from search results (GA release dates, "same feature set").
-- Reseller listings (FS, CCNY, OWL360): excerpts only, used for the
-  observation that cards are on sale and for the "integrated PCIe switch"
-  wording, which is attributed to resellers.
+- Reseller listings (FS, CCNY, OWL360). The first build took "integrated
+  PCIe switch" from them and said the wording was theirs. It is NVIDIA's.
 
 Could not be read:
 
-- NVIDIA's GPUDirect RDMA guide (CUDA documentation PDF): downloaded, text
-  not extractable here. Nothing rests on it alone.
-- NVIDIA's own datasheet URL (an asset-CDN link) was not opened; the
-  mirror above stands in.
+- "NVIDIA ConnectX-8 SuperNIC Product Specifications", the document with
+  the card's power figures. The user manual says it is available through
+  NVOnline or an NVIDIA representative. No wattage is quoted.
 
 ## Cross-references
 

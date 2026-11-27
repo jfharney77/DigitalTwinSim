@@ -129,8 +129,9 @@ def build_tour(anatomy: VehicleAnatomy) -> Tour:
                 ),
                 standard=(
                     "Power on, and the sensor suite comes up: 14 cameras, "
-                    "9 radars, 1 lidar and 12 ultrasonics, NVIDIA's counts "
-                    "for Hyperion 10. The redundancy here is diversity, "
+                    "9 radars, 1 lidar and 12 ultrasonics, NVIDIA's October "
+                    "2025 counts for Hyperion 10 (a September 2026 NVIDIA "
+                    "post says three lidars). The redundancy here is diversity, "
                     "not duplication. There is a single lidar, and three "
                     "kinds of long-range sensor, so losing any one kind "
                     "leaves two. Each strip spans both lanes; how the "
@@ -295,8 +296,10 @@ def build_tour(anatomy: VehicleAnatomy) -> Tour:
                     "throughout. The same ledger run with a cold standby "
                     "reads 20 seconds; with one computer, 47. The "
                     "timings are illustrative and the handover is the "
-                    "twin's model: NVIDIA says the compute is redundant "
-                    "and publishes no handover."
+                    "twin's model: NVIDIA says the redundant design "
+                    "supports fail-operational driving if a compute "
+                    "component fails, and publishes no handover mechanism "
+                    "or timing."
                 ),
                 expert=(
                     "A faults at 25 m/s. 120 ms hold, 3.0 m, within "
@@ -335,9 +338,12 @@ def build_tour(anatomy: VehicleAnatomy) -> Tour:
                     "and the cost of the idea. With one safe controller "
                     "the vehicle can drive and may not keep driving, so "
                     "redundancy buys a controlled stop and not the "
-                    "remainder of the trip. What NVIDIA's software does "
-                    "after a compute fault is not published; the 45 "
-                    "seconds is illustrative."
+                    "remainder of the trip. NVIDIA's safety report says a "
+                    "level 4 system must reach a minimal-risk condition "
+                    "after a failure and that the condition varies with "
+                    "the failure; which one its software picks for a "
+                    "compute fault is not published, and the 45 seconds "
+                    "is illustrative."
                 ),
                 expert=(
                     "B in authority; MRM 90 to 0 km/h, 45 s "

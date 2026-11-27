@@ -1,0 +1,64 @@
+{
+  "images": [
+    {
+      "id": "gp100-package",
+      "commons": "File:Nvidia@16nm@Pascal@GP100@Tesla P100@T Taiwan 1912A1 PN9G70.S6W GP100-897-A1 DSCx01@SWIR.jpg",
+      "illustrates": "HBM stack regions (hbm-*) on the GH100, GA100, GB200, GB300 and MI300X floorplans",
+      "caption": "HBM stacks flanking a GPU die on its silicon interposer — a Pascal GP100 package photographed in infrared."
+    },
+    {
+      "id": "ad102-die",
+      "commons": "File:Nvidia@5nm@AdaLovelace@AD102@GeForce RTX 4090@S TW 2324A1 U2F028.MOW AD102-301-A1 DSCx3@VIS.jpg",
+      "illustrates": "The AD102 die as a whole, and its L2 and compute regions",
+      "caption": "The AD102 die of an RTX 4090, photographed on its board."
+    },
+    {
+      "id": "navi22-die",
+      "commons": "File:AMD@7nm@RDNA 2nd gen@Navi22@Radeon RX 6700 XT@215-0932396@ DSCx04@SWIR.jpg",
+      "illustrates": "Navi 31 shader-engine regions (a Navi 22 die standing in)",
+      "caption": "RDNA shader engines under infrared — the Navi 22 die (RDNA 2), Navi 31's monolithic cousin; no free Navi 31 die shot exists yet."
+    },
+    {
+      "id": "rx7900xtx-card",
+      "commons": "File:Sapphire AMD Radeon RX 7900 XTX.jpg",
+      "illustrates": "The Navi 31 die as a whole (the card it ships in)",
+      "caption": "A Radeon RX 7900 XTX — the Navi 31 package lives under this cooler."
+    },
+    {
+      "id": "rtx3060-gddr6-board",
+      "commons": "File:RTX 3060 12GB GDDR6 with GA104.png",
+      "illustrates": "GDDR PHY regions on the AD102 and GB202 floorplans",
+      "caption": "GDDR6 memory chips ringing a GPU on its board (RTX 3060 shown) — unlike HBM, GDDR lives outside the package, so its PHYs sit on the die edges."
+    },
+    {
+      "id": "h100-card",
+      "commons": "File:NVIDIA H100 (极客湾Geekerwan) 018.png",
+      "illustrates": "The GH100 die as a whole (the card it ships in)",
+      "caption": "An H100 PCIe accelerator — the GH100 die sits under this shroud."
+    },
+    {
+      "id": "h100-nvlink-connectors",
+      "commons": "File:NVIDIA H100 (极客湾Geekerwan) 022.png",
+      "illustrates": "NVLink regions on the GH100, GA100, GB200 and GB300 floorplans",
+      "caption": "The black NVLINK connector strips on top of stacked H100 cards — where the on-die NVLink ports surface for bridges."
+    },
+    {
+      "id": "gb200-board",
+      "commons": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 07.png",
+      "illustrates": "The GB200 and GB300 packages as a whole, their die-to-die link and L2 regions",
+      "caption": "A bare GB200 board at COMPUTEX: two Blackwell GPU packages (each holding the dual dies + HBM3e) beside the Grace CPU."
+    }
+  ],
+  "declined": [
+    {
+      "commons": "File:GA100 Die Shot.jpg",
+      "reason": "Commons tags it CC BY 3.0 with author unknown and no permission record, and names https://kurnal-insights.com/en/dieshot/?id=nvidia-ga100 as its source; that page reads '© 2026 Kurnal Insights · All rights reserved'. The licence claim contradicts its own source, so the image is not shipped.",
+      "checked": "2026-11-27"
+    },
+    {
+      "commons": "File:Nvidia Tesla A100.png",
+      "reason": "Commons tags it CC BY-SA 4.0, but the stated author is Nvidia, the stated source is an nvidia.com marketing page, and the permission field is empty. Nothing shows NVIDIA released it under that licence, so the image is not shipped.",
+      "checked": "2026-11-27"
+    }
+  ]
+}

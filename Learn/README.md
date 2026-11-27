@@ -182,10 +182,41 @@ Learn/
    the twin to the `what-goes-wrong` track's step for that module.
 5. Run `python3 Learn/scripts/gen_pages.py`, then `pytest Learn`.
 
+## How the tests read a twin, and what happens when they cannot
+
+A quoted number, the phase a `#step=N` lands on and a failure scenario's trace
+can only be checked by running the twin. The tests do that **in-process**: they
+borrow the package name `app` for one twin at a time through
+`twinkit.testing.claim_backend` (the mechanism the root `pytest` uses) and
+hand it back afterwards. That needs only `pydantic`, `fastapi` and `httpx` in
+the interpreter running pytest, so no per-twin `.venv` is required. The twin's
+own `backend/.venv` is the fallback, run as
+`Learn/tests/_twin_jobs.py <job> <json args>`; both paths call the same
+functions in that file.
+
+A twin that neither path can run is never a silent pass:
+
+- by default, the row for that twin is a `pytest.skip` that names the twin and
+  says why;
+- with `LEARN_REQUIRE_TRACES=1` it is a failure. The `pytest` job in
+  `.gitlab-ci.yml` sets this, so the `Learn` shard cannot go green without
+  reading every twin the course quotes.
+
+The five tests that need a running twin are parametrised (`PARAMS` in
+`test_links.py`, wired up in `tests/conftest.py`): one row per twin, or per
+failure stop, so one unreadable twin skips or fails its own rows and the rest
+are still checked. `LEARN_TRACE_MODE=inprocess` or `=subprocess` forces one
+path (default `auto` tries in-process, then the venv).
+
+Every run ends with a count of what was actually compared, for example
+`Learn compared against the twins: 187 numbers pinned, 42 phases checked,
+26 tour ids checked`, then each counter, how the twins were read, and any twin
+that was not read. If those numbers are zero, the run checked nothing.
+
 ## What the tests pin
 
-`Learn/tests/test_links.py` (stdlib only; `python3 Learn/tests/test_links.py`
-or `pytest Learn`, and part of the root `pytest`):
+`Learn/tests/test_links.py` (`python3 Learn/tests/test_links.py` or
+`pytest Learn`, and part of the root `pytest`):
 
 - ports against `ports.json`, and 5172 reserved and unused by any twin;
 - `#phase=` names against the twin's `engine.py`, `#step=N` against the
@@ -200,16 +231,15 @@ or `pytest Learn`, and part of the root `pytest`):
   and a bridge into every twin after a module's first;
 - each entry's `pageTitle` against the twin's `index.html`, unique per twin;
 - a narrative twin's failure `#scenario=<id>` against its backend: the id is
-  named in `backend/app`, and, through the twin's own `.venv` and its real
-  routes, it is listed by `GET /api/scenarios`, its trace returns 200, an
+  named in `backend/app`, and, through the twin's real routes (FastAPI's
+  `TestClient`), it is listed by `GET /api/scenarios`, its trace returns 200, an
   unknown id returns 404, and the `&phase=` or `&step=` it pauses on is where
   the course says;
 - every number a failure stop quotes, read from the failure trace;
 - the failure-stop contract, and that the "What goes wrong" track visits every
   stop exactly once;
 - every cite resolves to an existing test function;
-- every quoted number, read from the twin's default trace through the twin's
-  own `.venv` (skipped where a venv is absent, as in CI);
+- every quoted number, read from the twin's default trace;
 - every lab stop against the app's own `backend/app/labs.py`: the lab id
   exists, the title and difficulty are the app's, the port is the twin's
   registered frontend port, its `App.tsx` answers `#lab=<id>`, the cites

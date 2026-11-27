@@ -111,9 +111,26 @@ CONSTANTS: dict[str, Constant] = {
               "its full load.",
     ),
     "r_chip_k_per_kw": Constant(
-        value=0.18, unit="K/kW",
-        source="estimate — cold-plate + TIM thermal resistance, lumped "
-               "per 40 kW bank", estimated=True,
+        value=0.5, unit="K/kW",
+        source="estimate inside a published range — 20 K at a full 40 kW "
+               "bank, which is a ~1 kW-class GPU package on a cold plate "
+               "at ~0.020 K/W; the lumping (hottest package ≈ 1/40 of its "
+               "bank's heat) is this model's assumption. Published "
+               "single-phase cold-plate figures for packages of this "
+               "class span 0.009–0.031 K/W, i.e. 9–31 K per kW of chip: "
+               "MSI bench curves for a GB300 GPU plate, reported by "
+               "StorageReview, give 0.031 / 0.017 / 0.012 °C/W at 0.3 / "
+               "1.5 / 3 L/min, and the same review measured a ~995 W die "
+               "at 60 °C on coolant entering at 37 °C and leaving at "
+               "47 °C, about 18 K above mean coolant "
+               "(https://www.storagereview.com/review/msi-xpertstation-ws300-thermals-why-a-1300w-gb300-does-not-throttle-on-a-desk, "
+               "sponsored by MSI); CoolIT's 4 kW cold-plate brief claims "
+               "under 0.009 °C/W case-to-inlet including TIM, and an "
+               "Uptime Institute note cites about 0.02 °C/W as typical "
+               "(both read from search excerpts, pages not opened). "
+               "Was 0.18 (7.2 K per bank) until November 2026, below "
+               "every published figure.",
+        estimated=True,
         blurb="Hottest-silicon rise above local coolant per kW of bank "
               "heat.",
     ),
@@ -124,14 +141,31 @@ CONSTANTS: dict[str, Constant] = {
     ),
     # --- IRC policy ------------------------------------------------------------
     "chip_target_c": Constant(
-        value=63, unit="°C", source="estimate — IRC holds silicon a "
-        "couple of kelvin under the tray firmware's own trip",
+        value=85, unit="°C", source="estimate — IRC holds silicon 2 K "
+        "under the tray firmware's own trip (see chip_trip_c for the "
+        "range that trip is chosen from)",
         estimated=True,
         blurb="The coordinated policy's silicon temperature target.",
     ),
     "chip_trip_c": Constant(
-        value=65, unit="°C", source="estimate — tray-level protective "
-        "trip the uncoordinated mode runs into", estimated=True,
+        value=87, unit="°C",
+        source="estimate inside a published range — NVIDIA publishes no "
+               "junction limit for Blackwell- or Rubin-class GPUs. "
+               "Secondary figures span 83–95 °C: DatacenterDynamics, "
+               "reporting an Accelsius test, gives 'Nvidia's thermal "
+               "throttle limit (~87 °C)' "
+               "(https://datacenterdynamics.com/en/news/accelsius-tests-ability-to-cool-4500-watt-chips, "
+               "read from a search excerpt, page not opened); secondary "
+               "guides list 83–90 °C for the H100 SXM (max operating 85, "
+               "slowdown 87, shutdown 90 in one nvidia-smi-based table); "
+               "Frore Systems assumes 95 °C for Rubin in its own "
+               "analysis; StorageReview says clocks hold until the die "
+               "is 'well into the 80s'. 87 °C is the one figure "
+               "attributed to NVIDIA's throttle point. The model treats "
+               "it as a hard trip; real parts throttle before they shut "
+               "down. Was 65 °C until November 2026, below every "
+               "published figure.",
+        estimated=True,
         blurb="Tray firmware's self-protection trip temperature.",
     ),
     "trip_sustain_base_s": Constant(

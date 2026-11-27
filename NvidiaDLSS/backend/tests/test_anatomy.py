@@ -235,5 +235,11 @@ def test_sources_and_stats_are_present_and_claims_are_labelled():
         assert s.url.startswith("https://") and s.label.strip()
     labels = " ".join(st.label for st in ANATOMY.stats)
     assert "NVIDIA" in labels and "Illustrative" in " ".join(st.value for st in ANATOMY.stats)
+    # The November 2026 verification pass read every listed source; two only
+    # as Internet Archive copies, and their labels say so.
     unopened = [s for s in ANATOMY.sources if "not opened" in s.label or "could not be opened" in s.label]
-    assert len(unopened) == 4
+    assert unopened == []
+    archived = [s for s in ANATOMY.sources if "Internet Archive" in s.label]
+    assert {s.url.split("/")[2] for s in archived} == {"www.techpowerup.com", "hothardware.com"}
+    guides = [s for s in ANATOMY.sources if "github.com/NVIDIA/DLSS" in s.url]
+    assert len(guides) == 3

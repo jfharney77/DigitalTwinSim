@@ -177,10 +177,17 @@ export type RegionKind =
   | "display"
   | "wireless";
 
+// One part outlined on a photo: polygon vertices in 0–1 photo coordinates.
+export interface PhotoHotspot {
+  regionId: string;
+  points: [number, number][];
+}
+
 export interface Photo {
   url: string;
   caption: string;
   credit: string; // ALWAYS rendered by the UI
+  hotspots?: PhotoHotspot[] | null;
 }
 
 export interface Region {
