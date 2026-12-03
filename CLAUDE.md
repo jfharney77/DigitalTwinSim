@@ -241,7 +241,7 @@ Structure and rules for adding or editing a setup:
 
 ## Repository state
 
-**As of 2026-12-03.** Work happens on **`add-ai-factory-twins`**, 70 commits ahead of `main`. Its tip `42e1683` (the real-images set) matches the tracking refs of **both** remotes, so everything committed is pushed:
+**As of 2026-12-03.** Work happens on **`add-ai-factory-twins`**, more than 70 commits ahead of `main`. Everything through `42e1683` (the real-images set, the last code commit) is on **both** remotes; the `CLAUDE.md`-only commits after it went to `origin` alone:
 
 - `origin` → `git@github.com:jfharney77/DigitalTwinSim.git` (SSH; HTTPS password auth is no longer accepted and no token is configured)
 - `gitlab` → `git@gitlab.com:metsfan77/DigitalTwinSim.git`
@@ -250,16 +250,16 @@ Structure and rules for adding or editing a setup:
 
 ### In flight right now: the Visual set (specs 09–24), uncommitted
 
-A second Claude session is implementing `future_enhancements/09`–`24` in this working tree, one spec at a time, and was still editing at 16:40 on 2026-12-03. Each spec's `**Status:**` line is the source of truth and is updated last, so most still say `proposed` while their code is already on disk. Recheck before relying on this list: `grep -H 'Status' future_enhancements/{09,1?,2?}-*.md` and `git status --short | grep -v frontend/`.
+A second Claude session is implementing `future_enhancements/09`–`24` in this working tree as five parallel streams (a coordinator and four background agents), and was still editing at 17:00 on 2026-12-03. The coordinator has verified only 13 and 18; everything else below is what the agents left on disk, unreviewed. Each spec's `**Status:**` line is the source of truth and is updated last, so most still say `proposed` while their code is already on disk. Recheck before relying on this list: `grep -H 'Status' future_enhancements/{09,1?,2?}-*.md` and `git status --short | grep -v frontend/`.
 
 - **Marked built today:** 11 moving particles (`FlowLayer`, `twinkit/flow.py`, anatomy `flowPaths`; adopted on IR7000, SN6000 and Kyber only), 13 generated thumbnails (`frontend/public/thumb.svg` for 109 components, Open Graph tags in every `index.html`), 18 cross-reference map (`scripts/gen_crossrefs.py` → `crossrefs.json`, `crossrefs.html`).
 - **Rolled out across the twins, status line not yet updated:** 09 dark mode (`ThemeToggle` in 106 `App.tsx`, dark tokens in `tokens.css`, key `twin-theme`; `scripts/lint_chrome_css.py` still reports 20 colour literals in 125 stylesheets), 22 one palette and legend (`Legend` in 93 twins, `scripts/gen_palette.py`), 17 accessible maps (`MapFrame` / `useAccessibleMap`, `e2e/keyboard.spec.ts`, axe) and 21 pan and zoom (`usePanZoom`), both being added to the narrative twins as this was written.
 - **Partly adopted:** 16 hero counter (`HeroCounter`, the 20 NVIDIA twins only), 15 isometric view (`IsoView` plus a local `IsoMap.tsx` on R760, XE9680 and Vera Rubin), 14 cost-wide timeline (in the shared `Timeline.tsx`, which only the `TwinLayout` apps use), 20 phone layout (`shell.css`, `ControlPanel`, `MetricReadout`).
-- **Shared code exists, no twin uses it yet:** 10 ledger Sankey (`LedgerFlow`), 24 drawn numbers (`TraceCharts`, `twinkit/viz.py`, and an `app/viz.py` + `tests/test_viz.py` in each NVIDIA backend whose `main.py` and `models.py` now carry a `viz` field), 23 tour recording (`scripts/record_tour.sh`, output in gitignored `media/`).
-- **Not started:** 12 side-by-side counterfactual (`components/compare/` is an empty directory), 19 printable posters.
+- **Shared code exists, no twin uses it yet:** 10 ledger Sankey (`LedgerFlow`), 24 drawn numbers (`TraceCharts`, `twinkit/viz.py`, and an `app/viz.py` + `tests/test_viz.py` in each NVIDIA backend whose `main.py` and `models.py` now carry a `viz` field). 23 tour recording is in progress and not adopted anywhere by design (`scripts/record_tour.sh`, output in gitignored `media/`; the signature loop records identically twice on three twins).
+- **Assigned, nothing on disk yet:** 12 side-by-side counterfactual (`components/compare/` is an empty directory), 19 printable posters.
 - **Proposed and owned by nobody:** 25–32 (teaching), 38–40 (verification; `packages/twin-ui/test/` now holds four `node --test` files, the start of 39) and 50 (a twin generator).
 
-**If you are a second agent working here while this is in flight:** stay out of `packages/twin-ui/src/`, every twin's `frontend/src/App.tsx`, `styles.css`, `index.html` and `public/thumb.svg`, the NVIDIA backends' `main.py` / `models.py`, and `e2e/`. Do not run a generator or codemod that rewrites every twin, and stage by path, never `git add -A`: the tree holds another session's half-finished work. The root suite and the frontend builds have not been run against this tree, so a failure may not be yours. That session starts twins on their registered ports for browser checks; a busy port is its server, and it is not yours to kill.
+**If you are a second agent working here while this is in flight:** stay out of `packages/twin-ui/`, every twin's `frontend/src/`, `frontend/index.html` and `public/thumb.svg`, the NVIDIA backends' `main.py` / `models.py`, `e2e/`, `scripts/smoke*.sh`, `scripts/build_site.sh` and `future_enhancements/09`–`24`. Do not run a generator or codemod that rewrites every twin, do not `git stash` or `git reset`, and stage by path, never `git add -A`: the tree holds another session's half-finished work. The root suite and the frontend builds have not been run against this tree, so a failure may not be yours. That session starts twins on their registered ports for browser checks; a busy port is its server, and it is not yours to kill.
 
 ### Planning docs — what is live
 
