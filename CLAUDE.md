@@ -241,7 +241,7 @@ Structure and rules for adding or editing a setup:
 
 ## Repository state
 
-**As of 2026-12-03.** Work happens on **`add-ai-factory-twins`**, more than 70 commits ahead of `main`. Everything through `42e1683` (the real-images set, the last code commit) is on **both** remotes; the `CLAUDE.md`-only commits after it went to `origin` alone:
+**As of 2026-12-03.** Work happens on **`add-ai-factory-twins`**, more than 70 commits ahead of `main`. Everything committed is on **both** remotes; `42e1683` (the real-images set) is the last code commit, and only `CLAUDE.md` commits follow it:
 
 - `origin` → `git@github.com:jfharney77/DigitalTwinSim.git` (SSH; HTTPS password auth is no longer accepted and no token is configured)
 - `gitlab` → `git@gitlab.com:metsfan77/DigitalTwinSim.git`
