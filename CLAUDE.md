@@ -241,22 +241,31 @@ Structure and rules for adding or editing a setup:
 
 ## Repository state
 
-**As of 2026-11-27, read this paragraph before the rest of the section, which predates it.** The working tree holds a large amount of uncommitted work on top of the 65 commits described below: sixty Dell twins from the three November rounds, twenty NVIDIA twins, `DellObjectScale`, `scenarios/`, `future_enhancements/` (fifty specs; 41–49 implemented), three new `CustomerSetup/` pages, the `c9` coupling, per-component `sources.json` files, `status_watch.json`, and this file's split into per-directory `CLAUDE.md` files. The root suite is 11,920 tests. Nothing has been committed or pushed.
+**As of 2026-12-03.** Work happens on **`add-ai-factory-twins`**, 70 commits ahead of `main`. Its tip `42e1683` (the real-images set) matches the tracking refs of **both** remotes, so everything committed is pushed:
 
-Work happens on the **`add-ai-factory-twins`** branch, which is pushed to **both** remotes and tracks `origin`:
-
-- `origin` → `git@github.com:jfharney77/DigitalTwinSim.git` (SSH; the HTTPS URL was swapped for SSH because HTTPS password auth is no longer accepted and no token is configured)
+- `origin` → `git@github.com:jfharney77/DigitalTwinSim.git` (SSH; HTTPS password auth is no longer accepted and no token is configured)
 - `gitlab` → `git@gitlab.com:metsfan77/DigitalTwinSim.git`
 
-The branch is a fast-forward ahead of `main` on both. **Neither remote has had `main` updated, and `main`'s tip is component #9 of 49** — a fresh clone of either remote is a nine-component snapshot that matches no documentation, and `.gitlab-ci.yml`'s `pages` job is gated on the default branch, so publishing cannot fire until this is resolved. The fast-forward is the recommended fix (see item 25 of the improvement spec below); a 65-commit review is not meaningfully reviewable.
+**Neither remote has had `main` updated, and `main`'s tip is component #9 of 115** — a fresh clone is a nine-component snapshot that matches no documentation, and `.gitlab-ci.yml`'s `pages` job is gated on the default branch, so publishing cannot fire until `main` is fast-forwarded. The working tree is **not clean**: about 650 paths are modified or new, all of it the work described next.
 
-As of 2026-10-05 the branch is **65 commits ahead**, committed and green but **not yet pushed**. The last five commits are the static-hosting mechanism, `compose/`, the fact-check + failure-scenario + labs round, the published course, and the improvement spec.
+### In flight right now: the Visual set (specs 09–24), uncommitted
+
+A second Claude session is implementing `future_enhancements/09`–`24` in this working tree, one spec at a time, and was still editing at 16:40 on 2026-12-03. Each spec's `**Status:**` line is the source of truth and is updated last, so most still say `proposed` while their code is already on disk. Recheck before relying on this list: `grep -H 'Status' future_enhancements/{09,1?,2?}-*.md` and `git status --short | grep -v frontend/`.
+
+- **Marked built today:** 11 moving particles (`FlowLayer`, `twinkit/flow.py`, anatomy `flowPaths`; adopted on IR7000, SN6000 and Kyber only), 13 generated thumbnails (`frontend/public/thumb.svg` for 109 components, Open Graph tags in every `index.html`), 18 cross-reference map (`scripts/gen_crossrefs.py` → `crossrefs.json`, `crossrefs.html`).
+- **Rolled out across the twins, status line not yet updated:** 09 dark mode (`ThemeToggle` in 106 `App.tsx`, dark tokens in `tokens.css`, key `twin-theme`; `scripts/lint_chrome_css.py` still reports 20 colour literals in 125 stylesheets), 22 one palette and legend (`Legend` in 93 twins, `scripts/gen_palette.py`), 17 accessible maps (`MapFrame` / `useAccessibleMap`, `e2e/keyboard.spec.ts`, axe) and 21 pan and zoom (`usePanZoom`), both being added to the narrative twins as this was written.
+- **Partly adopted:** 16 hero counter (`HeroCounter`, the 20 NVIDIA twins only), 15 isometric view (`IsoView` plus a local `IsoMap.tsx` on R760, XE9680 and Vera Rubin), 14 cost-wide timeline (in the shared `Timeline.tsx`, which only the `TwinLayout` apps use), 20 phone layout (`shell.css`, `ControlPanel`, `MetricReadout`).
+- **Shared code exists, no twin uses it yet:** 10 ledger Sankey (`LedgerFlow`), 24 drawn numbers (`TraceCharts`, `twinkit/viz.py`, and an `app/viz.py` + `tests/test_viz.py` in each NVIDIA backend whose `main.py` and `models.py` now carry a `viz` field), 23 tour recording (`scripts/record_tour.sh`, output in gitignored `media/`).
+- **Not started:** 12 side-by-side counterfactual (`components/compare/` is an empty directory), 19 printable posters.
+- **Proposed and owned by nobody:** 25–32 (teaching), 38–40 (verification; `packages/twin-ui/test/` now holds four `node --test` files, the start of 39) and 50 (a twin generator).
+
+**If you are a second agent working here while this is in flight:** stay out of `packages/twin-ui/src/`, every twin's `frontend/src/App.tsx`, `styles.css`, `index.html` and `public/thumb.svg`, the NVIDIA backends' `main.py` / `models.py`, and `e2e/`. Do not run a generator or codemod that rewrites every twin, and stage by path, never `git add -A`: the tree holds another session's half-finished work. The root suite and the frontend builds have not been run against this tree, so a failure may not be yours. That session starts twins on their registered ports for browser checks; a busy port is its server, and it is not yours to kill.
 
 ### Planning docs — what is live
 
 | Doc | Status |
 |---|---|
-| [`docs/IMPROVEMENT_SPEC_2026-09-22.md`](docs/IMPROVEMENT_SPEC_2026-09-22.md) | **live** — 25 improvements from six parallel surveys, with measured evidence and effort estimates. Start here. |
+| [`docs/IMPROVEMENT_SPEC_2026-09-22.md`](docs/IMPROVEMENT_SPEC_2026-09-22.md) | record — 25 improvements from six parallel surveys, with measured evidence. Superseded as the plan by [`future_enhancements/README.md`](future_enhancements/README.md): fifty specs, each with a status line. **Start there.** |
 | [`docs/STUDENT_FINDINGS.md`](docs/STUDENT_FINDINGS.md) | record — 39 simulated-student runs, 275 findings, what was fixed and what was declined. Rerunnable. |
 | [`docs/LIFECYCLE.md`](docs/LIFECYCLE.md), [`docs/STATIC_HOSTING.md`](docs/STATIC_HOSTING.md), [`docs/LAB_PATTERN.md`](docs/LAB_PATTERN.md), [`docs/COMPOSITION_DESIGN.md`](docs/COMPOSITION_DESIGN.md), [`docs/COURSE_DESIGN.md`](docs/COURSE_DESIGN.md) | live reference |
 | `IMPROVEMENT_SPEC_2026-09-11.md`, `ACTIVE_TWIN_SPEC.md`, `LOOP_LOG.md` | built — history, not plans |
@@ -268,7 +277,7 @@ As of 2026-10-05 the branch is **65 commits ahead**, committed and green but **n
 - Fixed: the `Learn` tests read twins in-process, print what they compared, and fail in CI (`LEARN_REQUIRE_TRACES=1`) when a twin cannot be read.
 - Fixed: `PhysicsCDU`'s heat-balance test rebuilds each side independently and fails on a 1% error. Its cold-plate resistance is 0.5 K/kW and its trip 87 °C (estimates inside published ranges). **The lesson moved:** a +6 °C warm-water day is now absorbed, and the coordinated-versus-cascade lesson appears only at about 30 °C facility water. Still unrealistic and untouched: the heat exchanger's UA gives about a 30 K approach where real units run 2–5 K.
 - Fixed: no app uses a bare `TraceProfile()` (it is refused), and `twinkit/testing.py` has 144 negative cases plus a mutation test with zero survivors. A new rule in a shared helper needs a negative case or the mutation test fails.
-- **Open:** Of 44 diagram components, 2 carry `role="img"` and 1 is keyboard-operable. The geometry *is* the lesson, and it is invisible to a screen reader.
+- **Open, being fixed (spec 17, in flight above):** of 44 diagram components, 2 carried `role="img"` and 1 was keyboard-operable when surveyed. The geometry *is* the lesson, and it was invisible to a screen reader.
 
 **Read before trusting an NVIDIA twin's numbers.** All twenty were re-verified against primary sources in November 2026 (`<Twin>/VERIFICATION.md`). No fabricated quotation survived, but several twins play a trace their own sources undercut, and say so in the copy: the Jetson AGX Thor loop closes only with one developer's 41 ms figure (NVIDIA's own are 92 ms and 35.6 ms); Reflex's ledger sums stages NVIDIA says overlap; G-SYNC's 48 Hz floor is not what the shipped Pulsar monitors do; ConnectX-8's 1.5 s registration is against NVIDIA's "up to milliseconds"; Grace's module swap is against NVIDIA's claim that the memory needs no field service; DLSS's frame-generation cost is below NVIDIA's published figures; BlueField-3's Zero Trust reset is not drawn; Vera Rubin's tray differs from the OCP specification. Whether to rebuild those traces is an open decision.
 
@@ -284,10 +293,8 @@ scripts/smoke.sh --all                   # every app in a real browser (needs th
 scripts/build_site.sh && scripts/smoke_static.sh   # the same sweep with no backend at all
 ```
 
-GPU's smoke run needs `SMOKE_BACKEND_PORT=18200 SMOKE_FRONTEND_PORT=15273` on this
-machine, because an unrelated project holds :8000.
+GPU's smoke run needs `SMOKE_BACKEND_PORT=18200 SMOKE_FRONTEND_PORT=15273` on this machine, because an unrelated project holds :8000.
 
-Two directories are deliberately excluded from git and should stay that way:
+Deliberately excluded from git, and should stay that way: the usual `.venv/`, `node_modules/`, `dist/`, `__pycache__/`, `logs/`, and:
 
 - `GPU/backend/sessions/*.jsonl` — live co-browse recordings, written at runtime by `live_store.py`. The directory keeps its own `.gitignore` (`*` plus `!.gitignore`) so it survives a fresh clone. `measurements.json` beside them **is** tracked: the store treats calibration as outliving any one session.
-- The usual `.venv/`, `node_modules/`, `dist/`, `__pycache__/`, `logs/`.
