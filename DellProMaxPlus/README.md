@@ -139,3 +139,7 @@ the other twins.
 - [Intel — Core Ultra 9 285HX specifications](https://www.intel.com/content/www/us/en/products/sku/242297/intel-core-ultra-9-processor-285hx-36m-cache-up-to-5-50-ghz/specifications.html)
 - [Qualcomm Cloud AI SDK — architecture](https://quic.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/)
 - [Serving LLMs on Cloud AI 100 Ultra vs NVIDIA GPUs (arXiv 2507.00418)](https://arxiv.org/abs/2507.00418)
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

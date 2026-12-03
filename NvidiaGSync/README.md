@@ -246,3 +246,7 @@ Cross-references: `DellAlienwareOLED39/` (a display twin whose panel has no
 backlight to strobe; this twin's template), `DellUltraSharp52/` (one panel
 shared by four computers), `PhysicsDisplay/` (what a backlight costs in
 watts), `DellAlienwareArea51/` (the desktop on the GPU side of this cable).
+
+## Photos
+
+No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "G-Sync", "G-Sync monitor", "G-Sync module board", "ROG Swift monitor", "PG278Q", "Acer Predator XB monitor" and "gaming monitor 360Hz". No photograph of a G-SYNC module, a G-SYNC monitor or a Pulsar display was found. One screenshot of the NVIDIA app was looked at and declined ([`images.json`](images.json), `declined`).

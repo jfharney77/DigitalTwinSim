@@ -26,7 +26,21 @@ entry in the budget.
 from __future__ import annotations
 
 from .leveling import L
-from .models import SourceLink, StackAnatomy, StackRegion, Stat
+from .models import Photo, SourceLink, StackAnatomy, StackRegion, Stat
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_SHIELD_TV_2017 = Photo(
+    url="/photos/shield-tv-2017-1600.webp",
+    caption=(
+        "An NVIDIA SHIELD TV (2017) and its remote: one of the devices the "
+        "GeForce NOW app runs on. A box this size decodes video and sends "
+        "input; the graphics card is in a data centre."
+    ),
+    credit="Premeditated · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 ANATOMY = StackAnatomy(
     id="geforce-now",
@@ -141,6 +155,7 @@ ANATOMY = StackAnatomy(
         ),
         StackRegion(
             id="app", kind="decoder", label="GeForce NOW app · decode", zone="device",
+            photo=PHOTO_SHIELD_TV_2017,
             x=3, y=18, w=22, h=8,
             description=(
                 "The GeForce NOW client: a native app on Windows, macOS, "

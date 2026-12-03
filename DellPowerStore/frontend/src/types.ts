@@ -26,6 +26,19 @@ export interface Photo {
   hotspots?: PhotoHotspot[] | null;
 }
 
+// A service view redrawn for this repo from a vendor manual's figure. Never
+// the vendor's own artwork; `credit` says so and is always rendered.
+export interface LineArt {
+  id: string;
+  label: string;
+  url: string;
+  caption: string;
+  credit: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  hotspots?: PhotoHotspot[] | null;
+}
+
 export interface ChassisRegion {
   id: string;
   kind: RegionKind;
@@ -62,6 +75,7 @@ export interface ChassisAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  lineArt?: LineArt[];
 }
 
 export type PowerPhase =

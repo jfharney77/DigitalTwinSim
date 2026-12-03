@@ -21,7 +21,14 @@ offers sits behind the router.
 from __future__ import annotations
 
 from .leveling import L
-from .models import DockAnatomy, DockRegion, SourceLink, Stat
+from .models import DockAnatomy, DockRegion, SourceLink, Stat, Photo
+
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_DELL_WD19_DOCK = Photo(
+    url="/photos/dell-wd19-dock-1600.webp",
+    caption="A Dell WD19 (model K20A), an earlier USB-C dock from the same family, not the Thunderbolt 5 dock this twin models. The idea is the same: the one attached cable on the left carries power, displays and data to the laptop.",
+    credit="© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 _DISPLAY_NOTE = (
     " Dell lists up to four displays in total across the two DisplayPort 2.1 "
@@ -162,7 +169,7 @@ ANATOMY = DockAnatomy(
             ),
         ),
         DockRegion(
-            id="pd-controller", kind="pd", label="PD controller", zone="dock",
+            id="pd-controller", photo=PHOTO_DELL_WD19_DOCK, kind="pd", label="PD controller", zone="dock",
             x=32, y=8, w=14, h=14,
             description=(
                 "The USB Power Delivery (PD) controller: the chip that runs "

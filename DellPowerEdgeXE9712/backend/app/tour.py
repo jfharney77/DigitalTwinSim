@@ -29,6 +29,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -65,6 +66,26 @@ def layer_map(anatomy: RackAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _OUTSIDE
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "gb200-board": ("cpu-t1", "cpu-t2", "cpu-t3", "cpu-t4", "gpu-t1", "gpu-t2", "gpu-t3", "gpu-t4"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="gb200-board",
+            url="/photos/gb200-board-1600.webp",
+            caption="A bare NVIDIA GB200 board shown at COMPUTEX 2024, with the cold plates off: two Blackwell GPU packages beside one Grace CPU (labels added by the video's makers). Each XE9712 compute tray carries two of these; this is NVIDIA's board, not a photo of the Dell rack.",
+            credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: RackAnatomy) -> Tour:
@@ -156,6 +177,7 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
         ),
         TourStep(
             id="gb200-tray",
+            photo_id="gb200-board",
             title="One tray: two Grace, four Blackwell",
             script=L(
                 novice=(
@@ -377,7 +399,7 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
             expert="Narrated power-on walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

@@ -30,7 +30,21 @@ the cache never lights anything past that strip.
 from __future__ import annotations
 
 from .leveling import L
-from .models import SourceLink, StackAnatomy, StackRegion, Stat
+from .models import Photo, SourceLink, StackAnatomy, StackRegion, Stat
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_H100_CARD_SIDE = Photo(
+    url="/photos/h100-card-side-1600.webp",
+    caption=(
+        "An NVIDIA H100 PCIe card, a data-centre GPU with 80 GB of memory. An"
+        " example of what a NIM container finds when it inspects its host at "
+        "startup; the twin itself names no GPU model."
+    ),
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+)
 
 ANATOMY = StackAnatomy(
     id="nvidia-nim",
@@ -243,6 +257,7 @@ ANATOMY = StackAnatomy(
         ),
         StackRegion(
             id="gpu", kind="gpu", label="GPUs on the host", zone="host",
+            photo=PHOTO_H100_CARD_SIDE,
             x=28, y=42, w=18, h=14,
             description=(
                 "The hardware the container was started with. How many "

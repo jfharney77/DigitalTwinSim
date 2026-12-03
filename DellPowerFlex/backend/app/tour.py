@@ -49,6 +49,15 @@ _NODES = [f"node-{i}" for i in range(1, 7)]
 _SURVIVORS = [n for n in _NODES if n != "node-6"]
 
 
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them. An empty tuple is a picture of the
+#: machine as a whole, shown only on a step that lights nothing
+#: (``twinkit.testing.assert_tour_invariants``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "pool": ("node-1", "node-2", "node-3", "node-4", "node-5", "node-6"),
+}
+
+
 def layer_map(anatomy: ClusterAnatomy) -> dict[str, int]:
     """Every region's layer, derived from its kind so a new region lands
     somewhere sensible without an edit here."""

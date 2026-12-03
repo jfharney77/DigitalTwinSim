@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellAlienwareOLED39",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "oled-subpixels",
+      "illustrates": "the px-rNcN pixel regions",
+      "caption": "A generic example, not this monitor: the subpixels of an LG C1 television, a WOLED panel like the one this twin models, photographed close up. Each dot is its own light source, and the dark patches are pixels that are simply switched off.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:OLED_SUBPIXELS.jpg",
+        "commons_title": "File:OLED SUBPIXELS.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/OLED_SUBPIXELS.jpg",
+        "original_author_source": "Own work",
+        "width": 2992,
+        "height": 2992,
+        "bytes": 2508607,
+        "mime": "image/jpeg",
+        "sha1": "2310f68866b809c607c1d0fe39556208e2d6439a",
+        "sha256": "0f3c036d42fe924e547097fd476179ef048a5a4028f3183fb3b7d7476d0a50c0"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:OLED_SUBPIXELS.jpg"
+      },
+      "author": "TECH EDU",
+      "credit": "TECH EDU · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/oled-subpixels-640.webp",
+          "url": "/photos/oled-subpixels-640.webp",
+          "width": 640,
+          "height": 640,
+          "bytes": 141044,
+          "sha256": "b77a3485e4c01fd832b4d8c1569e710b947bcd366c3de177a5cb5778ec409a7e"
+        },
+        {
+          "path": "frontend/public/photos/oled-subpixels-1600.webp",
+          "url": "/photos/oled-subpixels-1600.webp",
+          "width": 1600,
+          "height": 1600,
+          "bytes": 380630,
+          "sha256": "9ae0a91f35c1c7774776ecfcd41a045585880412a64efd8fe22c6e559e836597"
+        }
+      ]
+    }
+  ]
+}

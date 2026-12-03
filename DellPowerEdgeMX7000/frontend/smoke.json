@@ -4,63 +4,134 @@
       "hash": "",
       "name": "replace",
       "svg": true,
-      "visible": [".phase", ".poweron-desc"],
-      "text": ["Telemetry", "Four sleds running, a profile attached to every slot", "identities changed"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Four sleds running, a profile attached to every slot",
+        "identities changed"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
     },
     {
       "hash": "#phase=pulled",
       "name": "phase-pulled",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["The dead sled is pulled; the slot keeps its profile"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The dead sled is pulled; the slot keeps its profile"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#phase=deploy",
       "name": "phase-deploy",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["The slot's profile is deployed to the new sled"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The slot's profile is deployed to the new sled"
+      ]
     },
     {
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Four sleds running again; one service tag changed"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Four sleds running again; one service tag changed"
+      ]
     },
     {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
-      "text": ["Overview", "PowerEdge MX7000 · slots, sleds and fabrics", "Sources"]
+      "text": [
+        "Overview",
+        "PowerEdge MX7000 · slots, sleds and fabrics",
+        "Sources"
+      ]
     },
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "Templates, profiles and identities", "Where it lives"]
+      "text": [
+        "Categories",
+        "Templates, profiles and identities",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["A different sled, the same identity", "Eight bays, one chassis"],
-      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A different sled, the same identity",
+        "Eight bays, one chassis"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
     },
     {
       "hash": "#tour/identity-stays-with-the-slot",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
-      "text": ["The new sled logs in with the slot's addresses", "Identities changed"],
-      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The new sled logs in with the slot's addresses",
+        "Identities changed"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/one-sled-fails",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

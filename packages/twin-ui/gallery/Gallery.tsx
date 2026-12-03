@@ -4,6 +4,7 @@ import { MetricReadout } from "../src/components/MetricReadout";
 import { Timeline, type TimelineStep } from "../src/components/Timeline";
 import { TwinLayout } from "../src/components/TwinLayout";
 import { TourPlayer, type Tour, type TourRegion } from "../src/components/tour";
+import { PhotoKey, type PhotoKeyLineArt, type PhotoKeyPhoto } from "../src/components/photokey";
 
 const TABS = [
   { id: "shell", label: "Shell" },
@@ -88,6 +89,111 @@ const TOUR: Tour = {
   sources: [],
 };
 
+// PhotoKey needs a photograph; the gallery ships none, so this is a drawing
+// standing in for one (and credited as that). The hotspots are in 0-1 photo
+// coordinates, as a twin's anatomy serves them. The link has no hotspot on
+// purpose: point at it in the map and the status line says it is not in view.
+const KEY_PHOTO: PhotoKeyPhoto = {
+  url:
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+        <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#3a3f47"/>
+        </linearGradient></defs>
+        <rect width="400" height="240" fill="url(#g)"/>
+        <rect x="40" y="50" width="130" height="150" rx="6" fill="#c9ccd1" stroke="#8a8f98"/>
+        <rect x="230" y="40" width="130" height="150" rx="6" fill="#22262c" stroke="#555b66"/>
+      </svg>`,
+    ),
+  caption:
+    "A stand-in for a photograph: two boxes on a background that runs from near white to near black, so the two-tone outline can be checked against both.",
+  credit: "Drawn for this gallery; not a photograph",
+  hotspots: [
+    { regionId: "node-a", points: [[0.1, 0.208], [0.425, 0.208], [0.425, 0.833], [0.1, 0.833]] },
+    { regionId: "node-b", points: [[0.575, 0.167], [0.9, 0.167], [0.9, 0.792], [0.575, 0.792]] },
+  ],
+};
+
+// A line drawing offered as a tab beside the photo: the same two boxes as
+// outlines, credited as a redraw the way a twin's drawing must be.
+const KEY_LINE_ART: PhotoKeyLineArt[] = [
+  {
+    id: "outline",
+    label: "Drawn",
+    url:
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+          <rect width="400" height="240" fill="#0b1220"/>
+          <rect x="40" y="50" width="130" height="150" rx="3" fill="none" stroke="#c9d4e5" stroke-width="2"/>
+          <rect x="230" y="40" width="130" height="150" rx="3" fill="none" stroke="#c9d4e5" stroke-width="2"/>
+        </svg>`,
+      ),
+    caption: "The same two boxes as a line drawing, with the same hotspots.",
+    credit: "Redrawn for this gallery from the stand-in above. Not a vendor drawing.",
+    sourceLabel: "The manual a real drawing would cite",
+    sourceUrl: "https://example.com/manual",
+    hotspots: [
+      { regionId: "node-a", points: [[0.1, 0.208], [0.425, 0.208], [0.425, 0.833], [0.1, 0.833]] },
+      { regionId: "node-b", points: [[0.575, 0.167], [0.9, 0.167], [0.9, 0.792], [0.575, 0.792]] },
+    ],
+  },
+];
+
+function PhotoKeyDemo() {
+  const [mapId, setMapId] = useState<string | null>(null);
+  const [keyId, setKeyId] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
+  return (
+    <PhotoKey
+      photo={KEY_PHOTO}
+      lineArt={KEY_LINE_ART}
+      regions={TOUR_REGIONS}
+      activeId={mapId ?? keyId}
+      onActive={setKeyId}
+      onSelect={setPinned}
+    >
+      <svg viewBox={`0 0 ${TOUR_MAP.width} ${TOUR_MAP.height}`} role="img" aria-label="Toy map">
+        <rect width={TOUR_MAP.width} height={TOUR_MAP.height} fill="var(--die, #0d1420)" />
+        {TOUR_REGIONS.map((r) => {
+          const on = r.id === keyId || r.id === pinned;
+          return (
+            <g
+              key={r.id}
+              onMouseEnter={() => setMapId(r.id)}
+              onMouseLeave={() => setMapId(null)}
+              onClick={() => setPinned(r.id === pinned ? null : r.id)}
+              style={{ cursor: "pointer" }}
+            >
+              <rect
+                x={r.x}
+                y={r.y}
+                width={r.w}
+                height={r.h}
+                rx={1}
+                fill="var(--sm-idle)"
+                stroke={on ? "var(--accent)" : "var(--line)"}
+                strokeWidth={r.id === keyId ? 0.9 : 0.5}
+              />
+              <text
+                x={r.x + r.w / 2}
+                y={r.y + r.h / 2}
+                fill="var(--txt)"
+                fontSize={3}
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                {r.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </PhotoKey>
+  );
+}
+
 export function Gallery() {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("shell");
   const [running, setRunning] = useState(false);
@@ -145,6 +251,11 @@ export function Gallery() {
             ]}
             note="Hero rows carry the number the twin exists to show."
           />
+        </div>
+
+        <h2>PhotoKey</h2>
+        <div className="gal-wide">
+          <PhotoKeyDemo />
         </div>
 
         <h2>TourPlayer</h2>

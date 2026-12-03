@@ -142,3 +142,7 @@ the other twins.
 - [Dell — Zero Trust](https://www.dell.com/en-us/lp/dt/security-zero-trust)
 - [Dell Technologies Project Fort Zero to transform security (May 2023)](https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2023~05~dell-technologies-project-fort-zero-to-transform-security.htm)
 - [US DoD Zero Trust Strategy (pillars; Target and Advanced levels)](https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf)
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

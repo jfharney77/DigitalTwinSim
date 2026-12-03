@@ -127,7 +127,16 @@ window.COURSE = {
      "standard": "A GPU is a chip. Before it computes anything, the box around it has to power on, and in a server that box has its own small computer that never sleeps. The next module turns on an R760.",
      "novice": "A GPU is one chip inside a bigger machine. Next, watch that machine switch on, starting with the small helper computer that is awake even when the server looks off."
     },
-    "next": "M2"
+    "next": "M2",
+    "also": [
+     {
+      "module": "N1",
+      "text": {
+       "standard": "The chip in this module ships on a card, and the card has a power path of its own: the NVIDIA track starts there.",
+       "novice": "This chip comes on a card you can hold, and the card has to be fed. A separate NVIDIA track starts with that."
+      }
+     }
+    ]
    }
   },
   {
@@ -921,7 +930,16 @@ window.COURSE = {
      "standard": "The XE9712 will not power a tray until its coolant loop has proved itself. The next module is that loop, seen from the cooling side.",
      "novice": "The big rack will not switch on its GPUs until the cooling liquid is flowing. Next, look at the cooling loop itself."
     },
-    "next": "M5"
+    "next": "M5",
+    "also": [
+     {
+      "module": "N8",
+      "text": {
+       "standard": "The rack after this one is drawn in the NVIDIA track: the Vera Rubin tray with no cables inside, and the 800 V power path that feeds a megawatt rack.",
+       "novice": "The NVIDIA track shows the rack that comes after this one: a shelf with no cables inside, and a new way of bringing in power."
+      }
+     }
+    ]
    },
    "failures": [
     {
@@ -2298,7 +2316,16 @@ window.COURSE = {
      "standard": "A gray failure is damage the dashboard does not show. Ransomware has the same shape, so the next module starts from the question the gray link raises: what can you still trust?",
      "novice": "Some problems don't show up on the dashboard at all. Ransomware is like that. Next: how to keep a safe copy, prove it is clean, and keep attackers away from it."
     },
-    "next": "M9"
+    "next": "M9",
+    "also": [
+     {
+      "module": "N7",
+      "text": {
+       "standard": "The adapters at the ends of these links are computers themselves; the NVIDIA track opens a ConnectX-8 and a BlueField-3.",
+       "novice": "The network cards at each end of these cables are small computers themselves. The NVIDIA track looks inside two of them."
+      }
+     }
+    ]
    },
    "failures": [
     {
@@ -3707,7 +3734,16 @@ window.COURSE = {
      "standard": "The Pro Max Plus wins by refusing to move data. An AI factory cannot refuse: its data has to arrive, and when it does not, every other module's hardware waits. The capstone couples them all.",
      "novice": "The laptop wins by never moving its data. A giant AI factory has to move data all the time, and when data is late, everything waits. The last module puts all the pieces together."
     },
-    "next": "M12"
+    "next": "M12",
+    "also": [
+     {
+      "module": "N6",
+      "text": {
+       "standard": "The same argument on a robot, a medical display and a car, where the deadline is physical, is in the NVIDIA track.",
+       "novice": "The NVIDIA track makes the same point for a robot, a hospital screen and a car, where being late is a safety problem."
+      }
+     }
+    ]
    }
   },
   {
@@ -4187,7 +4223,16 @@ window.COURSE = {
      "standard": "Reopen the Colossus page with the modules behind you. The dashboard draws six blocks, and the drawing maps five of them: compute is the XE9680 and XE9712 racks, fabric the SN6000 leaf/spine, data the Exascale tier, cooling the IR7000 loop, and power the reported ~150 MW grid feed with Tesla Megapack buffering during the build-out. The sixth, resilience, has no counterpart there: checkpoint intervals and failure rates are not something the public sources report, which is why two of the checks above had to be answered from the simulator instead. The page's note box separates what the sources state from what the drawing invents, and that habit is the last lesson.",
      "novice": "Now open the Colossus page again. You have played every model it links to. Five of the dashboard's six blocks are on that drawing: the compute racks, the network, the storage, the cooling, and the power feed (about 150 MW from the grid, with Tesla battery packs smoothing the build-out). The sixth, the saving-and-recovering part, is not there at all — nobody has published how often that cluster saves its work, which is why two of the questions above had to be answered inside the simulator. Notice how the page separates facts from drawings; keeping those apart is the last lesson."
     },
-    "next": null
+    "next": null,
+    "also": [
+     {
+      "module": "N3",
+      "text": {
+       "standard": "Between these GPUs and their tokens sits a software layer the dashboard does not draw: partitioning, scheduling and serving, which the NVIDIA track teaches with MIG, Run:ai, Triton and NIM.",
+       "novice": "Between the chips and the answers they produce there is software this dashboard does not show: sharing the chips out and serving the model. The NVIDIA track covers it."
+      }
+     }
+    ]
    }
   },
   {
@@ -5086,6 +5131,2903 @@ window.COURSE = {
     },
     "next": null
    }
+  },
+  {
+   "id": "N1",
+   "title": "One plug, one limit",
+   "core": false,
+   "idea": {
+    "standard": "A graphics card takes almost all of its power through one connector, and that connector states its own limit before any load flows. What the card checks against that limit, and what it leaves unchecked, are two different things.",
+    "novice": "A big graphics card gets nearly all its electricity through one plug. The plug tells the card how much it may take before the card takes any. This module is about what the card then checks, and what it does not."
+   },
+   "prereqs": [],
+   "background": {
+    "standard": "The card is a GeForce RTX 5090, which NVIDIA rates at 575 W. It has two feeds: the motherboard slot, good for 75 W, and one 16-pin connector (the 12V-2x6) rated for 600 W. Twelve of the sixteen pins carry power: six at 12 V and six returns. The other four are signal pins, and two of those are sense pins: how they are tied in the supply or the plug is a code for the most the cable may carry. A shunt is a small resistor a board uses to measure current. Every wattage on a step other than the 575 W and the 600 W is the twin's illustration.",
+    "novice": "The card here is a GeForce RTX 5090, NVIDIA's largest gaming card, which can use 575 watts (W) — about as much as a small microwave. Power reaches it two ways: a little through the slot it sits in, and the rest through one plug with sixteen pins. Six of those pins bring the power in at 12 volts. Two smaller ones are sense pins: they carry no power, only a code that says how much the cable is allowed to deliver. Current is measured in amps (A). Apart from the 575 W and the plug's 600 W limit, the wattages you will see are made-up examples."
+   },
+   "objectives": [
+    {
+     "standard": "Say what the sense pins state, and when the card reads them relative to its first draw through the connector.",
+     "novice": "Say what the two sense pins tell the card, and whether it finds out before or after it starts taking power."
+    },
+    {
+     "standard": "Separate the total the card holds under the limit from the per-pin sharing nothing on the card measures.",
+     "novice": "Tell apart the total the card keeps in check from the thing it never looks at: how evenly the six pins share."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "port": 5267,
+     "pageTitle": "NVIDIA GeForce RTX 5090 Inside",
+     "trace": "power",
+     "name": {
+      "standard": "GeForce RTX 5090 power path",
+      "novice": "GeForce RTX 5090: how the card is fed"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "sense-pins-set-the-limit",
+       "label": "Guided tour, where the sense pins set the limit",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "tour",
+       "id": "six-pins-one-measurement",
+       "label": "Guided tour, at six pins and one measurement",
+       "lockedLabel": "Guided tour, at the six power pins"
+      },
+      {
+       "kind": "phase",
+       "value": "sustained",
+       "label": "Power trace, three hours into the load",
+       "how": {
+        "standard": "The link counts steps from zero; the twin's own panel counts from one, and so do the answers below.",
+        "novice": "The model counts its steps from one, and the answers below use the numbers on its screen."
+       }
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "A game holds the card at full power for three hours. About 47 A crosses the connector's six 12 V pins the whole time. How many of those six pins does the card measure one by one?",
+     "novice": "A game runs the card flat out for three hours. All that time, electricity flows in through six power pins. How many of the six does the card measure separately?"
+    },
+    "options": [
+     "All six",
+     {
+      "standard": "Three pairs, balanced against each other",
+      "novice": "Three pairs of pins, compared with each other"
+     },
+     {
+      "standard": "None: it measures only the sum",
+      "novice": "None: it only measures the total"
+     }
+    ],
+    "answer": 2,
+    "reveal": {
+     "standard": "None. The pins-monitored-individually counter reads 0 on every step. What the card holds is the total: 563 W on the connector at full power against the 600 W the sense pins stated, 37 W of headroom and 0 W above the limit. That is 46.92 A, and an even share is 7.82 A a pin against a 9.2 A rating, a margin of 1.18 — but evenness is assumed, not measured. The sources: 575 W is NVIDIA's figure, the 600 W code and the 9.2 A rating are from Intel's ATX 3.1 design guide, and the single shunt after the six pins join is heise's report of a published board analysis of the Founders Edition; other makers' cards differ. The split of the watts is the twin's illustration.",
+     "novice": "None of them. The counter for pins measured one by one reads 0 the whole way through. The card does watch the total: 563 W through the plug at full power, when the plug's limit is 600 W, so 37 W to spare. Shared evenly, each pin carries 7.82 A and is rated for 9.2 A, which is not much room — and the card assumes the sharing is even without checking. NVIDIA gives the 575 W; the 600 W limit and the 9.2 A rating come from Intel's published design guide; that the card has just one measuring point is a press report about NVIDIA's own version of the card. The rest of the numbers are examples."
+    },
+    "cite": [
+     "NvidiaGeForceRTX5090/backend/tests/test_engine.py::test_no_pin_is_measured_individually_on_any_step",
+     "NvidiaGeForceRTX5090/backend/tests/test_engine.py::test_an_uneven_share_overloads_pins_while_the_counter_stays_zero"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "On the step where the sense pins are read, what limit does the card hold, and how much is the connector carrying?",
+      "novice": "At the step where the card reads the sense pins, what limit does it find, and how much power is the plug carrying at that moment?"
+     },
+     "a": {
+      "standard": "The sensed limit reads 600 W and the connector carries 0 W: the limit exists before the load. The card is awake on 4 W from the slot, and until the driver loads it works under a lower power-up limit of 375 W. The code table is Intel's; that the card reads first and draws second is the twin's reading of that table's note.",
+      "novice": "The limit reads 600 W and the plug is carrying 0 W, so the card knows its limit before it takes anything. It is awake on 4 W from the slot, and while the computer starts up it keeps to a lower limit of 375 W. The table of codes is published by Intel; the exact order of events is the model's reading of it."
+     },
+     "cite": [
+      "NvidiaGeForceRTX5090/backend/tests/test_engine.py::test_the_limit_is_read_before_the_connector_carries_anything",
+      "NvidiaGeForceRTX5090/backend/tests/test_engine.py::test_boot_runs_under_the_lower_power_up_limit",
+      "NvidiaGeForceRTX5090/backend/tests/test_engine.py::test_the_slot_wakes_the_card_first"
+     ]
+    },
+    {
+     "q": {
+      "standard": "If the six contacts do not share evenly, what does the watts-above-limit counter do?",
+      "novice": "If some pins carry much more than their share, does the card's over-the-limit counter notice?"
+     },
+     "a": {
+      "standard": "Nothing: it stays at 0, because the total has not changed. The twin's test runs an uneven share through the same current divider, overloads individual pins past 9.2 A and asserts the counter still reads zero. A bounded total is not a bounded pin, and that is the cost of one connector with one measurement.",
+      "novice": "No. It stays at 0, because the total is the same; only the split changed. The model's test deliberately makes the sharing uneven, pushes single pins past their 9.2 A rating, and shows the counter still reads zero. Keeping the total safe is not the same as keeping each pin safe."
+     },
+     "cite": [
+      "NvidiaGeForceRTX5090/backend/tests/test_engine.py::test_an_uneven_share_overloads_pins_while_the_counter_stays_zero",
+      "NvidiaGeForceRTX5090/backend/tests/test_engine.py::test_nothing_is_drawn_above_the_sensed_limit_on_any_step"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 8,
+     "field": "pins_monitored_individually",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "connector_watts",
+     "value": 563
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "card_watts",
+     "value": 575
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "headroom_watts",
+     "value": 37
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "watts_drawn_above_sensed_limit",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "connector_amps",
+     "value": 46.92
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "even_share_pin_amps",
+     "value": 7.82
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "pin_rating_amps",
+     "value": 9.2
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 7,
+     "field": "pin_margin",
+     "value": 1.18
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 3,
+     "field": "sensed_limit_watts",
+     "value": 600
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 3,
+     "field": "connector_watts",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 3,
+     "field": "slot_watts",
+     "value": 4
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 3,
+     "field": "active_limit_watts",
+     "value": 375
+    },
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "step": 8,
+     "field": "phase",
+     "value": "sustained"
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "The card is fed. What it does with the power is draw frames, and most of what a player feels is not the drawing but the waiting around it. The next module follows one frame from the click to the light.",
+     "novice": "The card has its power. What it does with it is draw pictures, many times a second. Next, follow one of those pictures from a mouse click to the light leaving the screen."
+    },
+    "next": "N2"
+   }
+  },
+  {
+   "id": "N2",
+   "title": "The frame's journey",
+   "core": false,
+   "idea": {
+    "standard": "Between a click and the light from the screen, a frame is sampled, rendered, queued and scanned out — and today most of its pixels are inferred. Four twins each take one stretch of that journey and keep a ledger of it: where time waits, which pixels were computed, and what each technique costs.",
+    "novice": "Between a mouse click and the picture changing, a lot happens: the game reads the click, the graphics card draws a picture (a frame), and the screen shows it. Four models each follow one part of that trip and keep count of where the time goes and what each trick costs."
+   },
+   "prereqs": [],
+   "background": {
+    "standard": "A frame is one image; the CPU prepares it (reads input, simulates, submits draw calls) and the GPU renders it. A game is GPU-bound when the GPU is the slower of the two. The render queue is where a prepared frame waits for the GPU. Latency here is click-to-photon time. Refresh is the display redrawing itself; variable refresh (G-SYNC) lets the display wait for the GPU within a range. DLSS Super Resolution renders fewer pixels and infers the rest; frame generation infers whole frames between rendered ones. GeForce NOW renders in a datacenter and streams video. All four ledgers use illustrative times; where a figure is NVIDIA's the answers say so.",
+    "novice": "A frame is one picture. The computer's main chip (the CPU) gets each frame ready — it reads your mouse and works out what happened — and the graphics chip (the GPU) draws it. When the GPU is the slower of the two, finished work piles up waiting for it; that waiting line is called the render queue. Latency means the delay between your click and the screen showing it. Refresh is the screen redrawing itself, so many times a second, written Hz. DLSS is NVIDIA's name for having an AI model fill in pixels, or whole frames, that the GPU did not draw. GeForce NOW runs the game on a computer far away and sends you video. The times in these models are examples unless the answer says a figure is NVIDIA's."
+   },
+   "objectives": [
+    {
+     "standard": "Locate where a GPU-bound frame waits, and say what Reflex moves and what it leaves alone.",
+     "novice": "Say where a frame waits when the graphics chip is the slow part, and what NVIDIA Reflex changes about that."
+    },
+    {
+     "standard": "Separate the displayed frame rate from the rate at which input is read once frames are generated.",
+     "novice": "Tell apart how many pictures a second you see from how many times a second the game reads your mouse."
+    },
+    {
+     "standard": "Say what variable refresh settles inside its range and what returns outside it, and what a cloud stream gives up when its path narrows.",
+     "novice": "Say when a G-SYNC screen fixes tearing and when it cannot, and what a streamed game gives up when the connection gets worse."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaReflex",
+     "port": 5280,
+     "pageTitle": "NVIDIA Reflex Inside",
+     "trace": "click",
+     "name": {
+      "standard": "Reflex: one click to photons",
+      "novice": "Reflex: one click, followed to the screen"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "queue-deleted",
+       "label": "Guided tour, where the render queue is emptied",
+       "lockedLabel": "Guided tour, at the hand-off to the GPU",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "queue",
+       "label": "Click ledger, at the hand-off with no queue",
+       "lockedLabel": "Click ledger, at the hand-off to the GPU",
+       "how": {
+        "standard": "The ledger has two columns: this run, and the same frame loop with Reflex off. Read both at this step and again at the last ledger step.",
+        "novice": "The table has two columns: with Reflex, and the same game without it. Compare them at this step, then again at the end."
+       }
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "port": 5279,
+     "pageTitle": "NVIDIA DLSS Inside",
+     "trace": "pixels",
+     "name": {
+      "standard": "DLSS: one second of 4K as a pixel ledger",
+      "novice": "DLSS: one second of picture, pixel by pixel"
+     },
+     "note": {
+      "standard": "Reflex shortened the wait around the frame. DLSS changes what a frame is: fewer pixels rendered, and whole frames made from two rendered ones. The question to carry in is what that does to the thing Reflex was protecting, the age of your input.",
+      "novice": "Reflex cut the waiting around each picture. DLSS changes the pictures themselves: the graphics chip draws fewer dots, and an AI model makes up whole pictures in between. Watch what that does to how quickly the game reacts to you."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "one-pixel-in-sixteen",
+       "label": "Guided tour, at one pixel in sixteen",
+       "lockedLabel": "Guided tour, at the pixel count",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "latency",
+       "label": "Pixel ledger, at the cost to input"
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaGSync",
+     "port": 5278,
+     "pageTitle": "NVIDIA G-SYNC Inside",
+     "trace": "frames",
+     "name": {
+      "standard": "G-SYNC: 68 uneven frames, shown three ways",
+      "novice": "G-SYNC: uneven frames on three kinds of screen"
+     },
+     "note": {
+      "standard": "The frame is finished; now the display has to show it. A fixed refresh either tears the frame or makes it wait for the next scan. This twin shows the same frames on a display that waits for the GPU instead, and then pushes the frame rate out of the display's range in both directions.",
+      "novice": "The picture is drawn; now the screen has to show it. An ordinary screen redraws on its own clock, so a picture that arrives at the wrong moment is either cut in two (a tear) or made to wait. This model shows the same pictures on a screen that waits for the graphics chip instead."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "display-waits-for-the-gpu",
+       "label": "Guided tour, where the display waits for the GPU",
+       "lockedLabel": "Guided tour, at the uneven frames",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "low",
+       "label": "Frame trace, below the floor"
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "port": 5281,
+     "pageTitle": "NVIDIA GeForce NOW Inside",
+     "trace": "stream",
+     "name": {
+      "standard": "GeForce NOW: one click through the cloud",
+      "novice": "GeForce NOW: a click sent to a faraway computer"
+     },
+     "note": {
+      "standard": "The same journey with the GPU moved to a datacenter. The stages are the ones you have already met, plus two network crossings and a video encode and decode. Compare its round trip with the Reflex ledger's: both are illustrative, and the difference between them is the network.",
+      "novice": "The same trip, but the graphics chip is now in a building far away. Everything you have seen still happens, and on top of it the click has to travel there and the picture has to travel back as video. Compare the total with the Reflex model's; the extra is the network."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "round-trip-is-the-budget",
+       "label": "Guided tour, where the round trip is the budget",
+       "lockedLabel": "Guided tour, at the round trip",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "adapt",
+       "label": "Stream trace, as the path narrows and the stream adapts",
+       "lockedLabel": "Stream trace, after the path narrows"
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "In a GPU-bound game, Reflex cuts the time from click to photons. In the twin's ledger, where does the saved time come from?",
+     "novice": "When the graphics chip is the slow part, NVIDIA Reflex makes the game react to a click sooner. In the model's table, where does the saved time come from?"
+    },
+    "options": [
+     {
+      "standard": "The GPU renders the frame faster",
+      "novice": "The graphics chip draws the picture faster"
+     },
+     {
+      "standard": "The frame no longer waits in the render queue: the CPU waits before it samples input instead",
+      "novice": "The picture no longer waits in line for the graphics chip: the game waits a moment before reading the mouse instead"
+     },
+     {
+      "standard": "The display scans the frame out faster",
+      "novice": "The screen shows the picture faster"
+     }
+    ],
+    "answer": 1,
+    "reveal": {
+     "standard": "From the queue. The GPU render line is 10 ms in both columns, and it is the longest stage; Reflex does not touch it. Without Reflex the finished frame is blocked for 5 ms by back pressure and then waits 10 ms in the render queue, 15 ms in which nothing is computed and the click ages. With Reflex the CPU sleeps before it samples input, so the frame is handed over as the GPU comes free: the queue line reads 0 ms and the click reaches photons at 25 ms instead of 40. Both columns run at 100 frames a second. What is sourced: NVIDIA describes Reflex as eliminating the render queue and reducing CPU back pressure. What is the model's: NVIDIA says the latency stages overlap and do not simply add, so a ledger that sums exactly is the twin's; its SDK empties the queue rather than disabling it; and NVIDIA allows a frame-rate cost of up to 4% where the twin holds the rate unchanged.",
+     "novice": "From the waiting line. The drawing itself takes 10 ms with or without Reflex. Without it, the finished work is held up for 5 ms and then waits 10 ms in line for the graphics chip — 15 ms of doing nothing while your click gets older. With Reflex the game pauses first and reads the mouse later, so the work arrives just as the graphics chip is free: the wait reads 0 ms, and the click shows on screen after 25 ms instead of 40. Both versions draw 100 pictures a second. NVIDIA itself says Reflex removes that queue. Three things are the model's simplification: NVIDIA says these delays overlap and do not add up neatly, the queue is emptied and not switched off, and NVIDIA says Reflex can cost up to 4% of frame rate where the model shows none."
+    },
+    "cite": [
+     "NvidiaReflex/backend/tests/test_engine.py::test_the_click_never_waits_in_the_render_queue",
+     "NvidiaReflex/backend/tests/test_engine.py::test_the_same_frame_loop_without_reflex_does_queue_the_frame",
+     "NvidiaReflex/backend/tests/test_engine.py::test_the_idle_time_is_moved_not_destroyed"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "Reflex took 15 ms off this click. When does it take nothing off?",
+      "novice": "Reflex saved 15 ms here. When would it save nothing?"
+     },
+     "a": {
+      "standard": "When the CPU is the bottleneck. Then the GPU is waiting for frames, the render queue is already empty, and there is nothing to move. The twin's test runs that machine and finds the two ledgers equal. In the GPU-bound trace the saving is exactly the hand-off line, 15 ms, and every other stage matches in both columns, the 10 ms render included.",
+      "novice": "When the main chip, not the graphics chip, is the slow part. Then nothing is waiting in line, so there is no wait to remove; the model's test runs that case and the two tables come out the same. In the case you watched, the whole saving is that one 15 ms wait, and every other row is identical."
+     },
+     "cite": [
+      "NvidiaReflex/backend/tests/test_engine.py::test_reflex_saves_nothing_when_the_cpu_is_the_bottleneck",
+      "NvidiaReflex/backend/tests/test_engine.py::test_gpu_render_is_the_unique_longest_stage_and_reflex_leaves_it_alone",
+      "NvidiaReflex/backend/tests/test_engine.py::test_the_ledgers_agree_until_the_hand_off_and_differ_only_there"
+     ]
+    },
+    {
+     "q": {
+      "standard": "With 4× frame generation the panel shows 240 frames a second. How often is input read, and what share of the displayed pixels was rendered?",
+      "novice": "With DLSS making three extra pictures for each real one, the screen shows 240 pictures a second. How often does the game read your mouse, and how many of the dots on screen did the graphics chip really draw?"
+     },
+     "a": {
+      "standard": "Input is read 60 times a second, once per rendered frame, and 1 pixel in 16 is rendered: a quarter of the pixels in a quarter of the frames. The later rendered frame is also held back 3 display intervals, 12.5 ms, so the generated ones can be shown in order. The fifteen-in-sixteen figure and the hold-back ordering are NVIDIA's own (its frame-generation programming guide). The model run times are the twin's and sit below NVIDIA's published frame-generation cost, and DLSS 5, released in September 2026, is not modelled.",
+      "novice": "60 times a second — once for each picture that was really drawn, not 240. And only 1 dot in 16 was drawn by the graphics chip; the AI model filled in the rest. The real picture is also held back for 12.5 ms so the made-up ones can be shown before it. NVIDIA publishes the 15-out-of-16 figure and the holding back. The model's timings are examples, lower than NVIDIA's own published cost, and the newest DLSS version (DLSS 5) is not in this model."
+     },
+     "cite": [
+      "NvidiaDLSS/backend/tests/test_engine.py::test_input_is_sampled_at_the_rendered_rate_never_the_displayed_rate",
+      "NvidiaDLSS/backend/tests/test_engine.py::test_the_ledger_reproduces_nvidias_fifteen_of_sixteen",
+      "NvidiaDLSS/backend/tests/test_engine.py::test_hold_back_is_multiplier_minus_one_display_intervals"
+     ]
+    },
+    {
+     "q": {
+      "standard": "Inside the display's range, how many frames tear or wait on the variable-refresh path? And what happens below the floor?",
+      "novice": "While the frame rate stays inside what the G-SYNC screen can follow, how many pictures tear or have to wait? And what happens when the game runs slower than that?"
+     },
+     "a": {
+      "standard": "None: torn frames and milliseconds waited for refresh both read 0 on every step, while the fixed-refresh columns beside them do not. Below the floor the display cannot wait any longer and repeats the previous frame — 13 repeat scans for the 8 slow frames — and above the ceiling the old tear-or-wait choice returns for 16 frames. The mechanism is sourced; the numbers are not. The twin's 48 Hz floor is an illustrative panel hold limit: shipped G-SYNC Pulsar monitors are reported with a 1 to 360 Hz range after a firmware update. How repeats are placed is the twin's own rule.",
+      "novice": "None. The counters for torn pictures and for time spent waiting both read 0 all the way through, while the ordinary screens beside it tear or wait. When the game is too slow for the screen to keep waiting, the screen shows the previous picture again — 13 repeats for 8 slow pictures. When the game is too fast, the old choice between tearing and waiting comes back for 16 pictures. How it works is documented. The numbers are examples: the model's lower limit of 48 Hz is made up, and real screens of this kind are reported to follow the game all the way down to 1 Hz."
+     },
+     "cite": [
+      "NvidiaGSync/backend/tests/test_engine.py::test_hero_counters_are_zero_on_every_step",
+      "NvidiaGSync/backend/tests/test_engine.py::test_below_the_floor_the_display_repeats_frames",
+      "NvidiaGSync/backend/tests/test_engine.py::test_above_the_ceiling_variable_refresh_is_vsync_at_the_maximum_rate"
+     ]
+    },
+    {
+     "q": {
+      "standard": "In the cloud stream's round trip, how much is network? And when the path narrows, what does the stream give up?",
+      "novice": "When the game is streamed, how much of the delay is the network? And when the connection gets worse, what does the stream give up?"
+     },
+     "a": {
+      "standard": "23.5 ms of the 42.5 ms round trip, more than half. When the link falls from 100 to 24 Mb/s, 9 frames miss their deadline before the stream reacts; it then steps from 3840 to 1920 pixels wide and keeps 120 frames a second, and the count of late frames stops at 38. It gives up resolution to keep its deadline. The ledger's times are illustrative, and NVIDIA does not publish its adaptation rules: the trigger and the chosen step are the twin's reading.",
+      "novice": "23.5 ms out of 42.5 ms — more than half the delay is travel. When the connection drops from 100 to 24 megabits a second, 9 pictures arrive late before the stream reacts. It then sends a smaller picture (1920 dots wide, down from 3840) and keeps sending 120 a second; the late count stops at 38. It gives up sharpness to stay on time. The times are examples, and NVIDIA does not publish exactly when or how it steps down, so that part is the model's own."
+     },
+     "cite": [
+      "NvidiaGeForceNOW/backend/tests/test_engine.py::test_the_network_spends_most_of_the_budget",
+      "NvidiaGeForceNOW/backend/tests/test_engine.py::test_nine_frames_are_late_before_the_stream_reacts",
+      "NvidiaGeForceNOW/backend/tests/test_engine.py::test_the_stream_adapts_resolution_and_bitrate_and_keeps_its_frame_rate"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaReflex",
+     "step": 6,
+     "field": "stage_ms",
+     "value": 0.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 6,
+     "field": "cf_stage_ms",
+     "value": 15.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 6,
+     "field": "cf_ms_waiting_in_render_queue",
+     "value": 10.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 6,
+     "field": "cf_ms_blocked_by_back_pressure",
+     "value": 5.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 6,
+     "field": "ms_waiting_in_render_queue",
+     "value": 0.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 7,
+     "field": "stage_ms",
+     "value": 10.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 7,
+     "field": "cf_stage_ms",
+     "value": 10.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 9,
+     "field": "click_age_ms",
+     "value": 25.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 9,
+     "field": "cf_click_age_ms",
+     "value": 40.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 9,
+     "field": "frames_per_second",
+     "value": 100.0
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 9,
+     "field": "cf_frames_per_second",
+     "value": 100.0
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "step": 3,
+     "field": "frame_multiplier",
+     "value": 4
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "step": 3,
+     "field": "displayed_hz",
+     "value": 240.0
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "step": 3,
+     "field": "input_sample_hz",
+     "value": 60.0
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "step": 3,
+     "field": "rendered_share_den",
+     "value": 16
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "step": 3,
+     "field": "hold_back_intervals",
+     "value": 3
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "step": 3,
+     "field": "hold_back_ms",
+     "value": 12.5
+    },
+    {
+     "twin": "NvidiaGSync",
+     "step": 5,
+     "field": "frames_rendered",
+     "value": 68
+    },
+    {
+     "twin": "NvidiaGSync",
+     "step": 5,
+     "field": "torn_frames",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaGSync",
+     "step": 5,
+     "field": "ms_waited_for_refresh",
+     "value": 0.0
+    },
+    {
+     "twin": "NvidiaGSync",
+     "step": 3,
+     "field": "frames_below_range",
+     "value": 8
+    },
+    {
+     "twin": "NvidiaGSync",
+     "step": 3,
+     "field": "repeated_scans",
+     "value": 13
+    },
+    {
+     "twin": "NvidiaGSync",
+     "step": 4,
+     "field": "frames_above_range",
+     "value": 16
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 8,
+     "field": "round_trip_us",
+     "value": 42500
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 8,
+     "field": "network_us",
+     "value": 23500
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 9,
+     "field": "link_capacity_mbps",
+     "value": 100.0
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 10,
+     "field": "link_capacity_mbps",
+     "value": 24.0
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 10,
+     "field": "frames_past_deadline",
+     "value": 9
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 10,
+     "field": "stream_width",
+     "value": 3840
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 11,
+     "field": "stream_width",
+     "value": 1920
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 11,
+     "field": "stream_fps",
+     "value": 120
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "step": 11,
+     "field": "frames_past_deadline",
+     "value": 38
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "Every frame so far had a whole GPU to itself. In a datacenter a GPU is too expensive to hand to one user who is not using all of it. The next module shares one, two different ways.",
+     "novice": "So far one player had a whole graphics chip. In a data center these chips cost too much to leave half idle, so several people share them. The next module shows two ways of sharing."
+    },
+    "next": "N3"
+   }
+  },
+  {
+   "id": "N3",
+   "title": "Sharing a GPU",
+   "core": false,
+   "idea": {
+    "standard": "One GPU can be cut into walled instances, and a pool of GPUs can be lent between teams. Both are ways to share, and they pay opposite prices: a wall cannot lend, and a loan can be called in.",
+    "novice": "One graphics chip can be divided into separate walled-off parts, and a group of chips can be lent between teams. Both are ways of sharing. Each has its own cost, and this module shows both."
+   },
+   "prereqs": [],
+   "background": {
+    "standard": "A tenant is one user or team sharing hardware. Multi-Instance GPU (MIG) partitions one GPU in hardware into instances, each with its own slice of memory and of the compute units (SMs, streaming multiprocessors). Time-slicing is the alternative: every process takes turns on the whole GPU. Run:ai is a Kubernetes scheduler for a pool of GPUs: each project has a quota it is guaranteed, idle quota can be borrowed by interruptible (preemptible) work, and a checkpoint is a job's saved progress. The work units, demands and schedule in both twins are illustrative.",
+    "novice": "A tenant is one of the users sharing a machine. MIG (Multi-Instance GPU) is NVIDIA's way of cutting one graphics chip into several smaller ones, each with its own memory and its own share of the chip, with walls between them. The other way to share is time-slicing: everyone takes turns on the whole chip. Run:ai is software that hands out a pool of chips to teams. Each team has a quota — a number of chips it is promised — and chips a team is not using can be lent to others. A checkpoint is a job saving its progress so it can pick up later. The amounts of work in both models are made-up examples."
+   },
+   "objectives": [
+    {
+     "standard": "Say what a MIG instance is isolated from, and what that isolation strands.",
+     "novice": "Say what the walls between MIG parts protect, and what they waste."
+    },
+    {
+     "standard": "Say what a quota guarantees in a shared pool, and who pays when a loan is reclaimed.",
+     "novice": "Say what a team's quota promises, and who loses out when lent chips are taken back."
+    },
+    {
+     "standard": "State what it means for a partition to become a pool: device for device, with unequal compute behind equal counts.",
+     "novice": "Say how the two fit together: the cut-up chips become the pool the scheduler hands out."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaMIG",
+     "port": 5282,
+     "pageTitle": "NVIDIA Multi-Instance GPU Inside",
+     "trace": "slice",
+     "name": {
+      "standard": "Multi-Instance GPU: one H100, four tenants",
+      "novice": "MIG: one graphics chip cut into four"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "sliced-in-hardware",
+       "label": "Guided tour, where the GPU is sliced in hardware",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "tour",
+       "id": "cannot-borrow",
+       "label": "Guided tour, at what an instance cannot borrow",
+       "lockedLabel": "Guided tour, at the busy instance"
+      },
+      {
+       "kind": "phase",
+       "value": "saturate",
+       "label": "Slice trace, as one tenant saturates its instance",
+       "how": {
+        "standard": "Each step shows two runs of the same demand: MIG, and time-slicing on the whole GPU. Read delivered, stranded and neighbours disturbed for both.",
+        "novice": "Every step shows the same work done two ways: with MIG's walls, and with everyone taking turns. Compare how much work got done, how much went to waste, and how many neighbours were slowed."
+       }
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "port": 5285,
+     "pageTitle": "NVIDIA Run:ai Scheduling",
+     "trace": "schedule",
+     "name": {
+      "standard": "Run:ai: one day on a pool of 32 GPUs",
+      "novice": "Run:ai: one day sharing 32 chips between three teams"
+     },
+     "note": {
+      "standard": "MIG's wall could not lend. A scheduler can: this twin has no walls inside a GPU, only quotas across a pool, and it lends idle quota to work that agrees to be interrupted. Watch what happens when the owner asks for it back.",
+      "novice": "MIG's walls could not lend spare capacity. This model can: instead of walls it has promises. Each team is promised some chips, spare ones are lent out, and the borrower agrees it can be stopped. Watch what happens when the owner wants its chips back."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "borrowed-then-returned",
+       "label": "Guided tour, where borrowed GPUs are returned",
+       "lockedLabel": "Guided tour, as the owner asks",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "reclaim",
+       "label": "Schedule trace, at the reclaim"
+      }
+     ]
+    },
+    {
+     "twin": "compose",
+     "port": 5221,
+     "pageTitle": "Composition — coupled twins",
+     "name": {
+      "standard": "The two coupled: a partition becomes a pool",
+      "novice": "The two joined up: the cut chips become the pool"
+     },
+     "chain": "partition-to-pool",
+     "couplings": [
+      "c9"
+     ],
+     "note": {
+      "standard": "The compose app runs both engines at once and asserts an identity across the hand-off. Coupling c9 reads one MIG step, counts the instances it offers, multiplies by eight GPUs cut the same way, and hands the result to Run:ai as its pool; the seam then counts every device twice, once on each side. The preset chain is partition-to-pool.",
+      "novice": "The compose app runs both models together and checks that nothing is lost or invented between them. The link called c9 takes the four parts one chip was cut into, multiplies by eight chips, and gives those 32 devices to the scheduler as its pool. Then it counts them on both sides. The saved chain for this is called partition-to-pool."
+     },
+     "links": [
+      {
+       "kind": "root",
+       "label": "Compose, to open the chain by its title",
+       "how": {
+        "standard": "Pick the chain titled “A MIG partition becomes Run:ai's pool”, then read the seam table: devices offered equal devices allocated plus idle on every tick, to a tolerance of zero.",
+        "novice": "Choose the chain called “A MIG partition becomes Run:ai's pool”. The table under it shows each hand-off: every device the first model offers is either in use or idle in the second, with none missing."
+       }
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "One tenant's sweep asks for two and a half times what its MIG instance can deliver, while the three neighbouring instances sit partly idle. How much of the neighbours' idle capacity does the busy tenant get?",
+     "novice": "One user's job wants two and a half times what its part of the chip can do. The three parts next door are partly idle. How much of that spare capacity does the busy user get?"
+    },
+    "options": [
+     {
+      "standard": "All of it, as it would under time-slicing",
+      "novice": "All of it, as it would if everyone took turns"
+     },
+     {
+      "standard": "An equal share of what is idle",
+      "novice": "A fair share of whatever is spare"
+     },
+     {
+      "standard": "None: it cannot cross the wall",
+      "novice": "None: it cannot get past the wall"
+     }
+    ],
+    "answer": 2,
+    "reveal": {
+     "standard": "None. Idle capacity stranded reads 30% of the GPU while the sweep queues, and MIG delivers 490 units where time-slicing the same demand delivers 700. That is the wall's cost. Its purpose is in the other column: neighbours disturbed is 0 under MIG on every step, and 2 under time-slicing here, because five of the eight processes belong to one tenant and time is shared by process. NVIDIA documents the isolation of memory and compute per instance and the equal-share rule of time-slicing; the units of work and the demands are the twin's illustration.",
+     "novice": "None. The model shows 30% of the chip sitting idle and unusable while the busy job waits, and the walled chip gets 490 units of work done where taking turns would get 700. That is what the walls cost. What they buy is in the other column: with walls, 0 neighbours are slowed down at every step; with turn-taking, 2 are, because the busy user's five programs each get a turn. The walls and the turn-taking rule are documented by NVIDIA; the amounts of work are examples."
+    },
+    "cite": [
+     "NvidiaMIG/backend/tests/test_engine.py::test_stranded_capacity_is_computed_and_peaks_in_the_sweep",
+     "NvidiaMIG/backend/tests/test_engine.py::test_no_neighbour_is_ever_disturbed_under_mig",
+     "NvidiaMIG/backend/tests/test_engine.py::test_time_slicing_delivers_more_and_the_trace_says_so"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "The saturated instance then faults. What do the other three deliver, under MIG and under time-slicing?",
+      "novice": "The overloaded part then crashes. What happens to the other three, with walls and without?"
+     },
+     "a": {
+      "standard": "Under MIG they deliver exactly what they did before, 290 units between them, and neighbours disturbed stays 0; the fault frees no slices and the instance restarts inside its own walls. In the time-slicing column the same fault takes delivery to 0 and disturbs all 3. NVIDIA's guidance on which faults stay inside an instance is labelled A100-only; applying it to this H100 is the twin's reading.",
+      "novice": "With walls, the other three carry on exactly as before — 290 units of work between them, 0 neighbours disturbed — and the crashed part restarts on its own. Without walls, the same crash stops everything: 0 work done and all 3 neighbours affected. NVIDIA's written guidance on this is for an older chip; applying it to this one is the model's reading."
+     },
+     "cite": [
+      "NvidiaMIG/backend/tests/test_engine.py::test_the_neighbours_do_not_change_from_running_to_the_end",
+      "NvidiaMIG/backend/tests/test_engine.py::test_the_counterfactual_does_disturb_neighbours",
+      "NvidiaMIG/backend/tests/test_engine.py::test_a_fault_frees_no_slices"
+     ]
+    },
+    {
+     "q": {
+      "standard": "Ten GPUs of one project's quota are on loan when it asks for eight of them back. How long does the owner wait, and what does the loan cost the borrower?",
+      "novice": "Ten of one team's chips are on loan when that team asks for eight back. How long does it wait, and what does the borrower lose?"
+     },
+     "a": {
+      "standard": "One minute, with one eviction. The borrower loses what it did since its last checkpoint: 25 minutes on 8 GPUs, 200 GPU-minutes. The guarantee is honoured and the borrower pays for it. Run:ai documents reclaim of over-quota GPUs and the return of the evicted workload to pending; the one-minute figure, the 45-minute checkpoint interval and the day's demand are the twin's.",
+      "novice": "One minute, and one job is stopped. That job loses the work it did since it last saved: 25 minutes on 8 chips, counted as 200 GPU-minutes. The promise to the owner is kept, and the borrower pays for it. NVIDIA's documentation describes taking lent chips back this way; the exact times are examples."
+     },
+     "cite": [
+      "NvidiaRunAI/backend/tests/test_engine.py::test_no_guarantee_is_violated",
+      "NvidiaRunAI/backend/tests/test_engine.py::test_the_lost_work_is_the_time_since_the_last_checkpoint",
+      "NvidiaRunAI/backend/tests/test_engine.py::test_there_is_exactly_one_eviction_and_it_is_the_reclaim"
+     ]
+    },
+    {
+     "q": {
+      "standard": "Across the whole day, how many GPUs sit idle while a job that fits is waiting? What would a hard fence between projects do?",
+      "novice": "Over the whole day, how many chips sit idle while a job that could use them waits? What if teams could never borrow?"
+     },
+     "a": {
+      "standard": "Zero, on every step, and the test checks that something did wait so the zero means something. The counterfactual with fenced quotas and no borrowing leaves GPUs idle while jobs wait: that is MIG's stranding one level up, which lending removes at the price of the eviction above.",
+      "novice": "Zero at every step — and the test makes sure some job really did wait, so the zero is not empty. If teams could never borrow, chips would sit idle while jobs waited, which is the same waste you saw inside the walled chip. Lending removes it, at the cost of the stopped job above."
+     },
+     "cite": [
+      "NvidiaRunAI/backend/tests/test_engine.py::test_no_gpu_is_idle_while_a_job_that_fits_waits",
+      "NvidiaRunAI/backend/tests/test_engine.py::test_something_did_wait_so_the_zero_means_something",
+      "NvidiaRunAI/backend/tests/test_engine.py::test_the_fence_leaves_gpus_idle_while_jobs_wait"
+     ]
+    },
+    {
+     "q": {
+      "standard": "Eight GPUs are each cut the way the MIG twin cuts one. How many devices does the scheduler receive, and are they equal?",
+      "novice": "Eight chips are each cut into four the way the MIG model does it. How many devices does the scheduler get, and are they all the same size?"
+     },
+     "a": {
+      "standard": "Thirty-two, which is the Run:ai twin's own pool, and the coupling asserts the count device for device on every tick. They are not equal compute: the partition is three instances of two SM slices and one of one, so a scheduler that counts devices is counting unequal things, and the chain says so rather than hiding it.",
+      "novice": "32, which is exactly the pool the scheduler model uses, and the check counts them one by one at every step. They are not all the same size: three of each chip's four parts are twice as big as the fourth. So counting devices is not the same as counting computing power, and the app says so."
+     },
+     "cite": [
+      "compose/tests/test_c9.py::test_the_partition_is_the_pool_device_for_device",
+      "compose/tests/test_c9.py::test_equal_device_counts_are_not_equal_compute"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaMIG",
+     "step": 5,
+     "field": "idle_capacity_stranded_percent",
+     "value": 30.0
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 5,
+     "field": "delivered_total",
+     "value": 490
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 5,
+     "field": "cf_delivered_total",
+     "value": 700
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 5,
+     "field": "neighbours_disturbed",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 5,
+     "field": "cf_neighbours_disturbed",
+     "value": 2
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 6,
+     "field": "delivered_total",
+     "value": 290
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 6,
+     "field": "cf_delivered_total",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 6,
+     "field": "neighbours_disturbed",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 6,
+     "field": "cf_neighbours_disturbed",
+     "value": 3
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 6,
+     "field": "memory_slices_free",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaMIG",
+     "step": 8,
+     "field": "sm_slices_allocated",
+     "value": 7
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 0,
+     "field": "pool_gpus",
+     "value": 32
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 4,
+     "field": "gpus_borrowed",
+     "value": 10
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 5,
+     "field": "gpus_terminating",
+     "value": 8
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 6,
+     "field": "owner_wait_minutes",
+     "value": 1
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 6,
+     "field": "evictions",
+     "value": 1
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 6,
+     "field": "lost_gpu_minutes",
+     "value": 200
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 6,
+     "field": "guarantees_violated",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 8,
+     "field": "gpus_idle_while_jobs_wait",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "step": 8,
+     "field": "evictions",
+     "value": 1
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "A slice or a borrowed GPU is only capacity. Something has to sit on it, accept requests and decide when to run them. The next module is that server.",
+     "novice": "A share of a chip is just room to work. Something still has to take people's requests and run them on it. The next module is about that program, the server."
+    },
+    "next": "N4"
+   }
+  },
+  {
+   "id": "N4",
+   "title": "Serving a model",
+   "core": false,
+   "idea": {
+    "standard": "Between a model file and an answer sits a server. Two twins look at two of its decisions: when to run a request, and which build of the model to load. Each trades something one user would notice for something a fleet needs.",
+    "novice": "Between an AI model and the answer it gives you sits a program called a server. Two models look at two choices it makes: when to run your request, and which version of the model to load. Each choice helps the many at some cost to the one."
+   },
+   "prereqs": [],
+   "background": {
+    "standard": "Inference is a trained model answering a request. Dynamo-Triton (formerly Triton Inference Server) runs models behind a network API; its dynamic batcher may hold a request for a configured delay so several can run as one batch, because a batch costs a fixed part plus a small part per request. NIM is a container that packages a model with a serving backend; a profile is one build of the model for particular hardware (precision such as FP8 or BF16, and how many GPUs it spans), and the manifest is the image's list of profiles. Readiness is the probe that says the container can serve. Timings, sizes and the arrival sequence in both twins are illustrative.",
+    "novice": "Inference means a finished AI model answering a request. Triton (NVIDIA now calls it Dynamo-Triton) is a server program that runs models for many users at once. It can hold your request for a moment so that it can run several together, which is called batching; a batch of several costs barely more than one alone. NIM is a ready-made package containing a model and the software to serve it. A profile is one version of the model prepared for a particular kind of graphics chip, and the package carries a list of them. Ready means the package has finished starting and can answer. The times and sizes in both models are examples."
+   },
+   "objectives": [
+    {
+     "standard": "Say what a batching delay costs a lone request and what it buys a stream.",
+     "novice": "Say what holding requests costs when you are alone, and what it buys when there is a crowd."
+    },
+    {
+     "standard": "Say when a NIM container chooses its profile, what the choice downloads, and what the application sees of it.",
+     "novice": "Say when the package picks which version of the model to use, and whether the app calling it has to change."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaTriton",
+     "port": 5284,
+     "pageTitle": "NVIDIA Dynamo-Triton",
+     "trace": "batch",
+     "name": {
+      "standard": "Dynamo-Triton: one arrival sequence, batched and unbatched",
+      "novice": "Triton: the same requests served two ways"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "waits-to-ride-together",
+       "label": "Guided tour, where requests wait to ride together",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "tour",
+       "id": "held-for-no-one",
+       "label": "Guided tour, at the request held for no one",
+       "lockedLabel": "Guided tour, at the lone request"
+      },
+      {
+       "kind": "step",
+       "value": 4,
+       "expectPhase": "lone",
+       "label": "Batch trace, at four lone requests",
+       "how": {
+        "standard": "Every step shows two copies of the same model fed the same arrivals: one with the dynamic batcher, one answering each request as it comes. Read the worst latency for both.",
+        "novice": "Each step shows the same requests going to two copies of the server: one that batches and one that answers straight away. Compare the slowest answer for each."
+       }
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaNIM",
+     "port": 5283,
+     "pageTitle": "NVIDIA NIM Inside",
+     "trace": "startup",
+     "name": {
+      "standard": "NIM: one container from docker run to ready, on two hosts",
+      "novice": "NIM: starting the same package on two different machines"
+     },
+     "note": {
+      "standard": "Triton decided when to run. Before any of that, something decided what to run: which build of the weights fits the GPUs it has been given. This twin follows that decision through one container's startup, a restart, and a move to different hardware.",
+      "novice": "Triton decided when to run your request. Before that, something had to decide which version of the model to load for the chips it has. This model follows that choice through starting up, restarting, and moving to a different machine."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "profile-chosen-at-startup",
+       "label": "Guided tour, where the profile is chosen at startup",
+       "lockedLabel": "Guided tour, as the container starts",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "select",
+       "label": "Startup trace, at the selection"
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "The batcher is set to hold a request for up to 2 ms so that others can join its batch. One request arrives with nothing behind it. Compared with a server that runs each request the moment it arrives, the batching server answers it…",
+     "novice": "The server is set to hold a request for up to 2 ms in case others arrive to share the ride. One request arrives all alone. Compared with a server that starts at once, the batching server answers it…"
+    },
+    "options": [
+     {
+      "standard": "Sooner: a batch of one is cheap",
+      "novice": "Sooner"
+     },
+     {
+      "standard": "At the same time: with no companions it is sent at once",
+      "novice": "At the same time: with nobody else there, it goes straight away"
+     },
+     {
+      "standard": "Later, by the whole delay",
+      "novice": "Later, by the full 2 ms"
+     }
+    ],
+    "answer": 2,
+    "reveal": {
+     "standard": "Later, by exactly the delay: 4.5 ms batched against 2.5 ms unbatched. The batcher cannot know no one is coming, so it holds the request for the full 2 ms and then sends a batch of one. The hold never exceeds the configured delay — that counter reads 0 on every step — and nothing is dropped. Triton's documentation describes the delay and that a batch is sent as it stands when the delay expires. The cost model, every timing, the arrival sequence and reporting the batcher's hold separately from queue wait are the twin's.",
+     "novice": "Later, by exactly the 2 ms: 4.5 ms with batching against 2.5 ms without. The server cannot know that nobody else is coming, so it waits the full time and then runs your request alone. It never holds a request longer than its setting — that counter reads 0 throughout — and no request is thrown away. The waiting rule is in Triton's documentation; the timings are examples."
+    },
+    "cite": [
+     "NvidiaTriton/backend/tests/test_engine.py::test_the_lone_request_is_slower_batched_by_exactly_the_delay",
+     "NvidiaTriton/backend/tests/test_engine.py::test_the_batcher_never_holds_a_request_past_the_delay"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "Then why batch? Follow the stream of a thousand requests a second, and the end of the run.",
+      "novice": "So why batch at all? Look at what happens when a thousand requests a second arrive."
+     },
+     "a": {
+      "standard": "Because one at a time cannot keep up. When the stream has been answered by the batched copy, 7 ms at worst, 27 requests are still queued on the unbatched one. By the end all 68 requests are answered on both, none dropped, with a worst latency of 12 ms batched against 73 ms unbatched. The lone request's 2 ms is the price of that.",
+      "novice": "Because answering one at a time falls behind. When the batching server has answered the whole stream, slowest answer 7 ms, the other one still has 27 requests waiting. At the end both have answered all 68 with none lost, but the slowest answer was 12 ms with batching and 73 ms without. The 2 ms the lone request paid buys that."
+     },
+     "cite": [
+      "NvidiaTriton/backend/tests/test_engine.py::test_batching_keeps_up_where_one_at_a_time_cannot",
+      "NvidiaTriton/backend/tests/test_engine.py::test_nothing_is_dropped_on_any_step",
+      "NvidiaTriton/backend/tests/test_engine.py::test_the_final_ledger"
+     ]
+    },
+    {
+     "q": {
+      "standard": "When does a NIM container choose its profile, and what does the application have to change when the same image lands on different GPUs?",
+      "novice": "When does the package pick which version of the model to run? And what does the app have to change when the same package is started on different chips?"
+     },
+     "a": {
+      "standard": "At startup, after it has seen the GPUs. On one 80 GB GPU it selects an FP8 single-GPU profile and downloads 30 GB; on two 48 GB GPUs the same image selects a BF16 two-GPU profile and downloads 60 GB. Application code changes reads 0: the request is the same URL and model name. Selection after hardware detection, the four-term memory estimate and the selected profile deciding what is downloaded are NVIDIA's documentation. The sizes are illustrative, taking the first fitting profile in manifest order is the twin's reading, and in the current release the estimate guides preference without excluding a compatible fallback.",
+      "novice": "When it starts, after it has looked at the chips it was given. On one large chip it picks a compact version and downloads 30 GB. On two smaller chips the same package picks a different version and downloads 60 GB. The app changes nothing — that counter reads 0 — because it sends the same request either way. Choosing after looking at the hardware is in NVIDIA's documentation. The sizes are examples, and the exact tie-breaking rule is the model's own reading."
+     },
+     "cite": [
+      "NvidiaNIM/backend/tests/test_engine.py::test_nothing_is_selected_before_the_gpus_are_detected",
+      "NvidiaNIM/backend/tests/test_engine.py::test_the_same_image_selects_a_different_profile_on_different_gpus",
+      "NvidiaNIM/backend/tests/test_engine.py::test_application_code_changes_is_zero_on_every_step"
+     ]
+    },
+    {
+     "q": {
+      "standard": "The container is restarted on the same host. How much is downloaded, and how long until it is ready?",
+      "novice": "The package is restarted on the same machine. How much does it download again, and how long until it is ready?"
+     },
+     "a": {
+      "standard": "Nothing: 30 GB is served from the host cache and the container is ready in 39 seconds against 279 on the first start. The image carries a manifest and no weights, so the long stage is the download, paid once per host and profile. Without the mounted cache volume the restart downloads it all again, which the twin's counterfactual test shows.",
+      "novice": "Nothing. The 30 GB is already saved on the machine, so it is ready in 39 seconds instead of the 279 the first start took. The package itself contains no model, only the list of versions, so the slow part is the download, and it happens once per machine. If the saved copy were not kept, a restart would download everything again."
+     },
+     "cite": [
+      "NvidiaNIM/backend/tests/test_engine.py::test_bytes_downloaded_on_restart_is_zero_on_every_step",
+      "NvidiaNIM/backend/tests/test_engine.py::test_counterfactual_without_the_mounted_volume_the_restart_downloads_it_all"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaTriton",
+     "step": 4,
+     "field": "phase",
+     "value": "lone"
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 4,
+     "field": "max_latency_us",
+     "value": 4500
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 4,
+     "field": "single_max_latency_us",
+     "value": 2500
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 4,
+     "field": "max_batcher_hold_us",
+     "value": 2000
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 4,
+     "field": "max_queue_delay_exceeded",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 7,
+     "field": "max_latency_us",
+     "value": 7000
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 7,
+     "field": "single_queued",
+     "value": 27
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 12,
+     "field": "served",
+     "value": 68
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 12,
+     "field": "single_served",
+     "value": 68
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 12,
+     "field": "requests_dropped",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 12,
+     "field": "max_latency_us",
+     "value": 12000
+    },
+    {
+     "twin": "NvidiaTriton",
+     "step": 12,
+     "field": "single_max_latency_us",
+     "value": 73000
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 2,
+     "field": "selected_profile",
+     "value": ""
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 3,
+     "field": "selected_profile",
+     "value": "vllm-fp8-tp1-pp1"
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 3,
+     "field": "gpu_memory_gb_each",
+     "value": 80
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 4,
+     "field": "downloaded_this_start_gb",
+     "value": 30
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 6,
+     "field": "seconds_to_ready",
+     "value": 279.0
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 8,
+     "field": "downloaded_this_start_gb",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 8,
+     "field": "served_from_cache_gb",
+     "value": 30
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 8,
+     "field": "seconds_to_ready",
+     "value": 39.0
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 9,
+     "field": "selected_profile",
+     "value": "vllm-bf16-tp2-pp1"
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 9,
+     "field": "gpu_count",
+     "value": 2
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 9,
+     "field": "gpu_memory_gb_each",
+     "value": 48
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 9,
+     "field": "downloaded_this_start_gb",
+     "value": 60
+    },
+    {
+     "twin": "NvidiaNIM",
+     "step": 10,
+     "field": "application_code_changes",
+     "value": 0
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "A served model answers questions. A simulated factory is a different kind of workload: not one model and many callers, but one scene and many authors. The next module is how they share a scene without overwriting each other.",
+     "novice": "A model that answers questions is one kind of job. Building a digital copy of a factory is another: many people and tools working on one scene. The next module is how they share it without wrecking each other's work."
+    },
+    "next": "N5"
+   }
+  },
+  {
+   "id": "N5",
+   "title": "One scene, many authors",
+   "core": false,
+   "idea": {
+    "standard": "A simulated factory is written by several tools at once. OpenUSD lets each keep its own file and still yields one scene, so the question that matters is what happens when two files disagree.",
+    "novice": "A digital copy of a factory is built by several programs at once, each saving its own file. A format called OpenUSD puts the files together into one scene. This module asks what happens when two files say different things."
+   },
+   "prereqs": [],
+   "background": {
+    "standard": "OpenUSD (Universal Scene Description) is the scene format NVIDIA Omniverse is built on. A layer is one file of opinions, an opinion being a value some author gives an attribute. A stage is the scene composed from a stack of layers; a sublayer nearer the top of the stack is stronger, and a reference pulls another file's contents in at a weaker strength than local opinions. Muting a layer leaves the file alone and removes it from composition. The scene here is a robot with a speed limit and a mass, and its values are the twin's. The Omniverse libraries the twin names were still pre-release when it was last verified.",
+    "novice": "OpenUSD is a file format for 3D scenes, and NVIDIA's Omniverse tools are built on it. Each program saves its part as a layer, which is just a file. A layer holds opinions: it says what value something should have, such as a robot's top speed. The stage is the finished scene you get by stacking the layers; files higher in the stack are stronger and win a disagreement. Muting a layer means leaving the file where it is but ignoring it. The scene here is one robot with a speed limit and a weight, and the values are made up."
+   },
+   "objectives": [
+    {
+     "standard": "Say how a composed value is chosen among several opinions, and what happens to the weaker ones.",
+     "novice": "Say how the scene picks one value when files disagree, and what happens to the values that lose."
+    },
+    {
+     "standard": "Say what composition costs, and why an override can be undone without writing anything.",
+     "novice": "Say what this way of working costs, and why a change can be undone without touching any file."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaOmniverse",
+     "port": 5286,
+     "pageTitle": "NVIDIA Omniverse Inside",
+     "trace": "compose",
+     "name": {
+      "standard": "Omniverse: one OpenUSD stage from four layers",
+      "novice": "Omniverse: one scene built from four files"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "stronger-opinion-wins",
+       "label": "Guided tour, where the stronger opinion wins",
+       "lockedLabel": "Guided tour, where the override joins the stage",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "resolve",
+       "label": "Composition trace, as the override joins the stack",
+       "how": {
+        "standard": "The link counts steps from zero; the twin's own panel counts from one, and so do the answers below.",
+        "novice": "The model counts its steps from one, and the answers below use the numbers on its screen."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "mute",
+       "label": "Composition trace, with the override muted"
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "The CAD layer says the robot's speed limit is 2.0, the simulation layer says 1.5, and a reviewer adds a layer that says 0.5 and is listed strongest. After the stage recomposes, what do the CAD and simulation files contain?",
+     "novice": "The design file says the robot's top speed is 2.0. The simulation file says 1.5. A reviewer adds a file that says 0.5 and puts it on top. Once the scene is rebuilt, what do the design and simulation files say?"
+    },
+    "options": [
+     {
+      "standard": "Both are rewritten to 0.5",
+      "novice": "Both are changed to 0.5"
+     },
+     {
+      "standard": "Their weaker values are removed",
+      "novice": "Their values are deleted"
+     },
+     {
+      "standard": "What they did before: 2.0 and 1.5",
+      "novice": "The same as before: 2.0 and 1.5"
+     }
+    ],
+    "answer": 2,
+    "reveal": {
+     "standard": "What they did before. The composed speed limit reads 0.5 and the winning layer is the review layer, but source layers modified by others reads 0 on every step: the weaker opinions are shadowed, not removed, and the two files are byte-identical across the override. The stage is an answer computed when it is read, and no file holds it. That local opinions beat referenced ones and stronger sublayers beat weaker is OpenUSD's documented strength ordering (LIVERPS); the scene and its values are the twin's.",
+     "novice": "Exactly what they said before. The scene now reads 0.5 and the reviewer's file is the winner, but the counter for files changed by somebody else reads 0 at every step. The losing values are hidden, not erased, and the two files are identical to how they were. The scene is worked out fresh each time it is read; no single file contains it. The rule for which file wins is OpenUSD's own documented rule; the robot and its numbers are examples."
+    },
+    "cite": [
+     "NvidiaOmniverse/backend/tests/test_engine.py::test_nobody_modifies_anybodys_file",
+     "NvidiaOmniverse/backend/tests/test_engine.py::test_the_weaker_files_are_byte_identical_across_the_override",
+     "NvidiaOmniverse/backend/tests/test_engine.py::test_the_stronger_opinion_wins"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "The reviewer's layer is muted. What does the speed limit read, and what was written to bring that about?",
+      "novice": "The reviewer's file is muted. What does the top speed read now, and which files were changed to do it?"
+     },
+     "a": {
+      "standard": "It reads 1.5 again, the simulation layer's opinion, and nothing was written: the override was never destructive, so removing it from the stack restores the earlier answer. In OpenUSD muting is a property of the stage and is stored in no layer. Omniverse Kit's global muteness scope does persist mute state, in the root layer's custom data, and the twin says so.",
+      "novice": "It goes back to 1.5, the simulation file's value, and no file was changed. Because the reviewer's file never overwrote anything, ignoring it brings the old answer straight back. In plain OpenUSD the muting is not saved in any file; one of NVIDIA's tools can save it in the top file, and the model says so."
+     },
+     "cite": [
+      "NvidiaOmniverse/backend/tests/test_engine.py::test_muting_restores_the_earlier_value_and_writes_nothing"
+     ]
+    },
+    {
+     "q": {
+      "standard": "What does this arrangement cost, and where does the trace dwell?",
+      "novice": "What is the price of working this way, and which stage takes longest?"
+     },
+     "a": {
+      "standard": "Composition. Because the answer is in no one file, the resolver consults every opinion at every layer site: 32 considered once the override joins, against 25 a step earlier, to resolve the same 7 values. It is the longest stage, and it grows with every layer added. The counts are exact for this small scene and say nothing about a real stage's timings.",
+      "novice": "Putting the scene together. Since no one file has the answer, the software has to look through every file for every value: 32 look-ups once the reviewer's file is added, up from 25, to settle the same 7 values. It is the longest stage, and it gets longer with every file added. These counts are exact for this tiny scene only."
+     },
+     "cite": [
+      "NvidiaOmniverse/backend/tests/test_engine.py::test_composition_is_the_unique_longest_stage",
+      "NvidiaOmniverse/backend/tests/test_engine.py::test_every_opinion_is_accounted_for"
+     ]
+    },
+    {
+     "q": {
+      "standard": "The CAD tool re-exports the robot with a new mass, beneath everyone else's layers. What changes on the stage?",
+      "novice": "The design program saves the robot again with a new weight, underneath everybody else's files. What changes in the scene?"
+     },
+     "a": {
+      "standard": "The mass, from 250 to 262 kg, because nobody stronger has an opinion about it. The speed limit stays at 1.5 because somebody stronger does. A change beneath flows through wherever it is not overridden, and file conversions between tools still reads 0: the tools exchange layers, not exports of each other's formats, after the one export into USD.",
+      "novice": "The weight, from 250 to 262 kg, because no stronger file says anything about weight. The top speed stays at 1.5, because a stronger file does. A change underneath shows through wherever nobody has overridden it. And no file was converted from one program's format to another's along the way — that counter reads 0 — after the first save into this format."
+     },
+     "cite": [
+      "NvidiaOmniverse/backend/tests/test_engine.py::test_a_change_beneath_flows_through_where_nobody_overrides",
+      "NvidiaOmniverse/backend/tests/test_engine.py::test_no_tool_reads_a_layer_in_another_format"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 3,
+     "field": "composed_max_speed",
+     "value": 2.0
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 4,
+     "field": "composed_max_speed",
+     "value": 1.5
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 6,
+     "field": "composed_max_speed",
+     "value": 0.5
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 6,
+     "field": "winning_layer",
+     "value": "layer-review"
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 6,
+     "field": "source_layers_modified_by_others",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 6,
+     "field": "opinions_considered",
+     "value": 32
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 5,
+     "field": "opinions_considered",
+     "value": 25
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 6,
+     "field": "values_resolved",
+     "value": 7
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 7,
+     "field": "composed_max_speed",
+     "value": 1.5
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 7,
+     "field": "winning_layer",
+     "value": "layer-sim"
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 7,
+     "field": "composed_mass_kg",
+     "value": 250.0
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 8,
+     "field": "composed_mass_kg",
+     "value": 262.0
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 8,
+     "field": "composed_max_speed",
+     "value": 1.5
+    },
+    {
+     "twin": "NvidiaOmniverse",
+     "step": 8,
+     "field": "file_conversions",
+     "value": 0
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "The robot in that scene is simulated. A real one cannot wait for a datacenter to answer, and something has to stop it when its software does not. The next module puts the computer on the machine.",
+     "novice": "That robot was only a simulation. A real robot cannot wait for a faraway computer to tell it what to do, and something has to stop it if its software freezes. The next module puts the computer on the machine itself."
+    },
+    "next": "N6"
+   }
+  },
+  {
+   "id": "N6",
+   "title": "The loop closes on the machine, safely",
+   "core": false,
+   "idea": {
+    "standard": "A robot, a surgical display and a car act on a deadline. Four twins show what running the model on the machine buys, what a power budget decides, and what has to keep working when the model does not.",
+    "novice": "A robot, a hospital screen and a car all have to act on time. Four models show why the AI runs on the machine itself, what a power limit decides, and what must still work when the AI stops."
+   },
+   "prereqs": [],
+   "background": {
+    "standard": "A control loop reads sensors, decides and commands actuators once per period; missing the period is a missed deadline. A vision-language-action model (VLA) is the kind of model that turns camera frames and an instruction into joint targets, here in two parts, a backbone and an action head. Jetson is NVIDIA's embedded module family: AGX Thor for robots, Orin Nano Super as a 25 W developer kit whose power mode is a table of clock and core limits. IGX is the industrial and medical variant with a safety island, a part of the chip that runs apart from the AI stack, and a separate safety microcontroller; a heartbeat is the periodic signal a watcher expects. DRIVE Hyperion is the vehicle reference design with two computers. Fail-operational means staying controlled after a fault; a minimal-risk manoeuvre is the controlled stop that follows. Timings in all four are illustrative, and several sequences are the twins' own models; the answers say which.",
+    "novice": "A control loop is a machine doing the same three things over and over: look, decide, move. It has a fixed time for each round, and running over is called missing a deadline. The AI model here looks at camera pictures and decides how the robot's joints should move. Jetson is NVIDIA's line of small computers that go inside machines: the Thor for robots, and the Orin Nano Super, a small kit that runs on 15 or 25 watts. IGX is a version for factories and hospitals, with a separate small safety part that keeps watch on the main computer by listening for a regular signal called a heartbeat. DRIVE Hyperion is NVIDIA's design for a self-driving car, with two computers. The times in all four models are examples, and some of the sequences are the models' own guesses; the answers say which."
+   },
+   "objectives": [
+    {
+     "standard": "Say what an offloaded control loop adds that an on-board one does not, and why a faster remote GPU does not buy it back.",
+     "novice": "Say what sending the thinking to a faraway computer adds to each round, and why a faster computer there does not make up for it."
+    },
+    {
+     "standard": "Separate what a power mode changes from what it cannot: clocks and watts against parts and memory.",
+     "novice": "Tell apart what a power setting changes (speed and heat) from what it cannot change (the parts and the memory)."
+    },
+    {
+     "standard": "Say what a safety path must not depend on, and what detecting a hang by silence costs.",
+     "novice": "Say what a safety system must never rely on, and what it costs to notice a freeze only by the silence."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "port": 5268,
+     "pageTitle": "NVIDIA Jetson AGX Thor Inside",
+     "trace": "loop",
+     "name": {
+      "standard": "Jetson AGX Thor: one 50 ms control cycle",
+      "novice": "Jetson AGX Thor: one round of a robot's loop"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "loop-closes-on-the-robot",
+       "label": "Guided tour, where the loop closes on the robot",
+       "lockedLabel": "Guided tour, at the end of the cycle",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "tour",
+       "id": "the-same-loop-offloaded",
+       "label": "Guided tour, at the same loop offloaded"
+      },
+      {
+       "kind": "phase",
+       "value": "act",
+       "label": "Loop ledger, at the action head",
+       "how": {
+        "standard": "The ledger carries a second column: the same cycle with inference on a remote GPU. Read the cumulative time and the hop count for both, here and at the last step.",
+        "novice": "The table has a second column: the same round with the AI running on a faraway computer. Compare the running total and the number of network trips, here and at the end."
+       }
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "port": 5269,
+     "pageTitle": "NVIDIA Jetson Orin Nano Super Inside",
+     "trace": "powermode",
+     "name": {
+      "standard": "Jetson Orin Nano Super: 15 W to 25 W by one command",
+      "novice": "Jetson Orin Nano Super: the same kit on two power settings"
+     },
+     "note": {
+      "standard": "Thor's ledger was time. On a small module the binding budget is watts, and this twin shows a budget being raised without a single part changing. Carry one question over: if more watts make the model faster, what did they not change?",
+      "novice": "The robot's budget was time. On a small kit the budget is electricity. This model raises that budget with one command and no new parts. Ask yourself: the model runs faster, so what stayed exactly the same?"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "same-silicon-new-budget",
+       "label": "Guided tour, at the same silicon on a new budget",
+       "lockedLabel": "Guided tour, at the mode switch",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "high",
+       "label": "Power-mode trace, in the 25 W row"
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaIGX",
+     "port": 5271,
+     "pageTitle": "NVIDIA IGX Inside",
+     "trace": "frame",
+     "name": {
+      "standard": "IGX: one frame, then a hung AI stack",
+      "novice": "IGX: one picture goes through, then the AI freezes"
+     },
+     "note": {
+      "standard": "Both Jetson twins assumed the model answers. This one follows a frame from camera to display and then hangs the AI stack while the machine is moving. The thing to watch is which parts of the board the stop needs.",
+      "novice": "The two models above assumed the AI always answers. Here it freezes while the machine is moving. Watch which parts of the computer are needed to stop the machine."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "safety-off-the-ai-path",
+       "label": "Guided tour, where safety is off the AI path",
+       "lockedLabel": "Guided tour, at the stop",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "detect",
+       "label": "Frame trace, as the heartbeat window runs out"
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "port": 5270,
+     "pageTitle": "NVIDIA DRIVE Hyperion Inside",
+     "trace": "drive",
+     "name": {
+      "standard": "DRIVE Hyperion: two computers, one drive, one fault",
+      "novice": "DRIVE Hyperion: a car with two computers, and one of them fails"
+     },
+     "note": {
+      "standard": "IGX stopped a machine by cutting it off. A car at 90 km/h cannot simply be cut off: something has to keep steering until it is stopped. This twin gives the car a second computer that was already computing the drive, and then faults the first.",
+      "novice": "The factory machine could simply be switched off. A car at 90 km/h cannot: something has to keep steering until it has stopped safely. This car has a second computer that was already following along, and then the first one fails."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "fault-without-a-gap",
+       "label": "Guided tour, at the fault without a gap",
+       "lockedLabel": "Guided tour, at the fault",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "mrm",
+       "label": "Drive trace, at the minimal-risk manoeuvre"
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "A robot's 50 ms control cycle is run two ways: with the model on the robot's own module, or on a remote GPU that runs the model about five times faster. In the twin's ledger the offloaded cycle still finishes later. What does it spend the difference on?",
+     "novice": "A robot has 50 ms for each round of its loop. The AI can run on the robot's own computer, or on a faraway one that is about five times faster. In the model's table the faraway version still finishes later. What does it spend the extra time on?"
+    },
+    "options": [
+     {
+      "standard": "Reloading the model's weights every cycle",
+      "novice": "Loading the AI model again every round"
+     },
+     {
+      "standard": "Two network crossings, one each way, that no GPU speed buys back",
+      "novice": "Two trips across the network, there and back, that no fast computer can win back"
+     },
+     {
+      "standard": "A second safety check on the returned commands",
+      "novice": "Checking the answer a second time for safety"
+     }
+    ],
+    "answer": 1,
+    "reveal": {
+     "standard": "The two hops. Network hops in the loop reads 0 on the robot and 2 offloaded, and only the inference stages differ between the columns. The remote GPU does its part in about a fifth of the time, but the uplink and downlink around it take the ledger to 54 ms against a 50 ms period, one deadline missed; on the robot the cycle closes at 48 ms with 2 ms of slack. Be careful what that settles. The mechanism is the lesson: a round trip is a fixed cost inside every cycle. The numbers are not NVIDIA's: the 41 ms of on-board inference is one developer's published figure for GR00T N1.6 using a hand-written engine. NVIDIA's own table gives that model 92 ms on Thor, which would not close a 20 Hz loop on board at all, and GR00T N1.7 with mixed NVFP4 precision 35.6 ms, which would. The network times are the twin's.",
+     "novice": "The two network trips. The robot's own loop makes 0 trips; the faraway version makes 2, there and back, and that is the only difference between the two columns. The faraway computer is quicker at the thinking, but with the travel added its round takes 54 ms when only 50 are allowed, so it is late once. On the robot the round takes 48 ms with 2 ms to spare. What this proves is the idea: travel time is paid in every single round, however fast the far computer is. It does not prove the exact numbers. The 41 ms of thinking on the robot is one developer's measurement, not NVIDIA's. NVIDIA's own figures for the same kind of model are 92 ms (too slow for this loop even on the robot) and, for a newer version, 35.6 ms (fast enough)."
+    },
+    "cite": [
+     "NvidiaJetsonAGXThor/backend/tests/test_engine.py::test_the_offloaded_loop_takes_two_hops_and_misses",
+     "NvidiaJetsonAGXThor/backend/tests/test_engine.py::test_only_inference_differs_in_the_counterfactual",
+     "NvidiaJetsonAGXThor/backend/tests/test_engine.py::test_the_remote_gpu_is_faster_and_still_loses"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "Which stage of the on-board cycle is the longest, and when would offloading fit after all?",
+      "novice": "Which part of the robot's round takes longest? And could the faraway computer ever be fast enough?"
+     },
+     "a": {
+      "standard": "The action head, 26 ms of the 50, with the backbone before it at 15 ms; the two together are the 41 ms of inference. Offloading fits exactly when the round trip is short enough to leave the remote inference inside the period, and the twin's test finds that boundary rather than asserting that remote always loses. The split between backbone and action head follows the published breakdown the twin cites; the period, the slack and the network model are illustrative.",
+      "novice": "Working out the movements (the action head): 26 ms of the 50. The part before it, understanding the scene, takes 15 ms; together they are the 41 ms of thinking. The faraway computer would be fine if the network trips were short enough, and the model's test finds exactly how short that is — it does not claim faraway always loses. The times are examples."
+     },
+     "cite": [
+      "NvidiaJetsonAGXThor/backend/tests/test_engine.py::test_on_board_inference_is_the_longest_stage",
+      "NvidiaJetsonAGXThor/backend/tests/test_engine.py::test_offloading_fits_exactly_when_the_round_trip_is_short_enough"
+     ]
+    },
+    {
+     "q": {
+      "standard": "One command moves the Orin Nano kit from the 15 W row to the 25 W row. How many parts change, and what does the extra speed cost?",
+      "novice": "One command switches the small kit from 15 watts to 25. How many parts were changed, and what does the extra speed cost?"
+     },
+     "a": {
+      "standard": "None: hardware changed reads 0 and four settings change. The same model goes from 27.7 to 39.2 tokens a second, and tokens per joule fall from 1.91 to 1.63, so the faster mode is the less efficient one. The 8 GB of shared memory is the same in both rows, and it, not the watts, decides which models fit. The 27.7 is NVIDIA's published figure before the update; 39.2 is the twin's interpolation, since NVIDIA publishes no 25 W result, and the watts are illustrative.",
+      "novice": "No parts at all — that counter reads 0 — only four settings. The same AI model goes from 27.7 to 39.2 words-worth (tokens) a second. But it gets less out of each unit of energy: 1.91 tokens per joule falls to 1.63. The 8 GB of memory is the same on both settings, and memory, not power, decides which models fit. NVIDIA published the 27.7; the 39.2 is the model's own estimate, and the watt figures are examples."
+     },
+     "cite": [
+      "NvidiaJetsonOrinNanoSuper/backend/tests/test_engine.py::test_no_part_is_added_or_removed_on_any_step",
+      "NvidiaJetsonOrinNanoSuper/backend/tests/test_engine.py::test_the_higher_mode_buys_fewer_tokens_per_joule",
+      "NvidiaJetsonOrinNanoSuper/backend/tests/test_engine.py::test_what_fits_does_not_depend_on_the_mode"
+     ]
+    },
+    {
+     "q": {
+      "standard": "The AI stack hangs while the machine is moving. How does the safety chain learn of it, how long does that take in the twin, and what does the stop need from the AI stack?",
+      "novice": "The AI freezes while the machine is moving. How does the safety part find out, how long does that take in the model, and what does it need from the frozen AI to stop the machine?"
+     },
+     "a": {
+      "standard": "By silence: it cannot inspect the hung application, only notice that heartbeats have stopped, and it cannot tell hung from slow until a window of three has been missed. That is 30 ms, the longest stage, with the machine moving throughout; the stop is asserted at 32 ms and the machine is safe at 42 ms with the AI stack still hung. Safety actions depending on the AI stack reads 0, computed by walking the map's dependency graph. The architecture, a safety island and a separate safety microcontroller, is NVIDIA's. The sequence and every figure are the twin's own model: the only timings NVIDIA publishes are for the IGX Orin reference firmware, which polls every 3 seconds and stops after 3 minutes without recovery.",
+      "novice": "By the silence. It cannot look inside the frozen program; it can only notice that the regular heartbeat signal has stopped, and it waits for three missed beats to be sure. That takes 30 ms — the longest stage — and the machine keeps moving the whole time. The stop signal goes out at 32 ms and the machine is safe at 42 ms, with the AI still frozen. The stop needed nothing from the AI: that counter reads 0. Having a separate safety part is NVIDIA's design. The exact sequence and times are the model's own; the only timings NVIDIA has published are for an older product and are in seconds and minutes, not milliseconds."
+     },
+     "cite": [
+      "NvidiaIGX/backend/tests/test_engine.py::test_no_safety_action_depends_on_the_ai_stack_on_any_step",
+      "NvidiaIGX/backend/tests/test_engine.py::test_the_heartbeat_window_is_the_longest_stage",
+      "NvidiaIGX/backend/tests/test_engine.py::test_the_counterfactual_run_never_stops_the_machine"
+     ]
+    },
+    {
+     "q": {
+      "standard": "The computer in charge faults at 90 km/h. How long is the car without a healthy channel already computing the drive, and what does the survivor do?",
+      "novice": "The computer driving the car fails at 90 km/h. For how long does the car have no working computer following the road? And what does the other computer do?"
+     },
+     "a": {
+      "standard": "Never: seconds without a safe controller reads 0, because the second computer was computing the whole drive unused. The actuators hold the last valid command for 120 ms, exactly 3.0 metres at that speed, and then accept the standby's. The survivor does not finish the trip: with one safe controller left it performs a minimal-risk manoeuvre and stops the car. NVIDIA says its redundant design supports fail-operational driving. The handover, the hold, the stop and every figure are the twin's own model; NVIDIA publishes no detection or handover time, and does not say whether its software would stop or continue degraded.",
+      "novice": "Never: that counter reads 0, because the second computer had been working out the drive all along without being used. For 120 ms the steering and brakes keep doing the last thing they were told — 3.0 metres of road at that speed — and then they take orders from the second computer. It does not finish the journey. With no spare left, it slows down, pulls over and stops. NVIDIA says its two-computer design is meant to keep the car under control after a failure. How the handover happens and how long it takes are the model's own; NVIDIA has not published them."
+     },
+     "cite": [
+      "NvidiaDRIVEHyperion/backend/tests/test_engine.py::test_never_a_second_without_a_safe_controller",
+      "NvidiaDRIVEHyperion/backend/tests/test_engine.py::test_the_handover_gap_is_real_bounded_and_exactly_three_metres",
+      "NvidiaDRIVEHyperion/backend/tests/test_engine.py::test_the_survivor_stops_the_vehicle_and_does_not_continue_the_trip"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 3,
+     "field": "duration_us",
+     "value": 15000
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 4,
+     "field": "duration_us",
+     "value": 26000
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 4,
+     "field": "phase",
+     "value": "act"
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 6,
+     "field": "cumulative_us",
+     "value": 48000
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 6,
+     "field": "slack_us",
+     "value": 2000
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 7,
+     "field": "cumulative_us",
+     "value": 50000
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 7,
+     "field": "cf_cumulative_us",
+     "value": 54000
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 7,
+     "field": "cf_deadlines_missed",
+     "value": 1
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 7,
+     "field": "deadlines_missed",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 7,
+     "field": "cf_network_hops",
+     "value": 2
+    },
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "step": 7,
+     "field": "network_hops_in_loop",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 3,
+     "field": "tokens_per_second",
+     "value": 27.7
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 3,
+     "field": "tokens_per_joule",
+     "value": 1.91
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 4,
+     "field": "settings_changed",
+     "value": 4
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 5,
+     "field": "tokens_per_second",
+     "value": 39.2
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 5,
+     "field": "tokens_per_joule",
+     "value": 1.63
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 5,
+     "field": "hardware_changed",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 5,
+     "field": "memory_total_gb",
+     "value": 8.0
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 5,
+     "field": "mode_budget_watts",
+     "value": 25.0
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "step": 3,
+     "field": "mode_budget_watts",
+     "value": 15.0
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 8,
+     "field": "heartbeats_missed",
+     "value": 3
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 8,
+     "field": "stop_latency_ms",
+     "value": 30
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 8,
+     "field": "machine_moving",
+     "value": true
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 9,
+     "field": "stop_latency_ms",
+     "value": 32
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 10,
+     "field": "stop_latency_ms",
+     "value": 42
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 10,
+     "field": "ai_path_alive",
+     "value": false
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 10,
+     "field": "machine_moving",
+     "value": false
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 10,
+     "field": "safety_actions_depending_on_ai_stack",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "step": 4,
+     "field": "speed_kph",
+     "value": 90
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "step": 5,
+     "field": "seconds_without_a_safe_controller",
+     "value": 0.0
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "step": 5,
+     "field": "handover_gap_ms",
+     "value": 120
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "step": 5,
+     "field": "handover_gap_metres",
+     "value": 3.0
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "step": 5,
+     "field": "safe_controllers",
+     "value": 1
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "step": 6,
+     "field": "authority",
+     "value": "b"
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "step": 7,
+     "field": "speed_kph",
+     "value": 0
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "On a robot the model's inputs arrive on wires a few centimetres long. In a datacenter they arrive over a network, and the card that receives them has quietly become a computer in its own right. The next module opens it.",
+     "novice": "On a robot, the pictures reach the AI over short wires. In a data center they arrive over a network, through a card that has turned into a small computer of its own. The next module looks inside that card."
+    },
+    "next": "N7"
+   }
+  },
+  {
+   "id": "N7",
+   "title": "The adapter is a computer",
+   "core": false,
+   "idea": {
+    "standard": "The network card in an AI server does work the operating system used to do, and one kind of card runs an operating system of its own. Two twins ask what the host is still needed for, and what the host can no longer touch.",
+    "novice": "The network card in an AI server now does jobs the main computer used to do, and one kind of card is a whole second computer. Two models ask what the main computer is still needed for, and what it is no longer allowed to touch."
+   },
+   "prereqs": [
+    "M8"
+   ],
+   "background": {
+    "standard": "The kernel is the operating system's privileged core; an ordinary socket send copies data into it and crosses into it with a system call. RDMA (remote direct memory access) lets an adapter read and write registered memory on another machine directly; registering pins the memory so its addresses cannot change, and a queue pair is RDMA's connection object. GPUDirect RDMA does this to GPU memory. A ConnectX-8 SuperNIC is NVIDIA's 800 Gb/s adapter. A DPU (data processing unit) such as BlueField-3 is an adapter with its own Arm cores and operating system; the operator's network policy runs there. Its modes matter: in the default DPU mode the host is trusted, and Zero Trust mode takes the host's privileges over the card away. Tenant here means a customer who has root on the whole host. Timings and counts in both twins are illustrative.",
+    "novice": "The kernel is the core of the operating system, the part every program normally has to go through to send data. RDMA is a way for a network card to copy data straight from one machine's memory to another's without going through it; first the memory has to be registered, which means pinned in place so the card can find it. ConnectX-8 is NVIDIA's very fast network card. A DPU, such as the BlueField-3, is a network card with its own small processor and its own operating system, so the company that owns the data center can run its rules there instead of on the server. A tenant is a customer who rents the whole server and has full control (root) of it. Zero Trust mode is the card setting that stops the server from changing the card. The times and counts in both models are examples."
+   },
+   "objectives": [
+    {
+     "standard": "Separate RDMA's control path, where the kernel works, from its data path, where it does not, and say what the setup costs.",
+     "novice": "Tell apart the setting-up, which the operating system does, from the moving of data, which it does not, and say what the setting-up costs."
+    },
+    {
+     "standard": "Say what a DPU moves off the host, and the condition under which a hostile host cannot change it.",
+     "novice": "Say what a DPU takes away from the server, and when a hostile server truly cannot change it."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaConnectX8",
+     "port": 5273,
+     "pageTitle": "NVIDIA ConnectX-8 SuperNIC Inside",
+     "trace": "transfer",
+     "name": {
+      "standard": "ConnectX-8: one tensor between two GPU servers",
+      "novice": "ConnectX-8: moving 64 GB between two servers"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "kernel-leaves-the-data-path",
+       "label": "Guided tour, where the kernel leaves the data path",
+       "lockedLabel": "Guided tour, as the data starts to move",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "register",
+       "label": "Transfer trace, at the registration"
+      },
+      {
+       "kind": "phase",
+       "value": "transfer",
+       "label": "Transfer trace, GPU memory to GPU memory",
+       "lockedLabel": "Transfer trace, as the data moves",
+       "how": {
+        "standard": "The counters come in pairs: this route, and the socket route on the same map. Read copies through host memory and kernel crossings per message for both.",
+        "novice": "The counters come in pairs: this route, and the ordinary route through the operating system. Compare the number of copies and the number of trips into the operating system."
+       }
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "port": 5272,
+     "pageTitle": "NVIDIA BlueField-3 DPU Inside",
+     "trace": "tenant",
+     "name": {
+      "standard": "BlueField-3: a bare-metal tenant's life on a DPU",
+      "novice": "BlueField-3: renting out a server whose network card is a second computer"
+     },
+     "note": {
+      "standard": "ConnectX-8 took the kernel out of the data path. BlueField-3 goes further and takes the host out of the control path: the policy that decides which packets leave lives on the card's own cores, where the tenant's root does not reach. Whether that holds depends on a mode, and the mode is the thing to find.",
+      "novice": "The first card moved data without bothering the operating system. This one goes further: the rules about which data may leave the server live on the card itself, where the customer cannot reach them even with full control of the server. Whether that is really true depends on a setting. Find that setting."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "host-owned-policy-holds",
+       "label": "Guided tour, where the host is owned and the policy holds",
+       "lockedLabel": "Guided tour, with root on the host",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "lockdown",
+       "label": "Tenant trace, as the host's privileges are taken away"
+      },
+      {
+       "kind": "step",
+       "value": 8,
+       "expectPhase": "compromise",
+       "label": "Tenant trace, as root on the host tries the card"
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "Two servers move a 64 GB tensor from one GPU's memory to the other's over RDMA. While the data is moving, how many times per message does the transfer cross into the operating-system kernel?",
+     "novice": "Two servers copy 64 GB from one graphics chip's memory to another's using RDMA. While the data is moving, how many times per message does it pass through the operating system?"
+    },
+    "options": [
+     {
+      "standard": "Twice, as a socket send and receive would",
+      "novice": "Twice: once to send and once to receive"
+     },
+     {
+      "standard": "Once, so the kernel can check the address",
+      "novice": "Once, so the operating system can check where it is going"
+     },
+     {
+      "standard": "Never: the kernel finished its work before the first byte",
+      "novice": "Never: the operating system did its part before the data started"
+     }
+    ],
+    "answer": 2,
+    "reveal": {
+     "standard": "Never. Kernel crossings per message and copies through host memory both read 0, counted from the route the payload takes on the map; the socket route beside it reads 2 and 4, and would have written 256 GB into host memory to deliver 64. The kernel is not absent, it is early: it makes 16 calls to open, register and connect, the count is flat while data moves, and it returns only at teardown. The cost is registration, the longest stage. Its length is the twin's: the trace gives pinning 1.5 seconds where NVIDIA's GPUDirect RDMA guide says only that pinning GPU memory is expensive, “taking up to milliseconds”, and recommends keeping memory pinned between transfers. That it is paid once and reused is the sourced part.",
+     "novice": "Never. The counters for trips into the operating system and for extra copies both read 0. The ordinary route beside it reads 2 trips and 4 copies per message, and would have written 256 GB into the server's memory to deliver 64. The operating system is still needed — but before, not during: it makes 16 calls to set everything up, none while the data moves, and comes back only to tidy up. The cost is the setting-up, especially pinning the memory, which is the longest stage. How long it takes is the model's guess: it shows 1.5 seconds, while NVIDIA's own guide only says pinning is expensive, “up to milliseconds”, and that you should do it once and keep it."
+    },
+    "cite": [
+     "NvidiaConnectX8/backend/tests/test_engine.py::test_host_memory_copies_and_kernel_crossings_are_zero_on_every_step",
+     "NvidiaConnectX8/backend/tests/test_engine.py::test_the_zeros_are_counted_from_the_drawn_path_not_asserted",
+     "NvidiaConnectX8/backend/tests/test_engine.py::test_kernel_calls_grow_only_in_control_phases_and_are_flat_in_between"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "A second tensor goes over the same connection. What setup is paid again?",
+      "novice": "A second 64 GB is sent over the same connection. How much of the setting-up has to be done again?"
+     },
+     "a": {
+      "standard": "None: kernel calls stay at 16 while delivered payload goes from 64 to 128 GB. That is why RDMA suits large or repeated transfers and is a poor trade for one small message: in this trace the setup takes longer than the first transfer it enables.",
+      "novice": "None. The count of operating-system calls stays at 16 while the data delivered goes from 64 to 128 GB. That is why this method suits big or repeated transfers and is a bad deal for one small message: here the setting-up takes longer than the first transfer."
+     },
+     "cite": [
+      "NvidiaConnectX8/backend/tests/test_engine.py::test_reuse_pays_no_setup",
+      "NvidiaConnectX8/backend/tests/test_engine.py::test_setup_takes_longer_than_the_transfer_it_enables"
+     ]
+    },
+    {
+     "q": {
+      "standard": "Root on the host makes six attempts on the card and its policy. How many succeed, and what does that depend on?",
+      "novice": "Someone with full control of the server tries six ways to get at the card and its rules. How many work, and what does that depend on?"
+     },
+     "a": {
+      "standard": "None: policy changes from the host reads 0 after six attempts, the forbidden traffic is all dropped, and the policy version moves only when the operator changes it over the out-of-band port. It depends on the lockdown step. The card ships in DPU mode, which NVIDIA's own table lists as host-trusted, and the twin's test runs the same attempts in that mode and they succeed. Zero Trust mode is what refuses them, and it is not live when the command returns: NVIDIA documents that it needs a reset, a power cycle for the RShim restriction, and the trace does not draw that restart.",
+      "novice": "None. The counter for rule changes made from the server reads 0 after six tries, the forbidden traffic is all thrown away, and the rules change only when the data center's operator changes them through a separate management connection. It depends on one earlier step: switching the card to Zero Trust mode. The card does not come that way. As shipped, the server is trusted, and the model's test shows the same six tries working. Also, the switch only takes effect after the card is restarted, and the model does not show that restart."
+     },
+     "cite": [
+      "NvidiaBlueField3/backend/tests/test_engine.py::test_six_attempts_are_made_and_none_changes_the_policy",
+      "NvidiaBlueField3/backend/tests/test_engine.py::test_the_same_attempts_succeed_in_the_mode_the_card_ships_in",
+      "NvidiaBlueField3/backend/tests/test_engine.py::test_the_lockdown_step_is_what_makes_the_difference"
+     ]
+    },
+    {
+     "q": {
+      "standard": "Which of the server's two computers is running first, and how many host cores does the operator's infrastructure use?",
+      "novice": "The server has two computers in it. Which starts first, and how many of the main computer's processor cores do the operator's own programs use?"
+     },
+     "a": {
+      "standard": "The DPU, with the host still off; and none. Host cores spent on infrastructure reads 0, all 64 host cores go to the tenant, and the operator's infrastructure tasks run on 5 of the card's Arm cores instead. The twin's test runs the same tasks in NIC mode and they land on host cores. That the card's controller comes up on standby power with the host off is the twin's reading; the sources it read establish the integrated management controller, not that behaviour in those words.",
+      "novice": "The card's computer, while the main one is still off; and none. The counter for main-computer cores used by the operator reads 0. All 64 cores go to the customer, and the operator's own programs run on 5 of the card's own cores. Without the DPU those same jobs would take cores from the customer. That the card starts on standby power with the server off is the model's reading, not something NVIDIA states in so many words."
+     },
+     "cite": [
+      "NvidiaBlueField3/backend/tests/test_engine.py::test_the_dpu_boots_first_and_independently",
+      "NvidiaBlueField3/backend/tests/test_engine.py::test_no_host_core_is_ever_spent_on_infrastructure",
+      "NvidiaBlueField3/backend/tests/test_engine.py::test_the_same_tasks_in_nic_mode_land_on_host_cores"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 5,
+     "field": "kernel_crossings_per_message",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 5,
+     "field": "host_memory_copies",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 5,
+     "field": "cf_kernel_crossings_per_message",
+     "value": 2
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 5,
+     "field": "cf_host_memory_copies",
+     "value": 4
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 2,
+     "field": "pinned_gb",
+     "value": 64
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 2,
+     "field": "elapsed_ms",
+     "value": 1540
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 1,
+     "field": "elapsed_ms",
+     "value": 40
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 4,
+     "field": "control_path_kernel_calls",
+     "value": 16
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 6,
+     "field": "control_path_kernel_calls",
+     "value": 16
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 6,
+     "field": "payload_delivered_gb",
+     "value": 64
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 6,
+     "field": "cf_host_bytes_written_gb",
+     "value": 256
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 8,
+     "field": "control_path_kernel_calls",
+     "value": 16
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 8,
+     "field": "payload_delivered_gb",
+     "value": 128
+    },
+    {
+     "twin": "NvidiaConnectX8",
+     "step": 9,
+     "field": "control_path_kernel_calls",
+     "value": 26
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 1,
+     "field": "dpu_mode",
+     "value": "dpu"
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 2,
+     "field": "dpu_up",
+     "value": true
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 2,
+     "field": "host_powered",
+     "value": false
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 3,
+     "field": "dpu_mode",
+     "value": "zero-trust"
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 5,
+     "field": "host_cores_for_tenant",
+     "value": 64
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 5,
+     "field": "dpu_arm_cores_busy",
+     "value": 5
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 5,
+     "field": "host_cores_spent_on_infrastructure",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 8,
+     "field": "phase",
+     "value": "compromise"
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 9,
+     "field": "host_attempts_total",
+     "value": 6
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 9,
+     "field": "policy_changes_from_host",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 9,
+     "field": "policy_version",
+     "value": 1
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 9,
+     "field": "packets_dropped",
+     "value": 5000
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 9,
+     "field": "packets_forwarded",
+     "value": 1000001
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 10,
+     "field": "policy_version",
+     "value": 2
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "step": 10,
+     "field": "policy_changes_from_operator",
+     "value": 2
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "Adapters connect servers. Fill a rack with them and the limits stop being software: watts in a budget, cables in a tray, transceivers in a faceplate, amps in a busbar. The last module in this track takes those away one at a time.",
+     "novice": "Network cards join servers together. Fill a whole rack and the limits become physical: how much power, how many cables, how much copper. The last module in this track removes those limits one at a time and shows what each removal costs."
+    },
+    "next": "N8"
+   }
+  },
+  {
+   "id": "N8",
+   "title": "The rack: amps, watts, cables and light",
+   "core": false,
+   "idea": {
+    "standard": "At rack scale the limits are physical: amps in a busbar, watts in a budget, cables in a tray, transceivers in a faceplate. Four twins each delete one of those things and then present the bill for deleting it.",
+    "novice": "A full rack of AI computers runs into physical limits: how much current its power bars can carry, how many watts it is allowed, how many cables fit, how many plug-in parts its switches need. Four models each remove one of those things and then show what removing it costs."
+   },
+   "prereqs": [
+    "M4"
+   ],
+   "background": {
+    "standard": "A busbar is the solid conductor that distributes power down a rack; power is volts times amps, so the same watts at a higher voltage need fewer amps and less copper. Today's racks distribute 54 V DC made by power shelves in the rack; NVIDIA's 800 VDC architecture, with the Kyber rack, is announced and not yet in volume service. Grace is NVIDIA's Arm server CPU; its Superchip module carries two processors and their LPDDR5X memory together, with no DIMM slots. The Vera Rubin NVL72 compute tray replaces internal cables with a midplane that modules blind-mate to, meaning they connect by being pushed home. Co-packaged optics puts the optical engine beside the switch chip in place of pluggable transceivers at the faceplate. A counterfactual column in each twin is the same machine built the older way. Stage efficiencies, service times and several counts are illustrative; the answers say which figures are NVIDIA's.",
+    "novice": "Electric power is volts multiplied by amps. A busbar is the thick metal bar that carries power down a rack, and the more amps it carries the thicker it has to be. Racks today run their bars at 54 volts. NVIDIA has announced a design that uses 800 volts instead, with a rack called Kyber; it is not yet in ordinary use. Grace is NVIDIA's processor for servers, sold as a module with its memory built on, so there are no slots to add or swap memory sticks (DIMMs). The Vera Rubin tray is a shelf of the next AI rack whose parts plug into a central board instead of being joined by cables. Co-packaged optics means building the light-making parts of a network switch inside it, next to its main chip, where today they are separate plug-in modules (transceivers) on the front. Each model has a second column showing the same thing built the old way. Many of the figures are examples; the answers say which ones are NVIDIA's."
+   },
+   "objectives": [
+    {
+     "standard": "Compute busbar current from power and voltage, and say what the 800 V path deletes from the rack.",
+     "novice": "Work out how many amps a power bar carries from its watts and volts, and say what the 800-volt design takes out of the rack."
+    },
+    {
+     "standard": "Say what co-packaged memory buys inside a rack power budget, and what a memory fault then costs.",
+     "novice": "Say what building the memory onto the processor buys when power is limited, and what a memory fault then costs."
+    },
+    {
+     "standard": "Separate what a cable-free tray and a transceiver-free switch delete from what they move to a harder repair.",
+     "novice": "Tell apart what a tray without cables and a switch without plug-in parts get rid of from what they make harder to repair."
+    }
+   ],
+   "entries": [
+    {
+     "twin": "NvidiaKyber800VDC",
+     "port": 5276,
+     "pageTitle": "NVIDIA 800 VDC and Kyber Inside",
+     "trace": "powerpath",
+     "name": {
+      "standard": "800 VDC and Kyber: one megawatt from grid to GPU",
+      "novice": "800 volts and Kyber: one megawatt on its way to the chips"
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "same-megawatt-fewer-amps",
+       "label": "Guided tour, at the same megawatt on fewer amps",
+       "lockedLabel": "Guided tour, at full load",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "protect",
+       "label": "Power path, at the insulation check and precharge"
+      },
+      {
+       "kind": "phase",
+       "value": "load",
+       "label": "Power path, with one megawatt on the busbar",
+       "how": {
+        "standard": "The ledger has a 54 V column beside the 800 V one, pinned to the same megawatt at the rack busbar. Read busbar amps, copper and conversion stages for both.",
+        "novice": "The table has a 54-volt column beside the 800-volt one, both carrying the same megawatt. Compare the amps, the weight of copper and the number of conversions."
+       }
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "port": 5275,
+     "pageTitle": "NVIDIA Grace CPU Superchip Inside",
+     "trace": "watts",
+     "name": {
+      "standard": "Grace CPU Superchip: a rack filled inside a power budget",
+      "novice": "Grace: filling a rack without going over its power limit"
+     },
+     "note": {
+      "standard": "Kyber changed how a megawatt arrives. Most racks are not megawatt racks: they have a fixed budget, here 20 kW, and the question is how many nodes fit under it. This twin moves the memory onto the processor module and counts.",
+      "novice": "Kyber was about getting a huge amount of power into a rack. Most racks have a modest fixed limit — here 20 kilowatts — and the question is how many servers fit under it. This model builds the memory onto the processor and counts."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "memory-on-the-module",
+       "label": "Guided tour, at the memory on the module",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "fill",
+       "label": "Rack trace, as the rack is filled"
+      },
+      {
+       "kind": "phase",
+       "value": "swap",
+       "label": "Rack trace, at the memory fault's repair",
+       "lockedLabel": "Rack trace, at the repair"
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "port": 5277,
+     "pageTitle": "NVIDIA Vera Rubin NVL72 Compute Tray Inside",
+     "trace": "assemble",
+     "name": {
+      "standard": "Vera Rubin NVL72: one compute tray, assembled and serviced",
+      "novice": "Vera Rubin: one shelf of the rack, built and then repaired"
+     },
+     "note": {
+      "standard": "The watts fit. Now the tray has to be built, eighteen to a rack, and then repaired in place. This twin counts every join inside one tray and runs the same parts list through an older, cabled design beside it.",
+      "novice": "The power fits. Now the shelf has to be put together — eighteen of them in a rack — and later repaired. This model counts every connection inside one shelf, and counts the same parts wired the old way beside it."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "tray-without-cables",
+       "label": "Guided tour, at the tray without cables",
+       "lockedLabel": "Guided tour, at the running tray",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "run",
+       "label": "Assembly trace, with the tray running"
+      },
+      {
+       "kind": "phase",
+       "value": "service",
+       "label": "Assembly trace, with one module pulled"
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "port": 5274,
+     "pageTitle": "NVIDIA Co-Packaged Optics Switch",
+     "trace": "lightpath",
+     "name": {
+      "standard": "Quantum-X Photonics: a switch with nothing plugged into its front",
+      "novice": "Quantum-X Photonics: a network switch with no plug-in parts"
+     },
+     "note": {
+      "standard": "The tray's network cables leave through its faceplate and reach a switch. On that switch every port used to end in a pluggable transceiver. This twin removes them, follows one bit to the fibre, and then breaks two things to show where the repair went.",
+      "novice": "The shelf's network cables run to a switch. On a switch, each cable used to plug into its own small module that turns electrical signals into light. This model removes those modules, follows one signal out to the cable, and then breaks two parts to show how each gets fixed."
+     },
+     "links": [
+      {
+       "kind": "tour",
+       "id": "transceiver-deleted",
+       "label": "Guided tour, where the transceiver is deleted",
+       "lockedLabel": "Guided tour, at the faceplate",
+       "how": {
+        "standard": "The link opens the tour part-way through. Press Previous to reach the first beat, where the terms are introduced.",
+        "novice": "The link opens the tour in the middle. Press Previous until the first beat and watch it through; the earlier beats explain the words this one uses."
+       }
+      },
+      {
+       "kind": "phase",
+       "value": "enginefault",
+       "label": "Light path, when an optical sub-assembly fails"
+      }
+     ]
+    }
+   ],
+   "predict": {
+    "q": {
+     "standard": "One megawatt enters a rack's busbar. Distributed at 54 V that is about 18,500 A. Carry the same megawatt at 800 V: what does the busbar current become?",
+     "novice": "A rack takes in one megawatt of power. At today's 54 volts, its power bar has to carry about 18,500 amps. If the same megawatt arrives at 800 volts instead, how many amps does the bar carry?"
+    },
+    "options": [
+     {
+      "standard": "About the same: the megawatt has not changed",
+      "novice": "About the same, because the power is the same"
+     },
+     {
+      "standard": "About 5,000 A",
+      "novice": "About 5,000 amps"
+     },
+     {
+      "standard": "1,250 A",
+      "novice": "1,250 amps"
+     }
+    ],
+    "answer": 2,
+    "reveal": {
+     "standard": "1,250 A, against 18,518.5 A: current is power over voltage, and 800 over 54 is about 14.8. This number is arithmetic, not a measurement, which is why it can carry a prediction. What follows from it is partly the twin's: at one illustrative current density the busbar pair needs 14.9 kg of copper against 221.2 kg (NVIDIA's own claim for the 54 V case is up to 200 kg per megawatt rack), the path has 3 conversion stages against 5, and no AC-to-DC conversion happens inside the rack where the 54 V design has one. The stage efficiencies, and so the grid-side watts, are illustrative, and the architecture is announced, not in volume service.",
+     "novice": "1,250 amps instead of 18,518.5. Amps are watts divided by volts, and 800 volts is about 14.8 times 54. This is plain arithmetic, which is why it is safe to predict. Some of what follows is the model's own estimate: the power bars need 14.9 kg of copper instead of 221.2 kg (NVIDIA's own figure for today's design is up to 200 kg), the power is converted 3 times on the way instead of 5, and none of the converting from mains-type power happens inside the rack. How much is lost at each conversion is an example, and this whole design has been announced but is not yet in normal use."
+    },
+    "cite": [
+     "NvidiaKyber800VDC/backend/tests/test_engine.py::test_the_same_megawatt_needs_1250_amps_not_18519",
+     "NvidiaKyber800VDC/backend/tests/test_engine.py::test_busbar_current_is_power_over_voltage_on_every_step",
+     "NvidiaKyber800VDC/backend/tests/test_engine.py::test_copper_scales_with_current_at_one_current_density"
+    ]
+   },
+   "checks": [
+    {
+     "q": {
+      "standard": "Before any load flows, where does the power path dwell, and what does the bus read there?",
+      "novice": "Before any power is used, which stage of the power path takes longest, and what does the power bar read at that point?"
+     },
+     "a": {
+      "standard": "On the insulation check and precharge: the bus reads 800 V and the busbar carries 0 W. Direct current has no zero crossing to help a breaker interrupt it, so the path proves its insulation before anything draws, and no load appears until the bus is verified and live. That stage is the trace's longest by its own cost; the durations are illustrative.",
+      "novice": "The safety check. The bar reads 800 volts and carries 0 watts. Steady (direct) current at this voltage is harder to switch off safely than ordinary mains power, so the system proves its insulation is sound before anything is allowed to draw power. It is the longest stage; the times are examples."
+     },
+     "cite": [
+      "NvidiaKyber800VDC/backend/tests/test_engine.py::test_no_load_before_the_bus_is_verified_and_live",
+      "NvidiaKyber800VDC/backend/tests/test_engine.py::test_the_protection_check_is_the_unique_longest_stage",
+      "NvidiaKyber800VDC/backend/tests/test_engine.py::test_no_ac_to_dc_conversion_happens_inside_the_rack"
+     ]
+    },
+    {
+     "q": {
+      "standard": "A 20 kW rack is filled with Grace nodes. How many fit, how many would fit with the memory in DIMMs, and what does a memory fault cost?",
+      "novice": "A rack limited to 20 kilowatts is filled with Grace servers. How many fit? How many would fit if the memory were ordinary plug-in sticks? And what does a memory fault cost?"
+     },
+     "a": {
+      "standard": "Thirty-three against 27: on-module memory draws 32 W a node where the DIMM build draws 160 W, so a node is 600 W against 728 W, and a 34th node is refused. The one-fifth memory power is NVIDIA's claim and the node's other watts are illustrative. The cost is in the repair: with 0 DIMM slots the twin replaces the whole module, 480 GB and 144 cores together, in 120 minutes against 20 for one DIMM. That repair is the twin's reading of what an operator would do. NVIDIA's datasheet says the co-packaged memory needs no field service, and the twin quotes it beside the swap.",
+      "novice": "33, against 27. Memory built onto the module uses 32 W per server where plug-in sticks would use 160 W, so each server uses 600 W instead of 728 W; a 34th would go over the limit and is refused. That the built-in memory uses a fifth of the power is NVIDIA's claim; the other watts are examples. The cost shows up when memory fails. With no slots, the model swaps the entire module — 480 GB of memory and 144 processor cores together — taking 120 minutes instead of 20 for one stick. That repair is the model's own reading: NVIDIA's datasheet says this memory needs no servicing in the field, and the model quotes that too."
+     },
+     "cite": [
+      "NvidiaGraceCPU/backend/tests/test_engine.py::test_nodes_within_budget_is_computed_and_maximal_for_both",
+      "NvidiaGraceCPU/backend/tests/test_engine.py::test_the_fill_reaches_the_computed_count_and_one_more_is_refused",
+      "NvidiaGraceCPU/backend/tests/test_engine.py::test_the_swap_replaces_everything_on_the_module_and_the_counterfactual_one_dimm"
+     ]
+    },
+    {
+     "q": {
+      "standard": "How many cables are inside the running tray, and is the tray cable-free?",
+      "novice": "How many cables are inside the working shelf? And does that mean the shelf has no cables at all?"
+     },
+     "a": {
+      "standard": "Zero inside, on every step, counted from the joins of its 16 internal mates; the same modules cabled the older way need 38 cables and 4 hoses. It is not cable-free at its edge: 4 blind mates to the rack and 9 network cables on the faceplate are counted apart. Service shows the gain, 1 mate disturbed against 3 cables. “Cable-free, hose-free and fanless” is NVIDIA's claim. The count of mates is the drawing's: the twin draws eleven single-card front modules, and the example tray in NVIDIA's published MGX specification has three wide front bays, so the internal zero stands and the 16 does not transfer.",
+      "novice": "None inside, at every step: its 16 internal connections are all plug-together joins. The same parts wired the old way would need 38 cables and 4 hoses. But the shelf still has cables at its edge: 4 push-in connections to the rack and 9 network cables on its front, counted separately. Repair shows the benefit: pulling one part disturbs 1 connection instead of 3 cables. “Cable-free” is NVIDIA's own claim. The exact count of 16 belongs to this model's drawing, which shows more and smaller front parts than NVIDIA's published design does."
+     },
+     "cite": [
+      "NvidiaVeraRubinNVL72/backend/tests/test_engine.py::test_no_cable_is_ever_inside_the_tray",
+      "NvidiaVeraRubinNVL72/backend/tests/test_engine.py::test_the_edge_is_counted_apart_and_is_not_cable_free",
+      "NvidiaVeraRubinNVL72/backend/tests/test_engine.py::test_service_disturbs_one_mate_and_only_the_failed_module"
+     ]
+    },
+    {
+     "q": {
+      "standard": "The co-packaged switch has 0 pluggable transceivers where the older build has 72. What do its two failures cost?",
+      "novice": "The new switch has 0 plug-in modules where the old kind has 72. What happens when something in it breaks?"
+     },
+     "a": {
+      "standard": "A laser module fails and 8 ports go dark where the pluggable build loses 2, but the swap is still at the faceplate. An optical sub-assembly fails and 6 ports go dark, and this time the repair is not at the faceplate at all: the part is on the switch package, inside a liquid-cooled chassis. Fewer parts, each with a larger blast radius, and one repair moved out of reach. The laser swap follows NVIDIA's hardware manual. The sub-assembly repair is the twin's reading: the manual lists no field replacement for anything on the package, and no source describes one.",
+      "novice": "Two different things. If a laser unit fails, 8 connections go dark (the old kind would lose 2), but it can still be swapped from the front. If one of the built-in light parts fails, 6 connections go dark and it cannot be swapped from the front at all: it is deep inside a sealed, liquid-cooled box. Fewer parts, but each failure takes out more, and one repair has become much harder. The laser swap follows NVIDIA's manual. What happens for the built-in part is the model's reading: the manual describes no way to replace it on site."
+     },
+     "cite": [
+      "NvidiaQuantumXPhotonics/backend/tests/test_engine.py::test_no_step_has_a_pluggable_transceiver",
+      "NvidiaQuantumXPhotonics/backend/tests/test_engine.py::test_the_two_failures_are_the_cost_and_both_halves_are_shown",
+      "NvidiaQuantumXPhotonics/backend/tests/test_engine.py::test_the_sub_assembly_is_not_among_the_documented_frus"
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "busbar_watts",
+     "value": 1000000
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "busbar_amps",
+     "value": 1250.0
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "cf_busbar_amps",
+     "value": 18518.5
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "busbar_copper_kg",
+     "value": 14.9
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "cf_busbar_copper_kg",
+     "value": 221.2
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "conversion_stages",
+     "value": 3
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "cf_conversion_stages",
+     "value": 5
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "in_rack_ac_dc_conversions",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 7,
+     "field": "cf_in_rack_ac_dc_conversions",
+     "value": 1
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 3,
+     "field": "bus_volts",
+     "value": 800
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 3,
+     "field": "busbar_watts",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaKyber800VDC",
+     "step": 3,
+     "field": "phase",
+     "value": "protect"
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 5,
+     "field": "budget_watts",
+     "value": 20000
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 5,
+     "field": "nodes_online",
+     "value": 33
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 5,
+     "field": "cf_nodes_online",
+     "value": 27
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 4,
+     "field": "memory_watts",
+     "value": 32
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 4,
+     "field": "cf_memory_watts",
+     "value": 160
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 4,
+     "field": "node_watts",
+     "value": 600
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 4,
+     "field": "cf_node_watts",
+     "value": 728
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 8,
+     "field": "dimm_slots",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 8,
+     "field": "memory_replaced_gb",
+     "value": 480
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 8,
+     "field": "cores_replaced_with_memory",
+     "value": 144
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 8,
+     "field": "service_minutes",
+     "value": 120
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "step": 8,
+     "field": "cf_service_minutes",
+     "value": 20
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 8,
+     "field": "internal_cables_in_tray",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 8,
+     "field": "internal_mates",
+     "value": 16
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 8,
+     "field": "cf_internal_cables",
+     "value": 38
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 8,
+     "field": "cf_internal_hoses",
+     "value": 4
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 8,
+     "field": "edge_mates",
+     "value": 4
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 8,
+     "field": "faceplate_cables",
+     "value": 9
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 10,
+     "field": "mates_disturbed",
+     "value": 1
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 10,
+     "field": "cf_cables_disturbed",
+     "value": 3
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "step": 5,
+     "field": "pluggable_transceivers",
+     "value": 0
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "step": 5,
+     "field": "cf_pluggable_transceivers",
+     "value": 72
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "step": 8,
+     "field": "ports_down",
+     "value": 8
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "step": 8,
+     "field": "cf_ports_down",
+     "value": 2
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "step": 8,
+     "field": "repair_at_faceplate",
+     "value": true
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "step": 9,
+     "field": "ports_down",
+     "value": 6
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "step": 9,
+     "field": "repair_at_faceplate",
+     "value": false
+    }
+   ],
+   "bridge": {
+    "text": {
+     "standard": "That is the NVIDIA layer from one connector to one megawatt. The Dell twins assemble these parts into systems: the course's GPU-server, liquid-loop and AI-factory modules are where this rack is powered, cooled and fed. Return to the course home to pick one.",
+     "novice": "That is NVIDIA's part of the story, from one plug to a whole megawatt. The Dell models build these parts into complete systems, and the main course shows how such a rack is powered, cooled and kept supplied with data. Go back to the course home to choose one."
+    },
+    "next": null
+   }
   }
  ],
  "tracks": [
@@ -5361,10 +8303,42 @@ window.COURSE = {
    ]
   },
   {
+   "id": "nvidia",
+   "title": "The NVIDIA stack",
+   "for": "Anyone who wants the GPU-software layer, from one card to one megawatt",
+   "time": "3 to 4 hours",
+   "steps": [
+    {
+     "module": "N1"
+    },
+    {
+     "module": "N2"
+    },
+    {
+     "module": "N3"
+    },
+    {
+     "module": "N4"
+    },
+    {
+     "module": "N5"
+    },
+    {
+     "module": "N6"
+    },
+    {
+     "module": "N7"
+    },
+    {
+     "module": "N8"
+    }
+   ]
+  },
+  {
    "id": "electives",
    "title": "Electives",
    "for": "Anyone who has finished a track",
-   "time": "10 to 15 minutes each",
+   "time": "10 to 30 minutes each",
    "steps": [
     {
      "module": "E1"
@@ -5386,6 +8360,30 @@ window.COURSE = {
     },
     {
      "module": "E7"
+    },
+    {
+     "module": "N1"
+    },
+    {
+     "module": "N2"
+    },
+    {
+     "module": "N3"
+    },
+    {
+     "module": "N4"
+    },
+    {
+     "module": "N5"
+    },
+    {
+     "module": "N6"
+    },
+    {
+     "module": "N7"
+    },
+    {
+     "module": "N8"
     }
    ]
   },

@@ -301,6 +301,23 @@ service document saying what is replaced when Grace's memory fails.
   GB200 superchips in an NVL72 rack. `DellPowerEdgeXE8812/` carries the Vera
   successor.
 
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `grace-lpddr5x-on-board` | `memory-on-the-module` | `cpu-a` | A Grace processor (the blue package at the bottom, lid off) with its LPDDR5X memory soldered in rows on both sides, and no DIMM slot anywhere. This Grace is on a GB200 compute board at COMPUTEX 2024, beside two Blackwell GPUs (top); the CPU-only Superchip this twin draws pairs two such processors and has no GPU. (Commons file "AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 09.png") | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia Grace", "Grace CPU Superchip", "Grace Hopper superchip" and the categories "NVIDIA Grace Hopper Superchip" and "NVIDIA GB200". No openly licensed still photograph of a Grace CPU Superchip module or of a Grace-only server was found (Commons has videos only); the photograph is a Grace processor on a GB200 board and is captioned as that.
+
 ## Layout
 
 ```
@@ -311,6 +328,6 @@ NvidiaGraceCPU/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, sto
 
 `leveling.py` is the shared file, byte for byte. The anatomy overview and all
 ten trace steps are authored at all five reading levels; the tour intro and
-its seven scripts at levels 1, 3 and 5. The only visual is the self-made,
-credited schematic `frontend/public/grace-memory-on-module.svg`; no product
-photos or logos ship.
+its seven scripts at levels 1, 3 and 5. The only drawing is the self-made,
+credited schematic `frontend/public/grace-memory-on-module.svg`. No NVIDIA
+product image or logo ships; the one photograph is listed under Photos.

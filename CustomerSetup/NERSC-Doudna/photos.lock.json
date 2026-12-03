@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "CustomerSetup/NERSC-Doudna",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "wang-hall-2016",
+      "illustrates": "photo strip on setup.html: the building that houses NERSC",
+      "caption": "Shyh Wang Hall at Lawrence Berkeley National Laboratory, the building that houses NERSC, at sunset in 2016. It shows the building, not Doudna, which was announced in 2025.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_391_009_010_(31308713210).jpg",
+        "commons_title": "File:U.S. Department of Energy - Science - 391 009 010 (31308713210).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/U.S._Department_of_Energy_-_Science_-_391_009_010_%2831308713210%29.jpg",
+        "original_author_source": "391 009 010",
+        "width": 7365,
+        "height": 4530,
+        "bytes": 2950352,
+        "mime": "image/jpeg",
+        "sha1": "c02e97c531a00c3da0cc0dd00a31e6853fade230",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/U.S._Department_of_Energy_-_Science_-_391_009_010_%2831308713210%29.jpg/1920px-U.S._Department_of_Energy_-_Science_-_391_009_010_%2831308713210%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "d89f051fd4a593ba2e7a5a7b086ac1373b4fb13e0791d852e227f920a56b3204"
+      },
+      "licence": {
+        "family": "pd",
+        "name": "Public domain",
+        "code": "pd",
+        "url": "https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_391_009_010_(31308713210).jpg",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_391_009_010_(31308713210).jpg"
+      },
+      "author": "U.S. Department of Energy from United States",
+      "credit": "U.S. Department of Energy from United States · Public domain · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "photos/wang-hall-2016-640.webp",
+          "url": "photos/wang-hall-2016-640.webp",
+          "width": 640,
+          "height": 394,
+          "bytes": 30526,
+          "sha256": "f15905403f1b1a882be822727202e195120ced94b40cebb5d68908c05013ab59"
+        },
+        {
+          "path": "photos/wang-hall-2016-1600.webp",
+          "url": "photos/wang-hall-2016-1600.webp",
+          "width": 1600,
+          "height": 984,
+          "bytes": 176142,
+          "sha256": "e8dc3a48679643d9551626a98b360c3f890c4b62bbf82a235adb64c4c4d30464"
+        }
+      ]
+    }
+  ]
+}

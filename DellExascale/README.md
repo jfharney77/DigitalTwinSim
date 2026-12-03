@@ -72,3 +72,7 @@ Lightning and Exascale material (see anatomy `sources`); the 6 TB/s, 6×
 and "fastest" figures are Dell's own claims and are labeled so in the UI.
 The PowerFlex block region is drawn but planned (it never lights). A real rack holds
 many more data servers than the four drawn.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

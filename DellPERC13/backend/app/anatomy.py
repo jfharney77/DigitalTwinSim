@@ -20,7 +20,14 @@ hop that never leaves the controller and never touches a drive.
 from __future__ import annotations
 
 from .leveling import L
-from .models import ControllerAnatomy, ControllerRegion, SourceLink, Stat
+from .models import ControllerAnatomy, ControllerRegion, SourceLink, Stat, Photo
+
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_PERC_4E_DC_BBU = Photo(
+    url="/photos/perc-4e-dc-bbu-1600.webp",
+    caption="A Dell PERC 4e/DC from 2004, a distant ancestor of PERC 13 and not the card this twin models. The cache memory sits on the daughterboard across the top, with a battery backup unit to hold it through a power cut; current PERCs save the cache to flash on stored energy instead.",
+    credit="© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 _UNIFIED = (
     "https://www.dell.com/support/manuals/en-ca/perc-h965i-mx/"
@@ -265,7 +272,7 @@ ANATOMY = ControllerAnatomy(
             ),
         ),
         ControllerRegion(
-            id="energy-pack", kind="energy", label="Energy pack",
+            id="energy-pack", photo=PHOTO_PERC_4E_DC_BBU, kind="energy", label="Energy pack",
             zone="controller",
             x=38, y=40, w=20, h=11,
             description=(

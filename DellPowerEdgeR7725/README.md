@@ -163,3 +163,7 @@ between two memory pools), `DellPowerEdgeR770/` (the Intel 2U sibling of this
 generation), `DellPowerEdgeR760Thermal/` (what 2U of this density costs in
 heat), `DellIDRAC/` (the controller that wakes first), `GPU/` (memory-bound
 regimes as a roofline).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

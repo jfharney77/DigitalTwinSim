@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomies } from "../api";
+import { PhotoKey } from "@twinsim/twin-ui";
 import { useLevel } from "../level";
 import { AnatomyView, KIND_STYLE } from "./AnatomyView";
 import type { Anatomy, Photo, RegionKind } from "../types";
@@ -48,6 +49,9 @@ export function AnatomyPage() {
   const [regionId, setRegionId] = useState<string | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // PhotoKey: the part pointed at or focused on the photo. A part hovered in
+  // the drawing wins, so each view always answers the other.
+  const [keyId, setKeyId] = useState<string | null>(null);
   const level = useLevel();
 
   const onHover = useCallback((id: string | null, x: number, y: number) => {
@@ -108,20 +112,41 @@ export function AnatomyPage() {
         )}
         {anatomy && (
           <div className="an-card">
-            {/* The real thing first: the service photo the floorplan is
-                traced from. Credit always rendered. */}
-            {anatomy.photo && <PhotoCard photo={anatomy.photo} hero />}
-            <AnatomyView
-              anatomy={anatomy}
-              selected={regionId}
-              onSelect={setRegionId}
-              onHover={onHover}
-            />
+            {/* The real thing beside the drawing: the service photo the
+                floorplan is traced from, as a key to it. Credit always
+                rendered (PhotoKey does it). */}
+            {anatomy.photo ? (
+              <PhotoKey
+                photo={anatomy.photo}
+                regions={anatomy.regions}
+                activeId={hover?.id ?? keyId}
+                onActive={setKeyId}
+                onSelect={setRegionId}
+              >
+                <AnatomyView
+                  anatomy={anatomy}
+                  selected={regionId}
+                  highlighted={keyId}
+                  onSelect={setRegionId}
+                  onHover={onHover}
+                />
+              </PhotoKey>
+            ) : (
+              <AnatomyView
+                anatomy={anatomy}
+                selected={regionId}
+                onSelect={setRegionId}
+                onHover={onHover}
+              />
+            )}
             <div className="mini an-hint">
-              Hover a block to see what it is; click to pin its details. The
+              Hover a block to see what it is; click to pin its details.
+              Parts that can be picked out in the photo are outlined on it:
+              point at one there, or at its block here, and the other view
+              marks the same part. The
               floorplan is a stylized view with the bottom cover off — fans and
               DC-in along the hinge edge at the top, battery across the bottom
-              third — matching the photo above, not drawn to the millimeter.
+              third — matching the photo beside it, not drawn to the millimeter.
             </div>
           </div>
         )}

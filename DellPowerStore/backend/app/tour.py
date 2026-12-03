@@ -46,6 +46,16 @@ _CANISTER = 1
 _LINK = 2
 
 
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them. An empty tuple is a picture of the
+#: machine as a whole, shown only on a step that lights nothing
+#: (``twinkit.testing.assert_tour_invariants``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "front": ("drive-bay", "nvram"),
+    "io-module": ("embedded-a", "embedded-b", "iomod-a1", "iomod-a2", "iomod-b1", "iomod-b2"),
+}
+
+
 def layer_map(anatomy: ChassisAnatomy) -> dict[str, int]:
     """Every region's layer, derived from its kind so a new region lands
     somewhere sensible without an edit here."""

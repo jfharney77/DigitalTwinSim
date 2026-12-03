@@ -56,9 +56,14 @@ def test_every_kind_is_exercised_exactly_once():
     assert set(PATH) | set(OFF_PATH) == set(BY_ID)
 
 
-def test_no_photos_and_sources_present():
+def test_photos_are_local_and_credited_and_sources_present():
     assert ANATOMY.photo is None
-    assert all(r.photo is None for r in ANATOMY.regions)
+    # Region photographs come through the image pipeline (images.json,
+    # photos.lock.json): local files, always credited.
+    for r in ANATOMY.regions:
+        if r.photo is not None:
+            assert r.photo.url.startswith("/photos/"), r.id
+            assert r.photo.credit.strip(), r.id
     assert len(ANATOMY.sources) >= 4
     assert all(s.url.startswith("https://") for s in ANATOMY.sources)
 

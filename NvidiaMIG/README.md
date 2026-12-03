@@ -248,3 +248,24 @@ records the outcome per source and `sources.json` the claims each carries.
 - `DellPowerEdgeXE9680/` — the server that holds eight of these GPUs.
 - `NvidiaRunAI/` — the sibling twin on fractional scheduling, the software
   answer to stranded capacity.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `h100-card` | `what-stays-shared` | `heatsink` | An NVIDIA H100 PCIe card, the GPU this twin slices. MIG divides what is on the die under the shroud. The heatsink that fills the card and the PCIe edge connector at the bottom are one each, and every instance shares them. (Commons file "NVIDIA H100 (极客湾Geekerwan) 018.png") | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia H100", "Nvidia A100 GPU" and the categories "NVIDIA HGX H100" and "Nvidia". The H100 is the part this twin slices.
+
+Looked at and declined (also under `declined` in `images.json`):
+
+- "Nvidia Tesla A100.png": Commons tags it CC BY-SA 4.0, but the stated author is Nvidia, the stated source is an nvidia.com marketing page, and the permission field is empty. Nothing shows NVIDIA released it under that licence (GPU/images.json declines it for the same reason).

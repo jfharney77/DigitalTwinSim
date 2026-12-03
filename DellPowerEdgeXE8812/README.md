@@ -99,3 +99,7 @@ term deleted), `PhysicsCDU/` (the coolant plant), `DellPowerEdgeXE9712/`
 box whose fans light the moment its GPUs wake), `DellQuantumX800/` (the
 fabric at Doudna), `DellIDRAC/` (the controller that gates power on flow),
 and `DellExascale/` (where the data lives).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

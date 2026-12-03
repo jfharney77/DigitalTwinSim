@@ -984,6 +984,62 @@ def test_modules_and_tracks_consistent():
         _fail(problems)
 
 
+def test_bridge_pointers_name_real_modules():
+    """`bridge.also` is a one-line pointer from a module to another outside its
+    own line of march (a core module to the NVIDIA track, say). Each names a
+    real module other than itself, in both registers, and learn.js renders it."""
+    problems = []
+    known = {m["id"] for m in modules()}
+    seen = 0
+    for m in modules():
+        for a in m["bridge"].get("also", []):
+            seen += 1
+            if a.get("module") not in known or a.get("module") == m["id"]:
+                problems.append(f"{m['id']}: bridge.also points at {a.get('module')!r}")
+            v = a.get("text")
+            if not isinstance(v, dict) or not v.get("standard") or not v.get("novice") or v["standard"] == v["novice"]:
+                problems.append(f"{m['id']}: bridge.also text needs two distinct registers")
+    if seen and "bridge.also" not in (LEARN / "learn.js").read_text():
+        problems.append("learn.js does not render bridge.also")
+    if problems:
+        _fail(problems)
+
+
+def test_compose_entries_name_real_chains():
+    """A module may send the reader to the compose app as an ordinary entry
+    (a `root` link). The chain and couplings it names in prose are carried as
+    data too (`chain`, `couplings`), pinned against compose/, and have to be
+    the ones the prose actually names, title included."""
+    problems = []
+    presets = (ROOT / "compose" / "presets.py").read_text()
+    for m, e in entries():
+        if e["twin"] != "compose":
+            continue
+        chain, ids = e.get("chain"), e.get("couplings", [])
+        if not chain or not ids:
+            problems.append(f"{m['id']}: a compose entry names its chain and couplings")
+            continue
+        TALLY["compose: chain and coupling ids named from a module entry"] += 1 + len(ids)
+        if chain not in chain_ids():
+            problems.append(f"{m['id']}: chain {chain} is not a preset chain in compose/presets.py")
+        for cid in ids:
+            if cid not in coupling_ids():
+                problems.append(f"{m['id']}: coupling {cid} is not in compose/catalog.py")
+        title = re.search(rf'id="{re.escape(chain)}", title="([^"]+)"', presets)
+        prose = [t for t in texts(e.get("note", ""))]
+        hows = [t for link in e["links"] for t in texts(link.get("how", ""))]
+        for register in prose:
+            for name in [chain] + ids:
+                if name not in register:
+                    problems.append(f"{m['id']}: the compose note does not name {name} in both registers")
+        if not title:
+            problems.append(f"{m['id']}: no title found for chain {chain}")
+        elif not all(title.group(1) in h for h in hows if h):
+            problems.append(f"{m['id']}: the compose how-to must name the chain by its title, {title.group(1)!r}")
+    if problems:
+        _fail(problems)
+
+
 def test_every_module_has_the_contract():
     """Predict with at least three options and a valid answer, evidence and
     a cite; two to four checks, each with a cite; both reading registers on

@@ -30,6 +30,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -69,6 +70,26 @@ def layer_map(anatomy: FabricAnatomy) -> dict[str, int]:
         return _OUTSIDE
 
     return {r.id: layer(r.kind) for r in anatomy.regions}
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "fc-sfp-transceiver": ("blade-hosts", "blade-storage"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="fc-sfp-transceiver",
+            url="/photos/fc-sfp-transceiver-1600.webp",
+            caption="A generic Fibre Channel SFP+ optical transceiver (a QLogic-branded 16 Gb/s part, not Dell's). Every port on a director's port blade takes a module like this one, and the fibre plugs into the module.",
+            credit="Antonio Kless · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: FabricAnatomy) -> Tour:
@@ -120,6 +141,7 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
         ),
         TourStep(
             id="the-director-wakes",
+            photo_id="fc-sfp-transceiver",
             title="The director boots and tests itself",
             script=L(
                 novice=(
@@ -444,7 +466,7 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
             expert="Narrated FLOGI-to-I/O walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

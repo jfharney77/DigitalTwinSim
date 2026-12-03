@@ -172,7 +172,12 @@ def test_photo_is_local_and_credited():
     for p in photos:
         assert p.url.startswith("/") and "//" not in p.url
         assert p.credit.strip()
-        assert "not a Dell" in p.credit
+        if p.url.startswith("/photos/"):
+            # a licensed photograph of a generic part, locked in
+            # photos.lock.json; the caption says it is not Dell's
+            assert "not Dell's" in p.caption
+        else:
+            assert "not a Dell" in p.credit
 
 
 def test_sources_and_stats_present():

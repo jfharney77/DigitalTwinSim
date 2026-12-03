@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "jetson-agx-orin-devkit",
+      "commons": "File:NVidia Jetson Orin AGX.png",
+      "illustrates": "the module regions (gpu, cpu, lpddr5x), as the previous generation packaged them",
+      "caption": "Not Thor: the Jetson AGX Orin Developer Kit, the generation before, with its box. The module with the processor, GPU and memory is inside, under the finned heatsink. No openly licensed photograph of the Jetson AGX Thor kit was found."
+    }
+  ]
+}

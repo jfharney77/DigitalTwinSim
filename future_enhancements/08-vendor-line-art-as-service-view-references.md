@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built for one twin 2026-12-03 — `DellPowerStore` shows front and rear line drawings as tabs in `PhotoKey`, redrawn from Figures 1 and 5 of the PowerStore Hardware Information Guide, which was opened as a PDF. `assets/line_art_requests.md` lists the figures and holds the request text. **The request has not been sent** and no permissions contact is confirmed. No redraw ships for the R760 or the Alienware: Dell's site refused their manuals (HTTP 403), so nobody has seen the figures a redraw would follow.
 
 ## Problem
 

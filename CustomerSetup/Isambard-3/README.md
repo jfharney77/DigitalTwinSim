@@ -39,6 +39,22 @@ Twins referenced by the drawing (frontend ports — start each with its `scripts
 | Cray ClusterStor E1000 (Lustre) | `DellExascale/` | 5184 | representative |
 | Air cooling, node and datacentre | `DellPowerEdgeR760Thermal/` | 5203 | representative |
 
+## Photos
+
+Fetched by the licensed-image pipeline (`docs/IMAGE_PIPELINE.md`) from `images.json` into
+`photos/`; `photos.lock.json` records each source, licence and credit. Captions say what a
+photo shows and when, and what it does not show.
+
+- `photos/national-composites-centre-2017-1600.webp`: The National Composites Centre on the Bristol and Bath Science Park, in April 2017. Isambard 3's modular data centre was put on this site years later and is not in the picture.
+  Credit: Rwendland · CC BY-SA 4.0 · Wikimedia Commons
+  Licence: CC BY-SA 4.0. Source: <https://commons.wikimedia.org/wiki/File:National_Composites_Centre,_from_north-east.jpg>
+
+Looked at and not used (recorded under `declined` in `images.json`):
+
+- Declined, <https://bristol.ac.uk/news/2024/november/gw4-isambard-3.html> (checked 2026-11-30): The University of Bristol's photo "Isambard 3 Data Centre" ("Image credit: Christy Nunns") is the real machine room, but the page footer reads "Copyright © 2026 University of Bristol. All rights reserved." and states no reuse licence. Needs the university's permission.
+
+<!-- photos:end -->
+
 Sources:
 - https://cug.org/proceedings/cug2025_proceedings/includes/files/pap139s2-file1.pdf
 - https://nvidianews.nvidia.com/news/nvidia-grace-drives-wave-of-new-energy-efficient-arm-supercomputers

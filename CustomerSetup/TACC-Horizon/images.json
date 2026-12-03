@@ -1,0 +1,40 @@
+{
+  "images": [
+    {
+      "id": "frontera-aisle",
+      "source_page": "https://www.eurekalert.org/multimedia/972409",
+      "file_url": "https://mediasvc.eurekalert.org/Api/v1/Multimedia/543847d5-96ae-427f-8314-5202fbf80ece/Rendition/low-res/Content/Public",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "licence_page": "https://www.eurekalert.org/multimedia/972409",
+      "author": "Texas Advanced Computing Center (TACC)",
+      "credit": "Texas Advanced Computing Center (TACC) · public domain, as stated on its EurekAlert! listing",
+      "illustrates": "photo strip on setup.html: Horizon's predecessor at TACC",
+      "caption": "An aisle of Frontera, the Dell system that was TACC's flagship before Horizon, in a photo TACC released in January 2023. It is the predecessor at the same centre, not Horizon."
+    }
+  ],
+  "declined": [
+    {
+      "commons": "File:20250808 144834 TACC main building.jpg",
+      "reason": "CC0, but the wrong TACC: the Commons page describes the Taiwan Advanced Composite Center in Taichung. The same goes for the uploader's other three 'TACC' files of 2025-08-08 (sign, main gate, welcome sign).",
+      "checked": "2026-11-30"
+    },
+    {
+      "commons": "File:TACC Visualization Lab (9807741915).jpg",
+      "reason": "CC BY-SA 2.0 and genuinely TACC, but it shows a wall of displays in TACC's visualization lab in 2013, not a machine room and not Horizon. It would stand in for the deployment without showing it.",
+      "checked": "2026-11-30"
+    },
+    {
+      "source_page": "https://www.eurekalert.org/multimedia/1002271",
+      "file_url": "https://www.eurekalert.org/multimedia/1002271",
+      "reason": "TACC's photo \"Scientists tour the data center with TACC's Frontera supercomputer. Credit: TACC.\" The listing reads \"Usage Restrictions: none\" and \"License: Original content\". That is not a public-domain dedication or a Creative Commons licence, so the allow-list has no family for it. The same wording is on TACC's other EurekAlert! listings checked (994141 Frontera, 1057541 TACC supercomputers, 1085032, 1106101 and 1118207 Stampede3, 1126117 Stampede3 and Lonestar6, 1088516 Lonestar6 and Corral). Only listing 972409 says \"Public Domain\", and that one is used. The owner can ask TACC (communications@tacc.utexas.edu) for a licence statement on the others.",
+      "checked": "2026-11-30"
+    },
+    {
+      "source_page": "https://tacc.utexas.edu/news/brand-and-media-toolkit/",
+      "file_url": "https://tacc.utexas.edu/news/brand-and-media-toolkit/",
+      "reason": "TACC's Brand and Media Toolkit returned HTTP 403 to every fetch, so its terms were not read. Nothing is taken from a source whose terms were not read.",
+      "checked": "2026-11-30"
+    }
+  ]
+}

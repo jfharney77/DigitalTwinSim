@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "h100-card-side",
+   "caption": "An NVIDIA H100 PCIe card, a data-centre GPU with 80 GB of memory. An example of what a NIM container finds when it inspects its host at startup; the twin itself names no GPU model.",
+   "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/h100-card-side-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:NVIDIA H100 (极客湾Geekerwan) 010.png"
+   }
+  }
+ ]
+}

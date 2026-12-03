@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "directory": "NvidiaConnectX8",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "connectx3-card",
+      "illustrates": "the nic-a region (an early adapter of the same product line)",
+      "caption": "Not a ConnectX-8: a Mellanox ConnectX-3 adapter (model CX311A, one 10 Gb/s port), an ancestor five generations back in the same line, from before NVIDIA bought Mellanox. The shape of the job is unchanged: a PCIe edge connector on one side, a cage for the cable on the other, one chip under the heatsink between them.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Mellanox_CX311A_1_2024-02-29.jpeg",
+        "commons_title": "File:Mellanox CX311A 1 2024-02-29.jpeg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Mellanox_CX311A_1_2024-02-29.jpeg",
+        "original_author_source": "Own work",
+        "width": 3024,
+        "height": 4032,
+        "bytes": 7875267,
+        "mime": "image/jpeg",
+        "sha1": "f59f7ee3e22960a86e3c8cbfc5d17635e09d7ede",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Mellanox_CX311A_1_2024-02-29.jpeg/1920px-Mellanox_CX311A_1_2024-02-29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "abcddd2636724e21751887b745dcc2b532dd4073f77e1dbac92918e514f2f615"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Mellanox_CX311A_1_2024-02-29.jpeg"
+      },
+      "author": "Fastily",
+      "credit": "Fastily · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/connectx3-card-640.webp",
+          "url": "/photos/connectx3-card-640.webp",
+          "width": 640,
+          "height": 853,
+          "bytes": 134078,
+          "sha256": "13b11efec6eeaff22e6b6cc46a8d35f0d3f1ebeea02f6102786c3cddfe337b62"
+        },
+        {
+          "path": "frontend/public/photos/connectx3-card-1600.webp",
+          "url": "/photos/connectx3-card-1600.webp",
+          "width": 1600,
+          "height": 2133,
+          "bytes": 688414,
+          "sha256": "71c96da346d65555a52c5230bdb2750379a8c31128c4476cedfb8afb889b4af3"
+        }
+      ]
+    },
+    {
+      "id": "connectx7-ports-dgx-spark",
+      "illustrates": "the nic-a and wire regions (the previous generation's ports, where the cable leaves)",
+      "caption": "Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two wide cages on the right are the QSFP ports of its built-in ConnectX-7, the generation before. A cable between two cages like these is the link this twin's transfer crosses.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_rear_ports_dllu.jpg",
+        "commons_title": "File:Nvidia DGX Spark rear ports dllu.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Nvidia_DGX_Spark_rear_ports_dllu.jpg",
+        "original_author_source": "Own work",
+        "width": 10752,
+        "height": 6048,
+        "bytes": 15198001,
+        "mime": "image/jpeg",
+        "sha1": "b01a89563f6792e18279db7a0487fa881e3b7959",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Nvidia_DGX_Spark_rear_ports_dllu.jpg/1920px-Nvidia_DGX_Spark_rear_ports_dllu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "f55e1f1871e1769785dd73fcb99eb6be3b5d54bec8f97d1f7c334d8307720113"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_rear_ports_dllu.jpg"
+      },
+      "author": "Daniel Lu (User:dllu)",
+      "credit": "Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/connectx7-ports-dgx-spark-640.webp",
+          "url": "/photos/connectx7-ports-dgx-spark-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 26432,
+          "sha256": "2183185516295ea0e46a427957d717ac9b0d9cd1a5812ea3ec41b770bcacefc4"
+        },
+        {
+          "path": "frontend/public/photos/connectx7-ports-dgx-spark-1600.webp",
+          "url": "/photos/connectx7-ports-dgx-spark-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 153822,
+          "sha256": "b7864634adc4d17edd9fc3f229f3bc8430527ea0beb91ca251ec3410f4fb0496"
+        }
+      ]
+    }
+  ]
+}

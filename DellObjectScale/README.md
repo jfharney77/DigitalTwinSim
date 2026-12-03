@@ -249,3 +249,7 @@ be. The four URLs in `initial_spec.md` were not re-opened.
 - `PhysicsStorage/` — ObjectScale is one of its product personalities.
 - `DellPowerProtect/`, `DellCloudIQ/`, and the unbuilt `DellAIDataPlatform/`
   spec are also named in the copy.
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

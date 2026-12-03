@@ -1,0 +1,31 @@
+{
+ "images": [
+  {
+   "id": "wang-hall-2016",
+   "commons": "File:U.S. Department of Energy - Science - 391 009 010 (31308713210).jpg",
+   "illustrates": "photo strip on setup.html: the building that houses NERSC",
+   "caption": "Shyh Wang Hall at Lawrence Berkeley National Laboratory, the building that houses NERSC, at sunset in 2016. It shows the building, not Doudna, which was announced in 2025."
+  }
+ ],
+ "notes": [
+  "wang-hall-2016: the US Department of Energy published this on its own Flickr account as a 'United States government work' (https://www.flickr.com/photos/departmentofenergy/31308713210), and Commons carries it as PD US DOE after a Flickr licence review. No photographer is named. If a Berkeley Lab employee took it, the lab's own terms, not DOE's, would normally apply; DOE's statement is what this entry relies on."
+ ],
+ "declined": [
+  {
+   "source_page": "https://www.lbl.gov/terms-and-conditions/",
+   "file_url": "https://photos.lbl.gov/",
+   "reason": "Berkeley Lab's own photo archive and news pages (photos of Perlmutter and of the Doudna early-access system). The lab is run by the University of California, so its photographs are not US-government works by default; the terms page returned HTTP 403 to every fetch, so the terms were not read. Nothing is taken from a source whose terms were not read. The owner can ask Berkeley Lab Strategic Communications for permission.",
+   "checked": "2026-11-30"
+  },
+  {
+   "commons": "File:U.S. Department of Energy - Science - 391 007 010 (31565807901).jpg",
+   "reason": "Public domain (US DOE Flickr), but it shows the Edison system in 2013 at the Oakland Scientific Facility, NERSC's former building, not the Berkeley site. A predecessor at a different site is not shown as this deployment.",
+   "checked": "2026-11-30"
+  },
+  {
+   "commons": "File:Front of server racks at NERSC.jpg",
+   "reason": "CC0, but taken in 2011 at the Oakland Scientific Facility, which NERSC left in 2015. Same reason for the rest of Derrick Coetzee's 2011 NERSC set on Commons.",
+   "checked": "2026-11-30"
+  }
+ ]
+}

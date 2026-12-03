@@ -46,10 +46,9 @@ p.lede { margin: 12px 0 0; max-width: 78ch; color: var(--dell-muted); line-heigh
   display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 16px; margin-top: 24px;
 }
-.photos.single { grid-template-columns: minmax(0, 520px); }
 .photo { margin: 0; background: #fff; border-radius: 8px; overflow: hidden;
   display: flex; flex-direction: column; }
-.photo a { display: block; background: var(--dell-border); }
+.photo > a { display: block; background: var(--dell-border); }
 .photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .photo figcaption { padding: 10px 14px 12px; font-size: 14px; line-height: 1.45; }
 .photo .photo-caption { display: block; color: var(--dell-text); }
@@ -57,8 +56,18 @@ p.lede { margin: 12px 0 0; max-width: 78ch; color: var(--dell-muted); line-heigh
   color: var(--dell-muted); overflow-wrap: anywhere; }
 p.photos-none { margin-top: 20px; max-width: 78ch; font-size: 14px;
   color: var(--dell-muted); line-height: 1.5; }
-@media (max-width: 560px) {
-  .photos, .photos.single { grid-template-columns: 1fr; }
+/* One photo: picture on the left, caption beside it, so the row is not half empty. */
+.photos.single { grid-template-columns: minmax(0, 1fr); }
+.photos.single .photo { flex-direction: row; }
+.photos.single .photo > a { flex: 0 0 min(520px, 55%); }
+.photos.single .photo img { height: 100%; }
+.photos.single .photo figcaption { align-self: center; padding: 16px 24px; max-width: 52ch; }
+@media (max-width: 700px) {
+  .photos { grid-template-columns: 1fr; }
+  .photos.single .photo { flex-direction: column; }
+  .photos.single .photo > a { flex: none; }
+  .photos.single .photo img { height: auto; }
+  .photos.single .photo figcaption { align-self: auto; padding: 10px 14px 12px; }
 }
 
 .diagram { background: var(--bg); border-radius: 8px; margin-top: 24px; padding: 18px; }

@@ -27,6 +27,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -39,6 +40,31 @@ from .models import GpuAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "sliced-in-hardware"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="h100-card",
+        url="/photos/h100-card-1600.webp",
+        caption=(
+            "An NVIDIA H100 PCIe card, the GPU this twin slices. MIG divides what"
+            " is on the die under the shroud. The heatsink that fills the card "
+            "and the PCIe edge connector at the bottom are one each, and every "
+            "instance shares them."
+        ),
+        credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "h100-card": ["heatsink", "host-link"],
+}
 
 _SHARED = 0
 _MEMORY = 1
@@ -147,6 +173,7 @@ def build_tour(anatomy: GpuAnatomy) -> Tour:
             layer_reveal=_SHARED,
             trace_cursor=1,
             duration_ms=28_000,
+            photo_id="h100-card",
         ),
         TourStep(
             id="the-ledger-closes",
@@ -413,7 +440,7 @@ def build_tour(anatomy: GpuAnatomy) -> Tour:
             expert="Narrated MIG isolation walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

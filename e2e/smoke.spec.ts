@@ -59,6 +59,16 @@ function collect(page: Page, ignoreApi: RegExp[]) {
       problems.push(`api ${res.status()}: ${res.request().method()} ${url}`);
     }
   });
+  // Nothing is hotlinked: every image a page shows is a file the site serves
+  // itself (docs/IMAGE_PIPELINE.md). An image asked of any other host fails the route.
+  page.on("request", (req) => {
+    if (req.resourceType() !== "image") return;
+    const url = req.url();
+    if (!/^https?:/i.test(url)) return; // data: and blob: never leave the page
+    let pageHost = "";
+    try { pageHost = new URL(page.url()).host; } catch { /* about:blank before the first navigation */ }
+    if (pageHost && new URL(url).host !== pageHost) problems.push(`third-party image request: ${url}`);
+  });
   page.on("requestfailed", (req) => {
     const url = req.url();
     const why = req.failure()?.errorText ?? "failed";

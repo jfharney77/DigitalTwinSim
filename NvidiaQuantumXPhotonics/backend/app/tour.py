@@ -26,6 +26,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -38,6 +39,57 @@ from .models import SwitchAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "transceiver-deleted"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="quantum-x800-opened",
+        url="/photos/quantum-x800-opened-1600.webp",
+        caption=(
+            "Not the co-packaged switch: an NVIDIA Quantum-X800 InfiniBand switch"
+            " of the pluggable generation, opened at COMPUTEX 2024. Blue cable "
+            "bundles carry the signals between the switch chips (under the square"
+            " frames) and the transceiver cages at the faceplate on the left. "
+            "Co-packaged optics shortens that electrical run to the width of a "
+            "package."
+        ),
+        credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+    ),
+    TourPhoto(
+        id="qsfp-opened",
+        url="/photos/qsfp-opened-1600.webp",
+        caption=(
+            "A pluggable optical module with its shell off: a 40 Gb/s QSFP cable "
+            "end, far slower than this switch's ports but the same idea. The gold"
+            " edge contacts plug into a faceplate cage; the small board converts "
+            "between electrical signals and light for the fibres. This is the "
+            "part a co-packaged switch deletes."
+        ),
+        credit="Dragon Sully · CC0 · Wikimedia Commons",
+    ),
+    TourPhoto(
+        id="mtp-connector",
+        url="/photos/mtp-connector-1280.webp",
+        caption=(
+            "An MPO fibre connector (US Conec's MTP brand; this one holds 8 "
+            "fibres, the switch's hold 12). With no transceiver cages, connectors"
+            " of this kind are what the faceplate carries."
+        ),
+        credit="Kirnehkrib · CC BY-SA 3.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "quantum-x800-opened": ["asic", "ghost-trace"],
+    "qsfp-opened": ["ghost-cages"],
+    "mtp-connector": ["mpo"],
+}
 
 _CHASSIS = 0
 _PATH = 1
@@ -183,6 +235,7 @@ def build_tour(anatomy: SwitchAnatomy) -> Tour:
             layer_reveal=_PATH,
             trace_cursor=3,
             duration_ms=28_000,
+            photo_id="quantum-x800-opened",
         ),
         TourStep(
             id="a-ring-not-a-dsp",
@@ -257,6 +310,7 @@ def build_tour(anatomy: SwitchAnatomy) -> Tour:
             layer_reveal=_PATH,
             trace_cursor=5,
             duration_ms=36_000,
+            photo_id="qsfp-opened",
         ),
         TourStep(
             id="the-ledger",
@@ -332,6 +386,7 @@ def build_tour(anatomy: SwitchAnatomy) -> Tour:
             layer_reveal=_PATH,
             trace_cursor=8,
             duration_ms=26_000,
+            photo_id="mtp-connector",
         ),
         TourStep(
             id="the-engine-is-out-of-reach",
@@ -434,7 +489,7 @@ def build_tour(anatomy: SwitchAnatomy) -> Tour:
             expert="Narrated lane walk-through: CPO path, ledger, two faults. Pause to explore.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

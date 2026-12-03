@@ -48,6 +48,20 @@
       "text": ["Controller nodes", "Drive slots", "PowerStore 5200T base enclosure"]
     },
     {
+      "hash": "#anatomy",
+      "name": "anatomy-photo-key",
+      "svg": true,
+      "visible": [".pk-photo img", ".pk-photo figcaption", ".pk-credit", ".pk-hotspot >> nth=0", ".pk-schematic svg"],
+      "text": ["Dell Technologies product image", "Point at a part in the photo or the diagram"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy-line-art",
+      "svg": true,
+      "visible": [".pk-tabs [role='tab'] >> nth=0", "button[role='tab']:text-is('Rear, drawn')", ".pk-credit"],
+      "play": { "click": "button[role='tab']:text-is('Rear, drawn')", "watch": ".pk-photo figcaption", "times": 1 }
+    },
+    {
       "hash": "#anatomy/cpu-a",
       "name": "anatomy-cpu-a",
       "svg": true,

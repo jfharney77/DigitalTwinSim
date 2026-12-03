@@ -176,9 +176,15 @@ def test_four_identical_drives_in_one_column():
     assert backplane.y <= ys[0] and ys[-1] + first.h <= backplane.y + backplane.h
 
 
-def test_no_product_photos_ship():
+def test_only_licensed_credited_photos_ship():
+    """The map as a whole carries no photo. A region may carry a licensed
+    photograph: a local file under /photos/ with a caption and a credit (the
+    lock and the licence are checked in twinkit/tests/test_images.py)."""
     assert ANATOMY.photo is None
-    assert all(r.photo is None for r in ANATOMY.regions)
+    for r in ANATOMY.regions:
+        if r.photo is not None:
+            assert r.photo.url.startswith("/photos/"), r.id
+            assert r.photo.caption.strip() and r.photo.credit.strip(), r.id
 
 
 def test_stats_and_sources_nonempty():

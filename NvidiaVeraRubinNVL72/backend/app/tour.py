@@ -28,6 +28,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -40,6 +41,43 @@ from .models import BACKBONE_KINDS, OUTSIDE_KINDS, TrayAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "tray-without-cables"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="gb200-tray-cables",
+        url="/photos/gb200-tray-cables-1600.webp",
+        caption=(
+            "Not a Vera Rubin tray: a GB200 NVL72 compute tray, the generation "
+            "before, opened at COMPUTEX 2024. Braided cable bundles run from the "
+            "processor boards across the tray. Vera Rubin's midplane replaces "
+            "runs like these with a printed circuit board."
+        ),
+        credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+    ),
+    TourPhoto(
+        id="gb200-nvl72-rack",
+        url="/photos/gb200-nvl72-rack-1280.webp",
+        caption=(
+            "Not a Vera Rubin rack: a GB200 NVL72 rack, the generation before, "
+            "seen from the front. Compute trays sit above and below a block of "
+            "NVLink switch trays; a Vera Rubin NVL72 tray slides into a rack of "
+            "the same kind and meets its spine, coolant and busbar at the back."
+        ),
+        credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "gb200-tray-cables": ["midplane"],
+    "gb200-nvl72-rack": ["rack-spine", "rack-coolant", "rack-busbar"],
+}
 
 _OUTSIDE = 0
 _MODULES = 1
@@ -163,6 +201,7 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
             layer_reveal=_BACKBONE,
             trace_cursor=1,
             duration_ms=26_000,
+            photo_id="gb200-tray-cables",
         ),
         TourStep(
             id="modules-slide-home",
@@ -301,6 +340,7 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
             layer_reveal=_BACKBONE,
             trace_cursor=6,
             duration_ms=28_000,
+            photo_id="gb200-nvl72-rack",
         ),
         TourStep(
             id="cables-on-the-outside",
@@ -496,7 +536,7 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
             expert="Narrated tray assembly and service. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

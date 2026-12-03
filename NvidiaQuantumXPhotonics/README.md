@@ -254,3 +254,22 @@ twin cites GCN.
   coolant loop; that twin follows the coolant, this one the light.
 - `DellPowerSwitchZ9964F/` — radix and tier count; its link-end arithmetic
   counts the modules a pluggable fabric spends between switches.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `quantum-x800-opened` | `half-an-inch-of-copper` | `ghost-trace` | Not the co-packaged switch: an NVIDIA Quantum-X800 InfiniBand switch of the pluggable generation, opened at COMPUTEX 2024. Blue cable bundles carry the signals between the switch chips (under the square frames) and the transceiver cages at the faceplate on the left. Co-packaged optics shortens that electrical run to the width of a package. (Commons file "AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 11.png") | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons |
+| `qsfp-opened` | `transceiver-deleted` | `ghost-cages` | A pluggable optical module with its shell off: a 40 Gb/s QSFP cable end, far slower than this switch's ports but the same idea. The gold edge contacts plug into a faceplate cage; the small board converts between electrical signals and light for the fibres. This is the part a co-packaged switch deletes. (Commons file "Disassembled QSFP transciever.jpg") | Dragon Sully · CC0 · Wikimedia Commons |
+| `mtp-connector` | `a-laser-is-a-faceplate-job` | `mpo` | An MPO fibre connector (US Conec's MTP brand; this one holds 8 fibres, the switch's hold 12). With no transceiver cages, connectors of this kind are what the faceplate carries. (Commons file "MTP-Connector.jpg") | Kirnehkrib · CC BY-SA 3.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "co-packaged optics", "Nvidia photonics switch", "silicon photonics", "Ethernet switch co-packaged", "OSFP", "QSFP transceiver", "QSFP-DD", "MPO connector fiber" and the category "NVIDIA Quantum-X800". No photograph of a Quantum-X Photonics or Spectrum-X Photonics switch was found; the three photographs show the pluggable generation, a pluggable module and a fibre connector, and are captioned as those.

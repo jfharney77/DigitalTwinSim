@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — GPU's photos are local and locked and its test forbids hotlinks; fifteen NVIDIA twins and the XE9680, XE9685L and XE9712 carry locked images, and every accelerator README records what was found. `e2e/smoke.spec.ts` fails any route, hosted or not, that asks another host for an image, and `e2e/static_pages.check.mjs` does the same for the index, the course and every customer-setup page. Both pass on a hosted build of four twins (GPU, PowerStore, PERC 13, Grace CPU) and all ten customer-setup pages; the full 109-twin hosted build has not been swept.
 
 ## Problem
 

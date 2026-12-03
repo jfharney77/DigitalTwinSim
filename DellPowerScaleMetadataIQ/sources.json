@@ -1,5 +1,16 @@
 [
  {
+  "url": "https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg",
+  "label": null,
+  "publisher": "commons.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://infohub.delltechnologies.com/en-au/l/data-protection-with-dell-powerscale-snapshotiq/changelist-job-and-snapshots",
   "label": "Dell Info Hub — Data Protection with PowerScale SnapshotIQ: the changelist job and snapshots (read as a search excerpt)",
   "publisher": "infohub.delltechnologies.com",

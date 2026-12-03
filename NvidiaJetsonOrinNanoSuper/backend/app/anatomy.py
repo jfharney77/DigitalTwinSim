@@ -23,7 +23,23 @@ region that does, because it is one pool; no mode makes it bigger.
 from __future__ import annotations
 
 from .leveling import L
-from .models import KitAnatomy, KitRegion, SourceLink, Stat
+from .models import Photo, KitAnatomy, KitRegion, SourceLink, Stat
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_ORIN_NX_MODULE = Photo(
+    url="/photos/orin-nx-module-1600.webp",
+    caption=(
+        "A Jetson Orin NX module in its edge socket on another maker's "
+        "carrier board, at Computex 2025. It is the Orin Nano's sibling, not "
+        "the Orin Nano itself: the same module format and the same Orin "
+        "family of chips. Processor, graphics and memory are all on this one "
+        "small board, which is why a power mode is a software setting."
+    ),
+    credit="4300streetcar · CC BY 4.0 · Wikimedia Commons",
+)
 
 ANATOMY = KitAnatomy(
     id="jetson-orin-nano-super-devkit",
@@ -256,6 +272,7 @@ ANATOMY = KitAnatomy(
         # ---- Hardware: the Jetson Orin Nano 8GB module --------------------
         KitRegion(
             id="cpu", kind="cpu", label="CPU · 6 x Cortex-A78AE", zone="module",
+            photo=PHOTO_ORIN_NX_MODULE,
             x=40, y=16, w=18, h=11,
             description=(
                 "Six Arm Cortex-A78AE cores with 1.5 MB of L2 and 4 MB of "

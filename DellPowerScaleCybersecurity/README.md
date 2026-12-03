@@ -185,3 +185,9 @@ does not claim more).
 Signature tour step: `account-cut-off-not-the-cluster`. No product photos
 ship; the only image is the self-made, credited schematic
 `frontend/public/powerscale-cybersecurity-lockout.svg`.
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `powerscale-f600-nodes`: Three Dell PowerScale F600 nodes racked as one small cluster. The suite in this twin is software; this is the kind of cluster it watches, and the one whose shares stay up while one account is locked out. Credit: Btrs · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg).

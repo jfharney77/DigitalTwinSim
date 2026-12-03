@@ -1,0 +1,34 @@
+{
+  "images": [
+    {
+      "id": "rtx5090-palit-card",
+      "commons": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png",
+      "illustrates": "the cooler region (the card as a whole, under its cooler)",
+      "caption": "A GeForce RTX 5090 as sold: a Palit GameRock, a partner card, not NVIDIA's Founders Edition. Nearly all of what you see is cooler; the 16-pin socket is in the notch on the top edge."
+    },
+    {
+      "id": "plug-16-pin",
+      "commons": "File:Nvidia 12VHPWR adapter, closeup of pins.jpg",
+      "illustrates": "the cable region and the two sense-pin regions (sense0, sense1)",
+      "caption": "The 16-pin plug, end on: twelve large power contacts in two rows and four small sideband contacts in a short row of their own, two of which are the sense pins. This is the 12VHPWR end of the adapter NVIDIA shipped with RTX 4090 cards; the 12V-2x6 revision the RTX 5090 uses changed the socket on the card, not this layout."
+    },
+    {
+      "id": "rtx5090-socket",
+      "commons": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4015 RAW-Export.png",
+      "illustrates": "the six 12 V pin regions (pin-1 to pin-6) and the sense-pin regions (sense0, sense1): the socket they are in",
+      "caption": "The long edge of an RTX 5090 (a Palit GameRock), the edge that faces the side of the case. The card's one 12V-2x6 socket is in the notch at the centre. Everything the card draws beyond the slot's 75 W arrives there, and the sense pins are read there."
+    }
+  ],
+  "declined": [
+    {
+      "commons": "File:Nvidia RTX 5080 5090 FE PCB.png",
+      "reason": "A frame from a CC BY YouTube review (licence reviewed on Commons) that shows cut-out pictures of the Founders Edition boards on a white card. Nothing on the page establishes that the board pictures inside the frame are the channel's own photographs and not NVIDIA press material, which the channel's licence could not cover.",
+      "checked": "2026-11-30"
+    },
+    {
+      "commons": "File:RTX 5090 - duża wydajność dużym kosztem (2160p 30fps VP9 LQ-96kbit AAC)-00.00.38.268.png",
+      "reason": "A frame of a Founders Edition card from a YouTube video said to be CC BY 3.0, but the file is still in Commons' 'License review needed' category: no reviewer has confirmed the video carried that licence. The same holds for the other frames from this video.",
+      "checked": "2026-11-30"
+    }
+  ]
+}

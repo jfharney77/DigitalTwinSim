@@ -48,6 +48,15 @@ _OPTICS = 1
 _PLANT = 2
 
 
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them. An empty tuple is a picture of the
+#: machine as a whole, shown only on a step that lights nothing
+#: (``twinkit.testing.assert_tour_invariants``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "fabric": ("spine-s1", "spine-s2", "leaf-l1", "leaf-l2", "leaf-l3", "leaf-l4", "endpoint-e1", "endpoint-e2", "endpoint-e3", "endpoint-e4"),
+}
+
+
 def layer_map(anatomy: FabricAnatomy) -> dict[str, int]:
     """Every region's layer, derived from its kind so a new region lands
     somewhere sensible without an edit here."""

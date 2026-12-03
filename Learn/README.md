@@ -37,12 +37,45 @@ liveness chips behave most consistently over http.
 | Inference at the edge | ProMaxPlus, GPU, PhysicsClient | Decode is memory-bound, so never move the weights again |
 | Capstone: stand up an AI factory | PhysicsAIFactory, PhysicsCompute, CustomerSetup | GPUs idle because data did not arrive |
 
+Eight more modules cover the twenty NVIDIA twins, ordered from one card to
+one megawatt. They are electives (`core: false`), gathered in their own
+**NVIDIA stack** track and listed in the electives track too:
+
+| Module | Twins | The one idea |
+|---|---|---|
+| One plug, one limit | GeForce RTX 5090 | The connector states its limit before the load; the total is held, the six pins are not measured |
+| The frame's journey | Reflex, DLSS, G-SYNC, GeForce NOW | Where a frame waits, which pixels were computed, and what each technique costs |
+| Sharing a GPU | MIG, Run:ai, compose (`c9`) | A wall cannot lend, and a loan can be called in |
+| Serving a model | Dynamo-Triton, NIM | When to run a request, and which build of the model to load |
+| One scene, many authors | Omniverse | The stronger opinion wins when the stage is read; no weaker file is rewritten |
+| The loop closes on the machine, safely | Jetson AGX Thor, Jetson Orin Nano Super, IGX, DRIVE Hyperion | A round trip is paid in every cycle; safety must not depend on the AI stack |
+| The adapter is a computer | ConnectX-8, BlueField-3 | The kernel leaves the data path; the host leaves the control path, in one mode only |
+| The rack: amps, watts, cables and light | 800 VDC and Kyber, Grace, Vera Rubin NVL72, Quantum-X Photonics | Each deletes one physical thing and presents the bill |
+
+Every one of the twenty was re-verified against primary sources
+(`<Twin>/VERIFICATION.md`), and several findings limit what a question may
+claim. Where a twin's number is illustrative or disputed, the module asks about
+the mechanism and the reveal says which part is sourced and which is the twin's
+model: Thor's on-board inference time, Reflex's exactly-summing ledger,
+G-SYNC's 48 Hz floor, ConnectX-8's registration time, BlueField-3's Zero Trust
+condition and its undrawn reset, Grace's module swap, the Vera Rubin drawing's
+front bays, and the IGX and DRIVE stop sequences. Keep that habit when editing
+them.
+
+Five existing modules point at the track with one line each
+(`bridge.also`: a module id and a sentence in both registers, rendered under
+"Where this leads" with a link). The Sharing a GPU module links the compose app
+as an ordinary entry with a `root` link and names the `partition-to-pool` chain
+and coupling `c9` in prose, since only the capstone has a `couplings` section;
+the entry also carries `chain` and `couplings` as data so
+`test_compose_entries_name_real_chains` can pin them.
+
 Seven electives (rack power, the shared chassis, the rugged edge, dedupe,
 modernizing without migrating, the laptop power path, the data pipeline) use
 the same template. Tracks are ordered subsets for different readers: the
 whole course, AI infrastructure, storage and backup, power and cooling,
 security, platform operations, a short predict-only version, what goes wrong,
-and the electives.
+the NVIDIA stack, the electives, and the labs.
 
 ## When it goes wrong
 
@@ -180,7 +213,9 @@ Learn/
    `endpoint` and `body` instead), `label`, `q` and `a` in both registers,
    `options`, `answer`, `cite`, and `pins` read from the failure trace. Add
    the twin to the `what-goes-wrong` track's step for that module.
-5. Run `python3 Learn/scripts/gen_pages.py`, then `pytest Learn`.
+5. To point from one module at another outside its own track, add
+   `"also": [{"module": "<id>", "text": {standard, novice}}]` to its `bridge`.
+6. Run `python3 Learn/scripts/gen_pages.py`, then `pytest Learn`.
 
 ## How the tests read a twin, and what happens when they cannot
 
@@ -250,6 +285,9 @@ that was not read. If those numbers are zero, the run checked nothing.
 - the capstone's coupled chain: every coupling id against `compose/catalog.py`,
   the chain id against `compose/presets.py`, the port, both registers, both
   cites, and `#chain=` / `#seams` in compose's `App.tsx`;
+- every `bridge.also` pointer against the module list, in both registers;
+- a compose entry's chain id, chain title and coupling ids against
+  `compose/presets.py` and `compose/catalog.py`, and that the prose names them;
 - trace endpoints against `main.py`, CustomerSetup links against disk, module
   pages against the generator, tracks and prerequisites for consistency, the
   predict/check contract, both registers, and no visible numbering.

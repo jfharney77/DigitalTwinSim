@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "NvidiaJetsonAGXThor",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "jetson-agx-orin-devkit",
+      "illustrates": "the module regions (gpu, cpu, lpddr5x), as the previous generation packaged them",
+      "caption": "Not Thor: the Jetson AGX Orin Developer Kit, the generation before, with its box. The module with the processor, GPU and memory is inside, under the finned heatsink. No openly licensed photograph of the Jetson AGX Thor kit was found.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:NVidia_Jetson_Orin_AGX.png",
+        "commons_title": "File:NVidia Jetson Orin AGX.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/NVidia_Jetson_Orin_AGX.png",
+        "original_author_source": "Own work",
+        "width": 4642,
+        "height": 3510,
+        "bytes": 11798375,
+        "mime": "image/png",
+        "sha1": "5cbad3764735e70de3b40697f48e0a3d15a6f339",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/NVidia_Jetson_Orin_AGX.png/1920px-NVidia_Jetson_Orin_AGX.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "3dd16b82a0f9c889a434d21507d52f28a1a3b9477b3804fcb3c7af48989bad8c"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 4.0",
+        "code": "cc-by-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:NVidia_Jetson_Orin_AGX.png"
+      },
+      "author": "Auledas",
+      "credit": "Auledas · CC BY 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/jetson-agx-orin-devkit-640.webp",
+          "url": "/photos/jetson-agx-orin-devkit-640.webp",
+          "width": 640,
+          "height": 484,
+          "bytes": 29468,
+          "sha256": "0b9c7cb67f30253332df3f0eaf59d199c8d2ae007680fe3d401f545502511348"
+        },
+        {
+          "path": "frontend/public/photos/jetson-agx-orin-devkit-1600.webp",
+          "url": "/photos/jetson-agx-orin-devkit-1600.webp",
+          "width": 1600,
+          "height": 1210,
+          "bytes": 105714,
+          "sha256": "a574921cdcc32d95745d7da3f1f9d9301a22155921bddedf60740459a240922d"
+        }
+      ]
+    }
+  ]
+}

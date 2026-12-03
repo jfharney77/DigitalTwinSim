@@ -148,7 +148,12 @@ def test_photos_have_credit_when_present():
         if p is not None:
             assert p.credit.strip(), "a photo must always carry a credit line"
             assert p.url.startswith("/") and "//" not in p.url, "local files only"
-            assert "not a Dell product image" in p.credit
+            if p.url.startswith("/photos/"):
+                # a licensed photograph, locked in photos.lock.json; its
+                # caption says it is a generic module, not Dell's
+                assert "not Dell's" in p.caption
+            else:
+                assert "not a Dell product image" in p.credit
 
 
 def test_the_schematic_ships():

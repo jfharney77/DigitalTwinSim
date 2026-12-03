@@ -25,6 +25,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -37,6 +38,44 @@ from .models import PathAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "kernel-leaves-the-data-path"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="connectx3-card",
+        url="/photos/connectx3-card-1600.webp",
+        caption=(
+            "Not a ConnectX-8: a Mellanox ConnectX-3 adapter (model CX311A, one "
+            "10 Gb/s port), an ancestor five generations back in the same line, "
+            "from before NVIDIA bought Mellanox. The shape of the job is "
+            "unchanged: a PCIe edge connector on one side, a cage for the cable "
+            "on the other, one chip under the heatsink between them."
+        ),
+        credit="Fastily · CC BY-SA 4.0 · Wikimedia Commons",
+    ),
+    TourPhoto(
+        id="connectx7-ports-dgx-spark",
+        url="/photos/connectx7-ports-dgx-spark-1600.webp",
+        caption=(
+            "Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two "
+            "wide cages on the right are the QSFP ports of its built-in "
+            "ConnectX-7, the generation before. A cable between two cages like "
+            "these is the link this twin's transfer crosses."
+        ),
+        credit="Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "connectx3-card": ["nic-a", "nic-b"],
+    "connectx7-ports-dgx-spark": ["nic-a", "nic-b", "wire"],
+}
 
 _USER = 0
 _KERNEL = 1
@@ -152,6 +191,7 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             layer_reveal=_USER,
             trace_cursor=0,
             duration_ms=30_000,
+            photo_id="connectx3-card",
         ),
         TourStep(
             id="the-kernel-builds-the-connection",
@@ -264,6 +304,7 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             layer_reveal=_KERNEL,
             trace_cursor=3,
             duration_ms=26_000,
+            photo_id="connectx7-ports-dgx-spark",
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,
@@ -397,7 +438,7 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             expert="Narrated RDMA transfer walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

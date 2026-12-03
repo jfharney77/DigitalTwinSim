@@ -55,8 +55,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellAlienwareOLED39/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellAlienwareOLED39/frontend/public/photos/oled-subpixels-640.webp",
+        "credit": "TECH EDU \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -106,8 +107,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellConnectrixDCX7/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellConnectrixDCX7/frontend/public/photos/fc-sfp-transceiver-640.webp",
+        "credit": "Antonio Kless \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -314,8 +316,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPERC13/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPERC13/frontend/public/photos/perc-4e-dc-bbu-640.webp",
+        "credit": "\u00a9 Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -365,8 +368,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPowerEdgeMX7000/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPowerEdgeMX7000/frontend/public/photos/m1000e-blades-640.webp",
+        "credit": "ChrisDag \u00b7 CC BY 2.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -518,8 +522,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPowerEdgeXE9680/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPowerEdgeXE9680/frontend/public/photos/hgx-b200-board-640.webp",
+        "credit": "Pokiiri \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -535,8 +540,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPowerEdgeXE9685L/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPowerEdgeXE9685L/frontend/public/photos/hgx-b200-board-640.webp",
+        "credit": "Pokiiri \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -552,8 +558,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPowerEdgeXE9712/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPowerEdgeXE9712/frontend/public/photos/gb200-board-640.webp",
+        "credit": "\u6781\u5ba2\u6e7eGeekerwan \u00b7 CC BY 3.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -722,8 +729,9 @@
       "decision": null,
       "spec": "DellPowerScale/initial_spec.md",
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPowerScale/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPowerScale/frontend/public/photos/powerscale-f600-nodes-640.webp",
+        "credit": "Btrs \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -758,8 +766,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPowerScaleCybersecurity/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPowerScaleCybersecurity/frontend/public/photos/powerscale-f600-nodes-640.webp",
+        "credit": "Btrs \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -775,8 +784,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPowerScaleMetadataIQ/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPowerScaleMetadataIQ/frontend/public/photos/powerscale-f600-nodes-640.webp",
+        "credit": "Btrs \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -945,8 +955,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellPro5Micro/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellPro5Micro/frontend/public/photos/optiplex-3060-micro-640.webp",
+        "credit": "Cjp24 \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1030,8 +1041,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellProPrecision5/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellProPrecision5/frontend/public/photos/lpcamm2-module-640.webp",
+        "credit": "4300streetcar \u00b7 CC BY 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1064,8 +1076,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellProRugged14/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellProRugged14/frontend/public/photos/latitude-rugged-2016-640.webp",
+        "credit": "MarkScottAustinTX \u00b7 CC BY-SA 2.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1183,8 +1196,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellThinClient/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellThinClient/frontend/public/photos/wyse-5070-640.webp",
+        "credit": "-stk \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1200,8 +1214,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "DellThunderboltDock/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "DellThunderboltDock/frontend/public/photos/dell-wd19-dock-640.webp",
+        "credit": "\u00a9 Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1303,8 +1318,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaConnectX8/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaConnectX8/frontend/public/photos/connectx3-card-640.webp",
+        "credit": "Fastily \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1320,8 +1336,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaDLSS/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaDLSS/frontend/public/photos/rtx5090-palit-card-640.webp",
+        "credit": "PantheraLeo1359531 \u00b7 CC BY 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1337,8 +1354,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaDRIVEHyperion/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaDRIVEHyperion/frontend/public/photos/drive-px-2015-640.webp",
+        "credit": "NVIDIA Taiwan \u00b7 CC BY 2.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1371,8 +1389,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaGeForceNOW/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaGeForceNOW/frontend/public/photos/shield-tv-2017-640.webp",
+        "credit": "Premeditated \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1388,8 +1407,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaGeForceRTX5090/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaGeForceRTX5090/frontend/public/photos/rtx5090-palit-card-640.webp",
+        "credit": "PantheraLeo1359531 \u00b7 CC BY 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1405,8 +1425,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaGraceCPU/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaGraceCPU/frontend/public/photos/grace-lpddr5x-on-board-640.webp",
+        "credit": "\u6781\u5ba2\u6e7eGeekerwan \u00b7 CC BY 3.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1439,8 +1460,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaJetsonAGXThor/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaJetsonAGXThor/frontend/public/photos/jetson-agx-orin-devkit-640.webp",
+        "credit": "Auledas \u00b7 CC BY 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1456,8 +1478,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaJetsonOrinNanoSuper/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaJetsonOrinNanoSuper/frontend/public/photos/orin-nx-module-640.webp",
+        "credit": "4300streetcar \u00b7 CC BY 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1473,8 +1496,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaKyber800VDC/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaKyber800VDC/frontend/public/photos/gb200-nvl72-rack-640.webp",
+        "credit": "Pokiiri \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1490,8 +1514,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaMIG/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaMIG/frontend/public/photos/h100-card-640.webp",
+        "credit": "\u6781\u5ba2\u6e7eGeekerwan \u00b7 CC BY 3.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1507,8 +1532,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaNIM/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaNIM/frontend/public/photos/h100-card-side-640.webp",
+        "credit": "\u6781\u5ba2\u6e7eGeekerwan \u00b7 CC BY 3.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1543,8 +1569,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaQuantumXPhotonics/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaQuantumXPhotonics/frontend/public/photos/quantum-x800-opened-640.webp",
+        "credit": "\u6781\u5ba2\u6e7eGeekerwan \u00b7 CC BY 3.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1560,8 +1587,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaReflex/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaReflex/frontend/public/photos/rtx5090-palit-card-640.webp",
+        "credit": "PantheraLeo1359531 \u00b7 CC BY 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1577,8 +1605,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaRunAI/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaRunAI/frontend/public/photos/dgx-b200-gpu-board-640.webp",
+        "credit": "Pokiiri \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1594,8 +1623,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaTriton/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaTriton/frontend/public/photos/hgx-b200-board-640.webp",
+        "credit": "\u6781\u5ba2\u6e7eGeekerwan \u00b7 CC BY 3.0 \u00b7 Wikimedia Commons"
       }
     },
     {
@@ -1613,8 +1643,9 @@
       "decision": null,
       "spec": null,
       "thumbnail": {
-        "kind": "map",
-        "src": "NvidiaVeraRubinNVL72/frontend/public/thumb.svg"
+        "kind": "photo",
+        "src": "NvidiaVeraRubinNVL72/frontend/public/photos/gb200-tray-cables-640.webp",
+        "credit": "\u6781\u5ba2\u6e7eGeekerwan \u00b7 CC BY 3.0 \u00b7 Wikimedia Commons"
       }
     },
     {

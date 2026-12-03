@@ -186,3 +186,7 @@ management engine and screen and lights nothing in the host band.
   above were used through search summaries only.
 
 No product photos ship. The management map is drawn from backend data.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

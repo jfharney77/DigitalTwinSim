@@ -310,7 +310,26 @@ frontend/src/  App.tsx, api.ts, types.ts, level.ts, components/{TrayView,Anatomy
 draws a connector mark for each internal connection where the module meets
 the midplane or the rail, and draws each edge connection as a line leaving
 the outline, with faceplate cables in their own colour. All of them are
-drawn heavy once the trace has made them. No product photos or logos ship
-and there is no schematic in `frontend/public/`.
+drawn heavy once the trace has made them. No NVIDIA product image or logo ships
+and there is no schematic in `frontend/public/`; the two photographs there
+are listed under Photos.
 
 Template: `DellPowerRack/`.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `gb200-tray-cables` | `a-board-where-the-cables-were` | `midplane` | Not a Vera Rubin tray: a GB200 NVL72 compute tray, the generation before, opened at COMPUTEX 2024. Braided cable bundles run from the processor boards across the tray. Vera Rubin's midplane replaces runs like these with a printed circuit board. (Commons file "AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 06.png") | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons |
+| `gb200-nvl72-rack` | `meets-the-rack` | `rack-spine` | Not a Vera Rubin rack: a GB200 NVL72 rack, the generation before, seen from the front. Compute trays sit above and below a block of NVLink switch trays; a Vera Rubin NVL72 tray slides into a rack of the same kind and meets its spine, coolant and busbar at the back. (Commons file "Nvidia DGX GB200.jpg") | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Vera Rubin Nvidia", "Vera Rubin compute tray", "Nvidia Rubin", "NVL72", "Nvidia GTC 2026", "Nvidia CES 2026", "Nvidia Computex 2026" and the category "NVIDIA GB200 NVL72". Nothing shows Vera Rubin hardware; both photographs are of the GB200 generation before it and are captioned as that.

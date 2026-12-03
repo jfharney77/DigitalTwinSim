@@ -111,3 +111,46 @@
   line-height: 1.5;
   color: var(--dell-muted, #636363);
 }
+
+/* Tabs appear only when the twin offers line drawings beside the photograph. */
+.pk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.pk .pk-tab {
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 7px 12px;
+  border: 1px solid var(--dell-border, #d2d2d2);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--dell-text, #161616);
+  cursor: pointer;
+}
+.pk .pk-tab:hover {
+  border-color: var(--dell-blue, #0672cb);
+  color: var(--dell-blue, #0672cb);
+}
+.pk .pk-tab.pk-tab-on,
+.pk .pk-tab.pk-tab-on:hover {
+  background: var(--dell-blue, #0672cb);
+  border-color: var(--dell-blue, #0672cb);
+  color: #fff;
+}
+.pk-tab:focus-visible {
+  outline: 2px solid var(--dell-blue, #0672cb);
+  outline-offset: 2px;
+}
+/* A drawing is the repo's own dark diagram, so the frame takes its colour. */
+.pk-drawing .pk-frame {
+  background: #0b1220;
+}
+.pk-source {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--dell-blue, #0672cb);
+}

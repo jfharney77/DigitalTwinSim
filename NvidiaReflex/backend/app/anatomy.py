@@ -23,7 +23,21 @@ been released when this twin was last verified (NVIDIA's pages still read
 from __future__ import annotations
 
 from .leveling import L
-from .models import PipelineAnatomy, SourceLink, Stat, StageRegion
+from .models import Photo, PipelineAnatomy, SourceLink, Stat, StageRegion
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_RTX5090_PALIT_CARD = Photo(
+    url="/photos/rtx5090-palit-card-1600.webp",
+    caption=(
+        "A GeForce RTX 5090 (a Palit GameRock card). Reflex is software in "
+        "the game and the driver; this is an example of the graphics card the"
+        " GPU stage of the pipeline is."
+    ),
+    credit="PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+)
 
 #: The row every stage on the click's path shares.
 PATH_Y = 20.0
@@ -419,3 +433,9 @@ CLICK_INTRO = L(
         "15. fps equal. CPU-bound: nil."
     ),
 )
+
+# Regions built by helpers take their photographs here.
+_REGION_PHOTOS = {"gpu": PHOTO_RTX5090_PALIT_CARD}
+for _region in ANATOMY.regions:
+    if _region.id in _REGION_PHOTOS:
+        _region.photo = _REGION_PHOTOS[_region.id]

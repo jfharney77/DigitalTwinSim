@@ -164,3 +164,7 @@ hundreds of sites that have no administrator), `PhysicsRackPower/` (the
 three-phase feed and breaker curve this server does without), `DellPERC13/`
 (a cached RAID controller through a power cut), `DellIDRAC/` (iDRAC9's
 boot).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

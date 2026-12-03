@@ -54,3 +54,7 @@ power-on pauses at "liquid before silicon", and this twin's verify phase is
 what it waits for. Wattages, flows, and timings are illustrative, anchored
 to Dell's OCP-2024 announcement and PowerCool material (see anatomy
 `sources`).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "directory": "CustomerSetup/McLarenRacing",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "mclaren-technology-centre-2008",
+      "illustrates": "photo strip on setup.html: the factory in Woking",
+      "caption": "The glass front of the McLaren Technology Centre in Woking, curving along its lake, in November 2008. It shows the building from outside, ten years before the Dell partnership began, not the computing inside.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Mclaren_Tecnology_Centre.jpg",
+        "commons_title": "File:Mclaren Tecnology Centre.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Mclaren_Tecnology_Centre.jpg",
+        "original_author_source": "originally posted to Flickr as Mclaren Tecnology Centre",
+        "width": 3104,
+        "height": 2328,
+        "bytes": 1515437,
+        "mime": "image/jpeg",
+        "sha1": "7854b4949aab9bea3b7f891f6a624256a68dbbbb",
+        "sha256": "13a73e24c9d36860e10f7e5e80f0d236d2fef9b2aecd7ef04ccfc808769ebc1d"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 2.0",
+        "code": "cc-by-2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Mclaren_Tecnology_Centre.jpg"
+      },
+      "author": "Alistair Rickman",
+      "credit": "Alistair Rickman · CC BY 2.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "photos/mclaren-technology-centre-2008-640.webp",
+          "url": "photos/mclaren-technology-centre-2008-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 26340,
+          "sha256": "c52dd994595bd713ef255fc35b5d4068e0e009973807e5d4b1cc0fca24f396e4"
+        },
+        {
+          "path": "photos/mclaren-technology-centre-2008-1600.webp",
+          "url": "photos/mclaren-technology-centre-2008-1600.webp",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 146062,
+          "sha256": "c77fa61dd10e9139dd744b835f8c519c8de6405b14745699d873f093123b1d41"
+        }
+      ]
+    },
+    {
+      "id": "mclaren-technology-centre-2015",
+      "illustrates": "photo strip on setup.html: the factory in Woking",
+      "caption": "The McLaren Technology Centre in Woking, the team's factory, in May 2015.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:McLaren_Technology_Centre_geograph-4478964-by-Alan-Hunt.jpg",
+        "commons_title": "File:McLaren Technology Centre geograph-4478964-by-Alan-Hunt.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/McLaren_Technology_Centre_geograph-4478964-by-Alan-Hunt.jpg",
+        "original_author_source": "From geograph.org.uk",
+        "width": 2048,
+        "height": 1536,
+        "bytes": 3192367,
+        "mime": "image/jpeg",
+        "sha1": "0de7a0c629db35a251a28be8bc8152d993cc3f5b",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/McLaren_Technology_Centre_geograph-4478964-by-Alan-Hunt.jpg/1920px-McLaren_Technology_Centre_geograph-4478964-by-Alan-Hunt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "96604810601c6224372f9fb8dd126f74e39f1ca5ba6d8bfd4aee0d2227ed6561"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 2.0",
+        "code": "cc-by-sa-2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:McLaren_Technology_Centre_geograph-4478964-by-Alan-Hunt.jpg"
+      },
+      "author": "Alan Hunt",
+      "credit": "Alan Hunt · CC BY-SA 2.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 2.0 and are offered under the same licence, CC BY-SA 2.0.",
+      "fetched": "2026-12-03",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "photos/mclaren-technology-centre-2015-640.webp",
+          "url": "photos/mclaren-technology-centre-2015-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 98020,
+          "sha256": "0f31ebab53d0ae8d0a60a800aa106a36e5cdaeac01ba14952e9bb323633ba957"
+        },
+        {
+          "path": "photos/mclaren-technology-centre-2015-1600.webp",
+          "url": "photos/mclaren-technology-centre-2015-1600.webp",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 469674,
+          "sha256": "e6096408eecdf0b323bde8711e5844f0d732b0d6b5c65767565ce348c11c4a10"
+        }
+      ]
+    }
+  ]
+}

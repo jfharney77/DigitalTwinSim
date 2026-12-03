@@ -204,3 +204,7 @@ and was read by extracting its text locally.
 - `DellSafeBIOS/` (a sibling twin built in the same round): firmware integrity
   below the operating system. Mentioned by name only; nothing here depends on
   its contents.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

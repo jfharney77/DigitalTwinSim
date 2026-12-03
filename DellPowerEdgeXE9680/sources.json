@@ -1,5 +1,16 @@
 [
  {
+  "url": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg",
+  "label": null,
+  "publisher": "commons.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus",
   "label": "NVIDIA newsroom — Spectrum-X at xAI Colossus (122 days, 100,000 GPUs, BlueField-3 SuperNICs)",
   "publisher": "nvidianews.nvidia.com",

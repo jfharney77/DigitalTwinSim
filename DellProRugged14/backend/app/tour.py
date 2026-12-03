@@ -27,6 +27,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -59,6 +60,26 @@ def layer_map(anatomy: LaptopAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _LOADS
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "latitude-rugged-2016": ("bay-left", "bay-right"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="latitude-rugged-2016",
+            url="/photos/latitude-rugged-2016-1600.webp",
+            caption="Dell's rugged line on a show table in 2016, eight years before the Pro Rugged 14 and not that laptop: Latitude 12 Rugged Tablets in front (named on the sign), a rugged Latitude laptop behind, and two removable battery packs lying loose on the table.",
+            credit="MarkScottAustinTX · CC BY-SA 2.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: LaptopAnatomy) -> Tour:
@@ -111,6 +132,7 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
         ),
         TourStep(
             id="one-bus-two-bays",
+            photo_id="latitude-rugged-2016",
             title="Two bays, one bus",
             script=L(
                 novice=(
@@ -406,7 +428,7 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
             expert="Narrated hot-swap shift. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

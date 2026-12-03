@@ -159,7 +159,13 @@ def test_image_credits_md_is_current():
 @pytest.fixture()
 def fixture_repo(tmp_path):
     """A one-image repo in a temp directory, built from a real locked image."""
-    lay, entry = lib.lock_entries(ROOT)[0]
+    # A component with a frontend: its photos live under frontend/public/photos,
+    # which is the layout the fixture directory "Twin" is given. (A
+    # CustomerSetup folder keeps them in photos/, and sorts first.)
+    lay, entry = next(
+        (lay, e) for lay, e in lib.lock_entries(ROOT)
+        if all(f["path"].startswith("frontend/") for f in e["files"])
+    )
     target = tmp_path / "Twin"
     (target / "frontend" / "public" / "photos").mkdir(parents=True)
     for f in entry["files"]:

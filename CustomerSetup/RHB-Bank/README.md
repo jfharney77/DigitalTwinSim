@@ -25,6 +25,12 @@ Twins referenced by the drawing (frontend ports — start each with its `scripts
 Note: PowerMax and CyberDetect share the 8005/5178 vs 8019/5192 port plan from CLAUDE.md;
 PowerMax collides with PowerSwitchE3200 — run one at a time.
 
+## Photos
+
+No openly licensed photograph of RHB's data centres or its recovery vault was found; `setup.html` shows only the drawing.
+
+<!-- photos:end -->
+
 Sources:
 - https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/powerprotect-cyber-recovery
 - https://www.delltechnologies.com/asset/en-us/products/data-protection/industry-market/h18661-dell-powerprotect-cyber-recovery-reference-architecture-wp.pdf

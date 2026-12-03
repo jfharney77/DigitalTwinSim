@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "directory": "NvidiaGeForceRTX5090",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "rtx5090-palit-card",
+      "illustrates": "the cooler region (the card as a whole, under its cooler)",
+      "caption": "A GeForce RTX 5090 as sold: a Palit GameRock, a partner card, not NVIDIA's Founders Edition. Nearly all of what you see is cooler; the 16-pin socket is in the notch on the top edge.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png",
+        "commons_title": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png",
+        "original_author_source": "Own work",
+        "width": 7220,
+        "height": 4958,
+        "bytes": 30757849,
+        "mime": "image/png",
+        "sha1": "d2068137714b90d63f9a7f744607885290b01fa1",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png/1920px-Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "3e71c49dac0d8d63cbede247c2fb952caa663de7596956eac957db5efed27e2a"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 4.0",
+        "code": "cc-by-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png"
+      },
+      "author": "PantheraLeo1359531",
+      "credit": "PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/rtx5090-palit-card-640.webp",
+          "url": "/photos/rtx5090-palit-card-640.webp",
+          "width": 640,
+          "height": 439,
+          "bytes": 46532,
+          "sha256": "49f4fde2897ae15b68a47ad75cfd91e1b0829430cd253040b99ef028e6a9f84f"
+        },
+        {
+          "path": "frontend/public/photos/rtx5090-palit-card-1600.webp",
+          "url": "/photos/rtx5090-palit-card-1600.webp",
+          "width": 1600,
+          "height": 1098,
+          "bytes": 166402,
+          "sha256": "d25631f2c2b8be523234d6356dc62b03442ca974b52eb63fdc9d701418c758bc"
+        }
+      ]
+    },
+    {
+      "id": "plug-16-pin",
+      "illustrates": "the cable region and the two sense-pin regions (sense0, sense1)",
+      "caption": "The 16-pin plug, end on: twelve large power contacts in two rows and four small sideband contacts in a short row of their own, two of which are the sense pins. This is the 12VHPWR end of the adapter NVIDIA shipped with RTX 4090 cards; the 12V-2x6 revision the RTX 5090 uses changed the socket on the card, not this layout.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Nvidia_12VHPWR_adapter,_closeup_of_pins.jpg",
+        "commons_title": "File:Nvidia 12VHPWR adapter, closeup of pins.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Nvidia_12VHPWR_adapter%2C_closeup_of_pins.jpg",
+        "original_author_source": "Own work",
+        "width": 4000,
+        "height": 3000,
+        "bytes": 756928,
+        "mime": "image/jpeg",
+        "sha1": "f79325164ab38f5c1a6165fdb08654a0b04f6a47",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Nvidia_12VHPWR_adapter%2C_closeup_of_pins.jpg/1920px-Nvidia_12VHPWR_adapter%2C_closeup_of_pins.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "9910d32a53808c4fc99234e175a653ce68808931bf642419e353f2e8aab34770"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Nvidia_12VHPWR_adapter,_closeup_of_pins.jpg"
+      },
+      "author": "Benlisquare",
+      "credit": "Benlisquare · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/plug-16-pin-640.webp",
+          "url": "/photos/plug-16-pin-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 14076,
+          "sha256": "88043b9578718e8b39fe876ed31d14714e6806d8849b32be1a3b6672848ef096"
+        },
+        {
+          "path": "frontend/public/photos/plug-16-pin-1600.webp",
+          "url": "/photos/plug-16-pin-1600.webp",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 67112,
+          "sha256": "ca96573c3e32283df50e32ce1b898593e2ab1bafecb8f9a15de759c22d1c1d68"
+        }
+      ]
+    },
+    {
+      "id": "rtx5090-socket",
+      "illustrates": "the six 12 V pin regions (pin-1 to pin-6) and the sense-pin regions (sense0, sense1): the socket they are in",
+      "caption": "The long edge of an RTX 5090 (a Palit GameRock), the edge that faces the side of the case. The card's one 12V-2x6 socket is in the notch at the centre. Everything the card draws beyond the slot's 75 W arrives there, and the sense pins are read there.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4015_RAW-Export.png",
+        "commons_title": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4015 RAW-Export.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4015_RAW-Export.png",
+        "original_author_source": "Own work",
+        "width": 9504,
+        "height": 3242,
+        "bytes": 24246113,
+        "mime": "image/png",
+        "sha1": "135af07096f280c9696ed8e8783e3c798a6af168",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4015_RAW-Export.png/1920px-Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4015_RAW-Export.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "5088faa1604bc3ae978d33f0f7d274ba2f9429efd736e6e6928fbb3ee8d3dd63"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 4.0",
+        "code": "cc-by-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4015_RAW-Export.png"
+      },
+      "author": "PantheraLeo1359531",
+      "credit": "PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/rtx5090-socket-640.webp",
+          "url": "/photos/rtx5090-socket-640.webp",
+          "width": 640,
+          "height": 218,
+          "bytes": 12300,
+          "sha256": "af27e62cfcf8f0eaf95b2c1a14dc9a1729e839ea80380ee1692ae23df875f418"
+        },
+        {
+          "path": "frontend/public/photos/rtx5090-socket-1600.webp",
+          "url": "/photos/rtx5090-socket-1600.webp",
+          "width": 1600,
+          "height": 546,
+          "bytes": 40310,
+          "sha256": "b287c6184fb7345f3043f14829946fac0173ee4a1834f37e955b16a4a9fd642e"
+        }
+      ]
+    }
+  ]
+}

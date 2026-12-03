@@ -155,3 +155,9 @@ with), `DellPowerEdgeR760/` (DDR5 memory training as the longest stage),
 `DellPowerEdgeR7725/` (the server answer to running out of memory slots),
 `DellCircularDesign/initial_spec.md` (repairability and reuse),
 `DellProMaxPlus/` (the workstation tier above, still under the old name).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `lpcamm2-module`: A generic LPCAMM2 memory module (an Essencore part on a trade-show stand, not Dell's). The LPDDR5X chips sit on a small board that is screwed down onto a pad of contacts, so it can be removed. Credit: 4300streetcar · CC BY 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Essencore_LPCAMM2_module_on_display_at_Computex_2025.jpg).

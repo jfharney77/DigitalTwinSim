@@ -42,6 +42,18 @@ works, but the liveness pings and shared localStorage behave uniformly only over
   Links also carry `data-twin-trace` (the twin's trace endpoint, e.g. `poweron` →
   `GET /api/poweron`): when the twin is up and the pages are served over http, the chip
   enriches to what the twin would play — "running · 10 steps · idle → contained".
+- **Photo strip.** Between the lede and the diagram each page shows licensed photographs
+  of the real site, or one line saying none was found. Photographs come only through the
+  licensed-image pipeline (`docs/IMAGE_PIPELINE.md`): `<Folder>/images.json` names the
+  source (and records, under `declined`, what was looked at and refused, with the terms
+  quoted), `python3 scripts/fetch_images.py CustomerSetup/<Folder>` writes
+  `<Folder>/photos/*.webp` and `<Folder>/photos.lock.json`, and
+  `python3 CustomerSetup/scripts/photo_strip.py` copies the lock's caption and credit into
+  `setup.html`, `sources.json` and the README's "Photos" section. Nothing is hotlinked.
+  A caption says what the photo shows and when, and what it does not show: a building is
+  the building, and an earlier machine at the same site is named as the earlier machine.
+  Both reading registers share the strip. Alt text is hand-written on the `<img>` and
+  survives regeneration.
 - **Archived sources.** Each folder's `sources.json` records every cited URL with title,
   publisher, access date, and the specific claims it supports — the citation survives
   link rot, and `test_sources_are_archived` fails if a page cites a URL without an entry.
@@ -77,7 +89,11 @@ twins' ports by checking this file first.
 cross-reference: twin dirs exist, `data-twin-port` matches each twin's `vite.config.ts`,
 relative links resolve, every `#phase=` name appears in that twin's `engine.py`, every
 walkthrough focus names a real `data-wt` group, and every page keeps the honesty features
-(sources, note box, basis tags, both registers). Keep it green when adding a setup.
+(sources, note box, basis tags, both registers). It also pins the photographs: every
+`<img>` is a local file with a lock entry on the licence allow-list, the figure prints the
+lock's caption and credit, no image points at another host, and a page has either a
+strip or the one-line statement that no licensable photograph was found. Keep it green
+when adding a setup.
 
 ## Hosted mode: the same pages with no twin running
 

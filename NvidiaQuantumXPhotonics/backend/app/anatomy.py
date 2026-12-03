@@ -34,6 +34,43 @@ from __future__ import annotations
 from .leveling import L
 from .models import Photo, SourceLink, Stat, SwitchAnatomy, SwitchRegion
 
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_QUANTUM_X800_OPENED = Photo(
+    url="/photos/quantum-x800-opened-1600.webp",
+    caption=(
+        "Not the co-packaged switch: an NVIDIA Quantum-X800 InfiniBand switch"
+        " of the pluggable generation, opened at COMPUTEX 2024. Blue cable "
+        "bundles carry the signals between the switch chips (under the square"
+        " frames) and the transceiver cages at the faceplate on the left. "
+        "Co-packaged optics shortens that electrical run to the width of a "
+        "package."
+    ),
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+)
+PHOTO_QSFP_OPENED = Photo(
+    url="/photos/qsfp-opened-1600.webp",
+    caption=(
+        "A pluggable optical module with its shell off: a 40 Gb/s QSFP cable "
+        "end, far slower than this switch's ports but the same idea. The gold"
+        " edge contacts plug into a faceplate cage; the small board converts "
+        "between electrical signals and light for the fibres. This is the "
+        "part a co-packaged switch deletes."
+    ),
+    credit="Dragon Sully · CC0 · Wikimedia Commons",
+)
+PHOTO_MTP_CONNECTOR = Photo(
+    url="/photos/mtp-connector-1280.webp",
+    caption=(
+        "An MPO fibre connector (US Conec's MTP brand; this one holds 8 "
+        "fibres, the switch's hold 12). With no transceiver cages, connectors"
+        " of this kind are what the faceplate carries."
+    ),
+    credit="Kirnehkrib · CC BY-SA 3.0 · Wikimedia Commons",
+)
+
 LIGHTPATH_ILLO = Photo(
     url="/cpo-lightpath.svg",
     caption=(
@@ -213,6 +250,7 @@ ANATOMY = SwitchAnatomy(
         ),
         SwitchRegion(
             id="ghost-trace", kind="ghost",
+            photo=PHOTO_QUANTUM_X800_OPENED,
             label="Board trace · not built",
             x=46, y=30, w=30, h=6,
             description=(
@@ -240,6 +278,7 @@ ANATOMY = SwitchAnatomy(
         ),
         SwitchRegion(
             id="mpo", kind="faceplate", label="144 × MPO",
+            photo=PHOTO_MTP_CONNECTOR,
             x=78, y=13, w=10, h=12,
             description=(
                 "The faceplate's data ports: 144 MPO connectors, one per "
@@ -252,6 +291,7 @@ ANATOMY = SwitchAnatomy(
         ),
         SwitchRegion(
             id="ghost-cages", kind="ghost",
+            photo=PHOTO_QSFP_OPENED,
             label="72 cages",
             x=78, y=28, w=10, h=10,
             description=(

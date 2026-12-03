@@ -165,3 +165,9 @@ Cross-references: `PhysicsDisplay/` (edge-lit and mini-LED LCDs, where the
 backlight is the power story and dark content saves nothing on the edge-lit
 panel), `DellXPS14/` (its 2.8K tandem OLED option: the same stacking, in a
 laptop).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `oled-subpixels`: A generic example, not this monitor: the subpixels of an LG C1 television, a WOLED panel like the one this twin models, photographed close up. Each dot is its own light source, and the dark patches are pixels that are simply switched off. Credit: TECH EDU · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:OLED_SUBPIXELS.jpg).

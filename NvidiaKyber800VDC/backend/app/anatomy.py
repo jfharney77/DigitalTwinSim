@@ -27,7 +27,22 @@ because at the same current density that is the ratio of the copper.
 from __future__ import annotations
 
 from .leveling import L
-from .models import PathAnatomy, PathRegion, SourceLink, Stat
+from .models import Photo, PathAnatomy, PathRegion, SourceLink, Stat
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_GB200_NVL72_RACK = Photo(
+    url="/photos/gb200-nvl72-rack-1280.webp",
+    caption=(
+        "Not a Kyber rack, which is announced and not in service: a GB200 "
+        "NVL72 rack as built today. The four dark rows of fan-faced modules "
+        "near the top are power shelves, the AC-to-DC stage that 800 V DC "
+        "distribution moves out of the rack."
+    ),
+    credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 BUS_VOLTS = 800
 CF_BUS_VOLTS = 54
@@ -301,6 +316,7 @@ ANATOMY = PathAnatomy(
         ),
         PathRegion(
             id="ghost-shelf", kind="ghost", zone="rack",
+            photo=PHOTO_GB200_NVL72_RACK,
             label="Power shelves: not here",
             x=80.5, y=43, w=17, h=9,
             description=(

@@ -61,6 +61,13 @@
       "visible": [".tour-caption", ".tour-step-current"],
       "text": ["One instance faults; three are unchanged", "neighbours disturbed"],
       "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    },
+    {
+      "hash": "#tour/what-stays-shared",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [".tour-caption", "button:text-is('Show the photo')"],
+      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
     }
   ]
 }

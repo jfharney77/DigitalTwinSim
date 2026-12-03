@@ -221,3 +221,27 @@ read and what it settled.
 supply-side budget a 600 W card is one term of), `DellAlienwareArea51/` (a
 case built to remove this much heat), `DellThunderboltDock/` (a handshake
 that decides a wattage by negotiation, where this one is a fixed strap).
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `plug-16-pin` | `one-plug-sixteen-pins` | `cable` | The 16-pin plug, end on: twelve large power contacts in two rows and four small sideband contacts in a short row of their own, two of which are the sense pins. This is the 12VHPWR end of the adapter NVIDIA shipped with RTX 4090 cards; the 12V-2x6 revision the RTX 5090 uses changed the socket on the card, not this layout. (Commons file "Nvidia 12VHPWR adapter, closeup of pins.jpg") | Benlisquare · CC BY-SA 4.0 · Wikimedia Commons |
+| `rtx5090-socket` | `the-connector-takes-the-load` | `sense0` | The long edge of an RTX 5090 (a Palit GameRock), the edge that faces the side of the case. The card's one 12V-2x6 socket is in the notch at the centre. Everything the card draws beyond the slot's 75 W arrives there, and the sense pins are read there. (Commons file "Palit GeForce RTX 5090 Gamerock 20250530 HOF4015 RAW-Export.png") | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons |
+| `rtx5090-palit-card` | `full-power-under-the-limit` | `cooler` | A GeForce RTX 5090 as sold: a Palit GameRock, a partner card, not NVIDIA's Founders Edition. Nearly all of what you see is cooler; the 16-pin socket is in the notch on the top edge. (Commons file "Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png") | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "RTX 5090", "RTX 5090 Founders Edition", "GeForce RTX 5080", "12VHPWR", "12V-2x6" and the category "16-pin 12VHPWR connector". No licence-reviewed photograph of the Founders Edition card or its board was found, so the card shown is a partner card and the plug is the RTX 40-series adapter; both captions say so.
+
+Looked at and declined (also under `declined` in `images.json`):
+
+- "Nvidia RTX 5080 5090 FE PCB.png": A frame from a CC BY YouTube review (licence reviewed on Commons) that shows cut-out pictures of the Founders Edition boards on a white card. Nothing on the page establishes that the board pictures inside the frame are the channel's own photographs and not NVIDIA press material, which the channel's licence could not cover.
+- "RTX 5090 - duża wydajność dużym kosztem (2160p 30fps VP9 LQ-96kbit AAC)-00.00.38.268.png": A frame of a Founders Edition card from a YouTube video said to be CC BY 3.0, but the file is still in Commons' 'License review needed' category: no reviewer has confirmed the video carried that licence. The same holds for the other frames from this video.

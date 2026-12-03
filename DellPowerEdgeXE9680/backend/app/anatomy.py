@@ -21,6 +21,13 @@ from __future__ import annotations
 from .leveling import L
 from .models import Photo, ServerAnatomy, ServerRegion, SourceLink, Stat
 
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_HGX_B200_BOARD = Photo(
+    url="/photos/hgx-b200-board-1600.webp",
+    caption="An NVIDIA HGX B200 eight-GPU baseboard on a display table, outside any server: eight tall GPU heatsinks in two rows of four, with the NVLink switch chips under the low heatsinks in front. This is one of the baseboards the XE9680 is built around, not a photo of the Dell chassis.",
+    credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+)
+
 # The only shipped visual is a self-contained schematic drawn for this
 # project — not a Dell or NVIDIA product image — with an honest credit line.
 CHASSIS_ILLO = Photo(
@@ -198,7 +205,7 @@ ANATOMY = ServerAnatomy(
         ),
         *[_gpu(i) for i in range(1, 9)],
         ServerRegion(
-            id="nvswitch", kind="nvswitch", label="NVSwitch",
+            id="nvswitch", photo=PHOTO_HGX_B200_BOARD, kind="nvswitch", label="NVSwitch",
             x=60, y=1, w=6, h=54,
             description=(
                 "The NVSwitch complex on the HGX baseboard — the switch "

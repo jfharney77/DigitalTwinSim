@@ -193,3 +193,7 @@ itself warns of traffic loss during a VLT upgrade.
 - The VxRail OS10 switch configuration guide on InfoHub; title seen only.
 - xbyte.com (403) and expresscomputersystems.com (429) reseller listings.
 - No Dell S5448F-ON product page or launch press release was opened.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

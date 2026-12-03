@@ -211,6 +211,8 @@ def test_photos_have_credit_and_are_local():
         if p is not None:
             assert p.credit.strip(), "a photo must always carry a credit line"
             assert p.url.startswith("/"), "no external image URLs"
+            if p.url.startswith("/photos/"):
+                continue    # a pipeline photograph: its credit is the lock's
             assert "not an NVIDIA product image" in p.credit
 
 

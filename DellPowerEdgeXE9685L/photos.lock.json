@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellPowerEdgeXE9685L",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "hgx-b200-board",
+      "illustrates": "gpu-g1..gpu-g8 and nvswitch: the HGX baseboard as a whole",
+      "caption": "An NVIDIA HGX B200 eight-GPU baseboard on a display table, in its air-cooled form with tall heatsinks. The XE9685L takes this class of baseboard with liquid cold plates where the heatsinks are; this is not a photo of the Dell server.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg",
+        "commons_title": "File:Nvidia DGX-B200-HGX.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Nvidia_DGX-B200-HGX.jpg",
+        "original_author_source": "Own work",
+        "width": 2977,
+        "height": 3021,
+        "bytes": 2263481,
+        "mime": "image/jpeg",
+        "sha1": "7218a10e0003d82cdded28cee84f67cdf9b69950",
+        "sha256": "166cd83d0368185c31e0c125f64a87d65c594d4240a01b75390f3121a0e3f8a4"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg"
+      },
+      "author": "Pokiiri",
+      "credit": "Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/hgx-b200-board-640.webp",
+          "url": "/photos/hgx-b200-board-640.webp",
+          "width": 640,
+          "height": 649,
+          "bytes": 94026,
+          "sha256": "d1d5611318d2464d2ee57fa33e48d83bffc728ed5ff810431c8cda4389a25d69"
+        },
+        {
+          "path": "frontend/public/photos/hgx-b200-board-1600.webp",
+          "url": "/photos/hgx-b200-board-1600.webp",
+          "width": 1600,
+          "height": 1624,
+          "bytes": 397030,
+          "sha256": "2dd0da25c16c6c82ff3ab8eb3ee2c735079f06c15b7c2687ca087ce18ce4b39d"
+        }
+      ]
+    }
+  ]
+}

@@ -64,8 +64,8 @@ NvidiaNIM/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all
 - Pages: `/` (one container start), `#anatomy`, `#components`, `#usecases`,
   `#tour` and `#tour/<stepId>`; `#phase=<name>` and `#step=N` open the
   playback at that step.
-- No `frontend/public/` directory: the template has none, and no schematic,
-  photo or logo ships.
+- No schematic and no logo ships; the one photograph in
+  `frontend/public/photos/` is listed under Photos.
 
 Phase order: `stopped → proxy → detect → select → download → load → ready →
 request → restart → rehost → unchanged` (11 phases, 11 steps).
@@ -292,3 +292,20 @@ returned at build time (404 then, not retried).
   endpoint of this shape.
 - `NvidiaTriton/` — NVIDIA's general-purpose inference server, a sibling built
   in the same round (named, not depended on).
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `h100-card-side` | `profile-chosen-at-startup` | `gpu` | An NVIDIA H100 PCIe card, a data-centre GPU with 80 GB of memory. An example of what a NIM container finds when it inspects its host at startup; the twin itself names no GPU model. (Commons file "NVIDIA H100 (极客湾Geekerwan) 010.png") | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia H100", "Nvidia L40S", "Nvidia L4 GPU", "GPU server Nvidia". NIM is software; the photograph is an example of a GPU a container finds, and is captioned as that.

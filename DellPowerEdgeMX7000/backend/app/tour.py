@@ -28,6 +28,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -70,6 +71,26 @@ def layer_map(anatomy: ChassisAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _OUTSIDE
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "m1000e-blades": ("sled-s1", "sled-s2", "sled-s3", "sled-s4"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="m1000e-blades",
+            url="/photos/m1000e-blades-1494.webp",
+            caption="A Dell PowerEdge M1000e full of blade servers in 2008: the chassis generation the MX7000 replaced, not the MX7000 itself. The idea carried over: servers slide into numbered slots of a shared chassis and can be pulled out and replaced.",
+            credit="ChrisDag · CC BY 2.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: ChassisAnatomy) -> Tour:
@@ -211,6 +232,7 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
         ),
         TourStep(
             id="one-sled-fails",
+            photo_id="m1000e-blades",
             title="One sled fails; three keep working",
             script=L(
                 novice=(
@@ -436,7 +458,7 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
             expert="Narrated slot-profile replacement walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

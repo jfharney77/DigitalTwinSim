@@ -110,3 +110,9 @@ Counts, watts, and timings are illustrative, anchored to Dell's XE9712 and
 NVIDIA's GB200 NVL72 product pages (see anatomy `sources`). The floorplan
 draws 4 of 18 compute trays and 2 blocks for 9 switch trays — a stylized
 mental model, not a rack-accurate drawing.
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `gb200-board`: A bare NVIDIA GB200 board shown at COMPUTEX 2024, with the cold plates off: two Blackwell GPU packages beside one Grace CPU (labels added by the video's makers). Each XE9712 compute tray carries two of these; this is NVIDIA's board, not a photo of the Dell rack. Credit: 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_07.png).

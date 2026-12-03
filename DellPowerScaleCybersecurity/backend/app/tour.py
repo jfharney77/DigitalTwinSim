@@ -27,6 +27,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -65,6 +66,26 @@ def layer_map(anatomy: PlatformAnatomy) -> dict[str, int]:
         r.id: (_PATH if r.kind in _PATH_KINDS else _BENEATH)
         for r in anatomy.regions
     }
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "powerscale-f600-nodes": ("onefs",),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="powerscale-f600-nodes",
+            url="/photos/powerscale-f600-nodes-1600.webp",
+            caption="Three Dell PowerScale F600 nodes racked as one small cluster. The suite in this twin is software; this is the kind of cluster it watches, and the one whose shares stay up while one account is locked out.",
+            credit="Btrs · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: PlatformAnatomy) -> Tour:
@@ -121,6 +142,7 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
         ),
         TourStep(
             id="encryption-looks-like-work",
+            photo_id="powerscale-f600-nodes",
             title="A stolen account starts encrypting",
             script=L(
                 novice=(
@@ -411,7 +433,7 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
             expert="Narrated incident walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

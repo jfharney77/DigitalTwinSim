@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-11-30 — `CustomerSetup/scripts/photo_strip.py` writes the strip, the `photos` list in `sources.json` and the README section from each folder's lock. Four of ten pages have photographs (McLaren, TACC Horizon, NERSC Doudna, Isambard 3), all from Wikimedia Commons; the other six say in one line that none was found. No press-kit image was used, so no editorial-use terms needed a decision.
 
 ## Problem
 

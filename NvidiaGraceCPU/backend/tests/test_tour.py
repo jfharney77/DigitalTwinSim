@@ -31,6 +31,7 @@ def test_tour_invariants():
         SIGNATURE_STEP_ID,
         module=app.tour,
         public_dir=PUBLIC,
+        photo_regions=app.tour.PHOTO_REGIONS,
     )
 
 
@@ -167,3 +168,48 @@ def test_illustrative_figures_are_labelled():
         body = client.get(f"/api/tour?level={level}").json()
         for s in body["tour"]["steps"]:
             assert "illustrative" in s["script"], (level, s["id"])
+
+
+def test_a_step_shows_a_photo_only_of_a_region_it_lights():
+    """future_enhancements/03: a photo appears only on a beat that lights a
+    region it illustrates, never on the first beat, and every photo the tour
+    carries is local, used and mapped to real regions."""
+    import pathlib
+
+    from app.anatomy import ANATOMY
+    from app.tour import PHOTO_REGIONS, TOUR_RESPONSE
+
+    public = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "public"
+    tour = TOUR_RESPONSE.tour
+    photos = {p.id: p for p in tour.photos}
+    assert photos and set(photos) == set(PHOTO_REGIONS)
+    region_ids = {r.id for r in ANATOMY.regions}
+    for pid, regions in PHOTO_REGIONS.items():
+        assert regions and set(regions) <= region_ids, pid
+        assert photos[pid].url.startswith("/photos/"), pid
+        assert (public / photos[pid].url.lstrip("/")).is_file(), pid
+        assert photos[pid].caption.strip() and photos[pid].credit.strip(), pid
+    assert tour.steps[0].photo_id is None, "never on the first beat"
+    shown = set()
+    for step in tour.steps:
+        if step.photo_id is None:
+            continue
+        shown.add(step.photo_id)
+        lit = set(PHOTO_REGIONS[step.photo_id]) & set(step.region_ids)
+        assert lit, f"{step.id} shows {step.photo_id} and lights none of its regions"
+    assert shown == set(photos), "a photo no step shows"
+
+
+def test_region_photos_are_the_tours_photos():
+    """The anatomy page and the tour show the same file, caption and credit,
+    and a region carries a photograph only if the photograph illustrates it."""
+    from app.anatomy import ANATOMY
+    from app.tour import PHOTO_REGIONS, TOUR_RESPONSE
+
+    by_url = {p.url: p for p in TOUR_RESPONSE.tour.photos}
+    attached = [r for r in ANATOMY.regions if r.photo is not None]
+    assert attached
+    for r in attached:
+        photo = by_url[r.photo.url]
+        assert (r.photo.caption, r.photo.credit) == (photo.caption, photo.credit), r.id
+        assert r.id in PHOTO_REGIONS[photo.id], r.id

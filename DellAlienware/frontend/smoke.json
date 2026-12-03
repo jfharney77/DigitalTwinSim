@@ -29,6 +29,22 @@
       ]
     },
     {
+      "hash": "#anatomy",
+      "name": "anatomy-photo-key",
+      "svg": true,
+      "visible": [
+        ".pk-photo img",
+        ".pk-photo figcaption",
+        ".pk-credit",
+        ".pk-hotspot >> nth=0",
+        ".pk-schematic svg"
+      ],
+      "text": [
+        "Dell Alienware service photo",
+        "Point at a part in the photo or the diagram"
+      ]
+    },
+    {
       "hash": "#usecases",
       "name": "usecases",
       "text": [

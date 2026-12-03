@@ -158,3 +158,7 @@ is not repeated, and it still wins above 140 W), `PhysicsDisplay/` (a hub
 monitor's nameplate is mostly what it passes on, not display power),
 `DellAlienwareOLED39/` (every pixel its own light; here one backlight serves
 every region), `DellXPS14/` (a laptop that would sit on the one cable).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

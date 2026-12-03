@@ -828,6 +828,26 @@ Reality moved while this brief was written, and the build follows reality:
   and checks are standard-register only.
 - Registered: `ports.json` `reserved.learnPages = 5172`, the `Learn` CI shard
   in `.gitlab-ci.yml`, and the root `index.html` link.
+- **An NVIDIA track (added 2026-11-27).** The twenty `Nvidia*` twins joined
+  the course as eight elective modules, `N1` to `N8`, grouped where twins share
+  an idea: the card (RTX 5090); the frame's journey (Reflex, DLSS, G-SYNC,
+  GeForce NOW); sharing a GPU (MIG, Run:ai); serving a model (Dynamo-Triton,
+  NIM); one scene, many authors (Omniverse); the loop closes on the machine
+  (Jetson AGX Thor, Jetson Orin Nano Super, IGX, DRIVE Hyperion); the adapter is
+  a computer (ConnectX-8, BlueField-3); and the rack (800 VDC and Kyber, Grace,
+  Vera Rubin NVL72, Quantum-X Photonics). They are `core: false`, so the
+  twelve-module spine and the `full` track are unchanged; a `nvidia` track
+  orders them from silicon to service to facility, and the `electives` track
+  lists them after E1 to E7. Each twin has a signature tour link, a `#phase=`
+  or `#step=` link, at least one check, and every quoted number in `pins`. The
+  twins' `VERIFICATION.md` records shaped the questions: where a number is
+  illustrative or disputed the module asks about the mechanism, and the reveal
+  separates what is sourced from what is the twin's model. Two small schema
+  additions: `bridge.also` (a one-line pointer with a link, used by M1, M4, M8,
+  M11 and M12 to point at the track) and a compose entry's `chain` and
+  `couplings` fields, which pin the `partition-to-pool` chain and coupling `c9`
+  that the MIG and Run:ai module names in prose. `couplings` as a rendered
+  section stays the capstone's alone.
 
 ## 10. Failure stops (added 2026-09-18)
 

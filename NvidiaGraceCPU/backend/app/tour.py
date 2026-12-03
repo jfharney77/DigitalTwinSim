@@ -27,6 +27,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -39,6 +40,32 @@ from .models import NodeAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "memory-on-the-module"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="grace-lpddr5x-on-board",
+        url="/photos/grace-lpddr5x-on-board-1600.webp",
+        caption=(
+            "A Grace processor (the blue package at the bottom, lid off) with its"
+            " LPDDR5X memory soldered in rows on both sides, and no DIMM slot "
+            "anywhere. This Grace is on a GB200 compute board at COMPUTEX 2024, "
+            "beside two Blackwell GPUs (top); the CPU-only Superchip this twin "
+            "draws pairs two such processors and has no GPU."
+        ),
+        credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "grace-lpddr5x-on-board": ["cpu-a", "mem-a-1", "mem-a-2"],
+}
 
 _OUTSIDE = 0
 _LID_OFF = 1
@@ -195,6 +222,7 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_ON_THE_MODULE,
             trace_cursor=4,
             duration_ms=42_000,
+            photo_id="grace-lpddr5x-on-board",
         ),
         TourStep(
             id="thirty-three-nodes",
@@ -395,7 +423,7 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             expert="Narrated Grace rack-power trace. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

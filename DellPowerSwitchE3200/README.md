@@ -70,3 +70,7 @@ Content is grounded in the Dell PowerSwitch E3200-ON spec sheet (Aug 2024), the
 N3200-ON/E3200-ON Installation Guide (three fan modules, PoE budget ceilings),
 the ONIE project overview, and Dell's OS10/SONiC/ONIE docs (see the Sources panel on the anatomy page).
 Timings and wattages are illustrative, not measured.
+
+## Photos
+
+None yet. Wikimedia Commons holds no openly licensed photograph of this switch (searched 2026-11-27 by product name, family and the Dell hardware categories). A generic photograph of SFP modules for the uplink cages, `File:Plusieurs types de SFP.jpg` (CC BY-SA 4.0, the uploader's own picture), was read and found acceptable, but Wikimedia refused the download three times with HTTP 429, so it is not shipped. Adding it to `images.json` and running `python3 scripts/fetch_images.py DellPowerSwitchE3200` is all that remains.

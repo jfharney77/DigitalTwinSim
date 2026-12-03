@@ -1,0 +1,10 @@
+{
+  "images": [],
+  "declined": [
+    {
+      "commons": "File:Nvidia DGX Spark oblique view dllu.jpg",
+      "reason": "Licence and provenance are fine (CC BY-SA 4.0, the photographer's own picture), but it shows NVIDIA's DGX Spark. The Dell Pro Max with GB10 uses the same GB10 platform in Dell's own chassis, so this would be a look-alike of another maker's product. Not shipped.",
+      "checked": "2026-11-27"
+    }
+  ]
+}

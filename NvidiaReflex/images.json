@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "rtx5090-palit-card",
+      "commons": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png",
+      "illustrates": "the gpu region (a graphics card of the kind that stage runs on)",
+      "caption": "A GeForce RTX 5090 (a Palit GameRock card). Reflex is software in the game and the driver; this is an example of the graphics card the GPU stage of the pipeline is."
+    }
+  ]
+}

@@ -26,6 +26,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -59,6 +60,26 @@ def layer_map(anatomy: IndexAnatomy) -> dict[str, int]:
         return _CLUSTERS
 
     return {r.id: layer(r.kind) for r in anatomy.regions}
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "powerscale-f600-nodes": ("fs-c1", "fs-c2", "fs-c3"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="powerscale-f600-nodes",
+            url="/photos/powerscale-f600-nodes-1600.webp",
+            caption="Three Dell PowerScale F600 nodes racked as one small cluster. MetadataIQ is software; this is the kind of cluster it exports changes from, one of three in the twin.",
+            credit="Btrs · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: IndexAnatomy) -> Tour:
@@ -151,6 +172,7 @@ def build_tour(anatomy: IndexAnatomy) -> Tour:
         ),
         TourStep(
             id="snapshot-fixes-the-moment",
+            photo_id="powerscale-f600-nodes",
             title="A snapshot fixes the moment",
             script=L(
                 novice=(
@@ -442,7 +464,7 @@ def build_tour(anatomy: IndexAnatomy) -> Tour:
             expert="Narrated index build, cycle and query. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

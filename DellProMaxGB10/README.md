@@ -161,3 +161,7 @@ address space — the contrast this twin is built on), `DellProMaxPlus/` (weight
 cross a link exactly once into a discrete card; here half of them cross a cable
 once into a second computer), `GPU/` (single-box decode is its memory-bound
 roofline regime).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

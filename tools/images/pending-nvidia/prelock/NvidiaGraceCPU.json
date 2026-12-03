@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "grace-lpddr5x-on-board",
+   "caption": "A Grace processor (the blue package at the bottom, lid off) with its LPDDR5X memory soldered in rows on both sides, and no DIMM slot anywhere. This Grace is on a GB200 compute board at COMPUTEX 2024, beside two Blackwell GPUs (top); the CPU-only Superchip this twin draws pairs two such processors and has no GPU.",
+   "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/grace-lpddr5x-on-board-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 09.png"
+   }
+  }
+ ]
+}

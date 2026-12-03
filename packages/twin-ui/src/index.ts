@@ -37,7 +37,7 @@ export type {
 // PhotoKey: a real photo beside the twin's schematic, hovering a part in one
 // outlines it in the other. Hotspots are data (the anatomy Photo's `hotspots`).
 export { PhotoKey } from "./components/photokey";
-export type { PhotoKeyProps, PhotoKeyPhoto, PhotoKeyRegion, PhotoHotspot } from "./components/photokey";
+export type { PhotoKeyProps, PhotoKeyPhoto, PhotoKeyRegion, PhotoKeyLineArt, PhotoHotspot } from "./components/photokey";
 // Static hosting (docs/STATIC_HOSTING.md): the fetch shim a twin's api.ts uses
 // so the same build can run against a backend or with none.
 export { apiFetch, assetUrl, hostedHref, warmEngine, isStatic, bodyKey } from "./staticApi";

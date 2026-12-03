@@ -174,3 +174,7 @@ longest stage is memory training, and its subject, the management card
 verifying firmware before host power, is the step this trace does not
 redraw), `DellIDRAC/` (the controller that wakes first), `PhysicsLifecycle/`
 (Telecom Blocks on a daily tick).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

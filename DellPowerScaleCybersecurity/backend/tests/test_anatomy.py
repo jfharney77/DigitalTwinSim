@@ -151,7 +151,10 @@ def test_photo_credited_and_local():
     assert ANATOMY.photo.url.startswith("/"), "no external images"
     assert "not a Dell product image" in ANATOMY.photo.credit
     for r in ANATOMY.regions:
-        assert r.photo is None
+        # a region may carry a licensed photograph, locked in photos.lock.json
+        if r.photo is not None:
+            assert r.photo.url.startswith("/photos/"), r.id
+            assert r.photo.caption.strip() and r.photo.credit.strip(), r.id
 
 
 def test_sources_and_stats_present():

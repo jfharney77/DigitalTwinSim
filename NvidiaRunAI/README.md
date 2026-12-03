@@ -55,8 +55,8 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   trace plus the `pool`: projects, the day's demand, the three policies).
   Pages: `/` (trace), `#anatomy`, `#components`, `#usecases`, `#tour`, with
   `#phase=<name>` / `#step=N` deep links and `#tour/<stepId>`.
-- No file in `frontend/public/`: the template ships none, and the map is the
-  only drawing.
+- The map is the only drawing; the one photograph in
+  `frontend/public/photos/` is listed under Photos.
 
 ## The trace
 
@@ -273,3 +273,20 @@ that bind, limits, CPU and memory quotas, node topology and fragmentation,
 fractional GPUs, more than one node pool, and inference autoscaling. All
 but rank and min-runtime are named in the catalog or the anatomy where a
 reader would look for them.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `dgx-b200-gpu-board` | `in-quota-first` | `node-pool` | The eight-GPU board of an NVIDIA DGX B200 server, out of its chassis. Run:ai is software; a node in the pool it schedules is a server built around a board like this one. (Commons file "Nvidia DGX-B200-HGX.jpg") | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia DGX", "Nvidia HGX", "Nvidia server rack", "GPU server Nvidia". Run:ai is software; the photograph is the GPU board of one server of the kind a pool is made of, and is captioned as that.

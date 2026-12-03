@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "rtx5090-palit-card",
+      "commons": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png",
+      "illustrates": "the tensor-cores and vram regions (the graphics card they are inside)",
+      "caption": "A GeForce RTX 5090 (a Palit GameRock card). DLSS is software; this is the kind of hardware it runs on. The tensor cores and the video memory this map draws are under the cooler."
+    }
+  ]
+}

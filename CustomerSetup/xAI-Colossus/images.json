@@ -1,0 +1,11 @@
+{
+  "images": [],
+  "declined": [
+    {
+      "source_page": "https://www.blackburn.senate.gov/2025/5/jobs%20and%20economy/technology/photo-blackburn-tours-memphis-xai-facilities",
+      "file_url": "https://ciosenus.app.box.com/s/72s2n3aa1eato3wc6x862xyupzevwq9y",
+      "reason": "A US senator's office released a photo of a May 2025 tour of xAI's Memphis facilities. The page names no photographer and states no licence (its footer has only a privacy policy link), so it cannot be shown to be a US-government work. Not fetched.",
+      "checked": "2026-11-30"
+    }
+  ]
+}

@@ -30,6 +30,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -57,6 +58,26 @@ def layer_map(anatomy: DeskAnatomy) -> dict[str, int]:
     """Every region's layer, derived from its kind so a new region lands
     somewhere sensible without an edit here."""
     return {r.id: _LAYER_OF_KIND.get(r.kind, _EDGE) for r in anatomy.regions}
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "optiplex-3060-micro": ("soc", "sodimm-a", "sodimm-b", "m2-a", "cooling", "usb-ports"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="optiplex-3060-micro",
+            url="/photos/optiplex-3060-micro-1600.webp",
+            caption="A Dell OptiPlex 3060 Micro, an earlier generation of Dell's one-litre desktop, not the Pro 5 Micro this twin models. There is no power supply in a case this size; it sits outside, as a brick.",
+            credit="Cjp24 · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: DeskAnatomy) -> Tour:
@@ -153,6 +174,7 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
         ),
         TourStep(
             id="laptop-parts-inside",
+            photo_id="optiplex-3060-micro",
             title="What is in the box",
             script=L(
                 novice=(
@@ -377,7 +399,7 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
             expert="Narrated power-ledger trace. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

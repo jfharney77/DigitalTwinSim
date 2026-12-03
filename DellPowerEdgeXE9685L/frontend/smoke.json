@@ -53,7 +53,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge XE9685L \u00b7 8-GPU liquid-cooled server",
+        "PowerEdge XE9685L · 8-GPU liquid-cooled server",
         "Sources"
       ]
     },
@@ -106,6 +106,20 @@
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/eight-gpus-wake",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
         "times": 1
       }
     }

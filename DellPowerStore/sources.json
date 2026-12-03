@@ -1,5 +1,27 @@
 [
  {
+  "url": "http://www.w3.org/2000/svg",
+  "label": null,
+  "publisher": "w3.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/line_art.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/pwrstr-hwg_en-us.pdf",
+  "label": null,
+  "publisher": "dl.dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/line_art.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~05~20240521-dell-technologies-bolsters-dell-powerstore-with-storage-performance-resiliency-and-efficiency-advancements.htm",
   "label": "Dell press release, May 2024: PowerStore 5:1 data reduction guarantee",
   "publisher": "dell.com",

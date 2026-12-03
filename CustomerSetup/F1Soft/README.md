@@ -22,6 +22,12 @@ Twins referenced by the drawing (frontend ports — start each with its `scripts
 | IP fabric (representative) | `DellPowerSwitchSN6000/` | 5185 |
 | Fleet observability (representative) | `DellCloudIQ/` | 5180 |
 
+## Photos
+
+No openly licensed photograph of F1Soft's data centres was found; `setup.html` shows only the drawing.
+
+<!-- photos:end -->
+
 Sources:
 - https://www.dell.com/en-us/lp/dt/customer-stories
 - https://www.dell.com/en-us/dt/storage/powerflex.htm

@@ -27,7 +27,21 @@ refresh slots, and under the first frame alone, the one input sample.
 from __future__ import annotations
 
 from .leveling import L
-from .models import PipelineAnatomy, PipelineRegion, SourceLink, Stat, Wire
+from .models import Photo, PipelineAnatomy, PipelineRegion, SourceLink, Stat, Wire
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_RTX5090_PALIT_CARD = Photo(
+    url="/photos/rtx5090-palit-card-1600.webp",
+    caption=(
+        "A GeForce RTX 5090 (a Palit GameRock card). DLSS is software; this "
+        "is the kind of hardware it runs on. The tensor cores and the video "
+        "memory this map draws are under the cooler."
+    ),
+    credit="PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+)
 
 #: The ledger strip: four frames of 20 x 11.25 (exactly 3840 : 2160), 2 apart.
 _FRAME_W = 20.0
@@ -384,6 +398,7 @@ ANATOMY = PipelineAnatomy(
         ),
         PipelineRegion(
             id="tensor-cores", kind="compute", label="Tensor cores", zone="gpu",
+            photo=PHOTO_RTX5090_PALIT_CARD,
             x=53, y=19, w=26, h=4,
             description=(
                 "The GPU hardware that runs the networks: units built for "

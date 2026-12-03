@@ -1,5 +1,16 @@
 [
  {
+  "url": "https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg",
+  "label": null,
+  "publisher": "commons.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://infohub.delltechnologies.com/en-us/l/dell-powerscale-onefs-operating-system/scalability-96/",
   "label": "OneFS scalability (Dell Info Hub)",
   "publisher": "infohub.delltechnologies.com",

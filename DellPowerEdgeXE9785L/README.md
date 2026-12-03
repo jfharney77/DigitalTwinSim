@@ -98,3 +98,7 @@ Cross-references: `DellPowerEdgeXE9680/` (the switched counterpoint),
 rack), `DellIR7000/` and `PhysicsCDU/` (the rack loop this node plugs into),
 `DellIDRAC/` (the BMC lineage), and `DellProMaxPlus/` (capacity deciding
 which models fit, at laptop scale).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and for the Instinct MI355X and MI300X accelerators. It holds no openly licensed photograph of this server, and no candidate for the accelerator could be confirmed, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

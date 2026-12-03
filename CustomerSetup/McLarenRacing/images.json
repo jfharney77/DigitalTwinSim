@@ -1,0 +1,28 @@
+{
+ "images": [
+  {
+   "id": "mclaren-technology-centre-2008",
+   "commons": "File:Mclaren Tecnology Centre.jpg",
+   "illustrates": "photo strip on setup.html: the factory in Woking",
+   "caption": "The glass front of the McLaren Technology Centre in Woking, curving along its lake, in November 2008. It shows the building from outside, ten years before the Dell partnership began, not the computing inside."
+  },
+  {
+   "id": "mclaren-technology-centre-2015",
+   "commons": "File:McLaren Technology Centre geograph-4478964-by-Alan-Hunt.jpg",
+   "illustrates": "photo strip on setup.html: the factory in Woking",
+   "caption": "The McLaren Technology Centre in Woking, the team's factory, in May 2015."
+  }
+ ],
+ "declined": [
+  {
+   "commons": "File:2024 Singapore Grand Prix - Mclaren Pit Garage.jpg",
+   "reason": "Tagged CC BY 4.0 as own work and it would show the trackside garage in the Dell years, but the only copy is 651 x 869 pixels and the uploader's account name differs from the named author. That is not enough to trust the tag. The owner can accept it if the uploader confirms authorship.",
+   "checked": "2026-11-30"
+  },
+  {
+   "commons": "File:McLaren Malaysian GP 2010 garage.jpg",
+   "reason": "CC BY 2.0, reviewed from Flickr, and a real McLaren garage, but from 2010: eight years before the Dell partnership, so it shows none of this deployment.",
+   "checked": "2026-11-30"
+  }
+ ]
+}

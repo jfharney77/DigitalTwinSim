@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "orin-nx-module",
+   "caption": "A Jetson Orin NX module in its edge socket on another maker's carrier board, at Computex 2025. It is the Orin Nano's sibling, not the Orin Nano itself: the same module format and the same Orin family of chips. Processor, graphics and memory are all on this one small board, which is why a power mode is a software setting.",
+   "credit": "4300streetcar · CC BY 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/orin-nx-module-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Nvidia Jetson Orin NX on a motherboard Computex 2025.jpg"
+   }
+  }
+ ]
+}

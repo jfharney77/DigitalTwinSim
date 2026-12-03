@@ -161,3 +161,9 @@ servers), `DellFortZero/` (identity as one pillar of an access decision),
 `DellPrivateCloud/` and `DellVxRail/` (where the desktops actually run; VxRail
 carries a VDI use case), `DellPowerScale/` (where the profiles and files are
 kept).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `wyse-5070`: A Dell Wyse 5070, an earlier Dell thin client from the same family, not the Pro Micro Thin Client this twin models. The box on the desk is this small because the desktop runs somewhere else. Credit: -stk · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_Wyse_5070_01.jpg).

@@ -27,6 +27,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -60,6 +61,26 @@ def layer_map(anatomy: ControllerAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _OUTSIDE
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "perc-4e-dc-bbu": ("roc", "cache", "energy-pack"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="perc-4e-dc-bbu",
+            url="/photos/perc-4e-dc-bbu-1600.webp",
+            caption="A Dell PERC 4e/DC from 2004, a distant ancestor of PERC 13 and not the card this twin models. The cache memory sits on the daughterboard across the top, with a battery backup unit to hold it through a power cut; current PERCs save the cache to flash on stored energy instead.",
+            credit="© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: ControllerAnatomy) -> Tour:
@@ -114,6 +135,7 @@ def build_tour(anatomy: ControllerAnatomy) -> Tour:
         ),
         TourStep(
             id="no-promise-without-the-energy",
+            photo_id="perc-4e-dc-bbu",
             title="No promise without the energy",
             script=L(
                 novice=(
@@ -238,6 +260,7 @@ def build_tour(anatomy: ControllerAnatomy) -> Tour:
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,
+            photo_id="perc-4e-dc-bbu",
             title="Acknowledged means kept",
             script=L(
                 novice=(
@@ -431,7 +454,7 @@ def build_tour(anatomy: ControllerAnatomy) -> Tour:
             expert="Narrated write-back trace. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

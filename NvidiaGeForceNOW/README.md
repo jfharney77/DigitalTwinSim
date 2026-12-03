@@ -199,5 +199,22 @@ The last two are parallel siblings, named in the copy and not depended on.
 The anatomy overview, the stream intro and all 13 trace steps are authored
 at all five levels; the tour intro and the nine tour scripts at 1, 3 and 5.
 `leveling.py` is byte-identical to the shared mechanism. The tour runs 266
-seconds. No product photos or logos ship, and there is no `public/`
-directory (the template has none).
+seconds. No NVIDIA product image or logo ships; the one photograph in
+`frontend/public/photos/` is listed under Photos.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `shield-tv-2017` | `the-click-leaves` | `app` | An NVIDIA SHIELD TV (2017) and its remote: one of the devices the GeForce NOW app runs on. A box this size decodes video and sends input; the graphics card is in a data centre. (Commons file "NVIDIA SHIELD TV 2017 with controller.jpg") | Premeditated · CC BY-SA 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "GeForce Now", "Nvidia Shield", "Nvidia RTX Blade", "Nvidia server rack" and the categories "Shield TV" and "Nvidia GRID". No photograph of a GeForce NOW server was found; the photograph is of a client device and is captioned as that.

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "directory": "CustomerSetup/TACC-Horizon",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "frontera-aisle",
+      "illustrates": "photo strip on setup.html: Horizon's predecessor at TACC",
+      "caption": "An aisle of Frontera, the Dell system that was TACC's flagship before Horizon, in a photo TACC released in January 2023. It is the predecessor at the same centre, not Horizon.",
+      "source": {
+        "kind": "other",
+        "page": "https://www.eurekalert.org/multimedia/972409",
+        "file_url": "https://mediasvc.eurekalert.org/Api/v1/Multimedia/543847d5-96ae-427f-8314-5202fbf80ece/Rendition/low-res/Content/Public",
+        "bytes": 407872,
+        "sha256": "83a20314f86c7327b959a26fba16dd481f4de4e74a29b2400f985cda72c3c13b"
+      },
+      "licence": {
+        "family": "pd",
+        "name": "Public domain",
+        "code": "",
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://www.eurekalert.org/multimedia/972409"
+      },
+      "author": "Texas Advanced Computing Center (TACC)",
+      "credit": "Texas Advanced Computing Center (TACC) · public domain, as stated on its EurekAlert! listing",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "photos/frontera-aisle-640.webp",
+          "url": "photos/frontera-aisle-640.webp",
+          "width": 640,
+          "height": 375,
+          "bytes": 35586,
+          "sha256": "ed8eb435faedf869615fe28689dfb6bb795a709975b21cf0095e73a4554be484"
+        },
+        {
+          "path": "photos/frontera-aisle-700.webp",
+          "url": "photos/frontera-aisle-700.webp",
+          "width": 700,
+          "height": 410,
+          "bytes": 40030,
+          "sha256": "8aca56e47c54407d017597be224f54acbda2172c4f9cf15530391b87dc845c9b"
+        }
+      ]
+    }
+  ]
+}

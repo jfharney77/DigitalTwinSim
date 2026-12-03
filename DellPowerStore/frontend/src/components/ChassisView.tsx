@@ -39,6 +39,7 @@ export function ChassisView({
   active,
   failed,
   selected,
+  highlighted,
   onSelect,
   onHover,
   camera,
@@ -50,6 +51,9 @@ export function ChassisView({
   // colour with a dashed outline, so the state does not rest on hue alone.
   failed?: Set<string>;
   selected?: string | null;
+  // PhotoKey: the region pointed at in the photo beside this map. Outlined
+  // like a selection, but it is not one — a click still pins or unpins.
+  highlighted?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover?: (id: string | null, cx: number, cy: number) => void;
@@ -92,6 +96,7 @@ export function ChassisView({
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;
+        const isLit = r.id === highlighted;
         const isFailed = failed?.has(r.id) ?? false;
         const isActive = !isFailed && (active?.has(r.id) ?? false);
         const look = regionLook?.(r.id);
@@ -123,12 +128,12 @@ export function ChassisView({
         const fontSize = hSize;
         const stroke = isFailed
           ? "var(--dell-error)"
-          : isSel || isActive
+          : isSel || isLit || isActive
             ? "var(--accent)"
             : style.stroke;
         const labelFill = isFailed
           ? "var(--region-failed-text)"
-          : isSel || isActive
+          : isSel || isLit || isActive
             ? "var(--accent)"
             : style.text;
         return (
@@ -170,7 +175,7 @@ export function ChassisView({
                     : style.fill
               }
               stroke={stroke}
-              strokeWidth={isSel || isActive || isFailed ? 0.5 : 0.25}
+              strokeWidth={isLit ? 0.9 : isSel || isLit || isActive || isFailed ? 0.5 : 0.25}
               strokeDasharray={isFailed ? "1.2 0.8" : undefined}
             >
               {isFailed && <title>{`${r.label}: down`}</title>}

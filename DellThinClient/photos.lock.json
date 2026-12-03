@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellThinClient",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "wyse-5070",
+      "illustrates": "the thin-client box on the desk: secure-boot, flash, soc, thinos",
+      "caption": "A Dell Wyse 5070, an earlier Dell thin client from the same family, not the Pro Micro Thin Client this twin models. The box on the desk is this small because the desktop runs somewhere else.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Dell_Wyse_5070_01.jpg",
+        "commons_title": "File:Dell Wyse 5070 01.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Dell_Wyse_5070_01.jpg",
+        "original_author_source": "Own work",
+        "width": 6022,
+        "height": 4016,
+        "bytes": 2184735,
+        "mime": "image/jpeg",
+        "sha1": "491b654fc86bf288e0297e7355f28f8ddd7e0724",
+        "sha256": "a1383f7cf844aac5c16dccc98e0a25a78e6d4b7273e2177609ad3cec93a146ec"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Dell_Wyse_5070_01.jpg"
+      },
+      "author": "-stk",
+      "credit": "-stk · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/wyse-5070-640.webp",
+          "url": "/photos/wyse-5070-640.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 12666,
+          "sha256": "0706d215a3610aa87dfdb486e8fc724c8fa7f973fc558d2501fb87eaf3fc7a7b"
+        },
+        {
+          "path": "frontend/public/photos/wyse-5070-1600.webp",
+          "url": "/photos/wyse-5070-1600.webp",
+          "width": 1600,
+          "height": 1067,
+          "bytes": 49450,
+          "sha256": "89ef7a5fa477a62edf0a65d7103235e99cffc4cb6474a5d3e6110d1d5fc8d439"
+        }
+      ]
+    }
+  ]
+}

@@ -201,3 +201,7 @@ the OME 4.7 and 4.4 support-matrix KBs (000423997, 000276436); KB 000507286
 job queue); the OME 4.6 and 4.7 User's Guides and 4.6 release notes; the
 OpenManage Portfolio Software Licensing Guide; Dell community threads on
 4.6.0.59 and on reboots after updates; the iDRAC9/iDRAC10 User's Guides.
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

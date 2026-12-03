@@ -1,0 +1,32 @@
+{
+ "images": [
+  {
+   "id": "drive-px-2015",
+   "caption": "Not a DRIVE AGX Thor: NVIDIA DRIVE PX, the first computer in the DRIVE line, shown by NVIDIA at Computex in 2015, with two Tegra X1 processors on one board. Hyperion's two Thor computers are its descendants.",
+   "credit": "NVIDIA Taiwan · CC BY 2.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/drive-px-2015-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:NVIDIA Drive PX, Computex Taipei 20150601.jpg"
+   }
+  },
+  {
+   "id": "roof-lidar-volvo-ex90",
+   "caption": "A lidar above the windscreen of a Volvo EX90 (made by Luminar). An example of the sensor type on a production car; it is not a picture of the Hyperion reference sensor set.",
+   "credit": "Ciggsaftrcryi · CC0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/roof-lidar-volvo-ex90-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Volvo EX90 LiDAR by Luminar.jpg"
+   }
+  }
+ ]
+}

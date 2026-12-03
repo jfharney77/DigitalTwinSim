@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" role="img" aria-labelledby="t d">
+<title id="t">PowerStore base enclosure, rear view: node B above node A</title>
+<desc id="d">Redrawn for this teaching tool from Figure 5. Base enclosure rear view with hardware component locations (page 10), Dell PowerStore Hardware Information Guide for PowerStore 1000, 1200, 3000, 3200, 5000, 5200, 7000, 9000, and 9200, Version 5.x, October 2026, Rev. A13. Not a Dell drawing.</desc>
+<rect width="1000" height="400" fill="#0b1220"/>
+<rect x="20" y="60" width="960" height="240" rx="3" fill="none" stroke="#c9d4e5" stroke-width="2"/>
+<line x1="20" y1="180" x2="980" y2="180" stroke="#6f819c" stroke-width="1.5"/>
+<rect x="24" y="68" width="232" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<text x="140" y="124" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="middle">power supply</text>
+<rect x="202" y="140" width="40" height="22" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<rect x="264" y="68" width="126.4" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<rect x="296" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="303.8" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">3</text>
+<rect x="317.6" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="325.4" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">2</text>
+<rect x="339.2" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="347" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">1</text>
+<rect x="360.8" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="368.6" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">0</text>
+<circle cx="278" cy="91" r="4" fill="none" stroke="#6f819c" stroke-width="1.2"/>
+<rect x="398.4" y="68" width="126.4" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<rect x="430.4" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="438.2" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">3</text>
+<rect x="452" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="459.8" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">2</text>
+<rect x="473.6" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="481.4" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">1</text>
+<rect x="495.2" y="78" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="503" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">0</text>
+<circle cx="412.4" cy="91" r="4" fill="none" stroke="#6f819c" stroke-width="1.2"/>
+<rect x="532.8" y="68" width="443.2" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<text x="754.4" y="124" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="middle">embedded module</text>
+<rect x="24" y="188" width="443.2" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<text x="245.6" y="244" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="middle">embedded module</text>
+<rect x="475.2" y="188" width="126.4" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<rect x="483.2" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="491" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">0</text>
+<rect x="504.8" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="512.6" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">1</text>
+<rect x="526.4" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="534.2" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">2</text>
+<rect x="548" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="555.8" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">3</text>
+<circle cx="587.6" cy="269" r="4" fill="none" stroke="#6f819c" stroke-width="1.2"/>
+<rect x="609.6" y="188" width="126.4" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<rect x="617.6" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="625.4" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">0</text>
+<rect x="639.2" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="647" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">1</text>
+<rect x="660.8" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="668.6" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">2</text>
+<rect x="682.4" y="256" width="15.6" height="26" rx="1" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<text x="690.2" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#6f819c" text-anchor="middle">3</text>
+<circle cx="722" cy="269" r="4" fill="none" stroke="#6f819c" stroke-width="1.2"/>
+<rect x="744" y="188" width="232" height="104" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.5"/>
+<text x="860" y="244" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="middle">power supply</text>
+<rect x="758" y="260" width="40" height="22" rx="2" fill="none" stroke="#c9d4e5" stroke-width="1.2"/>
+<path d="M264 54V44H524.8V54" fill="none" stroke="#6f819c" stroke-width="1.5"/>
+<text x="394.4" y="36" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="middle">I/O module slots 0 and 1</text>
+<path d="M475.2 306V316H736V306" fill="none" stroke="#6f819c" stroke-width="1.5"/>
+<text x="605.6" y="342" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="middle">I/O module slots 0 and 1</text>
+<text x="980" y="36" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="end">node B</text>
+<text x="20" y="342" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="24" fill="#dbe4f3" text-anchor="start">node A</text>
+<text x="500" y="386" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="15" fill="#6f819c" text-anchor="middle">Redrawn from Figure 5 of the Dell PowerStore Hardware Information Guide (Rev. A13). Not a Dell drawing.</text>
+</svg>

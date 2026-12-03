@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellProRugged14",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "latitude-rugged-2016",
+      "illustrates": "the two battery bays (bay-left, bay-right): removable packs of the same product line",
+      "caption": "Dell's rugged line on a show table in 2016, eight years before the Pro Rugged 14 and not that laptop: Latitude 12 Rugged Tablets in front (named on the sign), a rugged Latitude laptop behind, and two removable battery packs lying loose on the table.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Dell_Latitude_rugged_on_a_Dell_EMC_World_(1).jpg",
+        "commons_title": "File:Dell Latitude rugged on a Dell EMC World (1).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Dell_Latitude_rugged_on_a_Dell_EMC_World_%281%29.jpg",
+        "original_author_source": "https://www.flickr.com/photos/elchupacabra/31171933075/",
+        "width": 4928,
+        "height": 3264,
+        "bytes": 8669414,
+        "mime": "image/jpeg",
+        "sha1": "9da410e97fc7b7a13227a52149aebfb9897fff48",
+        "sha256": "1bdc33abc964a37e093312d55b53d857a973238378226976b3bf01d0e5a4315d"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 2.0",
+        "code": "cc-by-sa-2.0",
+        "url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Dell_Latitude_rugged_on_a_Dell_EMC_World_(1).jpg"
+      },
+      "author": "MarkScottAustinTX",
+      "credit": "MarkScottAustinTX · CC BY-SA 2.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 2.0 and are offered under the same licence, CC BY-SA 2.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/latitude-rugged-2016-640.webp",
+          "url": "/photos/latitude-rugged-2016-640.webp",
+          "width": 640,
+          "height": 424,
+          "bytes": 36268,
+          "sha256": "5cce3ccd12c06f261ec53d43d65a3f41d3121876a62634fc191058636461773b"
+        },
+        {
+          "path": "frontend/public/photos/latitude-rugged-2016-1600.webp",
+          "url": "/photos/latitude-rugged-2016-1600.webp",
+          "width": 1600,
+          "height": 1060,
+          "bytes": 120826,
+          "sha256": "938a6b788b8c45b89f41bdab64f0041f5db3fe9a2c389d1b1e139df52e6fca69"
+        }
+      ]
+    }
+  ]
+}

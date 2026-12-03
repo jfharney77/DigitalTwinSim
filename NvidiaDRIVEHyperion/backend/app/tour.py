@@ -30,6 +30,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -42,6 +43,42 @@ from .models import VehicleAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "fault-without-a-gap"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="roof-lidar-volvo-ex90",
+        url="/photos/roof-lidar-volvo-ex90-1600.webp",
+        caption=(
+            "A lidar above the windscreen of a Volvo EX90 (made by Luminar). An "
+            "example of the sensor type on a production car; it is not a picture "
+            "of the Hyperion reference sensor set."
+        ),
+        credit="Ciggsaftrcryi · CC0 · Wikimedia Commons",
+    ),
+    TourPhoto(
+        id="drive-px-2015",
+        url="/photos/drive-px-2015-1600.webp",
+        caption=(
+            "Not a DRIVE AGX Thor: NVIDIA DRIVE PX, the first computer in the "
+            "DRIVE line, shown by NVIDIA at Computex in 2015, with two Tegra X1 "
+            "processors on one board. Hyperion's two Thor computers are its "
+            "descendants."
+        ),
+        credit="NVIDIA Taiwan · CC BY 2.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "roof-lidar-volvo-ex90": ["lidar"],
+    "drive-px-2015": ["thor-a", "thor-b"],
+}
 
 _OUTSIDE = 0
 _WIRING = 1
@@ -150,6 +187,7 @@ def build_tour(anatomy: VehicleAnatomy) -> Tour:
             layer_reveal=_WIRING,
             trace_cursor=1,
             duration_ms=26_000,
+            photo_id="roof-lidar-volvo-ex90",
         ),
         TourStep(
             id="two-verified-channels",
@@ -187,6 +225,7 @@ def build_tour(anatomy: VehicleAnatomy) -> Tour:
             layer_reveal=_COMPUTE,
             trace_cursor=2,
             duration_ms=28_000,
+            photo_id="drive-px-2015",
         ),
         TourStep(
             id="one-drives-one-shadows",
@@ -419,7 +458,7 @@ def build_tour(anatomy: VehicleAnatomy) -> Tour:
             expert="Narrated handover walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "fc-sfp-transceiver",
+      "commons": "File:QLogic FC transceiver 2.jpg",
+      "illustrates": "the port blades (blade-hosts, blade-storage), whose ports take modules like this",
+      "caption": "A generic Fibre Channel SFP+ optical transceiver (a QLogic-branded 16 Gb/s part, not Dell's). Every port on a director's port blade takes a module like this one, and the fibre plugs into the module."
+    }
+  ]
+}

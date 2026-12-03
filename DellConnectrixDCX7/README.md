@@ -151,3 +151,9 @@ trade coverage of the 64-port blade; the URLs are in the anatomy `sources`.
 - `DellPowerMax/`: the array behind the PowerMax port, and the one that
   takes FICON from a mainframe.
 - `DellPowerStore/`: the array behind the PowerStore port.
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `fc-sfp-transceiver`: A generic Fibre Channel SFP+ optical transceiver (a QLogic-branded 16 Gb/s part, not Dell's). Every port on a director's port blade takes a module like this one, and the fibre plugs into the module. Credit: Antonio Kless · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:QLogic_FC_transceiver_2.jpg).

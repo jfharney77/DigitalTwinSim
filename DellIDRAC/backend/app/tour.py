@@ -48,6 +48,15 @@ _CORE = 1
 _TRUST = 2
 
 
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them. An empty tuple is a picture of the
+#: machine as a whole, shown only on a step that lights nothing
+#: (``twinkit.testing.assert_tour_invariants``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "console": (),
+}
+
+
 def layer_map(anatomy: SubsystemMap) -> dict[str, int]:
     """Every block's layer, derived from its kind so a new block lands
     somewhere sensible without an edit here."""

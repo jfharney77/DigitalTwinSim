@@ -242,5 +242,22 @@ pixels it is sent; the template for the exact pixel ledger),
 
 Reading levels: the anatomy overview, the intro and all 9 trace steps are
 authored at all five levels; the tour intro and its 8 scripts at 1 / 3 / 5.
-No product photos, logos or schematic files ship; the only drawing is the
-data-driven map.
+No NVIDIA product image, logo or schematic file ships; the only drawing is the
+data-driven map, and the one photograph is listed under Photos.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `rtx5090-palit-card` | `what-the-models-cost` | `tensor-cores` | A GeForce RTX 5090 (a Palit GameRock card). DLSS is software; this is the kind of hardware it runs on. The tensor cores and the video memory this map draws are under the cooler. (Commons file "Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png") | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "DLSS" and "RTX 5090". DLSS is software, so the photograph is of hardware it runs on and is captioned as that.

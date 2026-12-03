@@ -11,6 +11,17 @@
   ]
  },
  {
+  "url": "https://commons.wikimedia.org/wiki/File:Dell_M1000e_Blade_Servers.jpg",
+  "label": null,
+  "publisher": "commons.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://downloads.dell.com/manuals/common/DellEMC_MX7000_Templates_Profiles.pdf",
   "label": "Dell white paper: PowerEdge MX7000 Templates and Profiles (identity pools, profile operations). Not opened: HTTP 403",
   "publisher": "downloads.dell.com",

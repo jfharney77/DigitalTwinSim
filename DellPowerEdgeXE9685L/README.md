@@ -178,3 +178,9 @@ IR7000 and a busbar, with a switchless mesh in place of NVSwitch),
 GPUs per rack, and whose retrofit use case puts rear-door heat exchange on
 IR5000 racks), `PhysicsCDU/` (the loop), `DellIDRAC/` and
 `DellOpenManageEnterprise/` (management), `PhysicsRackPower/` (the feeds).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `hgx-b200-board`: An NVIDIA HGX B200 eight-GPU baseboard on a display table, in its air-cooled form with tall heatsinks. The XE9685L takes this class of baseboard with liquid cold plates where the heatsinks are; this is not a photo of the Dell server. Credit: Pokiiri · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg).

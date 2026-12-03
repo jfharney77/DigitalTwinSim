@@ -29,6 +29,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -41,6 +42,31 @@ from .models import PathAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "same-megawatt-fewer-amps"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="gb200-nvl72-rack",
+        url="/photos/gb200-nvl72-rack-1280.webp",
+        caption=(
+            "Not a Kyber rack, which is announced and not in service: a GB200 "
+            "NVL72 rack as built today. The four dark rows of fan-faced modules "
+            "near the top are power shelves, the AC-to-DC stage that 800 V DC "
+            "distribution moves out of the rack."
+        ),
+        credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "gb200-nvl72-rack": ["ghost-shelf"],
+}
 
 _OUTSIDE = 0
 _CONDUCTORS = 1
@@ -264,6 +290,7 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             layer_reveal=_CONDUCTORS,
             trace_cursor=5,
             duration_ms=26_000,
+            photo_id="gb200-nvl72-rack",
         ),
         TourStep(
             id="sixty-four-to-one",
@@ -402,7 +429,7 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             expert="Narrated power-path walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

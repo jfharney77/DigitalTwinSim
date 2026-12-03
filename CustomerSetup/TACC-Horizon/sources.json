@@ -27,5 +27,20 @@
     "supports": [
       "The Dell lineage at TACC: Frontera, Stampede3 (PowerEdge XE9640, DLC), Horizon"
     ]
+  },
+  {
+    "url": "https://www.eurekalert.org/multimedia/972409",
+    "title": "An aisle of Frontera, the Dell system that was TACC's flagship before Horizon, in a photo TACC released in January 2023.",
+    "publisher": "Texas Advanced Computing Center (TACC)",
+    "dateAccessed": "2026-11-30",
+    "supports": [
+      "Photograph on the page: An aisle of Frontera, the Dell system that was TACC's flagship before Horizon, in a photo TACC released in January 2023. It is the predecessor at the same centre, not Horizon."
+    ],
+    "photo": "frontera-aisle",
+    "file": "photos/frontera-aisle-700.webp",
+    "licence": "Public domain",
+    "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "author": "Texas Advanced Computing Center (TACC)",
+    "credit": "Texas Advanced Computing Center (TACC) · public domain, as stated on its EurekAlert! listing"
   }
 ]

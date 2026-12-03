@@ -31,6 +31,7 @@ def test_tour_invariants():
         SIGNATURE_STEP_ID,
         module=app.tour,
         public_dir=PUBLIC,
+        photo_regions=app.tour.PHOTO_REGIONS,
     )
 
 

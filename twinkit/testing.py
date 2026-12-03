@@ -458,6 +458,7 @@ def assert_tour_invariants(
     layers: dict[str, int] | None = None,
     public_dir: Any = None,
     max_travel: float | None = None,
+    photo_regions: dict[str, Iterable[str]] | None = None,
 ) -> None:
     """Assert the tour-mode invariants of ACTIVE_TWIN_SPEC.md section 6.
 
@@ -473,6 +474,12 @@ def assert_tour_invariants(
     directory, so every photo URL must name a file that actually ships;
     ``max_travel`` — the camera-travel bound between steps whose boxes do not
     overlap (default ``(W + H) / 2``, in map units).
+
+    ``photo_regions`` — what each photo shows, as region ids (the component's
+    ``app.tour.PHOTO_REGIONS``). It is required as soon as any step shows a
+    photo: a step may show a photo only while it lights at least one of the
+    regions that photo illustrates. An empty tuple declares a picture of the
+    machine as a whole, which may appear only on a step that lights nothing.
     """
     import pathlib as _pathlib
 
@@ -581,6 +588,34 @@ def assert_tour_invariants(
     for s in steps:
         if s.photo_id is not None:
             assert s.photo_id in photos, f"step {s.id}: unknown photo {s.photo_id!r}"
+
+    # A step shows a photo only of something it lights.
+    shown = [s for s in steps if s.photo_id is not None]
+    if shown:
+        assert photo_regions is not None, (
+            "the tour shows photos; pass photo_regions (app.tour.PHOTO_REGIONS) "
+            "so each can be checked against the regions its step lights"
+        )
+    if photo_regions is not None:
+        declared = {pid: tuple(ids) for pid, ids in photo_regions.items()}
+        for pid, ids in declared.items():
+            assert pid in photos, f"photo_regions names {pid!r}, which the tour does not carry"
+            stray = set(ids) - known
+            assert not stray, f"photo {pid}: illustrates unknown regions {sorted(stray)}"
+        for s in shown:
+            assert s.photo_id in declared, (
+                f"step {s.id}: photo {s.photo_id!r} has no entry in photo_regions"
+            )
+            ids = declared[s.photo_id]
+            if ids:
+                assert set(ids) & set(s.region_ids), (
+                    f"step {s.id} shows photo {s.photo_id!r} but lights none of {list(ids)}"
+                )
+            else:
+                assert not s.region_ids, (
+                    f"step {s.id} shows whole-machine photo {s.photo_id!r} "
+                    f"while lighting {list(s.region_ids)}"
+                )
 
     if module is not None:
         assert_engine_is_pure(module)

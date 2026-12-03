@@ -66,33 +66,47 @@
   font-size: 15px;
 }
 
+/* An inset, not a cover: the photo sits in a corner so the diagram the step is
+   about stays in view. Many photos are a predecessor or a generic part, and the
+   caption says which, so the caption is never clipped (the figure scrolls). */
 .tour-photo {
   position: absolute;
-  inset: 12px;
+  top: 12px;
+  right: 12px;
+  width: min(44%, 440px);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  box-sizing: border-box;
   margin: 0;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  background: rgba(10, 14, 20, 0.9);
+  align-items: stretch;
+  gap: 6px;
+  background: rgba(10, 14, 20, 0.94);
+  border: 1px solid #2a3547;
   border-radius: 4px;
   animation: tour-fade 0.4s ease-out;
+}
+@media (max-width: 700px) {
+  .tour-photo {
+    width: calc(100% - 24px);
+    max-height: 60%;
+  }
 }
 .tour-reduced .tour-photo {
   animation: none;
 }
 .tour-photo img {
-  max-width: 92%;
-  max-height: 78%;
-  object-fit: contain;
+  width: 100%;
+  height: auto;
+  flex: none;
   border-radius: 2px;
 }
 .tour-photo figcaption {
   color: #cdd6e3;
-  font-size: 13px;
-  text-align: center;
-  max-width: 92%;
+  font-size: 12px;
+  line-height: 1.4;
 }
 .tour-credit {
   display: block;

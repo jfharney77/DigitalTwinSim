@@ -11,6 +11,17 @@
   ]
  },
  {
+  "url": "https://commons.wikimedia.org/wiki/File:LSI_Logic_01-01037-07-2166.jpg",
+  "label": null,
+  "publisher": "commons.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://docs.broadcom.com/doc/SAS5132W-PB",
   "label": "Broadcom — SAS5132W product brief (fully integrated RAID cache; ONFI flash backup at power fail)",
   "publisher": "docs.broadcom.com",

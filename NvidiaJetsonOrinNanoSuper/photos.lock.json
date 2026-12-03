@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "NvidiaJetsonOrinNanoSuper",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "orin-nx-module",
+      "illustrates": "the module regions (cpu, gpu, memory)",
+      "caption": "A Jetson Orin NX module in its edge socket on another maker's carrier board, at Computex 2025. It is the Orin Nano's sibling, not the Orin Nano itself: the same module format and the same Orin family of chips. Processor, graphics and memory are all on this one small board, which is why a power mode is a software setting.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Nvidia_Jetson_Orin_NX_on_a_motherboard_Computex_2025.jpg",
+        "commons_title": "File:Nvidia Jetson Orin NX on a motherboard Computex 2025.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Nvidia_Jetson_Orin_NX_on_a_motherboard_Computex_2025.jpg",
+        "original_author_source": "Own work",
+        "width": 8256,
+        "height": 5504,
+        "bytes": 20225714,
+        "mime": "image/jpeg",
+        "sha1": "4b90fe7a8ea6d64c4ab234c5ab31b84eb162d49f",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Nvidia_Jetson_Orin_NX_on_a_motherboard_Computex_2025.jpg/1920px-Nvidia_Jetson_Orin_NX_on_a_motherboard_Computex_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "00deb7f2c96a16926c92da727966c122fca47563f32c8a0dda5e886e0a9ccf29"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 4.0",
+        "code": "cc-by-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Nvidia_Jetson_Orin_NX_on_a_motherboard_Computex_2025.jpg"
+      },
+      "author": "4300streetcar",
+      "credit": "4300streetcar · CC BY 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/orin-nx-module-640.webp",
+          "url": "/photos/orin-nx-module-640.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 47628,
+          "sha256": "5aa9d31bfd3285ab6267e91d74b2c1b235f44218fe67860961db6df51a9f6efc"
+        },
+        {
+          "path": "frontend/public/photos/orin-nx-module-1600.webp",
+          "url": "/photos/orin-nx-module-1600.webp",
+          "width": 1600,
+          "height": 1067,
+          "bytes": 169572,
+          "sha256": "e4e460e526d770402e488533b19782332883215a59fcde5226e4ee85559ebdf3"
+        }
+      ]
+    }
+  ]
+}

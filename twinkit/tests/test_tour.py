@@ -170,14 +170,48 @@ def test_photos_must_be_local_and_credited(tmp_path):
     steps = _good()
     steps[0] = steps[0].model_copy(update={"photo_id": "front"})
     ok = [TourPhoto(id="front", url="/front.webp", caption="c", credit="Vendor")]
-    assert_tour_invariants(_tour(steps, ok), MAP, TRACE, "the-idea", public_dir=tmp_path)
+    shows = {"front": ("shell",)}
+    assert_tour_invariants(
+        _tour(steps, ok), MAP, TRACE, "the-idea", public_dir=tmp_path, photo_regions=shows
+    )
     for bad, message in (
         (TourPhoto(id="front", url="https://example.com/x.jpg", caption="c", credit="V"), "hotlinking"),
         (TourPhoto(id="front", url="/front.webp", caption="c", credit=" "), "credit"),
         (TourPhoto(id="front", url="/absent.webp", caption="c", credit="V"), "does not exist"),
     ):
         with pytest.raises(AssertionError, match=message):
-            assert_tour_invariants(_tour(steps, [bad]), MAP, TRACE, "the-idea", public_dir=tmp_path)
+            assert_tour_invariants(
+                _tour(steps, [bad]), MAP, TRACE, "the-idea", public_dir=tmp_path, photo_regions=shows
+            )
+
+
+def test_a_step_shows_a_photo_only_of_something_it_lights(tmp_path):
+    (tmp_path / "front.webp").write_bytes(b"x")
+    photos = [TourPhoto(id="front", url="/front.webp", caption="c", credit="Vendor")]
+    steps = _good()
+    steps[0] = steps[0].model_copy(update={"photo_id": "front"})  # lights "shell"
+
+    def check(regions, tour_steps=steps):
+        assert_tour_invariants(
+            _tour(tour_steps, photos), MAP, TRACE, "the-idea",
+            public_dir=tmp_path, photo_regions=regions,
+        )
+
+    check({"front": ("shell", "link")})
+    for regions, message in (
+        (None, "pass photo_regions"),
+        ({}, "has no entry in photo_regions"),
+        ({"front": ("link",)}, "lights none of"),
+        ({"front": ("no-such-part",)}, "unknown regions"),
+        ({"front": ("shell",), "ghost": ("shell",)}, "does not carry"),
+        ({"front": ()}, "whole-machine photo"),
+    ):
+        with pytest.raises(AssertionError, match=message):
+            check(regions)
+    # A whole-machine picture belongs on a step that lights nothing.
+    whole = _good()
+    whole[3] = whole[3].model_copy(update={"photo_id": "front"})
+    check({"front": ()}, whole)
 
 
 def test_the_shared_tour_module_is_itself_pure():

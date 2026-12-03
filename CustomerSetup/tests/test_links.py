@@ -10,6 +10,7 @@ Run with either:
     pytest -q CustomerSetup/tests/test_links.py
 """
 
+import html as html_lib
 import json
 import re
 import sys
@@ -344,6 +345,222 @@ def test_readmes_cite_sources():
             problems.append(f"{readme.parent.name}/README.md: no source URLs")
     if problems:
         _fail(problems)
+
+
+# --- Photographs (docs/IMAGE_PIPELINE.md) -----------------------------------
+#
+# A setup page may show licensed photographs of the real site. They arrive only
+# through scripts/fetch_images.py: <Folder>/images.json names the source, the
+# script writes <Folder>/photos/*.webp and <Folder>/photos.lock.json, and the
+# page shows the lock's caption and credit beside each image. The allow-list is
+# restated here on purpose (this file runs with the standard library alone);
+# twinkit/tests/test_images.py audits the same locks against twinkit.images.
+
+ALLOWED_LICENCE_FAMILIES = {"cc0", "pd", "cc-by", "cc-by-sa"}
+NO_PHOTO_CLASS = "photos-none"
+IMG_RE = re.compile(r"<img\b[^>]*>", re.I)
+FIGURE_RE = re.compile(r'<figure class="photo">(.*?)</figure>', re.S)
+
+
+def _attr(tag, name):
+    m = re.search(r'\b%s="([^"]*)"' % re.escape(name), tag)
+    return m.group(1) if m else None
+
+
+def _lock(folder):
+    path = folder / "photos.lock.json"
+    return json.loads(path.read_text())["images"] if path.exists() else []
+
+
+def _text(fragment):
+    """Visible text of an HTML fragment, entities resolved, whitespace folded."""
+    return " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+
+
+def test_no_image_is_hotlinked():
+    """No <img> on any CustomerSetup page points at another host: every image
+    is a local file, so a reader's browser asks no third party for anything."""
+    problems = []
+    for page in list(SETUP_PAGES) + [INDEX]:
+        for tag in IMG_RE.findall(page.read_text()):
+            refs = [_attr(tag, "src") or ""]
+            refs += [part.split()[0] for part in (_attr(tag, "srcset") or "").split(",") if part.strip()]
+            for ref in refs:
+                if not ref:
+                    problems.append(f"{page.parent.name}/{page.name}: <img> with no src")
+                elif re.match(r"(?i)^(?:[a-z][a-z0-9+.-]*:|//)", ref):
+                    problems.append(f"{page.parent.name}/{page.name}: <img> points off-site at {ref}")
+    if problems:
+        _fail(problems)
+
+
+def test_photos_are_local_locked_and_credited():
+    """Every photograph a page shows exists in the folder's photos/, belongs to
+    a lock entry whose licence is on the allow-list and whose credit is not
+    empty, and the page prints that credit and the lock's caption in the same
+    figure. Every locked photo is shown, and reserves its box (width/height,
+    lazy loading, alt text)."""
+    problems = []
+    for page in SETUP_PAGES:
+        folder, name = page.parent, page.parent.name
+        html = page.read_text()
+        entries = _lock(folder)
+        by_file = {}
+        for e in entries:
+            for f in e["files"]:
+                by_file[f["path"]] = (e, f)
+            fam = e.get("licence", {}).get("family")
+            if fam not in ALLOWED_LICENCE_FAMILIES:
+                problems.append(f"{name}: {e['id']} licence family {fam!r} is not on the allow-list")
+            if not e.get("licence", {}).get("name") or not e.get("licence", {}).get("stated_at"):
+                problems.append(f"{name}: {e['id']} lock has no licence name or stated_at page")
+            if not (e.get("credit") or "").strip():
+                problems.append(f"{name}: {e['id']} has an empty credit")
+            if not (e.get("caption") or "").strip():
+                problems.append(f"{name}: {e['id']} has no caption")
+        figures = FIGURE_RE.findall(html)
+        imgs_in_figures = sum(len(IMG_RE.findall(fig)) for fig in figures)
+        if imgs_in_figures != len(IMG_RE.findall(html)):
+            problems.append(f"{name}: an <img> sits outside a <figure class=\"photo\"> (no caption or credit)")
+        shown = set()
+        for fig in figures:
+            tags = IMG_RE.findall(fig)
+            if len(tags) != 1:
+                problems.append(f"{name}: a photo figure must hold exactly one <img>")
+                continue
+            tag = tags[0]
+            refs = [_attr(tag, "src") or ""]
+            refs += [part.split()[0] for part in (_attr(tag, "srcset") or "").split(",") if part.strip()]
+            href = re.search(r'<a href="([^"]+)"', fig)
+            if href:
+                refs.append(href.group(1))
+            entry = None
+            for ref in refs:
+                if not (folder / ref).is_file():
+                    problems.append(f"{name}: photo {ref} does not exist")
+                elif ref not in by_file:
+                    problems.append(f"{name}: photo {ref} has no entry in photos.lock.json")
+                else:
+                    e, f = by_file[ref]
+                    if entry is not None and e is not entry:
+                        problems.append(f"{name}: one figure mixes files of two photos ({ref})")
+                    entry = e
+                    if ref == _attr(tag, "src") and (
+                        _attr(tag, "width") != str(f["width"]) or _attr(tag, "height") != str(f["height"])
+                    ):
+                        problems.append(f"{name}: {ref} width/height do not match the lock ({f['width']}x{f['height']})")
+            if entry is None:
+                continue
+            shown.add(entry["id"])
+            if _attr(tag, "loading") != "lazy":
+                problems.append(f"{name}: {entry['id']} is not lazy-loaded")
+            if not (_attr(tag, "alt") or "").strip():
+                problems.append(f"{name}: {entry['id']} has no alt text")
+            text = _text(fig)
+            if entry["credit"] and " ".join(entry["credit"].split()) not in text:
+                problems.append(f"{name}: {entry['id']} figure does not print its credit: {entry['credit']}")
+            if entry.get("caption") and " ".join(entry["caption"].split()) not in text:
+                problems.append(f"{name}: {entry['id']} figure does not print the lock's caption")
+            if 'class="photo-credit"' not in fig or 'class="photo-caption"' not in fig:
+                problems.append(f"{name}: {entry['id']} figure lacks the photo-caption / photo-credit spans")
+        for e in entries:
+            if e["id"] not in shown:
+                problems.append(f"{name}: {e['id']} is locked but the page does not show it")
+        photos_dir = folder / "photos"
+        if photos_dir.is_dir():
+            for f in sorted(photos_dir.iterdir()):
+                if f"photos/{f.name}" not in by_file:
+                    problems.append(f"{name}: photos/{f.name} has no lock entry")
+    if problems:
+        _fail(problems)
+
+
+def test_every_page_has_a_photo_strip_or_says_why_not():
+    """A page either shows a photo strip or says in one line, visible in both
+    reading registers, that no openly licensed photograph was found. The strip
+    (or the line) sits between the lede and the diagram on every page."""
+    problems = []
+    for page in SETUP_PAGES:
+        name = page.parent.name
+        html = page.read_text()
+        strips = re.findall(r'<section class="photos[^"]*"', html)
+        nones = re.findall(r'<p class="([^"]*\b%s\b[^"]*)"' % NO_PHOTO_CLASS, html)
+        if len(strips) + len(nones) != 1:
+            problems.append(f"{name}: wants exactly one photo strip or one '{NO_PHOTO_CLASS}' line, "
+                            f"found {len(strips)} and {len(nones)}")
+            continue
+        if strips and not FIGURE_RE.search(html):
+            problems.append(f"{name}: empty photo strip")
+        if nones:
+            if "lvl-" in nones[0]:
+                problems.append(f"{name}: the no-photo line must be visible in both registers")
+            if _lock(page.parent):
+                problems.append(f"{name}: says there is no photo but has a photos.lock.json")
+            line = re.search(r'<p class="[^"]*%s[^"]*">(.*?)</p>' % NO_PHOTO_CLASS, html, re.S)
+            if not line or "photograph" not in _text(line.group(1)).lower():
+                problems.append(f"{name}: the no-photo line does not say so")
+        marker = html.find('class="photos')
+        first_lede, diagram = html.find('class="lede'), html.find('<div class="diagram">')
+        if not (first_lede < marker < diagram):
+            problems.append(f"{name}: the photo strip (or its line) belongs after the lede and before the diagram")
+    if problems:
+        _fail(problems)
+
+
+def test_photos_are_recorded_in_sources_and_readme():
+    """Each photo's source page is archived in sources.json with its licence
+    and credit, the manifest's declined list is well formed, and the README
+    has a Photos section naming every credit."""
+    problems = []
+    for page in SETUP_PAGES:
+        folder, name = page.parent, page.parent.name
+        entries = _lock(folder)
+        sources = {e["url"]: e for e in json.loads((folder / "sources.json").read_text())}
+        readme = (folder / "README.md").read_text()
+        if "## Photos" not in readme:
+            problems.append(f"{name}/README.md: no Photos section")
+        for e in entries:
+            src = sources.get(e["source"]["page"])
+            if src is None:
+                problems.append(f"{name}: sources.json has no entry for {e['source']['page']}")
+                continue
+            if src.get("photo") != e["id"]:
+                problems.append(f"{name}: sources.json entry for {e['id']} lacks \"photo\": \"{e['id']}\"")
+            if src.get("credit") != e["credit"]:
+                problems.append(f"{name}: sources.json credit for {e['id']} differs from the lock")
+            if src.get("licence") != e["licence"]["name"]:
+                problems.append(f"{name}: sources.json licence for {e['id']} differs from the lock")
+            if e["credit"] not in readme:
+                problems.append(f"{name}/README.md: Photos section does not carry the credit for {e['id']}")
+        manifest = folder / "images.json"
+        if manifest.exists():
+            for d in json.loads(manifest.read_text()).get("declined", []):
+                if not d.get("reason") or not d.get("checked") or not (
+                    d.get("commons") or d.get("source_page") or d.get("file_url")
+                ):
+                    problems.append(f"{name}: a declined image needs a source, a reason and a checked date")
+        elif entries:
+            problems.append(f"{name}: photos.lock.json without images.json")
+    if problems:
+        _fail(problems)
+
+
+def test_photo_strips_match_the_locks():
+    """setup.html, sources.json and the README's Photos section are what
+    CustomerSetup/scripts/photo_strip.py writes from the lock files, so a
+    caption or credit cannot drift from the lock by a hand edit."""
+    import contextlib
+    import importlib.util
+    import io
+
+    spec = importlib.util.spec_from_file_location("photo_strip", SETUP_DIR / "scripts" / "photo_strip.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = mod.main(["--check"])
+    if code:
+        _fail(["run python3 CustomerSetup/scripts/photo_strip.py:"] + out.getvalue().splitlines())
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

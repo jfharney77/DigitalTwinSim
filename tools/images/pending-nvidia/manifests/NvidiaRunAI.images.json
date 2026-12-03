@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "dgx-b200-gpu-board",
+      "commons": "File:Nvidia DGX-B200-HGX.jpg",
+      "illustrates": "the node-pool region and its node regions (the GPUs inside one pool node)",
+      "caption": "The eight-GPU board of an NVIDIA DGX B200 server, out of its chassis. Run:ai is software; a node in the pool it schedules is a server built around a board like this one."
+    }
+  ]
+}

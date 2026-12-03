@@ -4,7 +4,10 @@
       "hash": "",
       "name": "write",
       "svg": true,
-      "visible": [".phase", ".day-desc"],
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
       "text": [
         "Telemetry",
         "Power on — the energy pack is empty",
@@ -21,7 +24,9 @@
       "hash": "#phase=ack",
       "name": "phase-ack",
       "svg": true,
-      "visible": [".phase"],
+      "visible": [
+        ".phase"
+      ],
       "text": [
         "Acknowledged from cache — the drives have seen none of it",
         "acknowledged writes lost"
@@ -36,7 +41,9 @@
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,
-      "visible": [".phase"],
+      "visible": [
+        ".phase"
+      ],
       "text": [
         "The save completes — every acknowledged write is in flash",
         "the energy pack alone"
@@ -46,31 +53,51 @@
       "hash": "#phase=dark",
       "name": "phase-dark",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Dark for three days"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Dark for three days"
+      ]
     },
     {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
-      "text": ["Overview", "Dell PERC H975i Front · PERC 13", "Sources"]
+      "text": [
+        "Overview",
+        "Dell PERC H975i Front · PERC 13",
+        "Sources"
+      ]
     },
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "Write cache policy", "Where it lives"]
+      "text": [
+        "Categories",
+        "Write cache policy",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["Acknowledged means kept", "Between the host and the drives"],
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Acknowledged means kept",
+        "Between the host and the drives"
+      ],
       "play": {
         "click": "button:text-is('Next')",
         "watch": ".tour-caption",
@@ -81,7 +108,10 @@
       "hash": "#tour/acknowledged-means-kept",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
       "text": [
         "Acknowledged means kept",
         "The save completes — every acknowledged write is in flash"
@@ -89,6 +119,20 @@
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/no-promise-without-the-energy",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
         "times": 1
       }
     }

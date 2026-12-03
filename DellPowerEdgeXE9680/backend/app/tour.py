@@ -28,6 +28,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -62,6 +63,26 @@ def layer_map(anatomy: ServerAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _OUTSIDE
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "hgx-b200-board": ("gpu-g1", "gpu-g2", "gpu-g3", "gpu-g4", "gpu-g5", "gpu-g6", "gpu-g7", "gpu-g8", "nvswitch"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="hgx-b200-board",
+            url="/photos/hgx-b200-board-1600.webp",
+            caption="An NVIDIA HGX B200 eight-GPU baseboard on a display table, outside any server: eight tall GPU heatsinks in two rows of four, with the NVLink switch chips under the low heatsinks in front. This is one of the baseboards the XE9680 is built around, not a photo of the Dell chassis.",
+            credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: ServerAnatomy) -> Tour:
@@ -152,6 +173,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
         ),
         TourStep(
             id="hgx-field",
+            photo_id="hgx-b200-board",
             title="Eight GPUs on one baseboard",
             script=L(
                 novice=(
@@ -310,6 +332,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,
+            photo_id="hgx-b200-board",
             title="The domain snaps to eight, and stops",
             script=L(
                 novice=(
@@ -469,7 +492,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
             expert="Narrated power-on walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

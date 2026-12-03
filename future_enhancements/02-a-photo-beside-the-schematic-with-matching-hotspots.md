@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-11-27 — `PhotoKey` in `packages/twin-ui`, optional `hotspots` on the anatomy `Photo` model, `tools/hotspot_editor.html`. Three pilots, not two: `DellPowerStore`, `DellAlienware` and `DellPowerEdgeR760`, each with a hotspot test and an `anatomy-photo-key` smoke route. The 3:1 contrast of the outline is argued in the component's comment (dark under light), not measured by a test.
 
 ## Problem
 

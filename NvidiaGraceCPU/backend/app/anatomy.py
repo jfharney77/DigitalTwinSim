@@ -26,6 +26,22 @@ from __future__ import annotations
 from .leveling import L
 from .models import NodeAnatomy, NodeRegion, Photo, SourceLink, Stat
 
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_GRACE_LPDDR5X_ON_BOARD = Photo(
+    url="/photos/grace-lpddr5x-on-board-1600.webp",
+    caption=(
+        "A Grace processor (the blue package at the bottom, lid off) with its"
+        " LPDDR5X memory soldered in rows on both sides, and no DIMM slot "
+        "anywhere. This Grace is on a GB200 compute board at COMPUTEX 2024, "
+        "beside two Blackwell GPUs (top); the CPU-only Superchip this twin "
+        "draws pairs two such processors and has no GPU."
+    ),
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+)
+
 # The only shipped visual is a self-contained schematic drawn for this
 # project, not an NVIDIA product image, with an honest credit line.
 NODE_ILLO = Photo(
@@ -255,6 +271,7 @@ ANATOMY = NodeAnatomy(
         ),
         NodeRegion(
             id="cpu-a", kind="cpu", label="Grace CPU · 72 cores",
+            photo=PHOTO_GRACE_LPDDR5X_ON_BOARD,
             x=30, y=5, w=20, h=14, on_module=True, description=_CPU_DESC,
         ),
         NodeRegion(

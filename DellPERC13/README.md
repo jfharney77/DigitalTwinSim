@@ -155,3 +155,9 @@ Cross-references: `DellPowerStore/` (mirrored NVRAM, the array-scale version
 of this promise), `DellPowerMax/` (vault to flash), `PhysicsME5/` (RAID write
 penalty and write-through), `DellPowerEdgeR770/` (the server this lives in),
 `DellIDRAC/` (which reports the pack's health).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `perc-4e-dc-bbu`: A Dell PERC 4e/DC from 2004, a distant ancestor of PERC 13 and not the card this twin models. The cache memory sits on the daughterboard across the top, with a battery backup unit to hold it through a power cut; current PERCs save the cache to flash on stored energy instead. Credit: © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:LSI_Logic_01-01037-07-2166.jpg).

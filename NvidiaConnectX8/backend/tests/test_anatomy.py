@@ -150,12 +150,16 @@ def test_the_link_rate_is_the_published_one():
 
 
 def test_photo_is_local_and_credited():
-    """No vendor imagery: the one visual is this project's own schematic."""
+    """The map's visual is this project's own schematic. A region may carry a
+    photograph from the image pipeline (images.json, photos.lock.json): a
+    local file, always credited."""
     assert ANATOMY.photo is not None
     assert ANATOMY.photo.url.startswith("/") and "//" not in ANATOMY.photo.url
     assert "not an NVIDIA product image" in ANATOMY.photo.credit
     for r in ANATOMY.regions:
-        assert r.photo is None
+        if r.photo is not None:
+            assert r.photo.url.startswith("/photos/"), r.id
+            assert r.photo.credit.strip(), r.id
 
 
 def test_sources_are_listed_and_the_datasheet_is_nvidias_own_copy():

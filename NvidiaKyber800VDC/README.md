@@ -255,3 +255,20 @@ racks whose power shelves feed a DC busbar: the stage this twin moves out
 of the rack), `DellPowerEdgeXE9712/` (the NVL72 rack NVIDIA says uses up to
 eight power shelves), `DellIR7000/` (33 kW shelves and a busbar; the heat
 identity this twin's ledger is the electrical counterpart of).
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `gb200-nvl72-rack` | `no-power-shelf-in-the-rack` | `ghost-shelf` | Not a Kyber rack, which is announced and not in service: a GB200 NVL72 rack as built today. The four dark rows of fan-faced modules near the top are power shelves, the AC-to-DC stage that 800 V DC distribution moves out of the rack. (Commons file "Nvidia DGX GB200.jpg") | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia Kyber", "Kyber", "HVDC rectifier data center", "Open Rack power shelf", "Open Rack busbar", "data center busbar". Nothing shows Kyber or an 800 V DC power path, which is announced and not in service; the photograph is of the rack design it replaces and is captioned as that.

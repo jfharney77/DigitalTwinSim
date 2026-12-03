@@ -11,6 +11,17 @@
   ]
  },
  {
+  "url": "https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg",
+  "label": null,
+  "publisher": "commons.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://manuals.supernaeyeglass.com/project-eyeglass-administration-guides/HTML/ransomware-signal-strengths-detailed-explanation.html",
   "label": "Superna — Ransomware Defender administration guide, security event definitions (signals, per-user lockout by directory group, snapshots on that user's shares, 48-hour expiry)",
   "publisher": "manuals.supernaeyeglass.com",

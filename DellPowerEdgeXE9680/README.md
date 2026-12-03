@@ -53,3 +53,9 @@ the wall), `DellPowerSwitchSN6000/` (the fabric on the far side of the
 NICs), `DellIR7000/` (the loop the liquid-cooled XE9680L variant plugs
 into), `DellIDRAC/` (the BMC that sequences the trace), and `GPU/` (what
 one die does with a matmul).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `hgx-b200-board`: An NVIDIA HGX B200 eight-GPU baseboard on a display table, outside any server: eight tall GPU heatsinks in two rows of four, with the NVLink switch chips under the low heatsinks in front. This is one of the baseboards the XE9680 is built around, not a photo of the Dell chassis. Credit: Pokiiri · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg).

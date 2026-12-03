@@ -34,6 +34,13 @@ from __future__ import annotations
 from .leveling import L
 from .models import FabricAnatomy, FabricRegion, Photo, SourceLink, Stat
 
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_FC_SFP_TRANSCEIVER = Photo(
+    url="/photos/fc-sfp-transceiver-1600.webp",
+    caption="A generic Fibre Channel SFP+ optical transceiver (a QLogic-branded 16 Gb/s part, not Dell's). Every port on a director's port blade takes a module like this one, and the fibre plugs into the module.",
+    credit="Antonio Kless · CC BY-SA 4.0 · Wikimedia Commons",
+)
+
 FABRIC_ILLO = Photo(
     url="/dcx7-login-and-zoning.svg",
     caption=(
@@ -232,7 +239,7 @@ ANATOMY = FabricAnatomy(
         ),
         # --- the data path ----------------------------------------------------
         FabricRegion(
-            id="blade-hosts", kind="portblade", label="Port blade · hosts",
+            id="blade-hosts", photo=PHOTO_FC_SFP_TRANSCEIVER, kind="portblade", label="Port blade · hosts",
             x=24, y=22, w=10, h=35,
             description=(
                 "A 48-port 64 Gb/s port blade (Brocade's FC64-48), standing "

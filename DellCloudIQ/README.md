@@ -113,3 +113,7 @@ The guided tour narrates the healthy trace only.
 See `initial_spec.md` for architecture, data models, and invariants. Content
 is grounded in Dell's AIOps product page and support docs, cited in the
 Architecture page's sources.
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "h100-card",
+   "caption": "An NVIDIA H100 PCIe card, the GPU this twin slices. MIG divides what is on the die under the shroud. The heatsink that fills the card and the PCIe edge connector at the bottom are one each, and every instance shares them.",
+   "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/h100-card-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:NVIDIA H100 (极客湾Geekerwan) 018.png"
+   }
+  }
+ ]
+}

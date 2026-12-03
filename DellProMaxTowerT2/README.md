@@ -112,3 +112,7 @@ Cross-references: `DellProMaxGB300/` (the superchip deskside opposite),
 (the tower as the control group, PSU curve and overcurrent trip as a
 simulator; its `#brands` page covers the renames), `GPU/` (what the card does
 with the power).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

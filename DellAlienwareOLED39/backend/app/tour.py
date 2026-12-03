@@ -29,6 +29,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -63,6 +64,26 @@ def layer_map(anatomy: MonitorAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _BACK
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "oled-subpixels": ("px-r1c1", "px-r1c2", "px-r1c3", "px-r1c4", "px-r2c1", "px-r2c2", "px-r2c3", "px-r2c4", "px-r3c1", "px-r3c2", "px-r3c3", "px-r3c4"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="oled-subpixels",
+            url="/photos/oled-subpixels-1600.webp",
+            caption="A generic example, not this monitor: the subpixels of an LG C1 television, a WOLED panel like the one this twin models, photographed close up. Each dot is its own light source, and the dark patches are pixels that are simply switched off.",
+            credit="TECH EDU · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: MonitorAnatomy) -> Tour:
@@ -117,6 +138,7 @@ def build_tour(anatomy: MonitorAnatomy) -> Tour:
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,
+            photo_id="oled-subpixels",
             title="Every pixel is its own light",
             script=L(
                 novice=(
@@ -391,7 +413,7 @@ def build_tour(anatomy: MonitorAnatomy) -> Tour:
             expert="Narrated session. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

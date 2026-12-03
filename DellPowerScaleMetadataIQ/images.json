@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "powerscale-f600-nodes",
+      "commons": "File:Dell PowerScale F600 nodes in storage cluster.jpg",
+      "illustrates": "the PowerScale clusters whose file systems are indexed: fs-c1, fs-c2, fs-c3",
+      "caption": "Three Dell PowerScale F600 nodes racked as one small cluster. MetadataIQ is software; this is the kind of cluster it exports changes from, one of three in the twin."
+    }
+  ]
+}

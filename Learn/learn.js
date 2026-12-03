@@ -710,6 +710,16 @@
     // Bridge and next.
     mount.appendChild(el("h2", { text: "Where this leads" }));
     mount.appendChild(reg("p", m.bridge.text, "bridge"));
+    // A pointer to a module outside this track's line of march: one sentence
+    // and a link, opened in a track that shows the target whole.
+    (m.bridge.also || []).forEach(function (a) {
+      var target = byId[a.module];
+      if (!target) return;
+      mount.appendChild(el("p", { "class": "bridge also" }, [
+        regSpan(a.text), " ",
+        el("a", { href: wholePath(target.id), text: "Open: " + target.title })
+      ]));
+    });
     renderNav(m, track);
     var doneLine = el("p", { "class": "done-line" });
     mount.appendChild(doneLine);

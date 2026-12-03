@@ -28,6 +28,21 @@ from __future__ import annotations
 from .leveling import L
 from .models import GpuAnatomy, GpuRegion, Photo, SourceLink, Stat
 
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_H100_CARD = Photo(
+    url="/photos/h100-card-1600.webp",
+    caption=(
+        "An NVIDIA H100 PCIe card, the GPU this twin slices. MIG divides what"
+        " is on the die under the shroud. The heatsink that fills the card "
+        "and the PCIe edge connector at the bottom are one each, and every "
+        "instance shares them."
+    ),
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+)
+
 # The only shipped visual is a self-contained schematic drawn for this
 # project, not an NVIDIA image, with an honest credit line.
 GPU_ILLO = Photo(
@@ -314,6 +329,7 @@ ANATOMY = GpuAnatomy(
         ),
         GpuRegion(
             id="heatsink", kind="cooling", label="Heat sink",
+            photo=PHOTO_H100_CARD,
             x=16, y=PLANT_Y, w=5, h=PLANT_H, description=_COOLING_DESC,
         ),
         GpuRegion(

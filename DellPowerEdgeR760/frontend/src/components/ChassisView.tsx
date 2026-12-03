@@ -34,6 +34,7 @@ export function ChassisView({
   anatomy,
   active,
   selected,
+  highlighted,
   onSelect,
   onHover,
   camera,
@@ -42,6 +43,9 @@ export function ChassisView({
   anatomy: ChassisAnatomy;
   active?: Set<string>;
   selected?: string | null;
+  // PhotoKey: the region pointed at in the photo beside this map. Outlined
+  // like a selection, but it is not one — a click still pins or unpins.
+  highlighted?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover?: (id: string | null, cx: number, cy: number) => void;
@@ -84,6 +88,7 @@ export function ChassisView({
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;
+        const isLit = r.id === highlighted;
         const isActive = active?.has(r.id) ?? false;
         const look = regionLook?.(r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
@@ -117,7 +122,7 @@ export function ChassisView({
           : 0;
         const showWrapped = !showLabel && !showVLabel && wSize >= 0.9;
         const fontSize = hSize;
-        const stroke = isSel
+        const stroke = isSel || isLit
           ? "var(--accent)"
           : isActive
             ? "var(--accent)"
@@ -149,7 +154,7 @@ export function ChassisView({
               rx={0.8}
               fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={isLit ? 0.9 : isSel || isLit || isActive ? 0.5 : 0.25}
             />
             {/* Native tooltip where the page has no hover card of its own. */}
             {!onHover && <title>{r.label}</title>}
@@ -158,7 +163,7 @@ export function ChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2 - wSize * 0.25}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={isSel || isLit || isActive ? "var(--accent)" : style.text}
                 fontSize={wSize}
                 letterSpacing={0.12}
               >
@@ -173,7 +178,7 @@ export function ChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={isSel || isLit || isActive ? "var(--accent)" : style.text}
                 fontSize={vSize}
                 letterSpacing={0.2}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
@@ -186,7 +191,7 @@ export function ChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + fontSize * 0.35 : 2.6)}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={isSel || isLit || isActive ? "var(--accent)" : style.text}
                 fontSize={fontSize}
                 letterSpacing={0.12}
               >

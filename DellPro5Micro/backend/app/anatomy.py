@@ -24,7 +24,14 @@ processor it feeds, which is roughly true of the real objects.
 from __future__ import annotations
 
 from .leveling import L
-from .models import DeskAnatomy, DeskRegion, SourceLink, Stat
+from .models import DeskAnatomy, DeskRegion, SourceLink, Stat, Photo
+
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_OPTIPLEX_3060_MICRO = Photo(
+    url="/photos/optiplex-3060-micro-1600.webp",
+    caption="A Dell OptiPlex 3060 Micro, an earlier generation of Dell's one-litre desktop, not the Pro 5 Micro this twin models. There is no power supply in a case this size; it sits outside, as a brick.",
+    credit="Cjp24 · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 ANATOMY = DeskAnatomy(
     id="pro-5-micro-p5m1260",
@@ -240,7 +247,7 @@ ANATOMY = DeskAnatomy(
             ),
         ),
         DeskRegion(
-            id="soc", kind="soc", label="Core Ultra 7 366H", zone="chassis",
+            id="soc", photo=PHOTO_OPTIPLEX_3060_MICRO, kind="soc", label="Core Ultra 7 366H", zone="chassis",
             x=50, y=22, w=14, h=12,
             description=(
                 "An Intel Core Ultra Series 3 (Panther Lake) mobile "

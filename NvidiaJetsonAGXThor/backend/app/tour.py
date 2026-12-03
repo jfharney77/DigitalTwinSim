@@ -27,6 +27,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -39,6 +40,31 @@ from .models import RobotAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "loop-closes-on-the-robot"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="jetson-agx-orin-devkit",
+        url="/photos/jetson-agx-orin-devkit-1600.webp",
+        caption=(
+            "Not Thor: the Jetson AGX Orin Developer Kit, the generation before, "
+            "with its box. The module with the processor, GPU and memory is "
+            "inside, under the finned heatsink. No openly licensed photograph of "
+            "the Jetson AGX Thor kit was found."
+        ),
+        credit="Auledas · CC BY 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "jetson-agx-orin-devkit": ["gpu", "cpu", "lpddr5x"],
+}
 
 _OUTSIDE = 0
 _BODY = 1
@@ -198,6 +224,7 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
             layer_reveal=_MODULE,
             trace_cursor=3,
             duration_ms=30_000,
+            photo_id="jetson-agx-orin-devkit",
         ),
         TourStep(
             id="a-chunk-of-actions",
@@ -418,7 +445,7 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
             expert="Narrated control cycle. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

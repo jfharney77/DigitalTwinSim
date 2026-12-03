@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import (
+    Photo,
     BACKBONE_KINDS,
     OUTSIDE_KINDS,
     Connection,
@@ -34,6 +35,31 @@ from .models import (
     Stat,
     TrayAnatomy,
     TrayRegion,
+)
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_GB200_TRAY_CABLES = Photo(
+    url="/photos/gb200-tray-cables-1600.webp",
+    caption=(
+        "Not a Vera Rubin tray: a GB200 NVL72 compute tray, the generation "
+        "before, opened at COMPUTEX 2024. Braided cable bundles run from the "
+        "processor boards across the tray. Vera Rubin's midplane replaces "
+        "runs like these with a printed circuit board."
+    ),
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+)
+PHOTO_GB200_NVL72_RACK = Photo(
+    url="/photos/gb200-nvl72-rack-1280.webp",
+    caption=(
+        "Not a Vera Rubin rack: a GB200 NVL72 rack, the generation before, "
+        "seen from the front. Compute trays sit above and below a block of "
+        "NVLink switch trays; a Vera Rubin NVL72 tray slides into a rack of "
+        "the same kind and meets its spine, coolant and busbar at the back."
+    ),
+    credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
 )
 
 #: NVIDIA's counts for the rack (developer blog, 2026).
@@ -172,6 +198,7 @@ REGIONS: list[TrayRegion] = [
     ),
     TrayRegion(
         id="midplane",
+        photo=PHOTO_GB200_TRAY_CABLES,
         kind="midplane",
         label="PCB midplane",
         x=_MID_X, y=_NIC_Y0, w=_MID_W, h=11 * _ROW_H,
@@ -253,6 +280,7 @@ REGIONS: list[TrayRegion] = [
     ),
     TrayRegion(
         id="rack-spine",
+        photo=PHOTO_GB200_NVL72_RACK,
         kind="rackspine",
         label="NVLink spine",
         x=86.0, y=6.0, w=5.0, h=39.0,

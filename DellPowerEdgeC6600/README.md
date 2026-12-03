@@ -108,3 +108,7 @@ the trace step labeled "Sled 3 faults; three neighbours never notice".
 - The use cases are representative, not named customers.
 
 Sources are carried in the anatomy's `sources` field.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

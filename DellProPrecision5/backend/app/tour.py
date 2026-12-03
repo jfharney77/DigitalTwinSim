@@ -24,6 +24,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -54,6 +55,26 @@ def layer_map(anatomy: LaptopAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _UNDER_COVER
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "lpcamm2-module": ("lpcamm2",),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="lpcamm2-module",
+            url="/photos/lpcamm2-module-1600.webp",
+            caption="A generic LPCAMM2 memory module (an Essencore part on a trade-show stand, not Dell's). The LPDDR5X chips sit on a small board that is screwed down onto a pad of contacts, so it can be removed.",
+            credit="4300streetcar · CC BY 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: LaptopAnatomy) -> Tour:
@@ -141,6 +162,7 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
         ),
         TourStep(
             id="why-it-sits-beside-the-processor",
+            photo_id="lpcamm2-module",
             title="Why this memory was always soldered",
             script=L(
                 novice=(
@@ -180,6 +202,7 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,
+            photo_id="lpcamm2-module",
             title="The module comes out, the board stays",
             script=L(
                 novice=(
@@ -357,7 +380,7 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
             expert="Narrated LPCAMM2 swap walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

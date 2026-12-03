@@ -315,3 +315,7 @@ moves), `DellDataLakehouse/` (the data is never copied to be used),
 here one stage over many files), and `compose/` (this repository's own
 composition of twins, where one engine's trace becomes another's scenario
 and an identity is asserted across the seam).
+
+## Photos
+
+No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "Nvidia Omniverse". Omniverse is software; the results were people at events and unrelated artwork, and nothing shows hardware this twin draws.

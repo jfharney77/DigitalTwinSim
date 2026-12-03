@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "directory": "NvidiaQuantumXPhotonics",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "quantum-x800-opened",
+      "illustrates": "the asic and ghost-trace regions (the electrical run from switch chip to faceplate in the pluggable design)",
+      "caption": "Not the co-packaged switch: an NVIDIA Quantum-X800 InfiniBand switch of the pluggable generation, opened at COMPUTEX 2024. Blue cable bundles carry the signals between the switch chips (under the square frames) and the transceiver cages at the faceplate on the left. Co-packaged optics shortens that electrical run to the width of a package.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_11.png",
+        "commons_title": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 11.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/51/AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_11.png",
+        "original_author_source": "YouTube: AI助手能帮我超频？COMPUTEX NV展区体验 – View/save archived versions on archive.org https://web.archive.org/web/20240609091545/https://www.youtube.com/watch?v=L-6aiERFADQ",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 6274120,
+        "mime": "image/png",
+        "sha1": "7b7f2321d76f851e4497140105daf45ced9a224f",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_11.png/1920px-AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_11.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "11181b51db28965db7f8b34a29cf84e2a51d1069699871a75c573f2a74a183fe"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 3.0",
+        "code": "cc-by-3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_11.png"
+      },
+      "author": "极客湾Geekerwan",
+      "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/quantum-x800-opened-640.webp",
+          "url": "/photos/quantum-x800-opened-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 29038,
+          "sha256": "2dd77bf22c782d44197161e8411137ec83ba54483679e6d6c3c52c160ea8b91f"
+        },
+        {
+          "path": "frontend/public/photos/quantum-x800-opened-1600.webp",
+          "url": "/photos/quantum-x800-opened-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 128192,
+          "sha256": "0715c2dfc9ee51b409bb4e0062f30dd17734e187147217ec7fd09c055946c999"
+        }
+      ]
+    },
+    {
+      "id": "qsfp-opened",
+      "illustrates": "the ghost-cages region (the pluggable module this switch has none of)",
+      "caption": "A pluggable optical module with its shell off: a 40 Gb/s QSFP cable end, far slower than this switch's ports but the same idea. The gold edge contacts plug into a faceplate cage; the small board converts between electrical signals and light for the fibres. This is the part a co-packaged switch deletes.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Disassembled_QSFP_transciever.jpg",
+        "commons_title": "File:Disassembled QSFP transciever.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Disassembled_QSFP_transciever.jpg",
+        "original_author_source": "Own work",
+        "width": 5568,
+        "height": 3712,
+        "bytes": 1578144,
+        "mime": "image/jpeg",
+        "sha1": "022cc55fd9e40f1e424a9759527ee8ea9b6476b2",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Disassembled_QSFP_transciever.jpg/1920px-Disassembled_QSFP_transciever.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "16f0ea34fca089e5f45f0e1593e3b58a0f327b8c263312a7bd3ba87136c4dcfd"
+      },
+      "licence": {
+        "family": "cc0",
+        "name": "CC0",
+        "code": "cc0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Disassembled_QSFP_transciever.jpg"
+      },
+      "author": "Dragon Sully",
+      "credit": "Dragon Sully · CC0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/qsfp-opened-640.webp",
+          "url": "/photos/qsfp-opened-640.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 41412,
+          "sha256": "ff7f9dd900545e797d921fd7da00ad0bd2a97a0dcffa9e9589becb0ad9f5e5eb"
+        },
+        {
+          "path": "frontend/public/photos/qsfp-opened-1600.webp",
+          "url": "/photos/qsfp-opened-1600.webp",
+          "width": 1600,
+          "height": 1067,
+          "bytes": 239236,
+          "sha256": "aa3b9bb8b8da17e02dc1084e21a8cfdb3474f484cbf7649ddff34683f717cc3b"
+        }
+      ]
+    },
+    {
+      "id": "mtp-connector",
+      "illustrates": "the mpo region (the faceplate's fibre connectors)",
+      "caption": "An MPO fibre connector (US Conec's MTP brand; this one holds 8 fibres, the switch's hold 12). With no transceiver cages, connectors of this kind are what the faceplate carries.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:MTP-Connector.jpg",
+        "commons_title": "File:MTP-Connector.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/MTP-Connector.jpg",
+        "original_author_source": "Own work",
+        "width": 1801,
+        "height": 1349,
+        "bytes": 271783,
+        "mime": "image/jpeg",
+        "sha1": "9d651f3f8440ea47b7c2639457ede9cfadd84886",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/MTP-Connector.jpg/1280px-MTP-Connector.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1280,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "d14af1ef9e38cad1c23d910579bfb3bd1a0248ffdd7fe4f17d75bfd74d9dc6dd"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 3.0",
+        "code": "cc-by-sa-3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:MTP-Connector.jpg"
+      },
+      "author": "Kirnehkrib",
+      "credit": "Kirnehkrib · CC BY-SA 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 3.0 and are offered under the same licence, CC BY-SA 3.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/mtp-connector-640.webp",
+          "url": "/photos/mtp-connector-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 8690,
+          "sha256": "e39db81815f4440668dd53494e0d7edb0f1f2eafcbfdc35c3bbdfc236a404ba8"
+        },
+        {
+          "path": "frontend/public/photos/mtp-connector-1280.webp",
+          "url": "/photos/mtp-connector-1280.webp",
+          "width": 1280,
+          "height": 959,
+          "bytes": 42016,
+          "sha256": "e0008bcbcfe09bb84ca6ca7c8a1fae6c7ce9f53821f72c1de9980664dd78ceae"
+        }
+      ]
+    }
+  ]
+}

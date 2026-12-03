@@ -303,3 +303,21 @@ Could not be read:
 Not registered in `ports.json`, `components.json` or the root docs, per the
 brief. Suggested table row: family `network`, backend 8100, frontend 5273,
 trace `/api/transfer`.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `connectx3-card` | `the-ordinary-route` | `nic-a` | Not a ConnectX-8: a Mellanox ConnectX-3 adapter (model CX311A, one 10 Gb/s port), an ancestor five generations back in the same line, from before NVIDIA bought Mellanox. The shape of the job is unchanged: a PCIe edge connector on one side, a cage for the cable on the other, one chip under the heatsink between them. (Commons file "Mellanox CX311A 1 2024-02-29.jpeg") | Fastily · CC BY-SA 4.0 · Wikimedia Commons |
+| `connectx7-ports-dgx-spark` | `ready-to-send` | `wire` | Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two wide cages on the right are the QSFP ports of its built-in ConnectX-7, the generation before. A cable between two cages like these is the link this twin's transfer crosses. (Commons file "Nvidia DGX Spark rear ports dllu.jpg") | Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "ConnectX-8", "ConnectX-7", "ConnectX-6", "ConnectX-5", "ConnectX-4", "ConnectX-3", "Mellanox ConnectX", "Mellanox MCX", "Mellanox network card", "OCP NIC 3.0" and the categories "Mellanox" and "NVIDIA ConnectX-7 SmartNIC". No photograph of a ConnectX-8 was found; the two photographs show earlier generations and are captioned as those.

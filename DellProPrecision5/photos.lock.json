@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellProPrecision5",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "lpcamm2-module",
+      "illustrates": "the lpcamm2 module region",
+      "caption": "A generic LPCAMM2 memory module (an Essencore part on a trade-show stand, not Dell's). The LPDDR5X chips sit on a small board that is screwed down onto a pad of contacts, so it can be removed.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Essencore_LPCAMM2_module_on_display_at_Computex_2025.jpg",
+        "commons_title": "File:Essencore LPCAMM2 module on display at Computex 2025.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Essencore_LPCAMM2_module_on_display_at_Computex_2025.jpg",
+        "original_author_source": "Own work",
+        "width": 7154,
+        "height": 4024,
+        "bytes": 12295473,
+        "mime": "image/jpeg",
+        "sha1": "35ceb263a5279d54170e1e9b22f975412fa89f05",
+        "sha256": "249e5b74416f788521b31d7fc29e4bc5722feb42bbeabe35c9bb8dbf18826d4a"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 4.0",
+        "code": "cc-by-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Essencore_LPCAMM2_module_on_display_at_Computex_2025.jpg"
+      },
+      "author": "4300streetcar",
+      "credit": "4300streetcar · CC BY 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/lpcamm2-module-640.webp",
+          "url": "/photos/lpcamm2-module-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 14742,
+          "sha256": "2bf200ceaf48d79259d30d7bb7e2ea38444009d73af6cf75c7c72b7aaa506fd5"
+        },
+        {
+          "path": "frontend/public/photos/lpcamm2-module-1600.webp",
+          "url": "/photos/lpcamm2-module-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 56858,
+          "sha256": "d7ddd80476fe2d3d265b76661c5327e57f04f92201e5344e8c53c81b2f1267b8"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — 38 tours show a credited photo. `assert_tour_invariants` takes `photo_regions` (each twin's `app.tour.PHOTO_REGIONS`) and requires it as soon as a step shows a photo; negative cases and the mutation test cover the rule. Five tours built before this spec still show their picture on the first beat (PowerStore, R760, PowerFlex, SN6000, CyberDetect), against the risk note below. Most NVIDIA photos are of a predecessor or sibling part, and their captions say so.
 
 ## Problem
 

@@ -101,3 +101,7 @@ This twin closes a loop the PowerMax twin opened — its cyber-resiliency
 vault use case is, concretely, this architecture. Capacities, ratios, and
 timings are illustrative, anchored to Dell's 2025 PowerProtect
 announcements (see anatomy `sources`).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

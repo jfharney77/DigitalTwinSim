@@ -30,7 +30,21 @@ GPUs at the bottom.
 from __future__ import annotations
 
 from .leveling import L
-from .models import PoolAnatomy, PoolRegion, SourceLink, Stat
+from .models import Photo, PoolAnatomy, PoolRegion, SourceLink, Stat
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_DGX_B200_GPU_BOARD = Photo(
+    url="/photos/dgx-b200-gpu-board-1600.webp",
+    caption=(
+        "The eight-GPU board of an NVIDIA DGX B200 server, out of its "
+        "chassis. Run:ai is software; a node in the pool it schedules is a "
+        "server built around a board like this one."
+    ),
+    credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 #: project id -> (x, w). Widths are in proportion to the quotas 12 : 12 : 8.
 _PROJECT_X = {"vision": (4.0, 33.0), "nlp": (39.0, 33.0), "robotics": (74.0, 22.0)}
@@ -251,6 +265,7 @@ ANATOMY = PoolAnatomy(
         _queue("robotics", "Robotics queue"),
         PoolRegion(
             id="node-pool", kind="pool", label="Node pool: 32 GPUs, shared",
+            photo=PHOTO_DGX_B200_GPU_BOARD,
             x=4, y=37, w=92, h=4,
             description=(
                 "A node pool is a named set of GPU servers that Run:ai "

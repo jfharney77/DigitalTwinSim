@@ -157,3 +157,9 @@ Cross-references: `DellXPS14/` (a day on one fixed battery; this twin is what
 changes when the battery can be replaced mid-day), `DellAlienware/` (the
 plugged-in power path and its energy identity) and `PhysicsClient/` (battery
 arithmetic as a simulator).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `latitude-rugged-2016`: Dell's rugged line on a show table in 2016, eight years before the Pro Rugged 14 and not that laptop: Latitude 12 Rugged Tablets in front (named on the sign), a rugged Latitude laptop behind, and two removable battery packs lying loose on the table. Credit: MarkScottAustinTX · CC BY-SA 2.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_Latitude_rugged_on_a_Dell_EMC_World_%281%29.jpg).

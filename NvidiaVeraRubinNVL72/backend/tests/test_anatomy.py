@@ -171,9 +171,14 @@ def test_the_cabled_design_turns_every_internal_join_into_cables_or_hoses():
         join_of("internal", "electrical", "midplane", "wireless")
 
 
-def test_no_photos_and_sources_present():
+def test_photos_are_local_and_credited_and_sources_present():
     assert ANATOMY.photo is None
-    assert all(r.photo is None for r in REGIONS)
+    # Region photographs come through the image pipeline (images.json,
+    # photos.lock.json): local files, always credited.
+    for r in REGIONS:
+        if r.photo is not None:
+            assert r.photo.url.startswith("/photos/"), r.id
+            assert r.photo.credit.strip(), r.id
     assert len(ANATOMY.sources) >= 5
     assert all(s.url.startswith("https://") for s in ANATOMY.sources)
     assert ANATOMY.vendor == "NVIDIA"

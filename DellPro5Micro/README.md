@@ -170,3 +170,9 @@ the PDF edition was not opened. Dell's product page and any Dell press release
 for this model were not found. Notebookcheck's launch article was seen in
 search results only. Dell-attributed figures therefore come through
 StorageReview, Liliputing and Notebookcheck.
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `optiplex-3060-micro`: A Dell OptiPlex 3060 Micro, an earlier generation of Dell's one-litre desktop, not the Pro 5 Micro this twin models. There is no power supply in a case this size; it sits outside, as a brick. Credit: Cjp24 · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_OptiPlex_3060_Micro_%281%29.jpg).

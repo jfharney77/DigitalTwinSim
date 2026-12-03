@@ -28,6 +28,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -40,6 +41,32 @@ from .models import KitAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "same-silicon-new-budget"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="orin-nx-module",
+        url="/photos/orin-nx-module-1600.webp",
+        caption=(
+            "A Jetson Orin NX module in its edge socket on another maker's "
+            "carrier board, at Computex 2025. It is the Orin Nano's sibling, not "
+            "the Orin Nano itself: the same module format and the same Orin "
+            "family of chips. Processor, graphics and memory are all on this one "
+            "small board, which is why a power mode is a software setting."
+        ),
+        credit="4300streetcar · CC BY 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "orin-nx-module": ["cpu", "gpu", "memory"],
+}
 
 _EDGE = 0
 _BOARD = 1
@@ -191,6 +218,7 @@ def build_tour(anatomy: KitAnatomy) -> Tour:
             layer_reveal=_SILICON,
             trace_cursor=2,
             duration_ms=28_000,
+            photo_id="orin-nx-module",
         ),
         TourStep(
             id="fifteen-watts-spent",
@@ -435,7 +463,7 @@ def build_tour(anatomy: KitAnatomy) -> Tour:
             expert="Narrated power-mode trace. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

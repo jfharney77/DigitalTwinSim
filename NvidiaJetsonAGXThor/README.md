@@ -233,5 +233,22 @@ rests on it alone.
 - `GPU/` explains why inference time is what it is: the roofline and the
   memory-bound regime behind the two inference stages.
 
-No product photos or vendor logos ship. The frontend has no `public/`
-directory because the template (`DellXPS14/`) has none.
+No NVIDIA product image or vendor logo ships; the one photograph in
+`frontend/public/photos/` is listed under Photos.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `jetson-agx-orin-devkit` | `the-model-runs-on-the-module` | `gpu` | Not Thor: the Jetson AGX Orin Developer Kit, the generation before, with its box. The module with the processor, GPU and memory is inside, under the finned heatsink. No openly licensed photograph of the Jetson AGX Thor kit was found. (Commons file "NVidia Jetson Orin AGX.png") | Auledas · CC BY 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Jetson AGX Thor", "Jetson Thor", "Nvidia Thor", "Nvidia Jetson developer kit" and the category "Nvidia Jetson". No photograph of the Thor kit or the T5000 module was found; the photograph is of the previous generation's kit and is captioned as that.

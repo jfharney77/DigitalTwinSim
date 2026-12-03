@@ -146,3 +146,7 @@ facility water as the sink where this box has only the weather),
 `DellTelecomBlocks/initial_spec.md` (Dell's telecom stacks),
 `DellIDRAC/` (the controller that wakes first), `DellNativeEdge/`
 (zero-touch onboarding of a fleet).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

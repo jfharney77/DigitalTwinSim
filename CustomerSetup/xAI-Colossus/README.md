@@ -24,6 +24,16 @@ Twins referenced by the drawing (frontend ports — start each with its `scripts
 | Liquid cooling loop | `DellIR7000/` | 5182 |
 | Training data tier (representative, not reported) | `DellExascale/` | 5184 |
 
+## Photos
+
+No openly licensed photograph of Colossus or of its Memphis site was found; `setup.html` shows only the drawing.
+
+Looked at and not used (recorded under `declined` in `images.json`):
+
+- Declined, <https://www.blackburn.senate.gov/2025/5/jobs%20and%20economy/technology/photo-blackburn-tours-memphis-xai-facilities> (checked 2026-11-30): A US senator's office released a photo of a May 2025 tour of xAI's Memphis facilities. The page names no photographer and states no licence (its footer has only a privacy policy link), so it cannot be shown to be a US-government work. Not fetched.
+
+<!-- photos:end -->
+
 Sources:
 - https://www.datacenterdynamics.com/en/news/dell-and-super-micro-computer-to-provide-server-racks-for-xai-supercomputer/
 - https://introl.com/blog/xai-memphis-colossus-100000-gpu-supercomputer-infrastructure

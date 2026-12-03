@@ -26,6 +26,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -38,6 +39,30 @@ from .models import PoolAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "borrowed-then-returned"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="dgx-b200-gpu-board",
+        url="/photos/dgx-b200-gpu-board-1600.webp",
+        caption=(
+            "The eight-GPU board of an NVIDIA DGX B200 server, out of its "
+            "chassis. Run:ai is software; a node in the pool it schedules is a "
+            "server built around a board like this one."
+        ),
+        credit="Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "dgx-b200-gpu-board": ["node-pool", "node-1", "node-2", "node-3", "node-4"],
+}
 
 _DECLARED = 0
 _SUPPLY = 1
@@ -169,6 +194,7 @@ def build_tour(anatomy: PoolAnatomy) -> Tour:
             layer_reveal=_SUPPLY,
             trace_cursor=2,
             duration_ms=22_000,
+            photo_id="dgx-b200-gpu-board",
         ),
         TourStep(
             id="ten-on-loan",
@@ -411,7 +437,7 @@ def build_tour(anatomy: PoolAnatomy) -> Tour:
             expert="Narrated scheduling walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

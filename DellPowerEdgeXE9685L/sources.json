@@ -1,5 +1,16 @@
 [
  {
+  "url": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg",
+  "label": null,
+  "publisher": "commons.wikimedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://siliconangle.com/2024/11/18/dell-expands-ai-factory-new-high-powered-servers-dense-racks/",
   "label": "SiliconANGLE, Nov 18, 2024: Dell launch coverage (96 GPUs per rack, 19-inch IR5000, Q1 2025)",
   "publisher": "siliconangle.com",

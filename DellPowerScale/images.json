@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "powerscale-f600-nodes",
+      "commons": "File:Dell PowerScale F600 nodes in storage cluster.jpg",
+      "illustrates": "node-1..node-6 and their media-N drive regions",
+      "caption": "Three Dell PowerScale F600 all-flash nodes racked as one cluster. Each 1U node holds its own NVMe drives behind the bezel; the twin draws six such nodes."
+    }
+  ]
+}

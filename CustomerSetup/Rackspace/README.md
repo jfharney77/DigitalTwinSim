@@ -22,6 +22,12 @@ Twins referenced by the drawing (frontend ports — start each with its `scripts
 | What one node is (inferred) | `DellPowerEdgeR760/` | 5174 |
 | The disaggregation it points at (inferred) | `DellPrivateCloud/` | 5198 |
 
+## Photos
+
+No openly licensed photograph of the Rackspace data centres behind this platform was found; `setup.html` shows only the drawing.
+
+<!-- photos:end -->
+
 Sources:
 - https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2021~06~20210602-dell-technologies-reimagines-dell-emc-vxrail-to-offer-greater-performance-and-storage-flexibility.htm
 - https://www.rackspace.com/newsroom/rackspace-technology-makes-significant-investment-extending-its-vmware-multicloud

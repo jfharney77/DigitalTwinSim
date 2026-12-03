@@ -28,6 +28,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -40,6 +41,30 @@ from .models import StackAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "round-trip-is-the-budget"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="shield-tv-2017",
+        url="/photos/shield-tv-2017-1600.webp",
+        caption=(
+            "An NVIDIA SHIELD TV (2017) and its remote: one of the devices the "
+            "GeForce NOW app runs on. A box this size decodes video and sends "
+            "input; the graphics card is in a data centre."
+        ),
+        credit="Premeditated · CC BY-SA 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "shield-tv-2017": ["app", "controls"],
+}
 
 _SURFACE = 0
 _PATH = 1
@@ -185,6 +210,7 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_PLANT,
             trace_cursor=3,
             duration_ms=26_000,
+            photo_id="shield-tv-2017",
         ),
         TourStep(
             id="drawn-then-squeezed",
@@ -447,7 +473,7 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             expert="Narrated round-trip ledger. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

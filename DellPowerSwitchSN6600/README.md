@@ -191,3 +191,7 @@ SN6600; 91.2 l/min and 52.8 kW for sixteen.
 - Dell's own product page for the SN6600-LD and Dell.com/PowerRack were not
   reached; Dell-specific facts come from the Dell blog, Techzine and the
   reseller listing.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

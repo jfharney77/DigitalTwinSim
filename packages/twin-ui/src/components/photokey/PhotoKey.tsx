@@ -11,7 +11,12 @@
 // The outline is two strokes, dark under light, so one of the two clears 3:1
 // against any colour in the photo (white on #0b1220 is 18:1; whatever sits
 // between them is at least √18 ≈ 4.2:1 from one end).
-import { useId, type KeyboardEvent, type ReactNode } from "react";
+//
+// A twin may also pass line drawings (future_enhancements/08): service views
+// redrawn for this repo from a vendor manual's figures. They appear as tabs
+// beside the photograph, each with its own hotspots, its credit (which says
+// it is a redraw) and a link to the manual it follows.
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { assetUrl } from "../../staticApi";
 import "./photokey.css";
 
@@ -25,6 +30,21 @@ export interface PhotoKeyPhoto {
   url: string;
   caption: string;
   credit: string;
+  hotspots?: PhotoHotspot[] | null;
+}
+
+/** A line drawing shown as a tab beside the photo. Never a vendor's own figure. */
+export interface PhotoKeyLineArt {
+  id: string;
+  /** The tab's name, e.g. "Rear, drawn". */
+  label: string;
+  url: string;
+  caption: string;
+  /** Always rendered. States that the drawing is a redraw and of what. */
+  credit: string;
+  /** The manual the drawing follows. */
+  sourceLabel?: string | null;
+  sourceUrl?: string | null;
   hotspots?: PhotoHotspot[] | null;
 }
 
@@ -49,6 +69,10 @@ export interface PhotoKeyProps {
   children: ReactNode | ((activeId: string | null) => ReactNode);
   /** Accessible name of the photo side; defaults to the caption. */
   photoLabel?: string;
+  /** Line drawings to offer as tabs beside the photo. None, and there are no tabs. */
+  lineArt?: PhotoKeyLineArt[] | null;
+  /** The photo tab's name when there are tabs. */
+  photoTabLabel?: string;
 }
 
 const pts = (h: PhotoHotspot) => h.points.map(([x, y]) => `${x},${y}`).join(" ");
@@ -62,11 +86,24 @@ export function PhotoKey({
   onSelect,
   children,
   photoLabel,
+  lineArt,
+  photoTabLabel = "Photo",
 }: PhotoKeyProps) {
   const statusId = useId();
+  const tabsId = useId();
+  const drawings = lineArt ?? [];
+  // "photo", or a drawing's id. A drawing that goes away falls back to the photo.
+  const [viewId, setViewId] = useState("photo");
+  const drawing = drawings.find((d) => d.id === viewId) ?? null;
+  const views = [{ id: "photo", label: photoTabLabel }, ...drawings.map((d) => ({ id: d.id, label: d.label }))];
+  const current = drawing ? drawing.id : "photo";
+  const shown = drawing
+    ? { url: drawing.url, caption: drawing.caption, credit: drawing.credit, alt: drawing.caption }
+    : { url: photo.url, caption: photo.caption, credit: photo.credit, alt: photoLabel ?? photo.caption };
+  const noun = drawing ? "drawing" : "photo";
   const labelOf = new Map(regions.map((r) => [r.id, r.label || r.id]));
   // A hotspot whose region the anatomy does not have is dropped, not drawn.
-  const spots = (hotspots ?? photo.hotspots ?? []).filter(
+  const spots = (drawing ? drawing.hotspots ?? [] : hotspots ?? photo.hotspots ?? []).filter(
     (h) => labelOf.has(h.regionId) && h.points.length >= 3,
   );
   const onPhoto = new Set(spots.map((h) => h.regionId));
@@ -75,10 +112,10 @@ export function PhotoKey({
   const status = !spots.length
     ? ""
     : !activeId || !activeLabel
-      ? "Point at a part in the photo or the diagram to find it in the other."
+      ? `Point at a part in the ${noun} or the diagram to find it in the other.`
       : onPhoto.has(activeId)
         ? `${activeLabel}, outlined in both views.`
-        : `${activeLabel} cannot be seen in this photo.`;
+        : `${activeLabel} cannot be seen in this ${noun}.`;
 
   const onKey = (e: KeyboardEvent, id: string) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -89,18 +126,63 @@ export function PhotoKey({
     }
   };
 
+  // Tabs follow the ARIA pattern: one tab stop, arrows move and select.
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = views.findIndex((v) => v.id === current);
+    const next =
+      e.key === "ArrowRight" ? (i + 1) % views.length
+        : e.key === "ArrowLeft" ? (i - 1 + views.length) % views.length
+          : e.key === "Home" ? 0
+            : e.key === "End" ? views.length - 1
+              : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setViewId(views[next].id);
+    onActive(null);
+    const tabs = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs?.[next]?.focus();
+  };
+
   return (
     <div className="pk">
-      <figure className="pk-photo">
+      <figure
+        className={drawing ? "pk-photo pk-drawing" : "pk-photo"}
+        {...(drawings.length > 0
+          ? { role: "tabpanel", id: `${tabsId}-panel`, "aria-labelledby": `${tabsId}-${current}` }
+          : {})}
+      >
+        {drawings.length > 0 && (
+          <div className="pk-tabs" role="tablist" aria-label="Views of the machine">
+            {views.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                id={`${tabsId}-${v.id}`}
+                className={v.id === current ? "pk-tab pk-tab-on" : "pk-tab"}
+                aria-selected={v.id === current}
+                aria-controls={`${tabsId}-panel`}
+                tabIndex={v.id === current ? 0 : -1}
+                onClick={() => {
+                  setViewId(v.id);
+                  onActive(null);
+                }}
+                onKeyDown={onTabKey}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="pk-frame">
-          <img src={assetUrl(photo.url)} alt={photoLabel ?? photo.caption} />
+          <img key={shown.url} src={assetUrl(shown.url)} alt={shown.alt} />
           {spots.length > 0 && (
             <svg
               className="pk-overlay"
               viewBox="0 0 1 1"
               preserveAspectRatio="none"
               role="group"
-              aria-label="Parts outlined on the photo"
+              aria-label={`Parts outlined on the ${noun}`}
             >
               {spots.map((h) => {
                 const on = h.regionId === activeId;
@@ -129,8 +211,13 @@ export function PhotoKey({
           )}
         </div>
         <figcaption>
-          {photo.caption}
-          <span className="pk-credit">{photo.credit}</span>
+          {shown.caption}
+          <span className="pk-credit">{shown.credit}</span>
+          {drawing?.sourceUrl && (
+            <a className="pk-source" href={drawing.sourceUrl} target="_blank" rel="noreferrer">
+              {drawing.sourceLabel || "The manual this drawing follows"}
+            </a>
+          )}
         </figcaption>
       </figure>
       <div className="pk-schematic">

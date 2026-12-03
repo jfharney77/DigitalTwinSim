@@ -28,6 +28,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -64,6 +65,26 @@ def layer_map(anatomy: ClusterAnatomy) -> dict[str, int]:
         "interconnect": _BENEATH,
     }
     return {r.id: by_kind.get(r.kind, _CLUSTER) for r in anatomy.regions}
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "powerscale-f600-nodes": ("node-1", "node-2", "node-3", "node-4", "node-5", "node-6", "media-1", "media-2", "media-3", "media-4", "media-5", "media-6"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="powerscale-f600-nodes",
+            url="/photos/powerscale-f600-nodes-1600.webp",
+            caption="Three Dell PowerScale F600 all-flash nodes racked as one cluster. Each 1U node holds its own NVMe drives behind the bezel; the twin draws six such nodes.",
+            credit="Btrs · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: ClusterAnatomy) -> Tour:
@@ -117,6 +138,7 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
         ),
         TourStep(
             id="nodes-form",
+            photo_id="powerscale-f600-nodes",
             title="No controller, no head",
             script=L(
                 novice=(
@@ -194,6 +216,7 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,
+            photo_id="powerscale-f600-nodes",
             title="Every node holds part of every file",
             script=L(
                 novice=(
@@ -462,6 +485,7 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
             expert="Narrated form-fill-grow walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

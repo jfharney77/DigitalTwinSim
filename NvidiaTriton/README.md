@@ -239,3 +239,24 @@ March wording of that post was not seen.
   with a computed ledger.
 - `NvidiaNIM/` — NVIDIA's packaged model containers, a separate product
   built in parallel with this twin; named, not depended on.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `hgx-b200-board` | `waits-to-ride-together` | `gpu` | An NVIDIA HGX B200 baseboard on show at COMPUTEX 2024: eight data-centre GPUs under tall heatsinks. An example of the GPU hardware an inference server's model instance runs on; the twin names no GPU model. (Commons file "AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 05.png") | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia HGX", "GPU server Nvidia", "Supermicro GPU server", "Nvidia Tesla T4". Triton is software; the photograph is an example of GPU hardware an instance runs on, and is captioned as that.
+
+Looked at and declined (also under `declined` in `images.json`):
+
+- "AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 02.png": Another frame of the same HGX boards from the same video, but this file is still in Commons' 'License review needed' category. The frame used instead (05) has a completed licence review.

@@ -53,6 +53,7 @@ export function AnatomyView({
   anatomy,
   active,
   selected,
+  highlighted,
   onSelect,
   onHover,
   camera,
@@ -61,6 +62,9 @@ export function AnatomyView({
   anatomy: Anatomy;
   active?: Set<string>;
   selected?: string | null;
+  // PhotoKey: the region pointed at in the photo beside this map. Outlined
+  // like a selection, but it is not one — a click still pins or unpins.
+  highlighted?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover?: (id: string | null, cx: number, cy: number) => void;
@@ -108,6 +112,7 @@ export function AnatomyView({
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;
+        const isLit = r.id === highlighted;
         const isActive = active?.has(r.id) ?? false;
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
@@ -126,7 +131,7 @@ export function AnatomyView({
         const showWrap = !!wrapped && wSize >= minLabel;
         const showVLabel =
           !showLabel && !showWrap && !!r.label && r.w >= 3 && vSize >= minLabel;
-        const stroke = isSel || isActive ? "var(--accent)" : style.stroke;
+        const stroke = isSel || isLit || isActive ? "var(--accent)" : style.stroke;
         const look = regionLook?.(r.id);
         return (
           <g
@@ -152,14 +157,14 @@ export function AnatomyView({
               rx={0.8}
               fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={isLit ? 0.9 : isSel || isLit || isActive ? 0.5 : 0.25}
             />
             {showVLabel && (
               <text
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={isSel || isLit || isActive ? "var(--accent)" : style.text}
                 fontSize={vSize}
                 letterSpacing={0.2}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
@@ -172,7 +177,7 @@ export function AnatomyView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2 - wSize * 0.25}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={isSel || isLit || isActive ? "var(--accent)" : style.text}
                 fontSize={wSize}
                 letterSpacing={0.1}
               >
@@ -187,7 +192,7 @@ export function AnatomyView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.6)}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={isSel || isLit || isActive ? "var(--accent)" : style.text}
                 fontSize={hSize}
                 letterSpacing={0.12}
               >

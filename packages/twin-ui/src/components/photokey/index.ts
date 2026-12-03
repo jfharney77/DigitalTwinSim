@@ -3,4 +3,4 @@
 // hotspots are data on the anatomy's Photo, authored with
 // tools/hotspot_editor.html.
 export { PhotoKey } from "./PhotoKey";
-export type { PhotoKeyProps, PhotoKeyPhoto, PhotoKeyRegion, PhotoHotspot } from "./PhotoKey";
+export type { PhotoKeyProps, PhotoKeyPhoto, PhotoKeyRegion, PhotoKeyLineArt, PhotoHotspot } from "./PhotoKey";

@@ -199,3 +199,9 @@ August 2018 first look.
 - `DellIDRAC/` — the controller in each sled that the deployment runs
   through.
 - `DellConnectrixDCX7/` — why a WWPN matters: login and zoning.
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `m1000e-blades`: A Dell PowerEdge M1000e full of blade servers in 2008: the chassis generation the MX7000 replaced, not the MX7000 itself. The idea carried over: servers slide into numbered slots of a shared chassis and can be pulled out and replaced. Credit: ChrisDag · CC BY 2.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_M1000e_Blade_Servers.jpg).

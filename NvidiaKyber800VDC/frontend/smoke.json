@@ -107,6 +107,13 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/no-power-shelf-in-the-rack",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [".tour-caption", "button:text-is('Show the photo')"],
+      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
     }
   ]
 }

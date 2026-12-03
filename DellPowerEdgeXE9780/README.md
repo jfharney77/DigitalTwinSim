@@ -179,3 +179,7 @@ the NVLink boundary), `DellPowerEdgeXE9785L/` (the switchless AMD
 counterpart), `DellIR7000/` and `PhysicsCDU/` (what the XE9780L plugs into),
 `DellPowerEdgeR760Thermal/` (fan power as physics), `DellIDRAC/`,
 `DellPowerSwitchSN6000/` and `DellQuantumX800/` (where the eight ports go).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

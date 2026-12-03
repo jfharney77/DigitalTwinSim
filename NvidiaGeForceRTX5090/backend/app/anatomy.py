@@ -36,6 +36,41 @@ from .engine import (
 from .leveling import L
 from .models import CardAnatomy, CardRegion, Photo, SourceLink, Stat
 
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_PLUG_16_PIN = Photo(
+    url="/photos/plug-16-pin-1600.webp",
+    caption=(
+        "The 16-pin plug, end on: twelve large power contacts in two rows and"
+        " four small sideband contacts in a short row of their own, two of "
+        "which are the sense pins. This is the 12VHPWR end of the adapter "
+        "NVIDIA shipped with RTX 4090 cards; the 12V-2x6 revision the RTX "
+        "5090 uses changed the socket on the card, not this layout."
+    ),
+    credit="Benlisquare · CC BY-SA 4.0 · Wikimedia Commons",
+)
+PHOTO_RTX5090_SOCKET = Photo(
+    url="/photos/rtx5090-socket-1600.webp",
+    caption=(
+        "The long edge of an RTX 5090 (a Palit GameRock), the edge that faces"
+        " the side of the case. The card's one 12V-2x6 socket is in the notch"
+        " at the centre. Everything the card draws beyond the slot's 75 W "
+        "arrives there, and the sense pins are read there."
+    ),
+    credit="PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+)
+PHOTO_RTX5090_PALIT_CARD = Photo(
+    url="/photos/rtx5090-palit-card-1600.webp",
+    caption=(
+        "A GeForce RTX 5090 as sold: a Palit GameRock, a partner card, not "
+        "NVIDIA's Founders Edition. Nearly all of what you see is cooler; the"
+        " 16-pin socket is in the notch on the top edge."
+    ),
+    credit="PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+)
+
 # The only shipped visual is a self-contained schematic drawn for this
 # project — not an NVIDIA product image — with an honest credit line.
 CARD_ILLO = Photo(
@@ -180,6 +215,7 @@ ANATOMY = CardAnatomy(
     regions=[
         CardRegion(
             id="cooler", kind="cooling", label="Cooler · every watt in leaves here as heat",
+            photo=PHOTO_RTX5090_PALIT_CARD,
             x=4, y=4, w=92, h=6,
             description=(
                 "The fans, fins and vapor chamber. A graphics card does no "
@@ -287,6 +323,7 @@ ANATOMY = CardAnatomy(
         *_pins(),
         CardRegion(
             id="sense0", kind="sense", label="SENSE0",
+            photo=PHOTO_RTX5090_SOCKET,
             x=76, y=43.4, w=7, h=3.6,
             description=(
                 "The first of two sense pins. It carries no power. At the "
@@ -322,6 +359,7 @@ ANATOMY = CardAnatomy(
         ),
         CardRegion(
             id="cable", kind="cable",
+            photo=PHOTO_PLUG_16_PIN,
             label="12V-2x6 cable · 6 × 12 V, 6 × ground, 4 sideband",
             x=24, y=49, w=72, h=5,
             description=(

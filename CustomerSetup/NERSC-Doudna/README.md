@@ -49,6 +49,24 @@ timed out), the NERSC and Berkeley Lab News Center copies of the announcements (
 Computing Sciences and HPCwire copies were read instead), Data Center Dynamics, R&D World,
 and HPCwire's July 2025 storage article.
 
+## Photos
+
+Fetched by the licensed-image pipeline (`docs/IMAGE_PIPELINE.md`) from `images.json` into
+`photos/`; `photos.lock.json` records each source, licence and credit. Captions say what a
+photo shows and when, and what it does not show.
+
+- `photos/wang-hall-2016-1600.webp`: Shyh Wang Hall at Lawrence Berkeley National Laboratory, the building that houses NERSC, at sunset in 2016. It shows the building, not Doudna, which was announced in 2025.
+  Credit: U.S. Department of Energy from United States · Public domain · Wikimedia Commons
+  Licence: Public domain. Source: <https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_391_009_010_(31308713210).jpg>
+
+Looked at and not used (recorded under `declined` in `images.json`):
+
+- Declined, <https://www.lbl.gov/terms-and-conditions/> (checked 2026-11-30): Berkeley Lab's own photo archive and news pages (photos of Perlmutter and of the Doudna early-access system). The lab is run by the University of California, so its photographs are not US-government works by default; the terms page returned HTTP 403 to every fetch, so the terms were not read. Nothing is taken from a source whose terms were not read. The owner can ask Berkeley Lab Strategic Communications for permission.
+- Declined, File:U.S. Department of Energy - Science - 391 007 010 (31565807901).jpg (checked 2026-11-30): Public domain (US DOE Flickr), but it shows the Edison system in 2013 at the Oakland Scientific Facility, NERSC's former building, not the Berkeley site. A predecessor at a different site is not shown as this deployment.
+- Declined, File:Front of server racks at NERSC.jpg (checked 2026-11-30): CC0, but taken in 2011 at the Oakland Scientific Facility, which NERSC left in 2015. Same reason for the rest of Derrick Coetzee's 2011 NERSC set on Commons.
+
+<!-- photos:end -->
+
 Sources:
 - https://cs.lbl.gov/news-and-events/news/2025/doe-announces-new-supercomputer-by-dell-nvidia-scientific-discovery/
 - https://www.energy.gov/articles/doe-announces-new-supercomputer-powered-dell-and-nvidia-speed-scientific-discovery

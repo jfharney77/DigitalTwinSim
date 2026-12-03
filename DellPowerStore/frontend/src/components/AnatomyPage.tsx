@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomy } from "../api";
+import { PhotoKey } from "@twinsim/twin-ui";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
 import type { ChassisAnatomy, Photo, RegionKind } from "../types";
@@ -55,6 +56,9 @@ export function AnatomyPage() {
     null,
   );
   const [error, setError] = useState<string | null>(null);
+  // PhotoKey: the part pointed at or focused on the photo. A part hovered in
+  // the drawing wins, so each view always answers the other.
+  const [keyId, setKeyId] = useState<string | null>(null);
   const level = useLevel();
 
   const onHover = useCallback((id: string | null, x: number, y: number) => {
@@ -94,14 +98,36 @@ export function AnatomyPage() {
         {error && <div className="mini an-error">{error}</div>}
         {anatomy && (
           <div className="an-card">
-            <ChassisView
-              anatomy={anatomy}
-              selected={regionId}
-              onSelect={setRegionId}
-              onHover={onHover}
-            />
+            {anatomy.photo ? (
+              <PhotoKey
+                photo={anatomy.photo}
+                lineArt={anatomy.lineArt}
+                regions={anatomy.regions}
+                activeId={hover?.id ?? keyId}
+                onActive={setKeyId}
+                onSelect={setRegionId}
+              >
+                <ChassisView
+                  anatomy={anatomy}
+                  selected={regionId}
+                  highlighted={keyId}
+                  onSelect={setRegionId}
+                  onHover={onHover}
+                />
+              </PhotoKey>
+            ) : (
+              <ChassisView
+                anatomy={anatomy}
+                selected={regionId}
+                onSelect={setRegionId}
+                onHover={onHover}
+              />
+            )}
             <div className="mini an-hint">
-              Hover a block to see what it is; click to pin its details. The
+              Hover a block to see what it is; click to pin its details.
+              Parts you can see from outside are outlined on the photo: point
+              at one there, or at its block here, and the other view marks the
+              same part. The
               layout is a stylized top-down view with the lid off — the shared
               NVMe drive bay at the front (left), and two mirror-image
               controller canisters behind it: Node A on top, Node B below.
@@ -137,7 +163,6 @@ export function AnatomyPage() {
             {region ? region.description : anatomy?.overview}
           </p>
           {region?.photo && <PhotoCard photo={region.photo} />}
-          {!region && anatomy?.photo && <PhotoCard photo={anatomy.photo} />}
         </section>
 
         {anatomy && (

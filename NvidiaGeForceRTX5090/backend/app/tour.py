@@ -26,6 +26,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -38,6 +39,55 @@ from .models import CardAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "sense-pins-set-the-limit"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="plug-16-pin",
+        url="/photos/plug-16-pin-1600.webp",
+        caption=(
+            "The 16-pin plug, end on: twelve large power contacts in two rows and"
+            " four small sideband contacts in a short row of their own, two of "
+            "which are the sense pins. This is the 12VHPWR end of the adapter "
+            "NVIDIA shipped with RTX 4090 cards; the 12V-2x6 revision the RTX "
+            "5090 uses changed the socket on the card, not this layout."
+        ),
+        credit="Benlisquare · CC BY-SA 4.0 · Wikimedia Commons",
+    ),
+    TourPhoto(
+        id="rtx5090-socket",
+        url="/photos/rtx5090-socket-1600.webp",
+        caption=(
+            "The long edge of an RTX 5090 (a Palit GameRock), the edge that faces"
+            " the side of the case. The card's one 12V-2x6 socket is in the notch"
+            " at the centre. Everything the card draws beyond the slot's 75 W "
+            "arrives there, and the sense pins are read there."
+        ),
+        credit="PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+    ),
+    TourPhoto(
+        id="rtx5090-palit-card",
+        url="/photos/rtx5090-palit-card-1600.webp",
+        caption=(
+            "A GeForce RTX 5090 as sold: a Palit GameRock, a partner card, not "
+            "NVIDIA's Founders Edition. Nearly all of what you see is cooler; the"
+            " 16-pin socket is in the notch on the top edge."
+        ),
+        credit="PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "plug-16-pin": ["cable", "sense0", "sense1"],
+    "rtx5090-socket": ["pin-1", "pin-2", "pin-3", "pin-4", "pin-5", "pin-6", "sense0", "sense1"],
+    "rtx5090-palit-card": ["cooler"],
+}
 
 _OUTSIDE = 0
 _ENTRY = 1
@@ -141,6 +191,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
             layer_reveal=_ENTRY,
             trace_cursor=1,
             duration_ms=30_000,
+            photo_id="plug-16-pin",
         ),
         TourStep(
             id="the-slot-wakes-the-card",
@@ -251,6 +302,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
             layer_reveal=_CARD,
             trace_cursor=6,
             duration_ms=30_000,
+            photo_id="rtx5090-socket",
         ),
         TourStep(
             id="full-power-under-the-limit",
@@ -286,6 +338,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
             layer_reveal=_CARD,
             trace_cursor=7,
             duration_ms=34_000,
+            photo_id="rtx5090-palit-card",
         ),
         TourStep(
             id="six-pins-one-measurement",
@@ -388,7 +441,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
             expert="Narrated power-input walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

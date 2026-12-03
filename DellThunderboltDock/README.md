@@ -130,3 +130,9 @@ identity on a barrel jack; this twin is the USB-C version), `DellXPS14/` (a
 laptop that would sit on this cable), `PhysicsDisplay/` (the same
 delivered-power-is-not-heat lesson for a monitor's USB-C hub), `PhysicsClient/`
 (the undersized-charger scenario is this twin's shortfall column as physics).
+
+## Photos
+
+The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
+
+- `dell-wd19-dock`: A Dell WD19 (model K20A), an earlier USB-C dock from the same family, not the Thunderbolt 5 dock this twin models. The idea is the same: the one attached cable on the left carries power, displays and data to the laptop. Credit: © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_WD19_%28model_K20A%29-5809.jpg).

@@ -23,7 +23,14 @@ is one file system at every size in between.
 from __future__ import annotations
 
 from .leveling import L
-from .models import ClusterAnatomy, ClusterRegion, SourceLink, Stat
+from .models import ClusterAnatomy, ClusterRegion, SourceLink, Stat, Photo
+
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_POWERSCALE_F600_NODES = Photo(
+    url="/photos/powerscale-f600-nodes-1600.webp",
+    caption="Three Dell PowerScale F600 all-flash nodes racked as one cluster. Each 1U node holds its own NVMe drives behind the bezel; the twin draws six such nodes.",
+    credit="Btrs · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 _NODE_DESC = (
     "A PowerScale node: an ordinary-looking box carrying compute, memory, "
@@ -53,7 +60,7 @@ _NODE_X = [2.0, 18.0, 34.0, 50.0, 66.0, 82.0]
 
 def _node(idx: int, x0: float) -> ClusterRegion:
     return ClusterRegion(
-        id=f"node-{idx}", kind="node", label=f"Node {idx}",
+        id=f"node-{idx}", photo=PHOTO_POWERSCALE_F600_NODES, kind="node", label=f"Node {idx}",
         x=x0, y=22, w=13, h=16, description=_NODE_DESC,
     )
 

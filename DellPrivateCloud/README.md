@@ -152,3 +152,7 @@ component.
 - [Dell — Dell Private Cloud expands choice with Nutanix support (10 Feb 2026)](https://www.dell.com/en-us/blog/dell-private-cloud-expands-choice-with-nutanix-support/)
 - [Dell — data center announcements, 19 May 2026 (Azure Local June 2026; Nutanix with PowerStore July 2026)](https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~05~dell-technologies-reimagines-the-modern-data-center-for-the-ai-era.htm)
 - [Dell — private cloud announcements, 24 Sep 2025 (PowerStore, PowerFlex, PowerMax)](https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~09~dell-technologies-data-center-breakthroughs-power-smarter-faster-and-more-secure-private-clouds.htm)
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

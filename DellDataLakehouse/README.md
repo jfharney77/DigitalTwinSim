@@ -134,3 +134,7 @@ documentation index, dell.starburst.io, Starburst's launch post, Dell's Warp
 Speed and July 2026 blogs, Blocks & Files and TechTarget coverage, and the
 Trino documentation for concepts, pushdown, the PostgreSQL and Iceberg
 connectors and dynamic filtering.
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

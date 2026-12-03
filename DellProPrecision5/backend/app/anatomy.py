@@ -26,6 +26,13 @@ from __future__ import annotations
 from .leveling import L
 from .models import BoardRegion, LaptopAnatomy, Photo, SourceLink, Stat
 
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_LPCAMM2_MODULE = Photo(
+    url="/photos/lpcamm2-module-1600.webp",
+    caption="A generic LPCAMM2 memory module (an Essencore part on a trade-show stand, not Dell's). The LPDDR5X chips sit on a small board that is screwed down onto a pad of contacts, so it can be removed.",
+    credit="4300streetcar · CC BY 4.0 · Wikimedia Commons",
+)
+
 # The only shipped visual is a self-contained schematic drawn for this
 # project — not a Dell product image — with an honest credit line.
 BOARD_ILLO = Photo(
@@ -206,7 +213,7 @@ ANATOMY = LaptopAnatomy(
             ),
         ),
         BoardRegion(
-            id="lpcamm2", kind="memory", label="LPCAMM2 · LPDDR5X-8533",
+            id="lpcamm2", photo=PHOTO_LPCAMM2_MODULE, kind="memory", label="LPCAMM2 · LPDDR5X-8533",
             x=52, y=18, w=20, h=13, attach="module",
             description=(
                 "The memory module: LPDDR5X chips soldered to a small board "
@@ -220,7 +227,6 @@ ANATOMY = LaptopAnatomy(
                 "Dell's module was not confirmed (iFixit counted three on "
                 "the first LPCAMM2 laptop, a Lenovo)."
             ),
-            photo=BOARD_ILLO,
         ),
         BoardRegion(
             id="ssd", kind="storage", label="M.2 NVMe SSD",

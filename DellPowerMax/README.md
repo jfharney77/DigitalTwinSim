@@ -49,3 +49,7 @@ Vite at it: `API_TARGET=http://localhost:8015 npm run dev`.
   capacity tier with an isolated vault — each with a resolvable build sheet.
 
 See `initial_spec.md` for architecture, data models, and invariants.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

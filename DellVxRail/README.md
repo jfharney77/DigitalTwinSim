@@ -160,3 +160,7 @@ the retry passes, the host joins, vSAN claims its drives and rebalances.
 - An unknown `#scenario=` falls back to the first run.
 - The guided tour stays on the first run and the four-node map. Opening it
   from the scenario switches back to the first run.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

@@ -13,6 +13,149 @@ Local photographs that predate the pipeline and have no recorded source or
 licence are not listed; they are named, with the reason, in
 `PROVENANCE_UNRECORDED` in `twinkit/tests/test_images.py`.
 
+## CustomerSetup/Isambard-3
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `national-composites-centre-2017` | Rwendland · CC BY-SA 4.0 · Wikimedia Commons | Rwendland | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:National_Composites_Centre,_from_north-east.jpg) | `photos/national-composites-centre-2017-640.webp`<br>`photos/national-composites-centre-2017-1600.webp` | 2026-11-30 |
+
+- `national-composites-centre-2017`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## CustomerSetup/McLarenRacing
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `mclaren-technology-centre-2008` | Alistair Rickman · CC BY 2.0 · Wikimedia Commons | Alistair Rickman | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [source page](https://commons.wikimedia.org/wiki/File:Mclaren_Tecnology_Centre.jpg) | `photos/mclaren-technology-centre-2008-640.webp`<br>`photos/mclaren-technology-centre-2008-1600.webp` | 2026-11-30 |
+| `mclaren-technology-centre-2015` | Alan Hunt · CC BY-SA 2.0 · Wikimedia Commons | Alan Hunt | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [source page](https://commons.wikimedia.org/wiki/File:McLaren_Technology_Centre_geograph-4478964-by-Alan-Hunt.jpg) | `photos/mclaren-technology-centre-2015-640.webp`<br>`photos/mclaren-technology-centre-2015-1600.webp` | 2026-12-03 |
+
+- `mclaren-technology-centre-2015`: The WebP files are resized copies of a work under CC BY-SA 2.0 and are offered under the same licence, CC BY-SA 2.0.
+
+## CustomerSetup/NERSC-Doudna
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `wang-hall-2016` | U.S. Department of Energy from United States · Public domain · Wikimedia Commons | U.S. Department of Energy from United States | [Public domain](https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_391_009_010_(31308713210).jpg) | [source page](https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_391_009_010_(31308713210).jpg) | `photos/wang-hall-2016-640.webp`<br>`photos/wang-hall-2016-1600.webp` | 2026-11-30 |
+
+## CustomerSetup/TACC-Horizon
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `frontera-aisle` | Texas Advanced Computing Center (TACC) · public domain, as stated on its EurekAlert! listing | Texas Advanced Computing Center (TACC) | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source page](https://www.eurekalert.org/multimedia/972409) | `photos/frontera-aisle-640.webp`<br>`photos/frontera-aisle-700.webp` | 2026-11-30 |
+
+## DellAlienwareOLED39
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `oled-subpixels` | TECH EDU · CC BY-SA 4.0 · Wikimedia Commons | TECH EDU | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:OLED_SUBPIXELS.jpg) | `frontend/public/photos/oled-subpixels-640.webp`<br>`frontend/public/photos/oled-subpixels-1600.webp` | 2026-11-27 |
+
+- `oled-subpixels`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellConnectrixDCX7
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `fc-sfp-transceiver` | Antonio Kless · CC BY-SA 4.0 · Wikimedia Commons | Antonio Kless | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:QLogic_FC_transceiver_2.jpg) | `frontend/public/photos/fc-sfp-transceiver-640.webp`<br>`frontend/public/photos/fc-sfp-transceiver-1600.webp` | 2026-11-27 |
+
+- `fc-sfp-transceiver`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellPERC13
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `perc-4e-dc-bbu` | © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons | © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:LSI_Logic_01-01037-07-2166.jpg) | `frontend/public/photos/perc-4e-dc-bbu-640.webp`<br>`frontend/public/photos/perc-4e-dc-bbu-1600.webp` | 2026-11-27 |
+
+- `perc-4e-dc-bbu`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellPowerEdgeMX7000
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `m1000e-blades` | ChrisDag · CC BY 2.0 · Wikimedia Commons | ChrisDag | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_M1000e_Blade_Servers.jpg) | `frontend/public/photos/m1000e-blades-640.webp`<br>`frontend/public/photos/m1000e-blades-1494.webp` | 2026-11-27 |
+
+## DellPowerEdgeXE9680
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `hgx-b200-board` | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons | Pokiiri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg) | `frontend/public/photos/hgx-b200-board-640.webp`<br>`frontend/public/photos/hgx-b200-board-1600.webp` | 2026-11-27 |
+
+- `hgx-b200-board`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellPowerEdgeXE9685L
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `hgx-b200-board` | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons | Pokiiri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg) | `frontend/public/photos/hgx-b200-board-640.webp`<br>`frontend/public/photos/hgx-b200-board-1600.webp` | 2026-11-30 |
+
+- `hgx-b200-board`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellPowerEdgeXE9712
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `gb200-board` | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons | 极客湾Geekerwan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source page](https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png) | `frontend/public/photos/gb200-board-640.webp`<br>`frontend/public/photos/gb200-board-1600.webp` | 2026-11-27 |
+
+## DellPowerScale
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `powerscale-f600-nodes` | Btrs · CC BY-SA 4.0 · Wikimedia Commons | Btrs | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg) | `frontend/public/photos/powerscale-f600-nodes-640.webp`<br>`frontend/public/photos/powerscale-f600-nodes-1600.webp` | 2026-11-27 |
+
+- `powerscale-f600-nodes`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellPowerScaleCybersecurity
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `powerscale-f600-nodes` | Btrs · CC BY-SA 4.0 · Wikimedia Commons | Btrs | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg) | `frontend/public/photos/powerscale-f600-nodes-640.webp`<br>`frontend/public/photos/powerscale-f600-nodes-1600.webp` | 2026-11-30 |
+
+- `powerscale-f600-nodes`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellPowerScaleMetadataIQ
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `powerscale-f600-nodes` | Btrs · CC BY-SA 4.0 · Wikimedia Commons | Btrs | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg) | `frontend/public/photos/powerscale-f600-nodes-640.webp`<br>`frontend/public/photos/powerscale-f600-nodes-1600.webp` | 2026-11-30 |
+
+- `powerscale-f600-nodes`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellPro5Micro
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `optiplex-3060-micro` | Cjp24 · CC BY-SA 4.0 · Wikimedia Commons | Cjp24 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_OptiPlex_3060_Micro_(1).jpg) | `frontend/public/photos/optiplex-3060-micro-640.webp`<br>`frontend/public/photos/optiplex-3060-micro-1600.webp` | 2026-11-27 |
+
+- `optiplex-3060-micro`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellProPrecision5
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `lpcamm2-module` | 4300streetcar · CC BY 4.0 · Wikimedia Commons | 4300streetcar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Essencore_LPCAMM2_module_on_display_at_Computex_2025.jpg) | `frontend/public/photos/lpcamm2-module-640.webp`<br>`frontend/public/photos/lpcamm2-module-1600.webp` | 2026-11-27 |
+
+## DellProRugged14
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `latitude-rugged-2016` | MarkScottAustinTX · CC BY-SA 2.0 · Wikimedia Commons | MarkScottAustinTX | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_Latitude_rugged_on_a_Dell_EMC_World_(1).jpg) | `frontend/public/photos/latitude-rugged-2016-640.webp`<br>`frontend/public/photos/latitude-rugged-2016-1600.webp` | 2026-11-30 |
+
+- `latitude-rugged-2016`: The WebP files are resized copies of a work under CC BY-SA 2.0 and are offered under the same licence, CC BY-SA 2.0.
+
+## DellThinClient
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `wyse-5070` | -stk · CC BY-SA 4.0 · Wikimedia Commons | -stk | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_Wyse_5070_01.jpg) | `frontend/public/photos/wyse-5070-640.webp`<br>`frontend/public/photos/wyse-5070-1600.webp` | 2026-11-27 |
+
+- `wyse-5070`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## DellThunderboltDock
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `dell-wd19-dock` | © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons | © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Dell_WD19_(model_K20A)-5809.jpg) | `frontend/public/photos/dell-wd19-dock-640.webp`<br>`frontend/public/photos/dell-wd19-dock-1600.webp` | 2026-11-27 |
+
+- `dell-wd19-dock`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
 ## GPU
 
 | Image | Credit | Author | Licence | Source | Files | Fetched |
@@ -28,4 +171,122 @@ licence are not listed; they are named, with the reason, in
 
 - `rx7900xtx-card`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
 
-8 images locked.
+## NvidiaConnectX8
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `connectx3-card` | Fastily · CC BY-SA 4.0 · Wikimedia Commons | Fastily | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Mellanox_CX311A_1_2024-02-29.jpeg) | `frontend/public/photos/connectx3-card-640.webp`<br>`frontend/public/photos/connectx3-card-1600.webp` | 2026-11-30 |
+| `connectx7-ports-dgx-spark` | Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons | Daniel Lu (User:dllu) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_DGX_Spark_rear_ports_dllu.jpg) | `frontend/public/photos/connectx7-ports-dgx-spark-640.webp`<br>`frontend/public/photos/connectx7-ports-dgx-spark-1600.webp` | 2026-11-30 |
+
+- `connectx3-card`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+- `connectx7-ports-dgx-spark`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## NvidiaDLSS
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `rtx5090-palit-card` | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png) | `frontend/public/photos/rtx5090-palit-card-640.webp`<br>`frontend/public/photos/rtx5090-palit-card-1600.webp` | 2026-11-30 |
+
+## NvidiaDRIVEHyperion
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `drive-px-2015` | NVIDIA Taiwan · CC BY 2.0 · Wikimedia Commons | NVIDIA Taiwan | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [source page](https://commons.wikimedia.org/wiki/File:NVIDIA_Drive_PX,_Computex_Taipei_20150601.jpg) | `frontend/public/photos/drive-px-2015-640.webp`<br>`frontend/public/photos/drive-px-2015-1600.webp` | 2026-11-30 |
+| `roof-lidar-volvo-ex90` | Ciggsaftrcryi · CC0 · Wikimedia Commons | Ciggsaftrcryi | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) | [source page](https://commons.wikimedia.org/wiki/File:Volvo_EX90_LiDAR_by_Luminar.jpg) | `frontend/public/photos/roof-lidar-volvo-ex90-640.webp`<br>`frontend/public/photos/roof-lidar-volvo-ex90-1600.webp` | 2026-11-30 |
+
+## NvidiaGeForceNOW
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `shield-tv-2017` | Premeditated · CC BY-SA 4.0 · Wikimedia Commons | Premeditated | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:NVIDIA_SHIELD_TV_2017_with_controller.jpg) | `frontend/public/photos/shield-tv-2017-640.webp`<br>`frontend/public/photos/shield-tv-2017-1600.webp` | 2026-11-30 |
+
+- `shield-tv-2017`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## NvidiaGeForceRTX5090
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `rtx5090-palit-card` | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png) | `frontend/public/photos/rtx5090-palit-card-640.webp`<br>`frontend/public/photos/rtx5090-palit-card-1600.webp` | 2026-11-30 |
+| `plug-16-pin` | Benlisquare · CC BY-SA 4.0 · Wikimedia Commons | Benlisquare | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_12VHPWR_adapter,_closeup_of_pins.jpg) | `frontend/public/photos/plug-16-pin-640.webp`<br>`frontend/public/photos/plug-16-pin-1600.webp` | 2026-11-30 |
+| `rtx5090-socket` | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4015_RAW-Export.png) | `frontend/public/photos/rtx5090-socket-640.webp`<br>`frontend/public/photos/rtx5090-socket-1600.webp` | 2026-11-30 |
+
+- `plug-16-pin`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## NvidiaGraceCPU
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `grace-lpddr5x-on-board` | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons | 极客湾Geekerwan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source page](https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_09.png) | `frontend/public/photos/grace-lpddr5x-on-board-640.webp`<br>`frontend/public/photos/grace-lpddr5x-on-board-1600.webp` | 2026-11-30 |
+
+## NvidiaJetsonAGXThor
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `jetson-agx-orin-devkit` | Auledas · CC BY 4.0 · Wikimedia Commons | Auledas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [source page](https://commons.wikimedia.org/wiki/File:NVidia_Jetson_Orin_AGX.png) | `frontend/public/photos/jetson-agx-orin-devkit-640.webp`<br>`frontend/public/photos/jetson-agx-orin-devkit-1600.webp` | 2026-11-30 |
+
+## NvidiaJetsonOrinNanoSuper
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `orin-nx-module` | 4300streetcar · CC BY 4.0 · Wikimedia Commons | 4300streetcar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_Jetson_Orin_NX_on_a_motherboard_Computex_2025.jpg) | `frontend/public/photos/orin-nx-module-640.webp`<br>`frontend/public/photos/orin-nx-module-1600.webp` | 2026-11-30 |
+
+## NvidiaKyber800VDC
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `gb200-nvl72-rack` | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons | Pokiiri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_DGX_GB200.jpg) | `frontend/public/photos/gb200-nvl72-rack-640.webp`<br>`frontend/public/photos/gb200-nvl72-rack-1280.webp` | 2026-11-30 |
+
+- `gb200-nvl72-rack`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## NvidiaMIG
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `h100-card` | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons | 极客湾Geekerwan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source page](https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_018.png) | `frontend/public/photos/h100-card-640.webp`<br>`frontend/public/photos/h100-card-1600.webp` | 2026-11-30 |
+
+## NvidiaNIM
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `h100-card-side` | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons | 极客湾Geekerwan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source page](https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_010.png) | `frontend/public/photos/h100-card-side-640.webp`<br>`frontend/public/photos/h100-card-side-1600.webp` | 2026-11-30 |
+
+## NvidiaQuantumXPhotonics
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `quantum-x800-opened` | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons | 极客湾Geekerwan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source page](https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_11.png) | `frontend/public/photos/quantum-x800-opened-640.webp`<br>`frontend/public/photos/quantum-x800-opened-1600.webp` | 2026-11-30 |
+| `qsfp-opened` | Dragon Sully · CC0 · Wikimedia Commons | Dragon Sully | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) | [source page](https://commons.wikimedia.org/wiki/File:Disassembled_QSFP_transciever.jpg) | `frontend/public/photos/qsfp-opened-640.webp`<br>`frontend/public/photos/qsfp-opened-1600.webp` | 2026-11-30 |
+| `mtp-connector` | Kirnehkrib · CC BY-SA 3.0 · Wikimedia Commons | Kirnehkrib | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source page](https://commons.wikimedia.org/wiki/File:MTP-Connector.jpg) | `frontend/public/photos/mtp-connector-640.webp`<br>`frontend/public/photos/mtp-connector-1280.webp` | 2026-11-30 |
+
+- `mtp-connector`: The WebP files are resized copies of a work under CC BY-SA 3.0 and are offered under the same licence, CC BY-SA 3.0.
+
+## NvidiaReflex
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `rtx5090-palit-card` | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png) | `frontend/public/photos/rtx5090-palit-card-640.webp`<br>`frontend/public/photos/rtx5090-palit-card-1600.webp` | 2026-11-30 |
+
+## NvidiaRunAI
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `dgx-b200-gpu-board` | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons | Pokiiri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg) | `frontend/public/photos/dgx-b200-gpu-board-640.webp`<br>`frontend/public/photos/dgx-b200-gpu-board-1600.webp` | 2026-11-30 |
+
+- `dgx-b200-gpu-board`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+## NvidiaTriton
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `hgx-b200-board` | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons | 极客湾Geekerwan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source page](https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_05.png) | `frontend/public/photos/hgx-b200-board-640.webp`<br>`frontend/public/photos/hgx-b200-board-1600.webp` | 2026-11-30 |
+
+## NvidiaVeraRubinNVL72
+
+| Image | Credit | Author | Licence | Source | Files | Fetched |
+|---|---|---|---|---|---|---|
+| `gb200-tray-cables` | 极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons | 极客湾Geekerwan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source page](https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_06.png) | `frontend/public/photos/gb200-tray-cables-640.webp`<br>`frontend/public/photos/gb200-tray-cables-1600.webp` | 2026-11-30 |
+| `gb200-nvl72-rack` | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons | Pokiiri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source page](https://commons.wikimedia.org/wiki/File:Nvidia_DGX_GB200.jpg) | `frontend/public/photos/gb200-nvl72-rack-640.webp`<br>`frontend/public/photos/gb200-nvl72-rack-1280.webp` | 2026-11-30 |
+
+- `gb200-nvl72-rack`: The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.
+
+51 images locked.

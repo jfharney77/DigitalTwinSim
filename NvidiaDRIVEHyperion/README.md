@@ -198,3 +198,21 @@ Could not be opened (HTTP 403 in November 2026, as before):
 The browser smoke test (`scripts/smoke.sh`) was not run: the component is
 not yet in `components.json`, which the lead integrates. `frontend/smoke.json`
 is written for it.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `roof-lidar-volvo-ex90` | `thirty-six-sensors` | `lidar` | A lidar above the windscreen of a Volvo EX90 (made by Luminar). An example of the sensor type on a production car; it is not a picture of the Hyperion reference sensor set. (Commons file "Volvo EX90 LiDAR by Luminar.jpg") | Ciggsaftrcryi · CC0 · Wikimedia Commons |
+| `drive-px-2015` | `two-verified-channels` | `thor-a` | Not a DRIVE AGX Thor: NVIDIA DRIVE PX, the first computer in the DRIVE line, shown by NVIDIA at Computex in 2015, with two Tegra X1 processors on one board. Hyperion's two Thor computers are its descendants. (Commons file "NVIDIA Drive PX, Computex Taipei 20150601.jpg") | NVIDIA Taiwan · CC BY 2.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia Drive", "Drive Hyperion", "Nvidia Drive AGX", "Drive PX 2", "Nvidia autonomous vehicle", "Volvo EX90 lidar", "Waymo Jaguar sensors". No photograph of DRIVE AGX Thor or of a Hyperion 10 vehicle was found; the photographs are of the 2015 ancestor and of a lidar on a production car, and are captioned as those.

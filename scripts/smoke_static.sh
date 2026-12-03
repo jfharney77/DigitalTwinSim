@@ -55,6 +55,11 @@ done
 (cd "$REPO" && SITE_URL="http://127.0.0.1:$PORT" node e2e/static_pages.check.mjs) \
   && results+=("pages pass") || { results+=("pages FAIL"); fails=$((fails+1)); }
 
+# The picture gallery on the root index: a picture on every built card, credits
+# on the photos, working filter chips, and LCP under 2.5 s on a throttled link.
+(cd "$REPO" && SITE_URL="http://127.0.0.1:$PORT" node e2e/gallery_lcp.check.mjs) \
+  && results+=("gallery pass") || { results+=("gallery FAIL"); fails=$((fails+1)); }
+
 # The course, clicked through: every module page, every lab stop, the Labs
 # track and the capstone's coupled chain, hosted and with no backend.
 (cd "$REPO" && SITE_URL="http://127.0.0.1:$PORT" node e2e/learn_clickthrough.check.mjs) \

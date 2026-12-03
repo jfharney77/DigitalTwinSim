@@ -55,5 +55,20 @@
     "supports": [
       "The author's estimate of around 700 W per Superchip all-in, from 270 kW across 384 Superchips; the page labels the same division as its own arithmetic"
     ]
+  },
+  {
+    "url": "https://commons.wikimedia.org/wiki/File:National_Composites_Centre,_from_north-east.jpg",
+    "title": "File:National Composites Centre, from north-east.jpg",
+    "publisher": "Wikimedia Commons",
+    "dateAccessed": "2026-11-30",
+    "supports": [
+      "Photograph on the page: The National Composites Centre on the Bristol and Bath Science Park, in April 2017. Isambard 3's modular data centre was put on this site years later and is not in the picture."
+    ],
+    "photo": "national-composites-centre-2017",
+    "file": "photos/national-composites-centre-2017-1600.webp",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Rwendland",
+    "credit": "Rwendland · CC BY-SA 4.0 · Wikimedia Commons"
   }
 ]

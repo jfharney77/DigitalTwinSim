@@ -25,6 +25,32 @@ from __future__ import annotations
 from .leveling import L
 from .models import DataPath, PathAnatomy, PathRegion, Photo, SourceLink, Stat
 
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_CONNECTX3_CARD = Photo(
+    url="/photos/connectx3-card-1600.webp",
+    caption=(
+        "Not a ConnectX-8: a Mellanox ConnectX-3 adapter (model CX311A, one "
+        "10 Gb/s port), an ancestor five generations back in the same line, "
+        "from before NVIDIA bought Mellanox. The shape of the job is "
+        "unchanged: a PCIe edge connector on one side, a cage for the cable "
+        "on the other, one chip under the heatsink between them."
+    ),
+    credit="Fastily · CC BY-SA 4.0 · Wikimedia Commons",
+)
+PHOTO_CONNECTX7_PORTS_DGX_SPARK = Photo(
+    url="/photos/connectx7-ports-dgx-spark-1600.webp",
+    caption=(
+        "Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two "
+        "wide cages on the right are the QSFP ports of its built-in "
+        "ConnectX-7, the generation before. A cable between two cages like "
+        "these is the link this twin's transfer crosses."
+    ),
+    credit="Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons",
+)
+
 # The only shipped visual is a self-contained schematic drawn for this
 # project — not an NVIDIA product image — with an honest credit line.
 PATH_ILLO = Photo(
@@ -201,6 +227,7 @@ _REGIONS = (
     + [
         PathRegion(
             id="wire",
+            photo=PHOTO_CONNECTX7_PORTS_DGX_SPARK,
             kind="link",
             label="800 Gb/s link",
             x=40, y=_DATA_Y, w=20, h=_DATA_H,
@@ -502,3 +529,9 @@ TRANSFER_INTRO = L(
         "teardown. 0 host writes, 0 syscalls/message; socket path 4 and 2."
     ),
 )
+
+# Regions built by helpers take their photographs here.
+_REGION_PHOTOS = {"nic-a": PHOTO_CONNECTX3_CARD}
+for _region in ANATOMY.regions:
+    if _region.id in _REGION_PHOTOS:
+        _region.photo = _REGION_PHOTOS[_region.id]

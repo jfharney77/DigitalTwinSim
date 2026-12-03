@@ -73,6 +73,10 @@ PS_SIGNATURE = PS_TOUR_MODULE.SIGNATURE_STEP_ID
 PS_PUBLIC = REPO / "DellPowerStore" / "frontend" / "public"
 PS_STEPS = list(PS_RESPONSE.tour.steps)
 PS_PHOTOS = list(PS_RESPONSE.tour.photos)
+PS_PHOTO_REGIONS = dict(PS_TOUR_MODULE.PHOTO_REGIONS)
+#: A step that shows a photo, the photo, and a region the map has but the step does not light.
+PS_SHOWING = next(s for s in PS_STEPS if s.photo_id is not None)
+PS_UNLIT = next(r.id for r in PS_MAP.regions if r.id not in PS_SHOWING.region_ids)
 #: A real module that is genuinely impure: the twin's FastAPI edge.
 PS_IMPURE = SimpleNamespace(
     __file__=str(REPO / "DellPowerStore" / "backend" / "app" / "main.py"),
@@ -522,6 +526,7 @@ def tour_response(steps=None, photos=None, layers=None):
 def tour_call(kit, response=None, *, signature=PS_SIGNATURE, trace=PS_TRACE, **kw):
     kw.setdefault("module", PS_TOUR_MODULE)
     kw.setdefault("public_dir", PS_PUBLIC)
+    kw.setdefault("photo_regions", PS_PHOTO_REGIONS)
     kit.assert_tour_invariants(
         PS_RESPONSE if response is None else response, PS_MAP, trace, signature, **kw
     )
@@ -539,7 +544,8 @@ def _(kit):
 @passes("assert_tour_invariants", "a bare Tour with its layer map passed beside it")
 def _(kit):
     kit.assert_tour_invariants(
-        PS_RESPONSE.tour, PS_MAP, PS_TRACE, PS_SIGNATURE, layers=dict(PS_RESPONSE.layers)
+        PS_RESPONSE.tour, PS_MAP, PS_TRACE, PS_SIGNATURE, layers=dict(PS_RESPONSE.layers),
+        photo_regions=PS_PHOTO_REGIONS,
     )
 
 
@@ -744,6 +750,51 @@ def _(kit):
 @breaks("assert_tour_invariants", "a step's photo is one the tour carries", "unknown photo 'ghost'")
 def _(kit):
     tour_call(kit, tour_response(edit(PS_STEPS, MID, photo_id="ghost")))
+
+
+@breaks("assert_tour_invariants", "a tour that shows photos says what they show", "pass photo_regions")
+def _(kit):
+    tour_call(kit, photo_regions=None)
+
+
+@passes("assert_tour_invariants", "a tour that shows no photo needs no photo_regions")
+def _(kit):
+    steps = [s.model_copy(update={"photo_id": None}) for s in PS_STEPS]
+    tour_call(kit, tour_response(steps), photo_regions=None)
+
+
+@breaks("assert_tour_invariants", "photo_regions names only photos the tour carries", "does not carry")
+def _(kit):
+    tour_call(kit, photo_regions={**PS_PHOTO_REGIONS, "ghost": (PS_UNLIT,)})
+
+
+@breaks("assert_tour_invariants", "a photo illustrates real regions", "illustrates unknown regions")
+def _(kit):
+    pid = PS_SHOWING.photo_id
+    tour_call(kit, photo_regions={**PS_PHOTO_REGIONS, pid: (*PS_PHOTO_REGIONS[pid], "no-such-part")})
+
+
+@breaks("assert_tour_invariants", "every shown photo is declared", "has no entry in photo_regions")
+def _(kit):
+    declared = {k: v for k, v in PS_PHOTO_REGIONS.items() if k != PS_SHOWING.photo_id}
+    tour_call(kit, photo_regions=declared)
+
+
+@breaks("assert_tour_invariants", "a step lights something its photo shows", "lights none of")
+def _(kit):
+    tour_call(kit, photo_regions={**PS_PHOTO_REGIONS, PS_SHOWING.photo_id: (PS_UNLIT,)})
+
+
+@breaks("assert_tour_invariants", "a whole-machine photo is not shown over lit parts", "whole-machine photo")
+def _(kit):
+    tour_call(kit, photo_regions={**PS_PHOTO_REGIONS, PS_SHOWING.photo_id: ()})
+
+
+@passes("assert_tour_invariants", "a whole-machine photo on a step that lights nothing")
+def _(kit):
+    i = PS_STEPS.index(PS_SHOWING)
+    steps = edit(PS_STEPS, i, region_ids=[])
+    tour_call(kit, tour_response(steps), photo_regions={**PS_PHOTO_REGIONS, PS_SHOWING.photo_id: ()})
 
 
 @breaks("assert_tour_invariants", "the tour module is pure", "must stay pure")

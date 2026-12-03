@@ -125,3 +125,7 @@ and `PhysicsCDU/` (the liquid loop the Z9964FL-ON plugs into).
 
 Timings are illustrative. The schematic `frontend/public/z9964f-fabric.svg`
 is drawn by this project and is not a Dell product image.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

@@ -22,7 +22,22 @@ and nothing on the right of it. ``tests/test_anatomy.py`` pins the gap and
 from __future__ import annotations
 
 from .leveling import L
-from .models import BoardRegion, RobotAnatomy, SourceLink, Stat
+from .models import Photo, BoardRegion, RobotAnatomy, SourceLink, Stat
+
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_JETSON_AGX_ORIN_DEVKIT = Photo(
+    url="/photos/jetson-agx-orin-devkit-1600.webp",
+    caption=(
+        "Not Thor: the Jetson AGX Orin Developer Kit, the generation before, "
+        "with its box. The module with the processor, GPU and memory is "
+        "inside, under the finned heatsink. No openly licensed photograph of "
+        "the Jetson AGX Thor kit was found."
+    ),
+    credit="Auledas · CC BY 4.0 · Wikimedia Commons",
+)
 
 ANATOMY = RobotAnatomy(
     id="jetson-agx-thor",
@@ -230,6 +245,7 @@ ANATOMY = RobotAnatomy(
         # --- the Jetson T5000 module -----------------------------------
         BoardRegion(
             id="gpu", kind="gpu", label="Blackwell GPU", tile="module",
+            photo=PHOTO_JETSON_AGX_ORIN_DEVKIT,
             x=42, y=4, w=32, h=20,
             description=(
                 "The module's GPU: 2,560 cores of NVIDIA's Blackwell "

@@ -183,3 +183,7 @@ scale, in liquid, for halls that can take it), `DellPowerEdgeR760/` (the
 kind of server a row like this is made of), `DellIDRAC/`, `DellPERC13/`,
 `DellPowerStore/` (where the virtual machines' disks live), `DellIR7000/`
 and `PhysicsCDU/` (the loop behind the liquid option).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

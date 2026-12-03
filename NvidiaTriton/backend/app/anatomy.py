@@ -34,6 +34,21 @@ from __future__ import annotations
 from .leveling import L
 from .models import Photo, PipelineAnatomy, PipelineRegion, SourceLink, Stat
 
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_HGX_B200_BOARD = Photo(
+    url="/photos/hgx-b200-board-1600.webp",
+    caption=(
+        "An NVIDIA HGX B200 baseboard on show at COMPUTEX 2024: eight "
+        "data-centre GPUs under tall heatsinks. An example of the GPU "
+        "hardware an inference server's model instance runs on; the twin "
+        "names no GPU model."
+    ),
+    credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+)
+
 PATH_ILLO = Photo(
     url="/triton-dynamic-batching.svg",
     caption=(
@@ -274,6 +289,7 @@ ANATOMY = PipelineAnatomy(
         ),
         PipelineRegion(
             id="gpu", kind="gpu", label="GPU",
+            photo=PHOTO_HGX_B200_BOARD,
             x=81, y=8, w=16, h=40,
             description=(
                 "The accelerator both configurations run on. A GPU "

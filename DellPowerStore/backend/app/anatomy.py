@@ -16,8 +16,9 @@ nodes stack vertically, Node A on the bottom and Node B inverted on top
 
 from __future__ import annotations
 
+from . import line_art as _art
 from .leveling import L
-from .models import ChassisAnatomy, ChassisRegion, Photo, PhotoHotspot, SourceLink, Stat
+from .models import ChassisAnatomy, ChassisRegion, LineArt, Photo, PhotoHotspot, SourceLink, Stat
 
 
 def _box(region_id: str, x0: float, y0: float, x1: float, y1: float) -> PhotoHotspot:
@@ -218,6 +219,44 @@ def _node(suffix: str, y0: float) -> list[ChassisRegion]:
     ]
 
 
+# --- Service-view line drawings (frontend/public/lineart) --------------------
+# This repo's own drawings, redrawn from two figures of Dell's hardware guide;
+# geometry, credit and hotspots all come from ``line_art.py``. A drawing shows
+# the outside of the box, so only what is visible there has a hotspot.
+
+
+def _line_art(fig_id: str, label: str, caption: str) -> LineArt:
+    fig = _art.FIGURES[fig_id]
+    return LineArt(
+        id=fig.id,
+        label=label,
+        url=f"/{fig.file}",
+        caption=caption,
+        credit=_art.credit(fig),
+        source_label=f"Dell PowerStore Hardware Information Guide ({_art.MANUAL_REVISION})",
+        source_url=_art.MANUAL_URL,
+        hotspots=[PhotoHotspot(region_id=r, points=pts) for r, pts in _art.hotspots(fig)],
+    )
+
+
+LINE_ART = [
+    _line_art(
+        "front", "Front, drawn",
+        "The front of the base enclosure as a line drawing: 25 drive slots in "
+        "one row. Slots 0 to 20 take NVMe SSD or SCM drives; the last four, 21 "
+        "to 24, take the NVMe NVRAM drives that hold the write cache. Shown for "
+        "the PowerStore 1000 to 9200 models with four NVRAM drives fitted.",
+    ),
+    _line_art(
+        "rear", "Rear, drawn",
+        "The rear as a line drawing: node B sits above node A, and node A is "
+        "the same canister turned over, so its parts run in the opposite "
+        "order. The guide labels the two I/O module slots as a pair; which is "
+        "slot 0 follows this twin's photograph, not the figure. The management "
+        "and service ports are on the embedded module and are not placed here.",
+    ),
+]
+
 ANATOMY = ChassisAnatomy(
     id="powerstore",
     name="PowerStore 5200T base enclosure",
@@ -346,6 +385,7 @@ ANATOMY = ChassisAnatomy(
              value="~1.39 kW at 26 °C (Dell spec sheet)"),
     ],
     photo=P_REAR,
+    line_art=LINE_ART,
     sources=[
         SourceLink(
             label="Dell PowerStore Gen 2 spec sheet",

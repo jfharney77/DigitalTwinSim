@@ -26,6 +26,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -56,6 +57,26 @@ def layer_map(anatomy: DockAnatomy) -> dict[str, int]:
         else:
             layers[region.id] = _DATA
     return layers
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "dell-wd19-dock": ("host-cable", "pd-controller", "power-stage", "tb-router"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="dell-wd19-dock",
+            url="/photos/dell-wd19-dock-1600.webp",
+            caption="A Dell WD19 (model K20A), an earlier USB-C dock from the same family, not the Thunderbolt 5 dock this twin models. The idea is the same: the one attached cable on the left carries power, displays and data to the laptop.",
+            credit="© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: DockAnatomy) -> Tour:
@@ -109,6 +130,7 @@ def build_tour(anatomy: DockAnatomy) -> Tour:
         ),
         TourStep(
             id="cold-socket-then-five-volts",
+            photo_id="dell-wd19-dock",
             title="A cold plug, then 5 V",
             script=L(
                 novice=(
@@ -193,6 +215,7 @@ def build_tour(anatomy: DockAnatomy) -> Tour:
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,
+            photo_id="dell-wd19-dock",
             title="The handshake decides the wattage",
             script=L(
                 novice=(
@@ -419,7 +442,7 @@ def build_tour(anatomy: DockAnatomy) -> Tour:
             expert="Narrated plug-in. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

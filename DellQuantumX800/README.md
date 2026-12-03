@@ -59,3 +59,7 @@ decision), `DellPowerEdgeXE9712/`/`DellPowerEdgeXE9680/` (the NVLink
 domains this fabric joins), `DellIR7000/` (the liquid loop the liquid-cooled
 Q3400-LD plugs into; NVIDIA also ships an air-cooled Q3400-RA), and `DellExascale/` (the other central-brain-off-the-data-path
 architecture in this repo).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

@@ -209,3 +209,7 @@ only as search-result summaries. The Virtual Edition User's Guide itself
 opened. No press or trade coverage was used.
 
 No product photos ship. Tour signature step: `opened-from-the-inside`.
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

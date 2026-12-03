@@ -34,6 +34,7 @@ def test_tour_invariants():
         SIGNATURE_STEP_ID,
         module=app.tour,
         public_dir=PUBLIC,
+        photo_regions=app.tour.PHOTO_REGIONS,
     )
 
 
@@ -190,3 +191,27 @@ def test_the_zoomed_beats_frame_what_they_light_or_say_so():
     assert cam.x <= sw.x and sw.x + sw.w <= cam.x + cam.w
     assert cam.y <= sw.y and sw.y + sw.h <= cam.y + cam.h
     assert "mirrors the left" in STEPS["fabric-training"].script
+
+
+def test_a_step_shows_a_photo_only_of_something_it_lights():
+    """A photo appears on a beat that lights the part it shows, never on the
+    opening beat, and every photo the tour carries is shown somewhere."""
+    from app.tour import PHOTO_REGIONS
+
+    known = set(TOUR_RESPONSE.layers)  # the layer map covers the whole map
+    photos = {p.id for p in TOUR_RESPONSE.tour.photos}
+    assert photos and set(PHOTO_REGIONS) == photos
+    for pid, regions in PHOTO_REGIONS.items():
+        assert regions and set(regions) <= known, pid
+    steps = TOUR_RESPONSE.tour.steps
+    assert steps[0].photo_id is None, "never on the first beat"
+    shown = set()
+    for step in steps:
+        if step.photo_id is None:
+            continue
+        shown.add(step.photo_id)
+        assert set(PHOTO_REGIONS[step.photo_id]) & set(step.region_ids), (
+            f"{step.id} shows {step.photo_id!r} but lights none of "
+            f"{PHOTO_REGIONS[step.photo_id]}"
+        )
+    assert shown == photos

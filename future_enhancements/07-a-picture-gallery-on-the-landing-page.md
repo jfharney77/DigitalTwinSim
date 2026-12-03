@@ -2,7 +2,7 @@
 
 - **Category:** Real images
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `components.json` carries a `thumbnail` for all 109 components with a backend (32 locked photos, 77 map drawings from `scripts/gen_thumbnails.py`); `index.html` shows them lazily with reserved size, a Photo or Map badge, the credit, and family and status chips. `e2e/gallery_lcp.check.mjs` measures largest contentful paint on a throttled connection (172 ms on Fast 4G and 248 ms at 1.6 Mbit/s, served from this machine) and is part of `scripts/smoke_static.sh`.
 
 ## Problem
 

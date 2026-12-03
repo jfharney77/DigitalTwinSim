@@ -47,6 +47,12 @@ Data Center Dynamics' report (both HTTP 403). A CASRAI page placing the deployme
 Quebec and dating an announcement to SC26 was seen only as a search excerpt and is not
 relied on; no location is stated on the page.
 
+## Photos
+
+No openly licensed photograph of Lambda's AI factory or of the Q3450-LD switch was found; `setup.html` shows only the drawing.
+
+<!-- photos:end -->
+
 Sources:
 - https://lambda.com/blog/unbox-one-of-nvidias-first-co-packaged-optics-samples-with-lambda
 - https://lambda.com/blog/lambda-at-gtc-2026-building-the-superintelligence-cloud

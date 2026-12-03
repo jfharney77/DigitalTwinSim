@@ -35,6 +35,13 @@ from __future__ import annotations
 from .leveling import L
 from .models import PlatformAnatomy, PlatformRegion, Photo, SourceLink, Stat
 
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_POWERSCALE_F600_NODES = Photo(
+    url="/photos/powerscale-f600-nodes-1600.webp",
+    caption="Three Dell PowerScale F600 nodes racked as one small cluster. The suite in this twin is software; this is the kind of cluster it watches, and the one whose shares stay up while one account is locked out.",
+    credit="Btrs · CC BY-SA 4.0 · Wikimedia Commons",
+)
+
 PLATFORM_ILLO = Photo(
     url="/powerscale-cybersecurity-lockout.svg",
     caption=(
@@ -203,7 +210,7 @@ ANATOMY = PlatformAnatomy(
             "ransomware damages and the second the detector snapshots."
         ),
         PlatformRegion(
-            id="onefs", kind="namespace", label="PowerScale cluster · OneFS: one file system",
+            id="onefs", photo=PHOTO_POWERSCALE_F600_NODES, kind="namespace", label="PowerScale cluster · OneFS: one file system",
             x=4, y=27, w=64, h=9,
             description=(
                 "The PowerScale cluster running OneFS: every node serves "

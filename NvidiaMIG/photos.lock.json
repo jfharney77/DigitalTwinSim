@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "NvidiaMIG",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "h100-card",
+      "illustrates": "the heatsink and host-link regions (the parts of the card that stay shared)",
+      "caption": "An NVIDIA H100 PCIe card, the GPU this twin slices. MIG divides what is on the die under the shroud. The heatsink that fills the card and the PCIe edge connector at the bottom are one each, and every instance shares them.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_018.png",
+        "commons_title": "File:NVIDIA H100 (极客湾Geekerwan) 018.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_018.png",
+        "original_author_source": "YouTube: 这是史上最快GPU！我们测了四张H100！价值120万元！ – View/save archived versions on archive.org Archive link: https://web.archive.org/web/20240405133205/https://www.youtube.com/watch?v=-nb_DZAH-TM",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 1902481,
+        "mime": "image/png",
+        "sha1": "f03c79f59e2f9c0846daab25f50d4981364bf985",
+        "sha256": "cf8c965d431f276b58fd722f1332bc8e52541853d8eef7422fc519d344a9a4ca"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 3.0",
+        "code": "cc-by-3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_018.png"
+      },
+      "author": "极客湾Geekerwan",
+      "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/h100-card-640.webp",
+          "url": "/photos/h100-card-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 7842,
+          "sha256": "5db596d673819b1657f941f131bf076b721477da3753cfa35e5e01412ff41c65"
+        },
+        {
+          "path": "frontend/public/photos/h100-card-1600.webp",
+          "url": "/photos/h100-card-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 28230,
+          "sha256": "fbcc22969c50ecaaa30143a6953141c83d1c6f716e5b0b9ea5d9a6fbdf93e0ce"
+        }
+      ]
+    }
+  ]
+}

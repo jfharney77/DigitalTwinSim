@@ -53,6 +53,25 @@ class Photo(CamelModel):
     hotspots: list[PhotoHotspot] | None = None
 
 
+class LineArt(CamelModel):
+    """A service-view line drawing made for this repo, redrawn from a vendor figure.
+
+    Never a vendor's own artwork: ``url`` is a local SVG this repo drew, and
+    ``credit`` (always rendered) says it is a redraw and names the figure and
+    manual it follows. ``source_url`` is that manual. ``hotspots`` work as a
+    photo's do. Shown by twin-ui's ``PhotoKey`` as a tab beside the photograph.
+    """
+
+    id: str
+    label: str
+    url: str
+    caption: str
+    credit: str
+    source_label: str
+    source_url: str
+    hotspots: list[PhotoHotspot] | None = None
+
+
 class ChassisRegion(CamelModel):
     id: str
     kind: RegionKind
@@ -91,6 +110,7 @@ class ChassisAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    line_art: list[LineArt] = Field(default_factory=list)
 
 
 class PowerOnState(CamelModel):

@@ -352,7 +352,7 @@ export function TourPlayer({
             </button>
             {photo && (
               <button onClick={() => setShowPhoto((v) => !v)} aria-pressed={showPhoto}>
-                {showPhoto ? "Hide the photo" : "Show the real product"}
+                {showPhoto ? "Hide the photo" : "Show the photo"}
               </button>
             )}
           </div>

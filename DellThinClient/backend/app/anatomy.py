@@ -24,7 +24,14 @@ side stands for a Citrix, Omnissa Horizon or Microsoft estate alike.
 from __future__ import annotations
 
 from .leveling import L
-from .models import SourceLink, StackAnatomy, StackRegion, Stat
+from .models import SourceLink, StackAnatomy, StackRegion, Stat, Photo
+
+#: A licensed photograph, locked in ``photos.lock.json`` (docs/IMAGE_PIPELINE.md).
+PHOTO_WYSE_5070 = Photo(
+    url="/photos/wyse-5070-1600.webp",
+    caption="A Dell Wyse 5070, an earlier Dell thin client from the same family, not the Pro Micro Thin Client this twin models. The box on the desk is this small because the desktop runs somewhere else.",
+    credit="-stk · CC BY-SA 4.0 · Wikimedia Commons",
+)
 
 ANATOMY = StackAnatomy(
     id="thin-client-thinos10",
@@ -140,7 +147,7 @@ ANATOMY = StackAnatomy(
             ),
         ),
         StackRegion(
-            id="thinos", kind="os", label="ThinOS 10", zone="endpoint",
+            id="thinos", photo=PHOTO_WYSE_5070, kind="os", label="ThinOS 10", zone="endpoint",
             x=4, y=28, w=26, h=8,
             description=(
                 "Dell ThinOS 10, the endpoint operating system Dell "

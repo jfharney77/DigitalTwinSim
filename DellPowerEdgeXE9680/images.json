@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "hgx-b200-board",
+      "commons": "File:Nvidia DGX-B200-HGX.jpg",
+      "illustrates": "gpu-g1..gpu-g8 and nvswitch: the HGX baseboard as a whole",
+      "caption": "An NVIDIA HGX B200 eight-GPU baseboard on a display table, outside any server: eight tall GPU heatsinks in two rows of four, with the NVLink switch chips under the low heatsinks in front. This is one of the baseboards the XE9680 is built around, not a photo of the Dell chassis."
+    }
+  ]
+}

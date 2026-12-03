@@ -267,3 +267,20 @@ Still not opened:
   fit, at 128 GB unified and 64 GB dedicated; here at 8 GB unified.
 - `PhysicsClient/` — tokens per joule and burst-against-sustained as an
   experiment.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `orin-nx-module` | `eight-gigabytes-shared` | `cpu` | A Jetson Orin NX module in its edge socket on another maker's carrier board, at Computex 2025. It is the Orin Nano's sibling, not the Orin Nano itself: the same module format and the same Orin family of chips. Processor, graphics and memory are all on this one small board, which is why a power mode is a software setting. (Commons file "Nvidia Jetson Orin NX on a motherboard Computex 2025.jpg") | 4300streetcar · CC BY 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Jetson Orin Nano", "Jetson Orin Nano Super", "Jetson Orin", "Nvidia Jetson developer kit" and the category "Nvidia Jetson". No photograph of the Orin Nano kit or module was found; the photograph is of the sibling Orin NX module and is captioned as that.

@@ -106,6 +106,13 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/half-an-inch-of-copper",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [".tour-caption", "button:text-is('Show the photo')"],
+      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
     }
   ]
 }

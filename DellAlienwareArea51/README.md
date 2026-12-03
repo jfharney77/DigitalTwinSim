@@ -161,3 +161,7 @@ desktop tower is the control group for laptop thermal limits, as a
 simulator), `DellAlienware/` (the laptop power path under the same brand),
 `DellAlienwareOLED39/` (the monitor this machine drives), `GPU/` (what the
 card does with the power).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.

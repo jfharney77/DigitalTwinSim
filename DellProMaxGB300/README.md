@@ -94,3 +94,7 @@ Cross-references: `DellProMaxPlus/` (the discrete-card counterpoint),
 architecture matches), `GPU/` (decode is its memory-bound roofline regime),
 `DellPowerSwitchSN6000/` and `DellQuantumX800/` (where ConnectX-8 usually
 lives), `DellIR7000/` (liquid cooling at facility scale).
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

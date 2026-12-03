@@ -240,11 +240,29 @@ Reading levels: the anatomy overview, the intro and all 11 trace steps are
 authored at all five levels; the tour intro and its 8 scripts at 1 / 3 / 5.
 Tour signature step: `queue-deleted`, pinned to the `queue` trace step.
 
-No product photos, no logos, and (like the `DellThunderboltDock` template) no
-schematic file in `frontend/public/`.
+No NVIDIA product image, no logos, and (like the `DellThunderboltDock` template) no
+schematic file in `frontend/public/`; the one photograph there is listed under
+Photos.
 
 Cross-references: `DellAlienwareOLED39/` (a panel that shortens the display
 line), `DellAlienwareArea51/` and `DellAlienware/` (gaming PCs that are
 GPU-bound whenever the settings ask it), and the sibling twins `NvidiaGSync/`
 (the wait at scanout this trace assumes away) and `NvidiaDLSS/` (shortening
 the GPU line Reflex cannot); the siblings are named, not depended on.
+
+## Photos
+
+Each photograph is a local file under `frontend/public/photos/`, fetched from
+Wikimedia Commons and locked by `scripts/fetch_images.py` (the repo's
+[image pipeline](../docs/IMAGE_PIPELINE.md)); nothing is hotlinked. The manifest
+is [`images.json`](images.json), the record of source, licence, author and
+hashes is [`photos.lock.json`](photos.lock.json), and the credits are collected
+in [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md). Each Commons page was read before
+the file was added. A photograph shows on the tour beat named (behind the
+"Show the photo" button) and on the anatomy page for the region named.
+
+| Image | Tour beat | Region | What it actually shows | Credit |
+|---|---|---|---|---|
+| `rtx5090-palit-card` | `ten-milliseconds-remain` | `gpu` | A GeForce RTX 5090 (a Palit GameRock card). Reflex is software in the game and the driver; this is an example of the graphics card the GPU stage of the pipeline is. (Commons file "Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png") | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons |
+
+Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia Reflex", "Nvidia Reflex Analyzer", "Nvidia LDAT" and "RTX 5090". Nothing shows Reflex or a latency analyzer; the photograph is of a graphics card, the GPU stage, and is captioned as that.

@@ -269,3 +269,7 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
   standby power with the host off, and which the operator uses to power the
   host only after the DPU is ready.
 - `DellProMaxPlus/`: another boundary drawn as a PCIe strip.
+
+## Photos
+
+No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "BlueField DPU", "BlueField-3", "BlueField-2", "Mellanox BlueField", "Nvidia DPU", "SmartNIC" and "data processing unit DPU card", and through the categories "Mellanox", "Nvidia products" and "NVIDIA ConnectX-7 SmartNIC". Nothing showing a BlueField card of any generation was found, and no look-alike adapter is shown in its place.

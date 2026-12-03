@@ -1,0 +1,46 @@
+{
+ "images": [
+  {
+   "id": "rtx5090-palit-card",
+   "caption": "A GeForce RTX 5090 as sold: a Palit GameRock, a partner card, not NVIDIA's Founders Edition. Nearly all of what you see is cooler; the 16-pin socket is in the notch on the top edge.",
+   "credit": "PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/rtx5090-palit-card-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png"
+   }
+  },
+  {
+   "id": "plug-16-pin",
+   "caption": "The 16-pin plug, end on: twelve large power contacts in two rows and four small sideband contacts in a short row of their own, two of which are the sense pins. This is the 12VHPWR end of the adapter NVIDIA shipped with RTX 4090 cards; the 12V-2x6 revision the RTX 5090 uses changed the socket on the card, not this layout.",
+   "credit": "Benlisquare · CC BY-SA 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/plug-16-pin-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Nvidia 12VHPWR adapter, closeup of pins.jpg"
+   }
+  },
+  {
+   "id": "rtx5090-socket",
+   "caption": "The long edge of an RTX 5090 (a Palit GameRock), the edge that faces the side of the case. The card's one 12V-2x6 socket is in the notch at the centre. Everything the card draws beyond the slot's 75 W arrives there, and the sense pins are read there.",
+   "credit": "PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/rtx5090-socket-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4015 RAW-Export.png"
+   }
+  }
+ ]
+}

@@ -56,6 +56,13 @@ OTHER_KEYS = {"id", "source_page", "file_url", "licence", "licence_url", "licenc
 OTHER_REQUIRED = OTHER_KEYS - {"caption"}
 
 
+#: Wikimedia serves thumbnails only at these widths (https://w.wiki/GHai) and
+#: throttles clients that pull full originals in bulk. A 1600-pixel WebP needs
+#: nothing larger than the 1920 step, so that is what is fetched.
+COMMONS_THUMB_STEPS = (20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840)
+COMMONS_FETCH_WIDTH = 1920
+
+
 class FetchError(Exception):
     pass
 
@@ -176,6 +183,27 @@ def commons_query(titles: list[str]) -> dict[str, dict | None]:
     return out
 
 
+def commons_thumbnail(title: str, original_width: int) -> tuple[str, int] | None:
+    """(url, width) of the standard-size thumbnail to fetch, or None for the original.
+
+    The largest standard step that is no wider than the original and no wider
+    than COMMONS_FETCH_WIDTH. An original narrower than the smallest useful
+    step is fetched as it is: it is small, and there is no thumbnail of it.
+    """
+    steps = [w for w in COMMONS_THUMB_STEPS if w <= min(original_width, COMMONS_FETCH_WIDTH)]
+    if not steps or steps[-1] < 500:
+        return None
+    query = urllib.parse.urlencode({
+        "action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo",
+        "iiprop": "url", "iiurlwidth": str(steps[-1]), "titles": title,
+    })
+    data = json.loads(http_get(f"{COMMONS_API}?{query}", timeout=60))
+    ii = data["query"]["pages"][0]["imageinfo"][0]
+    if not ii.get("thumburl") or ii["thumburl"].split("?")[0] == ii["url"].split("?")[0]:
+        return None
+    return ii["thumburl"], int(ii["thumbwidth"])
+
+
 def commons_credit(facts: dict) -> tuple[str, str]:
     """(author, credit line) for a Commons file. The line is what the UI renders."""
     author = facts["author"] or "Unknown author"
@@ -280,11 +308,18 @@ def download(url: str, expect_sha1: str | None = None) -> pathlib.Path:
     path = CACHE / (hashlib.sha256(url.encode()).hexdigest()[:32] + suffix)
     if not path.exists():
         print(f"  downloading {url}")
-        data = http_get(url, timeout=120)
+        try:
+            data = http_get(url, timeout=120, tries=2)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                raise FetchError(
+                    f"{url}: the host is throttling this client (HTTP 429). Stop, wait, and "
+                    "fetch one directory at a time; do not retry in a loop") from exc
+            raise
         tmp = path.with_suffix(path.suffix + ".part")
         tmp.write_bytes(data)
         tmp.replace(path)
-        time.sleep(1.0)
+        time.sleep(3.0)  # one file at a time, with a pause: the hosts are shared
     if expect_sha1:
         h = hashlib.sha1()
         with open(path, "rb") as f:
@@ -366,7 +401,18 @@ def build_entry(lay: lib.Layout, img: dict, facts: dict | None, today: str) -> d
                   "file_url": facts["file_url"], "original_author_source": facts["source_credit"],
                   "width": facts["width"], "height": facts["height"], "bytes": facts["bytes"],
                   "mime": facts["mime"], "sha1": facts["sha1"]}
-        original = download(facts["file_url"], facts["sha1"])
+        thumb = commons_thumbnail(title, facts["width"])
+        if thumb is None:
+            original = download(facts["file_url"], facts["sha1"])
+            source["fetched"] = {"kind": "original", "url": facts["file_url"], "width": facts["width"]}
+        else:
+            # Commons' SHA-1 is of the original, so a thumbnail cannot be checked
+            # against it. The lock says so, and records what was fetched.
+            original = download(thumb[0])
+            source["fetched"] = {"kind": "thumbnail", "url": thumb[0], "width": thumb[1],
+                                 "note": "Wikimedia's standard-size thumbnail of the file; "
+                                         "sha1 above is the original's and was not checked "
+                                         "against these bytes, sha256 below is of them"}
     else:
         try:
             licence = lib.classify_licence(img["licence"])

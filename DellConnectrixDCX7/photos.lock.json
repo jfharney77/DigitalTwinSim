@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellConnectrixDCX7",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "fc-sfp-transceiver",
+      "illustrates": "the port blades (blade-hosts, blade-storage), whose ports take modules like this",
+      "caption": "A generic Fibre Channel SFP+ optical transceiver (a QLogic-branded 16 Gb/s part, not Dell's). Every port on a director's port blade takes a module like this one, and the fibre plugs into the module.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:QLogic_FC_transceiver_2.jpg",
+        "commons_title": "File:QLogic FC transceiver 2.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/QLogic_FC_transceiver_2.jpg",
+        "original_author_source": "Own work",
+        "width": 4608,
+        "height": 2689,
+        "bytes": 1644694,
+        "mime": "image/jpeg",
+        "sha1": "26604ab1d54338ff2aacf4ffa4530232c3f70b8a",
+        "sha256": "e70d032fb043d6c29d4116cd2efaba2e0546ea84e0923ee4a9d5b14ace9e0745"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:QLogic_FC_transceiver_2.jpg"
+      },
+      "author": "Antonio Kless",
+      "credit": "Antonio Kless · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/fc-sfp-transceiver-640.webp",
+          "url": "/photos/fc-sfp-transceiver-640.webp",
+          "width": 640,
+          "height": 373,
+          "bytes": 12966,
+          "sha256": "11b8753a4484c55ba6ed3b4d23cdbdd9ad41f709ce9b7a27d3f858fac1659375"
+        },
+        {
+          "path": "frontend/public/photos/fc-sfp-transceiver-1600.webp",
+          "url": "/photos/fc-sfp-transceiver-1600.webp",
+          "width": 1600,
+          "height": 934,
+          "bytes": 64234,
+          "sha256": "32a1b8d8558ff0ae810084746116c5a343a3e13e3ee716dcf898734dd299e7e1"
+        }
+      ]
+    }
+  ]
+}

@@ -25,6 +25,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -37,6 +38,30 @@ from .models import PipelineAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "queue-deleted"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="rtx5090-palit-card",
+        url="/photos/rtx5090-palit-card-1600.webp",
+        caption=(
+            "A GeForce RTX 5090 (a Palit GameRock card). Reflex is software in "
+            "the game and the driver; this is an example of the graphics card the"
+            " GPU stage of the pipeline is."
+        ),
+        credit="PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "rtx5090-palit-card": ["gpu"],
+}
 
 _OUTSIDE = 0
 _CPU = 1
@@ -258,6 +283,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             layer_reveal=_GPU,
             trace_cursor=7,
             duration_ms=28_000,
+            photo_id="rtx5090-palit-card",
         ),
         TourStep(
             id="the-ledger-closes",
@@ -391,7 +417,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             expert="Narrated click ledger. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

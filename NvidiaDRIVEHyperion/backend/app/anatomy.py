@@ -35,6 +35,30 @@ from __future__ import annotations
 from .leveling import L
 from .models import Photo, SourceLink, Stat, VehicleAnatomy, VehicleRegion
 
+# Photographs of real parts, attached to the regions they illustrate. Local
+# files under frontend/public/photos, fetched and locked by
+# scripts/fetch_images.py (images.json, photos.lock.json); url, caption and
+# credit are literals copied from the lock.
+PHOTO_ROOF_LIDAR_VOLVO_EX90 = Photo(
+    url="/photos/roof-lidar-volvo-ex90-1600.webp",
+    caption=(
+        "A lidar above the windscreen of a Volvo EX90 (made by Luminar). An "
+        "example of the sensor type on a production car; it is not a picture "
+        "of the Hyperion reference sensor set."
+    ),
+    credit="Ciggsaftrcryi · CC0 · Wikimedia Commons",
+)
+PHOTO_DRIVE_PX_2015 = Photo(
+    url="/photos/drive-px-2015-1600.webp",
+    caption=(
+        "Not a DRIVE AGX Thor: NVIDIA DRIVE PX, the first computer in the "
+        "DRIVE line, shown by NVIDIA at Computex in 2015, with two Tegra X1 "
+        "processors on one board. Hyperion's two Thor computers are its "
+        "descendants."
+    ),
+    credit="NVIDIA Taiwan · CC BY 2.0 · Wikimedia Commons",
+)
+
 # The only shipped visual is a self-contained schematic drawn for this
 # project, not an NVIDIA product image, with an honest credit line.
 MAP_ILLO = Photo(
@@ -288,6 +312,7 @@ ANATOMY = VehicleAnatomy(
         ),
         VehicleRegion(
             id="lidar", kind="lidar", label="1 lidar",
+            photo=PHOTO_ROOF_LIDAR_VOLVO_EX90,
             x=14, y=SPAN_Y, w=4, h=SPAN_H,
             description=_sensor_desc(
                 "The single lidar, a scanner that measures distance with "
@@ -479,3 +504,9 @@ DRIVE_INTRO = L(
         "secondsWithoutASafeController = singlePointsOfFailure = 0."
     ),
 )
+
+# Regions built by helpers take their photographs here.
+_REGION_PHOTOS = {"thor-a": PHOTO_DRIVE_PX_2015}
+for _region in ANATOMY.regions:
+    if _region.id in _REGION_PHOTOS:
+        _region.photo = _REGION_PHOTOS[_region.id]

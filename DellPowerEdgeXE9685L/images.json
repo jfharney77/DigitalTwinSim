@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "hgx-b200-board",
+      "commons": "File:Nvidia DGX-B200-HGX.jpg",
+      "illustrates": "gpu-g1..gpu-g8 and nvswitch: the HGX baseboard as a whole",
+      "caption": "An NVIDIA HGX B200 eight-GPU baseboard on a display table, in its air-cooled form with tall heatsinks. The XE9685L takes this class of baseboard with liquid cold plates where the heatsinks are; this is not a photo of the Dell server."
+    }
+  ]
+}

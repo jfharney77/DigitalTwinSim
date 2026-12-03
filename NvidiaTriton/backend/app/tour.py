@@ -24,6 +24,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -36,6 +37,31 @@ from .models import PipelineAnatomy
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "waits-to-ride-together"
+
+#: Photographs of real parts the tour may show. Each is a local file under
+#: ``frontend/public/photos``, fetched and locked by ``scripts/fetch_images.py``
+#: (``images.json``, ``photos.lock.json``). ``url``, ``caption`` and ``credit``
+#: are literals copied from the lock; ``twinkit/tests/test_images.py`` fails if
+#: they drift.
+PHOTOS = [
+    TourPhoto(
+        id="hgx-b200-board",
+        url="/photos/hgx-b200-board-1600.webp",
+        caption=(
+            "An NVIDIA HGX B200 baseboard on show at COMPUTEX 2024: eight "
+            "data-centre GPUs under tall heatsinks. An example of the GPU "
+            "hardware an inference server's model instance runs on; the twin "
+            "names no GPU model."
+        ),
+        credit="极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+    ),
+]
+
+#: The regions each photograph illustrates. A step may show a photo only
+#: while it lights at least one of them (``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, list[str]] = {
+    "hgx-b200-board": ["gpu"],
+}
 
 _OUTSIDE = 0
 _SCHEDULING = 1
@@ -221,6 +247,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             layer_reveal=_EXECUTION,
             trace_cursor=5,
             duration_ms=32_000,
+            photo_id="hgx-b200-board",
         ),
         TourStep(
             id="batches-find-the-rate",
@@ -393,7 +420,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             expert="Narrated dynamic-batching walk-through. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=PHOTOS,
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

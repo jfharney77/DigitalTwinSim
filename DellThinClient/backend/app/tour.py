@@ -30,6 +30,7 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourPhoto,
     TourResponse,
     TourSource,
     TourStep,
@@ -58,6 +59,26 @@ def layer_map(anatomy: StackAnatomy) -> dict[str, int]:
     """Every region's layer, derived from its kind so a new region lands
     somewhere sensible without an edit here."""
     return {r.id: _LAYER_OF_KIND.get(r.kind, _STORES) for r in anatomy.regions}
+
+
+#: What each tour photo shows, as region ids: a step may show a photo only
+#: while it lights at least one of them (checked in ``tests/test_tour.py``).
+PHOTO_REGIONS: dict[str, tuple[str, ...]] = {
+    "wyse-5070": ("secure-boot", "flash", "soc", "thinos"),
+}
+
+
+def _photos() -> list[TourPhoto]:
+    """Licensed photographs, locked in ``photos.lock.json``; the strings are
+    literals copied from ``scripts/fetch_images.py --show`` (docs/IMAGE_PIPELINE.md)."""
+    return [
+        TourPhoto(
+            id="wyse-5070",
+            url="/photos/wyse-5070-1600.webp",
+            caption="A Dell Wyse 5070, an earlier Dell thin client from the same family, not the Pro Micro Thin Client this twin models. The box on the desk is this small because the desktop runs somewhere else.",
+            credit="-stk · CC BY-SA 4.0 · Wikimedia Commons",
+        ),
+    ]
 
 
 def build_tour(anatomy: StackAnatomy) -> Tour:
@@ -107,6 +128,7 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
         ),
         TourStep(
             id="verified-boot",
+            photo_id="wyse-5070",
             title="Checked before it runs",
             script=L(
                 novice=(
@@ -422,7 +444,7 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             expert="Narrated session trace. Pause to explore; resume restores framing.",
         ),
         steps=steps,
-        photos=[],
+        photos=_photos(),
         sources=[TourSource(label=s.label, url=s.url) for s in anatomy.sources],
     )
 

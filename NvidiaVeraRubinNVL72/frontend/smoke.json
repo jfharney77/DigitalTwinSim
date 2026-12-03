@@ -106,6 +106,13 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/a-board-where-the-cables-were",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [".tour-caption", "button:text-is('Show the photo')"],
+      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
     }
   ]
 }

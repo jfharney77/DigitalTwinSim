@@ -126,3 +126,7 @@ described in the prose, not counted.
 The guided tour narrates the happy path only. Its steps drive the shared
 playback cursor by index, so opening the tour switches the sim back to the
 happy-path trace.
+
+## Photos
+
+None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

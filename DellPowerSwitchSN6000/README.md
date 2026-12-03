@@ -137,3 +137,7 @@ where an operator would shut the one erring port, which makes the capacity
 dip from `steer` on a worst case. Step 0's text says so. The URLs ride on the scenario data. Rates, error counts and times are
 illustrative. `PhysicsFabric/` has the same fault as a toggle with a dial.
 The guided tour stays on the healthy trace.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

@@ -128,3 +128,7 @@ attempt, and the RAC0182 reason text. Real failures do not always end this
 cleanly: KB 000343194 includes a case that needed AC power removed, and the
 last step of the trace says so. The guided tour still
 narrates the bring-up only; opening it switches the scenario back.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

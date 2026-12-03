@@ -109,3 +109,7 @@ Acceleration to every PowerStore. (5) The 1500 opens 24 of 40 bays at launch.
   catalog's resilience category points there.
 - `DellCloudIQ/` — the AIOps pipeline behind the autonomous-operations
   category.
+
+## Photos
+
+None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

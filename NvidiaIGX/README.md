@@ -247,3 +247,7 @@ Safety Manual and the FMEDA that the brief lists as collateral.
 - `DellSafeBIOS/` — a verdict taken off the machine it is about; the same
   argument for integrity that this twin makes for stopping.
 - `DellNativeEdge/` — managing an estate of edge machines like this one.
+
+## Photos
+
+No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "Nvidia IGX", "IGX Orin", "IGX Thor", "Clara Holoscan", "RTX PRO 6000 Blackwell" and "surgical robot operating room". Nothing showing an IGX board or system was found, and a Jetson kit or an unrelated surgical robot would be a look-alike.
