@@ -24,18 +24,23 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | ID | Title | Category | Priority | Status | Effort | Added | Spec |
 |---|---|---|---|---|---|---|---|
 | DCI-003 | Lane afterglow on the GPU die view | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
+| DCI-016 | Draw the roofline in the GPU twin's Counters panel | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-016-gpu-roofline-chart.md) |
 | DCI-005 | Tile-size and double-buffer autotuner | Intelligence | P1 | Proposed | M | 2026-12-04 | [spec](DCI-005-tile-autotuner.md) |
 | DCI-007 | Per-node fill gauges in the PowerScale cluster view | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-007-powerscale-node-fill-gauges.md) |
 | DCI-012 | Synchronous-training pace model: the slowest GPU sets the step | Intelligence | P1 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-04 | [spec](DCI-012-sync-training-pace-model.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | P1 | Proposed | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
+| DCI-018 | A real counterflow heat exchanger for PhysicsCDU, and the lessons re-derived on it | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-04 | [spec](DCI-018-cdu-counterflow-heat-exchanger.md) |
 | DCI-013 | Spinning fans, loaded PSUs and wake rings on the PowerMax chassis view | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-013-powermax-live-fans-and-psus.md) |
 | DCI-014 | Operand fetch counter on the A and B panels | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-014-operand-fetch-counter.md) |
 | DCI-010 | Air heat field and on-map throttle margins for the R760 thermal map | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-010-r760-heat-field.md) |
 | DCI-004 | Predictive fan and PSU failure in iDRAC | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-004-idrac-predictive-failure.md) |
 | DCI-009 | AI factory balancer for idle GPUs | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-009-ai-factory-balancer.md) |
+| DCI-019 | Shared-memory bank conflicts and the one-column padding fix | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-019-shared-memory-bank-conflicts.md) |
 | DCI-011 | PowerEdge T160 twin: one of everything, so every fault is downtime | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-011-poweredge-t160-twin.md) |
 | DCI-006 | PowerScale F910 twin: a denser node that cannot join the old pool | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-006-powerscale-f910-twin.md) |
+| DCI-017 | Dell Pro Plus Earbuds (EB525) twin: one pair of ears, eight hosts | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-017-pro-plus-earbuds-twin.md) |
 | DCI-015 | Same product, same number: a cross-twin fact consistency check | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-015-cross-twin-fact-check.md) |
+| DCI-020 | Settle the eight NVIDIA traces their own sources undercut | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-020-nvidia-trace-verdicts.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
 
@@ -46,6 +51,9 @@ first. Nothing is In progress, Implemented, Suspended or Declined yet.
 
 - **DCI-003:** write the `useLaneHeat` hook and blend its heat into
   `DieView`'s lane fill.
+- **DCI-016:** add the pure `roofline_points()` and optional
+  `Summary.tile_points` in `GPU/backend/app/engine.py` with their tests; the
+  chart waits for the in-flight Visual set.
 - **DCI-005:** write `tune.py` (the pure sweep over tile size and double
   buffering) with its tests.
 - **DCI-007:** add `node_used_tb` to the PowerScale engine with its sum and
@@ -55,7 +63,54 @@ first. Nothing is In progress, Implemented, Suspended or Declined yet.
 - **DCI-002:** settle the R6715's maximum memory from Dell's documents, then
   scaffold from the R7725 twin.
 
+P2 items, in table order:
+
+- **DCI-018:** write `PhysicsCDU/spec_entu.md` from the spec's tables and get
+  John's pick of where the flagship lesson moves.
+- **DCI-013:** add the fan and PSU drawing to PowerMax's `ChassisView.tsx`
+  behind an optional prop.
+- **DCI-014:** confirm which GPU engine states are operand loads, then write
+  `fetchCounts()` with its test.
+- **DCI-010:** move the R760 map's two hard-coded limits into `constants.py`.
+- **DCI-004:** write the fan-wear and PSU-noise models as pure functions in
+  `DellIDRAC/backend/app/`.
+- **DCI-009:** write `balance.py` with its tests.
+- **DCI-019:** write `GPU/backend/app/smem.py` and test it against
+  `gcd(stride, 32)`.
+- **DCI-011:** re-open the T160 manual pages and fill `sources.json`.
+- **DCI-006:** confirm the F910's pool rules from Dell's documents.
+- **DCI-017:** read the EB525 spec sheet on dell.com and settle its name.
+- **DCI-015:** build the product vocabulary and write `scripts/scan_facts.py`.
+- **DCI-020:** draft `docs/NVIDIA_TRACE_DECISIONS.md` and ask John for the
+  eight verdicts.
+- **DCI-001:** write the die RC derivation with sources and have it checked.
+- **DCI-008:** write the MTTDL derivation document with its parameter sources.
+
 ## Status notes
+
+- **2026-12-04 08:00 ET slot, fourth batch (DCI-016 to DCI-020).** Carry-over
+  check first: `main` (head 651374e) and `add-ai-factory-twins` (head 9c607f4)
+  have not moved since the last batch, so no item was started, finished or
+  suspended, and John's recent messages in the channel give no instruction on
+  any item. DCI-016 goes in at P1 second, because it is small and its own card
+  says the chart is missing; the rest go in at P2. DCI-018 sits at the top of
+  the P2s because it fixes a defect CLAUDE.md and `future_enhancements/35`
+  already record as open. New items checked against the code: DCI-016, the
+  Roofline card in `GPU/frontend/src/components/Counters.tsx` says in its
+  help text that it does not draw the graph, and spec_15 anticipated a chart.
+  DCI-017, no earbuds or EB525 on either branch; confirmed on dell.com the same
+  day (Dell's blog, and a store listing at US$168.99 under the name "Dell Pro 5
+  Earbuds - EB525", which differs from the blog's "Pro Plus"); Dell's pages
+  give no battery or codec figures, so the spec forbids inventing them. The
+  PowerCool eRDHx was considered first and dropped, because `DellIR7000/`
+  already models it. DCI-018 replaces PhysicsCDU's `UA = 7 kW/K` lump (31 K
+  approach) with ε-NTU, calibrated to 3 K (UA_0 about 47 kW/K), and shows that
+  the flagship lesson's 30 °C threshold moves to about 59 °C, so the lesson
+  needs a new home; `compose/` couples PhysicsCDU and must be re-pinned.
+  DCI-019, no shared-memory bank model in the GPU twin (searched specs 02 to
+  31 and `future_enhancements/`). DCI-020 turns CLAUDE.md's "open decision" on
+  eight NVIDIA traces into verdicts; distinct from DCI-015 and
+  `future_enhancements/42`.
 
 - **2026-12-04 04:00 ET slot, third batch (DCI-011 to DCI-015).** Carry-over
   check first: `main` (head 651374e) and `add-ai-factory-twins` (head 9c607f4)
