@@ -28,9 +28,27 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-003 | Lane afterglow on the GPU die view | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
 | DCI-004 | Predictive fan and PSU failure in iDRAC | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-004-idrac-predictive-failure.md) |
 | DCI-005 | Tile-size and double-buffer autotuner | Intelligence | P1 | Proposed | M | 2026-12-04 | [spec](DCI-005-tile-autotuner.md) |
+| DCI-006 | PowerScale F910 twin: a denser node that cannot join the old pool | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-006-powerscale-f910-twin.md) |
+| DCI-007 | Per-node fill gauges in the PowerScale cluster view | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-007-powerscale-node-fill-gauges.md) |
+| DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
+| DCI-009 | AI factory balancer for idle GPUs | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-009-ai-factory-balancer.md) |
+| DCI-010 | Air heat field and on-map throttle margins for the R760 thermal map | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-010-r760-heat-field.md) |
 
 ## Status notes
 
+- **2026-12-04, second batch (DCI-006 to DCI-010).** Carry-over check first:
+  DCI-001 to DCI-005 are all still Proposed. `add-ai-factory-twins` has not
+  moved since the first batch (head 9c607f4), so nothing was started,
+  finished or suspended. These five rebuild a scheduled run at 05:45 UTC that
+  could not save its files. Code check adjustments: DCI-010 was narrowed,
+  because the R760 thermal map already colours each part by temperature and
+  already shows throttle-margin bars; it now covers the air between parts,
+  margins drawn on the map, and moving two hard-coded limits into the backend.
+  DCI-008 replaces PhysicsME5's index, which its own preset calls "not P(loss),
+  not AFR-derived". DCI-009 was checked against NvidiaRunAI (job scheduling,
+  not factory sizing) and does not overlap. The F910 facts in DCI-006 come
+  mostly from a summary of Dell's InfoHub article and are flagged for
+  re-reading.
 - **2026-12-04, first run.** No earlier items existed, so nothing was carried
   over. An earlier run at 01:45 UTC proposed these same five items but could not
   push them; this run rebuilt them against the code.
