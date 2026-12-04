@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type {
   BatchPhase,
   BatchState,
@@ -26,17 +28,22 @@ export function BatchCounters({
   settings,
   comparison,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: BatchState | null;
   settings: ModelSettings | null;
   comparison: ComparisonRow[];
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -48,14 +55,6 @@ export function BatchCounters({
       <div className="stat">
         <span>clock (illustrative)</span>
         <span>{state ? `t = ${ms(state.elapsedUs)}` : "t = 0 ms"}</span>
-      </div>
-      <div className="stat hero-zero">
-        <span>requests dropped</span>
-        <span>{state ? n(state.requestsDropped) : "0"}</span>
-      </div>
-      <div className="stat hero-zero">
-        <span>held by the batcher past the delay</span>
-        <span>{state ? n(state.maxQueueDelayExceeded) : "0"}</span>
       </div>
       <div className="stat">
         <span>requests arrived</span>

@@ -1,0 +1,101 @@
+/* Reader-driven camera controls. They sit on the dark diagram, so they take
+   the diagram palette, not the page chrome. */
+.tw-panzoom {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  opacity: 0.6;
+  transition: opacity 120ms linear;
+  pointer-events: none;
+}
+.tw-mapframe:hover .tw-panzoom,
+.tw-mapframe:focus-within .tw-panzoom,
+.tw-panzoom[data-zoomed] {
+  opacity: 1;
+}
+.tw-panzoom > * {
+  pointer-events: auto;
+}
+.tw-panzoom-buttons {
+  display: flex;
+  gap: 2px;
+}
+.tw-mapframe .tw-panzoom .tw-panzoom-buttons button {
+  /* A twin's own stylesheet styles every <button>; these are spelled out so
+     the controls look the same on all of them. */
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  width: auto;
+  height: 24px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid var(--map-control-line);
+  border-radius: 2px;
+  background: var(--map-control-bg);
+  color: var(--map-control-txt);
+  font: 500 14px/1 Roboto, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+.tw-mapframe .tw-panzoom .tw-panzoom-buttons button:hover:not(:disabled) {
+  border-color: var(--map-focus);
+}
+.tw-mapframe .tw-panzoom .tw-panzoom-buttons button:focus-visible {
+  outline: 2px solid var(--map-focus);
+  outline-offset: 1px;
+}
+.tw-mapframe .tw-panzoom .tw-panzoom-buttons button:disabled {
+  background: var(--map-control-bg);
+  border-color: var(--map-control-line-off);
+  opacity: 1;
+  /* Still legible: a disabled control is exempt from contrast rules, but the
+     reader should be able to see what it is. */
+  color: var(--map-control-txt-off);
+  cursor: default;
+}
+.tw-mapframe .tw-panzoom .tw-panzoom-buttons button.tw-panzoom-reset {
+  font-size: 11px;
+}
+.tw-mapframe svg.tw-minimap {
+  width: 112px;
+  height: auto;
+  border: 1px solid var(--map-control-line);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.tw-minimap-bg {
+  fill: #0b1220;
+}
+.tw-minimap-region {
+  fill: #223049;
+  stroke: #3a4a62;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.tw-minimap-lit {
+  fill: #3d6ea8;
+}
+.tw-minimap-window {
+  fill: rgba(124, 196, 255, 0.16);
+  stroke: #7cc4ff;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+/* One-finger scrolling still scrolls the page over a map; once the reader has
+   zoomed, a finger on the map pans the map. */
+svg.tw-map {
+  touch-action: pan-x pan-y;
+}
+svg.tw-map[data-zoomed] {
+  touch-action: none;
+  cursor: grab;
+}

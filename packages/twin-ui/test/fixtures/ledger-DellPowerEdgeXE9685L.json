@@ -1,0 +1,78 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "heat",
+   "label": "",
+   "note": "",
+   "rows": [
+    {
+     "field": "liquidWatts",
+     "from": "Server power",
+     "to": "Cold plates (liquid)",
+     "values": null
+    },
+    {
+     "field": "airWatts",
+     "from": "Server power",
+     "to": "Fans (air)",
+     "values": null
+    }
+   ],
+   "title": "Every watt in leaves as heat, in liquid or in air",
+   "totals": [
+    {
+     "field": "powerWatts",
+     "node": "Server power",
+     "side": "source",
+     "values": null
+    }
+   ],
+   "unit": "W"
+  }
+ ],
+ "trace": [
+  {
+   "airWatts": 0,
+   "liquidWatts": 0,
+   "powerWatts": 0
+  },
+  {
+   "airWatts": 0,
+   "liquidWatts": 0,
+   "powerWatts": 0
+  },
+  {
+   "airWatts": 100,
+   "liquidWatts": 0,
+   "powerWatts": 100
+  },
+  {
+   "airWatts": 700,
+   "liquidWatts": 300,
+   "powerWatts": 1000
+  },
+  {
+   "airWatts": 1300,
+   "liquidWatts": 2500,
+   "powerWatts": 3800
+  },
+  {
+   "airWatts": 1350,
+   "liquidWatts": 2900,
+   "powerWatts": 4250
+  },
+  {
+   "airWatts": 1800,
+   "liquidWatts": 2900,
+   "powerWatts": 4700
+  },
+  {
+   "airWatts": 3880,
+   "liquidWatts": 9100,
+   "powerWatts": 12980
+  }
+ ]
+}

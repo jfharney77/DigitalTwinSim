@@ -1,4 +1,5 @@
 import type { Connection, RegionKind, TrayAnatomy, TrayRegion } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven tray renderer: draws whatever regions the backend sends, so a
 // different module list is data (anatomy.py), not code. Three things are
@@ -13,36 +14,12 @@ import type { Connection, RegionKind, TrayAnatomy, TrayRegion } from "../types";
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const CABLE = "#c9a94f"; // faceplate cables: real cables, drawn in their own colour
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  midplane: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  compute: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  network: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  dpu: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  storage: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  management: { fill: "#1f2630", stroke: "#46556a", text: "#8a9bb0" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  liquid: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  rackpower: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  rackspine: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  rackcoolant: { fill: "#12232e", stroke: "#2e4c66", text: "#5a8fc9" },
-  fabric: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["midplane", "compute", "network", "dpu", "storage", "management", "power", "liquid", "rackpower", "rackspine", "rackcoolant", "fabric"];
+export const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  midplane: "#4a3d18",
-  compute: "#3a3355",
-  network: "#24452e",
-  dpu: "#1d4555",
-  storage: "#2e3370",
-  management: "#2f3a48",
-  power: "#4a2a24",
-  liquid: "#1d4a45",
-  rackpower: "#4a2a24",
-  rackspine: "#3a3355",
-  rackcoolant: "#1d3a55",
-  fabric: "#24452e",
-};
+export const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // Where a module's connector meets the midplane or the rail: a small mark
 // centred on the edge the two rectangles share.
@@ -78,7 +55,7 @@ export function TrayView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: TrayAnatomy;
@@ -96,6 +73,23 @@ export function TrayView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: TrayRegion) => r.x + MARGIN;
@@ -121,7 +115,9 @@ export function TrayView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name}: one compute tray, its midplane and the rack services at its edge`}
       onClick={() => onSelect?.(null)}
@@ -210,6 +206,7 @@ export function TrayView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -302,5 +299,6 @@ export function TrayView({
         REAR — busbar, NVLink spine, coolant
       </text>
     </svg>
+    </MapFrame>
   );
 }

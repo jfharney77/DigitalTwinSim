@@ -1,4 +1,5 @@
 import type { PipelineAnatomy, PipelineRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven pipeline map: draws whatever regions and wires the backend
 // sends, so the layout is data (anatomy.py), not code. The GPU and ledger
@@ -16,42 +17,12 @@ const ZONE_LABEL: Record<string, string> = {
   ledger: "ONE RENDERED-FRAME INTERVAL ON THE PANEL — TO SCALE",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  engine: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  input: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  render: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  buffer: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  model: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  history: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  pacing: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  compute: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  memory: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  display: { fill: "#10161f", stroke: "#34465e", text: "#6f8098" },
-  rendered: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  upscaled: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  generated: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  slots: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  sample: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["engine", "input", "render", "buffer", "model", "history", "pacing", "compute", "memory", "display", "rendered", "upscaled", "generated", "slots", "sample"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  engine: "#2f3a4a",
-  input: "#4a3d18",
-  render: "#24452e",
-  buffer: "#24425e",
-  model: "#2e3370",
-  history: "#3a2a4a",
-  pacing: "#1d4555",
-  compute: "#4a2a4a",
-  memory: "#4a3018",
-  display: "#1c2a3d",
-  rendered: "#2f6a41",
-  upscaled: "#2e3370",
-  generated: "#3f2a58",
-  slots: "#1d4555",
-  sample: "#6b5720",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const EDGE_COLOR: Record<string, string> = {
   frames: "#8f8fe0",
@@ -114,7 +85,7 @@ export function PipelineView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   regionText,
 }: {
@@ -131,6 +102,23 @@ export function PipelineView({
   // Trace mode: a second line to print inside a region (pixel counts).
   regionText?: Record<string, string>;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PipelineRegion) => r.x + MARGIN;
@@ -142,9 +130,10 @@ export function PipelineView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} pipeline map`}
       onClick={() => onSelect?.(null)}
     >
@@ -217,6 +206,7 @@ export function PipelineView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={`region${isActive ? " region-active" : ""}`}
             data-region={r.id}
             style={{ cursor: onSelect ? "pointer" : "default" }}
@@ -281,5 +271,6 @@ export function PipelineView({
         PANEL — shows what it is sent
       </text>
     </svg>
+    </MapFrame>
   );
 }

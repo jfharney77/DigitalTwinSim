@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PathAnatomy, TransferResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA ConnectX-8 SuperNIC Inside",
@@ -31,6 +32,7 @@ def get_transfer(level: int = Level) -> TransferResponse:
     return leveled(
         TransferResponse(
             trace=simulate(),
+            viz=VIZ,
             arithmetic=ARITHMETIC,
             intro_title=TRANSFER_INTRO_TITLE,
             intro=TRANSFER_INTRO,

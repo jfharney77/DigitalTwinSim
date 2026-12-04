@@ -26,6 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "application",  # the user-space process that asks for the transfer
@@ -179,6 +180,9 @@ class PathModel(CamelModel):
 
 class TransferResponse(CamelModel):
     trace: list[TransferState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     arithmetic: PathModel | None = None
     # The trace page's landing prose, leveled like every other block of text
     # (authored in ``anatomy.py``).

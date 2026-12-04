@@ -7,6 +7,7 @@ import { RackView } from "./components/RackView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -311,6 +312,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}

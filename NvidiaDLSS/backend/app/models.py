@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "engine",     # the game: simulation, and the only place input is read
@@ -225,6 +226,9 @@ class ModeRow(CamelModel):
 
 class PixelsResponse(CamelModel):
     trace: list[PixelState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     output_width_px: int
     output_height_px: int
     output_frame_pixels: int

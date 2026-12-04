@@ -16,6 +16,7 @@ import { Instruments } from "./components/Instruments";
 import { ComparePanel } from "./components/ComparePanel";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { RedfishPanel } from "./components/RedfishPanel";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
@@ -367,6 +368,7 @@ return () => window.removeEventListener("hashchange", onHash);
             : "—"}
         </span>
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       <div className="an-hero">
@@ -422,6 +424,7 @@ return () => window.removeEventListener("hashchange", onHash);
             <div className="an-panel">
               <h2>Compare (A/B)</h2>
               <select
+                aria-label="Preset to compare against"
                 value={comparePresetId}
                 onChange={(e) => setComparePresetId(e.target.value)}
                 style={{ width: "100%" }}

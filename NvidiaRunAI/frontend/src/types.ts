@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the NVIDIA Run:ai visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -182,6 +183,7 @@ export interface PoolInfo {
 
 export interface ScheduleResponse {
   trace: ScheduleState[];
+  viz?: Viz | null;
   pool: PoolInfo;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;

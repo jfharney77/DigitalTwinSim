@@ -14,6 +14,7 @@ from .models import CatalogCategory, RackAnatomy, ThermalResponse, UseCase
 from .pagecopy import PAGE_COPY
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="IR7000 + PowerCool Inside",
@@ -28,7 +29,7 @@ def get_anatomy(level: int = Level) -> RackAnatomy:
 
 @app.get("/api/thermal", response_model=ThermalResponse)
 def get_thermal(level: int = Level) -> ThermalResponse:
-    return leveled(ThermalResponse(trace=simulate(), page_copy=PAGE_COPY), level)
+    return leveled(ThermalResponse(trace=simulate(), viz=VIZ, page_copy=PAGE_COPY), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

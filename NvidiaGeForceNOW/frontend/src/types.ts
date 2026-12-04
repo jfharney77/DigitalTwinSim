@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the GeForce NOW visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -134,6 +135,7 @@ export interface Arithmetic {
 
 export interface StreamResponse {
   trace: StreamState[];
+  viz?: Viz | null;
   arithmetic: Arithmetic;
   // Leveled landing prose for the stream page (backend/app/anatomy.py).
   introTitle: string;

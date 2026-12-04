@@ -1,4 +1,5 @@
 import type { ClusterAnatomy, ClusterRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
 // bigger estate is data (anatomy.py), not code — same principle as the other
@@ -16,34 +17,12 @@ import type { ClusterAnatomy, ClusterRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  client: { fill: "#2a2233", stroke: "#6b5a8a", text: "#b5a3d6" },
-  protocol: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  namespace: { fill: "#0f2e33", stroke: "#2e7d8a", text: "#5fc4d4" },
-  node: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  media: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  facility: { fill: "#1f242c", stroke: "#4a5462", text: "#8d99a8" },
-  vm: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#9d94f0" },
-  manageddisk: { fill: "#2a1c2e", stroke: "#8a4f9e", text: "#c48ad6" },
-  platform: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  replication: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  link: { fill: "#33210f", stroke: "#8a5a2b", text: "#d69a4f" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["client", "protocol", "namespace", "node", "media", "facility", "vm", "manageddisk", "platform", "replication", "link"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently doing work in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  client: "#44365a",
-  protocol: "#1d3a66",
-  namespace: "#155965",
-  node: "#24452e",
-  media: "#3a3355",
-  facility: "#333b47",
-  vm: "#2d3270",
-  manageddisk: "#4a2f52",
-  platform: "#1d4555",
-  replication: "#4a3d18",
-  link: "#5c3a16",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // Rented, not owned: drawn dashed.
 const RENTED: ReadonlySet<RegionKind> = new Set(["vm", "manageddisk", "platform"]);
@@ -55,7 +34,7 @@ export function HybridView({
   replicating,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: ClusterAnatomy;
@@ -72,6 +51,23 @@ export function HybridView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ClusterRegion) => r.x + MARGIN;
@@ -108,9 +104,10 @@ export function HybridView({
   const cy = (r: ClusterRegion) => ry(r) + r.h / 2;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: an on-premises cluster on the left, the Azure cluster on the right, SyncIQ and the WAN link between`}
       onClick={() => onSelect?.(null)}
     >
@@ -159,6 +156,7 @@ export function HybridView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -270,5 +268,6 @@ export function HybridView({
         SAME ABOVE THE MACHINE ROW — replaced from the machines down
       </text>
     </svg>
+    </MapFrame>
   );
 }

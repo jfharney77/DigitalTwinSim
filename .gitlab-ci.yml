@@ -222,6 +222,17 @@ build-frontends:
     - test -x node_modules/.bin/vite || npm ci
   script:
     - scripts/build_frontends.sh ${CI_MERGE_REQUEST_DIFF_BASE_SHA:+--changed} --shard "$CI_NODE_INDEX/$CI_NODE_TOTAL"
+
+# The shared components' pure logic (timeline scale, ledger layout, chart
+# sums, hero counter names) under Node's own test runner. It needs no
+# install: the tests import only node: builtins and the package's .ts
+# sources, which Node 24 runs by stripping the types. Locally:
+# `npm test` in packages/twin-ui.
+test-twin-ui:
+  stage: validate
+  image: node:24
+  script:
+    - cd packages/twin-ui && npm test
 # END CI-FRONTENDS
 
 deploy-frontend:

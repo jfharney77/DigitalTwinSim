@@ -138,3 +138,14 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/counterfactual: the other machine as a map, for the side-by-side
+// view. Same regions in the same places, roles swapped.
+export interface Counterfactual {
+  baseTitle: string;
+  title: string;
+  note: string;
+  captions: string[];
+  anatomy: FabricAnatomy;
+  litWith: Record<string, string[]>;
+}

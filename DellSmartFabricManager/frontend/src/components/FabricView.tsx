@@ -1,4 +1,5 @@
 import type { FabricAnatomy, FabricRegion, LinkState, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
 // different fabric is data (anatomy.py), not code. The lines are derived
@@ -14,34 +15,12 @@ import type { FabricAnatomy, FabricRegion, LinkState, RegionKind } from "../type
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  blueprint: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  intent: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  derive: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  validate: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  deploy: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  monitor: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  integration: { fill: "#161c2a", stroke: "#2b3950", text: "#7c8da6" },
-  mgmtnet: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  spine: { fill: "#1b1f27", stroke: "#3a4352", text: "#a6b1c2" },
-  leaf: { fill: "#1b1f27", stroke: "#3a4352", text: "#a6b1c2" },
-  endpoint: { fill: "#2b1f2b", stroke: "#6b4a6b", text: "#c48ac4" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["blueprint", "intent", "derive", "validate", "deploy", "monitor", "integration", "mgmtnet", "spine", "leaf", "endpoint"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  blueprint: "#3a3355",
-  intent: "#2e3370",
-  derive: "#1d3a66",
-  validate: "#4a3d18",
-  deploy: "#24452e",
-  monitor: "#1d4555",
-  integration: "#1f2a40",
-  mgmtnet: "#1d4a45",
-  spine: "#2b3340",
-  leaf: "#2b3340",
-  endpoint: "#4a3049",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const PIPELINE: RegionKind[] = ["blueprint", "intent", "derive", "validate", "deploy", "monitor"];
 const MANAGER: RegionKind[] = [...PIPELINE, "integration"];
@@ -58,7 +37,7 @@ export function FabricView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   links,
 }: {
@@ -77,6 +56,23 @@ export function FabricView({
   // where it really is, and coloured by what the manager knows about it.
   links?: LinkState[];
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: FabricRegion) => r.x + MARGIN;
@@ -120,6 +116,7 @@ export function FabricView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -254,9 +251,10 @@ export function FabricView({
   });
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: the manager on the left, a two-spine four-leaf fabric on the right, the management network between them`}
       onClick={() => onSelect?.(null)}
     >
@@ -383,5 +381,6 @@ export function FabricView({
         FORWARDS ↕ the data path
       </text>
     </svg>
+    </MapFrame>
   );
 }

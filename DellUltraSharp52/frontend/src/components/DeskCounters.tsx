@@ -149,7 +149,7 @@ export function DeskCounters({
               {state.sources.map((s) => (
                 <tr key={s.id}>
                   <td>
-                    <span style={{ color: SOURCE_COLOR[s.id] }}>{s.label}</span>
+                    <span className="tw-swatch" style={{ ["--tw-swatch" as string]: SOURCE_COLOR[s.id] }}>{s.label}</span>
                     <span className="contract-terms">
                       {s.connected
                         ? `${INPUT_LABEL[s.input]} · ${s.cables} cable${s.cables === 1 ? "" : "s"}`

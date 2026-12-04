@@ -1,4 +1,5 @@
 import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven data-path renderer: draws whatever regions the backend sends,
 // so a bigger or different rack is data (anatomy.py), not code — same
@@ -7,26 +8,12 @@ import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  client: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  fabric: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  metadata: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  dataserver: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  media: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  protocol: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["client", "fabric", "metadata", "dataserver", "media", "protocol", "management"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  client: "#4a3d18",
-  fabric: "#24452e",
-  metadata: "#4a2a24",
-  dataserver: "#1d3a66",
-  media: "#3a3355",
-  protocol: "#2e3370",
-  management: "#1d4555",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function PlatformView({
   anatomy,
@@ -34,7 +21,7 @@ export function PlatformView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: PlatformAnatomy;
@@ -49,6 +36,23 @@ export function PlatformView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PlatformRegion) => r.x + MARGIN;
@@ -63,7 +67,9 @@ export function PlatformView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} data path`}
       onClick={() => onSelect?.(null)}
@@ -99,6 +105,7 @@ export function PlatformView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             style={
               look
@@ -168,5 +175,6 @@ export function PlatformView({
         DATA SERVERS &amp; MEDIA — THE PARALLEL PATH
       </text>
     </svg>
+    </MapFrame>
   );
 }

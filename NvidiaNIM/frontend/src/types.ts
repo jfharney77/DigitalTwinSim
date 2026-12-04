@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the NVIDIA NIM visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -148,6 +149,7 @@ export interface Ledger {
 
 export interface StartupResponse {
   trace: StartupState[];
+  viz?: Viz | null;
   ledger: Ledger;
   // Leveled landing prose for the startup page (backend/app/anatomy.py).
   introTitle: string;

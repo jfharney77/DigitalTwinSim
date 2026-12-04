@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** partly built 2026-12-03 — the phone rules are in the shared CSS every frontend loads (`packages/twin-ui/src/shell.css`, `skin.css`): 44 px touch targets, header controls on their own rows, build tables as stacked cards, other tables scrolling inside their own box; the shared `ControlPanel` (16 twins) pins Run, Step and Reset as a bottom bar and the shared `MetricReadout` (3 twins) is a sheet the reader can fold down to its hero rows. `scripts/smoke.sh <Twin> --mobile` runs the routes on a 390x844 touch project that fails on sideways scroll and on a tapped playback control under 44 px. Left out: the 93 twins with their own controls component have no bottom bar, the 106 with their own counters no sheet, and only the build table is restacked as cards.
 
 ## Problem
 

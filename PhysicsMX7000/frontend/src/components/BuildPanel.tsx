@@ -89,6 +89,7 @@ export function BuildPanel({
           <span className="cfg-label">Bay {i + 1}</span>
           <span className="cfg-bay-controls">
             <select
+              aria-label={`Bay ${i + 1}: sled type`}
               value={sled.kind}
               onChange={(e) =>
                 setSled(i, {
@@ -107,6 +108,7 @@ export function BuildPanel({
             {sled.kind === "compute" && (
               <>
                 <select
+                  aria-label={`Bay ${i + 1}: processors`}
                   value={sled.cpuTdpW}
                   onChange={(e) => setSled(i, { cpuTdpW: +e.target.value })}
                 >
@@ -115,6 +117,7 @@ export function BuildPanel({
                   ))}
                 </select>
                 <select
+                  aria-label={`Bay ${i + 1}: memory modules`}
                   value={sled.dimms}
                   onChange={(e) => setSled(i, { dimms: +e.target.value })}
                 >
@@ -126,6 +129,7 @@ export function BuildPanel({
             )}
             {sled.kind === "storage" && (
               <select
+                aria-label={`Bay ${i + 1}: compute sled this storage belongs to`}
                 value={sled.ownerSlot ?? ""}
                 onChange={(e) =>
                   setSled(i, { ownerSlot: e.target.value ? +e.target.value : null })

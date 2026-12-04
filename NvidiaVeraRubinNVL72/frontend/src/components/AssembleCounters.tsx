@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { AssemblePhase, AssembleState } from "../types";
 
 const PHASE_LABEL: Record<AssemblePhase, string> = {
@@ -34,15 +36,20 @@ function where(state: AssembleState): string {
 export function AssembleCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: AssembleState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -63,17 +70,9 @@ export function AssembleCounters({
         <span>blind mates inside the tray</span>
         <span>{state ? `${state.internalMates} / 16` : "0 / 16"}</span>
       </div>
-      <div className="stat hero-zero">
-        <span>cables inside the tray</span>
-        <span>{state ? state.internalCablesInTray : 0}</span>
-      </div>
       <div className="stat">
         <span>hoses inside the tray</span>
         <span>{state ? state.internalHosesInTray : 0}</span>
-      </div>
-      <div className="stat">
-        <span>same modules, cabled: cables</span>
-        <span>{state ? state.cfInternalCables : 0}</span>
       </div>
       <div className="stat">
         <span>same modules, cabled: hoses</span>

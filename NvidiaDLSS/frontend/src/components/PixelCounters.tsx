@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { ModeRow, PixelPhase, PixelState } from "../types";
 
 const PHASE_LABEL: Record<PixelPhase, string> = {
@@ -27,11 +29,15 @@ function hz(v: number): string {
 export function PixelCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   modes,
 }: {
   state: PixelState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   modes: ModeRow[];
 }) {
@@ -39,6 +45,7 @@ export function PixelCounters({
     <>
       <div className="an-panel">
         <h2>Telemetry</h2>
+        <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
         <div className="stat">
           <span>phase</span>
           <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -52,10 +59,6 @@ export function PixelCounters({
           <span className="hero">
             {state ? `1 in ${state.renderedShareDen / state.renderedShareNum}` : "—"}
           </span>
-        </div>
-        <div className="stat">
-          <span>pixels unaccounted</span>
-          <span className="hero">{state ? state.pixelsUnaccounted : 0}</span>
         </div>
         <div className="stat">
           <span>render resolution</span>

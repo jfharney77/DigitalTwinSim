@@ -12,7 +12,7 @@ const hosted = await (await fetch(site + "/hosted.json")).json();
 const setups = readdirSync(new URL("../CustomerSetup/", import.meta.url), { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(new URL(`../CustomerSetup/${d.name}/setup.html`, import.meta.url)))
   .map((d) => `/CustomerSetup/${d.name}/setup.html`).sort();
-const pages = ["/", "/Learn/", "/CustomerSetup/", ...setups];
+const pages = ["/", "/crossrefs.html", "/Learn/", "/CustomerSetup/", ...setups];
 const siteHost = new URL(site).host;
 
 let exe;

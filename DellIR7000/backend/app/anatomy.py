@@ -271,3 +271,54 @@ ANATOMY = RackAnatomy(
         ),
     ],
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# Where the coolant and the power travel on this drawing, for the moving
+# markers on the thermal page. The geometry follows the regions above (the
+# drawing is stylized, and so are these lines); the rates are never stated
+# here: they are the trace's ``flow_lpm`` and ``it_load_watts``. Every
+# coolant line shares one label because it is one loop: the legend gives the
+# rack's flow once and no line claims a share of it.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_SUPPLY_X = _R["manifold-supply"].x + _R["manifold-supply"].w / 2
+_RETURN_X = _R["manifold-return"].x + _R["manifold-return"].w / 2
+_CDU_Y = _R["cdu"].y + 2
+_GAP_Y = (_R["manifold-return"].y + _R["manifold-return"].h + _R["cdu"].y) / 2
+_LOOP = dict(kind="coolant", label="Rack coolant loop", rate_field="flow_lpm", unit="L/min")
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="supply", **_LOOP,
+        points=[(_SUPPLY_X, _CDU_Y), (_SUPPLY_X, _R["manifold-supply"].y + 3)],
+    ),
+    *[
+        FlowPath(
+            id=f"branch-{r.id}", **_LOOP,
+            points=[
+                (_R["manifold-supply"].x + _R["manifold-supply"].w, r.y + r.h / 2),
+                (_R["manifold-return"].x, r.y + r.h / 2),
+            ],
+        )
+        for r in ANATOMY.regions if r.kind == "coldplate"
+    ],
+    FlowPath(
+        id="return", **_LOOP,
+        points=[
+            (_RETURN_X, _R["manifold-return"].y + 3),
+            (_RETURN_X, _GAP_Y),
+            (_R["cdu"].x + _R["cdu"].w - 6, _GAP_Y),
+            (_R["cdu"].x + _R["cdu"].w - 6, _CDU_Y),
+        ],
+    ),
+    FlowPath(
+        id="it-power", kind="power", label="IT load on the busbar",
+        rate_field="it_load_watts", unit="W",
+        points=[
+            (_R["power-shelf"].x + 4, _R["power-shelf"].y + _R["power-shelf"].h - 0.8),
+            (_R["power-shelf"].x + _R["power-shelf"].w - 4, _R["power-shelf"].y + _R["power-shelf"].h - 0.8),
+        ],
+    ),
+]})

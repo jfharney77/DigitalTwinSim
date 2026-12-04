@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { Authority, ChannelState, DrivePhase, DriveState, Stat } from "../types";
 
 const PHASE_LABEL: Record<DrivePhase, string> = {
@@ -32,17 +34,22 @@ const secs = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
 export function DriveCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   counterfactuals,
 }: {
   state: DriveState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   counterfactuals: Stat[];
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -50,14 +57,6 @@ export function DriveCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat hero-stat">
-        <span>seconds without a safe controller</span>
-        <span>{state ? state.secondsWithoutASafeController : 0}</span>
-      </div>
-      <div className="stat hero-stat">
-        <span>single points of failure</span>
-        <span>{state ? state.singlePointsOfFailure : 0}</span>
       </div>
       <div className="stat">
         <span>safe controllers aboard</span>

@@ -1,4 +1,5 @@
 import type { LakehouseAnatomy, LakehouseRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven query-path renderer: draws whatever regions the backend sends,
 // so a bigger cluster or another source is data (anatomy.py), not code. The
@@ -8,32 +9,12 @@ import type { LakehouseAnatomy, LakehouseRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  client: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  coordinator: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  catalog: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  worker: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  ghost: { fill: "#0d1420", stroke: "#4a5a72", text: "#6b7c94" },
-  network: { fill: "#161c2a", stroke: "#2b3950", text: "#6b7c94" },
-  lake: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  objectstore: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  database: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  files: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["client", "coordinator", "catalog", "worker", "ghost", "network", "lake", "objectstore", "database", "files"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  client: "#4a3d18",
-  coordinator: "#2e3370",
-  catalog: "#1d4555",
-  worker: "#1d3a66",
-  ghost: "#2a2233",
-  network: "#1f2a40",
-  lake: "#24452e",
-  objectstore: "#1d4a45",
-  database: "#3a3355",
-  files: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const SCAN_SOURCE_KINDS: RegionKind[] = ["lake", "database", "files"];
 
@@ -43,7 +24,7 @@ export function QueryPathView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: LakehouseAnatomy;
@@ -58,6 +39,23 @@ export function QueryPathView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: LakehouseRegion) => r.x + MARGIN;
@@ -99,6 +97,7 @@ export function QueryPathView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -161,9 +160,10 @@ export function QueryPathView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: query-path map`}
       onClick={() => onSelect?.(null)}
     >
@@ -256,5 +256,6 @@ export function QueryPathView({
         DATA WHERE IT LIVES →
       </text>
     </svg>
+    </MapFrame>
   );
 }

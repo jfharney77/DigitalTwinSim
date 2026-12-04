@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the BlueField-3 DPU visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -157,6 +158,7 @@ export interface ModeRow {
 
 export interface TenantResponse {
   trace: TenantState[];
+  viz?: Viz | null;
   modes: ModeRow[];
   hostCores: number;
   dpuArmCores: number;

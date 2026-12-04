@@ -1,4 +1,5 @@
 import type { TowerAnatomy, TowerRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven airflow-map renderer: draws whatever regions the backend sends,
 // so the tower is data (anatomy.py), not code — same principle as the other
@@ -10,30 +11,12 @@ import type { TowerAnatomy, TowerRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  filter: { fill: "#1f2630", stroke: "#4a5a6e", text: "#9fb0c4" },
-  fan: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  radiator: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  cpu: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  board: { fill: "#1a2230", stroke: "#3a4a5e", text: "#8fa3bd" },
-  gpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  supply: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  vent: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["filter", "fan", "radiator", "cpu", "memory", "board", "gpu", "supply", "vent"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  filter: "#2e3a48",
-  fan: "#1d4555",
-  radiator: "#1d4a45",
-  cpu: "#3a3355",
-  memory: "#3a2a4a",
-  board: "#2a3648",
-  gpu: "#4a3d18",
-  supply: "#4a2a24",
-  vent: "#2e3370",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function TowerView({
   anatomy,
@@ -41,7 +24,7 @@ export function TowerView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   flow,
 }: {
@@ -59,6 +42,23 @@ export function TowerView({
   // Airflow as a share of full speed, 0..1. Drawn as arrows at fans and vents.
   flow?: number;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: TowerRegion) => r.x + MARGIN;
@@ -72,7 +72,9 @@ export function TowerView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} airflow map`}
       onClick={() => onSelect?.(null)}
@@ -108,6 +110,7 @@ export function TowerView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -178,6 +181,7 @@ export function TowerView({
         REAR — no fan; pressure pushes the air out
       </text>
     </svg>
+    </MapFrame>
   );
 }
 

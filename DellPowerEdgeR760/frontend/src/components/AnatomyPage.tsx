@@ -3,7 +3,10 @@ import { fetchAnatomy } from "../api";
 import { PhotoKey } from "@twinsim/twin-ui";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
+import { IsoMap } from "./IsoMap";
+import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import type { ChassisAnatomy, Photo, RegionKind } from "../types";
+import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -30,17 +33,6 @@ const KIND_LABEL: Record<RegionKind, string> = {
   board: "system board",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in ChassisView.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  storage: "#12233a",
-  cooling: "#122b2b",
-  cpu: "#2b2412",
-  memory: "#241f33",
-  power: "#2b1a1a",
-  expansion: "#16281a",
-  management: "#12282e",
-  board: "#1a2433",
-};
 
 export function AnatomyPage() {
   const [anatomy, setAnatomy] = useState<ChassisAnatomy | null>(null);
@@ -56,6 +48,9 @@ export function AnatomyPage() {
   // the drawing wins, so each view always answers the other.
   const [keyId, setKeyId] = useState<string | null>(null);
   const level = useLevel();
+  // Top-down is the default; the isometric view is offered only when the
+  // anatomy carries depth (future_enhancements/15).
+  const iso = useIsoMode(anatomy ? hasDepth(anatomy.regions) : false);
 
   const onHover = useCallback((id: string | null, x: number, y: number) => {
     setHover(id ? { id, x, y } : null);
@@ -74,10 +69,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this chassis actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -94,7 +85,23 @@ export function AnatomyPage() {
         {error && <div className="mini an-error">{error}</div>}
         {anatomy && (
           <div className="an-card">
-            {anatomy.photo ? (
+            {hasDepth(anatomy.regions) && (
+              <IsoSwitch
+                mode={iso.mode}
+                onMode={iso.setMode}
+                exploded={iso.exploded}
+                onExploded={iso.setExploded}
+              />
+            )}
+            {iso.mode === "iso" ? (
+              <IsoMap
+                anatomy={anatomy}
+                selected={regionId}
+                onSelect={setRegionId}
+                onHover={onHover}
+                exploded={iso.exploded}
+              />
+            ) : anatomy.photo ? (
               <PhotoKey
                 photo={anatomy.photo}
                 regions={anatomy.regions}
@@ -170,19 +177,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_SWATCH[k],
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy?.regions ?? []}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

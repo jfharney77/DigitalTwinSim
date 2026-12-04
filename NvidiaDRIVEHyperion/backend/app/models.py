@@ -30,6 +30,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "camera",      # the 14 exterior cameras, as one block
@@ -174,6 +175,9 @@ class DriveState(CamelModel):
 
 class DriveResponse(CamelModel):
     trace: list[DriveState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The landing page's prose, leveled like every other block of text in
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""

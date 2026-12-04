@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
+import { useMemo, useState } from "react";
 import type { CoreState, GpuProfile, SimState } from "../types";
 
 // Geometry constants (px in SVG user units). The viewBox is computed from the
@@ -119,6 +120,41 @@ export function DieView({
     return false;
   };
 
+  // The die as a structure a keyboard and a screen reader can use: each SM is
+  // a named region, "lit" when any of its lanes is busy (twin-ui: a11y/).
+  const smCount = sm.rows * sm.cols;
+  const smRegions = useMemo(
+    () =>
+      Array.from({ length: smCount }, (_, i) => ({
+        id: `sm-${i}`,
+        label: `SM ${i}`,
+        kind: "streaming multiprocessor",
+        x: gx + (i % sm.cols) * (smW + SM_GAP),
+        y: gy + Math.floor(i / sm.cols) * (smH + SM_GAP),
+        w: smW,
+        h: smH,
+      })),
+    [smCount, sm.cols, gx, gy, smW, smH],
+  );
+  const busySms = useMemo(() => {
+    const out = new Set<string>();
+    if (!state) return out;
+    for (let i = 0; i < smCount; i++) {
+      for (let k = 0; k < coresPerSMCount; k++) {
+        if ((state.coreState[i * coresPerSMCount + k] ?? "idle") !== "idle") {
+          out.add(`sm-${i}`);
+          break;
+        }
+      }
+    }
+    return out;
+  }, [state, smCount, coresPerSMCount]);
+  const a11yMap = useAccessibleMap({
+    name: `GPU die${label !== "DIE" ? ` (${label})` : ""}`,
+    regions: smRegions,
+    active: busySms,
+  });
+
   const sms = [];
   let smIndex = 0;
   for (let r = 0; r < sm.rows; r++) {
@@ -133,6 +169,7 @@ export function DieView({
         sms.push(
           <g
             key={smIndex}
+            {...a11yMap.region(`sm-${smIndex}`)}
             onClick={() => setInspected(idx)}
             style={{ cursor: "pointer" }}
           >
@@ -212,7 +249,7 @@ export function DieView({
           }
         }
         sms.push(
-          <g key={smIndex}>
+          <g key={smIndex} {...a11yMap.region(`sm-${smIndex}`)}>
             <rect
               x={x}
               y={y}
@@ -324,7 +361,9 @@ export function DieView({
   ));
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H}`}
       aria-label={`GPU die schematic${label !== "DIE" ? ` (${label})` : ""}`}
       style={dimmed ? { opacity: 0.45, transition: "opacity 0.2s" } : undefined}
@@ -366,5 +405,6 @@ export function DieView({
         {dense ? " · aggregate view (per-SM tiles)" : ""}
       </text>
     </svg>
+    </MapFrame>
   );
 }

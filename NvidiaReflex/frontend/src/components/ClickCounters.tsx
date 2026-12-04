@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { ClickPhase, ClickState, ModeRow } from "../types";
 
 const PHASE_LABEL: Record<ClickPhase, string> = {
@@ -22,11 +24,13 @@ export function ClickCounters({
   state,
   trace,
   stepIndex,
+  viz,
   modes,
 }: {
   state: ClickState | null;
   trace: ClickState[];
   stepIndex: number;
+  viz?: Viz | null;
   modes: ModeRow[];
 }) {
   // The ledger's lines are the trace's own stages: everything between the
@@ -36,6 +40,7 @@ export function ClickCounters({
     <>
       <div className="an-panel">
         <h2>Telemetry</h2>
+        <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
         <div className="stat">
           <span>stage</span>
           <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -43,14 +48,6 @@ export function ClickCounters({
         <div className="stat">
           <span>step</span>
           <span>{trace.length > 0 ? `${stepIndex + 1} / ${trace.length}` : "—"}</span>
-        </div>
-        <div className="stat">
-          <span>waiting in render queue</span>
-          <span className="hero">{state ? ms(state.msWaitingInRenderQueue) : "0 ms"}</span>
-        </div>
-        <div className="stat">
-          <span>same, Reflex off</span>
-          <span>{state ? ms(state.cfMsWaitingInRenderQueue) : "0 ms"}</span>
         </div>
         <div className="stat">
           <span>blocked by back pressure</span>

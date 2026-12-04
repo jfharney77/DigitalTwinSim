@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `useAccessibleMap` and `MapFrame` (`packages/twin-ui/src/components/a11y/`) are adopted in 109 map components across 108 apps: every narrative twin, the sixteen physics apps, R760Thermal and GPU (die and anatomy). The map is a named, described diagram, each region a named button reached by Tab and arrow keys (the nearest-neighbour rule is in `a11y/neighbour.ts`), and a polite live region says what each step lights; `scripts/smoke.sh <Twin> --keyboard` (`e2e/keyboard.spec.ts`) passes on 107 of 109 apps. Left out: Alienware's trace page is a fixed schematic and is one named image, `compose` has no map, and charts, gauges and the isometric view were not touched.
 
 ## Problem
 

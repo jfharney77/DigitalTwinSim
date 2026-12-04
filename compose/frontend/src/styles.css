@@ -11,7 +11,7 @@ body,
   height: 100%;
 }
 body {
-  background: radial-gradient(1200px 600px at 70% -10%, #131c2b 0%, transparent 60%),
+  background: radial-gradient(1200px 600px at 70% -10%, var(--bg-glow) 0%, transparent 60%),
     var(--bg);
   color: var(--txt);
   font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
@@ -118,11 +118,11 @@ button {
 }
 button:hover {
   border-color: var(--accent);
-  color: #fff;
+  color: var(--txt-bright);
 }
 button.primary {
   background: var(--accent);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--accent);
   font-weight: 600;
 }
@@ -257,7 +257,7 @@ select:hover {
   border: 1px solid var(--wire);
   border-radius: 8px;
   padding: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 40px var(--shadow-deep);
 }
 .an-tooltip-label {
   font-size: 11px;
@@ -294,7 +294,7 @@ select:hover {
   color: var(--wire);
 }
 .an-error {
-  color: #ff7a3c;
+  color: var(--core-hot);
 }
 
 /* --- Catalog page (Components & options) — appended by frontend-pages --- */
@@ -369,7 +369,7 @@ select:hover {
   color: var(--dell-muted);
 }
 .app.dell .cat-card {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
 }
@@ -489,7 +489,7 @@ select:hover {
 }
 .app.dell .uc-tabs button.active {
   background: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 
 /* ---- Reading-level control -------------------------------------------
@@ -559,35 +559,35 @@ select:hover {
 @media (max-width: 1100px) { .thermal-grid { grid-template-columns: 1fr; } }
 .thermal-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .cfg-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-.cfg-label { flex: 0 0 128px; font-size: 12px; color: var(--dell-muted, #636363); }
+.cfg-label { flex: 0 0 128px; font-size: 12px; color: var(--dell-muted); }
 .cfg-row select, .cfg-row input[type="range"] { flex: 1; min-width: 0; }
 .cfg-presets button { font-size: 12px; }
-.rule-ok { color: #217346; margin-top: 4px; }
-.rule-warning { color: #9a6a00; margin-top: 4px; }
-.rule-error { color: #ce1126; margin-top: 4px; font-weight: 600; }
+.rule-ok { color: var(--dell-ok); margin-top: 4px; }
+.rule-warning { color: var(--dell-warning); margin-top: 4px; }
+.rule-error { color: var(--dell-error); margin-top: 4px; font-weight: 600; }
 .playback-row { align-items: center; margin-top: 8px; flex-wrap: wrap; }
-.playback-row button.active { outline: 2px solid var(--accent, #0672cb); }
+.playback-row button.active { outline: 2px solid var(--dell-blue); }
 .region-card { margin-top: 8px; line-height: 1.5; }
 .event-log { max-height: 180px; overflow-y: auto; }
-.log-info { color: var(--dell-muted, #636363); }
-.log-warning { color: #9a6a00; }
-.log-critical { color: #ce1126; font-weight: 600; }
+.log-info { color: var(--dell-muted); }
+.log-warning { color: var(--dell-warning); }
+.log-critical { color: var(--dell-error); font-weight: 600; }
 .footnote { line-height: 1.5; opacity: 0.85; }
-.margin-bar { height: 6px; background: #e8eaed; border-radius: 3px; margin: 2px 0 8px; }
+.margin-bar { height: 6px; background: var(--dell-track); border-radius: 3px; margin: 2px 0 8px; }
 .margin-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
-.fan-overhead { color: #9a6a00; font-weight: 600; }
-.explain-card { border-left: 3px solid var(--accent, #0672cb); padding: 6px 8px; margin: 4px 0 8px; background: rgba(6, 114, 203, 0.06); line-height: 1.45; }
+.fan-overhead { color: var(--dell-warning); font-weight: 600; }
+.explain-card { border-left: 3px solid var(--dell-blue); padding: 6px 8px; margin: 4px 0 8px; background: var(--dell-wash); line-height: 1.45; }
 .explain-eq { font-family: monospace; font-weight: 600; }
-.explain-live { font-family: monospace; color: var(--accent, #0672cb); margin: 2px 0 4px; }
+.explain-live { font-family: monospace; color: var(--dell-blue); margin: 2px 0 4px; }
 .explain-chain { margin-top: 4px; font-style: italic; opacity: 0.8; }
 .strip-chart { margin-bottom: 8px; }
 .strip-title { display: flex; justify-content: space-between; }
 .scenario-list { display: flex; flex-direction: column; gap: 4px; }
 .scenario-list button { text-align: left; font-size: 12px; }
-.scenario-list button.active { outline: 2px solid var(--accent, #0672cb); }
+.scenario-list button.active { outline: 2px solid var(--dell-blue); }
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
-.scenario-question { font-weight: 600; color: var(--accent, #0672cb); }
+.scenario-question { font-weight: 600; color: var(--dell-blue); }
 .flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
 .flow-mid line { animation: flowdash 1.5s linear infinite; }
 .flow-fast line { animation: flowdash 0.6s linear infinite; }
@@ -607,31 +607,31 @@ select:hover {
 }
 
 .headline-tile {
-  background: #0d1420;
-  border: 1px solid #1f2935;
+  background: var(--die);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 10px 12px;
 }
 
-.headline-tile.warn { border-color: #c8281e; }
+.headline-tile.warn { border-color: var(--alarm); }
 
 .headline-label {
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #5a6b82;
+  color: var(--txt-dim);
 }
 
 .headline-value {
   font-size: 24px;
   font-weight: 700;
-  color: #e8eef7;
+  color: var(--txt-bright);
   font-variant-numeric: tabular-nums;
   margin: 2px 0;
 }
 
-.headline-tile.warn .headline-value { color: #e07b28; }
+.headline-tile.warn .headline-value { color: var(--core-hot); }
 
-.headline-sub { color: #8fa2ba; }
+.headline-sub { color: var(--txt-dim); }
 
 /* --- Fixes from the browser QA pass ---------------------------------------- */
 
@@ -730,7 +730,7 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
 .engine-link {
   display: inline-block;
   margin-top: 8px;
-  color: #6fb3e8;
+  color: var(--seam);
   text-decoration: none;
 }
 .engine-link:hover { text-decoration: underline; }
@@ -739,18 +739,18 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
 .seam-connector {
   flex: 1 1 280px;
   border: 1px solid var(--line);
-  border-left: 3px solid #7fbf5a;
+  border-left: 3px solid var(--seam-ok);
   border-radius: var(--twin-radius-panel);
   padding: 10px 12px;
   background: var(--die);
   color: var(--txt);
 }
-.seam-connector.broken { border-left-color: #ff7a3c; }
+.seam-connector.broken { border-left-color: var(--core-hot); }
 .seam-connector .mini { color: var(--txt-dim); }
 .seam-head { display: flex; justify-content: space-between; align-items: baseline; }
-.seam-id { font-size: 11px; letter-spacing: 0.18em; color: #6fb3e8; }
-.seam-verdict { font-size: 11px; color: #7fbf5a; }
-.seam-connector.broken .seam-verdict { color: #ff7a3c; }
+.seam-id { font-size: 11px; letter-spacing: 0.18em; color: var(--seam); }
+.seam-verdict { font-size: 11px; color: var(--seam-ok); }
+.seam-connector.broken .seam-verdict { color: var(--core-hot); }
 .seam-identity { font-size: 12px; line-height: 1.5; margin-top: 6px; }
 .seam-readout { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; font-size: 12px; }
 .seam-readout em { color: var(--txt-dim); font-style: normal; font-size: 11px; }
@@ -768,10 +768,10 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
   background: var(--die);
   color: var(--txt);
 }
-.seam-chart.is-seam { border-color: #6fb3e8; }
+.seam-chart.is-seam { border-color: var(--seam); }
 .seam-chart .mini { color: var(--txt-dim); }
 .seam-chart-title { display: flex; justify-content: space-between; margin-bottom: 6px; }
-.seam-tag { margin-left: 10px; color: #6fb3e8; }
+.seam-tag { margin-left: 10px; color: var(--seam); }
 .seam-chart-svg { height: 96px; }
 .seam-chart-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
 .seam-legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -789,7 +789,7 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
 .injected-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .injected-list li { padding: 1px 0; }
 .injected-kind { color: var(--dell-blue); margin-right: 6px; }
-.validation { color: #8a5a00; margin-top: 6px; }
+.validation { color: var(--dell-warning); margin-top: 6px; }
 .validation.error { color: var(--dell-error); }
 .divergence { margin-bottom: 8px; }
 .divergence-why { color: var(--dell-muted); }
@@ -808,7 +808,7 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
   background: none;
   border: none;
 }
-.iter-bar i { width: 100%; background: #b9c4d0; display: block; border-radius: 2px 2px 0 0; }
+.iter-bar i { width: 100%; background: var(--dell-border); display: block; border-radius: 2px 2px 0 0; }
 .iter-bar.active i { background: var(--dell-blue); }
 .iter-spark { height: 44px; }
 .iter-series { margin-top: 8px; }
@@ -853,5 +853,11 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
 }
 .constants-table td { padding: 8px 0; border-top: 1px solid var(--dell-border); color: var(--dell-text); }
 .constants-table .mini { color: var(--dell-muted); }
-.estimate-tag { margin-left: 10px; font-size: 11px; color: #8a5a00; }
+.estimate-tag { margin-left: 10px; font-size: 11px; color: var(--dell-warning); }
 .constant-source { margin-top: 2px; }
+
+/* The seam's two colours on the dark panels (scripts/lint_chrome_css.py). */
+:root {
+  --seam: #6fb3e8;
+  --seam-ok: #7fbf5a;
+}

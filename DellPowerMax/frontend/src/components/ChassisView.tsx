@@ -1,4 +1,5 @@
 import type { ChassisAnatomy, ChassisRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven floorplan renderer: draws whatever regions the backend sends, so
 // new arrays are data (anatomy.py), not code — same principle as the GPU app's
@@ -6,34 +7,12 @@ import type { ChassisAnatomy, ChassisRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // chassis outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  storage: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  vault: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  cache: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  cpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  fabric: { fill: "#0f2a30", stroke: "#2f7f8a", text: "#4fd6df" },
-  io: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  battery: { fill: "#22290f", stroke: "#5a662b", text: "#a4c94f" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  board: { fill: "#1a2433", stroke: "#2b3a4f", text: "#8a9bb5" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["storage", "vault", "cache", "cpu", "fabric", "io", "power", "cooling", "battery", "management", "board"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying power/activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  storage: "#1d3a66",
-  vault: "#2e3370",
-  cache: "#3a3355",
-  cpu: "#4a3d18",
-  fabric: "#17454e",
-  io: "#24452e",
-  power: "#4a2a24",
-  cooling: "#1d4a45",
-  battery: "#3a451a",
-  management: "#1d4555",
-  board: "#2b3a54",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function ChassisView({
   anatomy,
@@ -41,7 +20,7 @@ export function ChassisView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: ChassisAnatomy;
@@ -56,6 +35,23 @@ export function ChassisView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   // Region coords are chassis-relative; shift them inside the outline.
@@ -77,7 +73,9 @@ export function ChassisView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} floorplan`}
       onClick={() => onSelect?.(null)}
@@ -114,6 +112,7 @@ export function ChassisView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             style={
               look
@@ -189,5 +188,6 @@ export function ChassisView({
         REAR — directors &amp; front-end I/O
       </text>
     </svg>
+    </MapFrame>
   );
 }

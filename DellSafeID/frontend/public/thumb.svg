@@ -3,17 +3,17 @@
 <rect width="320" height="200" fill="#0f1722"/>
 <rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
 <g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
-<rect x="170.6" y="118.5" width="52.9" height="44.9" rx="2" fill="#d66bb0"/>
-<rect x="38.4" y="65.6" width="95.1" height="23.8" rx="2" fill="#4f9cf0"/>
-<rect x="170.6" y="41.9" width="52.9" height="42.3" rx="2" fill="#4f9cf0"/>
-<rect x="38.4" y="41.9" width="95.1" height="18.5" rx="2" fill="#4f9cf0"/>
-<rect x="239.3" y="41.9" width="42.3" height="34.4" rx="2" fill="#d66bb0"/>
-<rect x="239.3" y="82.8" width="42.3" height="34.4" rx="2" fill="#d66bb0"/>
-<rect x="239.3" y="123.8" width="42.3" height="34.4" rx="2" fill="#d66bb0"/>
-<rect x="170.6" y="89.4" width="52.9" height="23.8" rx="2" fill="#9aa7b5"/>
-<rect x="149.4" y="36.6" width="7.9" height="126.9" rx="2" fill="#35b8a6"/>
-<rect x="38.4" y="94.7" width="31.7" height="31.7" rx="2" fill="#9b7bea"/>
-<rect x="75.4" y="94.7" width="31.7" height="31.7" rx="2" fill="#e0a33a"/>
-<rect x="107.1" y="142.3" width="26.4" height="21.1" rx="2" fill="#d66bb0"/>
+<rect x="170.6" y="118.5" width="52.9" height="44.9" rx="2" fill="#d95cbd"/>
+<rect x="38.4" y="65.6" width="95.1" height="23.8" rx="2" fill="#70bbfb"/>
+<rect x="170.6" y="41.9" width="52.9" height="42.3" rx="2" fill="#70bbfb"/>
+<rect x="38.4" y="41.9" width="95.1" height="18.5" rx="2" fill="#70bbfb"/>
+<rect x="239.3" y="41.9" width="42.3" height="34.4" rx="2" fill="#d95cbd"/>
+<rect x="239.3" y="82.8" width="42.3" height="34.4" rx="2" fill="#d95cbd"/>
+<rect x="239.3" y="123.8" width="42.3" height="34.4" rx="2" fill="#d95cbd"/>
+<rect x="170.6" y="89.4" width="52.9" height="23.8" rx="2" fill="#a9b1b6"/>
+<rect x="149.4" y="36.6" width="7.9" height="126.9" rx="2" fill="#87e8a2"/>
+<rect x="38.4" y="94.7" width="31.7" height="31.7" rx="2" fill="#a76ff6"/>
+<rect x="75.4" y="94.7" width="31.7" height="31.7" rx="2" fill="#e3c24c"/>
+<rect x="107.1" y="142.3" width="26.4" height="21.1" rx="2" fill="#d95cbd"/>
 </g>
 </svg>

@@ -1,4 +1,5 @@
 import type { BoardAnatomy, BoardRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions and links the
 // backend sends, so a different board is data (anatomy.py), not code. The
@@ -10,40 +11,12 @@ import type { BoardAnatomy, BoardRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  sensor: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  ingest: { fill: "#1a2a22", stroke: "#3a6658", text: "#6ab5a0" },
-  network: { fill: "#1f2a2e", stroke: "#3f5a66", text: "#7aa5b5" },
-  cpu: { fill: "#2b1f14", stroke: "#6b4a2b", text: "#e0a868" },
-  gpu: { fill: "#2b2414", stroke: "#6b5a2b", text: "#e0c868" },
-  memory: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  dgpu: { fill: "#2a1f2e", stroke: "#5a4066", text: "#b07ac0" },
-  display: { fill: "#1a2233", stroke: "#3a4a6b", text: "#7a90c0" },
-  fsi: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  smcu: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  safetyio: { fill: "#33301a", stroke: "#7a7030", text: "#d6c860" },
-  actuator: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  bmc: { fill: "#22262c", stroke: "#4a525e", text: "#8f9aaa" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["sensor", "ingest", "network", "cpu", "gpu", "memory", "dgpu", "display", "fsi", "smcu", "safetyio", "actuator", "bmc", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  sensor: "#24452e",
-  ingest: "#27463a",
-  network: "#2f454d",
-  cpu: "#4a3318",
-  gpu: "#4a3e18",
-  memory: "#3a3355",
-  dgpu: "#45304a",
-  display: "#283655",
-  fsi: "#1d4555",
-  smcu: "#1d4555",
-  safetyio: "#575020",
-  actuator: "#4a2a24",
-  bmc: "#363c46",
-  power: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const SOC_KINDS: RegionKind[] = ["cpu", "gpu", "fsi"];
 const FRAME_KINDS: RegionKind[] = [
@@ -83,7 +56,7 @@ export function BoardView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: BoardAnatomy;
@@ -100,6 +73,23 @@ export function BoardView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: BoardRegion) => r.x + MARGIN;
@@ -249,7 +239,9 @@ export function BoardView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} block map`}
       onClick={() => onSelect?.(null)}
@@ -360,6 +352,7 @@ export function BoardView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={cls}
             data-region={r.id}
             onClick={(e) => {
@@ -443,5 +436,6 @@ export function BoardView({
         OUT — the display above, the machine below
       </text>
     </svg>
+    </MapFrame>
   );
 }

@@ -13,6 +13,7 @@ import { PlatformView } from "./components/PlatformView";
 import { OnboardControls } from "./components/OnboardControls";
 import { OnboardCounters, elapsed } from "./components/OnboardCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -22,6 +23,7 @@ import type {
   RegionKind,
   ScenarioInfo,
 } from "./types";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -93,16 +95,6 @@ const FALLBACK_INTRO =
   "The only on-site human action is power and a network cable.";
 
 // Keep in sync with KIND_STYLE in PlatformView.tsx.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  endpoint: "#2b2412",
-  network: "#12233a",
-  identity: "#0f2a30",
-  orchestrator: "#1c1f3f",
-  blueprint: "#241f33",
-  catalog: "#22290f",
-  policy: "#2b1a1a",
-  observability: "#16281a",
-};
 
 const KIND_LABEL: Record<RegionKind, string> = {
   endpoint: "edge endpoints",
@@ -329,9 +321,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -375,6 +364,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "architecture" && <ArchitecturePage />}
@@ -550,19 +540,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

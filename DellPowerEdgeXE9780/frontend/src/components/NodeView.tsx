@@ -1,4 +1,5 @@
 import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven node floorplan renderer: draws whatever regions the backend
 // sends, so a different server is data (anatomy.py), not code — same
@@ -10,32 +11,12 @@ import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  gpu: { fill: "#1c2b14", stroke: "#4a6b2b", text: "#9fd068" },
-  nvswitch: { fill: "#10233a", stroke: "#2e5580", text: "#5a9ad6" },
-  supernic: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  fabricport: { fill: "#2b2614", stroke: "#6b5f2b", text: "#d6c068" },
-  compute: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  slot: { fill: "#1d2128", stroke: "#465060", text: "#8a96a8" },
-  storage: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  airflow: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["gpu", "nvswitch", "supernic", "fabricport", "compute", "slot", "storage", "airflow", "power", "management"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  gpu: "#2f4a18",
-  nvswitch: "#173a60",
-  supernic: "#24452e",
-  fabricport: "#4a4118",
-  compute: "#3a3355",
-  slot: "#303846",
-  storage: "#3a2a4a",
-  airflow: "#1d4a45",
-  power: "#4a2a24",
-  management: "#1d4555",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function NodeView({
   anatomy,
@@ -43,7 +24,7 @@ export function NodeView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   nvlinkLive,
   fabricLive,
@@ -64,6 +45,23 @@ export function NodeView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: NodeRegion) => r.x + MARGIN;
@@ -78,7 +76,9 @@ export function NodeView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} floorplan`}
       onClick={() => onSelect?.(null)}
@@ -141,6 +141,7 @@ export function NodeView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -210,5 +211,6 @@ export function NodeView({
         GPU fabric ports are on the tray
       </text>
     </svg>
+    </MapFrame>
   );
 }

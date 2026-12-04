@@ -19,6 +19,7 @@ import { PowerCounters } from "./components/PowerCounters";
 import { Legend } from "./components/Legend";
 import { DiagnosticReadout } from "./components/DiagnosticReadout";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { LabPanel } from "./components/LabPanel";
 import { fetchExplains, fetchLabs, labFromHash } from "./labs";
 import type { Explain, Lab } from "./labs";
@@ -505,6 +506,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}

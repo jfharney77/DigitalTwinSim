@@ -7,10 +7,12 @@ import { ChassisView } from "./components/ChassisView";
 import { JoinControls } from "./components/JoinControls";
 import { JoinCounters } from "./components/JoinCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type { ChassisAnatomy, JoinState, RegionKind } from "./types";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -60,18 +62,6 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 }
 
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  storage: "#12233a",
-  nvram: "#1c1f3f",
-  cpu: "#2b2412",
-  memory: "#241f33",
-  io: "#16281a",
-  power: "#2b1a1a",
-  cooling: "#122b2b",
-  battery: "#22290f",
-  management: "#12282e",
-  board: "#1a2433",
-};
 
 const KIND_LABEL: Record<RegionKind, string> = {
   storage: "NVMe drive bays",
@@ -222,9 +212,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -266,6 +253,7 @@ export function App() {
           <span className="sub">{state ? state.label : "—"}</span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -401,19 +389,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

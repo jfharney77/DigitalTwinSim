@@ -4,7 +4,7 @@
       "hash": "",
       "name": "poweron",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".legend"],
+      "visible": [".phase", ".poweron-desc", ".legend, .tw-legend"],
       "text": ["Telemetry", "AC connected", "1 / 15"],
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
     },
@@ -83,6 +83,13 @@
       "visible": [".tour-caption", ".tour-step-current"],
       "text": ["DDR5 memory training", "the single longest stage in the trace"],
       "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy-isometric",
+      "svg": true,
+      "visible": [".iso-switch"],
+      "play": { "click": "button:text-is('Isometric')", "watch": ".an-card", "times": 1 }
     }
   ]
 }

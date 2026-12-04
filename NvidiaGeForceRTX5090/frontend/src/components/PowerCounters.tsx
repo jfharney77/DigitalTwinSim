@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { PowerPhase, PowerState, SenseRow, SharingRow } from "../types";
 
 const PHASE_LABEL: Record<PowerPhase, string> = {
@@ -19,16 +21,21 @@ const a = (n: number | undefined) => `${(n ?? 0).toFixed(2)} A`;
 export function PowerCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: PowerState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   const flowing = !!state && state.connectorWatts > 0;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -36,10 +43,6 @@ export function PowerCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat">
-        <span>drawn above the sensed limit</span>
-        <span>{w(state?.wattsDrawnAboveSensedLimit)}</span>
       </div>
       <div className="stat">
         <span>sense pins (SENSE0/SENSE1)</span>

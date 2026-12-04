@@ -26,13 +26,13 @@
   border: 1px solid var(--dell-border);
   border-radius: var(--twin-radius);
   overflow: hidden;
-  background: #fff;
+  background: var(--dell-surface);
 }
 
 .app.dell .tw-band {
   border: 0;
   border-right: 1px solid var(--dell-border);
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-muted);
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -85,4 +85,243 @@
 .app.dell .stat.tw-hero span:last-child {
   color: var(--dell-blue);
   font-weight: 500;
+}
+
+/* --- Phone widths: the shared shell components (future_enhancements/20). */
+
+/* The counters sheet's toggle exists only where the sheet collapses. */
+.app.dell .tw-sheet-toggle {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  /* TwinLayout's header: the level and theme controls take their own row. */
+  .app.dell .tw-header-aside {
+    margin-left: 0;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  /* ControlPanel: Run, Step and Reset as a bar along the bottom edge. The
+   * shadow lifts it off the page; the skin has no divider rules. */
+  .app.dell .tw-controls-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--dell-surface);
+    box-shadow: 0 -2px 12px var(--dell-shadow);
+  }
+  .app.dell .tw-controls-bar button {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+  /* Room for the bar, so the last panel is not hidden behind it. */
+  .app.dell:has(.tw-controls-bar) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* MetricReadout: a sheet the reader can fold. Folded, it keeps the hero
+   * rows (the number the twin exists to show) and hides the rest. */
+  .app.dell .tw-sheet {
+    position: relative;
+  }
+  .app.dell .tw-sheet-toggle {
+    display: block;
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    min-height: 44px;
+    border-color: transparent;
+    background: none;
+    font-weight: 500;
+  }
+  .app.dell .tw-sheet:not(.tw-sheet-open) .stat:not(.tw-hero),
+  .app.dell .tw-sheet:not(.tw-sheet-open) .mini {
+    display: none;
+  }
+}
+
+/* --- Rules every frontend needs, including the two (GPU, Alienware) that
+ * carry their own copy of the skin and do not load skin.css. They live in
+ * this file because all 109 load it. */
+
+/* Diagram colours used as text on the page. Several twins colour a counter's
+ * value inline with a diagram token (`var(--accent)`, `var(--core-hot)`):
+ * amber on white is 1.4:1. Inside a counter row or a table cell those tokens
+ * mean their page-chrome counterparts; the diagram itself is not inside
+ * either and keeps its palette. */
+.app.dell .stat,
+.app.dell .an-panel table,
+.app.dell .an-card table {
+  --accent: var(--dell-blue);
+  --core-on: var(--dell-blue);
+  --core-hot: var(--dell-error);
+  --mem-active: var(--dell-blue);
+  --txt: var(--dell-text);
+  --txt-dim: var(--dell-muted);
+}
+
+/* Dark panels on the page: instrument tiles, code blocks and chart frames
+ * that keep the diagram's ground in both themes. Text inside them that asks
+ * for a chrome colour gets the diagram's instead (page grey on the diagram's
+ * near-black is 3:1). */
+.app.dell .headline-tile,
+.app.dell .runtime-box,
+.app.dell .phase-bar,
+.app.dell .engine-card,
+.app.dell .seam-connector,
+.app.dell .seam-chart,
+.app.dell .redfish-json,
+.app.dell .gauge,
+.app.dell .sql-block pre,
+.app.dell .frame-lanes {
+  --dell-muted: var(--txt-dim);
+  --dell-text: var(--txt);
+  --dell-blue: var(--map-focus);
+  color: var(--txt);
+}
+
+/* A series colour beside its name. The colour was the text's own, which on
+ * the page is often under 3:1 (the series colours are chosen for the dark
+ * plots); it is a swatch now and the name is ordinary text. */
+.app.dell .tw-swatch {
+  color: var(--dell-text);
+}
+.app.dell .tw-swatch::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  border-radius: 2px;
+  background: var(--tw-swatch);
+}
+
+/* A disabled control is greyed with a colour, not with opacity: the copied
+ * base's `opacity: 0.4` put Dell blue on white at about 2:1. The disabled
+ * token clears 4.5:1 on the surface in both themes. */
+.app.dell button:disabled,
+.app.dell button:disabled:hover {
+  opacity: 1;
+  background: var(--dell-surface);
+  border-color: var(--dell-border);
+  color: var(--dell-disabled);
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  /* Touch targets: every button, select and text input is at least 44 px
+   * tall, and no button is narrower than that. The timeline's phase bands
+   * are a scrub strip, not buttons to hit one by one, and keep their height. */
+  .app.dell button:not(.tw-band),
+  .app.dell select,
+  .app.dell input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .app.dell input[type="range"] {
+    min-height: 44px;
+  }
+  /* The scenario apps' scrub bar shares a wrapping row with five buttons; at
+   * this width it was squeezed to a few pixels. It takes its own line
+   * (`!important` because the apps set `flex: 1` inline). */
+  .app.dell .playback-row input[type="range"] {
+    flex: 1 1 100% !important;
+    min-width: 0;
+  }
+  .app.dell .nav button {
+    padding: 4px 8px;
+  }
+
+  /* The header's reading-level and theme controls take a row each rather
+   * than squeezing beside the title. */
+  .app.dell header .levelctl,
+  .app.dell header .themectl {
+    flex-basis: 100%;
+  }
+  .app.dell header .levelctl-name {
+    min-width: 0;
+  }
+
+  /* Tables become stacked cards: one row is one card, its cells a column.
+   * The build table's four cells read in order without their headings
+   * (quantity and part, category, why); other tables keep their grid and
+   * scroll inside their own box instead of pushing the page sideways. */
+  .app.dell .uc-build table,
+  .app.dell .uc-build tbody,
+  .app.dell .uc-build tr,
+  .app.dell .uc-build td {
+    display: block;
+  }
+  .app.dell .uc-build thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .app.dell .uc-build tr {
+    border: 1px solid var(--dell-border);
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .app.dell .uc-build td {
+    border-top: none;
+    padding: 2px 0;
+  }
+  .app.dell .uc-build td.uc-qty,
+  .app.dell .uc-build td.uc-part {
+    display: inline;
+    padding-right: 6px;
+  }
+  .app.dell .an-card table:not(.uc-build table),
+  .app.dell .an-panel table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Long unbroken strings (part numbers, URLs) wrap instead of widening. */
+  .app.dell .an-card,
+  .app.dell .an-panel,
+  .app.dell .an-hero {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+
+/* --- Print. A twin's page printed from the browser: light (tokens.css
+ * restores the light set), the controls a sheet of paper cannot use removed,
+ * and the page allowed to run as long as it needs. The designed one-page
+ * handout is the poster (scripts/gen_posters.py), not this. */
+@media print {
+  .app.dell {
+    display: block;
+    height: auto;
+  }
+  .app.dell .nav,
+  .app.dell .levelctl,
+  .app.dell .themectl,
+  .app.dell .btnrow,
+  .app.dell .playback-row,
+  .app.dell .tour-transport,
+  .app.dell input[type="range"],
+  .app.dell .tw-sheet-toggle {
+    display: none;
+  }
+  .app.dell .stage,
+  .app.dell .controls,
+  .app.dell .tour-page {
+    overflow: visible;
+  }
+  .app.dell .an-panel,
+  .app.dell .an-card {
+    break-inside: avoid;
+  }
 }

@@ -32,3 +32,6 @@ dist-static/
 
 # Image pipeline (docs/IMAGE_PIPELINE.md): downloaded originals, kept out of the repo
 tools/images/.cache/
+
+# Recorded tours (scripts/record_tour.sh): generated video and loops, published with the site
+/media/

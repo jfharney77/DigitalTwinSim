@@ -7,7 +7,7 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".legend"
+        ".legend, .tw-legend"
       ],
       "text": [
         "Nobody overwrites anybody",

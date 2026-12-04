@@ -261,3 +261,44 @@ ANATOMY = FabricAnatomy(
         ),
     ],
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The fabric's traffic, for the moving markers on the fabric page: racks 1
+# and 2 up through their leaves to both spines, and down to racks 3 and 4.
+# The exchange is symmetric and only one direction is drawn. Eight
+# leaf-to-spine lines, as the trace counts eight uplinks. All lines share one
+# label and one field, ``fabric_tbps``: the legend gives the fabric's total
+# once and no line claims a share of it.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_N = len(_LEAF_X)
+_FAB = dict(
+    kind="data", label="Fabric traffic (one direction drawn)",
+    rate_field="fabric_tbps", unit="Tb/s",
+)
+
+
+def _flow_paths() -> list[FlowPath]:
+    paths: list[FlowPath] = []
+    spines = [r for r in ANATOMY.regions if r.kind == "spine"]
+    for i in range(1, _N + 1):
+        leaf, rack = _R[f"leaf-l{i}"], _R[f"endpoint-e{i}"]
+        sending = i <= _N // 2
+        cx = leaf.x + leaf.w / 2
+        hop = [(cx, rack.y + 3), (cx, leaf.y + leaf.h - 2)]
+        paths.append(FlowPath(
+            id=f"rack-{i}", **_FAB, points=hop if sending else hop[::-1],
+        ))
+        for j, spine in enumerate(spines, start=1):
+            lx = leaf.x + leaf.w * (j / (len(spines) + 1))
+            sx = spine.x + spine.w * ((i - 0.5) / _N)
+            up = [(lx, leaf.y), (sx, spine.y + spine.h)]
+            paths.append(FlowPath(
+                id=f"uplink-l{i}-s{j}", **_FAB, points=up if sending else up[::-1],
+            ))
+    return paths
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})

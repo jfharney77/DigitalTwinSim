@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ClickResponse, PipelineAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Reflex Inside",
@@ -26,6 +27,7 @@ def click_response() -> ClickResponse:
     last = trace[-1]
     return ClickResponse(
         trace=trace,
+        viz=VIZ,
         end_to_end_ms=last.click_age_ms,
         cf_end_to_end_ms=last.cf_click_age_ms,
         saved_ms=last.cf_click_age_ms - last.click_age_ms,

@@ -1,4 +1,5 @@
 import type { FabricAnatomy, FabricRegion, RegionKind, Zone } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven fabric renderer: draws whatever regions the backend sends, so a
 // bigger fabric is data (anatomy.py), not code. The device links, the
@@ -13,28 +14,12 @@ export const ZONE_COLORS = ["#4fb0c9", "#c9a94f", "#b07ad9", "#6ab585"];
 const WARN = "#e08a2b";
 const REFUSED = "#e0564f";
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  host: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  storage: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  portblade: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  core: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  control: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  service: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  manager: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  chassis: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["host", "storage", "portblade", "core", "control", "service", "manager", "chassis"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  host: "#4a3d18",
-  storage: "#24452e",
-  portblade: "#1d3a66",
-  core: "#2e3370",
-  control: "#3a3355",
-  service: "#4a2a24",
-  manager: "#1d4555",
-  chassis: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function FabricView({
   anatomy,
@@ -42,7 +27,7 @@ export function FabricView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   zones,
   blockedPath,
@@ -65,6 +50,23 @@ export function FabricView({
   blockedPath?: string[];
   stalled?: Set<string>;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: FabricRegion) => r.x + MARGIN;
@@ -139,6 +141,7 @@ export function FabricView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -209,7 +212,9 @@ export function FabricView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} fabric map`}
       onClick={() => onSelect?.(null)}
@@ -355,5 +360,6 @@ export function FabricView({
         CONTROL PLANE ABOVE: NO I/O
       </text>
     </svg>
+    </MapFrame>
   );
 }

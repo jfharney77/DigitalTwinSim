@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomies } from "../api";
 import { PhotoKey } from "@twinsim/twin-ui";
 import { useLevel } from "../level";
-import { AnatomyView, KIND_STYLE } from "./AnatomyView";
+import { AnatomyView } from "./AnatomyView";
+import { Legend } from "@twinsim/twin-ui";
 import type { Anatomy, Photo, RegionKind } from "../types";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
@@ -77,10 +78,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this machine actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -188,19 +185,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_STYLE[k].fill,
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy.regions}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

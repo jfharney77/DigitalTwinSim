@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchAssemble, fetchTour } from "./api";
-import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { TrayView } from "./components/TrayView";
+import { IsoMap } from "./components/IsoMap";
+import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { AssembleControls } from "./components/AssembleControls";
 import { AssembleCounters } from "./components/AssembleCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { AssembleState, TrayAnatomy, RegionKind } from "./types";
+import type { AssembleState, TrayAnatomy, } from "./types";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -71,6 +77,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<TrayAnatomy | null>(null);
   const [trace, setTrace] = useState<AssembleState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -83,6 +90,7 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const iso = useIsoMode(anatomy ? hasDepth(anatomy.regions) : false);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -109,6 +117,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -194,9 +203,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -240,6 +246,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -269,22 +276,47 @@ export function App() {
                 stop();
                 setCursor(i);
               }}
-              renderStage={(stage) => (
+              renderStage={(stage) =>
+                iso.mode === "iso" ? (
+                  <IsoMap
+                    anatomy={anatomy}
+                    active={stage.lit}
+                    selected={regionId}
+                    onSelect={(id) => {
+                      setRegionId(id);
+                      if (id) stage.onRegionClick(id);
+                    }}
+                    camera={stage.viewBox}
+                    exploded={iso.exploded}
+                    // The tour's layer peel lifts a layer away here, where
+                    // the top-down map can only fade it.
+                    peeled={(id) => stage.regionLook(id).opacity < 1}
+                  />
+                ) : (
                 <TrayView
-                  anatomy={anatomy}
-                  active={stage.lit}
-                  mated={new Set(state?.matedConnections ?? [])}
-                  selected={regionId}
-                  onSelect={(id) => {
-                    setRegionId(id);
-                    if (id) stage.onRegionClick(id);
-                  }}
-                  camera={stage.viewBox}
-                  regionLook={stage.regionLook}
-                />
-              )}
+                    anatomy={anatomy}
+                    active={stage.lit}
+                    mated={new Set(state?.matedConnections ?? [])}
+                    selected={regionId}
+                    onSelect={(id) => {
+                      setRegionId(id);
+                      if (id) stage.onRegionClick(id);
+                    }}
+                    camera={stage.viewBox}
+                    regionLook={stage.regionLook}
+                  />
+                )
+              }
               aside={
                 <>
+                  {hasDepth(anatomy.regions) && (
+                    <IsoSwitch
+                      mode={iso.mode}
+                      onMode={iso.setMode}
+                      exploded={iso.exploded}
+                      onExploded={iso.setExploded}
+                    />
+                  )}
                   {state && (
                     <p className="tour-trace">
                       Assembly trace: <strong>{state.label}</strong> · blind mates
@@ -335,6 +367,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts being worked on at this step.
                 The outline is the tray. The small marks where a module
@@ -366,6 +407,8 @@ export function App() {
               onReset={reset}
             />
             <AssembleCounters
+              viz={viz}
+              trace={trace}
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
@@ -377,19 +420,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

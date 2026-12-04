@@ -41,3 +41,45 @@ export type { PhotoKeyProps, PhotoKeyPhoto, PhotoKeyRegion, PhotoKeyLineArt, Pho
 // Static hosting (docs/STATIC_HOSTING.md): the fetch shim a twin's api.ts uses
 // so the same build can run against a backend or with none.
 export { apiFetch, assetUrl, hostedHref, warmEngine, isStatic, bodyKey } from "./staticApi";
+// FlowLayer: markers moving along power, coolant and data paths, at a speed
+// and density read from a trace field. Paths are data (anatomy `flowPaths`).
+export { FlowLayer, FlowLegend, readFlows } from "./components/flowpath";
+export type { FlowPathData, FlowKind, FlowState, FlowReading } from "./components/flowpath";
+// Page-chrome theme (light, dark, system): one toggle, one localStorage key
+// (`twin-theme`) shared by every twin. The dark token set is in tokens.css.
+export { ThemeToggle, THEMES, THEME_STORAGE_KEY, getTheme, setTheme, useTheme } from "./components/theme";
+export type { Theme } from "./components/theme";
+// HeroCounter: the counter a twin exists to show, read against its expected
+// value, with the counterfactual beside it and a sparkline over the trace.
+export { HeroCounter, HeroCounterRow, TraceHeroCounters, heroCountersFromTrace } from "./components/herocounter";
+export type { HeroCounterData, HeroCounterSpec } from "./components/herocounter";
+// LedgerFlow: a ledger drawn as a two-column flow (a Sankey with one hop).
+export { LedgerFlow, TraceLedgerFlow } from "./components/ledgerflow";
+export type { LedgerFlowProps, LedgerRow, LedgerFlowSpec } from "./components/ledgerflow";
+// TraceCharts: sparklines and stacked bars declared by the twin's response.
+// `Viz` is the response's optional `viz` field (backend: twinkit.viz).
+export { TraceCharts } from "./components/charts";
+export type { ChartSpec, Viz } from "./components/charts";
+export { segmentWidths, MIN_SEGMENT_PERCENT } from "./components/timelineScale";
+export type { TimelineScale } from "./components/timelineScale";
+// IsoView: an optional isometric, explodable drawing of a chassis map for
+// anatomies whose regions carry `z` or `height`. Top-down stays the default.
+export { IsoView, IsoSwitch, hasDepth, levelsOf, paintOrder, project, readIsoMode, writeIsoMode, useIsoMode } from "./components/isometric";
+export type { IsoViewProps, IsoRegion, IsoPaint, IsoMode } from "./components/isometric";
+// Accessible maps (spec 17): the SVG gets a role and a generated description,
+// regions are named, focusable and reachable by arrow key, and a polite live
+// region says what the current step lights. MapFrame wraps the map's <svg>.
+export { useAccessibleMap, MapFrame, nearestNeighbour, arrowDirection, describeMap, litSentence, regionName } from "./components/a11y";
+export type { AccessibleMap, AccessibleMapOptions, MapRegion, Direction } from "./components/a11y";
+// One palette and one legend for region kinds (spec 22). The colours are
+// generated and checked by scripts/gen_palette.py.
+export { Legend, FAMILY_COLOURS, FAMILY_ORDER, familyOf, isGhostKind, kindStyles, kindActiveFills, kindSwatches, unseenKinds } from "./components/legend";
+export type { LegendProps, KindFamily, FamilyColours, KindStyle } from "./components/legend";
+// Reader-driven pan and zoom on the tour's camera (spec 21).
+export { usePanZoom, PanZoomControls, clampCamera, defaultCamera, zoomAt, panBy, MAX_ZOOM } from "./components/panzoom";
+export type { PanZoom, PanZoomOptions, MapBounds } from "./components/panzoom";
+export { TraceViz } from "./components/charts";
+// CompareView: the twin's map beside its counterfactual's, one cursor for
+// both. The right-hand anatomy is data (GET /api/counterfactual).
+export { CompareView, DiffOutline, diffRegions, counterfactualActive } from "./components/compare";
+export type { ComparePane, CompareRegion } from "./components/compare";

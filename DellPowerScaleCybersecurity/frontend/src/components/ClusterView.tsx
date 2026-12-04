@@ -1,4 +1,5 @@
 import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
 // different estate is data (anatomy.py), not code. The links are derived from
@@ -9,32 +10,12 @@ import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  user: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  share: { fill: "#1a2630", stroke: "#35566b", text: "#6aa5c4" },
-  namespace: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  audit: { fill: "#161c2a", stroke: "#2b3950", text: "#7c8da6" },
-  detector: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  snapshot: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  siem: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  dr: { fill: "#1b1f27", stroke: "#3a4352", text: "#8793a6" },
-  gap: { fill: "#0d1420", stroke: "#4a5a72", text: "#6b7c94" },
-  vault: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["user", "share", "namespace", "audit", "detector", "snapshot", "siem", "dr", "gap", "vault"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  user: "#4a3d18",
-  share: "#25435a",
-  namespace: "#1d3a66",
-  audit: "#1f2a40",
-  detector: "#2e3370",
-  snapshot: "#24452e",
-  siem: "#3a3355",
-  dr: "#2b3340",
-  gap: "#2a2233",
-  vault: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const DENIED = "#e0553d"; // the error colour: a cut path, a locked account
 
@@ -44,7 +25,7 @@ export function ClusterView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   access,
   denied,
@@ -69,6 +50,23 @@ export function ClusterView({
   // The identity the detector has an event open against (not yet denied).
   suspect?: string | null;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PlatformRegion) => r.x + MARGIN;
@@ -130,6 +128,7 @@ export function ClusterView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={cls}
         data-kind={r.kind}
         onClick={(e) => {
@@ -206,7 +205,9 @@ export function ClusterView({
   const dim = "#2b3950";
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} map`}
       onClick={() => onSelect?.(null)}
@@ -381,5 +382,6 @@ export function ClusterView({
         VAULT → behind the gap
       </text>
     </svg>
+    </MapFrame>
   );
 }

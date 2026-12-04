@@ -1,4 +1,5 @@
 import type { DeviceMap, DeviceRegion, SimState } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // The device interior, painted as a thermal map on a fixed 15–105 °C
 // scale (same color-blind-safe ramp as the R760 thermal twin). The skin
@@ -54,13 +55,17 @@ export function DeviceView({
   underlay?: string | null;
   xray?: "schematic" | "hybrid" | "photo";
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: DeviceRegion) => r.x + MARGIN;
   const ry = (r: DeviceRegion) => r.y + MARGIN;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H + 10}`}
       aria-label={`${anatomy.name} thermal map`}
       onClick={() => onSelect?.(null)}
@@ -112,6 +117,7 @@ export function DeviceView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className="an-region"
             onClick={(e) => {
               e.stopPropagation();
@@ -201,5 +207,6 @@ export function DeviceView({
         </text>
       </g>
     </svg>
+    </MapFrame>
   );
 }

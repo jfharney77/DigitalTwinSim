@@ -1,4 +1,5 @@
 import type { DockAnatomy, DockRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven plug-in map: draws whatever regions the backend sends, so the
 // layout is data (anatomy.py), not code. The dock's outline is derived from
@@ -15,36 +16,12 @@ const ZONE_LABEL: Record<string, string> = {
   dock: "DOCK",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  host: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  cable: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  pd: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  router: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  power: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  adapter: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  display: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  usb: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  downstream: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  network: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  management: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["host", "cable", "pd", "router", "power", "adapter", "display", "usb", "downstream", "network", "management", "cooling"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  host: "#2f3a4a",
-  cable: "#4a3d18",
-  pd: "#4a2a24",
-  router: "#2e3370",
-  power: "#4a3018",
-  adapter: "#1f4a33",
-  display: "#24425e",
-  usb: "#3a2a4a",
-  downstream: "#4a2a4a",
-  network: "#1d4555",
-  management: "#24452e",
-  cooling: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // Which kinds are wired to which. Power edges and data edges are styled
 // differently so the two paths can be told apart where they share the cable.
@@ -109,7 +86,7 @@ export function DockView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: DockAnatomy;
@@ -123,6 +100,23 @@ export function DockView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: DockRegion) => r.x + MARGIN;
@@ -134,7 +128,9 @@ export function DockView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} plug-in map`}
       onClick={() => onSelect?.(null)}
@@ -208,6 +204,7 @@ export function DockView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -276,5 +273,6 @@ export function DockView({
         DOCK — and its 330 W adapter
       </text>
     </svg>
+    </MapFrame>
   );
 }

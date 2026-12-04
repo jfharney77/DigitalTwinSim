@@ -23,10 +23,10 @@
 .pk-frame {
   position: relative;
   line-height: 0;
-  border: 1px solid var(--dell-border, #d2d2d2);
+  border: 1px solid var(--dell-border);
   border-radius: 4px;
   overflow: hidden;
-  background: #fff;
+  background: var(--dell-surface);
 }
 .pk-frame img {
   display: block;
@@ -85,13 +85,13 @@
   margin-top: 8px;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--dell-text, #161616);
+  color: var(--dell-text);
 }
 .pk-credit {
   display: block;
   margin-top: 4px;
   font-size: 12px;
-  color: var(--dell-muted, #636363);
+  color: var(--dell-muted);
 }
 
 .pk-schematic {
@@ -109,7 +109,7 @@
   min-height: 1.5em;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--dell-muted, #636363);
+  color: var(--dell-muted);
 }
 
 /* Tabs appear only when the twin offers line drawings beside the photograph. */
@@ -124,33 +124,33 @@
   font-size: 13px;
   line-height: 1;
   padding: 7px 12px;
-  border: 1px solid var(--dell-border, #d2d2d2);
+  border: 1px solid var(--dell-border);
   border-radius: 16px;
-  background: #fff;
-  color: var(--dell-text, #161616);
+  background: var(--dell-surface);
+  color: var(--dell-text);
   cursor: pointer;
 }
 .pk .pk-tab:hover {
-  border-color: var(--dell-blue, #0672cb);
-  color: var(--dell-blue, #0672cb);
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
 }
 .pk .pk-tab.pk-tab-on,
 .pk .pk-tab.pk-tab-on:hover {
-  background: var(--dell-blue, #0672cb);
-  border-color: var(--dell-blue, #0672cb);
-  color: #fff;
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
 }
 .pk-tab:focus-visible {
-  outline: 2px solid var(--dell-blue, #0672cb);
+  outline: 2px solid var(--dell-blue);
   outline-offset: 2px;
 }
 /* A drawing is the repo's own dark diagram, so the frame takes its colour. */
 .pk-drawing .pk-frame {
-  background: #0b1220;
+  background: var(--die);
 }
 .pk-source {
   display: block;
   margin-top: 4px;
   font-size: 12px;
-  color: var(--dell-blue, #0672cb);
+  color: var(--dell-blue);
 }

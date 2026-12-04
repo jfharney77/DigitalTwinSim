@@ -68,6 +68,11 @@ class ServerRegion(CamelModel):
     h: float
     description: str
     photo: Photo | None = None
+    # Optional depth for the isometric view (future_enhancements/15), in
+    # the map's own units: the underside's height above the floor, and how
+    # tall the part is drawn. With neither, the map draws exactly as before.
+    z: float | None = None
+    height: float | None = None
 
 
 class SourceLink(CamelModel):

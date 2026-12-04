@@ -1,4 +1,5 @@
 import type { RobotAnatomy, BoardRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven robot-and-module renderer: draws whatever regions the backend
 // sends, so the layout is data (anatomy.py), not code. Zone outlines are
@@ -17,40 +18,12 @@ const TILE_LABEL: Record<string, string> = {
   offboard: "OFF THE ROBOT",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  sensor: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  actuator: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  power: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  sensorlink: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  fieldbus: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  storage: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  gpu: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  vision: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  cpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  radio: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  network: { fill: "#231d1d", stroke: "#5a4444", text: "#a08080" },
-  offboard: { fill: "#1d1d23", stroke: "#44445a", text: "#8a8aa6" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["sensor", "actuator", "power", "sensorlink", "fieldbus", "storage", "cooling", "gpu", "vision", "cpu", "memory", "radio", "network", "offboard"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  sensor: "#1d4555",
-  actuator: "#4a3018",
-  power: "#1f4a33",
-  sensorlink: "#24425e",
-  fieldbus: "#3a3355",
-  storage: "#2f3a4a",
-  cooling: "#1d4a45",
-  gpu: "#24452e",
-  vision: "#2e3370",
-  cpu: "#4a3d18",
-  memory: "#3a2a4a",
-  radio: "#4a2a24",
-  network: "#3d2c2c",
-  offboard: "#2e2e3d",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // The x position of the robot boundary: midway across the gap between the
 // rightmost on-robot region and the leftmost off-robot one. Null if the
@@ -89,7 +62,7 @@ export function BoardView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: RobotAnatomy;
@@ -103,6 +76,23 @@ export function BoardView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: BoardRegion) => r.x + MARGIN;
@@ -115,9 +105,10 @@ export function BoardView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: map of the robot, the module and what is off the robot`}
       onClick={() => onSelect?.(null)}
     >
@@ -194,6 +185,7 @@ export function BoardView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -262,5 +254,6 @@ export function BoardView({
         RIGHT — off the robot, past the gap
       </text>
     </svg>
+    </MapFrame>
   );
 }

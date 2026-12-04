@@ -19,7 +19,7 @@ body,
   height: 100%;
 }
 body {
-  background: radial-gradient(1200px 600px at 70% -10%, #131c2b 0%, transparent 60%),
+  background: radial-gradient(1200px 600px at 70% -10%, var(--bg-glow) 0%, transparent 60%),
     var(--bg);
   color: var(--txt);
   font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
@@ -133,11 +133,11 @@ button {
 }
 button:hover {
   border-color: var(--accent);
-  color: #fff;
+  color: var(--txt-bright);
 }
 button.primary {
   background: var(--accent);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--accent);
   font-weight: 600;
 }
@@ -254,7 +254,7 @@ select:hover {
 .info-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 7, 12, 0.72);
+  background: var(--scrim-deep);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -269,7 +269,7 @@ select:hover {
   width: 100%;
   max-height: 80vh;
   overflow: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 60px var(--shadow-modal);
 }
 .info-modal-head {
   display: flex;
@@ -499,7 +499,7 @@ select:hover {
   border: 1px solid var(--wire);
   border-radius: 8px;
   padding: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 40px var(--shadow-deep);
 }
 .an-tooltip-label {
   font-size: 11px;
@@ -546,7 +546,7 @@ select:hover {
   color: var(--wire);
 }
 .an-error {
-  color: #ff7a3c;
+  color: var(--core-hot);
 }
 
 /* --- Use-case page --- */
@@ -599,7 +599,7 @@ select:hover {
    power-path schematic and the interior floorplan stay dark — they are the
    diagrams; their palette lives in the :root vars. */
 .app.dell header {
-  background: #fff;
+  background: var(--dell-surface);
   border-bottom: 1px solid var(--dell-border);
   padding: 16px 32px;
 }
@@ -648,7 +648,7 @@ select:hover {
 .app.dell .an-hero {
   display: block;
   grid-column: 1 / -1;
-  background: #fff;
+  background: var(--dell-surface);
   padding: 28px 32px 32px;
 }
 .app.dell .an-hero h2 {
@@ -668,7 +668,7 @@ select:hover {
   padding: 24px 8px 24px 32px;
 }
 .app.dell .an-card {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 32px;
@@ -680,7 +680,7 @@ select:hover {
   gap: 16px;
 }
 .app.dell .an-panel {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 20px 24px;
@@ -715,7 +715,7 @@ select:hover {
 }
 .app.dell select {
   width: 100%;
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-text);
   border: 1px solid var(--dell-border);
   border-radius: 2px;
@@ -742,7 +742,7 @@ select:hover {
 }
 .app.dell .an-photo img {
   border-color: var(--dell-border);
-  background: #fff;
+  background: var(--dell-surface);
 }
 .app.dell .an-photo figcaption {
   font-size: 12px;
@@ -762,10 +762,10 @@ select:hover {
   text-decoration: underline;
 }
 .app.dell .an-tooltip {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px var(--dell-shadow);
 }
 .app.dell .an-tooltip-label {
   color: var(--dell-blue);
@@ -774,7 +774,7 @@ select:hover {
   letter-spacing: normal;
 }
 .app.dell button {
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-blue);
   border: 1px solid var(--dell-blue);
   border-radius: 2px;
@@ -791,7 +791,7 @@ select:hover {
 .app.dell button.primary {
   background: var(--dell-blue);
   border-color: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 .app.dell button.primary:hover {
   background: var(--dell-blue-hover);
@@ -803,7 +803,7 @@ select:hover {
   padding: 0;
   border-radius: 50%;
   border: 1px solid var(--dell-border);
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-muted);
   font-size: 10px;
   font-weight: 700;
@@ -811,7 +811,7 @@ select:hover {
 .app.dell .infodot:hover {
   border-color: var(--dell-blue);
   color: var(--dell-blue);
-  background: #fff;
+  background: var(--dell-surface);
 }
 .app.dell label.field {
   color: var(--dell-muted);
@@ -830,13 +830,13 @@ select:hover {
   letter-spacing: normal;
 }
 .app.dell .info-backdrop {
-  background: rgba(22, 22, 22, 0.45);
+  background: var(--dell-scrim);
 }
 .app.dell .info-modal {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px var(--dell-shadow);
 }
 .app.dell .info-modal-head {
   border-bottom: none;
@@ -900,7 +900,7 @@ select:hover {
 }
 .app.dell .uc-tabs button.active {
   background: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 .app.dell .uc-tag {
   border: 1px solid var(--dell-border);
@@ -914,7 +914,7 @@ select:hover {
 .app.dell .uc-tag:hover {
   border-color: var(--dell-blue);
   color: var(--dell-blue);
-  background: #fff;
+  background: var(--dell-surface);
 }
 
 /* ---- Reading-level control -------------------------------------------
@@ -1017,12 +1017,12 @@ select:hover {
 .tour-trace {
   font-size: 13px;
   line-height: 1.5;
-  color: var(--dell-muted, #636363);
+  color: var(--dell-muted);
   margin: 0;
 }
 .tour-trace strong {
   font-weight: 500;
-  color: var(--dell-text, #161616);
+  color: var(--dell-text);
 }
 .app.dell .tour-page {
   grid-row: 2 / -1;

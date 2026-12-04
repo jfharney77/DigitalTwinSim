@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { InstancePhase, SlicePhase, SliceState } from "../types";
 
 const PHASE_LABEL: Record<SlicePhase, string> = {
@@ -24,15 +26,20 @@ const PROFILE = ["2g.20gb", "2g.20gb", "2g.20gb", "1g.20gb"];
 export function SliceCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: SliceState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -40,14 +47,6 @@ export function SliceCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat hero-stat">
-        <span>neighbours disturbed</span>
-        <span>{state ? state.neighboursDisturbed : 0}</span>
-      </div>
-      <div className="stat">
-        <span>same demand, time-slicing</span>
-        <span>{state ? `${state.cfNeighboursDisturbed} disturbed` : "0 disturbed"}</span>
       </div>
       <div className="stat hero-stat">
         <span>idle capacity stranded</span>

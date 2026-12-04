@@ -14,7 +14,7 @@
  */
 
 .app.dell header {
-  background: #fff;
+  background: var(--dell-surface);
   border-bottom: 1px solid var(--dell-border);
   padding: 16px 32px;
 }
@@ -52,7 +52,7 @@
 .app.dell .an-hero {
   display: block;
   grid-column: 1 / -1;
-  background: #fff;
+  background: var(--dell-surface);
   padding: 28px 32px 32px;
 }
 .app.dell .an-hero h2 {
@@ -72,7 +72,7 @@
   padding: 24px 8px 24px 32px;
 }
 .app.dell .an-card {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 32px;
@@ -87,7 +87,7 @@
   gap: 16px;
 }
 .app.dell .an-panel {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 20px 24px;
@@ -122,7 +122,7 @@
 }
 .app.dell select {
   width: 100%;
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-text);
   border: 1px solid var(--dell-border);
   border-radius: 2px;
@@ -149,7 +149,7 @@
 }
 .app.dell .an-photo img {
   border-color: var(--dell-border);
-  background: #fff;
+  background: var(--dell-surface);
 }
 .app.dell .an-photo figcaption {
   font-size: 12px;
@@ -169,10 +169,10 @@
   text-decoration: underline;
 }
 .app.dell .an-tooltip {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px var(--dell-shadow);
 }
 .app.dell .an-tooltip-label {
   color: var(--dell-blue);
@@ -181,7 +181,7 @@
   letter-spacing: normal;
 }
 .app.dell button {
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-blue);
   border: 1px solid var(--dell-blue);
   border-radius: 2px;
@@ -193,17 +193,33 @@
 .app.dell button:hover {
   background: var(--dell-tint);
   border-color: var(--dell-blue);
-  color: var(--dell-blue);
+  /* The hover blue, not the resting one: Dell blue on the tint is 4.46:1. */
+  color: var(--dell-blue-hover);
 }
 .app.dell button.primary {
   background: var(--dell-blue);
   border-color: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 .app.dell button.primary:hover {
   background: var(--dell-blue-hover);
   border-color: var(--dell-blue-hover);
 }
+/* Page-chrome fixes for the scenario (physics) apps' copied stylesheet, which
+ * dimmed secondary text with `opacity` (muted grey at 85% is under 4.5:1) and
+ * printed each strip chart's current value in its trace colour, a colour
+ * chosen for the dark plot and unreadable on the page. The value is text on
+ * the page, so it takes the text colour; the line keeps its colour. */
+.app.dell .footnote,
+.app.dell .explain-chain,
+.app.dell .scenario-variants th {
+  opacity: 1;
+  color: var(--dell-muted);
+}
+.app.dell .strip-title span:last-child {
+  color: var(--dell-text) !important;
+}
+
 .app.dell label.field {
   color: var(--dell-muted);
   font-size: 13px;

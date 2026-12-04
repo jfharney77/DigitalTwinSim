@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPowerPath, fetchTour } from "./api";
-import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
+import { fetchAnatomy, fetchPowerPath, fetchTour, fetchCounterfactual } from "./api";
+import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PathView } from "./components/PathView";
+import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
+import type { Counterfactual } from "./types";
+import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { PathControls } from "./components/PathControls";
 import { PathCounters } from "./components/PathCounters";
 import { LedgerTable } from "./components/LedgerTable";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -16,12 +22,12 @@ import type {
   LedgerRow,
   PathAnatomy,
   PowerPathState,
-  RegionKind,
-} from "./types";
+  } from "./types";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -29,6 +35,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#compare")) return "compare";
   return "poweron";
 }
 
@@ -38,6 +45,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  compare: "compare",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -71,13 +79,14 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<PathAnatomy | null>(null);
   const [trace, setTrace] = useState<PowerPathState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -121,6 +130,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setLedgers({
           ledger: po.ledger,
@@ -138,6 +148,18 @@ export function App() {
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
+  // The counterfactual's map is fetched the first time the side-by-side
+  // view opens (and again on a level change). It carries no trace: both
+  // panes read the one cursor below.
+  const [cf, setCf] = useState<Counterfactual | null>(null);
+  const cfWanted = page === "compare" || cf !== null;
+  useEffect(() => {
+    if (!cfWanted) return;
+    fetchCounterfactual()
+      .then(setCf)
+      .catch((e) => setError(String(e)));
+  }, [level, cfWanted]);
+
   const tourWanted = page === "tour" || tour !== null;
   useEffect(() => {
     if (!tourWanted) return;
@@ -211,9 +233,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -221,7 +240,7 @@ export function App() {
         <h1>NVIDIA 800 VDC · Kyber</h1>
         <nav className="nav">
           <button
-            className={page === "poweron" ? "active" : ""}
+            className={page === "poweron" || page === "compare" ? "active" : ""}
             onClick={() => setPage("poweron")}
           >
             Power path
@@ -251,12 +270,13 @@ export function App() {
             Guided tour
           </button>
         </nav>
-        {page === "poweron" && (
+        {(page === "poweron" || page === "compare") && (
           <span className="sub">
             {state ? `${state.label} · t+${state.elapsedSeconds}s` : "—"}
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -326,7 +346,7 @@ export function App() {
         </div>
       )}
 
-      {page === "poweron" && (
+      {(page === "poweron" || page === "compare") && (
         <>
           <div className="an-hero">
             <h2>{intro?.title ?? ""}</h2>
@@ -336,24 +356,99 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="poweron-tour-link compare-toggle"
+              aria-pressed={page === "compare"}
+              onClick={() => setPage(page === "compare" ? "poweron" : "compare")}
+            >
+              {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
           </div>
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {anatomy && page === "compare" && cf && (
+                <CompareView
+                  stepIndex={cursor}
+                  stepCount={trace.length}
+                  stepLabel={state?.label}
+                  note={cf.note}
+                  selected={regionId}
+                  left={{
+                    title: cf.baseTitle,
+                    regions: anatomy.regions,
+                    map: (
+                      <PathView
+                        anatomy={anatomy}
+                        active={new Set(state?.activeRegions ?? [])}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        overlay={
+                          <DiffOutline
+                            regions={anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                  right={{
+                    title: cf.title,
+                    regions: cf.anatomy.regions,
+                    map: (
+                      <PathView
+                        anatomy={cf.anatomy}
+                        active={counterfactualActive(state?.activeRegions ?? [], cf.litWith)}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        captions={cf.captions}
+                        overlay={
+                          <DiffOutline
+                            regions={cf.anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                />
+              )}
+              {anatomy && page !== "compare" && (
                 <PathView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && page !== "compare" && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are energised at this step. The dashed
                 blocks are the 54 V design's parts, drawn where they would
@@ -386,6 +481,8 @@ export function App() {
               onReset={reset}
             />
             <PathCounters
+              viz={viz}
+              trace={trace}
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
@@ -397,19 +494,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

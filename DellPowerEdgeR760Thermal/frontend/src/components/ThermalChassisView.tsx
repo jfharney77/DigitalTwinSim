@@ -1,4 +1,5 @@
 import type { ChassisMap, SimState, ThermalRegion } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // The R760 chassis, repainted as a thermal map: same geometry as the
 // power-on twin's floorplan, regions colored by temperature on a fixed
@@ -56,6 +57,8 @@ export function ThermalChassisView({
   onSelect?: (id: string | null) => void;
   onToggleFan?: (index: number) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ThermalRegion) => r.x + MARGIN;
@@ -65,7 +68,9 @@ export function ThermalChassisView({
   const flowClass = rpm > 66 ? "flow-fast" : rpm > 33 ? "flow-mid" : "flow-slow";
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H + 10}`}
       aria-label={`${anatomy.name} thermal map`}
       onClick={() => onSelect?.(null)}
@@ -103,6 +108,7 @@ export function ThermalChassisView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className="an-region"
             onClick={(e) => {
               e.stopPropagation();
@@ -182,5 +188,6 @@ export function ThermalChassisView({
         </text>
       </g>
     </svg>
+    </MapFrame>
   );
 }

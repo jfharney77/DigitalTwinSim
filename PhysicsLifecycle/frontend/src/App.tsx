@@ -13,6 +13,7 @@ import { ProductGallery } from "./components/ProductGallery";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { LifecycleView } from "./components/LifecycleView";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
@@ -299,6 +300,7 @@ return () => {
             : "—"}
         </span>
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       <div className="an-hero">

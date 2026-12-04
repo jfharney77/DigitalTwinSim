@@ -13,6 +13,7 @@ import { ChassisView } from "./components/ChassisView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -22,6 +23,7 @@ import type {
   ScenarioInfo,
   TraceState,
 } from "./types";
+import { kindSwatches } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -86,18 +88,18 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 }
 
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  storage: "#12233a",
-  nvram: "#1c1f3f",
-  cpu: "#2b2412",
-  memory: "#241f33",
-  io: "#16281a",
-  power: "#2b1a1a",
-  cooling: "#122b2b",
-  battery: "#22290f",
-  management: "#12282e",
-  board: "#1a2433",
-};
+const KIND_SWATCH = kindSwatches<RegionKind>([
+  "storage",
+  "nvram",
+  "cpu",
+  "memory",
+  "io",
+  "power",
+  "cooling",
+  "battery",
+  "management",
+  "board",
+]);
 
 const KIND_LABEL: Record<RegionKind, string> = {
   storage: "NVMe drive bay",
@@ -367,6 +369,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}

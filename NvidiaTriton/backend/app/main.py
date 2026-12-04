@@ -21,6 +21,7 @@ from .leveling import leveled, leveled_all
 from .models import BatchResponse, CatalogCategory, PipelineAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Dynamo-Triton",
@@ -31,6 +32,7 @@ app = make_app(
 def batch_response() -> BatchResponse:
     return BatchResponse(
         trace=simulate(),
+        viz=VIZ,
         settings=SETTINGS,
         batches=batch_records(dynamic_run()),
         comparison=comparison(),

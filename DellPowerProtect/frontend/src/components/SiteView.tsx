@@ -1,4 +1,5 @@
 import type { RegionKind, SiteAnatomy, SiteRegion } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven site-map renderer: draws whatever regions the backend sends,
 // so a bigger or different deployment is data (anatomy.py), not code —
@@ -7,26 +8,12 @@ import type { RegionKind, SiteAnatomy, SiteRegion } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  workload: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  backup: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  appliance: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  gap: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  analytics: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  recovery: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  mgmt: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["workload", "backup", "appliance", "gap", "analytics", "recovery", "mgmt"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  workload: "#3a3355",
-  backup: "#1d4555",
-  appliance: "#1d3a66",
-  gap: "#4a2a24",
-  analytics: "#4a3d18",
-  recovery: "#24452e",
-  mgmt: "#2e3370",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // The shared error token (packages/twin-ui tokens.css). The label uses a
 // lighter tint of it, because the token itself is too dark to read on the
@@ -42,7 +29,7 @@ export function SiteView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: SiteAnatomy;
@@ -60,6 +47,23 @@ export function SiteView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: SiteRegion) => r.x + MARGIN;
@@ -97,7 +101,9 @@ export function SiteView({
       : "CYBER RECOVERY VAULT — BEYOND THE GAP";
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} site map`}
       onClick={() => onSelect?.(null)}
@@ -136,6 +142,7 @@ export function SiteView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={
               (isActive ? "an-region region-active" : "an-region") +
               (isFailed ? " region-failed" : "")
@@ -251,5 +258,6 @@ export function SiteView({
         </text>
       )}
     </svg>
+    </MapFrame>
   );
 }

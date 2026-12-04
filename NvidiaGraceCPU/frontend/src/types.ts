@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Grace CPU Superchip visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -117,6 +118,7 @@ export interface WattsState {
 
 export interface WattsResponse {
   trace: WattsState[];
+  viz?: Viz | null;
   // Leveled landing prose (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

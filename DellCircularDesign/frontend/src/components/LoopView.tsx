@@ -1,4 +1,5 @@
 import type { LifecycleMap, LifecycleRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven lifecycle renderer: draws whatever regions the backend sends,
 // so a different loop is data (anatomy.py), not code — same principle as the
@@ -22,30 +23,12 @@ import type { LifecycleMap, LifecycleRegion, RegionKind } from "../types";
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const CAPTION = 6.4; // room below the outline for the two caption lines
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  materials: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  manufacture: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  packaging: { fill: "#2a2118", stroke: "#66513a", text: "#b08d5f" },
-  deployment: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  service: { fill: "#0f2e33", stroke: "#2e7d8a", text: "#5fc4d4" },
-  recovery: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  refurbish: { fill: "#132b26", stroke: "#2e6655", text: "#5fc4a8" },
-  reclaim: { fill: "#232b12", stroke: "#556b2b", text: "#a8c94f" },
-  loss: { fill: "#2e1414", stroke: "#7a3030", text: "#c96a5f" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["materials", "manufacture", "packaging", "deployment", "service", "recovery", "refurbish", "reclaim", "loss"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently doing work in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  materials: "#24452e",
-  manufacture: "#4a3d18",
-  packaging: "#453423",
-  deployment: "#1d3a66",
-  service: "#155965",
-  recovery: "#3a3355",
-  refurbish: "#1d473d",
-  reclaim: "#3a4a18",
-  loss: "#4d1f1f",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 type EdgeFamily = "forward" | "return-reuse" | "return-reclaim" | "loss";
 
@@ -104,7 +87,7 @@ export function LoopView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: LifecycleMap;
@@ -119,6 +102,23 @@ export function LoopView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: LifecycleRegion) => r.x + MARGIN;
@@ -176,7 +176,9 @@ export function LoopView({
     : `0 0 ${W} ${H + CAPTION}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} lifecycle loop`}
       onClick={() => onSelect?.(null)}
@@ -262,6 +264,7 @@ export function LoopView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             style={
               look
@@ -335,5 +338,6 @@ export function LoopView({
         THE LEAK IS DRAWN — lost mass is measured, not hidden
       </text>
     </svg>
+    </MapFrame>
   );
 }

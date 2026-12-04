@@ -1,0 +1,54 @@
+/* The shared legend. It sits in a twin's side panel, which is page chrome, so
+   the text takes the chrome colours (and follows the theme); the swatches are
+   small tiles of the dark diagram, drawn the way the map draws a region. */
+.tw-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.tw-legend ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tw-legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.tw-legend b {
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.tw-legend em {
+  display: block;
+  font-style: normal;
+}
+.tw-legend-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border: 1.5px solid var(--legend-swatch-line);
+  border-radius: 2px;
+  background: var(--legend-swatch-bg);
+}
+.tw-legend-states {
+  margin-top: 4px !important;
+}
+.tw-legend-lit {
+  background: var(--legend-lit-bg);
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.tw-legend-dashed {
+  border-style: dashed;
+}
+.tw-legend-dotted {
+  border-style: dotted;
+}

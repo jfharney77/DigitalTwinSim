@@ -29,7 +29,7 @@ function Meter({
   return (
     <div className="phase-meter">
       <div className="mini strip-title">
-        <span style={{ color: PHASE_COLOR[phase] }}>Phase {phase}</span>
+        <span className="tw-swatch" style={{ ["--tw-swatch" as string]: PHASE_COLOR[phase] }}>Phase {phase}</span>
         <span>
           {tripped
             ? "TRIPPED"

@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, StackAnatomy, StartupResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA NIM Inside",
@@ -31,6 +32,7 @@ def get_startup(level: int = Level) -> StartupResponse:
     return leveled(
         StartupResponse(
             trace=simulate(),
+            viz=VIZ,
             ledger=ledger(),
             intro_title=STARTUP_INTRO_TITLE,
             intro=STARTUP_INTRO,

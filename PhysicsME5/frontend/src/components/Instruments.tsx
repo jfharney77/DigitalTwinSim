@@ -171,7 +171,7 @@ export function Instruments({
       <Info id="rebuild-time" />
       <div className="stat">
         <span>exposure index</span>
-        <span style={{ color: risk > 60 ? "#c8281e" : risk > 20 ? "#e8c33d" : undefined }}>
+        <span style={{ color: risk > 60 ? "var(--dell-error)" : risk > 20 ? "var(--dell-warning)" : undefined }}>
           {s ? `${risk.toFixed(0)} / 100` : "—"}
         </span>
       </div>

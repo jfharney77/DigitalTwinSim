@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { ModeRow, TenantPhase, TenantState } from "../types";
 
 const PHASE_LABEL: Record<TenantPhase, string> = {
@@ -35,12 +37,16 @@ function n(v: number): string {
 export function TenantCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   regionLabel,
   modes,
 }: {
   state: TenantState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   regionLabel: (id: string) => string;
   modes: ModeRow[];
@@ -49,6 +55,7 @@ export function TenantCounters({
     <>
       <div className="an-panel">
         <h2>Telemetry</h2>
+        <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
         <div className="stat">
           <span>phase</span>
           <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -56,16 +63,6 @@ export function TenantCounters({
         <div className="stat">
           <span>step</span>
           <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-        </div>
-        <div className="stat">
-          <span>host cores spent on infrastructure</span>
-          <span className="hero">
-            {state ? state.hostCoresSpentOnInfrastructure : 0}
-          </span>
-        </div>
-        <div className="stat">
-          <span>policy changes from the host</span>
-          <span className="hero">{state ? state.policyChangesFromHost : 0}</span>
         </div>
         <div className="stat">
           <span>attempts from the host</span>

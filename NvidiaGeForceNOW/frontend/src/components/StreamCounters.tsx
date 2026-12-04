@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { Arithmetic, SessionStatus, StreamPhase, StreamState } from "../types";
 
 const PHASE_LABEL: Record<StreamPhase, string> = {
@@ -41,11 +43,15 @@ const STAGES: { key: keyof StreamState; label: string }[] = [
 export function StreamCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   arithmetic,
 }: {
   state: StreamState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   arithmetic: Arithmetic | null;
 }) {
@@ -56,6 +62,7 @@ export function StreamCounters({
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -130,22 +137,6 @@ export function StreamCounters({
       <div className="stat">
         <span>frames counted</span>
         <span>{state ? state.framesSent : 0}</span>
-      </div>
-      <div className="stat">
-        <span>frames past deadline</span>
-        <span className="hero">{state ? state.framesPastDeadline : 0}</span>
-      </div>
-      <div className="stat">
-        <span>game data on the device</span>
-        <span className="hero">
-          {state ? `${state.gameDataOnDeviceGb.toFixed(0)} GB` : "0 GB"}
-        </span>
-      </div>
-      <div className="stat">
-        <span>rendering watts at the device</span>
-        <span className="hero">
-          {state ? `${state.renderWattsAtDevice.toFixed(0)} W` : "0 W"}
-        </span>
       </div>
       <div className="stat">
         <span>game data in the cloud</span>

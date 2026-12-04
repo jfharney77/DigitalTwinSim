@@ -1,4 +1,5 @@
 import type { BoxAnatomy, BoxRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven renderer for the sealed box in cross-section: draws whatever
 // regions the backend sends, in order, so the enclosure (sent first) sits
@@ -8,40 +9,12 @@ import type { BoxAnatomy, BoxRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  enclosure: { fill: "#111a27", stroke: "#4b6a8f", text: "#8fb0d6" },
-  soc: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  memory: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  network: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  storage: { fill: "#1f2630", stroke: "#46556a", text: "#8a9bb0" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  heater: { fill: "#33180f", stroke: "#8a4a2b", text: "#e08a55" },
-  coldplate: { fill: "#10283a", stroke: "#2e5f80", text: "#5aa6d6" },
-  pump: { fill: "#0f2a36", stroke: "#2e6070", text: "#4fb0c9" },
-  exchanger: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  ambient: { fill: "#12202a", stroke: "#2e4c66", text: "#7fa6c9" },
-  seal: { fill: "#22222c", stroke: "#55556e", text: "#a0a0c0" },
-  mount: { fill: "#1a1d22", stroke: "#3a4350", text: "#7a8696" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["enclosure", "soc", "memory", "network", "storage", "power", "management", "heater", "coldplate", "pump", "exchanger", "ambient", "seal", "mount"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  enclosure: "#172638",
-  soc: "#4a3d18",
-  memory: "#3a3355",
-  network: "#24452e",
-  storage: "#2f3a48",
-  power: "#4a2a24",
-  management: "#1d4555",
-  heater: "#5c2a14",
-  coldplate: "#15466a",
-  pump: "#16485a",
-  exchanger: "#1d4a45",
-  ambient: "#1b3346",
-  seal: "#34344a",
-  mount: "#272c34",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function BoxView({
   anatomy,
@@ -49,7 +22,7 @@ export function BoxView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: BoxAnatomy;
@@ -64,6 +37,23 @@ export function BoxView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: BoxRegion) => r.x + MARGIN;
@@ -77,7 +67,9 @@ export function BoxView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} cross-section`}
       onClick={() => onSelect?.(null)}
@@ -113,6 +105,7 @@ export function BoxView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -182,5 +175,6 @@ export function BoxView({
         WEATHER, the only heat sink, right
       </text>
     </svg>
+    </MapFrame>
   );
 }

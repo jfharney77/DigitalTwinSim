@@ -1,4 +1,5 @@
 import type { SwitchAnatomy, SwitchRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven renderer: draws whatever regions the backend sends, so the map
 // is data (anatomy.py), not code. The links are derived from region kinds:
@@ -10,32 +11,12 @@ import type { SwitchAnatomy, SwitchRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  asic: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  engine: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  fiber: { fill: "#161c2a", stroke: "#2b3950", text: "#6b7c94" },
-  ghost: { fill: "#0d1420", stroke: "#4a5a72", text: "#6b7c94" },
-  faceplate: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  laser: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  farend: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  package: { fill: "#1a1a26", stroke: "#3a3a52", text: "#7a7a9a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["cooling", "power", "asic", "engine", "fiber", "ghost", "faceplate", "laser", "farend", "package"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  cooling: "#1d4a45",
-  power: "#4a2a24",
-  asic: "#3a3355",
-  engine: "#2e3370",
-  fiber: "#1f2a40",
-  ghost: "#2a2233",
-  faceplate: "#24452e",
-  laser: "#4a3d18",
-  farend: "#1d3a66",
-  package: "#2a2a40",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function LightpathView({
   anatomy,
@@ -43,8 +24,10 @@ export function LightpathView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
+  overlay,
+  captions,
 }: {
   anatomy: SwitchAnatomy;
   active?: Set<string>;
@@ -57,7 +40,29 @@ export function LightpathView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the compare view's outlines).
+  overlay?: React.ReactNode;
+  // The two orientation captions under the map. The compare view passes the
+  // counterfactual's; without them the map prints its own, as before.
+  captions?: string[];
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: SwitchRegion) => r.x + MARGIN;
@@ -102,6 +107,7 @@ export function LightpathView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -161,10 +167,11 @@ export function LightpathView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} light-path map`}
-      role="img"
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -256,8 +263,9 @@ export function LightpathView({
 
       {anatomy.regions.map(renderRegion)}
 
+      {overlay}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
-        ASIC PACKAGE ← bits become light here
+        {captions?.[0] ?? "ASIC PACKAGE ← bits become light here"}
       </text>
       <text
         x={W - MARGIN}
@@ -267,8 +275,9 @@ export function LightpathView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        FACEPLATE → fibre out, laser light in
+        {captions?.[1] ?? "FACEPLATE → fibre out, laser light in"}
       </text>
     </svg>
+    </MapFrame>
   );
 }

@@ -1,4 +1,5 @@
 import type { ClusterAnatomy, ClusterRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven cluster floorplan renderer: draws whatever regions the backend
 // sends, so a bigger or different cluster is data (anatomy.py), not code —
@@ -7,28 +8,12 @@ import type { ClusterAnatomy, ClusterRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  compute: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  memory: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  storage: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  boot: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  network: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  fabric: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["compute", "memory", "storage", "boot", "network", "management", "power", "fabric"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  compute: "#4a3d18",
-  memory: "#3a3355",
-  storage: "#1d3a66",
-  boot: "#1d4a45",
-  network: "#24452e",
-  management: "#1d4555",
-  power: "#4a2a24",
-  fabric: "#2e3370",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // A refused region: the error token for the outline, a dark red wash for the
 // fill so the label stays legible on the dark diagram.
@@ -42,7 +27,7 @@ export function ClusterView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: ClusterAnatomy;
@@ -60,6 +45,23 @@ export function ClusterView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ClusterRegion) => r.x + MARGIN;
@@ -74,7 +76,9 @@ export function ClusterView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} cluster floorplan`}
       onClick={() => onSelect?.(null)}
@@ -113,6 +117,7 @@ export function ClusterView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={
               isFailed
                 ? "an-region region-failed"
@@ -195,5 +200,6 @@ export function ClusterView({
         REAR — NIC &amp; power
       </text>
     </svg>
+    </MapFrame>
   );
 }

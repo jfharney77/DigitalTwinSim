@@ -1,4 +1,5 @@
 import type { BoardRegion, LaptopAnatomy, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven management-map renderer: draws whatever regions the backend
 // sends, so the layout is data (anatomy.py), not code. The two bands of the
@@ -15,42 +16,12 @@ const BAND_LABEL: Record<string, string> = {
   standby: "ALWAYS ON — NEEDS ONLY POWER",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  console: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  server: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  network: { fill: "#1a2230", stroke: "#3a4a66", text: "#8aa0c0" },
-  radio: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  wwan: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  cpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  os: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  storage: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  panel: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  me: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  flash: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  supply: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  battery: { fill: "#22261a", stroke: "#56603a", text: "#a3b06a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["console", "server", "network", "radio", "wwan", "cpu", "memory", "os", "storage", "panel", "me", "flash", "power", "supply", "battery"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  console: "#2f3a4a",
-  server: "#2e3370",
-  network: "#2a3a55",
-  radio: "#1d4555",
-  wwan: "#4a2a4a",
-  cpu: "#4a3d18",
-  memory: "#3a2a4a",
-  os: "#24425e",
-  storage: "#4a3018",
-  panel: "#3a3355",
-  me: "#24452e",
-  flash: "#1f4a33",
-  power: "#4a2a24",
-  supply: "#1d4a45",
-  battery: "#3a4226",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const PATH_COLOR = { "in-band": "#7ab8f0", "out-of-band": "#5fe0a0" } as const;
 
@@ -95,7 +66,7 @@ export function PathView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   pathId,
 }: {
@@ -112,6 +83,23 @@ export function PathView({
   // The management path in use at this step (an id in anatomy.paths).
   pathId?: string | null;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: BoardRegion) => r.x + MARGIN;
@@ -130,7 +118,9 @@ export function PathView({
   const pts = path ? pathPoints(anatomy.regions, path.hops) : [];
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} management map`}
       onClick={() => onSelect?.(null)}
@@ -202,6 +192,7 @@ export function PathView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -292,5 +283,6 @@ export function PathView({
         RIGHT — the laptop: host band over always-on band
       </text>
     </svg>
+    </MapFrame>
   );
 }

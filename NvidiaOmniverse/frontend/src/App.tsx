@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchCompose, fetchTour } from "./api";
-import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { StageView } from "./components/StageView";
 import { ComposeControls } from "./components/ComposeControls";
 import { ComposeCounters } from "./components/ComposeCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { ComposeState, RegionKind, StageAnatomy } from "./types";
+import type { ComposeState, StageAnatomy } from "./types";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 8; // cap how long the UI lingers on a slow stage (pacing only)
 // The trace's cycle cost is the number of layer sites the resolver consulted
@@ -78,6 +82,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<StageAnatomy | null>(null);
   const [trace, setTrace] = useState<ComposeState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -118,6 +123,7 @@ export function App() {
       .then(([an, cl]) => {
         setAnatomy(an);
         setTrace(cl.trace);
+        setViz(cl.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(cl.trace);
@@ -213,9 +219,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -259,6 +262,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -381,6 +385,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Files are stacked strongest first, and each one that has an
@@ -409,6 +422,8 @@ export function App() {
               onReset={reset}
             />
             <ComposeCounters
+              viz={viz}
+              trace={trace}
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
@@ -420,19 +435,12 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Parts of the map</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                  title="Parts of the map"
+                />
               </section>
             )}
           </aside>

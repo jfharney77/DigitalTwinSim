@@ -1,4 +1,5 @@
 import type { ObjectAnatomy, ObjectRegion, PathLink, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven object-path renderer: draws whatever regions and links the
 // backend sends, so a bigger cluster is data (anatomy.py), not code. The
@@ -8,30 +9,12 @@ import type { ObjectAnatomy, ObjectRegion, PathLink, RegionKind } from "../types
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  client: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  api: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  router: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  namespace: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  erasure: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  datanode: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  search: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  management: { fill: "#161c2a", stroke: "#2b3950", text: "#6b7c94" },
-  ghost: { fill: "#0d1420", stroke: "#4a5a72", text: "#6b7c94" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["client", "api", "router", "namespace", "erasure", "datanode", "search", "management", "ghost"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  client: "#4a3d18",
-  api: "#1d3a66",
-  router: "#3a3355",
-  namespace: "#2e3370",
-  erasure: "#1d4555",
-  datanode: "#24452e",
-  search: "#1d4a45",
-  management: "#1f2a40",
-  ghost: "#2a2233",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const LINK_LIT: Record<PathLink["kind"], string> = {
   request: "#c9a94f",
@@ -57,7 +40,7 @@ export function ObjectPathView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: ObjectAnatomy;
@@ -72,6 +55,23 @@ export function ObjectPathView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ObjectRegion) => r.x + MARGIN;
@@ -131,6 +131,7 @@ export function ObjectPathView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -190,9 +191,10 @@ export function ObjectPathView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: object-path map`}
       onClick={() => onSelect?.(null)}
     >
@@ -249,5 +251,6 @@ export function ObjectPathView({
         ANY NUMBER OF NODES
       </text>
     </svg>
+    </MapFrame>
   );
 }

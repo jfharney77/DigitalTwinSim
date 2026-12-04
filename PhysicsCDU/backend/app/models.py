@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 
 # --- Constants (served to the UI so there is no second copy) -------------
@@ -173,6 +174,9 @@ class SimResponse(CamelModel):
     trace: list[SimState]
     log: list[LogEntry]
     summary: Summary
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow and TraceCharts components draw.
+    viz: Viz | None = None
 
 
 # --- Loop map (the anatomy of a cooling loop) ------------------------------

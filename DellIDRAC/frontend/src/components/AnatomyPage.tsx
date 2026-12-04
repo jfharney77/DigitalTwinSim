@@ -3,6 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { BlockView } from "./BlockView";
 import type { Photo, RegionKind, SubsystemMap } from "../types";
+import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -29,17 +30,6 @@ const KIND_LABEL: Record<RegionKind, string> = {
   sensor: "monitoring & thermal engine",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in BlockView.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  soc: "#2b2412",
-  memory: "#241f33",
-  network: "#12233a",
-  sideband: "#122b2b",
-  io: "#16281a",
-  power: "#2b1a1a",
-  security: "#12282e",
-  sensor: "#1a2433",
-};
 
 export function AnatomyPage() {
   const [anatomy, setAnatomy] = useState<SubsystemMap | null>(null);
@@ -70,10 +60,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this diagram actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -147,19 +133,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_SWATCH[k],
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy?.regions ?? []}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

@@ -16,6 +16,7 @@ import { FleetView } from "./components/FleetView";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { ScenarioVariants } from "./components/ScenarioVariants";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
@@ -293,6 +294,7 @@ return () => {
             : "—"}
         </span>
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       <div className="an-hero">

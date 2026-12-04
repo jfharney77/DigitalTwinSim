@@ -1,3 +1,4 @@
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 import { useMemo } from "react";
 import type { ContentProfile, PanelMap, SimState } from "../types";
 
@@ -35,6 +36,8 @@ interface Props {
 export function MonitorView({
   anatomy, state, isMiniled, dimming, selected, onSelect,
 }: Props) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const on = state?.on ?? false;
   const lit = state?.litFraction ?? 0;
   const content = state?.content ?? "mixed";
@@ -65,11 +68,13 @@ export function MonitorView({
   const glow = on ? 0.15 + 0.75 * brightness * (isMiniled && dimming ? lit : 1) : 0;
 
   return (
-    <svg viewBox={vb} className="monitor-view" role="img"
+    <MapFrame map={a11yMap}>
+    <svg {...a11yMap.svgProps} viewBox={vb} className="monitor-view tw-map"
          aria-label="Monitor front view">
       {/* Bezel */}
       {panel && (
-        <g onClick={() => onSelect(selected === "panel" ? null : "panel")}
+        <g {...a11yMap.region("panel")}
+           onClick={() => onSelect(selected === "panel" ? null : "panel")}
            style={{ cursor: "pointer" }}>
           <rect x={panel.x - 1.5} y={panel.y - 1.5}
                 width={panel.w + 3} height={panel.h + 3} rx={1.2}
@@ -131,6 +136,7 @@ export function MonitorView({
       {/* Electronics shelf */}
       {shelf.map((r) => (
         <g key={r.id}
+           {...a11yMap.region(r.id)}
            onClick={() => onSelect(selected === r.id ? null : r.id)}
            style={{ cursor: "pointer" }}>
           <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={0.8}
@@ -154,5 +160,6 @@ export function MonitorView({
         </g>
       ))}
     </svg>
+    </MapFrame>
   );
 }

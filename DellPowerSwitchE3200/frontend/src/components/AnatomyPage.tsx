@@ -3,6 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
 import type { ChassisAnatomy, Photo, RegionKind } from "../types";
+import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -29,17 +30,6 @@ const KIND_LABEL: Record<RegionKind, string> = {
   power: "power supply",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in ChassisView.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  ports: "#12233a",
-  uplink: "#122b2b",
-  poe: "#2b1a1a",
-  asic: "#2b2412",
-  cpu: "#241f33",
-  mgmt: "#12282e",
-  cooling: "#16281a",
-  power: "#1a2433",
-};
 
 export function AnatomyPage() {
   const [anatomy, setAnatomy] = useState<ChassisAnatomy | null>(null);
@@ -70,10 +60,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this chassis actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -147,19 +133,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_SWATCH[k],
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy?.regions ?? []}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

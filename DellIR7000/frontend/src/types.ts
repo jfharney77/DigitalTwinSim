@@ -1,3 +1,5 @@
+import type { Viz } from "@twinsim/twin-ui";
+import type { FlowPathData } from "@twinsim/twin-ui";
 // Wire types for the IR7000 + PowerCool visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -53,6 +55,8 @@ export interface RackAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where coolant, power or data travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
 }
 
 export type ThermalPhase =
@@ -89,6 +93,7 @@ export interface PageCopy {
 
 export interface ThermalResponse {
   trace: ThermalState[];
+  viz?: Viz | null;
   pageCopy?: PageCopy | null;
 }
 

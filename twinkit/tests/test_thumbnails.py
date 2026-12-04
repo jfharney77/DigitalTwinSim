@@ -96,3 +96,16 @@ def test_kind_families_cover_the_palette_and_stay_stable():
         "idrac": "management", "tpm": "security", "upscaled": "other", "ups": "power",
     }.items():
         assert g.family(kind) == want, kind
+
+
+def test_every_frontend_page_carries_current_link_preview_tags():
+    """og:title, og:description and og:image in each index.html, from components.json."""
+    run = subprocess.run(
+        [sys.executable, "scripts/gen_og_tags.py", "--check"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+    for c in _with_frontend():
+        html = (ROOT / c["directory"] / "frontend" / "index.html").read_text(encoding="utf-8")
+        assert html.count('property="og:image"') == 1, c["name"]
+        assert html.count('property="og:title"') == 1, c["name"]

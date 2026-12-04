@@ -1,4 +1,5 @@
 import type { LaptopAnatomy, BoardRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven service-view renderer: draws whatever regions the backend
 // sends, so the laptop is data (anatomy.py), not code — same principle as the
@@ -9,32 +10,12 @@ import type { LaptopAnatomy, BoardRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  cpu: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  connector: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  memory: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  gpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  gpumemory: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  storage: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  battery: { fill: "#1f2630", stroke: "#4a5a6e", text: "#9fb0c4" },
-  cover: { fill: "#1a2230", stroke: "#3a4a5e", text: "#8fa3bd" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["cpu", "connector", "memory", "gpu", "gpumemory", "storage", "power", "cooling", "battery", "cover"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  cpu: "#3a3355",
-  connector: "#1d4555",
-  memory: "#2e3370",
-  gpu: "#4a3d18",
-  gpumemory: "#4a3d18",
-  storage: "#24452e",
-  power: "#4a2a24",
-  cooling: "#1d4a45",
-  battery: "#2e3a48",
-  cover: "#2a3648",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // The mainboard, derived from the data: the bounding box of every soldered
 // part, which by construction (and by test) contains the module too.
@@ -55,7 +36,7 @@ export function BoardView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   memoryOut,
 }: {
@@ -73,6 +54,23 @@ export function BoardView({
   // True while the trace has no module installed: the slot is drawn empty.
   memoryOut?: boolean;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: BoardRegion) => r.x + MARGIN;
@@ -87,7 +85,9 @@ export function BoardView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} service view`}
       onClick={() => onSelect?.(null)}
@@ -147,6 +147,7 @@ export function BoardView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -229,5 +230,6 @@ export function BoardView({
         LPCAMM2 — the memory unscrews
       </text>
     </svg>
+    </MapFrame>
   );
 }

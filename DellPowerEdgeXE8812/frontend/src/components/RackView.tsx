@@ -1,4 +1,5 @@
 import type { RackAnatomy, RackRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven rack-elevation renderer: draws whatever regions the backend
 // sends, so a different rack is data (anatomy.py), not code: the same
@@ -8,34 +9,12 @@ import type { RackAnatomy, RackRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  gpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  cpu: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  nvlink: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  network: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  coldplate: { fill: "#10283a", stroke: "#2e5f80", text: "#5aa6d6" },
-  sensor: { fill: "#1f2630", stroke: "#46556a", text: "#8a9bb0" },
-  manifold: { fill: "#0f2a36", stroke: "#2e6070", text: "#4fb0c9" },
-  cdu: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  facility: { fill: "#12232e", stroke: "#2e4c66", text: "#5a8fc9" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["gpu", "cpu", "nvlink", "network", "coldplate", "sensor", "manifold", "cdu", "facility", "power", "management"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  gpu: "#4a3d18",
-  cpu: "#3a3355",
-  nvlink: "#2e3370",
-  network: "#24452e",
-  coldplate: "#15466a",
-  sensor: "#2f3a48",
-  manifold: "#16485a",
-  cdu: "#1d4a45",
-  facility: "#1d3a55",
-  power: "#4a2a24",
-  management: "#1d4555",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function RackView({
   anatomy,
@@ -43,7 +22,7 @@ export function RackView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: RackAnatomy;
@@ -58,6 +37,23 @@ export function RackView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: RackRegion) => r.x + MARGIN;
@@ -71,7 +67,9 @@ export function RackView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} rack elevation`}
       onClick={() => onSelect?.(null)}
@@ -107,6 +105,7 @@ export function RackView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -176,5 +175,6 @@ export function RackView({
         RETURN — every watt out, right
       </text>
     </svg>
+    </MapFrame>
   );
 }

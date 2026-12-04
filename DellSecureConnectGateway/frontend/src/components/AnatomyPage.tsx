@@ -3,6 +3,8 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { PathView } from "./PathView";
 import type { Photo, GatewayMap, RegionKind } from "../types";
+import { kindSwatches } from "@twinsim/twin-ui";
+import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -39,27 +41,27 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   agent: "Dell support engineer",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in PathView.
-export const KIND_SWATCH: Record<RegionKind, string> = {
-  admin: "#2e1a2e",
-  policy: "#2b1d12",
-  bmc: "#12282e",
-  device: "#1f2630",
-  policycache: "#2b2412",
-  audit: "#241a2e",
-  listener: "#1a2230",
-  collector: "#1a2230",
-  comms: "#1a2a3a",
-  remote: "#1c1f3f",
-  firewall: "#2b1a1a",
-  ingest: "#122b2b",
-  casework: "#152a1f",
-  broker: "#241f33",
-  logistics: "#2b2412",
-  relay: "#1c1f3f",
-  portal: "#1f2630",
-  agent: "#2e1a2e",
-};
+// Swatches for the legend: the shared palette, by kind family, as in PathView.
+export const KIND_SWATCH = kindSwatches<RegionKind>([
+  "admin",
+  "policy",
+  "bmc",
+  "device",
+  "policycache",
+  "audit",
+  "listener",
+  "collector",
+  "comms",
+  "remote",
+  "firewall",
+  "ingest",
+  "casework",
+  "broker",
+  "logistics",
+  "relay",
+  "portal",
+  "agent",
+]);
 
 export function AnatomyPage() {
   const [anatomy, setAnatomy] = useState<GatewayMap | null>(null);
@@ -90,10 +92,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this map actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -172,19 +170,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_SWATCH[k],
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy?.regions ?? []}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

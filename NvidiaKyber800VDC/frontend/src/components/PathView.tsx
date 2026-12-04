@@ -1,4 +1,5 @@
 import type { PathAnatomy, PathRegion, RegionKind, Zone } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven power-path renderer: draws whatever regions the backend sends,
 // so a different path is data (anatomy.py), not code. Zone outlines are
@@ -8,34 +9,12 @@ import type { PathAnatomy, PathRegion, RegionKind, Zone } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  grid: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  acdc: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  protection: { fill: "#1f2630", stroke: "#46556a", text: "#8a9bb0" },
-  busway: { fill: "#10283a", stroke: "#2e5f80", text: "#5aa6d6" },
-  storage: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  feed: { fill: "#12232e", stroke: "#2e4c66", text: "#5a8fc9" },
-  busbar: { fill: "#15466a", stroke: "#5aa6d6", text: "#5aa6d6" },
-  dcdc: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  vrm: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  load: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  ghost: { fill: "#0d1420", stroke: "#5a6b82", text: "#5a6b82" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["grid", "acdc", "protection", "busway", "storage", "feed", "busbar", "dcdc", "vrm", "load", "ghost"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying power in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  grid: "#4a2a24",
-  acdc: "#4a3d18",
-  protection: "#2f3a48",
-  busway: "#15466a",
-  storage: "#1d4a45",
-  feed: "#1d3a55",
-  busbar: "#2a7ab5",
-  dcdc: "#2e3370",
-  vrm: "#3a3355",
-  load: "#24452e",
-  ghost: "#0d1420",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const ZONE_LABEL: Record<Zone, string> = {
   facility: "FACILITY",
@@ -68,8 +47,10 @@ export function PathView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
+  overlay,
+  captions,
 }: {
   anatomy: PathAnatomy;
   active?: Set<string>;
@@ -82,7 +63,29 @@ export function PathView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
+  // The two orientation captions under the map. The compare view passes the
+  // counterfactual's; without them the map prints its own, as before.
+  captions?: string[];
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   // A camera box maps to the same framing scaled down, so the whole-map box
@@ -147,6 +150,7 @@ export function PathView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         onClick={(e) => {
           e.stopPropagation();
@@ -217,7 +221,9 @@ export function PathView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} power path`}
       onClick={() => onSelect?.(null)}
@@ -273,9 +279,10 @@ export function PathView({
         />
       ))}
       {anatomy.regions.filter((r) => r.kind !== "ghost").map(drawRegion)}
+      {overlay}
       {/* Orientation: the megawatt travels left to right. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
-        GRID — AC in
+        {captions?.[0] ?? "GRID — AC in"}
       </text>
       <text
         x={W - MARGIN}
@@ -285,8 +292,9 @@ export function PathView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        dashed = the 54 V design, not here · GPU — under one volt
+        {captions?.[1] ?? "dashed = the 54 V design, not here · GPU — under one volt"}
       </text>
     </svg>
+    </MapFrame>
   );
 }

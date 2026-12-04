@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the DRIVE Hyperion visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -106,6 +107,7 @@ export interface DriveState {
 
 export interface DriveResponse {
   trace: DriveState[];
+  viz?: Viz | null;
   // Leveled landing prose (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

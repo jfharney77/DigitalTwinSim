@@ -1,3 +1,5 @@
+import type { Viz } from "@twinsim/twin-ui";
+import type { FlowPathData } from "@twinsim/twin-ui";
 // Wire types for the NVIDIA 800 VDC / Kyber visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -62,6 +64,8 @@ export interface PathAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where coolant, power or data travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
 }
 
 export type StageKind = "transform" | "acdc" | "dcac" | "dcdc" | "conductor";
@@ -137,6 +141,7 @@ export interface Arithmetic {
 
 export interface PowerPathResponse {
   trace: PowerPathState[];
+  viz?: Viz | null;
   ledger: LedgerRow[];
   cfLedger: LedgerRow[];
   arithmetic: Arithmetic | null;
@@ -175,4 +180,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/counterfactual: the other machine as a map, for the side-by-side
+// view. Same regions in the same places, roles swapped.
+export interface Counterfactual {
+  baseTitle: string;
+  title: string;
+  note: string;
+  captions: string[];
+  anatomy: PathAnatomy;
+  litWith: Record<string, string[]>;
 }

@@ -1,4 +1,5 @@
 import type { TowerAnatomy, TowerRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven renderer for the tower and its surroundings: draws whatever
 // regions the backend sends, so a different server is data (anatomy.py), not
@@ -11,36 +12,12 @@ import type { TowerAnatomy, TowerRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  room: { fill: "#141c26", stroke: "#2c3a4d", text: "#7f93ad" },
-  outlet: { fill: "#33301a", stroke: "#7a7030", text: "#d6c860" },
-  storage: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  raid: { fill: "#1f2a2e", stroke: "#3f5a66", text: "#7aa5b5" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  cpu: { fill: "#2b1f14", stroke: "#6b4a2b", text: "#e0a868" },
-  memory: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  network: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  expansion: { fill: "#1a2233", stroke: "#3a4a6b", text: "#7a90c0" },
-  boot: { fill: "#2a1f2e", stroke: "#5a4066", text: "#b07ac0" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["room", "outlet", "storage", "raid", "cooling", "cpu", "memory", "power", "management", "network", "expansion", "boot"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  room: "#1f2f44",
-  outlet: "#575020",
-  storage: "#3a2a4a",
-  raid: "#2f454d",
-  cooling: "#1d4a45",
-  cpu: "#4a3318",
-  memory: "#3a3355",
-  power: "#4a2a24",
-  management: "#1d4555",
-  network: "#24452e",
-  expansion: "#283655",
-  boot: "#45304a",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // The kinds that are the building, not the server.
 const BUILDING_KINDS: RegionKind[] = ["room", "outlet"];
@@ -52,7 +29,7 @@ export function TowerView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: TowerAnatomy;
@@ -67,6 +44,23 @@ export function TowerView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: TowerRegion) => r.x + MARGIN;
@@ -106,7 +100,9 @@ export function TowerView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} side view`}
       onClick={() => onSelect?.(null)}
@@ -200,6 +196,7 @@ export function TowerView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -269,5 +266,6 @@ export function TowerView({
         REAR — supplies, ports, room air out, wall socket
       </text>
     </svg>
+    </MapFrame>
   );
 }

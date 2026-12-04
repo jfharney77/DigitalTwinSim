@@ -1,4 +1,5 @@
 import type { Block, RegionKind, SubsystemMap } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven subsystem block-diagram renderer: draws whatever blocks the
 // backend sends, so a new controller is data (anatomy.py), not code — same
@@ -7,28 +8,12 @@ import type { Block, RegionKind, SubsystemMap } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  soc: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  memory: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  network: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  sideband: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  io: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  security: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  sensor: { fill: "#1a2433", stroke: "#2b3a4f", text: "#8a9bb5" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["soc", "memory", "network", "sideband", "io", "power", "security", "sensor"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for blocks currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  soc: "#4a3d18",
-  memory: "#3a3355",
-  network: "#1d3a66",
-  sideband: "#1d4a45",
-  io: "#24452e",
-  power: "#4a2a24",
-  security: "#1d4555",
-  sensor: "#2b3a54",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // A failed block: dark red under a dashed stroke in the error token.
 const FAILED_FILL = "#3a1216";
@@ -41,7 +26,7 @@ export function BlockView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: SubsystemMap;
@@ -59,6 +44,23 @@ export function BlockView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   // Block coords are diagram-relative; shift them inside the outline.
@@ -74,7 +76,9 @@ export function BlockView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} subsystem block diagram`}
       onClick={() => onSelect?.(null)}
@@ -114,6 +118,7 @@ export function BlockView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={
               (isActive ? "an-region region-active" : "an-region") +
               (isFailed ? " region-failed" : "")
@@ -218,5 +223,6 @@ export function BlockView({
         OUTSIDE — network &amp; console
       </text>
     </svg>
+    </MapFrame>
   );
 }

@@ -1,4 +1,5 @@
 import type { FabricAnatomy, FabricRegion, LinkStatus, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven topology renderer: draws whatever regions the backend sends,
 // so a bigger or different fabric is data (anatomy.py), not code — same
@@ -7,26 +8,12 @@ import type { FabricAnatomy, FabricRegion, LinkStatus, RegionKind } from "../typ
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  spine: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  leaf: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  endpoint: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  optics: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  telemetry: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["spine", "leaf", "endpoint", "optics", "telemetry", "cooling", "management"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  spine: "#2e3370",
-  leaf: "#1d3a66",
-  endpoint: "#4a3d18",
-  optics: "#3a3355",
-  telemetry: "#24452e",
-  cooling: "#1d4a45",
-  management: "#1d4555",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function FabricView({
   anatomy,
@@ -34,10 +21,11 @@ export function FabricView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   sick,
   hot,
+  overlay,
 }: {
   // The saturated leaf-spine link ("<leaf id>:<spine id>") and its load, drawn
   // in amber so the busiest-link number has a place on the map.
@@ -64,7 +52,26 @@ export function FabricView({
   // them the view draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: FabricRegion) => r.x + MARGIN;
@@ -111,7 +118,9 @@ export function FabricView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} topology`}
       onClick={() => onSelect?.(null)}
@@ -176,6 +185,7 @@ export function FabricView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             style={
               look
@@ -290,6 +300,7 @@ export function FabricView({
         </g>
       )}
 
+      {overlay}
       {/* Orientation: the two-hop path, top to bottom. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         SPINE ↑ — every leaf reaches every spine
@@ -305,5 +316,6 @@ export function FabricView({
         GPU RACKS ↓ — any pair, two hops
       </text>
     </svg>
+    </MapFrame>
   );
 }

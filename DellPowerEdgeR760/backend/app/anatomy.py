@@ -705,3 +705,29 @@ ANATOMY = ChassisAnatomy(
     ],
     photo=P_R760_INTERIOR,
 )
+
+
+# --- Isometric view (future_enhancements/15) -------------------------------
+# ``z`` is how far a part's underside sits above the chassis floor and
+# ``height`` how tall it is drawn, both in this map's own units. They exist
+# so the optional isometric view can extrude and explode the floorplan.
+# ILLUSTRATIVE, not measured: no Dell drawing was read for these. They only
+# keep the order right (drive bay and fans fill the 2U height, heatsinks
+# stand above DIMMs, risers carry their cards above the rear of the board).
+# The view says so wherever it is shown.
+_DEPTH: dict[str, tuple[float, float]] = {
+    "backplane": (0, 11), "perc": (0, 2), "board": (0, 1), "battery": (0, 1.5),
+    "idrac": (0, 1.2), "boss": (0, 3), "ocp": (0, 2.5), "pdb": (0, 2),
+    "psu1": (0, 5), "psu2": (0, 5),
+    "cpu1": (1, 6), "cpu2": (1, 6),
+    "riser1": (5, 6), "riser2": (5, 6),
+}
+_DEPTH_BY_KIND: dict[str, tuple[float, float]] = {"cooling": (0, 10), "memory": (1, 4)}
+
+
+def _with_depth(region):
+    z, height = _DEPTH.get(region.id) or _DEPTH_BY_KIND[region.kind]
+    return region.model_copy(update={"z": z, "height": height})
+
+
+ANATOMY = ANATOMY.model_copy(update={"regions": [_with_depth(r) for r in ANATOMY.regions]})

@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `scripts/gen_thumbnails.py` writes `frontend/public/thumb.svg` for all 109 components with a frontend (`--check`, each under 4 kB) and `components.json` references them. `scripts/gen_og_tags.py` writes `og:title`, `og:description` and `og:image` into every `index.html`. The 1200×630 PNG is drawn by `scripts/gen_og_images.mjs` when the site is built and is not committed; the tag's path is relative unless `SITE_BASE_URL` is set, and some crawlers need it absolute.
 
 ## Problem
 

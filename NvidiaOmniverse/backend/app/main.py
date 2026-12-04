@@ -21,6 +21,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, StageAnatomy, ComposeResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Omniverse Inside",
@@ -36,7 +37,7 @@ def get_anatomy(level: int = Level) -> StageAnatomy:
 
 @app.get("/api/compose", response_model=ComposeResponse)
 def get_compose(level: int = Level) -> ComposeResponse:
-    return leveled(ComposeResponse(trace=simulate()), level)
+    return leveled(ComposeResponse(trace=simulate(), viz=VIZ), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

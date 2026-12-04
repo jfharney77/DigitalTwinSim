@@ -1,4 +1,5 @@
 import type { PlatformMap, PlatformRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven architecture-diagram renderer: draws whatever regions the
 // backend sends, so the platform layout is data (anatomy.py), not code — same
@@ -8,28 +9,12 @@ import type { PlatformMap, PlatformRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // diagram outline padding, in the map's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  source: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  gateway: { fill: "#0f2a30", stroke: "#2f7f8a", text: "#4fd6df" },
-  ingest: { fill: "#16203a", stroke: "#3a4a8a", text: "#6f8fff" },
-  analytics: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  security: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  insight: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  assistant: { fill: "#1f1a33", stroke: "#5a4fc9", text: "#9f8fff" },
-  action: { fill: "#22290f", stroke: "#5a662b", text: "#a4c94f" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["source", "gateway", "ingest", "analytics", "security", "insight", "assistant", "action"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently doing work in the pipeline.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  source: "#1d3a66",
-  gateway: "#17454e",
-  ingest: "#22305a",
-  analytics: "#4a3d18",
-  security: "#4a2a24",
-  insight: "#24452e",
-  assistant: "#322a5a",
-  action: "#3a451a",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // A failing region: the stroke and cross use the skin's error token; the fill
 // and label are its dark-panel tints, since the token itself is too dark to
@@ -44,7 +29,7 @@ export function PlatformView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: PlatformMap;
@@ -63,6 +48,23 @@ export function PlatformView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   // Region coords are diagram-relative; shift them inside the outline.
@@ -93,7 +95,9 @@ export function PlatformView({
       : null;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} architecture diagram`}
       onClick={() => onSelect?.(null)}
@@ -133,6 +137,7 @@ export function PlatformView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={
               "an-region" +
               (isActive ? " region-active" : "") +
@@ -264,5 +269,6 @@ export function PlatformView({
         INSIGHTS &amp; ACTIONS OUT
       </text>
     </svg>
+    </MapFrame>
   );
 }

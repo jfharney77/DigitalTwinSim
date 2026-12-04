@@ -4,6 +4,10 @@
 #   scripts/smoke.sh GPU              start GPU's backend + frontend, run e2e/smoke.spec.ts, stop both
 #   scripts/smoke.sh GPU --keep       leave both servers running afterwards (Ctrl-C / kill to stop)
 #   scripts/smoke.sh GPU -- --grep tour   pass anything after `--` straight to `playwright test`
+#   scripts/smoke.sh GPU --dark       the same run with the page chrome in its dark theme (SMOKE_COLOR_SCHEME=dark)
+#   scripts/smoke.sh GPU --mobile     the same run on a 390x844 touch phone (SMOKE_VIEWPORT=mobile): no route may
+#                                     scroll sideways, and the playback control is tapped and must be 44 px
+#   scripts/smoke.sh GPU --keyboard   run e2e/keyboard.spec.ts instead: the map by keyboard alone, and the reader's camera
 #   scripts/smoke.sh --all            every reference/built/partial component, one at a time, then a table
 #
 # SMOKE_BACKEND_PORT / SMOKE_FRONTEND_PORT override the registry ports for a
@@ -62,12 +66,15 @@ wait_http() {  # wait_http <url> <pid> <seconds>
 }
 
 smoke_one() {  # smoke_one <name> [--keep] [-- <playwright args>]; returns the spec's exit code
-  local name dir bport fport keep="" out backend_pid="" frontend_pid="" rc
+  local name dir bport fport keep="" out backend_pid="" frontend_pid="" rc variant=""
   local -a pw_args=()
   local want="$1"; shift
   while [ $# -gt 0 ]; do
     case "$1" in
       --keep) keep="--keep"; shift ;;
+      --dark) export SMOKE_COLOR_SCHEME=dark; variant="${variant}-dark"; shift ;;
+      --mobile) export SMOKE_VIEWPORT=mobile; variant="${variant}-mobile"; shift ;;
+      --keyboard) export SMOKE_SPEC=keyboard.spec.ts; variant="${variant}-keyboard"; shift ;;
       --) shift; pw_args=("$@"); break ;;
       *) echo "unknown argument: $1 (extra playwright args go after --)"; return 2 ;;
     esac
@@ -141,8 +148,11 @@ smoke_one() {  # smoke_one <name> [--keep] [-- <playwright args>]; returns the s
   fi
 
   echo "[$name] backend :$bport  frontend :$fport  — running smoke spec"
+  # A --dark or --mobile run keeps its screenshots and traces beside, not on
+  # top of, the plain run's.
   (cd "$REPO" && COMPONENT="$name" BASE_URL="http://127.0.0.1:$fport" \
-    SMOKE_OUTPUT="${SMOKE_OUTPUT:-$REPO/e2e/test-results/$name}" \
+    SMOKE_ARTIFACTS="${SMOKE_ARTIFACTS:-$out${variant:+/${variant#-}}}" \
+    SMOKE_OUTPUT="${SMOKE_OUTPUT:-$REPO/e2e/test-results/$name$variant}" \
     npx playwright test -c e2e/playwright.config.ts "${pw_args[@]}")
   rc=$?
 
@@ -158,12 +168,13 @@ smoke_one() {  # smoke_one <name> [--keep] [-- <playwright args>]; returns the s
 
 case "${1:-}" in
   ""|-h|--help)
-    sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
   --all)
     declare -a names results
     fails=0
+    shift
     for n in $(runnable); do
-      smoke_one "$n"; rc=$?
+      smoke_one "$n" "$@"; rc=$?
       case $rc in
         0) r="pass" ;;
         3) r="no manifest" ;;

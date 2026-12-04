@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DpuAnatomy, TenantResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA BlueField-3 DPU Inside",
@@ -31,6 +32,7 @@ def get_tenant(level: int = Level) -> TenantResponse:
     return leveled(
         TenantResponse(
             trace=simulate(),
+            viz=VIZ,
             modes=mode_rows(),
             host_cores=HOST_CORES,
             dpu_arm_cores=DPU_ARM_CORES,

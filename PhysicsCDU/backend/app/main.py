@@ -28,6 +28,7 @@ from .models import (
 )
 from .presets import CONFIG_PRESETS, EXPLAINS, GUIDED_SCENARIOS, WORKLOAD_PRESETS
 from .validation import validate
+from .viz import VIZ
 
 app = make_app(
     title="PowerCool CDU Physics Simulator",
@@ -79,6 +80,7 @@ def _run(scenario: Scenario, level: int = 3) -> SimResponse:
         trace=trace,
         log=log,
         summary=summary,
+        viz=VIZ,
     )
 
 

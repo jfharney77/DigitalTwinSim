@@ -21,6 +21,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "peripheral",  # the mouse: switch, microcontroller, USB report
@@ -173,6 +174,9 @@ class ModeRow(CamelModel):
 
 class ClickResponse(CamelModel):
     trace: list[ClickState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     end_to_end_ms: float
     cf_end_to_end_ms: float
     saved_ms: float

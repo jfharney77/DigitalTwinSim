@@ -29,6 +29,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "runtime",    # what reads the composed stage: a Kit app or the libraries
@@ -209,6 +210,9 @@ class ComposeState(CamelModel):
 
 class ComposeResponse(CamelModel):
     trace: list[ComposeState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

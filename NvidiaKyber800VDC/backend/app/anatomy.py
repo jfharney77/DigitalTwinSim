@@ -482,3 +482,59 @@ PATH_INTRO = L(
         "exactly. Illustrative efficiencies; announced product."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The megawatt's route, for the moving markers on the power-path page. The
+# lines run block to block along ``power_path`` above, edge to edge, the way
+# the map already draws its connectors. The rates are never stated here:
+# they are the trace's ``grid_watts``, ``busbar_amps`` and
+# ``delivered_watts``. The dashed 54 V parts carry no path: nothing flows in
+# a design that is not here.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+
+
+def _hop(a, b) -> list[tuple[float, float]]:
+    """Where a line leaves block ``a`` and enters block ``b``."""
+    y_lo, y_hi = max(a.y, b.y), min(a.y + a.h, b.y + b.h)
+    if y_lo <= y_hi and a.x + a.w <= b.x:
+        y = (y_lo + y_hi) / 2
+        return [(a.x + a.w, y), (b.x, y)]
+    x_lo, x_hi = max(a.x, b.x), min(a.x + a.w, b.x + b.w)
+    if x_lo <= x_hi:
+        x = (x_lo + x_hi) / 2
+        return [(x, a.y + a.h), (x, b.y)] if a.y < b.y else [(x, a.y), (x, b.y + b.h)]
+    return [(a.x + a.w / 2, a.y + a.h / 2), (b.x + b.w / 2, b.y + b.h / 2)]
+
+
+def _route(ids: list[str]) -> list[tuple[float, float]]:
+    """Centre of the first block, each hop, centre of the last block."""
+    blocks = [_R[i] for i in ids]
+    first, last = blocks[0], blocks[-1]
+    points = [(first.x + first.w / 2, first.y + first.h / 2)]
+    for a, b in zip(blocks, blocks[1:]):
+        points += _hop(a, b)
+    points.append((last.x + last.w / 2, last.y + last.h / 2))
+    # Blocks that touch give the same point twice; a path has no such step.
+    return [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
+
+
+_PATH = ANATOMY.power_path
+_FEED, _DCDC = _PATH.index("rack-feed"), _PATH.index("dcdc")
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="grid-to-rack", kind="power", label="Grid to the rack feed",
+        rate_field="grid_watts", unit="W", points=_route(_PATH[: _FEED + 1]),
+    ),
+    FlowPath(
+        id="rack-busbar", kind="power", label="Rack busbar at 800 V",
+        rate_field="busbar_amps", unit="A", points=_route(_PATH[_FEED : _DCDC + 1]),
+    ),
+    FlowPath(
+        id="to-the-gpus", kind="power", label="Delivered to the GPUs",
+        rate_field="delivered_watts", unit="W", points=_route(_PATH[_DCDC:]),
+    ),
+]})

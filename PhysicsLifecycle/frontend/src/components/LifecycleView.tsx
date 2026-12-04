@@ -1,4 +1,5 @@
 import type { MapRegion, LifecycleMap, SimState } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // The product architecture diagram, painted by LOAD (0–100%+) rather
 // than temperature: blue idle → green working → yellow busy → red
@@ -45,13 +46,17 @@ export function LifecycleView({
   selected?: string | null;
   onSelect?: (id: string | null) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: MapRegion) => r.x + MARGIN;
   const ry = (r: MapRegion) => r.y + MARGIN;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H + 10}`}
       aria-label={`${anatomy.name} load map`}
       onClick={() => onSelect?.(null)}
@@ -71,6 +76,7 @@ export function LifecycleView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className="an-region"
             onClick={(e) => {
               e.stopPropagation();
@@ -134,5 +140,6 @@ export function LifecycleView({
         </text>
       </g>
     </svg>
+    </MapFrame>
   );
 }

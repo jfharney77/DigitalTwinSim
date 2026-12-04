@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `FlowLayer` and `FlowLegend` in `packages/twin-ui/src/components/flowpath/` draw CSS `stroke-dashoffset` markers along an anatomy's optional `flowPaths` (`twinkit/flow.py`), with speed and spacing read from a trace field. Adopted on three twins: `DellIR7000` (coolant, power), `DellPowerSwitchSN6000` (data) and `NvidiaKyber800VDC` (power); `e2e/run_check.sh flowpath <Twin>` runs both acceptance checks. No other twin has flow paths yet, and the tour stage does not draw them.
 
 ## Problem
 

@@ -4,6 +4,7 @@ import type {
   StageAnatomy,
   StageRegion,
 } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven composition map: draws whatever regions the backend sends, so
 // a different stage is data (anatomy.py), not code — same principle as the
@@ -25,28 +26,12 @@ import type {
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  runtime: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  tool: { fill: "#1a2030", stroke: "#3a4566", text: "#7b8bb5" },
-  rootlayer: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  sublayer: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  asset: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  resolver: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  stage: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  storage: { fill: "#1d2024", stroke: "#3f464f", text: "#8793a3" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["runtime", "tool", "rootlayer", "sublayer", "asset", "resolver", "stage", "storage"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions doing work at this step.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  runtime: "#24452e",
-  tool: "#2c3550",
-  rootlayer: "#4a3d18",
-  sublayer: "#2e3370",
-  asset: "#1d4555",
-  resolver: "#3a3355",
-  stage: "#1d3a66",
-  storage: "#2c3138",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const FILE_KINDS: RegionKind[] = ["rootlayer", "sublayer", "asset"];
 
@@ -60,7 +45,7 @@ export function StageView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   state,
 }: {
@@ -78,6 +63,23 @@ export function StageView({
   // A trace step: when given, files carry their status and their opinion.
   state?: ComposeState | null;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: StageRegion) => r.x + MARGIN;
@@ -134,9 +136,10 @@ export function StageView({
     : null;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} composition map`}
       onClick={() => onSelect?.(null)}
     >
@@ -258,6 +261,7 @@ export function StageView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             opacity={look ? undefined : baseOpacity}
             style={
@@ -409,5 +413,6 @@ export function StageView({
         HIGHER IN THE STACK IS STRONGER ↑
       </text>
     </svg>
+    </MapFrame>
   );
 }

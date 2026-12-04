@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-03, by a different route — `scripts/gen_posters.py` writes one self-contained A3 page per twin from backend data (map redrawn in a print palette, the one idea, the hero counter where the trace declares one, the phases, the sources, an address and the reading level) and `scripts/posters_pdf.mjs` prints each with `page.pdf()` and fails on anything but one page or on text under 9 pt; `SITE_POSTERS=1 scripts/build_site.sh` puts them in `site/posters/`. There is no `#poster` route in the twins (109 bespoke `App.tsx` files); a twin's own page gets only a plain `@media print` stylesheet. Map labels that cannot fit at 9 pt are left off and the poster says how many.
 
 ## Problem
 

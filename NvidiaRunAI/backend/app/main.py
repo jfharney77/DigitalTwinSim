@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PoolAnatomy, ScheduleResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Run:ai Scheduling",
@@ -30,6 +31,7 @@ def get_schedule(level: int = Level) -> ScheduleResponse:
     return leveled(
         ScheduleResponse(
             trace=simulate(),
+            viz=VIZ,
             pool=POOL_INFO,
             intro_title=SCHEDULE_INTRO_TITLE,
             intro=SCHEDULE_INTRO,

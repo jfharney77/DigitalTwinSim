@@ -7,6 +7,7 @@ import type {
   ProjectState,
   RegionKind,
 } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
 // different pool is data (anatomy.py), not code. What is derived here, from
@@ -22,28 +23,12 @@ import type {
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  controlplane: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  scheduler: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  department: { fill: "#161c2a", stroke: "#2b3950", text: "#7c8da6" },
-  project: { fill: "#12233a", stroke: "#3d5a9e", text: "#8fa8e0" },
-  queue: { fill: "#0d1420", stroke: "#3a4352", text: "#8793a6" },
-  pool: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  node: { fill: "#1b1f27", stroke: "#3a4352", text: "#a6b1c2" },
-  storage: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["controlplane", "scheduler", "department", "project", "queue", "pool", "node", "storage"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  controlplane: "#2e3370",
-  scheduler: "#24452e",
-  department: "#1f2a40",
-  project: "#1d3a66",
-  queue: "#1b2535",
-  pool: "#1d4a45",
-  node: "#2b3340",
-  storage: "#4a3d18",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // One colour per project, used for its GPUs and its queue chips. Shape and
 // label carry the same information: a borrowed GPU has a dashed outline and
@@ -61,7 +46,7 @@ export function PoolView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   gpus,
   projects,
@@ -83,6 +68,23 @@ export function PoolView({
   projects?: ProjectState[];
   jobs?: JobState[];
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PoolRegion) => r.x + MARGIN;
@@ -174,6 +176,7 @@ export function PoolView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -283,9 +286,10 @@ export function PoolView({
   });
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: three project queues over one pool of four GPU nodes`}
       onClick={() => onSelect?.(null)}
     >
@@ -392,5 +396,6 @@ export function PoolView({
         SHARED ↓ — one pool, no per-project GPUs
       </text>
     </svg>
+    </MapFrame>
   );
 }

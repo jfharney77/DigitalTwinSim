@@ -14,7 +14,8 @@
   },
   "scripts": {
     "gallery": "vite --config gallery/vite.config.ts",
-    "build": "tsc --noEmit && vite build --config gallery/vite.config.ts"
+    "build": "tsc --noEmit && vite build --config gallery/vite.config.ts",
+    "test": "node --test \"test/*.test.ts\""
   },
   "peerDependencies": {
     "react": "^18.3.1",

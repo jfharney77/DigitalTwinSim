@@ -113,6 +113,13 @@
       "svg": true,
       "visible": [".tour-caption", "button:text-is('Show the photo')"],
       "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy-isometric",
+      "svg": true,
+      "visible": [".iso-switch"],
+      "play": { "click": "button:text-is('Isometric')", "watch": ".an-card", "times": 1 }
     }
   ]
 }

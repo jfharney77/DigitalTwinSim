@@ -1,0 +1,140 @@
+/* HeroCounter: the counter a twin exists to show. Chrome colours are the
+ * --dell-* tokens, so the tile follows the light and dark themes. */
+
+.tw-hero-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tw-hero-counter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--dell-surface);
+  color: var(--dell-text);
+  border: 1px solid var(--dell-border);
+  border-radius: var(--twin-radius-panel, 4px);
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Not the expected value: a heavier edge and a square corner, as well as the
+ * colour and the triangle. */
+.tw-hero-counter.is-off {
+  border: 2px solid var(--dell-error);
+  border-left-width: 8px;
+  border-radius: 0;
+  padding: 9px 11px 9px 8px;
+}
+
+.tw-hc-label {
+  font-size: 12px;
+  color: var(--dell-muted);
+  overflow-wrap: anywhere;
+}
+
+.tw-hc-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tw-hc-glyph {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: var(--dell-ok);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tw-hero-counter.is-off .tw-hc-glyph {
+  stroke: var(--dell-error);
+}
+
+.tw-hc-value {
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 500;
+  color: var(--dell-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tw-hc-expected {
+  font-size: 12px;
+  color: var(--dell-error);
+  font-weight: 500;
+}
+
+.tw-hc-cf {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+
+.tw-hc-cf-key {
+  width: 14px;
+  flex: none;
+  align-self: center;
+  border-top: 2px dashed var(--dell-muted);
+}
+
+.tw-hc-cf-value {
+  margin-left: auto;
+  color: var(--dell-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tw-hc-spark {
+  display: block;
+  width: 100%;
+  height: 26px;
+}
+
+.tw-hc-spark line,
+.tw-hc-spark path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.tw-hc-baseline {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+
+.tw-hc-line {
+  stroke: var(--viz-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.tw-hc-line.cf {
+  stroke: var(--dell-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.tw-hc-cursor {
+  stroke: var(--dell-text);
+  stroke-width: 1;
+}
+
+.tw-hc-meaning {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dell-muted);
+}
+
+.tw-hero-counter.is-off .tw-hc-meaning {
+  color: var(--dell-text);
+}

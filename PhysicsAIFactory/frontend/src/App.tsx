@@ -13,6 +13,7 @@ import { FactoryView } from "./components/FactoryView";
 import { Headline } from "./components/Headline";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { FedControl } from "./components/FedControl";
 import { fetchFedRun } from "./fed";
@@ -317,6 +318,7 @@ export function App() {
             : "—"}
         </span>
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       <div className="an-hero">

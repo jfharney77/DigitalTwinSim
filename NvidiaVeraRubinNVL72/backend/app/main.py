@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import AssembleResponse, CatalogCategory, TrayAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Vera Rubin NVL72 Compute Tray Inside",
@@ -31,6 +32,7 @@ def get_assemble(level: int = Level) -> AssembleResponse:
     return leveled(
         AssembleResponse(
             trace=simulate(),
+            viz=VIZ,
             arithmetic=arithmetic(),
             intro_title=ASSEMBLE_INTRO_TITLE,
             intro=ASSEMBLE_INTRO,

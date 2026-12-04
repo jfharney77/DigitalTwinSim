@@ -12,6 +12,7 @@ import { ChassisView } from "./components/ChassisView";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
@@ -349,6 +350,7 @@ export function App() {
             : "—"}
         </span>
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       <div className="an-hero">
@@ -455,6 +457,7 @@ export function App() {
                 type="range"
                 min={0}
                 max={Math.max(trace.length - 1, 0)}
+                aria-label="Position in the trace"
                 value={cursor}
                 onChange={(e) => {
                   setRunning(false);

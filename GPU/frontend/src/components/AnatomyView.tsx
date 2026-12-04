@@ -1,4 +1,5 @@
 import type { DieAnatomy, DieRegion, RegionKind } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // Data-driven floorplan renderer: draws whatever regions the backend sends,
 // so new dies are data (anatomy.py), not code — same principle as DieView.
@@ -61,6 +62,8 @@ export function AnatomyView({
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover: (id: string | null, cx: number, cy: number) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   // Region coords are die-relative; shift them inside the outline.
@@ -68,7 +71,9 @@ export function AnatomyView({
   const ry = (r: DieRegion) => r.y + MARGIN;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H}`}
       aria-label={`${anatomy.name} die floorplan`}
       onClick={() => onSelect(null)}
@@ -98,6 +103,7 @@ export function AnatomyView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className="an-region"
             role="button"
             tabIndex={0}
@@ -158,5 +164,6 @@ export function AnatomyView({
         );
       })}
     </svg>
+    </MapFrame>
   );
 }

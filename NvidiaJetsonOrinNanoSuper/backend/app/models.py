@@ -25,6 +25,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     # Software: what the Super update changed
@@ -197,6 +198,9 @@ class ModeState(CamelModel):
 
 class PowerModeResponse(CamelModel):
     trace: list[ModeState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     modes: list[PowerMode]
     memory_total_gb: float = camel("memoryTotalGb")
     throttle_trip_c: float = camel("throttleTripC")

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Vera Rubin NVL72 compute-tray visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -34,6 +35,9 @@ export interface TrayRegion {
   // derived from it.
   inTray: boolean;
   photo: Photo | null;
+  // Optional depth for the isometric view, in map units.
+  z?: number | null;
+  height?: number | null;
 }
 
 export type Medium = "power" | "data" | "management" | "coolant";
@@ -137,6 +141,7 @@ export interface Arithmetic {
 
 export interface AssembleResponse {
   trace: AssembleState[];
+  viz?: Viz | null;
   arithmetic: Arithmetic | null;
   // Leveled landing prose for the Assembly page (backend/app/anatomy.py).
   introTitle: string;

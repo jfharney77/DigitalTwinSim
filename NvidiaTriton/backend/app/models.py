@@ -25,6 +25,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "client",      # the applications sending inference requests
@@ -200,6 +201,9 @@ class ComparisonRow(CamelModel):
 
 class BatchResponse(CamelModel):
     trace: list[BatchState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     settings: ModelSettings
     batches: list[BatchRecord]
     comparison: list[ComparisonRow]

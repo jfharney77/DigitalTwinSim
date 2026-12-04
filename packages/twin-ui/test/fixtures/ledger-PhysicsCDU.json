@@ -1,0 +1,3642 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "heat",
+   "label": "",
+   "note": "",
+   "rows": [
+    {
+     "field": "heatRemovedKw",
+     "from": "IT heat",
+     "to": "Facility water",
+     "values": null
+    }
+   ],
+   "title": "Heat in equals heat removed",
+   "totals": [
+    {
+     "field": "itLoadKw",
+     "node": "IT heat",
+     "side": "source",
+     "values": null
+    },
+    {
+     "field": "heatRemovedKw",
+     "node": "Facility water",
+     "side": "sink",
+     "values": null
+    }
+   ],
+   "unit": "kW"
+  }
+ ],
+ "trace": [
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  },
+  {
+   "heatRemovedKw": 200.0,
+   "itLoadKw": 200.0
+  }
+ ]
+}

@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchTransfer, fetchTour } from "./api";
-import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PathView } from "./components/PathView";
 import { TransferControls } from "./components/TransferControls";
 import { TransferCounters } from "./components/TransferCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PathAnatomy, PathModel, RegionKind, TransferState } from "./types";
+import type { PathAnatomy, PathModel, TransferState } from "./types";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -71,6 +75,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<PathAnatomy | null>(null);
   const [trace, setTrace] = useState<TransferState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [arithmetic, setArithmetic] = useState<PathModel | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
@@ -110,6 +115,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setArithmetic(po.arithmetic);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
@@ -196,9 +202,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -242,6 +245,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -338,6 +342,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch the middle row. The kernel's RDMA control blocks
@@ -365,6 +378,8 @@ export function App() {
               onReset={reset}
             />
             <TransferCounters
+              viz={viz}
+              trace={trace}
               state={state}
               arithmetic={arithmetic}
               stepIndex={cursor}
@@ -377,19 +392,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

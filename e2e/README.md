@@ -65,6 +65,49 @@ scripts/smoke.sh DellPowerStore -- --grep tour
 
 All three directories are gitignored.
 
+## Dark theme and phone width
+
+Two variants of the same run, each a flag on `scripts/smoke.sh` (and on
+`scripts/smoke_static.sh`), each with its own screenshot and trace directory
+(`e2e/artifacts/<Component>/dark`, `.../mobile`):
+
+```
+scripts/smoke.sh DellPowerStore --dark      # page chrome in its dark theme
+scripts/smoke.sh DellPowerStore --mobile    # a 390x844 touch phone
+```
+
+`--dark` sets `SMOKE_COLOR_SCHEME=dark`, which emulates `prefers-color-scheme`;
+the page follows it unless a theme was chosen with the header's toggle. The
+accessibility scan's contrast check then runs against the dark tokens.
+
+`--mobile` sets `SMOKE_VIEWPORT=mobile`, which makes the config define the
+`mobile` project (390x844, touch) instead of `desktop` (1440x900). On it a
+route also fails if the page scrolls sideways (a wide table scrolling inside
+its own box is fine), and a manifest's `play` control is tapped instead of
+clicked and must be at least 44 px in both directions.
+
+## Keyboard-only and the reader's camera (`keyboard.spec.ts`)
+
+`scripts/smoke.sh <Component> --keyboard` runs `e2e/keyboard.spec.ts` instead of
+the smoke spec (it sets `SMOKE_SPEC`, which the config's `testMatch` reads). It
+uses the same `smoke.json`: the first route with a `play` block outside the tour
+names the control that advances the trace. Three tests, no manifest changes:
+
+- **Keyboard only.** Tab reaches a map region; the region is a named button and
+  its name is in the map's generated description; an arrow key moves to a
+  neighbour; Enter selects; Tab reaches the play control; Enter advances the
+  trace and the polite live region (`[data-map-live]`) says what is lit. No
+  mouse is used. A physics map has no "lit" and no live region, so there the
+  test stops at "the trace advanced".
+- **The reader's camera.** A wheel over an unfocused map does not zoom (the
+  page keeps its scroll); Ctrl+wheel does; plus, minus and arrows zoom and pan;
+  Reset and `0` return the default view box, compared as a string.
+- **Tour hand-over.** The reader zooms, opens `#tour` (the tour's camera, no
+  reader controls, reader keys ignored), leaves, and the view box is the one
+  they left, compared as a string.
+
+The camera tests skip on a map with no reader camera (the physics maps, GPU).
+
 ## What fails a route
 
 Every route is checked for:
@@ -152,3 +195,19 @@ unreachable offline, and should not be used to hide app bugs.
   `pkill -f 'smoke.sh DellPowerStore'` also matches, and kills, the shell running it.
   SIGINT sent to a background job is ignored by bash. If `smoke.sh` is killed with
   SIGKILL, its servers are left running on the component's ports.
+
+## Feature checks against a live component
+
+`e2e/run_check.sh <check> <Component> [...]` starts one component's backend
+and vite server on its registry ports (the `scripts/smoke.sh` recipe), runs
+`node e2e/<check>.check.mjs` against it and stops both by PID. Do not run it
+on a component whose smoke test is running: they use the same ports.
+
+| Check | Pilots | What it asserts |
+|---|---|---|
+| `flowpath` | `DellIR7000`, `DellPowerSwitchSN6000`, `NvidiaKyber800VDC` | Each flow path in the anatomy draws one animated marker element where its trace field is above zero and none where it is zero; more flow is never slower; under `prefers-reduced-motion` nothing on the page animates and arrowheads and a rate label show instead; the legend says speed is not a velocity. |
+| `isometric` | `DellPowerEdgeR760`, `DellPowerEdgeXE9680`, `NvidiaVeraRubinNVL72` | The anatomy page opens top-down; the isometric view's hit targets match its drawn faces at every sample point; real clicks on a top, a left and a right face select those regions; Explode lifts the upper levels with no tour; the tour draws the same view and lifts peeled layers. |
+| `compare` | `DellPowerSwitchZ9964F`, `NvidiaKyber800VDC`, `NvidiaQuantumXPhotonics` | `#compare` draws two maps; both panes show the same step after every Step and at every animation-frame sample during playback; differing regions are outlined; the trace-page toggle opens and closes it; at 390 px one map shows and the switch and a swipe change which. |
+
+Each check reads the anatomy and the trace from the API and derives its steps
+and regions from them, so a new pilot needs no change to the check.

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the XE9685L visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -105,6 +106,7 @@ export interface RackArithmetic {
 
 export interface PowerOnResponse {
   trace: PowerOnState[];
+  viz?: Viz | null;
   rack: RackArithmetic | null;
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;

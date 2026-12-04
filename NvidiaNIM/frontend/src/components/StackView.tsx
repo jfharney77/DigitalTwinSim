@@ -1,4 +1,5 @@
 import type { StackAnatomy, StackRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so
 // the layout is data (anatomy.py), not code. The container and host
@@ -16,32 +17,12 @@ const ZONE_LABEL: Record<string, string> = {
   host: "ON THE HOST",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  client: { fill: "#1a2230", stroke: "#3a4a66", text: "#8aa0c0" },
-  proxy: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  manifest: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  selector: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  downloader: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  backend: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  gpu: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  cache: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  edge: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  registry: { fill: "#16181d", stroke: "#3a3f4a", text: "#737b8a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["client", "proxy", "manifest", "selector", "downloader", "backend", "gpu", "cache", "edge", "registry"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  client: "#2a3a55",
-  proxy: "#4a3018",
-  manifest: "#3a2a4a",
-  selector: "#2e3370",
-  downloader: "#24425e",
-  backend: "#1d4555",
-  gpu: "#2f3a4a",
-  cache: "#1f4a33",
-  edge: "#4a2a24",
-  registry: "#2a2e38",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 function tileBoxes(regions: StackRegion[]) {
   const boxes = new Map<string, { x0: number; y0: number; x1: number; y1: number }>();
@@ -69,7 +50,7 @@ export function StackView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   notes,
 }: {
@@ -88,6 +69,23 @@ export function StackView({
   // gigabytes cached).
   notes?: Partial<Record<RegionKind, string>>;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: StackRegion) => r.x + MARGIN;
@@ -186,9 +184,10 @@ export function StackView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: the application, the proxy on port 8000, the container with its manifest, selector, downloader and backend, the GPUs and the cache on the host, and the model registry beyond the network edge`}
       onClick={() => onSelect?.(null)}
     >
@@ -245,6 +244,7 @@ export function StackView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -327,5 +327,6 @@ export function StackView({
         RIGHT — the registry, for downloads only
       </text>
     </svg>
+    </MapFrame>
   );
 }

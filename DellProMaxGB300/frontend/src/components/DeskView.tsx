@@ -1,4 +1,5 @@
 import type { DeskAnatomy, DeskRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions the backend sends,
 // so the workstation is data (anatomy.py), not code — same principle as the
@@ -8,36 +9,12 @@ import type { DeskAnatomy, DeskRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  addressspace: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  cpumemory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  gpumemory: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  cpu: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  c2c: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  gpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  pcie: { fill: "#1a2230", stroke: "#3a4a5e", text: "#8fa3bd" },
-  storage: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  display: { fill: "#1f2630", stroke: "#4a5a6e", text: "#9fb0c4" },
-  network: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["addressspace", "cpumemory", "gpumemory", "cpu", "c2c", "gpu", "pcie", "storage", "display", "network", "cooling", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  addressspace: "#2e3370",
-  cpumemory: "#3a2a4a",
-  gpumemory: "#4a3d18",
-  cpu: "#3a3355",
-  c2c: "#1d4555",
-  gpu: "#4a3d18",
-  pcie: "#2a3648",
-  storage: "#24452e",
-  display: "#2e3a48",
-  network: "#24452e",
-  cooling: "#1d4a45",
-  power: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 function centre(r: DeskRegion) {
   return { x: r.x + r.w / 2 + MARGIN, y: r.y + r.h / 2 + MARGIN };
@@ -49,7 +26,7 @@ export function DeskView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   loads,
 }: {
@@ -67,6 +44,23 @@ export function DeskView({
   // True while the GPU is reading LPDDR5X-resident weights over NVLink-C2C.
   loads?: boolean;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: DeskRegion) => r.x + MARGIN;
@@ -80,7 +74,9 @@ export function DeskView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} block map`}
       onClick={() => onSelect?.(null)}
@@ -116,6 +112,7 @@ export function DeskView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -186,6 +183,7 @@ export function DeskView({
         BELOW — PCIe peripherals, never between the chips
       </text>
     </svg>
+    </MapFrame>
   );
 }
 

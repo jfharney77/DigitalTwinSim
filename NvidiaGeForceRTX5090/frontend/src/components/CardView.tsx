@@ -1,4 +1,5 @@
 import type { CardAnatomy, CardRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven power-map renderer: draws whatever regions the backend sends,
 // so the card is data (anatomy.py), not code — same principle as the other
@@ -8,38 +9,12 @@ import type { CardAnatomy, CardRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  supply: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  board: { fill: "#1a2230", stroke: "#3a4a5e", text: "#8fa3bd" },
-  cable: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  powerpin: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  sense: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  slot: { fill: "#1f2630", stroke: "#4a5a6e", text: "#9fb0c4" },
-  merge: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  controller: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  vrm: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  gpu: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  memory: { fill: "#1a2230", stroke: "#3a4a5e", text: "#8fa3bd" },
-  rest: { fill: "#1f2630", stroke: "#4a5a6e", text: "#9fb0c4" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["supply", "board", "cable", "powerpin", "sense", "slot", "merge", "controller", "vrm", "gpu", "memory", "rest", "cooling"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  supply: "#4a2a24",
-  board: "#2a3648",
-  cable: "#1d4555",
-  powerpin: "#4a3d18",
-  sense: "#2e3370",
-  slot: "#2e3a48",
-  merge: "#4a3d18",
-  controller: "#3a3355",
-  vrm: "#3a2a4a",
-  gpu: "#24452e",
-  memory: "#2a3648",
-  rest: "#2e3a48",
-  cooling: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function CardView({
   anatomy,
@@ -47,7 +22,7 @@ export function CardView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   load,
 }: {
@@ -65,6 +40,23 @@ export function CardView({
   // Connector draw over the limit in force, 0..1. Drawn as a bar in the cable.
   load?: number;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: CardRegion) => r.x + MARGIN;
@@ -78,7 +70,9 @@ export function CardView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} block map`}
       onClick={() => onSelect?.(null)}
@@ -114,6 +108,7 @@ export function CardView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -184,6 +179,7 @@ export function CardView({
         BELOW — the slot and the one connector that feed it
       </text>
     </svg>
+    </MapFrame>
   );
 }
 

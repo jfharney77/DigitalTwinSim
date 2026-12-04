@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-03 for five pilots — `TraceCharts` (`packages/twin-ui/src/components/charts/`) draws a sparkline per declared field and a stacked bar per step for a declared group, from `viz.charts` in the twin's response (`twinkit.viz.ChartSpec`); constant fields become one line of text, clicking moves the cursor, and a toggle offers spec 14's proportional x axis. Pilots: `NvidiaKyber800VDC`, `NvidiaDLSS`, `DellIR7000`, `DellPowerEdgeXE9685L`, and `PhysicsCDU`, whose `StripCharts.tsx` is deleted in favour of it. Left out: the other fifteen physics apps still carry their own `StripCharts.tsx`; the declaration sits at `viz.charts`, not top-level `charts`; PhysicsCDU lost its fixed y ranges and the "off" reading of the IRC cap.
 
 ## Problem
 

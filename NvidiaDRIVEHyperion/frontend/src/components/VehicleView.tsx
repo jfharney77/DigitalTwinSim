@@ -4,6 +4,7 @@ import type {
   VehicleAnatomy,
   VehicleRegion,
 } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven architecture map: draws whatever regions the backend sends, so
 // a different architecture is data (anatomy.py), not code. The `active` set
@@ -15,32 +16,12 @@ import type {
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  camera: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  radar: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  lidar: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  ultrasonic: { fill: "#1a2a14", stroke: "#4a6638", text: "#8ab56a" },
-  feed: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  compute: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  software: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  link: { fill: "#2b2414", stroke: "#6b5a2b", text: "#c9a85a" },
-  crosscheck: { fill: "#1c2430", stroke: "#3a4a5e", text: "#8a9ab0" },
-  vehicle: { fill: "#1c2430", stroke: "#3a4a5e", text: "#8a9ab0" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["camera", "radar", "lidar", "ultrasonic", "feed", "compute", "software", "link", "crosscheck", "vehicle"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  camera: "#24452e",
-  radar: "#1d4a45",
-  lidar: "#3a2a4a",
-  ultrasonic: "#2c4522",
-  feed: "#4a2a24",
-  compute: "#3a3355",
-  software: "#1d4555",
-  link: "#4a3d1d",
-  crosscheck: "#2c3a4c",
-  vehicle: "#2c3a4c",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const CHANNEL_TAG: Record<ChannelState, string> = {
   off: "off",
@@ -90,7 +71,7 @@ export function VehicleView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   channelStates,
 }: {
@@ -110,6 +91,23 @@ export function VehicleView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: { x: number }) => r.x + MARGIN;
@@ -126,9 +124,10 @@ export function VehicleView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: logical map. Four sensor groups on the left reach two identical control channels, each with its own power feed, computer, software and command path to the vehicle's steering and brakes on the right.${
         channelStates
           ? " Channels: " +
@@ -201,6 +200,7 @@ export function VehicleView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={
               isFailed
                 ? "an-region region-failed"
@@ -307,5 +307,6 @@ export function VehicleView({
         THE VEHICLE: steering and brakes, not NVIDIA's
       </text>
     </svg>
+    </MapFrame>
   );
 }

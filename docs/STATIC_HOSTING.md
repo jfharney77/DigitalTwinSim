@@ -191,6 +191,7 @@ Done means: `build_static.py --verify` clean, `smoke_static.sh <C>` green,
 | `scripts/static/twin-hosted.js` | hosted link/chip resolver for the static pages |
 | `scripts/static/native_answer.py` | native engine answer, for the parity check |
 | `scripts/smoke_static.sh` | static server + smoke manifests + engine parity + pages check |
+| `scripts/gen_posters.py`, `scripts/posters_pdf.mjs` | `SITE_POSTERS=1 scripts/build_site.sh` adds `site/posters/`: one A3 page per twin as HTML and PDF, built from backend data, each checked to be exactly one page with no text under 9 pt |
 | `e2e/static_engine.check.mjs`, `e2e/static_pages.check.mjs` | the two extra checks |
 | `e2e/learn_clickthrough.check.mjs` | the course clicked through on the hosted build: every module page, every lab stop, the Labs track, the capstone's coupled chain |
 

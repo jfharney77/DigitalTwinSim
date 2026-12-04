@@ -197,7 +197,7 @@ export function LiveCounters({ state }: { state: LiveState | null }) {
               </InfoDot>
             )}
           </div>
-          <div className="value" style={warn ? { color: "#c77700" } : undefined}>
+          <div className="value" style={warn ? { color: "var(--dell-warning)" } : undefined}>
             {value}
           </div>
         </div>

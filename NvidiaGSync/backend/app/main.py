@@ -30,6 +30,7 @@ from .models import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA G-SYNC Inside",
@@ -40,6 +41,7 @@ app = make_app(
 def frames_response() -> FramesResponse:
     return FramesResponse(
         trace=simulate(),
+        viz=VIZ,
         ticks_per_second=TICKS_PER_SECOND,
         max_refresh_hz=MAX_REFRESH_HZ,
         min_refresh_hz=MIN_REFRESH_HZ,

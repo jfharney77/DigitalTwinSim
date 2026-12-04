@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — the chrome tokens are on `:root` in `packages/twin-ui/src/tokens.css` with a dark set (follows `prefers-color-scheme`; `data-theme` overrides it), and a three-way `ThemeToggle` (`packages/twin-ui/src/components/theme/`, `localStorage` key `twin-theme`) sits beside the reading-level control in all 109 frontends. `scripts/lint_chrome_css.py --check` (run by `twinkit/tests/test_chrome_css.py`) allows a colour literal only in a custom-property value or an SVG paint property, in every twin's `styles.css` and all of twin-ui's CSS; `scripts/smoke.sh <Twin> --dark` runs the axe contrast scan against the dark tokens. Left out: the per-twin stylesheets were tokenised in place, not collapsed, and axe reads `color`, not SVG `fill`, so diagram labels are not covered by the scan.
 
 ## Problem
 

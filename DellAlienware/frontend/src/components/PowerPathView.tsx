@@ -143,7 +143,15 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
 
   return (
     <div className="pp-wrap">
-      <svg viewBox="0 0 100 64" aria-label="Alienware m18 power path schematic">
+      <svg
+        viewBox="0 0 100 64"
+        role="img"
+        // The schematic is a fixed drawing with no selectable parts, so it is
+        // one image whose name says what the current step has live.
+        aria-label={`Alienware m18 power path schematic. ${
+          active.size ? `Live on this step: ${[...active].join(", ")}` : "Nothing is live on this step"
+        }.`}
+      >
         {/* Wall outlet */}
         <g className="pp-block">
           <rect x={1} y={20.5} width={5} height={9} rx={0.8} />

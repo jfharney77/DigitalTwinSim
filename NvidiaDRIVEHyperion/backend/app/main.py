@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DriveResponse, UseCase, VehicleAnatomy
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA DRIVE Hyperion Inside",
@@ -31,6 +32,7 @@ def get_drive(level: int = Level) -> DriveResponse:
     return leveled(
         DriveResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=DRIVE_INTRO_TITLE,
             intro=DRIVE_INTRO,
             counterfactuals=counterfactuals(),

@@ -1,4 +1,5 @@
 import type { ConsoleAnatomy, ConsoleRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
 // different fleet is data (anatomy.py), not code. The links are derived from
@@ -13,34 +14,12 @@ import type { ConsoleAnatomy, ConsoleRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  catalog: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  console: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  inventory: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  baseline: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  report: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  jobs: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  config: { fill: "#161c2a", stroke: "#2b3950", text: "#7c8da6" },
-  group: { fill: "#0d1420", stroke: "#3a4352", text: "#8793a6" },
-  idrac: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  server: { fill: "#1b1f27", stroke: "#3a4352", text: "#a6b1c2" },
-  workload: { fill: "#2b1f2b", stroke: "#6b4a6b", text: "#c48ac4" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["catalog", "console", "inventory", "baseline", "report", "jobs", "config", "group", "idrac", "server", "workload"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  catalog: "#3a3355",
-  console: "#2e3370",
-  inventory: "#1d4555",
-  baseline: "#1d3a66",
-  report: "#4a3d18",
-  jobs: "#24452e",
-  config: "#1f2a40",
-  group: "#1b2535",
-  idrac: "#1d4a45",
-  server: "#2b3340",
-  workload: "#4a3049",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const SERVICE_KINDS: RegionKind[] = ["inventory", "baseline", "report", "jobs", "config"];
 const REBOOT = "#d9a441"; // a host that is down for its planned reboot
@@ -51,7 +30,7 @@ export function FleetView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   rebooting,
   staged,
@@ -72,6 +51,23 @@ export function FleetView({
   rebooting?: Set<string>;
   staged?: Set<string>;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ConsoleRegion) => r.x + MARGIN;
@@ -123,6 +119,7 @@ export function FleetView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         data-down={down ? "true" : undefined}
@@ -198,9 +195,10 @@ export function FleetView({
   });
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: one console over six servers in three groups`}
       onClick={() => onSelect?.(null)}
     >
@@ -352,5 +350,6 @@ export function FleetView({
         SERVES ↓ — the data path
       </text>
     </svg>
+    </MapFrame>
   );
 }

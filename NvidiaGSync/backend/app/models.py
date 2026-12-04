@@ -32,6 +32,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "render",     # the game and the GPU rendering it: frames finish when they finish
@@ -229,6 +230,9 @@ class FixedRefreshRow(CamelModel):
 
 class FramesResponse(CamelModel):
     trace: list[FramesState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     ticks_per_second: int
     max_refresh_hz: int
     min_refresh_hz: int

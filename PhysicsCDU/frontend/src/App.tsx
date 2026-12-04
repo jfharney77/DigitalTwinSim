@@ -11,8 +11,9 @@ import { ControlPanel } from "./components/ControlPanel";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { LoopView } from "./components/LoopView";
-import { StripCharts } from "./components/StripCharts";
+import { TraceViz } from "@twinsim/twin-ui";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
 import { useLevel } from "./level";
@@ -299,6 +300,7 @@ export function App() {
             : "—"}
         </span>
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       <div className="an-hero">
@@ -419,6 +421,7 @@ export function App() {
                 type="range"
                 min={0}
                 max={Math.max(trace.length - 1, 0)}
+                aria-label="Position in the trace"
                 value={cursor}
                 onChange={(e) => {
                   setRunning(false);
@@ -563,11 +566,26 @@ export function App() {
             policy={config.policy}
             level={level}
           />
-          <StripCharts
-            trace={trace}
-            cursor={cursor}
-            capOff={config.policy === "uncoordinated"}
-          />
+          <div className="an-panel">
+            <h2>Strip charts — shared time axis</h2>
+            <TraceViz
+              viz={result?.viz}
+              trace={trace}
+              cursor={cursor}
+              reveal="cursor"
+              timeline={false}
+              onCursor={(i) => {
+                setRunning(false);
+                setCursor(i);
+              }}
+            />
+            <div className="mini">
+              The whole run so far, from t+0 to the cursor. Watch the order
+              after any change: facility water first, coolant supply a
+              minute behind it, silicon behind that, and the IRC cap last —
+              the controller follows the sensors.
+            </div>
+          </div>
         </div>
       </div>
     </div>

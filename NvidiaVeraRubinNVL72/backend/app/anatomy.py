@@ -727,3 +727,29 @@ ASSEMBLE_INTRO = L(
         "counterfactual 38 + 4 hoses. Cost sits in test."
     ),
 )
+
+
+# --- Isometric view (future_enhancements/15) -------------------------------
+# ``z`` is how far a part's underside sits above the tray floor and
+# ``height`` how tall it is drawn, both in this map's own units. They exist
+# so the optional isometric view can extrude and explode the tray.
+# ILLUSTRATIVE, not measured: neither NVIDIA nor the OCP specification was
+# read for these. They keep the order right (the midplane stands taller than
+# the modules that mate to it; the coolant rail is drawn as its own level
+# above the boards so exploding the view lifts it clear). The view says so
+# wherever it is shown.
+_DEPTH: dict[str, tuple[float, float]] = {
+    "fabric": (0, 2), "midplane": (0, 5), "superchip-a": (0, 2.5),
+    "superchip-b": (0, 2.5), "power-board": (0, 2), "liquid-rail": (4, 1.2),
+    "rack-spine": (0, 5), "rack-coolant": (0, 5), "rack-busbar": (0, 5),
+    "dpu": (0, 3), "ssd": (0, 3), "bmc": (0, 3),
+}
+_DEPTH_BY_KIND: dict[str, tuple[float, float]] = {"network": (0, 3)}
+
+
+def _with_depth(region):
+    z, height = _DEPTH.get(region.id) or _DEPTH_BY_KIND[region.kind]
+    return region.model_copy(update={"z": z, "height": height})
+
+
+ANATOMY = ANATOMY.model_copy(update={"regions": [_with_depth(r) for r in ANATOMY.regions]})

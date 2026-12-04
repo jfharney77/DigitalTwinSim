@@ -4,6 +4,7 @@ import type {
   InstancePhase,
   RegionKind,
 } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven GPU map: draws whatever regions the backend sends, so a
 // different GPU or layout is data (anatomy.py), not code. The `active` set
@@ -15,28 +16,12 @@ import type {
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  compute: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  cache: { fill: "#2b2414", stroke: "#6b5a2b", text: "#c9a85a" },
-  memory: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  engine: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  host: { fill: "#1c2430", stroke: "#3a4a5e", text: "#8a9ab0" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  control: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["compute", "cache", "memory", "engine", "host", "power", "cooling", "control"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  compute: "#3a3355",
-  cache: "#4a3d1d",
-  memory: "#1d4555",
-  engine: "#24452e",
-  host: "#2c3a4c",
-  power: "#4a2a24",
-  cooling: "#1d4a45",
-  control: "#3a2a4a",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const INSTANCE_TAG: Record<InstancePhase, string> = {
   none: "not created",
@@ -85,7 +70,7 @@ export function GpuView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   instancePhases,
 }: {
@@ -103,6 +88,23 @@ export function GpuView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: { x: number }) => r.x + MARGIN;
@@ -118,9 +120,10 @@ export function GpuView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: logical map. Four GPU instance lanes; only the host link, power delivery and heat sink cross them.${
         instancePhases
           ? " Instances: " +
@@ -188,6 +191,7 @@ export function GpuView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -285,5 +289,6 @@ export function GpuView({
         PER INSTANCE — SMs, cache, memory, engines
       </text>
     </svg>
+    </MapFrame>
   );
 }

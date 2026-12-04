@@ -11,7 +11,7 @@ body,
   height: 100%;
 }
 body {
-  background: radial-gradient(1200px 600px at 70% -10%, #131c2b 0%, transparent 60%),
+  background: radial-gradient(1200px 600px at 70% -10%, var(--bg-glow) 0%, transparent 60%),
     var(--bg);
   color: var(--txt);
   font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
@@ -118,11 +118,11 @@ button {
 }
 button:hover {
   border-color: var(--accent);
-  color: #fff;
+  color: var(--txt-bright);
 }
 button.primary {
   background: var(--accent);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--accent);
   font-weight: 600;
 }
@@ -257,7 +257,7 @@ select:hover {
   border: 1px solid var(--wire);
   border-radius: 8px;
   padding: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 40px var(--shadow-deep);
 }
 .an-tooltip-label {
   font-size: 11px;
@@ -294,7 +294,7 @@ select:hover {
   color: var(--wire);
 }
 .an-error {
-  color: #ff7a3c;
+  color: var(--core-hot);
 }
 
 /* --- Catalog page (Components & options) — appended by frontend-pages --- */
@@ -369,7 +369,7 @@ select:hover {
   color: var(--dell-muted);
 }
 .app.dell .cat-card {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
 }
@@ -489,7 +489,7 @@ select:hover {
 }
 .app.dell .uc-tabs button.active {
   background: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 
 /* ---- Reading-level control -------------------------------------------
@@ -553,7 +553,7 @@ select:hover {
    muted red — honest, not hidden, not celebrated; the check line shows the
    arithmetic of mass conservation once the recover phase is reached. */
 .stat span.ctr-loss {
-  color: #a04040;
+  color: var(--dell-error);
   font-weight: 500;
 }
 .ctr-check {
@@ -627,10 +627,10 @@ select:hover {
 .tour-trace {
   font-size: 13px;
   line-height: 1.5;
-  color: var(--dell-muted, #636363);
+  color: var(--dell-muted);
   margin: 0;
 }
 .tour-trace strong {
   font-weight: 500;
-  color: var(--dell-text, #161616);
+  color: var(--dell-text);
 }

@@ -1,4 +1,5 @@
 import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven platform renderer: draws whatever regions the backend sends, so
 // a different map is data (anatomy.py), not code. The links are derived from
@@ -8,38 +9,12 @@ import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  ghost: { fill: "#0d1420", stroke: "#4a5a72", text: "#6b7c94" },
-  control: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  access: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  insight: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  lifecycle: { fill: "#161c2a", stroke: "#2b3950", text: "#7c8da6" },
-  orchestration: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  storageunit: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  storage: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  lock: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  boost: { fill: "#1a2630", stroke: "#35566b", text: "#6aa5c4" },
-  asset: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  thirdparty: { fill: "#2b1f2b", stroke: "#6b4a6b", text: "#c48ac4" },
-  platform: { fill: "#1b1f27", stroke: "#3a4352", text: "#8793a6" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["ghost", "control", "access", "insight", "lifecycle", "orchestration", "storageunit", "storage", "lock", "boost", "asset", "thirdparty", "platform"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  ghost: "#2a2233",
-  control: "#2e3370",
-  access: "#3a3355",
-  insight: "#1d4555",
-  lifecycle: "#1f2a40",
-  orchestration: "#1d3a66",
-  storageunit: "#24452e",
-  storage: "#1d4a45",
-  lock: "#4a2a24",
-  boost: "#25435a",
-  asset: "#4a3d18",
-  thirdparty: "#4a3049",
-  platform: "#2b3340",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const ENGINE_TOP_KINDS: RegionKind[] = ["orchestration", "storage", "lock"];
 
@@ -49,7 +24,7 @@ export function PlatformView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: PlatformAnatomy;
@@ -64,6 +39,23 @@ export function PlatformView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PlatformRegion) => r.x + MARGIN;
@@ -104,6 +96,7 @@ export function PlatformView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -163,7 +156,9 @@ export function PlatformView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} platform map`}
       onClick={() => onSelect?.(null)}
@@ -259,5 +254,6 @@ export function PlatformView({
         WRITES ↓ — through DD Boost
       </text>
     </svg>
+    </MapFrame>
   );
 }

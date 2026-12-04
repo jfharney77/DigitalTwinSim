@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CardAnatomy, CatalogCategory, PowerResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA GeForce RTX 5090 Inside",
@@ -31,6 +32,7 @@ def get_power(level: int = Level) -> PowerResponse:
     return leveled(
         PowerResponse(
             trace=simulate(),
+            viz=VIZ,
             sense_table=sense_table(),
             sharing=sharing_table(),
             intro_title=POWER_INTRO_TITLE,

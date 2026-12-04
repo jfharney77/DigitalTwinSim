@@ -52,16 +52,19 @@ FRAME = "#243244"
 
 #: One palette for every twin. The families are deliberately few: an icon this
 #: small can carry "this is mostly storage with a network band", not 300 kinds.
+#: The same colours paint the twins' own maps (scripts/gen_palette.py publishes
+#: them to packages/twin-ui), and that script's --check proves every pair stays
+#: apart under deuteranopia and protanopia: change a colour here, run it.
 PALETTE: dict[str, str] = {
-    "compute": "#4f9cf0",
-    "memory": "#9b7bea",
-    "storage": "#e0a33a",
-    "network": "#35b8a6",
-    "power": "#e36a5c",
-    "cooling": "#5cc8e8",
-    "management": "#9aa7b5",
-    "security": "#d66bb0",
-    "other": "#5b6878",
+    "compute": "#70bbfb",
+    "memory": "#a76ff6",
+    "storage": "#e3c24c",
+    "network": "#87e8a2",
+    "power": "#f25751",
+    "cooling": "#a0e2fc",
+    "management": "#a9b1b6",
+    "security": "#d95cbd",
+    "other": "#59626e",
 }
 
 #: Kinds a twin draws as absent, hypothetical or somebody else's: outlined and

@@ -1,4 +1,5 @@
 import type { DataPath, PathAnatomy, PathRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so the
 // two servers are data (anatomy.py), not code — same principle as the other
@@ -10,28 +11,12 @@ import type { DataPath, PathAnatomy, PathRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  application: { fill: "#1f2630", stroke: "#4a5a6e", text: "#9fb0c4" },
-  kernelstack: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  hostmemory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  control: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  gpumemory: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  pcie: { fill: "#1a2230", stroke: "#3a4a5e", text: "#8fa3bd" },
-  nic: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  link: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["application", "kernelstack", "hostmemory", "control", "gpumemory", "pcie", "nic", "link"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  application: "#2e3a48",
-  kernelstack: "#4a2a24",
-  hostmemory: "#3a2a4a",
-  control: "#1d4555",
-  gpumemory: "#4a3d18",
-  pcie: "#2a3648",
-  nic: "#24452e",
-  link: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 function centre(r: PathRegion) {
   return { x: r.x + r.w / 2 + MARGIN, y: r.y + r.h / 2 + MARGIN };
@@ -43,7 +28,7 @@ export function PathView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   moving,
   showPaths,
@@ -66,6 +51,23 @@ export function PathView({
   // payload moves.
   showPaths?: "auto" | "both" | "none";
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PathRegion) => r.x + MARGIN;
@@ -79,9 +81,10 @@ export function PathView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: path map`}
       onClick={() => onSelect?.(null)}
     >
@@ -116,6 +119,7 @@ export function PathView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -186,6 +190,7 @@ export function PathView({
         solid: RDMA · dashed: socket
       </text>
     </svg>
+    </MapFrame>
   );
 }
 

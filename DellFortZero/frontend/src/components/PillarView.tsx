@@ -1,4 +1,5 @@
 import type { Pillar, RegionKind, ZeroTrustMap } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven zero-trust map renderer: draws whatever pillars the backend
 // sends, so a different architecture is data (anatomy.py), not code — same
@@ -13,28 +14,12 @@ import type { Pillar, RegionKind, ZeroTrustMap } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  identity: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  device: { fill: "#16233a", stroke: "#3a5288", text: "#5f88d8" },
-  network: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  workload: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  data: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  visibility: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  automation: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  policy: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["identity", "device", "network", "workload", "data", "visibility", "automation", "policy"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for pillars currently feeding a decision.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  identity: "#1d3a66",
-  device: "#23386b",
-  network: "#3a3355",
-  workload: "#2e3370",
-  data: "#24452e",
-  visibility: "#1d4555",
-  automation: "#1d4a45",
-  policy: "#4a3d18",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function PillarView({
   anatomy,
@@ -43,7 +28,7 @@ export function PillarView({
   breached = false,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: ZeroTrustMap;
@@ -61,6 +46,23 @@ export function PillarView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: Pillar) => r.x + MARGIN;
@@ -81,7 +83,9 @@ export function PillarView({
   const pillars = anatomy.regions.filter((r) => r.kind !== "policy");
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} architecture map`}
       onClick={() => onSelect?.(null)}
@@ -141,6 +145,7 @@ export function PillarView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             style={
               look
@@ -223,5 +228,6 @@ export function PillarView({
         A CENTRE, BUT NO INSIDE
       </text>
     </svg>
+    </MapFrame>
   );
 }

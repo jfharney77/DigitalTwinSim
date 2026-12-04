@@ -1,4 +1,5 @@
 import type { ChainAnatomy, ChainRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven renderer for the signal chain: draws whatever regions the
 // backend sends, so the layout is data (anatomy.py), not code. The arrows
@@ -8,31 +9,11 @@ import type { ChainAnatomy, ChainRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  render: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  buffer: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  timing: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  policy: { fill: "#2b2414", stroke: "#6b5a2a", text: "#c9a45a" },
-  link: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  scaler: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  history: { fill: "#0d1420", stroke: "#4a566a", text: "#6f8098" },
-  tcon: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  panel: { fill: "#05070a", stroke: "#27313f", text: "#6f8098" },
-  backlight: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["render", "buffer", "timing", "policy", "link", "scaler", "history", "tcon", "panel", "backlight"];
+const KIND_STYLE = kindStyles(KINDS);
 
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  render: "#2f3a4a",
-  buffer: "#3a3355",
-  timing: "#1d4555",
-  policy: "#4a3d1c",
-  link: "#24425e",
-  scaler: "#24452e",
-  history: "#0d1420",
-  tcon: "#3a2a4a",
-  panel: "#1c2530",
-  backlight: "#5a2c22",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // The path a frame takes, by kind. Anything not listed is off the path.
 const PATH_KINDS: RegionKind[] = [
@@ -59,7 +40,7 @@ export function ChainView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: ChainAnatomy;
@@ -73,6 +54,23 @@ export function ChainView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ChainRegion) => r.x + MARGIN;
@@ -91,9 +89,10 @@ export function ChainView({
   const midY = link ? ry(link) + link.h / 2 : H / 2;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} map: a frame's path from the game and GPU, through the cable, to the monitor's scaler, timing controller and panel. The one block that starts a scan-out is on the GPU's side of the cable.`}
       onClick={() => onSelect?.(null)}
     >
@@ -158,6 +157,7 @@ export function ChainView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -228,5 +228,6 @@ export function ChainView({
         RIGHT — the monitor: it follows
       </text>
     </svg>
+    </MapFrame>
   );
 }

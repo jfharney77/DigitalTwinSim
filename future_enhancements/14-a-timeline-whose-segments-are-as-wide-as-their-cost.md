@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `packages/twin-ui/src/components/Timeline.tsx` now draws one segment per step on a square-root scale with a 1.5% minimum (`timelineScale.ts`), coloured by phase, with a slider handle that drags and takes arrow keys, Home and End; the legend states the scale and the longest step is labelled. It is on the trace page of the twenty `Nvidia*` twins, `DellIR7000`, `DellPowerEdgeXE9685L`, `DellPowerMax` and `DellPowerSwitchE3200`; thirteen NVIDIA twins and IR7000 label the longest step with their playback note's own words, the others with the step's label. Left out: the other Dell twins, and the physics apps, which keep their own scrubber; phases past the sixth reuse a colour.
 
 ## Problem
 

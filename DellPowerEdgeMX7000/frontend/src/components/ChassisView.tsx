@@ -4,6 +4,7 @@ import type {
   RegionKind,
   SlotState,
 } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven chassis map: draws whatever regions the backend sends, so a
 // different chassis is data (anatomy.py), not code. The `active` set lights
@@ -18,34 +19,12 @@ import type {
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  profile: { fill: "#1d2f4a", stroke: "#3d6aa8", text: "#7fb2f0" },
-  compute: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  mezzanine: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  fabric: { fill: "#2b2414", stroke: "#6b5a2b", text: "#c9a85a" },
-  distribution: { fill: "#1c2430", stroke: "#3a4a5e", text: "#8a9ab0" },
-  storagefabric: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  external: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  pool: { fill: "#1d2f4a", stroke: "#3d6aa8", text: "#7fb2f0" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["profile", "compute", "mezzanine", "fabric", "distribution", "storagefabric", "external", "management", "pool", "cooling", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  profile: "#274a78",
-  compute: "#3a3355",
-  mezzanine: "#24452e",
-  fabric: "#4a3d1d",
-  distribution: "#2c3a4c",
-  storagefabric: "#3a2a4a",
-  external: "#1d4555",
-  management: "#1d4555",
-  pool: "#274a78",
-  cooling: "#1d4a45",
-  power: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const SLED_TAG: Record<SlotState, string> = {
   running: "running",
@@ -96,7 +75,7 @@ export function ChassisView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   slotStates,
 }: {
@@ -114,6 +93,23 @@ export function ChassisView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: { x: number }) => r.x + MARGIN;
@@ -129,9 +125,10 @@ export function ChassisView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: logical map. Four slot lanes, each a profile, a sled and its mezzanine cards; I/O modules at the right.${
         slotStates
           ? " Slots: " +
@@ -198,6 +195,7 @@ export function ChassisView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -327,5 +325,6 @@ export function ChassisView({
         REAR — I/O modules, then the array outside
       </text>
     </svg>
+    </MapFrame>
   );
 }

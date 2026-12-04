@@ -215,3 +215,19 @@ def test_the_100_minutes_is_not_attributed_to_nvidia_alone():
     assert "StorageReview" in stats["Reported figure"]
     assert "1.5 hours" in stats["NVIDIA's other figures"]
     assert "one minute" in stats["NVIDIA's other figures"]
+
+
+def test_every_region_has_depth_for_the_isometric_view():
+    """future_enhancements/15: this twin is an isometric pilot, so every
+    region carries a z and a height; parts whose footprints overlap must sit
+    at different levels; and there is more than one level, or exploding the
+    view would move nothing."""
+    regions = ANATOMY.regions
+    for r in regions:
+        assert r.z is not None and r.z >= 0, r.id
+        assert r.height is not None and r.height > 0, r.id
+    assert len({r.z for r in regions}) >= 2
+    for a in regions:
+        for b in regions:
+            if a.id < b.id and a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h:
+                assert a.z + a.height <= b.z or b.z + b.height <= a.z, (a.id, b.id)

@@ -29,6 +29,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "workload",     # the tenant's software, running as root
@@ -241,6 +242,9 @@ class ModeRow(CamelModel):
 
 class TenantResponse(CamelModel):
     trace: list[TenantState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     modes: list[ModeRow]
     host_cores: int = camel("hostCores")
     dpu_arm_cores: int = camel("dpuArmCores")

@@ -1,4 +1,5 @@
 import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
 // different row or server is data (anatomy.py), not code. The `active` set
@@ -8,32 +9,12 @@ import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  legacy: { fill: "#1f2430", stroke: "#465066", text: "#8f9bb3" },
-  network: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  footprint: { fill: "#33301a", stroke: "#7a7030", text: "#d6c860" },
-  storage: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  cpu: { fill: "#2b1f14", stroke: "#6b4a2b", text: "#e0a868" },
-  memory: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  pcie: { fill: "#1f2a2e", stroke: "#3f5a66", text: "#7aa5b5" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["legacy", "network", "footprint", "storage", "cooling", "cpu", "memory", "pcie", "management", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  legacy: "#343d52",
-  network: "#24452e",
-  footprint: "#575020",
-  storage: "#3a2a4a",
-  cooling: "#1d4a45",
-  cpu: "#4a3318",
-  memory: "#3a3355",
-  pcie: "#2f454d",
-  management: "#1d4555",
-  power: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // The kinds that draw the opened-up server; everything else is the old row,
 // the network between, or the to-scale footprint.
@@ -58,7 +39,7 @@ export function NodeView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: NodeAnatomy;
@@ -73,6 +54,23 @@ export function NodeView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: NodeRegion) => r.x + MARGIN;
@@ -98,9 +96,10 @@ export function NodeView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} map`}
       onClick={() => onSelect?.(null)}
     >
@@ -167,6 +166,7 @@ export function NodeView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -236,5 +236,6 @@ export function NodeView({
         AFTER — one server, 3U (small box is to the old row&apos;s scale)
       </text>
     </svg>
+    </MapFrame>
   );
 }

@@ -1,4 +1,5 @@
 import type { Flow, GatewayMap, MapRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions and flows the backend
 // sends, so the layout is data (anatomy.py), not code. Zone outlines are
@@ -17,48 +18,12 @@ const ZONE_LABEL: Record<string, string> = {
   dell: "DELL SUPPORT BACKEND",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  admin: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  policy: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  bmc: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  device: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  policycache: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  audit: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  listener: { fill: "#1a2230", stroke: "#3a4a66", text: "#8aa0c0" },
-  collector: { fill: "#1a2230", stroke: "#3a4a66", text: "#8aa0c0" },
-  comms: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  remote: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  firewall: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  ingest: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  casework: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  broker: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  logistics: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  relay: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  portal: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  agent: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["admin", "policy", "bmc", "device", "policycache", "audit", "listener", "collector", "comms", "remote", "firewall", "ingest", "casework", "broker", "logistics", "relay", "portal", "agent"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  admin: "#4a2a4a",
-  policy: "#4a3018",
-  bmc: "#1d4555",
-  device: "#2f3a4a",
-  policycache: "#4a3d18",
-  audit: "#3a2a4a",
-  listener: "#2a3a55",
-  collector: "#2a3a55",
-  comms: "#24425e",
-  remote: "#2e3370",
-  firewall: "#4a2a24",
-  ingest: "#1d4a45",
-  casework: "#1f4a33",
-  broker: "#3a3355",
-  logistics: "#4a3d18",
-  relay: "#2e3370",
-  portal: "#2f3a4a",
-  agent: "#4a2a4a",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 function tileBoxes(regions: MapRegion[]) {
   const boxes = new Map<string, { x0: number; y0: number; x1: number; y1: number }>();
@@ -121,7 +86,7 @@ export function PathView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: GatewayMap;
@@ -137,6 +102,23 @@ export function PathView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: MapRegion) => r.x + MARGIN;
@@ -155,9 +137,10 @@ export function PathView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: the customer's site, the gateway, the firewall and Dell's support backend. Every connection across the firewall is drawn from the gateway towards Dell.`}
       onClick={() => onSelect?.(null)}
     >
@@ -210,6 +193,7 @@ export function PathView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -326,5 +310,6 @@ export function PathView({
         RIGHT — Dell: answers, never calls
       </text>
     </svg>
+    </MapFrame>
   );
 }

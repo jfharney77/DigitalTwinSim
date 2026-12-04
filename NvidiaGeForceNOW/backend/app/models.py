@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     # On the device
@@ -200,6 +201,9 @@ class Arithmetic(CamelModel):
 
 class StreamResponse(CamelModel):
     trace: list[StreamState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     arithmetic: Arithmetic
     intro_title: str = ""
     intro: str = ""

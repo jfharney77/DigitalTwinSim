@@ -1,4 +1,5 @@
 import type { StackAnatomy, StackRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so
 // the layout is data (anatomy.py), not code. Zone outlines are derived from
@@ -19,40 +20,12 @@ const ZONE_LABEL: Record<string, string> = {
   compute: "IN THE RACK — WHAT A SESSION USES",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  display: { fill: "#1a2230", stroke: "#3a4a66", text: "#8aa0c0" },
-  input: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  client: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  ghost: { fill: "#0f1622", stroke: "#3a4658", text: "#5a6b82" },
-  link: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  management: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  power: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  cooling: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  nic: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  sender: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  gpu: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  cpu: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  storage: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["display", "input", "client", "ghost", "link", "management", "power", "cooling", "nic", "sender", "gpu", "cpu", "memory", "storage"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  display: "#2a3a55",
-  input: "#2f3a4a",
-  client: "#1d4555",
-  ghost: "#0f1622",
-  link: "#1d4a45",
-  management: "#4a3018",
-  power: "#4a3d18",
-  cooling: "#4a2a24",
-  nic: "#24425e",
-  sender: "#3a3355",
-  gpu: "#2e3370",
-  cpu: "#4a2a4a",
-  memory: "#3a2a4a",
-  storage: "#1f4a33",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 function tileBoxes(regions: StackRegion[]) {
   const boxes = new Map<string, { x0: number; y0: number; x1: number; y1: number }>();
@@ -80,7 +53,7 @@ export function StackView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: StackAnatomy;
@@ -94,6 +67,23 @@ export function StackView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: StackRegion) => r.x + MARGIN;
@@ -105,9 +95,10 @@ export function StackView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: the desk, the network link and the 1U chassis in its rack`}
       onClick={() => onSelect?.(null)}
     >
@@ -160,6 +151,7 @@ export function StackView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -252,5 +244,6 @@ export function StackView({
         RIGHT — the rack: the GPU, the data and the fans are here
       </text>
     </svg>
+    </MapFrame>
   );
 }

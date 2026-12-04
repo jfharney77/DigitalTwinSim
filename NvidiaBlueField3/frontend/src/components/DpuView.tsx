@@ -1,4 +1,5 @@
 import type { DpuAnatomy, DpuRegion, InfraTask, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map of a server and its DPU: draws whatever regions the backend
 // sends, so the layout is data (anatomy.py), not code. The host and DPU
@@ -15,44 +16,12 @@ import type { DpuAnatomy, DpuRegion, InfraTask, RegionKind } from "../types";
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const ZONE_PAD = 1.3;
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  workload: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  hostos: { fill: "#1c2436", stroke: "#3f5078", text: "#8fa2d0" },
-  hostcpu: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  hostmemory: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  platformbmc: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  link: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  functions: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  armcores: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  dpumemory: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  dpuos: { fill: "#17301c", stroke: "#356b3d", text: "#6cc07a" },
-  pipeline: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  dpubmc: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  ports: { fill: "#262c36", stroke: "#5a6678", text: "#a4b0c2" },
-  oobport: { fill: "#262c36", stroke: "#5a6678", text: "#a4b0c2" },
-  network: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  operator: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["workload", "hostos", "hostcpu", "hostmemory", "platformbmc", "link", "functions", "armcores", "dpumemory", "dpuos", "pipeline", "dpubmc", "ports", "oobport", "network", "operator"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  workload: "#2f3a4a",
-  hostos: "#2a3760",
-  hostcpu: "#3a2a4a",
-  hostmemory: "#4a2a4a",
-  platformbmc: "#1d4555",
-  link: "#4a3d18",
-  functions: "#24425e",
-  armcores: "#1f4a33",
-  dpumemory: "#1d4a45",
-  dpuos: "#24502c",
-  pipeline: "#4a3018",
-  dpubmc: "#1d4555",
-  ports: "#3a4454",
-  oobport: "#3a4454",
-  network: "#2f3a4a",
-  operator: "#2f3a4a",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 type EdgePath = "host" | "cross" | "dpu" | "wire" | "mgmt";
 
@@ -152,7 +121,7 @@ export function DpuView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   tasks,
   hostile,
@@ -172,6 +141,23 @@ export function DpuView({
   // True while the trace says root on the host has turned on the card.
   hostile?: boolean;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: DpuRegion) => r.x + MARGIN;
@@ -188,9 +174,10 @@ export function DpuView({
   }
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} map: the host on the left, the DPU with its own Arm cores, memory and operating system on the right, one PCIe link between them, the network and the operator beyond the DPU`}
       onClick={() => onSelect?.(null)}
     >
@@ -271,6 +258,7 @@ export function DpuView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -375,5 +363,6 @@ export function DpuView({
         DPU — the operator's own computer
       </text>
     </svg>
+    </MapFrame>
   );
 }

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the NVIDIA Reflex visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -120,6 +121,7 @@ export interface ModeRow {
 
 export interface ClickResponse {
   trace: ClickState[];
+  viz?: Viz | null;
   endToEndMs: number;
   cfEndToEndMs: number;
   savedMs: number;

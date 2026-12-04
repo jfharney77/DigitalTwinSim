@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, StackAnatomy, StreamResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA GeForce NOW Inside",
@@ -30,6 +31,7 @@ def get_stream(level: int = Level) -> StreamResponse:
     return leveled(
         StreamResponse(
             trace=simulate(),
+            viz=VIZ,
             arithmetic=arithmetic(),
             intro_title=STREAM_INTRO_TITLE,
             intro=STREAM_INTRO,

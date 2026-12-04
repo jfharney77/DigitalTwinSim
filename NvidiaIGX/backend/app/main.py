@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import BoardAnatomy, CatalogCategory, FrameResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA IGX Inside",
@@ -31,6 +32,7 @@ def get_frame(level: int = Level) -> FrameResponse:
     return leveled(
         FrameResponse(
             trace=simulate(),
+            viz=VIZ,
             frame_ledger=FRAME_LEDGER,
             stop_ledger=STOP_LEDGER,
             intro_title=FRAME_INTRO_TITLE,

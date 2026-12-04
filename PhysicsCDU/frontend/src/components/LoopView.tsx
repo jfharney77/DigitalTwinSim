@@ -1,4 +1,5 @@
 import type { LoopMap, LoopRegion, SimState } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // The cooling loop drawn as a circuit: facility plant → heat exchanger
 // → manifolds → tray banks, regions colored by temperature on a fixed
@@ -55,6 +56,8 @@ export function LoopView({
   onSelect?: (id: string | null) => void;
   onTogglePump?: (index: number) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: LoopRegion) => r.x + MARGIN;
@@ -66,7 +69,9 @@ export function LoopView({
   const facColor = tempColor(state?.facSupplyC ?? T_MIN);
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H + 12}`}
       aria-label={`${anatomy.name} loop map`}
       onClick={() => onSelect?.(null)}
@@ -108,6 +113,7 @@ export function LoopView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className="an-region"
             onClick={(e) => {
               e.stopPropagation();
@@ -208,5 +214,6 @@ export function LoopView({
         </text>
       </g>
     </svg>
+    </MapFrame>
   );
 }

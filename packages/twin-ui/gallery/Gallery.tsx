@@ -4,6 +4,15 @@ import { MetricReadout } from "../src/components/MetricReadout";
 import { Timeline, type TimelineStep } from "../src/components/Timeline";
 import { TwinLayout } from "../src/components/TwinLayout";
 import { TourPlayer, type Tour, type TourRegion } from "../src/components/tour";
+import { ThemeToggleDemo } from "./demos/ThemeToggleDemo";
+import { HeroCounterDemo } from "./demos/HeroCounterDemo";
+import { TimelineDemo } from "./demos/TimelineDemo";
+import { LedgerFlowDemo } from "./demos/LedgerFlowDemo";
+import { TraceChartsDemo } from "./demos/TraceChartsDemo";
+import { AccessibleMapDemo } from "./demos/AccessibleMapDemo";
+import { FlowPathDemo } from "./demos/FlowPathDemo";
+import { IsoViewDemo } from "./demos/IsoViewDemo";
+import { CompareViewDemo } from "./demos/CompareViewDemo";
 import { PhotoKey, type PhotoKeyLineArt, type PhotoKeyPhoto } from "../src/components/photokey";
 
 const TABS = [
@@ -256,6 +265,51 @@ export function Gallery() {
         <h2>PhotoKey</h2>
         <div className="gal-wide">
           <PhotoKeyDemo />
+        </div>
+
+        <h2>ThemeToggle</h2>
+        <div className="gal-wide">
+          <ThemeToggleDemo />
+        </div>
+
+        <h2>HeroCounter</h2>
+        <div className="gal-wide">
+          <HeroCounterDemo />
+        </div>
+
+        <h2>Timeline, proportional</h2>
+        <div className="gal-wide">
+          <TimelineDemo />
+        </div>
+
+        <h2>LedgerFlow</h2>
+        <div className="gal-wide">
+          <LedgerFlowDemo />
+        </div>
+
+        <h2>TraceCharts</h2>
+        <div className="gal-wide">
+          <TraceChartsDemo />
+        </div>
+
+        <h2>Accessible map, legend, pan and zoom</h2>
+        <div className="gal-wide">
+          <AccessibleMapDemo />
+        </div>
+
+        <h2>FlowPath</h2>
+        <div className="gal-wide">
+          <FlowPathDemo />
+        </div>
+
+        <h2>IsoView</h2>
+        <div className="gal-wide">
+          <IsoViewDemo />
+        </div>
+
+        <h2>CompareView</h2>
+        <div className="gal-wide">
+          <CompareViewDemo />
         </div>
 
         <h2>TourPlayer</h2>

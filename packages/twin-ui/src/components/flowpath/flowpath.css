@@ -1,0 +1,99 @@
+/* FlowLayer: markers moving along the map's power, coolant and data paths
+   (future_enhancements/11). The motion is a CSS stroke-dashoffset animation
+   on a dashed path: no JavaScript loop, nothing per frame. */
+.flowpath-layer {
+  pointer-events: none;
+}
+.flowpath-track {
+  fill: none;
+  stroke: var(--flow-colour);
+  opacity: 0.22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.flowpath-markers {
+  fill: none;
+  stroke: var(--flow-colour);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: flowpath-run var(--flow-duration) linear infinite;
+}
+@keyframes flowpath-run {
+  from {
+    stroke-dashoffset: var(--flow-period);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.flowpath-static {
+  display: none;
+}
+.flowpath-arrow {
+  fill: var(--flow-colour);
+}
+.flowpath-rate {
+  fill: var(--flow-colour);
+  stroke: #0d1420;
+  paint-order: stroke;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  text-anchor: middle;
+}
+.flowpath-coolant {
+  --flow-colour: var(--flow-coolant, #5ab4f0);
+}
+.flowpath-power {
+  --flow-colour: var(--flow-power, #f2b84b);
+}
+.flowpath-data {
+  --flow-colour: var(--flow-data, #7fd69a);
+}
+
+/* Reduced motion: nothing moves. The dashes go; arrowheads and the rate,
+   which were hidden, say direction and amount instead. */
+@media (prefers-reduced-motion: reduce) {
+  .flowpath-markers {
+    animation: none;
+    display: none;
+  }
+  .flowpath-static {
+    display: inline;
+  }
+}
+
+.flow-legend {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.flow-legend ul {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.flow-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.flow-legend i {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--flow-colour);
+  flex: none;
+}
+.flow-legend p {
+  margin: 0;
+}
+
+/* A map that carries a FlowLayer keeps its promise under reduced motion:
+   the lit regions stop pulsing too, so nothing on the map moves. */
+@media (prefers-reduced-motion: reduce) {
+  svg:has(.flowpath-layer) .region-active rect {
+    animation: none;
+  }
+}

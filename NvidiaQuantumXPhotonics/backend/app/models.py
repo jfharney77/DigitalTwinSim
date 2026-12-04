@@ -25,6 +25,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "cooling",    # the liquid loop: the whole switch is liquid cooled
@@ -173,6 +174,9 @@ class Arithmetic(CamelModel):
 
 class LightpathResponse(CamelModel):
     trace: list[LightState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     arithmetic: Arithmetic
     # The trace page's landing prose, leveled like every other block of text
     # in the app (authored in ``anatomy.py``).

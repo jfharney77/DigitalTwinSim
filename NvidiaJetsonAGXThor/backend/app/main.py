@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, LoopResponse, RobotAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Jetson AGX Thor Inside",
@@ -31,6 +32,7 @@ def get_loop(level: int = Level) -> LoopResponse:
     return leveled(
         LoopResponse(
             trace=simulate(),
+            viz=VIZ,
             arithmetic=arithmetic(),
             intro_title=LOOP_INTRO_TITLE,
             intro=LOOP_INTRO,

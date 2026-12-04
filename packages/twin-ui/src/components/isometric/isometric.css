@@ -1,0 +1,68 @@
+/* IsoView: the optional isometric projection of a chassis map
+   (future_enhancements/15). The diagram stays dark with monospace labels;
+   the switch above it is page chrome and follows the Dell skin. */
+.iso-view {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The frame keeps head-room for the exploded state, so it is nearly
+     square; never let it grow taller than the card that holds it. */
+  max-height: min(68vh, 620px);
+  --iso-ground: #0d1420;
+  background: var(--iso-ground);
+  border-radius: 4px;
+}
+.iso-region {
+  cursor: pointer;
+  transition: transform 0.55s ease, opacity 0.4s ease;
+  outline: none;
+}
+.iso-region text {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  pointer-events: none;
+}
+.iso-shade {
+  fill: #000;
+  stroke: none;
+}
+.iso-region:focus-visible .iso-face {
+  stroke: var(--accent, #ffd23f);
+  stroke-width: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iso-region {
+    transition: none;
+  }
+}
+
+.iso-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.iso-switch button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.iso-switch button[aria-pressed="true"] {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 500;
+}
+.iso-switch .iso-gap {
+  margin-left: 8px;
+}
+.iso-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}

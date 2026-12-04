@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchThermal, fetchTour } from "./api";
-import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
+import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { ThermalControls } from "./components/ThermalControls";
 import { ThermalCounters } from "./components/ThermalCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { PageCopy, RackAnatomy, RegionKind, ThermalState } from "./types";
+import type { PageCopy, RackAnatomy, ThermalState } from "./types";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -74,6 +79,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<RackAnatomy | null>(null);
   const [trace, setTrace] = useState<ThermalState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   // The page's own prose rides on the thermal response so it follows the level.
   const [pageCopy, setPageCopy] = useState<PageCopy | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -110,6 +116,7 @@ export function App() {
       .then(([an, th]) => {
         setAnatomy(an);
         setTrace(th.trace);
+        setViz(th.viz ?? null);
         setPageCopy(th.pageCopy ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -202,9 +209,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -248,6 +252,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -339,13 +344,33 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 {pageCopy?.hint ??
                   "Highlighted blocks are the parts doing work at this step. Click a block to pin what it is."}
@@ -379,19 +404,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

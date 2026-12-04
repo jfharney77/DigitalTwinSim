@@ -1,3 +1,4 @@
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 import type { PipelineMap, SimState } from "../types";
 
 // The dedupe data path, drawn from backend region data and painted by the
@@ -50,6 +51,8 @@ export function PipelineView({
   selected: string | null;
   onSelect: (id: string | null) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const W = anatomy.width;
   const H = anatomy.height;
   const load = (id: string) => state?.regionLoad[id] ?? 0;
@@ -73,9 +76,11 @@ export function PipelineView({
   const cleaner = byId.get("cleaner")!;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H}`}
-      className="pipeline-svg"
+      className="pipeline-svg tw-map"
       style={{ width: "100%", background: "#0b1119", borderRadius: 6 }}
       onClick={() => onSelect(null)}
     >
@@ -119,6 +124,7 @@ export function PipelineView({
         const isSel = selected === r.id;
         return (
           <g key={r.id}
+            {...a11yMap.region(r.id)}
             onClick={(e) => {
               e.stopPropagation();
               onSelect(isSel ? null : r.id);
@@ -152,5 +158,6 @@ export function PipelineView({
         );
       })}
     </svg>
+    </MapFrame>
   );
 }

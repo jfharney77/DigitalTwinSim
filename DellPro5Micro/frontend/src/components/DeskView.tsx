@@ -1,4 +1,5 @@
 import type { DeskAnatomy, DeskRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so
 // the layout is data (anatomy.py), not code. The chassis outline is derived
@@ -16,42 +17,12 @@ const ZONE_LABEL: Record<string, string> = {
   chassis: "INSIDE THE 1.17-LITRE CHASSIS",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  mains: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  adapter: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  peripheral: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  dcin: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  usb: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  video: { fill: "#1a2230", stroke: "#3a4a66", text: "#8aa0c0" },
-  network: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  module: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  regulator: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  soc: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  cooling: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  storage: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  wireless: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["mains", "adapter", "peripheral", "dcin", "usb", "video", "network", "module", "regulator", "management", "soc", "cooling", "memory", "storage", "wireless"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  mains: "#2f3a4a",
-  adapter: "#4a3018",
-  peripheral: "#3a3355",
-  dcin: "#4a3d18",
-  usb: "#24425e",
-  video: "#2a3a55",
-  network: "#1d4a45",
-  module: "#4a2a4a",
-  regulator: "#4a2a24",
-  management: "#1d4555",
-  soc: "#2e3370",
-  cooling: "#1f4a33",
-  memory: "#3a2a4a",
-  storage: "#2f3a4a",
-  wireless: "#24425e",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 function tileBoxes(regions: DeskRegion[]) {
   const boxes = new Map<string, { x0: number; y0: number; x1: number; y1: number }>();
@@ -79,7 +50,7 @@ export function DeskView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: DeskAnatomy;
@@ -93,6 +64,23 @@ export function DeskView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: DeskRegion) => r.x + MARGIN;
@@ -104,9 +92,10 @@ export function DeskView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: the wall outlet, the external adapter and USB devices outside the chassis, and the parts inside it`}
       onClick={() => onSelect?.(null)}
     >
@@ -159,6 +148,7 @@ export function DeskView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -307,5 +297,6 @@ export function DeskView({
         THE BOX — laptop parts, one blower
       </text>
     </svg>
+    </MapFrame>
   );
 }

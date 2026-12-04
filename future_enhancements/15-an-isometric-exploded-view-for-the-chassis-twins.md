@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** large (several weeks)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `IsoView` and `IsoSwitch` in `packages/twin-ui/src/components/isometric/` draw an anatomy whose regions carry optional `z` and `height` as extruded boxes under one fixed SVG matrix, with an Explode button that needs no tour; in a tour the peeled layers lift. Adopted on `DellPowerEdgeR760`, `DellPowerEdgeXE9680` and `NvidiaVeraRubinNVL72` (the renamed NVL144), on the anatomy page and the tour; `e2e/run_check.sh isometric <Twin>` runs the hit-target and click checks. Every `z` and `height` is illustrative and the view says so; the footprints are still the flat map's, so parts are raised but not restacked over one another, and the trace page stays top-down.
 
 ## Problem
 

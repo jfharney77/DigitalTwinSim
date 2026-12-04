@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "controlplane",  # the Run:ai control plane: projects, departments, quotas, policies
@@ -264,6 +265,9 @@ class PoolInfo(CamelModel):
 
 class ScheduleResponse(CamelModel):
     trace: list[ScheduleState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     pool: PoolInfo
     # The trace page's landing prose, leveled like every other block of text
     # in the app (authored in ``anatomy.py``).

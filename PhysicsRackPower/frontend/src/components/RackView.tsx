@@ -1,4 +1,5 @@
 import type { Phase, RackMap, SimState } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // The rack elevation: load slots painted by phase assignment (click to
 // cycle A → B → C), phase strips and the UPS layer painted by live
@@ -34,6 +35,8 @@ export function RackView({
   onSelect: (id: string | null) => void;
   onCycleLoad: (index: number) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const rw = state?.regionWatts ?? {};
   const tripped = new Set(state?.trippedPhases ?? []);
   const rackDark = state ? !state.rackPowered : false;
@@ -48,10 +51,11 @@ export function RackView({
     id === "pdu-a" ? "A" : id === "pdu-b" ? "B" : id === "pdu-c" ? "C" : null;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
-      className="rack-svg"
+      {...a11yMap.svgProps}
+      className="rack-svg tw-map"
       viewBox={`0 0 ${anatomy.width} ${anatomy.height + FOOTER}`}
-      role="img"
       aria-label="Rack power-layer elevation"
     >
       <rect
@@ -87,6 +91,7 @@ export function RackView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             onClick={() => {
               onSelect(isSel ? null : r.id);
               if (isLoad && idx >= 0) onCycleLoad(idx);
@@ -159,5 +164,6 @@ export function RackView({
         UPS FEEDS THE PHASES · CLICK A SLOT TO CYCLE ITS PHASE
       </text>
     </svg>
+    </MapFrame>
   );
 }

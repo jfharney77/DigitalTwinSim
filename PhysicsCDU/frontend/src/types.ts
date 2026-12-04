@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the CDU physics simulator. These mirror the pydantic
 // models in backend/app/models.py (snake_case → camelCase).
 
@@ -108,6 +109,7 @@ export interface SimResponse {
   trace: SimState[];
   log: LogEntry[];
   summary: Summary;
+  viz?: Viz | null;
 }
 
 export type RegionKind =

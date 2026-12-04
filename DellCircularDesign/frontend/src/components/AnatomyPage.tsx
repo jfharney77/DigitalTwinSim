@@ -3,6 +3,8 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { LoopView } from "./LoopView";
 import type { Photo, RegionKind, LifecycleMap } from "../types";
+import { kindSwatches } from "@twinsim/twin-ui";
+import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -30,18 +32,18 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   loss: "loss — what does not come back",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in LoopView.
-export const KIND_SWATCH: Record<RegionKind, string> = {
-  materials: "#16281a",
-  manufacture: "#2b2412",
-  packaging: "#2a2118",
-  deployment: "#12233a",
-  service: "#0f2e33",
-  recovery: "#241f33",
-  refurbish: "#132b26",
-  reclaim: "#232b12",
-  loss: "#2e1414",
-};
+// Swatches for the legend: the shared palette, by kind family, as in LoopView.
+export const KIND_SWATCH = kindSwatches<RegionKind>([
+  "materials",
+  "manufacture",
+  "packaging",
+  "deployment",
+  "service",
+  "recovery",
+  "refurbish",
+  "reclaim",
+  "loss",
+]);
 
 export function AnatomyPage() {
   const [anatomy, setAnatomy] = useState<LifecycleMap | null>(null);
@@ -72,10 +74,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this map actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -153,19 +151,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_SWATCH[k],
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy?.regions ?? []}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

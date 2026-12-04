@@ -1,4 +1,5 @@
 import type { DeskAnatomy, DeskRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven desk map: draws whatever regions and wires the backend sends,
 // so the layout is data (anatomy.py), not code. The monitor's outline is
@@ -15,42 +16,12 @@ const ZONE_LABEL: Record<string, string> = {
   monitor: "MONITOR",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  source: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  cable: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  videolink: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  usblink: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  thunderbolt: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  videoin: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  usbup: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  scaler: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  kvm: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  panel: { fill: "#10161f", stroke: "#34465e", text: "#6f8098" },
-  backlight: { fill: "#2a2a18", stroke: "#66663a", text: "#b5b56a" },
-  hub: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  peripheral: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  network: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  power: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["source", "cable", "videolink", "usblink", "thunderbolt", "videoin", "usbup", "scaler", "kvm", "panel", "backlight", "hub", "peripheral", "network", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  source: "#2f3a4a",
-  cable: "#4a3d18",
-  videolink: "#24425e",
-  usblink: "#3a2a4a",
-  thunderbolt: "#4a3d18",
-  videoin: "#24425e",
-  usbup: "#3a2a4a",
-  scaler: "#2e3370",
-  kvm: "#4a2a4a",
-  panel: "#1c2a3d",
-  backlight: "#45452a",
-  hub: "#3a2a4a",
-  peripheral: "#24452e",
-  network: "#1d4555",
-  power: "#4a3018",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // One colour per computer: its panel region and its tag share it.
 export const SOURCE_COLOR: Record<string, string> = {
@@ -120,7 +91,7 @@ export function DeskView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   owners,
   ownerText,
@@ -142,6 +113,23 @@ export function DeskView({
   ownerText?: Record<string, string>;
   kvmOwner?: string | null;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: DeskRegion) => r.x + MARGIN;
@@ -153,9 +141,10 @@ export function DeskView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} desk map`}
       onClick={() => onSelect?.(null)}
     >
@@ -233,6 +222,7 @@ export function DeskView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -314,5 +304,6 @@ export function DeskView({
         ONE MONITOR — panel, hub, KVM switch, power
       </text>
     </svg>
+    </MapFrame>
   );
 }

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Multi-Instance GPU visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -112,6 +113,7 @@ export interface SliceState {
 
 export interface SliceResponse {
   trace: SliceState[];
+  viz?: Viz | null;
   // Leveled landing prose for the landing page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

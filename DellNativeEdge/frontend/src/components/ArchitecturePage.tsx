@@ -3,6 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { PlatformView } from "./PlatformView";
 import type { PlatformMap, Photo, RegionKind } from "../types";
+import { kindSwatches } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -29,17 +30,17 @@ const KIND_LABEL: Record<RegionKind, string> = {
   observability: "observability",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in PlatformView.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  endpoint: "#2b2412",
-  network: "#12233a",
-  identity: "#0f2a30",
-  orchestrator: "#1c1f3f",
-  blueprint: "#241f33",
-  catalog: "#22290f",
-  policy: "#2b1a1a",
-  observability: "#16281a",
-};
+// Swatches for the legend: the shared palette, by kind family, as in PlatformView.
+const KIND_SWATCH = kindSwatches<RegionKind>([
+  "endpoint",
+  "network",
+  "identity",
+  "orchestrator",
+  "blueprint",
+  "catalog",
+  "policy",
+  "observability",
+]);
 
 export function ArchitecturePage() {
   const [anatomy, setAnatomy] = useState<PlatformMap | null>(null);

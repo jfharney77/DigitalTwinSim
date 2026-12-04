@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { FramePhase, FrameState, LedgerLine } from "../types";
 
 const PHASE_LABEL: Record<FramePhase, string> = {
@@ -52,12 +54,16 @@ function Ledger({
 export function FrameCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   frameLedger,
   stopLedger,
 }: {
   state: FrameState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   frameLedger: LedgerLine[];
   stopLedger: LedgerLine[];
@@ -65,6 +71,7 @@ export function FrameCounters({
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -72,10 +79,6 @@ export function FrameCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat">
-        <span>safety actions depending on the AI stack</span>
-        <span>{state ? state.safetyActionsDependingOnAiStack : 0}</span>
       </div>
       <div className="stat">
         <span>AI stack</span>

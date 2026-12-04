@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
-import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
+import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
+import { IsoMap } from "./components/IsoMap";
+import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerOnState, ServerAnatomy, RegionKind } from "./types";
+import type { PowerOnState, ServerAnatomy, } from "./types";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -83,6 +87,7 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const iso = useIsoMode(anatomy ? hasDepth(anatomy.regions) : false);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -194,9 +199,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <div className="app dell">
@@ -240,6 +242,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -269,21 +272,46 @@ export function App() {
                 stop();
                 setCursor(i);
               }}
-              renderStage={(stage) => (
+              renderStage={(stage) =>
+                iso.mode === "iso" ? (
+                  <IsoMap
+                    anatomy={anatomy}
+                    active={stage.lit}
+                    selected={regionId}
+                    onSelect={(id) => {
+                      setRegionId(id);
+                      if (id) stage.onRegionClick(id);
+                    }}
+                    camera={stage.viewBox}
+                    exploded={iso.exploded}
+                    // The tour's layer peel lifts a layer away here, where
+                    // the top-down map can only fade it.
+                    peeled={(id) => stage.regionLook(id).opacity < 1}
+                  />
+                ) : (
                 <ChassisView
-                  anatomy={anatomy}
-                  active={stage.lit}
-                  selected={regionId}
-                  onSelect={(id) => {
-                    setRegionId(id);
-                    if (id) stage.onRegionClick(id);
-                  }}
-                  camera={stage.viewBox}
-                  regionLook={stage.regionLook}
-                />
-              )}
+                    anatomy={anatomy}
+                    active={stage.lit}
+                    selected={regionId}
+                    onSelect={(id) => {
+                      setRegionId(id);
+                      if (id) stage.onRegionClick(id);
+                    }}
+                    camera={stage.viewBox}
+                    regionLook={stage.regionLook}
+                  />
+                )
+              }
               aside={
                 <>
+                  {hasDepth(anatomy.regions) && (
+                    <IsoSwitch
+                      mode={iso.mode}
+                      onMode={iso.setMode}
+                      exploded={iso.exploded}
+                      onExploded={iso.setExploded}
+                    />
+                  )}
                   {state && (
                     <p className="tour-trace">
                       Power-on trace: <strong>{state.label}</strong> · t+
@@ -371,19 +399,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

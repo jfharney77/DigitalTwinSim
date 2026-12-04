@@ -1,4 +1,5 @@
 import type { RackAnatomy, RackId, RackRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven site renderer: draws whatever regions the backend sends, so a
 // different set of racks is data (anatomy.py), not code. Two things are
@@ -10,36 +11,12 @@ import type { RackAnatomy, RackId, RackRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  dock: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  management: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  compute: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  switch: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  storage: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  cabling: { fill: "#1f2630", stroke: "#46556a", text: "#8a9bb0" },
-  cdu: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  air: { fill: "#1f2630", stroke: "#46556a", text: "#8a9bb0" },
-  sitepower: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  sitenetwork: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  facility: { fill: "#12232e", stroke: "#2e4c66", text: "#5a8fc9" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["dock", "power", "management", "compute", "switch", "storage", "cabling", "cdu", "air", "sitepower", "sitenetwork", "facility"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  dock: "#4a3d18",
-  power: "#4a2a24",
-  management: "#1d4555",
-  compute: "#3a3355",
-  switch: "#24452e",
-  storage: "#2e3370",
-  cabling: "#2f3a48",
-  cdu: "#1d4a45",
-  air: "#2f3a48",
-  sitepower: "#4a2a24",
-  sitenetwork: "#24452e",
-  facility: "#1d3a55",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const RACK_TITLE: Record<RackId, string> = {
   compute: "COMPUTE",
@@ -54,7 +31,7 @@ export function RackView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: RackAnatomy;
@@ -72,6 +49,23 @@ export function RackView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: RackRegion) => r.x + MARGIN;
@@ -85,7 +79,9 @@ export function RackView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name}: three racks and the site services around them`}
       onClick={() => onSelect?.(null)}
@@ -179,6 +175,7 @@ export function RackView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -248,5 +245,6 @@ export function RackView({
         EDGE LINES — the site's only connections
       </text>
     </svg>
+    </MapFrame>
   );
 }

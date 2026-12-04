@@ -11,7 +11,7 @@ body,
   height: 100%;
 }
 body {
-  background: radial-gradient(1200px 600px at 70% -10%, #131c2b 0%, transparent 60%),
+  background: radial-gradient(1200px 600px at 70% -10%, var(--bg-glow) 0%, transparent 60%),
     var(--bg);
   color: var(--txt);
   font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
@@ -118,11 +118,11 @@ button {
 }
 button:hover {
   border-color: var(--accent);
-  color: #fff;
+  color: var(--txt-bright);
 }
 button.primary {
   background: var(--accent);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--accent);
   font-weight: 600;
 }
@@ -257,7 +257,7 @@ select:hover {
   border: 1px solid var(--wire);
   border-radius: 8px;
   padding: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 40px var(--shadow-deep);
 }
 .an-tooltip-label {
   font-size: 11px;
@@ -294,7 +294,7 @@ select:hover {
   color: var(--wire);
 }
 .an-error {
-  color: #ff7a3c;
+  color: var(--core-hot);
 }
 
 /* --- Catalog page (Components & options) — appended by frontend-pages --- */
@@ -369,7 +369,7 @@ select:hover {
   color: var(--dell-muted);
 }
 .app.dell .cat-card {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
 }
@@ -489,7 +489,7 @@ select:hover {
 }
 .app.dell .uc-tabs button.active {
   background: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 
 /* ---- Reading-level control -------------------------------------------
@@ -559,35 +559,35 @@ select:hover {
 @media (max-width: 1100px) { .thermal-grid { grid-template-columns: 1fr; } }
 .thermal-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 label.field.cfg-row { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 4px 0; }
-.cfg-label { flex: 0 0 96px; font-size: 12px; color: var(--dell-muted, #636363); }
+.cfg-label { flex: 0 0 96px; font-size: 12px; color: var(--dell-muted); }
 .cfg-row select, .cfg-row input[type="range"] { flex: 1; min-width: 0; }
 .cfg-presets button { font-size: 12px; }
-.rule-ok { color: #217346; margin-top: 4px; }
-.rule-warning { color: #9a6a00; margin-top: 4px; }
-.rule-error { color: #ce1126; margin-top: 4px; font-weight: 600; }
+.rule-ok { color: var(--dell-ok); margin-top: 4px; }
+.rule-warning { color: var(--dell-warning); margin-top: 4px; }
+.rule-error { color: var(--dell-error); margin-top: 4px; font-weight: 600; }
 .playback-row { align-items: center; margin-top: 8px; flex-wrap: wrap; }
-.playback-row button.active { outline: 2px solid var(--accent, #0672cb); }
+.playback-row button.active { outline: 2px solid var(--dell-blue); }
 .region-card { margin-top: 8px; line-height: 1.5; }
 .event-log { max-height: 180px; overflow-y: auto; }
-.log-info { color: var(--dell-muted, #636363); }
-.log-warning { color: #9a6a00; }
-.log-critical { color: #ce1126; font-weight: 600; }
+.log-info { color: var(--dell-muted); }
+.log-warning { color: var(--dell-warning); }
+.log-critical { color: var(--dell-error); font-weight: 600; }
 .footnote { line-height: 1.5; opacity: 0.85; }
-.margin-bar { height: 6px; background: #e8eaed; border-radius: 3px; margin: 2px 0 8px; }
+.margin-bar { height: 6px; background: var(--dell-track); border-radius: 3px; margin: 2px 0 8px; }
 .margin-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
-.fan-overhead { color: #9a6a00; font-weight: 600; }
-.explain-card { border-left: 3px solid var(--dell-blue, #0672cb); padding: 6px 8px; margin: 4px 0 8px; background: rgba(6, 114, 203, 0.06); line-height: 1.45; }
+.fan-overhead { color: var(--dell-warning); font-weight: 600; }
+.explain-card { border-left: 3px solid var(--dell-blue); padding: 6px 8px; margin: 4px 0 8px; background: var(--dell-wash); line-height: 1.45; }
 .explain-eq { font-family: monospace; font-weight: 600; }
-.explain-live { font-family: monospace; color: var(--dell-blue, #0672cb); margin: 2px 0 4px; }
+.explain-live { font-family: monospace; color: var(--dell-blue); margin: 2px 0 4px; }
 .explain-chain { margin-top: 4px; font-style: italic; opacity: 0.8; }
 .strip-chart { margin-bottom: 8px; }
 .strip-title { display: flex; justify-content: space-between; }
 .scenario-list { display: flex; flex-direction: column; gap: 4px; }
 .scenario-list button { text-align: left; font-size: 12px; }
-.scenario-list button.active { outline: 2px solid var(--accent, #0672cb); }
+.scenario-list button.active { outline: 2px solid var(--dell-blue); }
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
-.scenario-question { font-weight: 600; color: #0672cb; }
+.scenario-question { font-weight: 600; color: var(--dell-blue); }
 .flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
 .flow-mid line { animation: flowdash 1.5s linear infinite; }
 .flow-fast line { animation: flowdash 0.6s linear infinite; }
@@ -597,25 +597,25 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .product-gallery { padding-bottom: 10px; }
 .gallery-cards { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .gallery-card {
-  background: #0d1420; border: 1px solid #1f2935; border-radius: 6px;
+  background: var(--die); border: 1px solid var(--line); border-radius: 6px;
   padding: 6px; cursor: pointer; display: flex; flex-direction: column;
   align-items: center; gap: 4px; color: inherit;
 }
-.gallery-card.active { border-color: #0672cb; box-shadow: 0 0 0 1px #0672cb; }
+.gallery-card.active { border-color: var(--dell-blue); box-shadow: 0 0 0 1px var(--dell-blue); }
 .gallery-card-name { font-size: 11px; }
 /* The text drops below the thumbnail when the column is too narrow to sit
    beside it, instead of wrapping one word per line. */
 .gallery-hero { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
 .gallery-hero-text { flex: 1 1 140px; min-width: 0; }
-.gallery-credit { color: #8a95a5; font-style: italic; margin-top: 4px; }
+.gallery-credit { color: var(--dell-muted); font-style: italic; margin-top: 4px; }
 
 /* V2/V10 x-ray toggle */
 .xray-row { align-items: center; margin-top: 6px; }
-.xray-caption { flex: 1; min-width: 200px; color: #6a7686; }
+.xray-caption { flex: 1; min-width: 200px; color: var(--dell-muted); }
 
 /* V6 gauges */
 .gauge-row { display: flex; gap: 6px; margin-bottom: 8px; }
-.gauge { flex: 1; min-width: 0; background: #0d1420; border-radius: 6px; padding: 2px 0; }
+.gauge { flex: 1; min-width: 0; background: var(--die); border-radius: 6px; padding: 2px 0; }
 
 /* V3 flow particles */
 @keyframes flow-dash { to { stroke-dashoffset: -24; } }
@@ -623,7 +623,7 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 @media (prefers-reduced-motion: reduce) { .flowline { animation: none; } }
 
 /* V8 compare */
-.compare-rel { color: #8b6cc9; font-style: normal; }
+.compare-rel { color: var(--dell-muted); font-style: normal; }
 
 /* Phone widths: the header's title, nav, status line and reading-level
    control cannot share one row at 390 px — let them wrap instead of
@@ -640,15 +640,15 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .app.dell .scenario-banner { margin-bottom: 14px; }
 .app.dell .scenario-banner .scenario-narration { max-width: 96ch; font-size: 13px; }
 .app.dell .intro-terms { margin-top: 8px; max-width: 96ch; }
-.app.dell .intro-terms summary { cursor: pointer; color: #0672cb; }
+.app.dell .intro-terms summary { cursor: pointer; color: var(--dell-blue); }
 .app.dell .intro-terms dl { margin: 8px 0 0; display: grid; gap: 6px; }
 .app.dell .intro-terms dt { font-weight: 600; display: inline; }
 .app.dell .intro-terms dt::after { content: ": "; }
 .app.dell .intro-terms dd { display: inline; margin: 0; }
 .app.dell .workload-scheduled { margin: 6px 0; }
 .app.dell .leg-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.app.dell .leg-table th { text-align: right; font-weight: 500; color: #5b6675; padding: 2px 4px; }
+.app.dell .leg-table th { text-align: right; font-weight: 500; color: var(--dell-muted); padding: 2px 4px; }
 .app.dell .leg-table td { text-align: right; padding: 3px 4px; font-variant-numeric: tabular-nums; }
 .app.dell .leg-table th:first-child, .app.dell .leg-table td:first-child { text-align: left; }
-.app.dell .leg-table tr.leg-live td { color: #0672cb; }
-.app.dell .workload-presets button.active { outline: 2px solid #0672cb; }
+.app.dell .leg-table tr.leg-live td { color: var(--dell-blue); }
+.app.dell .workload-presets button.active { outline: 2px solid var(--dell-blue); }

@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
+import { IsoMap } from "./IsoMap";
+import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import type { Photo, ServerAnatomy, RegionKind } from "../types";
+import { kindSwatches } from "@twinsim/twin-ui";
+import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -29,17 +33,17 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   management: "iDRAC",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in ChassisView.
-export const KIND_SWATCH: Record<RegionKind, string> = {
-  gpu: "#2b2412",
-  nvswitch: "#1c1f3f",
-  compute: "#241f33",
-  network: "#16281a",
-  storage: "#241a2e",
-  cooling: "#122b2b",
-  power: "#2b1a1a",
-  management: "#12282e",
-};
+// Swatches for the legend: the shared palette, by kind family, as in ChassisView.
+export const KIND_SWATCH = kindSwatches<RegionKind>([
+  "gpu",
+  "nvswitch",
+  "compute",
+  "network",
+  "storage",
+  "cooling",
+  "power",
+  "management",
+]);
 
 export function AnatomyPage() {
   const [anatomy, setAnatomy] = useState<ServerAnatomy | null>(null);
@@ -52,6 +56,9 @@ export function AnatomyPage() {
   );
   const [error, setError] = useState<string | null>(null);
   const level = useLevel();
+  // Top-down is the default; the isometric view is offered only when the
+  // anatomy carries depth (future_enhancements/15).
+  const iso = useIsoMode(anatomy ? hasDepth(anatomy.regions) : false);
 
   const onHover = useCallback((id: string | null, x: number, y: number) => {
     setHover(id ? { id, x, y } : null);
@@ -70,10 +77,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this server actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -90,12 +93,30 @@ export function AnatomyPage() {
         {error && <div className="mini an-error">{error}</div>}
         {anatomy && (
           <div className="an-card">
-            <ChassisView
-              anatomy={anatomy}
-              selected={regionId}
-              onSelect={setRegionId}
-              onHover={onHover}
-            />
+            {hasDepth(anatomy.regions) && (
+              <IsoSwitch
+                mode={iso.mode}
+                onMode={iso.setMode}
+                exploded={iso.exploded}
+                onExploded={iso.setExploded}
+              />
+            )}
+            {iso.mode === "iso" ? (
+              <IsoMap
+                anatomy={anatomy}
+                selected={regionId}
+                onSelect={setRegionId}
+                onHover={onHover}
+                exploded={iso.exploded}
+              />
+            ) : (
+              <ChassisView
+                anatomy={anatomy}
+                selected={regionId}
+                onSelect={setRegionId}
+                onHover={onHover}
+              />
+            )}
             <div className="mini an-hint">
               Hover a block to see what it is; click to pin its details. The
               layout is a stylized top-down look into the 6U chassis, front
@@ -152,19 +173,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_SWATCH[k],
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy?.regions ?? []}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

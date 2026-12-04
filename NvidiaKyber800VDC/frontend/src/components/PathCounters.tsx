@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { PowerPathPhase, PowerPathState } from "../types";
 
 const PHASE_LABEL: Record<PowerPathPhase, string> = {
@@ -25,16 +27,21 @@ function fmtAmps(a: number): string {
 export function PathCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: PowerPathState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   const s = state;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{s ? PHASE_LABEL[s.phase] : "—"}</span>

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -95,6 +96,8 @@ for (const route of manifest.routes) {
       (s) => new RegExp(s),
     );
     const problems = collect(page, ignoreApi);
+    const scheme = process.env.SMOKE_COLOR_SCHEME;
+    if (scheme === "dark" || scheme === "light") await page.emulateMedia({ colorScheme: scheme });
 
     // SMOKE_PATH: the sub-path a statically hosted twin lives under (scripts/smoke_static.sh).
     await page.goto((process.env.SMOKE_PATH ?? "/") + route.hash, { waitUntil: "load" });
@@ -128,13 +131,56 @@ for (const route of manifest.routes) {
       expect(big, "expected a diagram <svg> (>=100x80) on this page").toBe(true);
     }
 
+    // The phone project (future_enhancements/20): 390 px wide, touch. A route
+    // that scrolls sideways fails; an element that scrolls inside itself (a
+    // wide table in an overflow-x container) does not count.
+    const mobile = test.info().project.name === "mobile";
+    if (mobile) {
+      const overflow = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+        if (sw <= vw + 1) return null;
+        // Name what sticks out, so the failure says where to look.
+        const clipped = (el: Element) => {
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            const s = getComputedStyle(p);
+            if (s.overflowX !== "visible" || s.position === "fixed") return true;
+          }
+          return false;
+        };
+        const culprits: string[] = [];
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>("body *"))) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.right > vw + 1 && !clipped(el)) {
+            const cls = typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "";
+            culprits.push(`${el.tagName.toLowerCase()}${cls} (right edge ${Math.round(r.right)})`);
+            if (culprits.length >= 4) break;
+          }
+        }
+        return `page is ${sw}px wide in a ${vw}px viewport: ${culprits.join("; ")}`;
+      });
+      expect(overflow, "the route scrolls horizontally at phone width").toBeNull();
+    }
+
     if (route.play) {
       const watch = page.locator(route.play.watch).first();
       await expect(watch, `play.watch: ${route.play.watch}`).toBeVisible();
       const before = await watch.innerText();
       const click = page.locator(route.play.click).first();
+      if (mobile) {
+        // Operable by touch: a target a thumb can hit (44 px), then real taps.
+        await click.scrollIntoViewIfNeeded();
+        // A control (button, link, form field) must be thumb-sized; a part of
+        // the diagram that happens to be clickable is whatever size it is drawn.
+        const isControl = await click.evaluate((el) => el instanceof HTMLElement && el.matches("button, a, input, select, [role=button]"));
+        const box = await click.boundingBox();
+        if (isControl) {
+          expect(box && Math.min(box.width, box.height), `touch target for "${route.play.click}" is under 44 px`).toBeGreaterThanOrEqual(44);
+        }
+      }
       for (let i = 0; i < (route.play.times ?? 1); i++) {
-        await click.click();
+        if (mobile) await click.tap();
+        else await click.click();
         await page.waitForTimeout(150);
       }
       await expect
@@ -159,6 +205,23 @@ for (const route of manifest.routes) {
     const vp = page.viewportSize()!;
     if (tall > vp.height) await page.setViewportSize({ width: vp.width, height: Math.min(tall, 8000) });
     await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+
+    // Accessibility scan (future_enhancements/09 and /17). Every critical axe
+    // violation fails the route, and so does any text under the WCAG AA
+    // contrast ratio (4.5:1, 3:1 for large text). SMOKE_AXE=report prints the
+    // findings without failing; SMOKE_AXE=off skips the scan. The colour
+    // scheme is SMOKE_COLOR_SCHEME (light by default; smoke.sh --dark sets it).
+    const axeMode = process.env.SMOKE_AXE ?? "enforce";
+    if (axeMode !== "off") {
+      const results = await new AxeBuilder({ page }).analyze();
+      const failing = results.violations.filter((v) => v.impact === "critical" || v.id === "color-contrast");
+      const lines = failing.map((v) => {
+        const where = v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ");
+        return `axe ${v.id} (${v.impact}, ${v.nodes.length} node${v.nodes.length === 1 ? "" : "s"}): ${v.help} — ${where}`;
+      });
+      if (axeMode === "report") lines.forEach((l) => console.log(`[axe] ${title}: ${l}`));
+      else problems.push(...lines);
+    }
 
     const real = problems.filter((p) => !ignoreConsole.some((re) => re.test(p)));
     expect(real, "page errors / console errors / failed /api requests").toEqual([]);

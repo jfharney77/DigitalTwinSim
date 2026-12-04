@@ -1,4 +1,5 @@
 import type { LaptopAnatomy, BoardRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven board-and-SoC renderer: draws whatever regions the backend
 // sends, so the layout is data (anatomy.py), not code. Tile outlines are
@@ -15,40 +16,12 @@ const TILE_LABEL: Record<string, string> = {
   platform: "PLATFORM TILE",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  pcore: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  ecore: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  ring: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  lpcore: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  cache: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  npu: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  media: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  gpu: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  io: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  display: { fill: "#1a2230", stroke: "#3a4a66", text: "#8aa0c0" },
-  battery: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["pcore", "ecore", "ring", "lpcore", "cache", "npu", "media", "gpu", "io", "memory", "display", "battery", "power", "cooling"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  pcore: "#4a3d18",
-  ecore: "#4a3018",
-  ring: "#3a3355",
-  lpcore: "#24452e",
-  cache: "#2e3370",
-  npu: "#1d4555",
-  media: "#24425e",
-  gpu: "#4a2a4a",
-  io: "#2f3a4a",
-  memory: "#3a2a4a",
-  display: "#2a3a55",
-  battery: "#1f4a33",
-  power: "#4a2a24",
-  cooling: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 function tileBoxes(regions: BoardRegion[]) {
   const boxes = new Map<string, { x0: number; y0: number; x1: number; y1: number }>();
@@ -76,7 +49,7 @@ export function BoardView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: LaptopAnatomy;
@@ -90,6 +63,23 @@ export function BoardView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: BoardRegion) => r.x + MARGIN;
@@ -101,7 +91,9 @@ export function BoardView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} board and SoC map`}
       onClick={() => onSelect?.(null)}
@@ -155,6 +147,7 @@ export function BoardView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -223,5 +216,6 @@ export function BoardView({
         BOTTOM — battery, panel, fans
       </text>
     </svg>
+    </MapFrame>
   );
 }

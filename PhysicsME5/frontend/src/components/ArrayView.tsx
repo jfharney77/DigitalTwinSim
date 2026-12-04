@@ -1,4 +1,5 @@
 import type { ArrayMap, ArrayRegion, SimState } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // The ME5 enclosure, painted by state: 24 drive slots across the top,
 // controllers / cache / PSUs along the bottom. Clicking a healthy drive
@@ -42,13 +43,17 @@ export function ArrayView({
   onDriveClick?: (index: number) => void;
   onControllerClick?: (id: string) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ArrayRegion) => r.x + MARGIN;
   const ry = (r: ArrayRegion) => r.y + MARGIN;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H + 11}`}
       aria-label={`${anatomy.name} state map`}
       onClick={() => onSelect?.(null)}
@@ -66,6 +71,7 @@ export function ArrayView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className="an-region"
             onClick={(e) => {
               e.stopPropagation();
@@ -161,5 +167,6 @@ export function ArrayView({
         </text>
       </g>
     </svg>
+    </MapFrame>
   );
 }

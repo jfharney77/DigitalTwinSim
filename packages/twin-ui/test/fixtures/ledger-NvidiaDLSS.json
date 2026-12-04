@@ -1,0 +1,98 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "pixels",
+   "label": "",
+   "note": "",
+   "rows": [
+    {
+     "field": "renderedPixels",
+     "from": "Rendered",
+     "to": "Displayed",
+     "values": null
+    },
+    {
+     "field": "upscaledPixels",
+     "from": "Upscaled",
+     "to": "Displayed",
+     "values": null
+    },
+    {
+     "field": "generatedPixels",
+     "from": "Generated",
+     "to": "Displayed",
+     "values": null
+    }
+   ],
+   "title": "One second of displayed pixels, by where each came from",
+   "totals": [
+    {
+     "field": "displayedPixels",
+     "node": "Displayed",
+     "side": "sink",
+     "values": null
+    }
+   ],
+   "unit": "px"
+  }
+ ],
+ "trace": [
+  {
+   "displayedPixels": 165888000,
+   "generatedPixels": 0,
+   "renderedPixels": 165888000,
+   "upscaledPixels": 0
+  },
+  {
+   "displayedPixels": 124416000,
+   "generatedPixels": 0,
+   "renderedPixels": 124416000,
+   "upscaledPixels": 0
+  },
+  {
+   "displayedPixels": 497664000,
+   "generatedPixels": 0,
+   "renderedPixels": 124416000,
+   "upscaledPixels": 373248000
+  },
+  {
+   "displayedPixels": 1990656000,
+   "generatedPixels": 1492992000,
+   "renderedPixels": 124416000,
+   "upscaledPixels": 373248000
+  },
+  {
+   "displayedPixels": 1990656000,
+   "generatedPixels": 1492992000,
+   "renderedPixels": 124416000,
+   "upscaledPixels": 373248000
+  },
+  {
+   "displayedPixels": 1990656000,
+   "generatedPixels": 1492992000,
+   "renderedPixels": 124416000,
+   "upscaledPixels": 373248000
+  },
+  {
+   "displayedPixels": 1990656000,
+   "generatedPixels": 1492992000,
+   "renderedPixels": 124416000,
+   "upscaledPixels": 373248000
+  },
+  {
+   "displayedPixels": 1990656000,
+   "generatedPixels": 1492992000,
+   "renderedPixels": 124416000,
+   "upscaledPixels": 373248000
+  },
+  {
+   "displayedPixels": 1990656000,
+   "generatedPixels": 1658880000,
+   "renderedPixels": 82944000,
+   "upscaledPixels": 248832000
+  }
+ ]
+}

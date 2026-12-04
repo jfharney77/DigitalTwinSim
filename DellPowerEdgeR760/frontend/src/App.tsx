@@ -4,13 +4,17 @@ import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
+import { IsoMap } from "./components/IsoMap";
+import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ChassisAnatomy, PowerOnState, RegionKind } from "./types";
+import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -56,16 +60,6 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 }
 
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  storage: "#12233a",
-  cooling: "#122b2b",
-  cpu: "#2b2412",
-  memory: "#241f33",
-  power: "#2b1a1a",
-  expansion: "#16281a",
-  management: "#12282e",
-  board: "#1a2433",
-};
 
 const KIND_LABEL: Record<RegionKind, string> = {
   storage: "storage (drives, backplane, RAID)",
@@ -108,6 +102,7 @@ export function App() {
   // its starting step once, at mount, so a new key remounts it there.
   const [tourKey, setTourKey] = useState(0);
   const level = useLevel();
+  const iso = useIsoMode(anatomy ? hasDepth(anatomy.regions) : false);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -225,9 +220,6 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   // Which step is the longest, by the durations the counter prints. The
   // engine pins memory training as the strict maximum, so the readout can
@@ -283,6 +275,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -312,21 +305,46 @@ export function App() {
                 stop();
                 setCursor(i);
               }}
-              renderStage={(stage) => (
+              renderStage={(stage) =>
+                iso.mode === "iso" ? (
+                  <IsoMap
+                    anatomy={anatomy}
+                    active={stage.lit}
+                    selected={regionId}
+                    onSelect={(id) => {
+                      setRegionId(id);
+                      if (id) stage.onRegionClick(id);
+                    }}
+                    camera={stage.viewBox}
+                    exploded={iso.exploded}
+                    // The tour's layer peel lifts a layer away here, where
+                    // the top-down map can only fade it.
+                    peeled={(id) => stage.regionLook(id).opacity < 1}
+                  />
+                ) : (
                 <ChassisView
-                  anatomy={anatomy}
-                  active={stage.lit}
-                  selected={regionId}
-                  onSelect={(id) => {
-                    setRegionId(id);
-                    if (id) stage.onRegionClick(id);
-                  }}
-                  camera={stage.viewBox}
-                  regionLook={stage.regionLook}
-                />
-              )}
+                    anatomy={anatomy}
+                    active={stage.lit}
+                    selected={regionId}
+                    onSelect={(id) => {
+                      setRegionId(id);
+                      if (id) stage.onRegionClick(id);
+                    }}
+                    camera={stage.viewBox}
+                    regionLook={stage.regionLook}
+                  />
+                )
+              }
               aside={
                 <>
+                  {hasDepth(anatomy.regions) && (
+                    <IsoSwitch
+                      mode={iso.mode}
+                      onMode={iso.setMode}
+                      exploded={iso.exploded}
+                      onExploded={iso.setExploded}
+                    />
+                  )}
                   {state && (
                     <p className="tour-trace">
                       Power-on trace: <strong>{state.label}</strong> · t+
@@ -411,19 +429,11 @@ export function App() {
               </section>
             )}
             {anatomy && (
-              <section className="legend an-panel">
-                <h2>Blocks</h2>
-                {kinds.map((k) => (
-                  <span key={k}>
-                    <i
-                      style={{
-                        background: KIND_SWATCH[k],
-                        border: "1px solid var(--sm-edge)",
-                      }}
-                    />
-                    {KIND_LABEL[k]}
-                  </span>
-                ))}
+              <section className="an-panel">
+                <Legend
+                  regions={anatomy?.regions ?? []}
+                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                />
               </section>
             )}
           </aside>

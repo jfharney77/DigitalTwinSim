@@ -415,6 +415,7 @@ export function LivePage({ profile }: { profile: GpuProfile }) {
                   </label>
                 )}
                 <input
+                  aria-label="Position in the replay"
                   type="range"
                   min={0}
                   max={replayTrace.length - 1}
@@ -559,6 +560,7 @@ export function LivePage({ profile }: { profile: GpuProfile }) {
           )}
           <div className="live-row" hidden={hosted}>
             <input
+              aria-label="Session name"
               placeholder="session name"
               value={sessionName}
               onChange={(e) => setSessionName(e.target.value)}

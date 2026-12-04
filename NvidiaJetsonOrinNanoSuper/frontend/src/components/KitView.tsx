@@ -1,4 +1,5 @@
 import type { KitAnatomy, KitRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so
 // the layout is data (anatomy.py), not code. The zone outlines are derived
@@ -18,34 +19,12 @@ const ZONE_LABEL: Record<string, string> = {
   module: "ORIN NANO 8GB MODULE",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  os: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  mode: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  governor: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  cpu: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  gpu: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  regulator: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  storage: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  power: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  io: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["os", "mode", "governor", "cpu", "gpu", "memory", "regulator", "storage", "cooling", "power", "io"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  os: "#1d4555",
-  mode: "#4a3d18",
-  governor: "#4a2a4a",
-  cpu: "#2e3370",
-  gpu: "#1f4a33",
-  memory: "#3a2a4a",
-  regulator: "#4a2a24",
-  storage: "#2f3a4a",
-  cooling: "#1d4a45",
-  power: "#4a3018",
-  io: "#24425e",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 
@@ -78,7 +57,7 @@ export function KitView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: KitAnatomy;
@@ -92,6 +71,23 @@ export function KitView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: KitRegion) => r.x + MARGIN;
@@ -103,9 +99,10 @@ export function KitView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: the power-mode table and nvpmodel on the software side, and the carrier board and module on the hardware side`}
       onClick={() => onSelect?.(null)}
     >
@@ -160,6 +157,7 @@ export function KitView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -263,5 +261,6 @@ export function KitView({
         HARDWARE — what it did not
       </text>
     </svg>
+    </MapFrame>
   );
 }

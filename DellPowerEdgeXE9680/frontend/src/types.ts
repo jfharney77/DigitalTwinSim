@@ -27,6 +27,9 @@ export interface ServerRegion {
   h: number;
   description: string;
   photo: Photo | null;
+  // Optional depth for the isometric view, in map units.
+  z?: number | null;
+  height?: number | null;
 }
 
 export interface SourceLink {

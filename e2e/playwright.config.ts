@@ -36,9 +36,25 @@ const outputDir =
 type TraceMode = "off" | "on" | "retain-on-failure" | "on-first-retry";
 const trace = (process.env.SMOKE_TRACE as TraceMode | undefined) ?? "retain-on-failure";
 
+// Two viewports, one at a time. `desktop` (1440x900) is the default; `mobile`
+// is a 390x844 touch phone (future_enhancements/20) and is opt-in:
+// SMOKE_VIEWPORT=mobile, which `scripts/smoke.sh <Component> --mobile` and
+// `scripts/smoke_static.sh --mobile` set. On the mobile project the spec also
+// fails a route that scrolls sideways and taps, rather than clicks, the
+// playback control. Only the selected project is defined, so a bare
+// `playwright test -c e2e` still runs each route once.
+const mobile = process.env.SMOKE_VIEWPORT === "mobile";
+const project = mobile
+  ? {
+      name: "mobile",
+      use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
+    }
+  : { name: "desktop", use: { viewport: { width: 1440, height: 900 } } };
+
 export default defineConfig({
   testDir: ".",
-  testMatch: "smoke.spec.ts",
+  // SMOKE_SPEC=keyboard.spec.ts (scripts/smoke.sh <Component> --keyboard) runs the keyboard-only spec instead.
+  testMatch: process.env.SMOKE_SPEC ?? "smoke.spec.ts",
   outputDir,
   fullyParallel: false,
   workers: 1,
@@ -48,8 +64,8 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: process.env.BASE_URL ?? "http://localhost:5173",
-    viewport: { width: 1440, height: 900 },
     launchOptions: launchOptions(),
     trace,
   },
+  projects: [project],
 });

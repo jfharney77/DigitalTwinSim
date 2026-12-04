@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { SchedulePhase, ScheduleState } from "../types";
 
 const PHASE_LABEL: Record<SchedulePhase, string> = {
@@ -15,16 +17,21 @@ const hours = (gpuMinutes: number) => (gpuMinutes / 60).toFixed(1);
 export function ScheduleCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: ScheduleState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   const unused = state ? state.projects.reduce((n, p) => n + p.unusedQuota, 0) : 0;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -36,14 +43,6 @@ export function ScheduleCounters({
       <div className="stat">
         <span>time of day (illustrative)</span>
         <span>{state ? state.clock : "—"}</span>
-      </div>
-      <div className="stat hero-stat">
-        <span>idle GPUs a waiting job would fit on</span>
-        <span>{state ? state.gpusIdleWhileJobsWait : 0}</span>
-      </div>
-      <div className="stat hero-stat">
-        <span>guarantees violated</span>
-        <span>{state ? state.guaranteesViolated : 0}</span>
       </div>
       <div className="stat">
         <span>allocated + idle = pool</span>

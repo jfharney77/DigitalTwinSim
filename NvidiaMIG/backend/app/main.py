@@ -12,6 +12,7 @@ from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, GpuAnatomy, SliceResponse, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -30,6 +31,7 @@ def get_slice(level: int = Level) -> SliceResponse:
     return leveled(
         SliceResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=SLICE_INTRO_TITLE,
             intro=SLICE_INTRO,
         ),

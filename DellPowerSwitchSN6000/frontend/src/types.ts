@@ -1,3 +1,4 @@
+import type { FlowPathData } from "@twinsim/twin-ui";
 // Wire types for the SN6000 fabric visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -52,6 +53,8 @@ export interface FabricAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where coolant, power or data travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
 }
 
 export type FabricPhase =

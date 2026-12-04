@@ -1,4 +1,5 @@
 import type { Holding, HoldingClass, RegionKind, SafeIdAnatomy, VaultRegion } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven credential map: draws whatever regions the backend sends, so
 // the layout is data (anatomy.py), not code. The host and chip outlines are
@@ -14,36 +15,12 @@ import type { Holding, HoldingClass, RegionKind, SafeIdAnatomy, VaultRegion } fr
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const ZONE_PAD = 1.3;
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  application: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  os: { fill: "#1c2436", stroke: "#3f5078", text: "#8fa2d0" },
-  hostmemory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  hostdrive: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  tpm: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  link: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  processor: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  firmware: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  securestore: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  fingerprint: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  smartcard: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  nfc: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["application", "os", "hostmemory", "hostdrive", "tpm", "link", "processor", "firmware", "securestore", "fingerprint", "smartcard", "nfc"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  application: "#2f3a4a",
-  os: "#2a3760",
-  hostmemory: "#3a2a4a",
-  hostdrive: "#4a2a4a",
-  tpm: "#1d4555",
-  link: "#4a3d18",
-  processor: "#1f4a33",
-  firmware: "#4a3018",
-  securestore: "#1d4a45",
-  fingerprint: "#24425e",
-  smartcard: "#24425e",
-  nfc: "#24425e",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 type EdgePath = "host" | "cross" | "vault";
 
@@ -140,7 +117,7 @@ export function VaultView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   holdings,
   compromised,
@@ -160,6 +137,23 @@ export function VaultView({
   // True while the trace says malware holds full host privileges.
   compromised?: boolean;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: VaultRegion) => r.x + MARGIN;
@@ -176,9 +170,10 @@ export function VaultView({
   }
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} credential map: the host on the left, the ControlVault chip and its readers on the right, one USB link between them`}
       onClick={() => onSelect?.(null)}
     >
@@ -259,6 +254,7 @@ export function VaultView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -356,5 +352,6 @@ export function VaultView({
         CONTROLVAULT — its own processor, firmware and storage
       </text>
     </svg>
+    </MapFrame>
   );
 }

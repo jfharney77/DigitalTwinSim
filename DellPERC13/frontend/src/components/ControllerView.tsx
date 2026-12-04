@@ -1,4 +1,5 @@
 import type { ControllerAnatomy, ControllerRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block map: draws whatever regions the backend sends, so the
 // layout is data (anatomy.py), not code. The controller's outline is derived
@@ -16,32 +17,12 @@ const ZONE_LABEL: Record<string, string> = {
   controller: "PERC H975i",
 };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  host: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  management: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  power: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  link: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  roc: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  cache: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  flash: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  energy: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  backplane: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  drive: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["host", "management", "power", "link", "roc", "cache", "flash", "energy", "backplane", "drive"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  host: "#2f3a4a",
-  management: "#24452e",
-  power: "#4a3018",
-  link: "#4a3d18",
-  roc: "#2e3370",
-  cache: "#24425e",
-  flash: "#1f4a33",
-  energy: "#4a2a24",
-  backplane: "#3a2a4a",
-  drive: "#1d4555",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 type PathKind = "data" | "power" | "save" | "sideband";
 
@@ -120,7 +101,7 @@ export function ControllerView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: ControllerAnatomy;
@@ -134,6 +115,23 @@ export function ControllerView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: ControllerRegion) => r.x + MARGIN;
@@ -145,9 +143,10 @@ export function ControllerView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} block map`}
       onClick={() => onSelect?.(null)}
     >
@@ -220,6 +219,7 @@ export function ControllerView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -288,5 +288,6 @@ export function ControllerView({
         DRIVES — where every write must end up
       </text>
     </svg>
+    </MapFrame>
   );
 }

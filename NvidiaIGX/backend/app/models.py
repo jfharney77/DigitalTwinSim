@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "sensor",    # the camera or endoscope: where the first glass is
@@ -204,6 +205,9 @@ class LedgerLine(CamelModel):
 
 class FrameResponse(CamelModel):
     trace: list[FrameState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The two ledgers the trace is computed from. Each sums exactly to the
     # total the trace reports.
     frame_ledger: list[LedgerLine] = Field(default_factory=list)

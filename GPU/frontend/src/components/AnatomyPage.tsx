@@ -340,6 +340,7 @@ export function AnatomyPage({
           <h2>Die</h2>
           <label className="field">
             <select
+              aria-label="Die"
               value={dieId ?? ""}
               onChange={(e) => {
                 setDieId(e.target.value);

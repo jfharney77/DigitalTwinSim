@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type {
   FixedRefreshRow,
   FramePhase,
@@ -127,6 +129,8 @@ function PathRow({ name, totals }: { name: string; totals: PathTotals | null }) 
 export function FrameCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   maxHz,
   minHz,
@@ -134,6 +138,8 @@ export function FrameCounters({
 }: {
   state: FramesState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   maxHz: number;
   minHz: number;
@@ -143,6 +149,7 @@ export function FrameCounters({
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -150,16 +157,6 @@ export function FrameCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat">
-        <span>torn frames, in range</span>
-        <span className="hero">{state ? state.tornFrames : 0}</span>
-      </div>
-      <div className="stat">
-        <span>waited for a refresh, in range</span>
-        <span className="hero">
-          {state ? `${state.msWaitedForRefresh} ms` : "0 ms"}
-        </span>
       </div>
       <div className="mini runtime-sum">
         Variable refresh, frames that arrived inside the panel&apos;s{" "}

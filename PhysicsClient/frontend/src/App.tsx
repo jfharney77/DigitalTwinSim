@@ -21,6 +21,7 @@ import { Instruments } from "./components/Instruments";
 import { ComparePanel } from "./components/ComparePanel";
 import { LegTable } from "./components/LegTable";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { useLevel } from "./level";
@@ -399,6 +400,7 @@ return () => window.removeEventListener("hashchange", onHash);
             : "—"}
         </span>
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "brands" ? (
@@ -498,6 +500,7 @@ return () => window.removeEventListener("hashchange", onHash);
           <div className="an-panel">
             <h2>Compare (A/B)</h2>
             <select
+              aria-label="Preset to compare against"
               value={comparePresetId}
               onChange={(e) => setComparePresetId(e.target.value)}
               style={{ width: "100%" }}

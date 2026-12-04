@@ -11,7 +11,7 @@
   padding: 24px 32px;
   align-items: start;
   font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
-  color: var(--dell-text, #161616);
+  color: var(--dell-text);
 }
 @media (max-width: 980px) {
   .tour {
@@ -29,7 +29,10 @@
 
 .tour-stage {
   position: relative;
-  background: var(--die, #0d1420);
+  background: var(--die);
+  /* A dark surface: whatever text it holds starts from the diagram's text
+     colour, not the page's. */
+  color: var(--txt);
   border-radius: 4px;
   overflow: hidden;
   padding: 12px;
@@ -43,8 +46,8 @@
 
 .tour-caption {
   margin: 0;
-  background: #fff;
-  border: 1px solid var(--dell-border, #d2d2d2);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 16px 20px;
   font-size: 16px;
@@ -60,9 +63,9 @@
   right: 16px;
   bottom: 16px;
   min-height: 0;
-  background: rgba(10, 14, 20, 0.86);
+  background: var(--overlay);
   border-color: transparent;
-  color: #e9eef5;
+  color: var(--txt);
   font-size: 15px;
 }
 
@@ -83,8 +86,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  background: rgba(10, 14, 20, 0.94);
-  border: 1px solid #2a3547;
+  background: var(--overlay-solid);
+  border: 1px solid var(--overlay-line);
   border-radius: 4px;
   animation: tour-fade 0.4s ease-out;
 }
@@ -104,7 +107,7 @@
   border-radius: 2px;
 }
 .tour-photo figcaption {
-  color: #cdd6e3;
+  color: var(--txt);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -112,7 +115,7 @@
   display: block;
   margin-top: 4px;
   font-size: 11px;
-  color: #9aa8bb;
+  color: var(--txt-dim);
 }
 @keyframes tour-fade {
   from {
@@ -128,8 +131,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  background: #fff;
-  border: 1px solid var(--dell-blue, #0672cb);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-blue);
   border-radius: 4px;
   padding: 10px 14px;
   font-size: 14px;
@@ -142,8 +145,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #fff;
-  border: 1px solid var(--dell-border, #d2d2d2);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 14px 18px;
 }
@@ -159,7 +162,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--dell-muted, #636363);
+  color: var(--dell-muted);
 }
 .tour-options select {
   width: auto;
@@ -173,7 +176,7 @@
 .tour-scrub input[type="range"] {
   width: 100%;
   margin: 0;
-  accent-color: var(--dell-blue, #0672cb);
+  accent-color: var(--dell-blue);
 }
 .tour-ticks {
   position: absolute;
@@ -190,18 +193,18 @@
   height: 6px;
   margin-left: -1px;
   border-radius: 1px;
-  background: var(--dell-border, #d2d2d2);
+  background: var(--dell-border);
 }
 .tour-tick-past {
-  background: var(--dell-blue, #0672cb);
+  background: var(--dell-blue);
 }
 
 .tour-side {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: #fff;
-  border: 1px solid var(--dell-border, #d2d2d2);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 20px 22px;
 }
@@ -211,14 +214,14 @@
   font-weight: 500;
   letter-spacing: normal;
   text-transform: none;
-  color: var(--dell-text, #161616);
+  color: var(--dell-text);
 }
 .tour-intro,
 .tour-keys {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--dell-muted, #636363);
+  color: var(--dell-muted);
 }
 .tour-steps {
   list-style: none;
@@ -237,17 +240,17 @@
   padding: 7px 8px;
   font-size: 14px;
   font-weight: 400;
-  color: var(--dell-text, #161616);
+  color: var(--dell-text);
 }
 .tour .tour-steps button.tour-step:hover {
   background: transparent;
-  border-color: var(--dell-border, #d2d2d2);
-  color: var(--dell-blue, #0672cb);
+  border-color: var(--dell-border);
+  color: var(--dell-blue);
 }
 .tour .tour-steps button.tour-step.tour-step-current {
-  color: var(--dell-blue, #0672cb);
+  color: var(--dell-blue);
   font-weight: 500;
-  border-color: var(--dell-blue, #0672cb);
+  border-color: var(--dell-blue);
 }
 .tour-sources {
   display: flex;
@@ -256,5 +259,5 @@
 }
 .tour-sources a {
   font-size: 13px;
-  color: var(--dell-blue, #0672cb);
+  color: var(--dell-blue);
 }

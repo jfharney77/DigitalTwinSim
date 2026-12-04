@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { Fit, Ledger, StartupPhase, StartupState } from "../types";
 
 const PHASE_LABEL: Record<StartupPhase, string> = {
@@ -27,17 +29,22 @@ function n(value: number): string {
 export function StartupCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   ledger,
 }: {
   state: StartupState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   ledger: Ledger | null;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -45,14 +52,6 @@ export function StartupCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat">
-        <span>application code changes</span>
-        <span className="hero">{state ? state.applicationCodeChanges : 0}</span>
-      </div>
-      <div className="stat">
-        <span>bytes downloaded on restart</span>
-        <span className="hero">{state ? n(state.bytesDownloadedOnRestart) : 0}</span>
       </div>
       <div className="stat">
         <span>host · container starts</span>

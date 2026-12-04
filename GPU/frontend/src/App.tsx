@@ -11,6 +11,7 @@ import { Counters } from "./components/Counters";
 import { Legend } from "./components/Legend";
 import { OpPipeline } from "./components/OpPipeline";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import type {
   DType,
   Execution,
@@ -521,6 +522,7 @@ export function App() {
           </>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && (

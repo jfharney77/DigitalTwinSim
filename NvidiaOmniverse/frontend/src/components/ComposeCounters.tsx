@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { ComposePhase, ComposeState } from "../types";
 
 const PHASE_LABEL: Record<ComposePhase, string> = {
@@ -30,10 +32,14 @@ const OWNER_NAME: Record<string, string> = {
 export function ComposeCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: ComposeState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   const speed =
@@ -46,6 +52,7 @@ export function ComposeCounters({
     <>
       <div className="an-panel">
         <h2>Stage</h2>
+        <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
         <div className="stat">
           <span>phase</span>
           <span className="phase-name">
@@ -72,18 +79,8 @@ export function ComposeCounters({
           </span>
         </div>
         <div className="stat">
-          <span>files changed by a non-owner</span>
-          <span className="hero-zero">
-            {state ? state.sourceLayersModifiedByOthers : 0}
-          </span>
-        </div>
-        <div className="stat">
           <span>files changed by their owner</span>
           <span>{state ? state.editsByOwner : 0}</span>
-        </div>
-        <div className="stat">
-          <span>conversions between tools</span>
-          <span className="hero-zero">{state ? state.fileConversions : 0}</span>
         </div>
         <div className="stat">
           <span>exports into USD</span>

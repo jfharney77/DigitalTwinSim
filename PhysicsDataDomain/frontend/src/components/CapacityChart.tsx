@@ -70,9 +70,9 @@ export function CapacityChart({
       <div className="mini strip-title">
         <span>logical protected vs physical stored (TB)</span>
         <span>
-          <span style={{ color: "#2596be" }}>{cur.logicalTb.toFixed(0)} logical</span>
+          <span className="tw-swatch" style={{ ["--tw-swatch" as string]: "#2596be" }}>{cur.logicalTb.toFixed(0)} logical</span>
           {" · "}
-          <span style={{ color: "#c98f2c" }}>{cur.physicalTb.toFixed(1)} physical</span>
+          <span className="tw-swatch" style={{ ["--tw-swatch" as string]: "#c98f2c" }}>{cur.physicalTb.toFixed(1)} physical</span>
         </span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
@@ -96,11 +96,11 @@ export function CapacityChart({
       <div className="mini strip-title" style={{ marginTop: 8 }}>
         <span>physical stored, own axis (TB) vs pre-event trend</span>
         <span>
-          <span style={{ color: "#c98f2c" }}>{cur.physicalTb.toFixed(1)} physical</span>
+          <span className="tw-swatch" style={{ ["--tw-swatch" as string]: "#c98f2c" }}>{cur.physicalTb.toFixed(1)} physical</span>
           {cur.capacityTrendTb > 0 && (
             <>
               {" · "}
-              <span style={{ color: "#8a97a8" }}>
+              <span className="tw-swatch" style={{ ["--tw-swatch" as string]: "#8a97a8" }}>
                 {cur.capacityTrendTb.toFixed(1)} trend (
                 {cur.physicalTb >= cur.capacityTrendTb ? "+" : ""}
                 {(100 * (cur.physicalTb / cur.capacityTrendTb - 1)).toFixed(0)}%)

@@ -1,4 +1,5 @@
 import type { PipelineAnatomy, StageRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven click-to-photon map: draws whatever regions the backend sends,
 // so the layout is data (anatomy.py), not code. The PC's outline is derived
@@ -19,36 +20,12 @@ const ZONE_LABEL: Record<string, string> = {
 // Kinds drawn with a dashed outline.
 const DASHED: Partial<Record<RegionKind, boolean>> = { queue: true, warp: true };
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  peripheral: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  input: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  pacer: { fill: "#152a1f", stroke: "#2e6647", text: "#5ab585" },
-  simulation: { fill: "#1c1f3f", stroke: "#4a4f99", text: "#8f8fe0" },
-  submission: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  driver: { fill: "#2e1a2e", stroke: "#664066", text: "#c07ac0" },
-  queue: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-  gpu: { fill: "#2b1d12", stroke: "#6b4a2b", text: "#c98a4f" },
-  warp: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  scanout: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  display: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  markers: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["peripheral", "input", "pacer", "simulation", "submission", "driver", "queue", "gpu", "warp", "scanout", "display", "markers"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  peripheral: "#2f3a4a",
-  input: "#4a3d18",
-  pacer: "#1f4a33",
-  simulation: "#2e3370",
-  submission: "#3a2a4a",
-  driver: "#4a2a4a",
-  queue: "#4a2a24",
-  gpu: "#4a3018",
-  warp: "#24452e",
-  scanout: "#1d4555",
-  display: "#24425e",
-  markers: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // Which kinds are wired to which. The path is the click's own route; the
 // queue is skipped by a direct driver-to-GPU edge, which is the one the
@@ -130,7 +107,7 @@ export function PipelineView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: PipelineAnatomy;
@@ -144,6 +121,23 @@ export function PipelineView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: StageRegion) => r.x + MARGIN;
@@ -155,9 +149,10 @@ export function PipelineView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} map`}
       onClick={() => onSelect?.(null)}
     >
@@ -233,6 +228,7 @@ export function PipelineView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -302,5 +298,6 @@ export function PipelineView({
         PHOTONS — the pixels change
       </text>
     </svg>
+    </MapFrame>
   );
 }

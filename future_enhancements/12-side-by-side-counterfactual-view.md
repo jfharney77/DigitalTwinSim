@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `CompareView` in `packages/twin-ui/src/components/compare/` puts the twin's map beside its counterfactual's, stepped by the one cursor in `App.tsx`, with differing regions outlined and a switch plus swipe below 760 px. The right-hand map is `GET /api/counterfactual`, the same anatomy with ghosts promoted and absent parts demoted (`twinkit/compare.py`). Adopted on `DellPowerSwitchZ9964F`, `NvidiaKyber800VDC` and `NvidiaQuantumXPhotonics` (the spec's `NvidiaSpectrumXPhotonics`) with a `#compare` route, a toggle on the trace page and a smoke route; `e2e/run_check.sh compare <Twin>` checks both panes show the same step. The other twins that compute a counterfactual have no second map yet, and the right pane lights from the trace's own steps because no twin carries a separate counterfactual trace.
 
 ## Problem
 

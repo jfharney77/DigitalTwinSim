@@ -241,6 +241,37 @@ regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   `.tour-stage .an-region { transition: opacity .6s ease, transform .8s ease }`
   and `.tour-reduced .an-region { transition: opacity .3s linear }`.
 
+### The same component also carries the reader's camera, the keyboard and the palette
+
+Since December 2026 every narrative twin's map component does three more
+things, all from `@twinsim/twin-ui`, and a new twin's map should too (copy any
+existing `*View.tsx`; the lines are the same in all of them):
+
+```tsx
+const panZoom = usePanZoom({ id: anatomy.name, width: anatomy.width, height: anatomy.height, tourCamera });
+const camera = tourCamera ?? panZoom.camera;   // the prop is destructured as `camera: tourCamera`
+const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, active, selected, onSelect, panZoom });
+...
+<MapFrame map={a11yMap}>
+  <svg {...a11yMap.svgProps} viewBox={viewBox} ...>      // spread first; no role="img"
+    <g key={r.id} {...a11yMap.region(r.id)} ...>
+```
+
+- `usePanZoom` is the reader's hand on the camera the tour drives. While the
+  tour passes a camera the reader's is ignored and kept; at the default view it
+  returns `undefined`, so the view box is the one the component always drew.
+- `useAccessibleMap` makes the SVG a named, described diagram and each region a
+  named button reachable by Tab and arrow keys (the nearest-neighbour rule is
+  documented in `packages/twin-ui/src/components/a11y/neighbour.ts`); `MapFrame`
+  renders the description, the polite live region and the camera controls.
+- Colours are not chosen per twin: `const KIND_STYLE = kindStyles(KINDS)` and
+  `kindActiveFills(KINDS)` paint by kind family, and `<Legend regions=...>`
+  draws the legend. After adding a kind run `python3 scripts/gen_palette.py`;
+  a kind the mapping in `scripts/gen_thumbnails.py` does not place is neutral
+  and `--report` lists it.
+
+`scripts/smoke.sh <Twin> --keyboard` checks all of it in a browser.
+
 ## 6. Frontend: `App.tsx`
 
 1. Add `"tour"` to `Page`. In `pageFromHash` add `if (h.startsWith("#tour")) return "tour";`,

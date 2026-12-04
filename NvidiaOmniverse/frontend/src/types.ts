@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Omniverse / OpenUSD composition twin. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -113,6 +114,7 @@ export interface ComposeState {
 
 export interface ComposeResponse {
   trace: ComposeState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

@@ -1,4 +1,5 @@
 import type { SledAnatomy, SledRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven sled floorplan renderer: draws whatever regions the backend
 // sends, so a different sled is data (anatomy.py), not code. The `active`
@@ -9,32 +10,12 @@ import type { SledAnatomy, SledRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  timing: { fill: "#33301a", stroke: "#7a7030", text: "#d6c860" },
-  nic: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  ports: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  mgmt: { fill: "#1a2233", stroke: "#3a4a6b", text: "#7a90c0" },
-  cores: { fill: "#2b1f14", stroke: "#6b4a2b", text: "#e0a868" },
-  accelerator: { fill: "#2a1f2e", stroke: "#5a4066", text: "#b07ac0" },
-  memory: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  storage: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  cooling: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["timing", "nic", "ports", "mgmt", "cores", "accelerator", "memory", "storage", "cooling", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  timing: "#575020",
-  nic: "#24452e",
-  ports: "#1d4555",
-  mgmt: "#283655",
-  cores: "#4a3318",
-  accelerator: "#45304a",
-  memory: "#3a3355",
-  storage: "#3a2a4a",
-  cooling: "#1d4a45",
-  power: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // The kinds that make up the processor package.
 const SOC_KINDS: RegionKind[] = ["cores", "accelerator"];
@@ -46,7 +27,7 @@ export function SledView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: SledAnatomy;
@@ -61,6 +42,23 @@ export function SledView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: SledRegion) => r.x + MARGIN;
@@ -87,7 +85,9 @@ export function SledView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} floorplan`}
       onClick={() => onSelect?.(null)}
@@ -157,6 +157,7 @@ export function SledView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -226,5 +227,6 @@ export function SledView({
         REAR — fans and DC from the chassis
       </text>
     </svg>
+    </MapFrame>
   );
 }

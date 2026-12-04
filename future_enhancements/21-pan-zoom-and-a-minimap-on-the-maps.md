@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `usePanZoom` (`packages/twin-ui/src/components/panzoom/`) drives the tour's `camera` prop on all 90 narrative twins' maps: Ctrl or focus plus wheel, pinch, drag, plus, minus, arrows, a reset button and an overview that appears once zoomed, clamped to the map and to 8x. A tour takes the camera and the reader's view box comes back exactly when it ends, and reset returns exactly the default view box; both are tested in `e2e/keyboard.spec.ts`. Left out: the physics maps and GPU have no camera, and pinch has not been tried on a real touch screen.
 
 ## Problem
 

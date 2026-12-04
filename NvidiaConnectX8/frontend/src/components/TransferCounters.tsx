@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { PathModel, TransferPhase, TransferState } from "../types";
 
 const PHASE_LABEL: Record<TransferPhase, string> = {
@@ -28,16 +30,21 @@ export function TransferCounters({
   state,
   arithmetic,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: TransferState | null;
   arithmetic: PathModel | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -45,14 +52,6 @@ export function TransferCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat">
-        <span>host-memory copies per byte</span>
-        <span>{state ? state.hostMemoryCopies : 0}</span>
-      </div>
-      <div className="stat">
-        <span>kernel crossings per message</span>
-        <span>{state ? state.kernelCrossingsPerMessage : 0}</span>
       </div>
       <div className="stat">
         <span>control-path kernel calls so far</span>

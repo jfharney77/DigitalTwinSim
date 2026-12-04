@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `HeroCounter`, `HeroCounterRow` and `TraceHeroCounters` are in `packages/twin-ui/src/components/herocounter/` and replace the hand-written hero rows in the counters panel of all twenty `Nvidia*` twins. Each twin declares its counters in `backend/app/viz.py` (`twinkit.viz.HeroCounterSpec`: field, expected value, meaning, counterfactual field), and the value, history and counterfactual are read from the trace. Left out: the Dell twins, and a counterfactual for the twelve NVIDIA twins whose trace steps carry no counterfactual field for the counter.
 
 ## Problem
 

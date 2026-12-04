@@ -27,6 +27,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "client",      # the application: it knows a URL and a model name
@@ -217,6 +218,9 @@ class Ledger(CamelModel):
 
 class StartupResponse(CamelModel):
     trace: list[StartupState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     ledger: Ledger
     intro_title: str = ""
     intro: str = ""

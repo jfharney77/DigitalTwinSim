@@ -3,14 +3,14 @@
 <rect width="320" height="200" fill="#0f1722"/>
 <rect x="49.6" y="26" width="220.9" height="148" rx="3" fill="none" stroke="#243244"/>
 <g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
-<rect x="54" y="96.7" width="212.1" height="22.1" rx="2" fill="#4f9cf0"/>
-<rect x="54" y="70.2" width="212.1" height="19.9" rx="2" fill="#5b6878"/>
-<rect x="54" y="125.4" width="212.1" height="19.9" rx="2" fill="#4f9cf0"/>
-<rect x="54" y="28.2" width="141.4" height="17.7" rx="2" fill="#9aa7b5"/>
-<rect x="54" y="52.5" width="212.1" height="11" rx="2" fill="#35b8a6"/>
-<rect x="54" y="151.9" width="101.6" height="17.7" rx="2" fill="#9aa7b5"/>
-<rect x="164.4" y="151.9" width="101.6" height="17.7" rx="2" fill="#5b6878"/>
-<rect x="204.2" y="28.2" width="28.7" height="17.7" rx="2" fill="#4f9cf0"/>
-<rect x="239.5" y="28.2" width="26.5" height="17.7" rx="2" fill="#9aa7b5"/>
+<rect x="54" y="96.7" width="212.1" height="22.1" rx="2" fill="#70bbfb"/>
+<rect x="54" y="70.2" width="212.1" height="19.9" rx="2" fill="#59626e"/>
+<rect x="54" y="125.4" width="212.1" height="19.9" rx="2" fill="#70bbfb"/>
+<rect x="54" y="28.2" width="141.4" height="17.7" rx="2" fill="#a9b1b6"/>
+<rect x="54" y="52.5" width="212.1" height="11" rx="2" fill="#87e8a2"/>
+<rect x="54" y="151.9" width="101.6" height="17.7" rx="2" fill="#a9b1b6"/>
+<rect x="164.4" y="151.9" width="101.6" height="17.7" rx="2" fill="#59626e"/>
+<rect x="204.2" y="28.2" width="28.7" height="17.7" rx="2" fill="#70bbfb"/>
+<rect x="239.5" y="28.2" width="26.5" height="17.7" rx="2" fill="#a9b1b6"/>
 </g>
 </svg>

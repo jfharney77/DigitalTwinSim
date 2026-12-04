@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, NodeAnatomy, WattsResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Grace CPU Superchip Inside",
@@ -30,6 +31,7 @@ def get_watts(level: int = Level) -> WattsResponse:
     return leveled(
         WattsResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=WATTS_INTRO_TITLE,
             intro=WATTS_INTRO,
         ),

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the NVIDIA IGX twin. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -127,6 +128,7 @@ export interface LedgerLine {
 
 export interface FrameResponse {
   trace: FrameState[];
+  viz?: Viz | null;
   frameLedger: LedgerLine[];
   stopLedger: LedgerLine[];
   // Leveled landing prose (backend/app/anatomy.py).

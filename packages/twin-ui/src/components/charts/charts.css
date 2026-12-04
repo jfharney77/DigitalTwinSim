@@ -1,0 +1,183 @@
+/* TraceCharts: sparklines and stacked bars over a trace. Text wears the
+ * --dell-* text tokens; marks wear the shared data palette. */
+
+.tw-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  color: var(--dell-text);
+}
+
+.tw-ch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.tw-ch-label {
+  color: var(--dell-muted);
+}
+
+.tw-ch-reading {
+  color: var(--dell-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tw-ch-plot {
+  position: relative;
+  height: 36px;
+  margin-top: 2px;
+  border-bottom: 1px solid var(--dell-border);
+}
+
+.tw-ch-plot.tall {
+  height: 64px;
+}
+
+.tw-ch-plot.clickable {
+  cursor: pointer;
+}
+
+.tw-ch-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tw-ch-plot line,
+.tw-ch-plot path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.tw-ch-path {
+  stroke: var(--viz-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tw-ch-cursor {
+  stroke: var(--dell-text);
+  stroke-width: 1;
+}
+
+.tw-ch-hover {
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.tw-ch-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--viz-1);
+  border: 2px solid var(--dell-surface);
+  pointer-events: none;
+}
+
+.tw-ch-bar rect {
+  fill: var(--viz-1);
+  fill-opacity: 0.45;
+}
+
+.tw-ch-bar.hover rect {
+  fill-opacity: 0.75;
+}
+
+.tw-ch-bar.current rect {
+  fill-opacity: 1;
+}
+
+.tw-ch-bar rect[data-slot="1"],
+.tw-ch-swatch[data-slot="1"] {
+  fill: var(--viz-2);
+  background: var(--viz-2);
+}
+.tw-ch-bar rect[data-slot="2"],
+.tw-ch-swatch[data-slot="2"] {
+  fill: var(--viz-3);
+  background: var(--viz-3);
+}
+.tw-ch-bar rect[data-slot="3"],
+.tw-ch-swatch[data-slot="3"] {
+  fill: var(--viz-4);
+  background: var(--viz-4);
+}
+.tw-ch-bar rect[data-slot="4"],
+.tw-ch-swatch[data-slot="4"] {
+  fill: var(--viz-5);
+  background: var(--viz-5);
+}
+.tw-ch-bar rect[data-slot="5"],
+.tw-ch-swatch[data-slot="5"] {
+  fill: var(--viz-6);
+  background: var(--viz-6);
+}
+
+.tw-ch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+
+.tw-ch-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tw-ch-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--twin-radius, 2px);
+  background: var(--viz-1);
+}
+
+.tw-ch-key-value {
+  color: var(--dell-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tw-ch-constants {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dell-muted);
+}
+
+.tw-ch-axis {
+  display: flex;
+  gap: 6px;
+}
+
+.tw-charts .tw-ch-axis button.tw-ch-toggle {
+  padding: 3px 10px;
+  min-height: 0;
+  font-size: 12px;
+  font-weight: 400;
+  background: var(--dell-surface);
+  color: var(--dell-text);
+  border: 1px solid var(--dell-border);
+  border-radius: var(--twin-radius, 2px);
+  cursor: pointer;
+}
+
+.tw-charts .tw-ch-axis button.tw-ch-toggle[aria-pressed="true"] {
+  border-color: var(--dell-blue);
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+  font-weight: 500;
+}

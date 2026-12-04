@@ -27,6 +27,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "supply",      # the PC's power supply
@@ -209,6 +210,9 @@ class SharingRow(CamelModel):
 
 class PowerResponse(CamelModel):
     trace: list[PowerState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The sense-pin table: each state of SENSE0/SENSE1 and its consequence.
     sense_table: list[SenseRow] = Field(default_factory=list)
     # The same total current, shared evenly and unevenly.

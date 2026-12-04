@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the NVIDIA DLSS pixel-ledger visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -154,6 +155,7 @@ export interface ModeRow {
 
 export interface PixelsResponse {
   trace: PixelState[];
+  viz?: Viz | null;
   outputWidthPx: number;
   outputHeightPx: number;
   outputFramePixels: number;

@@ -35,29 +35,150 @@
 
   /* Geometry. The skin's radii are small on purpose — 2px for controls,
    * 4px for panels. Anything rounder reads as a different product. */
+  /* Diagram-side literals that the twins' stylesheets used to spell out.
+   * They do not change with the page theme: the diagram is always dark. */
+  --txt-bright: #fff;
+  --bg-glow: #131c2b;
+  --shadow-deep: rgba(0, 0, 0, 0.55);
+  --code-txt: #9fd0a4;
+  --alarm: #c8281e;
+  --scrim-deep: rgba(4, 7, 12, 0.72);
+  --shadow-modal: rgba(0, 0, 0, 0.5);
+  --overlay: rgba(10, 14, 20, 0.86);
+  --overlay-solid: rgba(10, 14, 20, 0.94);
+  --overlay-line: #2a3547;
+  /* Controls and keys drawn over or beside the dark map (pan and zoom, the
+   * legend, focus rings): diagram-side, the same in both page themes. */
+  --map-focus: #7cc4ff;
+  --map-control-bg: #101a28;
+  --map-control-line: #3a4a62;
+  --map-control-txt: #dbe6f5;
+  --map-control-line-off: #2a3648;
+  --map-control-txt-off: #8fa0b8;
+  --legend-swatch-line: #6b7c94;
+  --legend-swatch-bg: #16202e;
+  --legend-lit-bg: #3d5a7a;
+
   --twin-radius: 2px;
   --twin-radius-panel: 4px;
   --twin-gap: 12px;
   --twin-pad: 16px;
 }
 
-/* --- The page chrome. Light, flat, Roboto: the Dell support skin. */
-.app.dell {
+/* --- The page chrome. Flat, Roboto: the Dell support skin, in two themes.
+ *
+ * The chrome tokens sit on `:root` so that everything on the page can read
+ * them, including `body` and anything a component portals out of `.app.dell`.
+ * Light is the default. Dark applies when the reader's system asks for it
+ * (`prefers-color-scheme`) unless they chose a theme explicitly, in which case
+ * `data-theme="light" | "dark"` on the root element wins. The attribute is set
+ * by components/theme/theme.ts from the `twin-theme` localStorage key, which
+ * every twin shares the way they share `twin-reading-level`.
+ *
+ * The dark set is written twice because CSS cannot share a block between a
+ * media query and an attribute selector; scripts/lint_chrome_css.py fails if
+ * the two copies ever differ. Every pair of text and ground below clears
+ * WCAG AA (4.5:1); the smoke spec's axe scan checks it in both schemes.
+ *
+ * A colour literal belongs in this file and nowhere else in chrome CSS. */
+:root {
   --dell-blue: #0672cb;
   --dell-blue-hover: #0059a8;
-  --dell-tint: #ebf5fc;
+  --dell-tint: #f2f8fd;
+  --dell-wash: rgba(6, 114, 203, 0.06);
   --dell-text: #161616;
   --dell-muted: #636363;
+  --dell-disabled: #6e6e6e;
   --dell-border: #d2d2d2;
   --dell-page: #f5f6f7;
+  --dell-surface: #fff;
+  --dell-track: #e8eaed;
+  --dell-on-blue: #fff;
   --dell-error: #ce1126;
+  --dell-warning: #8a5a00;
+  --dell-ok: #1f6b3a;
+  --dell-shadow: rgba(0, 0, 0, 0.12);
+  --dell-scrim: rgba(22, 22, 22, 0.45);
+  --dell-color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --dell-blue: #6cb4f5;
+    --dell-blue-hover: #9ccdf9;
+    --dell-tint: #17293b;
+    --dell-wash: rgba(108, 180, 245, 0.08);
+    --dell-text: #e6e8eb;
+    --dell-muted: #a9afb8;
+    --dell-disabled: #9299a3;
+    --dell-border: #3d444e;
+    --dell-page: #121417;
+    --dell-surface: #1b1e23;
+    --dell-track: #2b3038;
+    --dell-on-blue: #0b1220;
+    --dell-error: #ff7d8c;
+    --dell-warning: #e3b34a;
+    --dell-ok: #74d291;
+    --dell-shadow: rgba(0, 0, 0, 0.5);
+    --dell-scrim: rgba(0, 0, 0, 0.6);
+    --dell-color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --dell-blue: #6cb4f5;
+  --dell-blue-hover: #9ccdf9;
+  --dell-tint: #17293b;
+  --dell-wash: rgba(108, 180, 245, 0.08);
+  --dell-text: #e6e8eb;
+  --dell-muted: #a9afb8;
+  --dell-disabled: #9299a3;
+  --dell-border: #3d444e;
+  --dell-page: #121417;
+  --dell-surface: #1b1e23;
+  --dell-track: #2b3038;
+  --dell-on-blue: #0b1220;
+  --dell-error: #ff7d8c;
+  --dell-warning: #e3b34a;
+  --dell-ok: #74d291;
+  --dell-shadow: rgba(0, 0, 0, 0.5);
+  --dell-scrim: rgba(0, 0, 0, 0.6);
+  --dell-color-scheme: dark;
+}
+
+/* Paper is light whatever the screen was: printing a page restores the light
+ * set (the third copy the lint compares), and skin.css drops the controls. */
+@media print {
+  :root:root,
+  :root[data-theme="dark"] {
+    --dell-blue: #0672cb;
+    --dell-blue-hover: #0059a8;
+    --dell-tint: #f2f8fd;
+    --dell-wash: rgba(6, 114, 203, 0.06);
+    --dell-text: #161616;
+    --dell-muted: #636363;
+    --dell-disabled: #6e6e6e;
+    --dell-border: #d2d2d2;
+    --dell-page: #f5f6f7;
+    --dell-surface: #fff;
+    --dell-track: #e8eaed;
+    --dell-on-blue: #fff;
+    --dell-error: #ce1126;
+    --dell-warning: #8a5a00;
+    --dell-ok: #1f6b3a;
+    --dell-shadow: rgba(0, 0, 0, 0.12);
+    --dell-scrim: rgba(22, 22, 22, 0.45);
+    --dell-color-scheme: light;
+  }
+}
+
+.app.dell {
   background: var(--dell-page);
   color: var(--dell-text);
+  color-scheme: var(--dell-color-scheme);
   grid-template-rows: auto auto 1fr;
 }
 
 body.dell-body {
-  background: var(--dell-page, #f5f6f7);
+  background: var(--dell-page);
 }
 
 .app.dell,

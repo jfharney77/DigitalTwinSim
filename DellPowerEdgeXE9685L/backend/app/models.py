@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "gpu",         # the eight GPUs on the NVIDIA HGX baseboard (cold plates)
@@ -156,6 +157,9 @@ class RackArithmetic(CamelModel):
 
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The rack the last step multiplies into (pure arithmetic, engine.py).
     rack: RackArithmetic | None = None
     # The Power-on page's landing prose, leveled like every other block of

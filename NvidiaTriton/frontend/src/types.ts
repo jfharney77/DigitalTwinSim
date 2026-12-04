@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Dynamo-Triton visualizer. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -139,6 +140,7 @@ export interface ComparisonRow {
 
 export interface BatchResponse {
   trace: BatchState[];
+  viz?: Viz | null;
   settings: ModelSettings;
   batches: BatchRecord[];
   comparison: ComparisonRow[];

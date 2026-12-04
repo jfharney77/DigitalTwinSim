@@ -3,6 +3,8 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { BoardView } from "./BoardView";
 import type { Photo, LaptopAnatomy, RegionKind } from "../types";
+import { kindSwatches } from "@twinsim/twin-ui";
+import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -35,23 +37,23 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   cooling: "fans",
 };
 
-// Swatches for the legend; keep in sync with KIND_STYLE in BoardView.
-export const KIND_SWATCH: Record<RegionKind, string> = {
-  pcore: "#2b2412",
-  ecore: "#2b1d12",
-  ring: "#241f33",
-  lpcore: "#16281a",
-  cache: "#1c1f3f",
-  npu: "#12282e",
-  media: "#1a2a3a",
-  gpu: "#2e1a2e",
-  io: "#1f2630",
-  memory: "#241a2e",
-  display: "#1a2230",
-  battery: "#152a1f",
-  power: "#2b1a1a",
-  cooling: "#122b2b",
-};
+// Swatches for the legend: the shared palette, by kind family, as in BoardView.
+export const KIND_SWATCH = kindSwatches<RegionKind>([
+  "pcore",
+  "ecore",
+  "ring",
+  "lpcore",
+  "cache",
+  "npu",
+  "media",
+  "gpu",
+  "io",
+  "memory",
+  "display",
+  "battery",
+  "power",
+  "cooling",
+]);
 
 export function AnatomyPage() {
   const [anatomy, setAnatomy] = useState<LaptopAnatomy | null>(null);
@@ -82,10 +84,6 @@ export function AnatomyPage() {
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
 
-  // Legend shows only the kinds this laptop actually has.
-  const kinds = anatomy
-    ? ([...new Set(anatomy.regions.map((r) => r.kind))] as RegionKind[])
-    : [];
 
   return (
     <>
@@ -164,19 +162,11 @@ export function AnatomyPage() {
         )}
 
         {anatomy && (
-          <section className="legend an-panel">
-            <h2>Blocks</h2>
-            {kinds.map((k) => (
-              <span key={k}>
-                <i
-                  style={{
-                    background: KIND_SWATCH[k],
-                    border: "1px solid var(--sm-edge)",
-                  }}
-                />
-                {KIND_LABEL[k]}
-              </span>
-            ))}
+          <section className="an-panel">
+            <Legend
+              regions={anatomy?.regions ?? []}
+              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+            />
           </section>
         )}
 

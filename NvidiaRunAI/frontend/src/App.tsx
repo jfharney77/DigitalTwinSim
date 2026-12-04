@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchSchedule, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -8,6 +10,7 @@ import { LedgerTable } from "./components/LedgerTable";
 import { ScheduleControls } from "./components/ScheduleControls";
 import { ScheduleCounters } from "./components/ScheduleCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -77,6 +80,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<PoolAnatomy | null>(null);
   const [trace, setTrace] = useState<ScheduleState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [pool, setPool] = useState<PoolInfo | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
@@ -116,6 +120,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setPool(po.pool);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
@@ -248,6 +253,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "anatomy" && <AnatomyPage />}
@@ -351,6 +357,15 @@ export function App() {
                 </div>
               )}
               {state && pool && <LedgerTable state={state} pool={pool} />}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 The small squares in the four nodes are the 32 GPUs, coloured
@@ -378,6 +393,8 @@ export function App() {
               onReset={reset}
             />
             <ScheduleCounters
+              viz={viz}
+              trace={trace}
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}

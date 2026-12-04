@@ -1,5 +1,6 @@
 import { useLevel } from "../level";
 import type { FactoryMap, FactoryRegion, SimState } from "../types";
+import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
 // The factory block diagram: six coupled blocks painted by activity
 // (0–100 from the engine's regionStatus), the compute block carrying a
@@ -79,6 +80,8 @@ export function FactoryView({
   selected?: string | null;
   onSelect?: (id: string | null) => void;
 }) {
+  // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
   const level = useLevel();
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
@@ -115,7 +118,9 @@ export function FactoryView({
     : 0;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H + 10}`}
       aria-label={`${anatomy.name} block diagram`}
       onClick={() => onSelect?.(null)}
@@ -159,6 +164,7 @@ export function FactoryView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className="an-region"
             onClick={(e) => {
               e.stopPropagation();
@@ -238,5 +244,6 @@ export function FactoryView({
         blocks painted by how busy they are · compute shows {racks} rack{racks === 1 ? "" : "s"} · click a block for its story
       </text>
     </svg>
+    </MapFrame>
   );
 }

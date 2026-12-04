@@ -13,6 +13,7 @@ import { PlatformView } from "./components/PlatformView";
 import { PipelineControls } from "./components/PipelineControls";
 import { PipelineCounters } from "./components/PipelineCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -22,6 +23,7 @@ import type {
   RegionKind,
   ScenarioInfo,
 } from "./types";
+import { kindSwatches } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -81,16 +83,16 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 }
 
 // Keep in sync with KIND_STYLE in PlatformView.tsx.
-const KIND_SWATCH: Record<RegionKind, string> = {
-  source: "#12233a",
-  gateway: "#0f2a30",
-  ingest: "#16203a",
-  analytics: "#2b2412",
-  security: "#2b1a1a",
-  insight: "#16281a",
-  assistant: "#1f1a33",
-  action: "#22290f",
-};
+const KIND_SWATCH = kindSwatches<RegionKind>([
+  "source",
+  "gateway",
+  "ingest",
+  "analytics",
+  "security",
+  "insight",
+  "assistant",
+  "action",
+]);
 
 const KIND_LABEL: Record<RegionKind, string> = {
   source: "monitored systems",
@@ -336,6 +338,7 @@ export function App() {
           </span>
         )}
         <LevelControl />
+        <ThemeToggle />
       </header>
 
       {page === "architecture" && <ArchitecturePage />}

@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, KitAnatomy, PowerModeResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA Jetson Orin Nano Super Inside",
@@ -31,6 +32,7 @@ def get_powermode(level: int = Level) -> PowerModeResponse:
     return leveled(
         PowerModeResponse(
             trace=simulate(),
+            viz=VIZ,
             modes=MODES,
             memory_total_gb=MEMORY_TOTAL_GB,
             throttle_trip_c=THROTTLE_TRIP_C,

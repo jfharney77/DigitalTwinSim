@@ -21,6 +21,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PathAnatomy, PowerPathResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA 800 VDC and Kyber Inside",
@@ -38,6 +39,7 @@ def get_powerpath(level: int = Level) -> PowerPathResponse:
     return leveled(
         PowerPathResponse(
             trace=simulate(),
+            viz=VIZ,
             ledger=ledger(RATED_BUSBAR_WATTS, STAGES_800, BUS_VOLTS),
             cf_ledger=ledger(RATED_BUSBAR_WATTS, STAGES_54, CF_BUS_VOLTS),
             arithmetic=arithmetic(),
@@ -65,3 +67,12 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# The counterfactual's map, for the side-by-side view (future_enhancements/12).
+from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
+
+
+@app.get("/api/counterfactual", response_model=CounterfactualResponse)
+def get_counterfactual(level: int = Level) -> CounterfactualResponse:
+    return leveled(COUNTERFACTUAL, level)

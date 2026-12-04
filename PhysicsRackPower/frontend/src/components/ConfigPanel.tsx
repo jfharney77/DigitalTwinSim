@@ -50,6 +50,7 @@ export function ConfigPanel({
         <div key={i} className="load-row">
           <span className="load-label mini">{ld.label}</span>
           <input
+            aria-label={`${ld.label}: power in watts`}
             type="range" min={0} max={2000} step={50} value={ld.powerW}
             onChange={(e) => setLoad(i, { powerW: +e.target.value })}
           />

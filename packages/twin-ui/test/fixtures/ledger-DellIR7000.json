@@ -1,0 +1,78 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "heat",
+   "label": "",
+   "note": "",
+   "rows": [
+    {
+     "field": "liquidWatts",
+     "from": "IT load",
+     "to": "Liquid loop",
+     "values": null
+    },
+    {
+     "field": "airWatts",
+     "from": "IT load",
+     "to": "Room air",
+     "values": null
+    }
+   ],
+   "title": "Heat in equals heat out",
+   "totals": [
+    {
+     "field": "itLoadWatts",
+     "node": "IT load",
+     "side": "source",
+     "values": null
+    }
+   ],
+   "unit": "W"
+  }
+ ],
+ "trace": [
+  {
+   "airWatts": 0,
+   "itLoadWatts": 0,
+   "liquidWatts": 0
+  },
+  {
+   "airWatts": 0,
+   "itLoadWatts": 0,
+   "liquidWatts": 0
+  },
+  {
+   "airWatts": 0,
+   "itLoadWatts": 0,
+   "liquidWatts": 0
+  },
+  {
+   "airWatts": 0,
+   "itLoadWatts": 0,
+   "liquidWatts": 0
+  },
+  {
+   "airWatts": 0,
+   "itLoadWatts": 0,
+   "liquidWatts": 0
+  },
+  {
+   "airWatts": 5000,
+   "itLoadWatts": 60000,
+   "liquidWatts": 55000
+  },
+  {
+   "airWatts": 13000,
+   "itLoadWatts": 150000,
+   "liquidWatts": 137000
+  },
+  {
+   "airWatts": 24000,
+   "itLoadWatts": 264000,
+   "liquidWatts": 240000
+  }
+ ]
+}

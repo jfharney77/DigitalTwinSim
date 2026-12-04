@@ -1,4 +1,5 @@
 import type { PipelineAnatomy, PipelineRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven request-path renderer: draws whatever regions the backend
 // sends, so another lane or another instance is data (anatomy.py), not code.
@@ -9,30 +10,12 @@ import type { PipelineAnatomy, PipelineRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  client: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  frontend: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  queue: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  batcher: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  instance: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  gpu: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  baseline: { fill: "#0d1420", stroke: "#4a5a72", text: "#6b7c94" },
-  config: { fill: "#161c2a", stroke: "#2b3950", text: "#6b7c94" },
-  metrics: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["client", "frontend", "queue", "batcher", "instance", "gpu", "baseline", "config", "metrics"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  client: "#4a3d18",
-  frontend: "#1d4555",
-  queue: "#3a3355",
-  batcher: "#2e3370",
-  instance: "#1d3a66",
-  gpu: "#24452e",
-  baseline: "#2a2233",
-  config: "#1f2a40",
-  metrics: "#1d4a45",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function PipelineView({
   anatomy,
@@ -40,7 +23,7 @@ export function PipelineView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: PipelineAnatomy;
@@ -55,6 +38,23 @@ export function PipelineView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PipelineRegion) => r.x + MARGIN;
@@ -125,6 +125,7 @@ export function PipelineView({
     return (
       <g
         key={r.id}
+        {...a11yMap.region(r.id)}
         className={isActive ? "an-region region-active" : "an-region"}
         data-kind={r.kind}
         onClick={(e) => {
@@ -184,9 +185,10 @@ export function PipelineView({
   };
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name}: request-path map`}
       onClick={() => onSelect?.(null)}
     >
@@ -238,5 +240,6 @@ export function PipelineView({
         ONE GPU, TWO CONFIGURATIONS →
       </text>
     </svg>
+    </MapFrame>
   );
 }

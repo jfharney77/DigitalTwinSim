@@ -1,4 +1,5 @@
 import type { MonitorAnatomy, PanelRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven monitor renderer: draws whatever regions the backend sends, so
 // the layout is data (anatomy.py), not code. Pixel zones are painted from the
@@ -10,28 +11,12 @@ import type { MonitorAnatomy, PanelRegion, RegionKind } from "../types";
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const PEAK_NITS = 1300;
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  pixels: { fill: "#05070a", stroke: "#27313f", text: "#6f8098" },
-  drive: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  tcon: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  care: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  scaler: { fill: "#1a2a3a", stroke: "#3a5a7a", text: "#7aa6d0" },
-  input: { fill: "#1f2630", stroke: "#435266", text: "#8a9ab5" },
-  hub: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["pixels", "drive", "tcon", "care", "scaler", "input", "hub", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for non-pixel regions carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  pixels: "#1c2530",
-  drive: "#3a3355",
-  tcon: "#1d4555",
-  care: "#24452e",
-  scaler: "#24425e",
-  input: "#2f3a4a",
-  hub: "#3a2a4a",
-  power: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 // Luminance → lightness on a log scale, so 8 nits is visibly not black and
 // 1,300 nits is not off the chart. Zero is black: the pixel is off.
@@ -50,7 +35,7 @@ export function MonitorView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   zoneNits,
   zoneWear,
@@ -71,6 +56,23 @@ export function MonitorView({
   zoneWear?: Record<string, number>;
   leadZone?: string | null;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: PanelRegion) => r.x + MARGIN;
@@ -83,9 +85,10 @@ export function MonitorView({
   const maxWear = zoneWear ? Math.max(0, ...Object.values(zoneWear)) : 0;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
-      role="img"
       aria-label={`${anatomy.name} map: twelve self-emitting pixel zones over drivers and electronics, with no backlight`}
       onClick={() => onSelect?.(null)}
     >
@@ -124,6 +127,7 @@ export function MonitorView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -211,5 +215,6 @@ export function MonitorView({
         BOTTOM — drivers and electronics · no backlight
       </text>
     </svg>
+    </MapFrame>
   );
 }

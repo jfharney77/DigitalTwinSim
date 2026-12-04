@@ -9,6 +9,9 @@ import type { ReactNode } from "react";
  * same "the trace is fixed, Run only plays it back" note, under a different
  * name each time.
  *
+ * Below 600 px the three buttons become a bottom bar (shell.css), each at
+ * least 44 px tall.
+ *
  * The clock stays in the consumer: this component reports intent and renders
  * state, and never owns a timer. That is the repo's oldest invariant and it
  * would be easy to lose here.
@@ -45,9 +48,12 @@ export function ControlPanel({
   children?: ReactNode;
 }) {
   return (
-    <div className="an-panel">
+    <div className="an-panel tw-controls">
       <h2>{title}</h2>
-      <div className="btnrow">
+      {/* At phone width shell.css pins this row to the bottom of the screen
+          (`.tw-controls-bar`): Run, Step and Reset stay under the thumb while
+          the map and the counters scroll. The speed and the note stay here. */}
+      <div className="btnrow tw-controls-bar" role="group" aria-label={title}>
         <button className="primary" onClick={running ? onPause : onRun}>
           {running ? "Pause" : "Run"}
         </button>

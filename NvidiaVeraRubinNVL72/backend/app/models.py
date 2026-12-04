@@ -25,6 +25,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "midplane",    # the PCB midplane every module mates to
@@ -94,6 +95,11 @@ class TrayRegion(CamelModel):
     # derives the tray outline from this, so the boundary is data.
     in_tray: bool = True
     photo: Photo | None = None
+    # Optional depth for the isometric view (future_enhancements/15), in
+    # the map's own units: the underside's height above the floor, and how
+    # tall the part is drawn. With neither, the map draws exactly as before.
+    z: float | None = None
+    height: float | None = None
 
 
 class Connection(CamelModel):
@@ -210,6 +216,9 @@ class Arithmetic(CamelModel):
 
 class AssembleResponse(CamelModel):
     trace: list[AssembleState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     arithmetic: Arithmetic | None = None
     # The landing page's prose, leveled like every other block of text in
     # the app (authored in ``anatomy.py``).

@@ -16,7 +16,7 @@ body,
   height: 100%;
 }
 body {
-  background: radial-gradient(1200px 600px at 70% -10%, #131c2b 0%, transparent 60%),
+  background: radial-gradient(1200px 600px at 70% -10%, var(--bg-glow) 0%, transparent 60%),
     var(--bg);
   color: var(--txt);
   font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
@@ -84,11 +84,11 @@ header .sub {
 }
 .badge-memory {
   background: var(--stall);
-  color: #ffdbe6;
+  color: var(--badge-memory-txt);
 }
 .badge-compute {
   background: var(--core-on);
-  color: #0a0e14;
+  color: var(--bg);
 }
 .stage {
   position: relative;
@@ -142,11 +142,11 @@ button {
 }
 button:hover {
   border-color: var(--accent);
-  color: #fff;
+  color: var(--txt-bright);
 }
 button.primary {
   background: var(--accent);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--accent);
   font-weight: 600;
 }
@@ -262,7 +262,7 @@ label.check input {
 .info-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 7, 12, 0.72);
+  background: var(--scrim-deep);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -277,7 +277,7 @@ label.check input {
   width: 100%;
   max-height: 80vh;
   overflow: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 60px var(--shadow-modal);
 }
 .info-modal-head {
   display: flex;
@@ -380,7 +380,7 @@ label.check input {
   border: 1px solid var(--wire);
   border-radius: 8px;
   padding: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 40px var(--shadow-deep);
 }
 .an-tooltip-label {
   font-size: 11px;
@@ -418,7 +418,7 @@ label.check input {
 }
 
 .an-error {
-  color: #ff7a3c;
+  color: var(--core-hot);
 }
 
 /* --- Dell clean design skin for the die-anatomy page (.app.dell) ---
@@ -427,7 +427,7 @@ label.check input {
    with white cards, Roboto, Dell blue. Whitespace separates sections — no
    divider rules, no eyebrow text, no highlighted text. */
 .app.dell header {
-  background: #fff;
+  background: var(--dell-surface);
   border-bottom: 1px solid var(--dell-border);
   padding: 16px 32px;
 }
@@ -460,7 +460,7 @@ label.check input {
 .app.dell .an-hero {
   display: block;
   grid-column: 1 / -1;
-  background: #fff;
+  background: var(--dell-surface);
   padding: 28px 32px 32px;
 }
 .app.dell .an-hero h2 {
@@ -478,7 +478,7 @@ label.check input {
   padding: 24px 8px 24px 32px;
 }
 .app.dell .an-card {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 32px;
@@ -490,7 +490,7 @@ label.check input {
   gap: 16px;
 }
 .app.dell .an-panel {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
   padding: 20px 24px;
@@ -525,7 +525,7 @@ label.check input {
 }
 .app.dell select {
   width: 100%;
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-text);
   border: 1px solid var(--dell-border);
   border-radius: 2px;
@@ -553,7 +553,7 @@ label.check input {
 }
 .app.dell .an-photo img {
   border-color: var(--dell-border);
-  background: #fff;
+  background: var(--dell-surface);
 }
 .app.dell .an-photo figcaption {
   font-size: 12px;
@@ -573,10 +573,10 @@ label.check input {
   text-decoration: underline;
 }
 .app.dell .an-tooltip {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px var(--dell-shadow);
 }
 .app.dell .an-tooltip-label {
   color: var(--dell-blue);
@@ -600,7 +600,7 @@ label.check input {
   border-radius: 2px;
 }
 .app.dell .badge-memory {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-error);
   color: var(--dell-error);
 }
@@ -610,7 +610,7 @@ label.check input {
   color: var(--dell-blue);
 }
 .app.dell button {
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-blue);
   border: 1px solid var(--dell-blue);
   border-radius: 2px;
@@ -627,7 +627,7 @@ label.check input {
 .app.dell button.primary {
   background: var(--dell-blue);
   border-color: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 .app.dell button.primary:hover {
   background: var(--dell-blue-hover);
@@ -639,7 +639,7 @@ label.check input {
   padding: 0;
   border-radius: 50%;
   border: 1px solid var(--dell-border);
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-muted);
   font-size: 10px;
   font-weight: 700;
@@ -647,7 +647,7 @@ label.check input {
 .app.dell .infodot:hover {
   border-color: var(--dell-blue);
   color: var(--dell-blue);
-  background: #fff;
+  background: var(--dell-surface);
 }
 .app.dell label.field {
   color: var(--dell-muted);
@@ -685,13 +685,13 @@ label.check input {
   font-size: 12px;
 }
 .app.dell .info-backdrop {
-  background: rgba(22, 22, 22, 0.45);
+  background: var(--dell-scrim);
 }
 .app.dell .info-modal {
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px var(--dell-shadow);
 }
 .app.dell .info-modal-head {
   border-bottom: none;
@@ -738,7 +738,7 @@ label.check input {
 .app.dell .op-tile {
   flex: 1 1 0;
   min-width: 96px;
-  background: #fff;
+  background: var(--dell-surface);
   border: 1px solid var(--dell-border);
   border-radius: 2px;
   padding: 8px 10px;
@@ -812,13 +812,13 @@ label.check input {
 /* operand cells resident in shared memory, feeding the current MAC step */
 .cell.op-active {
   background: var(--core-on);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--core-on);
 }
 /* operand tile streaming HBM -> shared memory this step */
 .cell.op-loading {
   background: var(--mem-active);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--mem-active);
 }
 /* tile boundaries (spec_03) */
@@ -845,7 +845,7 @@ label.check input {
 }
 .cell.c-done {
   background: var(--core-hot);
-  color: #0a0e14;
+  color: var(--bg);
   border-color: var(--core-hot);
 }
 
@@ -946,7 +946,7 @@ label.check input {
   }
   50% {
     background: var(--mem);
-    box-shadow: 0 0 14px 0 rgba(79, 124, 255, 0.55);
+    box-shadow: 0 0 14px 0 color-mix(in srgb, var(--mem-active) 55%, transparent);
   }
 }
 
@@ -997,7 +997,7 @@ label.check input {
 /* Text inputs (region search, session name) match the select boxes. */
 .app.dell input:not([type]),
 .app.dell input[type="text"] {
-  background: #fff;
+  background: var(--dell-surface);
   color: var(--dell-text);
   border: 1px solid var(--dell-border);
   border-radius: 2px;
@@ -1050,7 +1050,7 @@ label.check input {
 .app.dell .live-chips button.active {
   background: var(--dell-blue);
   border-color: var(--dell-blue);
-  color: #fff;
+  color: var(--dell-on-blue);
 }
 .app.dell .live-row button {
   padding: 6px 10px;
@@ -1073,4 +1073,9 @@ label.check input {
   font-size: 18px;
   font-weight: 500;
   color: var(--dell-text);
+}
+
+/* Diagram-side colours this twin alone uses (scripts/lint_chrome_css.py). */
+:root {
+  --badge-memory-txt: #ffdbe6;
 }

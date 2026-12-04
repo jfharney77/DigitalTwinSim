@@ -1,0 +1,108 @@
+/* CompareView: the twin's map beside its counterfactual's, one cursor for
+   both (future_enhancements/12). Page chrome follows the Dell skin; the two
+   maps are the twin's own dark diagrams. */
+.compare-view {
+  /* The outline round a block that differs between the two designs. */
+  --compare-differs: #e06cc8;
+}
+.compare-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.compare-pane {
+  min-width: 0;
+}
+.compare-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.compare-pane-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.compare-step {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.compare-switch {
+  display: none;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.compare-switch button {
+  flex: 1;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.compare-switch button[aria-pressed="true"] {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 500;
+}
+.compare-key,
+.compare-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.compare-key i {
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 2px dashed var(--compare-differs);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+.compare-outline {
+  fill: none;
+  stroke: var(--compare-differs);
+  pointer-events: none;
+}
+.compare-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.compare-detail h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.compare-detail p {
+  margin: 0;
+}
+
+/* Two maps do not fit a phone: show one, with a switch and a swipe. */
+@media (max-width: 760px) {
+  .compare-panes,
+  .compare-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compare-switch {
+    display: flex;
+  }
+  .compare-panes[data-compare-shown="left"] .compare-pane[data-compare-pane="right"],
+  .compare-panes[data-compare-shown="right"] .compare-pane[data-compare-pane="left"] {
+    display: none;
+  }
+  .compare-panes {
+    touch-action: pan-y;
+  }
+}

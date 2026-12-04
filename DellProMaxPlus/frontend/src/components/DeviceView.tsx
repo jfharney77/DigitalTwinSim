@@ -1,4 +1,5 @@
 import type { DeviceAnatomy, DeviceRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven inference-path renderer: draws whatever regions the backend
 // sends, so a different card or a different machine is data (anatomy.py),
@@ -13,30 +14,12 @@ import type { DeviceAnatomy, DeviceRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  host: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  memory: { fill: "#16233a", stroke: "#3a5288", text: "#5f88d8" },
-  storage: { fill: "#1a2030", stroke: "#3a4566", text: "#7b8bb5" },
-  link: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  npu: { fill: "#1c1f3f", stroke: "#5a4fc9", text: "#8f7fff" },
-  aimemory: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  thermal: { fill: "#122b2b", stroke: "#2e5c54", text: "#4fa08a" },
-  power: { fill: "#2e1a1a", stroke: "#6b3a3a", text: "#c97f7f" },
-  runtime: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["host", "memory", "storage", "link", "npu", "aimemory", "thermal", "power", "runtime"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently doing work in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  host: "#1d3a66",
-  memory: "#23386b",
-  storage: "#2c3550",
-  link: "#4a3d18",
-  npu: "#2e3370",
-  aimemory: "#24452e",
-  thermal: "#1d4a45",
-  power: "#4d2a2a",
-  runtime: "#3a3355",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export function DeviceView({
   anatomy,
@@ -45,7 +28,7 @@ export function DeviceView({
   linkBusy,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
 }: {
   anatomy: DeviceAnatomy;
@@ -63,6 +46,23 @@ export function DeviceView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: DeviceRegion) => r.x + MARGIN;
@@ -85,7 +85,9 @@ export function DeviceView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} inference path`}
       onClick={() => onSelect?.(null)}
@@ -146,6 +148,7 @@ export function DeviceView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             style={
               look
@@ -215,5 +218,6 @@ export function DeviceView({
         CARD → the model resident
       </text>
     </svg>
+    </MapFrame>
   );
 }

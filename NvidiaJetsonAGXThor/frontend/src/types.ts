@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Jetson AGX Thor visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -127,6 +128,7 @@ export interface LoopArithmetic {
 
 export interface LoopResponse {
   trace: LoopState[];
+  viz?: Viz | null;
   arithmetic: LoopArithmetic;
   // Leveled landing prose for the loop page (backend/app/anatomy.py).
   introTitle: string;

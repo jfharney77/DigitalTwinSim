@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { LoopArithmetic, LoopPhase, LoopState } from "../types";
 
 const PHASE_LABEL: Record<LoopPhase, string> = {
@@ -16,11 +18,15 @@ const us = (n: number) => `${n.toLocaleString("en-US")} µs`;
 export function LoopCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
   arithmetic,
 }: {
   state: LoopState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
   arithmetic: LoopArithmetic | null;
 }) {
@@ -31,6 +37,7 @@ export function LoopCounters({
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>stage</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -38,14 +45,6 @@ export function LoopCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat">
-        <span>deadlines missed</span>
-        <span className="hero">{state ? state.deadlinesMissed : 0}</span>
-      </div>
-      <div className="stat">
-        <span>network hops in the loop</span>
-        <span className="hero">{state ? state.networkHopsInLoop : 0}</span>
       </div>
       <div className="stat">
         <span>this stage</span>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 export type Metric = {
   label: string;
@@ -27,9 +27,22 @@ export function MetricReadout({
   metrics: readonly Metric[];
   note?: ReactNode;
 }) {
+  // At phone width the panel is a collapsible sheet (shell.css): a toggle,
+  // hidden on wider screens where the panel is always whole, folds it down to
+  // the hero rows. It starts open, so nothing a reader was promised (the step
+  // count, the phase) is hidden until they choose to hide it.
+  const [open, setOpen] = useState(true);
   return (
-    <div className="an-panel">
+    <div className={open ? "an-panel tw-sheet tw-sheet-open" : "an-panel tw-sheet"}>
       <h2>{title}</h2>
+      <button
+        type="button"
+        className="tw-sheet-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((was) => !was)}
+      >
+        {open ? "Hide" : `Show all ${metrics.length}`}
+      </button>
       {metrics.map((metric) => (
         <div key={metric.label} className={metric.hero ? "stat tw-hero" : "stat"}>
           <span>{metric.label}</span>

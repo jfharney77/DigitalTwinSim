@@ -1,4 +1,5 @@
 import type { PairAnatomy, UnitRegion, RegionKind } from "../types";
+import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions the backend sends,
 // so the pair is data (anatomy.py), not code — same principle as the other
@@ -9,26 +10,12 @@ import type { PairAnatomy, UnitRegion, RegionKind } from "../types";
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
-const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
-  memory: { fill: "#241a2e", stroke: "#5a4080", text: "#a07ac9" },
-  cpu: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
-  gpu: { fill: "#2b2412", stroke: "#6b5a2b", text: "#c9a94f" },
-  storage: { fill: "#16281a", stroke: "#3a6647", text: "#6ab585" },
-  nic: { fill: "#12282e", stroke: "#2e5666", text: "#4fa0c9" },
-  cable: { fill: "#1d4555", stroke: "#2e5666", text: "#4fa0c9" },
-  power: { fill: "#2b1a1a", stroke: "#6b3a3a", text: "#c97a6a" },
-};
+// Colours come from the shared palette, by kind family (scripts/gen_palette.py).
+const KINDS: readonly RegionKind[] = ["memory", "cpu", "gpu", "storage", "nic", "cable", "power"];
+const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL: Record<RegionKind, string> = {
-  memory: "#3a2a4a",
-  cpu: "#3a3355",
-  gpu: "#4a3d18",
-  storage: "#24452e",
-  nic: "#1d4555",
-  cable: "#2f7fa3",
-  power: "#4a2a24",
-};
+const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 export type CableTraffic = "none" | "tokens" | "weights";
 
@@ -42,7 +29,7 @@ export function PairView({
   selected,
   onSelect,
   onHover,
-  camera,
+  camera: tourCamera,
   regionLook,
   traffic = "none",
 }: {
@@ -60,6 +47,23 @@ export function PairView({
   // What is crossing the cable at this step, if anything.
   traffic?: CableTraffic;
 }) {
+  // The reader's camera (pan, zoom) until a tour brings its own; then the
+  // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const panZoom = usePanZoom({
+    id: anatomy.name,
+    width: anatomy.width,
+    height: anatomy.height,
+    tourCamera,
+  });
+  const camera = tourCamera ?? panZoom.camera;
+  const a11yMap = useAccessibleMap({
+    name: anatomy.name,
+    regions: anatomy.regions,
+    active,
+    selected,
+    onSelect,
+    panZoom,
+  });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: UnitRegion) => r.x + MARGIN;
@@ -73,7 +77,9 @@ export function PairView({
     : `0 0 ${W} ${H + 4}`;
 
   return (
+    <MapFrame map={a11yMap}>
     <svg
+      {...a11yMap.svgProps}
       viewBox={viewBox}
       aria-label={`${anatomy.name} block map`}
       onClick={() => onSelect?.(null)}
@@ -109,6 +115,7 @@ export function PairView({
         return (
           <g
             key={r.id}
+            {...a11yMap.region(r.id)}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -181,6 +188,7 @@ export function PairView({
         RIGHT — second unit, its own pool
       </text>
     </svg>
+    </MapFrame>
   );
 }
 

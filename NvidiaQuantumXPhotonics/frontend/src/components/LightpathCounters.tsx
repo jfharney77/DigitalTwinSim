@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { Arithmetic, LightPhase, LightState } from "../types";
 
 const PHASE_LABEL: Record<LightPhase, string> = {
@@ -26,11 +28,15 @@ export function LightpathCounters({
   state,
   arithmetic,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: LightState | null;
   arithmetic: Arithmetic | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   const s = state;
@@ -40,6 +46,7 @@ export function LightpathCounters({
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{s ? PHASE_LABEL[s.phase] : "—"}</span>

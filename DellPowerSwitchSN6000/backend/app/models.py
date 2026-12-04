@@ -27,6 +27,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
 
 RegionKind = Literal[
@@ -113,6 +114,10 @@ class FabricAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where coolant, power or data travels on the map, and which trace
+    # field says how much (future_enhancements/11). Optional: empty draws
+    # the map exactly as before.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class FabricState(CamelModel):

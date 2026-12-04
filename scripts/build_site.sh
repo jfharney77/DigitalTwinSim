@@ -4,6 +4,7 @@
 #   scripts/build_site.sh                       every static-ready component
 #   scripts/build_site.sh DellPowerStore PhysicsME5   just these (plus the static pages)
 #   SITE_DIR=/tmp/site scripts/build_site.sh    somewhere other than ./site
+#   SITE_POSTERS=1 scripts/build_site.sh        also print a one-page A3 poster per component into site/posters/
 #
 # A component is static-ready when its frontend/src/api.ts uses apiFetch
 # (docs/STATIC_HOSTING.md is the per-component recipe). Others are skipped and
@@ -54,6 +55,11 @@ for d in Learn CustomerSetup scenarios; do
   (cd "$d" && tar cf - --exclude=tests --exclude=scripts --exclude=__pycache__ --exclude='*.py' .) | (cd "$SITE/$d" && tar xf -)
 done
 cp components.json "$SITE/components.json" 2>/dev/null || true
+# Recorded tours (scripts/record_tour.sh), when any have been recorded: the
+# generated media/ is published as it is. Nothing is recorded here.
+if [ -d media ]; then mkdir -p "$SITE/media" && cp -r media/. "$SITE/media/"; fi
+# The cross-reference map: one page and the JSON scripts/gen_crossrefs.py writes.
+cp crossrefs.html crossrefs.json "$SITE/" 2>/dev/null || true
 # index.html shows each component's thumbnail by the repo-relative path
 # components.json gives it; copy those files to the same paths, so the page is
 # identical in both layouts and a component that was not built still has one.
@@ -100,6 +106,23 @@ for root, _, files in os.walk(site):
         open(path, "w", encoding="utf-8").write(html)
 json.dump({**hosted, "built": built}, open(os.path.join(site, "hosted.json"), "w"), indent=1)
 PY
+
+# Link-preview images: a 1200x630 PNG per hosted component beside its page,
+# named by the og:image tag scripts/gen_og_tags.py writes. SITE_OG=0 skips it
+# (the tags then name a file that is not there); SITE_BASE_URL makes the tags
+# absolute for crawlers that refuse a relative path.
+if [ "${SITE_OG:-1}" != "0" ] && [ "${#built[@]}" -gt 0 ]; then
+  node scripts/gen_og_images.mjs "$SITE" "${built[@]}" || echo "link-preview images failed; the site is otherwise complete"
+fi
+
+# Printable posters: one A3 page per hosted component, as HTML and PDF, in
+# site/posters/ (future_enhancements/19). Opt-in, because it starts a browser
+# and adds about half a minute: SITE_POSTERS=1 scripts/build_site.sh. The
+# script fails the build if a poster is not exactly one page or carries text
+# under 9 pt. SITE_BASE_URL, when set, is the address printed on each poster.
+if [ "${SITE_POSTERS:-0}" = "1" ] && [ "${#built[@]}" -gt 0 ]; then
+  python3 scripts/gen_posters.py --out "$SITE/posters" --index "${built[@]}"
+fi
 
 # Apps that can fall back to the in-browser engine pay a one-off cost the first
 # time a snapshot cannot answer: Pyodide from its CDN (~7 MB compressed, then

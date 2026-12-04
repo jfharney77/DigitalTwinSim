@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-03 — `scripts/gen_crossrefs.py` writes `crossrefs.json` (115 components, 510 references, 4 isolated; `--check`, `--report`) and `crossrefs.html` draws it with family and relation filters. Differences from the proposal: it is its own generator, not part of `gen_components.py`; the layout is computed at build time but drawn by the page's script, not shipped as static SVG; choosing a component lists its references and offers a link to open the twin, where the spec had a click open it. Only directory names are matched, so a reference written as a product name is missed, and all relations except compose's asserted couplings are keyword readings of one sentence.
 
 ## Problem
 

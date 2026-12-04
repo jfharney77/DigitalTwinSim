@@ -377,3 +377,28 @@ POWERON_INTRO = L(
         "sheet metal."
     ),
 )
+
+
+# --- Isometric view (future_enhancements/15) -------------------------------
+# ``z`` is how far a part's underside sits above the chassis floor and
+# ``height`` how tall it is drawn, both in this map's own units. They exist
+# so the optional isometric view can extrude and explode the floorplan.
+# ILLUSTRATIVE, not measured: no Dell drawing was read for these. The one
+# thing they are meant to show is the stacking the flat map cannot: the host
+# compute sled drawn above the level of the GPU baseboard, so exploding the
+# view lifts it clear. The view says so wherever it is shown.
+_DEPTH: dict[str, tuple[float, float]] = {
+    "nvme-bay": (0, 8), "nvswitch": (0, 5), "psu-bank": (0, 6),
+    "host-cpus": (18, 8), "idrac": (18, 2),
+}
+_DEPTH_BY_KIND: dict[str, tuple[float, float]] = {
+    "cooling": (0, 26), "gpu": (0, 14), "network": (0, 3),
+}
+
+
+def _with_depth(region):
+    z, height = _DEPTH.get(region.id) or _DEPTH_BY_KIND[region.kind]
+    return region.model_copy(update={"z": z, "height": height})
+
+
+ANATOMY = ANATOMY.model_copy(update={"regions": [_with_depth(r) for r in ANATOMY.regions]})

@@ -22,6 +22,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PipelineAnatomy, PixelsResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="NVIDIA DLSS Inside",
@@ -39,6 +40,7 @@ def get_pixels(level: int = Level) -> PixelsResponse:
     return leveled(
         PixelsResponse(
             trace=simulate(),
+            viz=VIZ,
             output_width_px=OUTPUT_WIDTH_PX,
             output_height_px=OUTPUT_HEIGHT_PX,
             output_frame_pixels=OUTPUT_FRAME_PIXELS,

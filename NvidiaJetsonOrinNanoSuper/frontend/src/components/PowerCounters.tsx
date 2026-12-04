@@ -1,3 +1,5 @@
+import { TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import type { ModePhase, ModeState } from "../types";
 
 const PHASE_LABEL: Record<ModePhase, string> = {
@@ -22,15 +24,20 @@ function mhz(value: number): string {
 export function PowerCounters({
   state,
   stepIndex,
+  viz,
+  trace,
   stepCount,
 }: {
   state: ModeState | null;
   stepIndex: number;
+  viz?: Viz | null;
+  trace?: readonly object[];
   stepCount: number;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -38,16 +45,6 @@ export function PowerCounters({
       <div className="stat">
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
-      </div>
-      <div className="stat">
-        <span>hardware changed</span>
-        <span className="hero">{state ? state.hardwareChanged : 0}</span>
-      </div>
-      <div className="stat">
-        <span>over the mode&rsquo;s budget</span>
-        <span className="hero">
-          {state ? w(state.wattsOverModeBudget) : "0.0 W"}
-        </span>
       </div>
       <div className="stat">
         <span>settings changed since boot</span>
