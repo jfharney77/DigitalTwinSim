@@ -23,18 +23,59 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 
 | ID | Title | Category | Priority | Status | Effort | Added | Spec |
 |---|---|---|---|---|---|---|---|
-| DCI-001 | Die thermal network with leakage and throttling | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
-| DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | P1 | Proposed | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
-| DCI-004 | Predictive fan and PSU failure in iDRAC | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-004-idrac-predictive-failure.md) |
 | DCI-005 | Tile-size and double-buffer autotuner | Intelligence | P1 | Proposed | M | 2026-12-04 | [spec](DCI-005-tile-autotuner.md) |
-| DCI-006 | PowerScale F910 twin: a denser node that cannot join the old pool | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-006-powerscale-f910-twin.md) |
 | DCI-007 | Per-node fill gauges in the PowerScale cluster view | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-007-powerscale-node-fill-gauges.md) |
-| DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
-| DCI-009 | AI factory balancer for idle GPUs | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-009-ai-factory-balancer.md) |
+| DCI-012 | Synchronous-training pace model: the slowest GPU sets the step | Intelligence | P1 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-04 | [spec](DCI-012-sync-training-pace-model.md) |
+| DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | P1 | Proposed | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
+| DCI-013 | Spinning fans, loaded PSUs and wake rings on the PowerMax chassis view | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-013-powermax-live-fans-and-psus.md) |
+| DCI-014 | Operand fetch counter on the A and B panels | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-014-operand-fetch-counter.md) |
 | DCI-010 | Air heat field and on-map throttle margins for the R760 thermal map | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-010-r760-heat-field.md) |
+| DCI-004 | Predictive fan and PSU failure in iDRAC | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-004-idrac-predictive-failure.md) |
+| DCI-009 | AI factory balancer for idle GPUs | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-009-ai-factory-balancer.md) |
+| DCI-011 | PowerEdge T160 twin: one of everything, so every fault is downtime | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-011-poweredge-t160-twin.md) |
+| DCI-006 | PowerScale F910 twin: a denser node that cannot join the old pool | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-006-powerscale-f910-twin.md) |
+| DCI-015 | Same product, same number: a cross-twin fact consistency check | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-015-cross-twin-fact-check.md) |
+| DCI-001 | Die thermal network with leakage and throttling | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
+| DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
+
+Rows are in build order: items waiting to be built first, highest priority
+first. Nothing is In progress, Implemented, Suspended or Declined yet.
+
+## Next to build
+
+- **DCI-003:** write the `useLaneHeat` hook and blend its heat into
+  `DieView`'s lane fill.
+- **DCI-005:** write `tune.py` (the pure sweep over tile size and double
+  buffering) with its tests.
+- **DCI-007:** add `node_used_tb` to the PowerScale engine with its sum and
+  spread invariants.
+- **DCI-012:** write the pace math up as `PhysicsCompute/spec_pace.md` and get
+  it reviewed; the `mean_clamp` throughput line is the bug it fixes.
+- **DCI-002:** settle the R6715's maximum memory from Dell's documents, then
+  scaffold from the R7725 twin.
 
 ## Status notes
+
+- **2026-12-04 04:00 ET slot, third batch (DCI-011 to DCI-015).** Carry-over
+  check first: `main` (head 651374e) and `add-ai-factory-twins` (head 9c607f4)
+  have not moved since the last batch, so no item was started, finished or
+  suspended, and John's recent messages in the channel give no instruction on
+  any item. The table is now in build order with a next step for each P1.
+  This slot's scheduled run could not start its working session, so this run
+  was started separately. New items checked against the code: DCI-011, the T160
+  is named nowhere on either branch and was confirmed on dell.com the same
+  day (the manual and the configurator disagree on its memory speed); it is
+  framed against the T560 twin's redundant PSUs. DCI-012 targets
+  `mean_clamp` in `PhysicsCompute/backend/app/engine.py`, which averages
+  clamps for what `constants.py` calls a training-throughput proxy; checkpoint
+  intervals (PhysicsAIFactory) and the Exascale storage straggler in
+  `TWIN_IMPROVEMENTS.md` were checked and do not overlap. DCI-013 and DCI-014
+  were checked against `future_enhancements/11` and `24` and the
+  `TWIN_IMPROVEMENTS.md` PowerMax list. DCI-015 was checked against
+  `tools/check_twins.py`, `scripts/gen_sources.py` and `compose/`. DCI-012,
+  DCI-013 and DCI-014 touch frontends in the in-flight Visual set's no-touch
+  zone and say to wait for it.
 
 - **2026-12-04, second batch (DCI-006 to DCI-010).** Carry-over check first:
   DCI-001 to DCI-005 are all still Proposed. `add-ai-factory-twins` has not
