@@ -15,6 +15,10 @@ const PHASE_LABEL: Record<FramePhase, string> = {
   low: "below the minimum refresh",
   ceiling: "above the maximum refresh",
   pulsar: "in range, backlight strobing",
+  falling: "falling, still in range",
+  crossing: "crossing the minimum refresh",
+  held: "held below the minimum, 30 fps",
+  deep: "held below the minimum, 15 fps",
 };
 
 function fmtMs(ms: number): string {

@@ -649,3 +649,9 @@ select:hover {
 .app.dell .path-table th[scope="row"] {
   color: inherit;
 }
+
+/* --- Failure scenarios ---------------------------------------------------- */
+.scenario-note a {
+  display: block;
+  margin-top: 4px;
+}

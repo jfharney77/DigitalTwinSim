@@ -8,6 +8,9 @@ import { SessionControls } from "./components/SessionControls";
 import { SessionCounters } from "./components/SessionCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
+import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -73,6 +76,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<StackAnatomy | null>(null);
   const [trace, setTrace] = useState<SessionState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -112,6 +116,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setPsuWatts(po.psuWatts);
         if (!hashApplied.current) {
@@ -332,13 +337,38 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="session-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceHeroCounters
+                specs={viz?.heroCounters}
+                trace={trace}
+                cursor={cursor}
+              />
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch the two desk counters: project data and workstation

@@ -226,6 +226,62 @@ class StartupResponse(CamelModel):
     intro: str = ""
 
 
+# --- the failure scenario (future_enhancements/51) ---------------------------
+
+# Phases of the ``no-profile-fits`` trace, in order: one image started on a
+# host where no profile's memory estimate fits.
+NoFitPhase = Literal[
+    "stopped",   # the image is pulled, the cache is empty, nothing runs
+    "proxy",     # docker run: the proxy listens, the service is not ready
+    "detect",    # the container reads the one GPU it was given
+    "select",    # no estimate fits; the selector warns and takes a fallback
+    "download",  # the fallback's files are fetched anyway
+    "load",      # the weights go in; the context memory does not fit
+    "failed",    # the backend is gone; live answers, ready never does
+    "restart",   # the container is replaced: nothing downloaded, same end
+]
+
+
+class NoFitState(StartupState):
+    """One step of the failure trace: the same counters as ``StartupState``
+    plus what the fallback start ran out of."""
+
+    phase: NoFitPhase  # type: ignore[assignment]
+    # True once the selector has taken a profile whose estimate does not fit.
+    fallback_used: bool = False
+    # The selected profile's full estimate per GPU, and how far it is over
+    # the GPU's memory. 0 until a profile is selected.
+    estimated_gb_needed: float = Field(default=0, ge=0)
+    memory_shortfall_gb: float = Field(default=0, ge=0)
+    # Times the backend has tried to start and stopped.
+    backend_failures: int = Field(default=0, ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play, as ``GET /api/scenarios`` lists it."""
+
+    id: str
+    name: str
+    summary: str
+    # What fails, and what must still hold while it does.
+    what_fails: str = ""
+    what_holds: str = ""
+    # What is documented behaviour and what is this twin's reading.
+    basis: str = ""
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class NoFitResponse(CamelModel):
+    """``GET /api/startup?scenario=no-profile-fits``. No ledger of
+    completed starts is served, because no start completes."""
+
+    scenario: ScenarioInfo
+    trace: list[NoFitState]
+    viz: Viz | None = None
+    intro_title: str = ""
+    intro: str = ""
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

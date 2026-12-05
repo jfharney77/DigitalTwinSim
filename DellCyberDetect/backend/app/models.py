@@ -38,6 +38,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "array",       # the production volume being written to
@@ -181,6 +182,9 @@ class DetectState(CamelModel):
 
 class DetectResponse(CamelModel):
     trace: list[DetectState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
     # Which scenario this trace is; "baseline" is the original incident.
     scenario: str = "baseline"
 

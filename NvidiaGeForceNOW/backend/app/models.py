@@ -61,6 +61,7 @@ StreamPhase = Literal[
     "steady",    # one second of stream on a good link
     "degrade",   # the link's capacity falls; frames arrive late
     "adapt",     # the stream lowers bitrate and resolution; the queue drains
+    "starve",    # failure scenario only: no smaller picture is left to send
     "end",       # the session ends; the device holds nothing
 ]
 
@@ -165,6 +166,10 @@ class StreamState(CamelModel):
     # Hero counter: frames that reached the device after their deadline.
     # Computed by the engine's queue model, cumulative.
     frames_past_deadline: int = camel("framesPastDeadline", ge=0)
+    # Failure scenario only: frames the sender did not send because they
+    # would have been late and it had no smaller picture to step down to.
+    # Zero on every step of the happy path.
+    frames_dropped: int = Field(default=0, ge=0)
 
     # ---- What never reaches the device --------------------------------------
     # Hero counter: gigabytes of game on the device. Computed by the data
@@ -199,8 +204,25 @@ class Arithmetic(CamelModel):
     bits_per_pixel_raw: int
 
 
+class Scenario(CamelModel):
+    """One selectable trace. ``sources`` back the failure's behaviour."""
+
+    id: str
+    name: str
+    summary: str
+    # Page prose that belongs to the scenario, leveled like the step text.
+    intro_title: str = ""
+    intro: str = ""
+    # What is documented and what is this twin's reading.
+    basis: str = ""
+    phases: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class StreamResponse(CamelModel):
     trace: list[StreamState]
+    # Which scenario this trace is; "healthy" is the original happy path.
+    scenario: str = "healthy"
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None

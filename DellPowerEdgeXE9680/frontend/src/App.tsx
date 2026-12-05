@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -83,6 +85,7 @@ export function App() {
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -114,6 +117,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -360,6 +364,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch the two eight-counters: GPUs-in-domain stays at zero

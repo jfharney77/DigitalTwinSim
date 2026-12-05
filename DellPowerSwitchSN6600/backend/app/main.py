@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, RackAnatomy, BringUpResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerSwitch SN6600-LD Rack",
@@ -30,6 +31,7 @@ def get_bringup(level: int = Level) -> BringUpResponse:
     return leveled(
         BringUpResponse(
             trace=simulate(),
+            viz=VIZ,
             arithmetic=ARITHMETIC,
             intro_title=INTRO_TITLE,
             intro=INTRO,

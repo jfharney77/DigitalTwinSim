@@ -245,3 +245,22 @@ Looked at and declined (also under `declined` in `images.json`):
 
 - "Nvidia RTX 5080 5090 FE PCB.png": A frame from a CC BY YouTube review (licence reviewed on Commons) that shows cut-out pictures of the Founders Edition boards on a white card. Nothing on the page establishes that the board pictures inside the frame are the channel's own photographs and not NVIDIA press material, which the channel's licence could not cover.
 - "RTX 5090 - duża wydajność dużym kosztem (2160p 30fps VP9 LQ-96kbit AAC)-00.00.38.268.png": A frame of a Founders Edition card from a YouTube video said to be CC BY 3.0, but the file is still in Commons' 'License review needed' category: no reviewer has confirmed the video carried that licence. The same holds for the other frames from this video.
+
+## Failure scenario: `half-seated-connector`
+
+`GET /api/power?scenario=half-seated-connector` (listed by
+`GET /api/scenarios`, 404 for an unknown id, `#scenario=half-seated-connector`
+in the UI). The plug stops short of home, the short sense pins never mate, and
+the card reads open/open, the sense table's 0 W state. The connector carries
+0 W and 0 A on every step, the card stays dark on 4 W from the slot, both
+power ledgers close, and the hero counter is read against the sense table's
+own counterfactual (a card that ignored the pins: 563 W over).
+`backend/app/scenarios.py` is pure; `backend/tests/test_scenarios.py` pins the
+fully seated trace to a digest at every level.
+
+Documented (Intel's ATX 3.1 guide, HWBusters for lengths): open/open is 0 W, a
+card reads the sense pins before it draws connector power, and the sense pins
+are shorter than the power pins. The twin's reading: that this card stays dark
+with its logic awake on the slot, the slot watts and the timings. The last
+step says what the sense pins do not catch: poor power contacts on a plug
+seated far enough to read ground/ground.

@@ -57,7 +57,7 @@ export function ComparePanel({
     <div className="an-panel compare-panel">
       <h2>A/B — {headline}{unit ? ` (${unit})` : ""}</h2>
       <div className="mini strip-title">
-        <span style={{ color: "#0672cb" }}>— {aName}</span>
+        <span style={{ color: "var(--dell-blue)" }}>— {aName}</span>
         <span style={{ color: "#8b6cc9" }}>┅ {bName}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"

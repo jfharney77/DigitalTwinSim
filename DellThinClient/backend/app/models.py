@@ -26,6 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     # On the desk
@@ -167,6 +168,9 @@ class SessionResponse(CamelModel):
     device_config_kb: float
     intro_title: str = ""
     intro: str = ""
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

@@ -13,7 +13,8 @@
    "supply configures the sense pins"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -69,7 +70,8 @@
    "pin lengths 4.45 mm and 2.75 mm"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -152,7 +154,8 @@
    "placeholder price text"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {

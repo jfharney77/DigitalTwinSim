@@ -74,7 +74,9 @@ export type LoopPhase =
   | "act"
   | "check"
   | "actuate"
-  | "slack";
+  | "slack"
+  // The loop-overruns failure scenario's last step.
+  | "wait";
 
 export interface LoopState {
   step: number;
@@ -96,6 +98,10 @@ export interface LoopState {
   cfDeadlinesMissed: number;
   cfNetworkHops: number;
   cycleCost: number;
+  // Only on the loop-overruns failure trace: time past the first deadline,
+  // and the whole periods the cycle occupies so far.
+  overrunUs?: number;
+  periodsUsed?: number;
 }
 
 export interface PowerModeRow {
@@ -133,6 +139,19 @@ export interface LoopResponse {
   // Leveled landing prose for the loop page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
+}
+
+// One trace this twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: SourceLink[];
 }
 
 export interface CatalogOption {

@@ -1,3 +1,5 @@
+import { FlowLayer, FlowLegend, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchFabric, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -77,6 +79,7 @@ export function App() {
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -112,6 +115,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setZones(po.zones);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
@@ -335,13 +339,33 @@ export function App() {
                   zones={zones}
                   blockedPath={state?.blockedPath}
                   stalled={new Set(state?.stalledRegions ?? [])}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Through the first half the top rows light: the control

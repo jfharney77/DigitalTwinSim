@@ -25,6 +25,7 @@ function centre(r: PathRegion) {
 export function PathView({
   anatomy,
   active,
+  failed,
   selected,
   onSelect,
   onHover,
@@ -32,9 +33,12 @@ export function PathView({
   regionLook,
   moving,
   showPaths,
+  overlay,
 }: {
   anatomy: PathAnatomy;
   active?: Set<string>;
+  // Failure scenarios: regions that are down or refused at this step.
+  failed?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
@@ -46,6 +50,9 @@ export function PathView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // True while payload is on the link: the RDMA route is drawn solid.
   moving?: boolean;
+  // Drawn over the regions and routes, inside the map's margin (the
+  // FlowLayer's markers).
+  overlay?: React.ReactNode;
   // Which routes to draw: both on the map pages, none on the mini maps.
   // The default draws the socket route dim always and the RDMA route while
   // payload moves.
@@ -101,7 +108,8 @@ export function PathView({
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;
-        const isActive = active?.has(r.id) ?? false;
+        const isFailed = failed?.has(r.id) ?? false;
+        const isActive = !isFailed && (active?.has(r.id) ?? false);
         const look = regionLook?.(r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
@@ -120,7 +128,13 @@ export function PathView({
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
-            className={isActive ? "an-region region-active" : "an-region"}
+            className={
+              isFailed
+                ? "an-region region-failed"
+                : isActive
+                  ? "an-region region-active"
+                  : "an-region"
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.(isSel ? null : r.id);
@@ -175,6 +189,7 @@ export function PathView({
         );
       })}
       {routes(anatomy, moving ?? false, showPaths ?? "auto")}
+      {overlay}
       {/* Orientation: user space on top, the kernel between, hardware below. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         ROWS — user space, kernel, hardware

@@ -74,7 +74,9 @@ export type StartupPhase =
   | "request"
   | "restart"
   | "rehost"
-  | "unchanged";
+  | "unchanged"
+  // The no-profile-fits scenario adds one phase.
+  | "failed";
 
 export type Fit = "compatible" | "low-memory" | "incompatible";
 
@@ -90,6 +92,11 @@ export interface ProfileVerdict {
 }
 
 export interface StartupState {
+  // Failure scenario only: what the fallback start ran out of.
+  fallbackUsed?: boolean;
+  estimatedGbNeeded?: number;
+  memoryShortfallGb?: number;
+  backendFailures?: number;
   step: number;
   phase: StartupPhase;
   label: string;
@@ -148,9 +155,12 @@ export interface Ledger {
 }
 
 export interface StartupResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: StartupState[];
   viz?: Viz | null;
-  ledger: Ledger;
+  // Absent on the failure scenario: no start completes.
+  ledger?: Ledger;
   // Leveled landing prose for the startup page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
@@ -186,4 +196,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace the twin can play, as GET /api/scenarios lists it.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  whatFails: string;
+  whatHolds: string;
+  basis: string;
+  sources: SourceLink[];
 }

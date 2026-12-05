@@ -42,6 +42,8 @@ export function ObjectPathView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
+  captions,
 }: {
   anatomy: ObjectAnatomy;
   active?: Set<string>;
@@ -54,6 +56,12 @@ export function ObjectPathView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the compare view's
+  // outlines round the parts that differ).
+  overlay?: React.ReactNode;
+  // The two orientation captions under the map. The compare view passes the
+  // other design's; without them the map prints its own.
+  captions?: string[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -236,9 +244,10 @@ export function ObjectPathView({
       </g>
 
       {anatomy.regions.map(renderRegion)}
+      {overlay}
 
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
-        ONE FLAT TABLE OF KEYS
+        {captions?.[0] ?? "ONE FLAT TABLE OF KEYS"}
       </text>
       <text
         x={W - MARGIN}
@@ -248,7 +257,7 @@ export function ObjectPathView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        ANY NUMBER OF NODES
+        {captions?.[1] ?? "ANY NUMBER OF NODES"}
       </text>
     </svg>
     </MapFrame>

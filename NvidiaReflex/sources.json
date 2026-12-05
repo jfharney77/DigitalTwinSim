@@ -80,7 +80,8 @@
    "No Frame Warp feature is listed in the guide's feature table"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -118,7 +119,8 @@
    "'coming soon to THE FINALS and VALORANT, and will debut first on GeForce RTX 50 Series GPUs, with support added for other GeForce RTX GPUs in a future update'"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -145,7 +147,8 @@
    "Being CPU bound is a lower latency state than being GPU bound; no render queue when CPU-bound"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {

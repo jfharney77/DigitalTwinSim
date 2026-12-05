@@ -6,7 +6,9 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".shift-desc"
+        ".shift-desc",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
       ],
       "text": [
         "Telemetry",

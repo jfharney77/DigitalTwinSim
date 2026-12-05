@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the ED-DCX7 visualizer. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -53,6 +54,8 @@ export interface FabricAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where I/O travels on the map (backend twinkit.flow).
+  flowPaths?: FlowPathData[];
 }
 
 export type FabricPhase =
@@ -104,6 +107,8 @@ export interface FabricResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Optional drawing declarations (backend/app/viz.py).
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

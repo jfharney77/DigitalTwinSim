@@ -332,7 +332,9 @@ def test_grouped_regions_light_together():
 
 
 def test_full_load_steps_light_the_whole_map():
-    everything = {r.id for r in ANATOMY.regions}
+    """Every part of the node and the rack. The dashed outlines of the other
+    design's DIMM slots are not parts of this node and never light."""
+    everything = {r.id for r in ANATOMY.regions if r.kind != "ghost"}
     for s in simulate():
         if s.phase in {"load", "fill", "budget", "steady"}:
             assert set(s.active_regions) == everything, s.step

@@ -6,7 +6,10 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".day-desc"
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow"
       ],
       "text": [
         "Telemetry",

@@ -21,6 +21,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "client",      # an application speaking S3
@@ -188,6 +189,9 @@ class KeyRow(CamelModel):
 
 class ObjectResponse(CamelModel):
     trace: list[ObjectState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     keys: list[KeyRow]
     # The key the trace follows, and the question asked of the bucket.
     key: str

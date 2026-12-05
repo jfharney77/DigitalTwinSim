@@ -55,6 +55,12 @@ FramePhase = Literal[
     "low",      # frames slower than the panel's minimum refresh
     "ceiling",  # frames faster than the panel's maximum refresh
     "pulsar",   # in range again, with the backlight strobing per frame
+    # The below-the-floor failure scenario's own steps (scenarios.py). The
+    # happy path never emits them.
+    "falling",   # frame rate sliding towards the floor, still inside the range
+    "crossing",  # the first frames under the floor: the guess is not settled
+    "held",      # held at 30 frames a second: one repeat scan for each frame
+    "deep",      # held at 15 frames a second: three repeat scans for each
 ]
 
 # Where a frame's render time falls against the panel's refresh range.
@@ -243,6 +249,27 @@ class FramesResponse(CamelModel):
     fixed_refresh_table: list[FixedRefreshRow]
     intro_title: str = ""
     intro: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the stretch of play, or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class ScenarioFramesResponse(FramesResponse):
+    """``GET /api/frames?scenario=<id>``: the same shape as the happy path,
+    plus which scenario it is. The happy-path response does not carry the
+    field, so it stays byte-identical."""
+
+    scenario: ScenarioInfo
 
 
 class CatalogOption(CamelModel):

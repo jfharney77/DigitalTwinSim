@@ -37,6 +37,7 @@ from .models import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import viz_for
 
 app = make_app(
     title="Alienware m18 Inside",
@@ -143,6 +144,7 @@ def post_simulate(
             adapter=adapter,
             summary=analyze(profile, adapter, scenario, trace),
             trace=trace,
+            viz=viz_for(trace),
         ),
         level,
     )

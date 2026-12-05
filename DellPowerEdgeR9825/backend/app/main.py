@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ConsolidateResponse, NodeAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerEdge R9825 Inside",
@@ -29,7 +30,7 @@ def get_anatomy(level: int = Level) -> NodeAnatomy:
 def get_consolidate(level: int = Level) -> ConsolidateResponse:
     return leveled(
         ConsolidateResponse(
-            trace=simulate(),
+            viz=VIZ, trace=simulate(),
             arithmetic=arithmetic(),
             intro_title=CONSOLIDATE_INTRO_TITLE,
             intro=CONSOLIDATE_INTRO,

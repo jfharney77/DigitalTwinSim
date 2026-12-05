@@ -70,7 +70,7 @@ The costs are in the trace:
 - **Guided tour** (`/#tour`) — eight narrated beats; signature step
   `waits-to-ride-together`.
 
-Deep links: `#phase=<name>`, `#step=N`, `#tour/<stepId>`.
+Deep links: `#phase=<name>`, `#step=N`, `#tour/<stepId>`, `#scenario=queue-overflows` (and `#scenario=queue-overflows&phase=<name>`).
 
 ## Run
 
@@ -122,6 +122,49 @@ runs, the dynamic run's `batches`, the three-row `comparison`, and the
   the baseline lane is the same queue and instance, same size and column,
   with nothing where the batcher would be; clients, frontend and GPU span
   both lanes; the model repository and metrics lie below the lanes.
+
+## When it goes wrong: `queue-overflows`
+
+`GET /api/batch?scenario=queue-overflows` (UI: `#scenario=queue-overflows`,
+listed by `GET /api/scenarios`; an unknown id is a 404) serves a second pure
+trace, `backend/app/overflow.py`, built with the engine's own scheduler. The
+happy path is byte-identical, pinned by digest in `tests/test_scenarios.py`.
+
+The model gets a queue policy, `max_queue_size: 16`, and a surge of 96
+requests at 2,000 a second, above the 1,333.3 a second one instance serves at
+a full batch of 8. Read at seven instants:
+
+| | Dynamic batching | Batching off, same limit |
+|---|---|---|
+| Answered | 77 | 35 |
+| Rejected (queue full) | 19 | 61 |
+| Longest queue wait of an admitted request | 11.5 ms (bound 12 ms) | 39.5 ms |
+| Held by the batcher past the delay | 0 | n/a |
+
+- **What fails:** the server refuses work. `requestsDropped`, which exists to
+  be 0 on the happy path, counts every rejection.
+- **What still holds:** `arrived = served + executing + queued + rejected` on
+  every step in both copies; rejections are counted two ways that must agree;
+  a request is rejected only when the queue holds 16; no admitted request is
+  held by the batcher past 2 ms; every admitted request is served.
+- **Documented:** `ModelQueuePolicy.max_queue_size`, 0 meaning no maximum, and
+  immediate rejection of a request that would exceed it
+  (`model_config.proto`). **This twin's reading:** the limit of 16, the surge,
+  every timing, the order of events at one instant, and putting the same
+  limit on the copy with batching off. With Triton's default queue the same
+  surge rejects nothing and the last request waits 26 ms.
+
+The first hero counter also carries the unbatched count beside its own
+(`counterfactualField: singleRequestsDropped`).
+
+## Side by side: `#compare`
+
+`GET /api/counterfactual` (`backend/app/counterfactual.py`) serves the same
+map with the two lanes' roles swapped by `twinkit.compare.swap_roles`
+(`ghost_kind="baseline"`, published as `ghostKind`). The `#compare` page draws
+dynamic batching on the left and batching off on the right, each pane
+lighting only its own lane from the one trace and the one cursor. It adds no
+number.
 
 ## Where research changed the brief
 

@@ -319,3 +319,37 @@ and an identity is asserted across the seam).
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "Nvidia Omniverse". Omniverse is software; the results were people at events and unrelated artwork, and nothing shows hardware this twin draws.
+
+## Failure scenario: `broken-reference`
+
+`GET /api/compose?scenario=broken-reference` serves a second trace beside the
+happy path (`GET /api/scenarios` lists both; an unknown id is a 404;
+`#scenario=broken-reference` opens it in the UI, and `&phase=missing` pauses it
+where the file is gone). The CAD tool moves its own `robot.usd` away from the
+path `layout.usda` references, a tool reads the stage that composes without it,
+and the CAD tool puts the file back.
+
+| Step | Phase | Unresolved references | Prims | Values | Speed limit | Mass |
+|---|---|---|---|---|---|---|
+| 0 | composed | 0 | 5 | 7 | 1.5 m/s from sim.usda | 250 kg |
+| 1 | missing | 1 | 4 | 5 | 1.5 m/s from sim.usda | none |
+| 2 | reads | 1 | 4 | 5 | 1.5 m/s from sim.usda | none |
+| 3 | restored | 0 | 5 | 7 | 1.5 m/s from sim.usda | 250 kg |
+
+What must still hold, enforced in `backend/tests/test_scenarios.py`: the stage
+composes on every step; the unresolved reference is counted from the layers;
+`sourceLayersModifiedByOthers` is 0 throughout and the digests of `cell.usda`,
+`layout.usda` and `sim.usda` never change; the asset returns with the digest it
+left with; the happy path's trace is byte-identical to a pinned digest. The
+failure states carry three extra fields (`unresolvedReferences`,
+`missingFiles`, `primsOnStage`); the happy path's states do not. The engine is
+not edited: the resolver already skipped a missing reference target.
+
+**Documented** (OpenUSD API pages, read through a summarising fetch asked for
+verbatim quotations on 4 December 2026): `PcpErrorInvalidAssetPath` is the
+composition error for "invalid asset paths used by references or payloads", and
+`UsdStage::GetCompositionErrors` returns "all composition errors encountered
+when composing the prims and layer stacks on this stage". **This twin's
+reading:** that the rest of the stage composes and the prim keeps its local
+opinions (how OpenUSD is generally described; not quoted from a page read for
+this scenario), the story of a moved file, and every value and time.

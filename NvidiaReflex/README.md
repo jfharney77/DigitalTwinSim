@@ -266,3 +266,19 @@ the file was added. A photograph shows on the tour beat named (behind the
 | `rtx5090-palit-card` | `ten-milliseconds-remain` | `gpu` | A GeForce RTX 5090 (a Palit GameRock card). Reflex is software in the game and the driver; this is an example of the graphics card the GPU stage of the pipeline is. (Commons file "Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png") | PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons |
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia Reflex", "Nvidia Reflex Analyzer", "Nvidia LDAT" and "RTX 5090". Nothing shows Reflex or a latency analyzer; the photograph is of a graphics card, the GPU stage, and is captioned as that.
+
+## Failure scenario: `cpu-bound`
+
+`GET /api/click?scenario=cpu-bound` (listed by `GET /api/scenarios`, 404 for an
+unknown id, `#scenario=cpu-bound` in the UI) plays the same click on the
+engine's own CPU-bound machine (CPU 8 ms, GPU 4 ms). Nothing breaks; the
+precondition is missing. No frame queues with Reflex on or off, the sleep is
+0 ms, both ledgers sum to 21 ms and the saving is 0 ms, all from
+`engine.ledger(**CPU_BOUND)`. The trace lives in `backend/app/scenarios.py`
+(pure) and is tested in `backend/tests/test_scenarios.py`, which also pins the
+GPU-bound trace to a digest at every reading level.
+
+Documented: NVIDIA's Streamline Reflex guide lists no latency reduction when
+CPU bound, and the Reflex 2 post says Reflex is most effective when GPU
+bottlenecked. The twin's reading: the saving is exactly zero. NVIDIA's Low
+Latency Boost (a slight CPU-bound gain) is not modelled.

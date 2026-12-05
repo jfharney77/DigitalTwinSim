@@ -71,6 +71,12 @@ AssemblePhase = Literal[
     "fault",      # one SuperNIC module reports errors
     "service",    # that module pulled and replaced
     "returned",   # back in service
+    # The module-not-seated failure scenario's own steps (scenarios.py).
+    # The happy path never emits them.
+    "check-fails",  # the mate check finds one module missing and stops
+    "held",         # the tray is held on the bench; nothing is cabled round it
+    "reseat",       # the module is pulled and pushed home
+    "retest",       # every mate verified, the long stage, this time passing
 ]
 
 
@@ -199,6 +205,42 @@ class AssembleState(CamelModel):
     cycle_cost: int = 1
 
 
+MateCheck = Literal["not-run", "failed", "passed"]
+
+
+class SeatCheckState(AssembleState):
+    """A step of the module-not-seated failure trace: the same ledger, plus
+    what the mate check found."""
+
+    # Internal mates the finished tray must have, from the connection ledger.
+    mates_expected: int = Field(ge=0)
+    # Internal mates the last check found in place (0 before any check).
+    mates_verified: int = Field(ge=0)
+    # Modules the tray should hold, and how many answered the last check.
+    modules_expected: int = Field(ge=0)
+    modules_detected: int = Field(ge=0)
+    # Region ids of modules in their bay but not mated to the midplane.
+    modules_not_seated: list[str] = Field(default_factory=list)
+    mate_check: MateCheck = "not-run"
+    # Main power sequenced to the modules. False until a check has passed.
+    main_power_applied: bool = False
+    # Whole-tray checks run so far, the failed one included.
+    checks_run: int = Field(ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the assembly, or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class Arithmetic(CamelModel):
     """The constants the counters are computed from, served so the UI does
     not hard-code them."""
@@ -222,6 +264,17 @@ class AssembleResponse(CamelModel):
     arithmetic: Arithmetic | None = None
     # The landing page's prose, leveled like every other block of text in
     # the app (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+
+
+class SeatCheckResponse(CamelModel):
+    """``GET /api/assemble?scenario=module-not-seated``."""
+
+    scenario: ScenarioInfo
+    trace: list[SeatCheckState]
+    viz: Viz | None = None
+    arithmetic: Arithmetic | None = None
     intro_title: str = ""
     intro: str = ""
 

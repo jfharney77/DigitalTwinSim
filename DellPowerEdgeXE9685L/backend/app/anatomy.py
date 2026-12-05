@@ -443,3 +443,28 @@ POWERON_INTRO = L(
         "load. liquid + air == draw every step; 70.1% liquid at load."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11, adopted under 52) -------------------
+# Where the coolant travels on this drawing, for the moving markers on the
+# power-on page: from the supply bar, down past the cold plates, to the
+# return bar. The lines run in the gaps beside the processors and GPUs, clear
+# of their labels (the drawing is stylized, and so are these lines). The rate
+# is never stated here: it is the trace's ``coolant_lpm``. The lines share
+# one label because it is one loop: the legend gives the server's flow once
+# and no line claims a share of it.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_TOP = _R["coolant-supply"].y + _R["coolant-supply"].h - 0.4
+_BOTTOM = _R["coolant-return"].y + 0.4
+_LOOP = dict(kind="coolant", label="Server coolant loop", rate_field="coolant_lpm", unit="L/min")
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(id=f"loop-{name}", **_LOOP, points=[(x, _TOP), (x, _BOTTOM)])
+    for name, x in (
+        ("left", _R["gpu-g1"].x - 0.5),
+        ("middle", (_R["gpu-g2"].x + _R["gpu-g2"].w + _R["gpu-g3"].x) / 2),
+        ("right", (_R["gpu-g4"].x + _R["gpu-g4"].w + _R["nvswitch"].x) / 2),
+    )
+]})

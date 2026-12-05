@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the XR8720t visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -111,6 +112,7 @@ export interface SiteArithmetic {
 
 export interface CellSiteResponse {
   trace: CellSiteState[];
+  viz?: Viz | null;
   arithmetic: SiteArithmetic | null;
   // Leveled landing prose for the bring-up page (backend/app/anatomy.py).
   introTitle: string;

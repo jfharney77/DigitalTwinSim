@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "memory",   # one unit's 128 GB of LPDDR5X, shared by its CPU and GPU
@@ -152,6 +153,9 @@ class PairState(CamelModel):
 
 class PairResponse(CamelModel):
     trace: list[PairState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The trace page's landing prose, leveled like every other block of text
     # (authored in ``anatomy.py``).
     intro_title: str = ""

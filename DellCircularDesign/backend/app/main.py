@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, LifecycleMap, MaterialResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Circular Design Inside",
@@ -28,7 +29,7 @@ def get_anatomy(level: int = Level) -> LifecycleMap:
 
 @app.get("/api/lifecycle", response_model=MaterialResponse)
 def get_lifecycle(level: int = Level) -> MaterialResponse:
-    return leveled(MaterialResponse(trace=simulate()), level)
+    return leveled(MaterialResponse(trace=simulate(), viz=VIZ), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

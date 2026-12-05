@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Pro Rugged 14 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -100,6 +101,7 @@ export interface ShiftState {
 
 export interface ShiftResponse {
   trace: ShiftState[];
+  viz?: Viz | null;
   packWhFull: number;
   installedWhAtStart: number;
   handoverWh: number;

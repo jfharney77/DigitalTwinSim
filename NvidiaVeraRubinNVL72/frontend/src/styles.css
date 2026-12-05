@@ -613,3 +613,13 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Failure scenarios ---------------------------------------------------- */
+.scenario-note a {
+  display: block;
+  margin-top: 4px;
+}
+.app.dell .cf-bad {
+  color: var(--dell-error);
+  font-weight: 500;
+}

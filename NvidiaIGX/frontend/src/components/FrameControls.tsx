@@ -1,4 +1,9 @@
+import type { ScenarioInfo } from "../types";
+
 export function FrameControls({
+  scenarios,
+  scenarioId,
+  onScenario,
   speed,
   running,
   done,
@@ -9,6 +14,9 @@ export function FrameControls({
   onStep,
   onReset,
 }: {
+  scenarios: ScenarioInfo[];
+  scenarioId: string;
+  onScenario: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -22,7 +30,7 @@ export function FrameControls({
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause
@@ -45,16 +53,40 @@ export function FrameControls({
           onChange={(e) => onSpeed(Number(e.target.value))}
         />
       </label>
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginTop: 10 }}>
+          Scenario
+          <select
+            value={scenarioId}
+            onChange={(event) => onScenario(event.target.value)}
+          >
+            {scenarios.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="phase">
         {done ? "✓ " : ""}
         {phaseLabel}
       </div>
-      <div className="mini" style={{ marginTop: 8 }}>
-        The sequence is a fixed trace computed by the backend; Run only plays
-        it back. Step walks one stage at a time. Longer stages stay on screen
-        longer, and the longest is the heartbeat window: the wait before a
-        separate watcher can be sure the AI stack has hung.
-      </div>
+      {scenarios.length > 1 && scenarioId !== scenarios[0].id ? (
+        <div className="mini" style={{ marginTop: 8 }}>
+          This is the failure scenario: a second fixed trace computed by the
+          backend. Run only plays it back, and Step walks one step at a
+          time. Choose the first entry under Scenario to return to the
+          happy path.
+        </div>
+      ) : (
+        <div className="mini" style={{ marginTop: 8 }}>
+          The sequence is a fixed trace computed by the backend; Run only plays
+          it back. Step walks one stage at a time. Longer stages stay on screen
+          longer, and the longest is the heartbeat window: the wait before a
+          separate watcher can be sure the AI stack has hung.
+        </div>
+      )}
     </div>
   );
 }

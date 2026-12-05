@@ -220,6 +220,20 @@
   ]
  },
  {
+  "url": "https://openusd.org/release/api/class_pcp_error_invalid_asset_path.html",
+  "label": "OpenUSD API — PcpErrorInvalidAssetPath ('Invalid asset paths used by references or payloads'). Read through a summarising fetch asked for verbatim quotations, 4 December 2026.",
+  "publisher": "OpenUSD (Pixar / AOUSD)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-04",
+  "supports": [
+   "Verbatim, through a summarising fetch: 'Invalid asset paths used by references or payloads.'",
+   "Carries the broken-reference scenario's claim that OpenUSD has a composition error for a reference whose asset path cannot be used. It does not say the rest of the stage composes; that is labelled the twin's reading."
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://openusd.org/release/api/class_usd_stage.html",
   "label": "OpenUSD API — UsdStage (MuteLayer, layer stack)",
   "publisher": "openusd.org",
@@ -232,7 +246,8 @@
   ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {

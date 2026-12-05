@@ -252,3 +252,37 @@ the file was added. A photograph shows on the tour beat named (behind the
 | `jetson-agx-orin-devkit` | `the-model-runs-on-the-module` | `gpu` | Not Thor: the Jetson AGX Orin Developer Kit, the generation before, with its box. The module with the processor, GPU and memory is inside, under the finned heatsink. No openly licensed photograph of the Jetson AGX Thor kit was found. (Commons file "NVidia Jetson Orin AGX.png") | Auledas · CC BY 4.0 · Wikimedia Commons |
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "Jetson AGX Thor", "Jetson Thor", "Nvidia Thor", "Nvidia Jetson developer kit" and the category "Nvidia Jetson". No photograph of the Thor kit or the T5000 module was found; the photograph is of the previous generation's kit and is captioned as that.
+
+## Failure scenario: `loop-overruns`
+
+`GET /api/loop?scenario=loop-overruns` serves a second trace beside the happy
+path (`GET /api/scenarios` lists both; an unknown id is a 404;
+`#scenario=loop-overruns` opens it in the UI, and `&phase=act` pauses it where
+the deadline passes). It is the same ledger with NVIDIA's own GR00T N1.6 stage
+times on Thor in place of the independent developer's: 38,000 µs for the
+backbone and 49,000 µs for the action head.
+
+| Step | Phase | Stage µs | Running total | Deadlines missed | Offloaded total |
+|---|---|---|---|---|---|
+| 0 to 2 | tick, sense, ingest | 4,000 | 4,000 | 0 | 4,000 |
+| 3 | reason | 38,000 | 42,000 | 0 | 35,500 |
+| 4 | act (max dwell) | 49,000 | 91,000 | 1 | 69,000 |
+| 5 | check | 2,000 | 93,000 | 1 | 71,000 |
+| 6 | actuate | 1,000 | 94,000 | 1 | 72,000 |
+| 7 | wait | 6,000 | 100,000 | 1 | 100,000 |
+
+What must still hold, enforced in `backend/tests/test_scenarios.py`: the
+durations sum exactly to two periods; the miss is counted from the stage whose
+running total passes the period and is never reset; network hops stay at 0;
+the offloaded ledger, with NVIDIA's 31 ms RTX 5090 figure, also misses one
+deadline and takes two hops; the happy path's trace is byte-identical to a
+pinned digest. The failure states carry two extra fields, `overrunUs` and
+`periodsUsed`; the happy path's states do not.
+
+**Documented:** the 38 ms, 49 ms, 92 ms end to end, 10.9 Hz and 31 ms figures
+(NVIDIA's Isaac-GR00T `n1d6` deployment guide). **This twin's reading:** the
+20 Hz period, every other stage time, the watts, the 30 ms round trip, the
+split of the 31 ms (13,500 and 17,500 µs), and the rule that an overrunning
+cycle skips the tick it missed, which gives 10 Hz where NVIDIA quotes 10.9 Hz
+back to back. NVIDIA's 5 ms of data processing is not added on top of the
+twin's own sensing and checking stages, so the work is 94 ms, not 92.

@@ -28,6 +28,10 @@ from app.models import WattsResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# The failure scenario's steps are leveled prose too.
+from app.scenarios import simulate_memory_fault  # noqa: E402
+
+simulate_memory_fault()
 
 
 def test_levels_are_one_to_five():

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the SafeBIOS visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -100,6 +101,7 @@ export interface VerifyState {
 
 export interface VerifyResponse {
   trace: VerifyState[];
+  viz?: Viz | null;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

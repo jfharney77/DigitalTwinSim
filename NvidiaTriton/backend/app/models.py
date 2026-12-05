@@ -215,6 +215,55 @@ class BatchResponse(CamelModel):
     intro: str = ""
 
 
+# --- the failure scenario (future_enhancements/51) ---------------------------
+
+# Phases of the ``queue-overflows`` trace, in order: a bounded queue under
+# more traffic than the model can serve.
+OverflowPhase = Literal[
+    "armed",     # the model is loaded with a queue limit; nothing sent
+    "surge",     # requests arrive faster than the instance can serve them
+    "filling",   # the queue grows toward its limit; none refused yet
+    "overflow",  # the queue is full: the first request is rejected
+    "shedding",  # every arrival that finds the queue full is rejected
+    "drain",     # arrivals stop; what was admitted is still served
+    "closed",    # both ledgers closed, the rejected counted in each
+]
+
+
+class OverflowState(BatchState):
+    """One step of the failure trace. The same ledger as ``BatchState``,
+    with the two fields that exist to be 0 on the happy path allowed to
+    count: here a rejected request is a row, not an absence."""
+
+    phase: OverflowPhase  # type: ignore[assignment]
+    requests_dropped: int = Field(ge=0)
+    single_requests_dropped: int = Field(ge=0)
+    # ``ModelQueuePolicy.max_queue_size`` for this trace.
+    queue_limit: int = Field(ge=1)
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play, as ``GET /api/scenarios`` lists it."""
+
+    id: str
+    name: str
+    summary: str
+    # What fails, and what must still hold while it does.
+    what_fails: str = ""
+    what_holds: str = ""
+    # What is documented behaviour and what is this twin's reading.
+    basis: str = ""
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class OverflowResponse(BatchResponse):
+    """``GET /api/batch?scenario=queue-overflows``: the same shape as the
+    happy path, with the scenario's own states and its description."""
+
+    trace: list[OverflowState]  # type: ignore[assignment]
+    scenario: ScenarioInfo
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

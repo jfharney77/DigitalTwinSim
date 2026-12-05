@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the NativeEdge visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -101,6 +102,7 @@ export interface ScenarioInfo {
 export interface OnboardResponse {
   scenario?: ScenarioInfo;
   trace: OnboardState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

@@ -22,6 +22,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from twinkit.flow import FlowPath
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
 
@@ -54,6 +55,11 @@ PixelPhase = Literal[
     "latency",   # the cost: input is read at the rendered rate
     "cost",      # the cost: GPU time and video memory for the models
     "shift",     # Dynamic Multi Frame Generation moves to 6X in a heavier scene
+    # The input-starved failure scenario only (``app/scenarios.py``):
+    "steady",    # 60 rendered frames, 4X: where the happy path's display step stands
+    "heavier",   # the scene gets heavier; 5X holds the panel at 240
+    "ceiling",   # heavier again; 6X, the highest multiplier, still holds 240
+    "starved",   # heavier again; no multiplier is left and the panel goes short
 ]
 
 
@@ -116,6 +122,9 @@ class PipelineAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Optional: where frames and pixels travel on the map, for the moving
+    # markers (twinkit.flow). Each path names the trace field with its rate.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class PixelState(CamelModel):
@@ -222,6 +231,21 @@ class ModeRow(CamelModel):
     input_sample_hz: float = camel("inputSampleHz")
     hold_back_ms: float = camel("holdBackMs")
     basis: str
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the happy path or a failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What must still hold while the failure plays.
+    holds: str
+    # What is sourced and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class PixelsResponse(CamelModel):

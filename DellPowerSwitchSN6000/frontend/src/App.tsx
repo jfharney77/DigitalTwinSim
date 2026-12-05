@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchFabric, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -127,6 +129,7 @@ export function App() {
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const level = useLevel();
@@ -157,6 +160,7 @@ export function App() {
         setError(null);
         setAnatomy(an);
         setTrace(fb.trace);
+        setViz(fb.viz ?? null);
         setScenarios(sc);
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -475,6 +479,15 @@ export function App() {
               {/* This paragraph carries the two numbers the diagram is
                   about, so it is leveled like the step prose beside it,
                   in the vocabulary each register has already set up. */}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint" hidden={failing}>
                 {level <= 2 ? (
                   <>

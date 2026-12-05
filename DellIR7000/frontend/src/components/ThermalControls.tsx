@@ -24,7 +24,7 @@ export function ThermalControls({
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause

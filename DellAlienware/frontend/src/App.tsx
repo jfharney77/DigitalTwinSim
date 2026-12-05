@@ -19,7 +19,8 @@ import { PowerCounters } from "./components/PowerCounters";
 import { Legend } from "./components/Legend";
 import { DiagnosticReadout } from "./components/DiagnosticReadout";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { ThemeToggle, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { LabPanel } from "./components/LabPanel";
 import { fetchExplains, fetchLabs, labFromHash } from "./labs";
 import type { Explain, Lab } from "./labs";
@@ -184,6 +185,7 @@ export function App() {
   const traceRef = useRef<PowerState[]>([]);
   const stopRef = useRef<() => void>(() => {});
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -255,6 +257,7 @@ export function App() {
       .then((resp) => {
         if (cancelled) return;
         setTrace(resp.trace);
+        setViz(resp.viz ?? null);
         traceRef.current = resp.trace;
         setSummary(resp.summary);
         setTraceInfo(resp.traceScenario ?? null);
@@ -625,6 +628,17 @@ export function App() {
               {error && <div className="mini an-error">{error}</div>}
               <PowerPathView state={state} />
               {failure && state && <DiagnosticReadout state={state} info={traceInfo} />}
+              {viz && (
+                <TraceViz
+                  viz={viz}
+                  trace={trace}
+                  cursor={cursor}
+                  onCursor={(i) => {
+                    stop();
+                    setCursor(i);
+                  }}
+                />
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step; lit
                 lines carry power, labelled with live wattage. The full tour of

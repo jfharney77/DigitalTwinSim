@@ -463,3 +463,53 @@ FABRIC_INTRO = L(
         "out-of-zone probe (0 delivered), slow drain and quarantine."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The zoned I/O, for the moving markers on the fabric page: each host to the
+# host-side port blade, that blade across the backplane to both core routing
+# blades, the cores to the storage-side blade, and that blade to each array
+# port. Every line is drawn in a gap between two blocks, so no marker crosses
+# a label. The lines share one label and one field, ``io_gbps``: the legend
+# gives the fabric's total once and no line claims a share of it. Only the
+# host-to-storage direction is drawn.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_IO = dict(
+    kind="data", label="Zoned I/O (hosts to storage drawn)",
+    rate_field="io_gbps", unit="Gb/s",
+)
+
+
+def _mid(region) -> float:
+    return region.y + region.h / 2
+
+
+def _flow_paths() -> list[FlowPath]:
+    host_blade, store_blade = _R["blade-hosts"], _R["blade-storage"]
+    paths: list[FlowPath] = []
+    for r in ANATOMY.regions:
+        if r.kind == "host":
+            paths.append(FlowPath(
+                id=f"{r.id}-link", **_IO,
+                points=[(r.x + r.w, _mid(r)), (host_blade.x, _mid(r))],
+            ))
+        elif r.kind == "core":
+            paths.append(FlowPath(
+                id=f"hosts-{r.id}", **_IO,
+                points=[(host_blade.x + host_blade.w, _mid(r)), (r.x, _mid(r))],
+            ))
+            paths.append(FlowPath(
+                id=f"{r.id}-storage", **_IO,
+                points=[(r.x + r.w, _mid(r)), (store_blade.x, _mid(r))],
+            ))
+        elif r.kind == "storage":
+            paths.append(FlowPath(
+                id=f"{r.id}-link", **_IO,
+                points=[(store_blade.x + store_blade.w, _mid(r)), (r.x, _mid(r))],
+            ))
+    return paths
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})

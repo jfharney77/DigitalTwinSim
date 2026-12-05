@@ -618,3 +618,57 @@ PIXELS_INTRO = L(
         "6X. Pixel, frame and GPU-time ledgers close."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11, 52) --------------------------------
+# What the two networks add to the picture, for the moving markers on the
+# pixel page. The rates are never stated here: they are the trace's
+# ``upscaled_pixels`` and ``generated_frames``, both zero until the step that
+# switches the network on, so each path has a step with nothing moving on it.
+#
+# Both paths leave their model's right edge, run through flip metering and
+# stop at the panel's edge. They keep to the bands just inside the top and
+# the bottom of the flip-metering block, clear of the label on its centre
+# line, and never enter a block whose label they would cross.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_INSET = 0.8  # how far inside a block's edge a path runs, in map units
+
+for _a, _b in (("sr-model", "flip-meter"), ("fg-model", "flip-meter"), ("flip-meter", "panel")):
+    assert any((w.a, w.b) == (_a, _b) for w in ANATOMY.wires), (_a, _b)
+
+
+def _upscaled_route() -> list[tuple[float, float]]:
+    """Out of Super Resolution near its lower edge, down the gap between
+    the models and the pacing column, then along the top band of flip
+    metering to the panel's edge."""
+    sr, flip, panel = _R["sr-model"], _R["flip-meter"], _R["panel"]
+    y_out = sr.y + sr.h - _INSET
+    y_run = flip.y + _INSET
+    x_gap = (sr.x + sr.w + flip.x) / 2
+    return [(sr.x + sr.w, y_out), (x_gap, y_out), (x_gap, y_run), (panel.x, y_run)]
+
+
+def _generated_route() -> list[tuple[float, float]]:
+    """Out of frame generation near its lower edge, straight along the
+    bottom band of flip metering to the panel's edge."""
+    fg, flip, panel = _R["fg-model"], _R["flip-meter"], _R["panel"]
+    y_run = flip.y + flip.h - _INSET
+    return [(fg.x + fg.w, y_run), (panel.x, y_run)]
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="upscaled-pixels", kind="data",
+        label="Pixels filled in by Super Resolution",
+        rate_field="upscaled_pixels", rate_key="upscaledPixels",
+        unit="pixels a second", points=_upscaled_route(),
+    ),
+    FlowPath(
+        id="generated-frames", kind="data",
+        label="Frames made by frame generation",
+        rate_field="generated_frames", rate_key="generatedFrames",
+        unit="frames a second", points=_generated_route(),
+    ),
+]})

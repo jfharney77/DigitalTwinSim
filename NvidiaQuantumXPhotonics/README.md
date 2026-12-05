@@ -105,6 +105,42 @@ a beat whose narration labels the chassis repair as an assumption at every
 level; ghosts are lit only on beats whose trace step lights them; vendor
 claims carry the vendor's name.
 
+## When it goes wrong: `laser-source-fails`
+
+`GET /api/lightpath?scenario=laser-source-fails` (listed by
+`GET /api/scenarios`; an unknown id is a 404; `#scenario=laser-source-fails`
+in the UI, composable with `&phase=` and `&step=`). The happy path shows a
+laser module failing in one step; this trace plays that failure out in nine:
+`steady → laserfault → located → servicecall → extract → inspect → seat →
+relit → restored`. It lives in `backend/app/scenarios.py`, which is pure and
+reuses the engine's arithmetic. `engine.py` is unchanged and the happy path
+is pinned by digest in `backend/tests/test_scenarios.py`.
+
+What must hold, and is tested:
+
+- **The repair is at the faceplate.** `repairAtFaceplate` is true on every
+  step, and no step lights the ASIC package, a sub-assembly or the liquid
+  loop.
+- **The affected ports are counted.** Eight ports are down from the fault to
+  the retrain (two in the pluggable build), `portsUp + portsDown` is 144 on
+  every step, and `portMinutesLost` is ports down times minutes down: 2,136.
+- The slot stands empty 15 minutes against the manual's limit of 30, and the
+  hero counter stays 0.
+
+Three optional `LightState` fields were added (`failedEls`,
+`slotEmptyMinutes`, `portMinutesLost`); all sit at their defaults on the
+happy path.
+
+Sourced (NVIDIA's hardware manual v1.6): eight lasers per module, one per
+MPO connector; replacement at the faceplate with the system powered; the
+extraction tool, scope inspection and cleaning; the 30-minute limit; and
+that owners must leave the job to NVIDIA service. The twin's reading, said
+so in the scenario's own copy: that the eight ports stay dark for the whole
+wait (the manual documents no sparing and does not say what ports do while
+a module is out), that the switch names the failed module, that the links
+retrain unaided, which module fails, and every time on the clock, including
+the four-hour wait. The pluggable column is blast radius only.
+
 ## Where research changed the brief
 
 - **Which product.** The directory was first named for Spectrum-X Photonics

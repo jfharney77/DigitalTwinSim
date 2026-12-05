@@ -13,6 +13,10 @@ const PHASE_LABEL: Record<WattsPhase, string> = {
   fault: "memory fault, node drained",
   swap: "module being replaced",
   steady: "rack back at full count",
+  serving: "full rack at load",
+  absorbed: "fault absorbed, nothing replaced",
+  drained: "fault not absorbed, node drained",
+  restored: "new module, back at load",
 };
 
 const fmt = (n: number) => n.toLocaleString("en-US");

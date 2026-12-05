@@ -25,6 +25,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "source",     # monitored Dell systems (storage, servers, network, ...)
@@ -153,6 +154,9 @@ class PipelineState(CamelModel):
 
 class PipelineResponse(CamelModel):
     trace: list[PipelineState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     # Which trace this is: "healthy" (the default) or a failure scenario id.
     scenario: str = "healthy"
 

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the XPS 14 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -97,6 +98,7 @@ export interface DayState {
 
 export interface DayResponse {
   trace: DayState[];
+  viz?: Viz | null;
   batteryWhFull: number;
   lightPackageCeilingWatts: number;
   // Leveled landing prose for the day page (backend/app/anatomy.py).

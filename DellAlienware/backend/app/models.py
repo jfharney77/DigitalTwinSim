@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "board",     # motherboard, EC, CPU/GPU dies
@@ -151,6 +152,9 @@ class SimulateResponse(CamelModel):
     adapter: AdapterOption
     summary: Summary
     trace: list[PowerState]
+    # Optional drawing declarations (twinkit.viz) for the plug-in trace:
+    # which trace fields the shared chart components draw.
+    viz: Viz | None = None
 
 
 # ---------------------------------------------------------------------------

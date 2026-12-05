@@ -5342,7 +5342,83 @@ window.COURSE = {
      "novice": "The card has its power. What it does with it is draw pictures, many times a second. Next, follow one of those pictures from a mouse click to the light leaving the screen."
     },
     "next": "N2"
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaGeForceRTX5090",
+     "port": 5267,
+     "trace": "power",
+     "name": "RTX 5090: the plug that is not pushed home",
+     "scenario": "half-seated-connector",
+     "at": {
+      "kind": "phase",
+      "value": "sense"
+     },
+     "label": "Half-seated trace, paused as the card reads its sense pins",
+     "q": {
+      "standard": "The 16-pin plug is pushed in but stops short of home: the long power pins touch, the two shorter sense pins do not. The card wants 575 W at full load. What limit does the card read from the cable, and how many watts does the connector carry?",
+      "novice": "The big power plug on the graphics card is pushed in, but not all the way. The thick pins that carry power are touching. Two short pins that tell the card how much power the cable can safely carry are not. The card would like 575 watts. How much does it take through the plug?"
+     },
+     "options": [
+      "It reads the cable's full rating and draws 575 W through a poor contact",
+      "It reads a reduced limit and runs slower",
+      "It reads a limit of 0 W and the connector carries nothing"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "Zero, and zero. With both sense pins unconnected the card reads open/open, which is the sense table's 0 W state, so sensedLimitWatts is 0 and connectorWatts is 0 on every step. The card stays dark on the 4 W its slot supplies, and wattsDrawnAboveSensedLimit never leaves 0. A card that ignored the pins would be 563 W over the stated limit. The sense pins are shorter than the power pins for this reason: a plug that is not home says so before any current flows. That open/open means 0 W and that the card must read the pins first is documented; that this card stays dark with its logic awake on slot power, the 4 W and the timings are the twin's reading. What the sense pins do not catch is a plug seated far enough to read a limit but with poor power contacts, because pinsMonitoredIndividually is still 0.",
+      "novice": "None. The two short pins are short on purpose: if the plug is not all the way in, they do not touch, and the card reads that as a cable that may carry nothing. So the card takes 0 watts through the plug and stays dark, running only its small control circuits on the 4 watts the slot underneath it supplies. A card that ignored those pins would be pulling 563 watts more than it had been told was safe. The rule that untouched pins mean no power is published; that this card sits dark in exactly this way is this model's reading. One thing the short pins cannot catch: a plug pushed in far enough for them to touch, but with a poor grip on the power pins. Nothing on the card watches each power pin by itself."
+     },
+     "cite": [
+      "NvidiaGeForceRTX5090/backend/tests/test_scenarios.py::test_the_connector_never_carries_more_than_the_stated_limit",
+      "NvidiaGeForceRTX5090/backend/tests/test_scenarios.py::test_the_failure_is_real",
+      "NvidiaGeForceRTX5090/backend/tests/test_scenarios.py::test_both_power_ledgers_still_close",
+      "NvidiaGeForceRTX5090/backend/tests/test_scenarios.py::test_the_counterfactual_is_the_sense_tables_own_row"
+     ],
+     "pins": [
+      {
+       "step": 0,
+       "field": "demandWatts",
+       "value": 575
+      },
+      {
+       "step": 3,
+       "field": "senseCode",
+       "value": "open/open"
+      },
+      {
+       "step": 3,
+       "field": "sensedLimitWatts",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "connectorWatts",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "wattsDrawnAboveSensedLimit",
+       "value": 0
+      },
+      {
+       "step": 5,
+       "field": "cardWatts",
+       "value": 4
+      },
+      {
+       "step": 3,
+       "field": "ignoredAboveLimitWatts",
+       "value": 563
+      },
+      {
+       "agg": "max",
+       "field": "pinsMonitoredIndividually",
+       "value": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "N2",
@@ -5791,7 +5867,381 @@ window.COURSE = {
      "novice": "So far one player had a whole graphics chip. In a data center these chips cost too much to leave half idle, so several people share them. The next module shows two ways of sharing."
     },
     "next": "N3"
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaReflex",
+     "port": 5280,
+     "trace": "click",
+     "name": "Reflex: the game the CPU holds back",
+     "scenario": "cpu-bound",
+     "at": {
+      "kind": "phase",
+      "value": "queue"
+     },
+     "label": "CPU-bound trace, paused at the hand-off to the GPU",
+     "q": {
+      "standard": "Reflex removed the render queue when the GPU was the bottleneck. Now the CPU is the slow part: it needs longer for each frame than the GPU does, and the game runs at 125 frames a second. With Reflex on, how much sooner does the click reach the screen than with Reflex off?",
+      "novice": "Reflex made a click show up sooner when the graphics chip was the slow part, by stopping finished pictures from waiting in a line. In this game the main processor is the slow part, and the game shows 125 pictures a second. With Reflex switched on, how much sooner does your click show on the screen?"
+     },
+     "options": [
+      "Sooner by about as much as before",
+      "No sooner: the two runs are the same",
+      "Later: the pacing sleep now adds delay"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "No sooner. Click to photons is 21 ms with Reflex on and 21 ms with it off, and the two ledgers match line for line: 13.5 ms at the hand-off in both. Reflex works by making the CPU wait so that no finished frame stands in the render queue. Here the GPU is always ready first, so no frame ever queues: the render-queue wait is 0 ms in both runs on every step, and the Reflex sleep is 0 ms because there is nothing to wait for. The frame rate is 125 fps either way. The precondition was the queue, and without it the feature has nothing to delete. NVIDIA's own table lists no latency reduction when CPU bound; that the saving is exactly zero is this twin's frame-loop model, and NVIDIA's Low Latency Boost, a slight CPU-bound gain, is not modelled. Timings are illustrative.",
+      "novice": "No sooner at all. The click takes 21 thousandths of a second to reach the screen with Reflex on, and 21 with it off. Every line of the sum is the same. Reflex helps by getting rid of a line of finished pictures waiting for the graphics chip. In this game the graphics chip is the fast part and is always waiting for work, so that line never forms, and there is nothing for Reflex to remove. The game shows 125 pictures a second either way. NVIDIA says the same in its own documents: no gain when the processor is the slow part. That the gain is exactly nothing is how this model works it out, and the times are examples."
+     },
+     "cite": [
+      "NvidiaReflex/backend/tests/test_scenarios.py::test_reflex_removes_nothing_because_there_was_no_queue",
+      "NvidiaReflex/backend/tests/test_scenarios.py::test_the_zero_comes_from_the_frame_loop_not_from_this_file",
+      "NvidiaReflex/backend/tests/test_scenarios.py::test_the_ledger_sums_exactly",
+      "NvidiaReflex/backend/tests/test_scenarios.py::test_the_frame_rate_does_not_change"
+     ],
+     "pins": [
+      {
+       "step": 9,
+       "field": "clickAgeMs",
+       "value": 21.0
+      },
+      {
+       "step": 9,
+       "field": "cfClickAgeMs",
+       "value": 21.0
+      },
+      {
+       "step": 6,
+       "field": "clickAgeMs",
+       "value": 13.5
+      },
+      {
+       "step": 6,
+       "field": "cfClickAgeMs",
+       "value": 13.5
+      },
+      {
+       "agg": "max",
+       "field": "msWaitingInRenderQueue",
+       "value": 0.0
+      },
+      {
+       "agg": "max",
+       "field": "cfMsWaitingInRenderQueue",
+       "value": 0.0
+      },
+      {
+       "agg": "max",
+       "field": "pacerSleepMs",
+       "value": 0.0
+      },
+      {
+       "step": 0,
+       "field": "framesPerSecond",
+       "value": 125.0
+      },
+      {
+       "step": 0,
+       "field": "cfFramesPerSecond",
+       "value": 125.0
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaDLSS",
+     "port": 5279,
+     "trace": "pixels",
+     "name": "DLSS: the counter holds and the input starves",
+     "scenario": "input-starved",
+     "at": {
+      "kind": "phase",
+      "value": "ceiling"
+     },
+     "label": "Input-starved trace, paused at the last multiplier",
+     "q": {
+      "standard": "The scene gets heavier three times. The rendered rate falls from 60 to 48 to 40 frames a second, and frame generation raises its multiplier from 4X to 5X to 6X so the panel still gets 240 frames. The frame-rate counter has not moved. How often is your input read at 40 rendered frames, and what happens at 30, when 6X is the last multiplier there is?",
+      "novice": "The game gets harder to draw, three times over. It draws 60 pictures a second itself, then 48, then 40, and DLSS makes up more and more of the rest so the screen still shows 240. The number in the corner of the screen has not changed. How often does the game look at your mouse and keyboard now? And what happens when the game can only draw 30?"
+     },
+     "options": [
+      "Input is still read 240 times a second; at 30 the panel still gets 240 frames",
+      "Input is read 40 times a second; at 30 the panel gets 180 frames for its 240 slots",
+      "Input is read 40 times a second; at 30 frame generation switches off"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "Input is read once per rendered frame, so 60, then 48, then 40 times a second while the display holds 240 Hz: a third of the input rate is gone behind an unchanged counter. By the ceiling step 1 pixel in 24 is rendered, and the newest rendered frame is held back 20.833 ms where it was 12.5 ms at the start. At 30 rendered frames 6X gives 180, the panel has 240 slots, and the shortfall is its own ledger row: 497,664,000 pixels. Rendered, upscaled and generated pixels still equal the displayed pixels on every step (pixelsUnaccounted is 0). NVIDIA documents the 5X and 6X modes and that Dynamic Multi Frame Generation changes the multiplier as the game runs; which multiplier it picks at each rate, the hold-back in milliseconds and what a panel does with 180 frames are the twin's reading. Scene costs and frame rates are illustrative.",
+      "novice": "The game looks at your hands once for every picture it draws itself, and never for a picture DLSS made. So it looks 60 times a second, then 48, then 40, while the screen and the number in the corner both still say 240. The game feels slower to respond and nothing on screen tells you why. By this point only 1 dot in every 24 is drawn by the game. When the game can draw only 30, DLSS is already making as many extra pictures as it can, and the screen gets 180 pictures for 240 places. Those missing pictures are counted, not hidden. NVIDIA publishes the modes; exactly when each one is chosen is this model's reading, and the game speeds are examples."
+     },
+     "cite": [
+      "NvidiaDLSS/backend/tests/test_scenarios.py::test_input_is_read_once_per_rendered_frame_on_every_step",
+      "NvidiaDLSS/backend/tests/test_scenarios.py::test_the_pixel_ledger_sums_on_every_step",
+      "NvidiaDLSS/backend/tests/test_scenarios.py::test_the_panel_holds_240_while_the_input_rate_falls",
+      "NvidiaDLSS/backend/tests/test_scenarios.py::test_when_the_multiplier_runs_out_the_shortfall_is_a_counted_row"
+     ],
+     "pins": [
+      {
+       "step": 0,
+       "field": "inputSampleHz",
+       "value": 60.0
+      },
+      {
+       "step": 1,
+       "field": "inputSampleHz",
+       "value": 48.0
+      },
+      {
+       "step": 2,
+       "field": "inputSampleHz",
+       "value": 40.0
+      },
+      {
+       "step": 3,
+       "field": "inputSampleHz",
+       "value": 30.0
+      },
+      {
+       "step": 0,
+       "field": "frameMultiplier",
+       "value": 4
+      },
+      {
+       "step": 1,
+       "field": "frameMultiplier",
+       "value": 5
+      },
+      {
+       "step": 2,
+       "field": "frameMultiplier",
+       "value": 6
+      },
+      {
+       "step": 3,
+       "field": "frameMultiplier",
+       "value": 6
+      },
+      {
+       "step": 0,
+       "field": "displayedHz",
+       "value": 240.0
+      },
+      {
+       "step": 2,
+       "field": "displayedHz",
+       "value": 240.0
+      },
+      {
+       "step": 3,
+       "field": "displayedHz",
+       "value": 180.0
+      },
+      {
+       "step": 3,
+       "field": "framesOut",
+       "value": 180
+      },
+      {
+       "step": 3,
+       "field": "displaySlots",
+       "value": 240
+      },
+      {
+       "step": 2,
+       "field": "renderedShareDen",
+       "value": 24
+      },
+      {
+       "step": 0,
+       "field": "holdBackMs",
+       "value": 12.5
+      },
+      {
+       "step": 2,
+       "field": "holdBackMs",
+       "value": 20.833
+      },
+      {
+       "step": 3,
+       "field": "pixelsShortOfPanel",
+       "value": 497664000
+      },
+      {
+       "agg": "max",
+       "field": "pixelsUnaccounted",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaGSync",
+     "port": 5278,
+     "trace": "frames",
+     "name": "G-SYNC: held below the panel's minimum",
+     "scenario": "below-the-floor",
+     "at": {
+      "kind": "phase",
+      "value": "held"
+     },
+     "label": "Below-the-floor trace, paused at 30 frames a second",
+     "q": {
+      "standard": "Variable refresh let the display wait for each frame. Now the game's frame rate slides under the panel's minimum refresh rate and stays there, at 30 and then 15 frames a second. The display can no longer simply wait. What does it do, and does any frame tear?",
+      "novice": "With G-SYNC the screen waits for each new picture from the game. But a screen cannot wait for ever: it has to be redrawn every so often. The game now slows to 30 and then 15 pictures a second, slower than the screen can be left alone. What does the screen do, and is any picture torn in two?"
+     },
+     "options": [
+      "It falls back to a fixed refresh, and frames tear",
+      "It scans the previous frame again, and nothing tears",
+      "It holds each frame for as long as the GPU takes, and nothing tears"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "It scans the previous frame again. A panel cannot be left unrefreshed past its hold limit, so below the minimum the display repeats: each frame is shown twice at 30 frames a second and four times at 15. The count is exact: 37 repeat scans for 30 rendered frames, 19 of them by the end of the held step, with 22 frames below the range in all. tornFrames is 0 on every step. The price shows at the crossing, where 2 frames arrived while a repeat scan was under way and waited 2.639 ms between them for it to finish; that wait has its own row. Re-scanning below the minimum is documented behaviour of variable-refresh displays. The floor used here, every frame time and the rule that places the repeats are the twin's reading, and the current Pulsar monitors are reported not to use this compensation at all.",
+      "novice": "It shows the picture it already has a second time. At 30 pictures a second each one is shown twice, and at 15 each is shown four times. Nothing is torn. The model counts every extra redraw: 37 of them for 30 pictures. There is a small cost at the moment the game first drops too low: 2 pictures arrived while the screen was in the middle of a redraw and had to wait a few thousandths of a second for it to finish. That wait is counted as well. Screens of this kind are known to work this way, but the exact point where it starts and the timing are this model's choices, and the newest monitors are reported to handle slow games differently."
+     },
+     "cite": [
+      "NvidiaGSync/backend/tests/test_scenarios.py::test_no_frame_is_torn_on_any_step",
+      "NvidiaGSync/backend/tests/test_scenarios.py::test_the_repeat_count_is_exact",
+      "NvidiaGSync/backend/tests/test_scenarios.py::test_the_panel_is_never_left_past_its_hold_limit_or_rescanned_too_soon",
+      "NvidiaGSync/backend/tests/test_scenarios.py::test_the_wait_at_the_crossing_is_counted_and_bounded"
+     ],
+     "pins": [
+      {
+       "step": 3,
+       "field": "stepSlowestFps",
+       "value": 30.0
+      },
+      {
+       "step": 4,
+       "field": "stepSlowestFps",
+       "value": 15.0
+      },
+      {
+       "step": 4,
+       "field": "repeatedScans",
+       "value": 37
+      },
+      {
+       "step": 4,
+       "field": "framesRendered",
+       "value": 30
+      },
+      {
+       "step": 3,
+       "field": "repeatedScans",
+       "value": 19
+      },
+      {
+       "step": 4,
+       "field": "framesBelowRange",
+       "value": 22
+      },
+      {
+       "agg": "max",
+       "field": "tornFrames",
+       "value": 0
+      },
+      {
+       "step": 4,
+       "field": "repeatCollisions",
+       "value": 2
+      },
+      {
+       "step": 4,
+       "field": "msWaitedOutsideRange",
+       "value": 2.639
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaGeForceNOW",
+     "port": 5281,
+     "trace": "stream",
+     "name": "GeForce NOW: the path falls below the lowest rung",
+     "scenario": "path-collapses",
+     "at": {
+      "kind": "phase",
+      "value": "starve"
+     },
+     "label": "Path-collapse trace, paused with the stream at its lowest rung",
+     "q": {
+      "standard": "When the path narrowed before, the stream gave up resolution to keep its frames on time. Now capacity falls to 8 Mbit/s, and the lowest rung the stream has needs 12 Mbit/s. There is no smaller picture to switch to. What does the stream do with the frames it cannot deliver on time?",
+      "novice": "When the internet connection got worse before, the game stream sent a smaller picture and stayed smooth. Now the connection drops to 8 million bits a second, and the smallest picture the stream can send needs 12 million. It cannot shrink the picture any further. What happens to the pictures that will not arrive in time?"
+     },
+     "options": [
+      "It sends them all late, and the delay keeps growing",
+      "It drops them at the sender and counts each one",
+      "It ends the session"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "It drops them, and counts them. At the collapse the stream is still at its old bitrate: the queue wait reaches 425,001 µs, the round trip 507,751 µs, and 11 frames arrive past their deadline. The stream steps down to its lowest rung, 12 Mbit/s at 60 frames a second, which still does not fit through 8, so the sender drops what would be late: 35 frames by the end of that step and 55 by the end of the session. Nothing sent at the floor is late (framesPastDeadline stays at 11), and every frame produced is either sent or dropped: 192 sent, 55 dropped. The seven stages still sum to the round trip on every step, and no game data reaches the device. A late frame in a game is worth less than no frame, which is why the loss is taken at the sender. NVIDIA states a minimum connection speed and publishes nothing about behaviour below it; the rung, the path and the drop-if-late rule are the twin's reading.",
+      "novice": "It throws them away before sending them, and counts every one. For a moment the stream is still trying to send the big picture, a queue builds up, and the delay from click to screen reaches about half a second; 11 pictures arrive too late. Then the stream switches to its smallest picture. That still does not fit, so the computer in the cloud stops sending any picture that would arrive late: 55 are dropped by the end, and 192 are sent. In a game a late picture is worse than a missing one, because it shows you something that is no longer true. NVIDIA says what connection speed you need and does not say what happens below it; this is the model's own reading."
+     },
+     "cite": [
+      "NvidiaGeForceNOW/backend/tests/test_scenarios.py::test_the_seven_stages_still_sum_to_the_round_trip_on_every_step",
+      "NvidiaGeForceNOW/backend/tests/test_scenarios.py::test_frames_are_dropped_and_every_frame_is_counted",
+      "NvidiaGeForceNOW/backend/tests/test_scenarios.py::test_no_frame_is_late_once_the_sender_drops",
+      "NvidiaGeForceNOW/backend/tests/test_scenarios.py::test_the_path_really_is_below_the_lowest_rung",
+      "NvidiaGeForceNOW/backend/tests/test_scenarios.py::test_the_device_counters_do_not_move"
+     ],
+     "pins": [
+      {
+       "step": 10,
+       "field": "linkCapacityMbps",
+       "value": 8.0
+      },
+      {
+       "step": 11,
+       "field": "bitrateMbps",
+       "value": 12.0
+      },
+      {
+       "step": 12,
+       "field": "streamFps",
+       "value": 60
+      },
+      {
+       "step": 10,
+       "field": "queueDelayUs",
+       "value": 425001
+      },
+      {
+       "step": 10,
+       "field": "roundTripUs",
+       "value": 507751
+      },
+      {
+       "step": 10,
+       "field": "framesPastDeadline",
+       "value": 11
+      },
+      {
+       "step": 13,
+       "field": "framesPastDeadline",
+       "value": 11
+      },
+      {
+       "step": 11,
+       "field": "framesDropped",
+       "value": 35
+      },
+      {
+       "step": 13,
+       "field": "framesDropped",
+       "value": 55
+      },
+      {
+       "step": 13,
+       "field": "framesSent",
+       "value": 192
+      },
+      {
+       "agg": "max",
+       "field": "gameDataOnDeviceGb",
+       "value": 0.0
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "N3",
@@ -6135,7 +6585,207 @@ window.COURSE = {
      "novice": "A share of a chip is just room to work. Something still has to take people's requests and run them on it. The next module is about that program, the server."
     },
     "next": "N4"
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaMIG",
+     "port": 5282,
+     "trace": "slice",
+     "name": "MIG: an error the slices cannot contain",
+     "scenario": "uncontained-memory-error",
+     "at": {
+      "kind": "phase",
+      "value": "reset"
+     },
+     "label": "Uncontained-error trace, paused during the GPU reset",
+     "q": {
+      "standard": "MIG kept one tenant's fault inside its own instance. Now an instance logs a memory error the GPU cannot contain (Xid 95). NVIDIA's guidance with MIG enabled is to drain the other instances and reset the whole GPU. During the reset, how many of the three neighbours are disturbed, and how does that compare with the same GPU under time-slicing?",
+      "novice": "Before, one customer's part of the graphics card crashed and the other three customers never noticed. Now the memory in one customer's part fails in a way the card cannot pin down, and the fix is to restart the whole card. How many of the three neighbours are affected, and is that any better than the simpler way of sharing a card by taking turns?"
+     },
+     "options": [
+      "None: the instances are isolated in hardware",
+      "All three, the same as time-slicing, but only once the reset begins",
+      "All three, from the moment the error is logged"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "All three. A GPU reset is not sliced: during it deliveredTotal is 0 of the 440 units the four tenants were getting, and neighboursDisturbed reads 3, the same number time-slicing shows. The difference is when. At the step where the error is logged the MIG neighbours still deliver in full (0 disturbed, 290 units delivered in total) and are drained before the reset, while the time-sliced GPU has already disturbed all 3. Afterwards delivery returns to 440. The slice ledger never moves: 8 memory slices and 7 compute slices stay allocated throughout. Hardware isolation has an edge, and this is where it is. The drain-then-reset guidance is NVIDIA's; its table labels the entry for the A100, and applying it to the H100 drawn here is the twin's reading. Clock and workloads are illustrative.",
+      "novice": "All three are stopped while the card restarts, exactly as they would be when sharing by taking turns. Restarting the card restarts everyone on it. What the dividing walls still buy is time: when the fault first shows, the three neighbours keep working at full speed and are allowed to finish what they were doing before the restart, where the take-turns card has already stopped all 3. After the restart everyone gets back what they had, and each customer still owns the same share of the card. So the walls hold against most faults but not all, and this is one they do not hold against. The advice to restart is NVIDIA's own, written for an older card; using it for this one is the model's reading."
+     },
+     "cite": [
+      "NvidiaMIG/backend/tests/test_scenarios.py::test_the_whole_gpu_resets_and_all_four_tenants_are_counted",
+      "NvidiaMIG/backend/tests/test_scenarios.py::test_isolation_has_an_edge_time_slicing_reads_the_same",
+      "NvidiaMIG/backend/tests/test_scenarios.py::test_before_the_reset_only_the_faulting_instance_is_down",
+      "NvidiaMIG/backend/tests/test_scenarios.py::test_the_slice_ledger_never_moves"
+     ],
+     "pins": [
+      {
+       "step": 2,
+       "field": "neighboursDisturbed",
+       "value": 3
+      },
+      {
+       "step": 2,
+       "field": "cfNeighboursDisturbed",
+       "value": 3
+      },
+      {
+       "step": 2,
+       "field": "deliveredTotal",
+       "value": 0
+      },
+      {
+       "step": 0,
+       "field": "deliveredTotal",
+       "value": 440
+      },
+      {
+       "step": 3,
+       "field": "deliveredTotal",
+       "value": 440
+      },
+      {
+       "step": 1,
+       "field": "neighboursDisturbed",
+       "value": 0
+      },
+      {
+       "step": 1,
+       "field": "deliveredTotal",
+       "value": 290
+      },
+      {
+       "step": 1,
+       "field": "cfNeighboursDisturbed",
+       "value": 3
+      },
+      {
+       "step": 2,
+       "field": "memorySlicesAllocated",
+       "value": 8
+      },
+      {
+       "step": 2,
+       "field": "smSlicesAllocated",
+       "value": 7
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaRunAI",
+     "port": 5285,
+     "trace": "schedule",
+     "name": "Run:ai: the job that cannot be interrupted asks to borrow",
+     "scenario": "non-preemptible-over-quota",
+     "at": {
+      "kind": "phase",
+      "value": "waits"
+     },
+     "label": "Non-preemptible trace, paused at 10:00 with the sweep pending",
+     "q": {
+      "standard": "Idle quota was lent to interruptible work and reclaimed within a minute. Now a team submits a sweep at a priority that makes it non-preemptible, and running it would take the team over its quota. At 10:00 there are 14 idle GPUs in the pool. Does the sweep start on them?",
+      "novice": "The scheduler lends spare graphics chips to jobs it is allowed to interrupt, and takes them back when their owner asks. Now a team marks a job so that it can never be interrupted, and the job needs more chips than the team was promised. At 10:00 there are 14 chips sitting idle. Does the job get to use them?"
+     },
+     "options": [
+      "Yes, and the quota's owner waits when it later asks for its GPUs back",
+      "Yes, but the sweep is evicted when the owner asks",
+      "No: it stays pending beside idle GPUs until it fits inside its team's quota"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "No. Run:ai lends idle quota only to work it can interrupt, because a loan it cannot recall is a guarantee it cannot keep. A non-preemptible workload may run only inside its project's deserved quota, so the sweep stays pending from 10:00 until 18:00, and gpusIdleWhileJobsWait reads 8 at 10:00 and again at 11:00: GPUs standing idle beside a job that wants them. An interruptible job borrows 2 GPUs in the meantime. Nobody else pays for the choice: evictions, lost GPU-minutes, owner wait and guarantees violated are 0 all day, and another team's in-quota request at 14:10 starts at once. The day ends at 18,520 useful GPU-minutes. The rule is in NVIDIA's documentation; that a team would submit a sweep this way, the pool and the times are illustrative. The outcome you might fear, an owner left waiting behind a borrower nobody can stop, cannot happen, and this is what the rule costs instead.",
+      "novice": "No. The scheduler only lends spare chips to jobs it can stop, because a loan it cannot take back would break its promise to the chips' owner. A job that can never be interrupted may only use what its own team was promised. So this job waits from 10:00 until 18:00, and at 10:00 and 11:00 there are 8 idle chips beside it that it would have used. Meanwhile a job that can be interrupted borrows 2. Nobody else is hurt: no job is stopped, no team waits for chips it was promised. The rule comes from NVIDIA's documentation; the teams and the times are examples. The lesson is that marking a job as never to be interrupted is not free: it gives up the right to borrow."
+     },
+     "cite": [
+      "NvidiaRunAI/backend/tests/test_scenarios.py::test_no_gpu_is_double_booked",
+      "NvidiaRunAI/backend/tests/test_scenarios.py::test_a_non_preemptible_workload_never_holds_an_over_quota_gpu",
+      "NvidiaRunAI/backend/tests/test_scenarios.py::test_the_sweep_waits_beside_idle_gpus_and_the_wait_is_measured",
+      "NvidiaRunAI/backend/tests/test_scenarios.py::test_the_owner_never_waits_and_nothing_is_evicted"
+     ],
+     "pins": [
+      {
+       "step": 2,
+       "field": "clock",
+       "value": "10:00"
+      },
+      {
+       "step": 2,
+       "field": "gpusIdle",
+       "value": 14
+      },
+      {
+       "step": 2,
+       "field": "gpusIdleWhileJobsWait",
+       "value": 8
+      },
+      {
+       "step": 2,
+       "field": "jobsPending",
+       "value": 1
+      },
+      {
+       "step": 3,
+       "field": "clock",
+       "value": "11:00"
+      },
+      {
+       "step": 3,
+       "field": "gpusIdleWhileJobsWait",
+       "value": 8
+      },
+      {
+       "step": 3,
+       "field": "gpusBorrowed",
+       "value": 2
+      },
+      {
+       "step": 4,
+       "field": "clock",
+       "value": "14:10"
+      },
+      {
+       "step": 5,
+       "field": "clock",
+       "value": "18:00"
+      },
+      {
+       "step": 4,
+       "field": "jobsPending",
+       "value": 1
+      },
+      {
+       "step": 5,
+       "field": "jobsPending",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "evictions",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "lostGpuMinutes",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "ownerWaitMinutes",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "guaranteesViolated",
+       "value": 0
+      },
+      {
+       "step": 6,
+       "field": "usefulGpuMinutes",
+       "value": 18520
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "N4",
@@ -6463,7 +7113,204 @@ window.COURSE = {
      "novice": "A model that answers questions is one kind of job. Building a digital copy of a factory is another: many people and tools working on one scene. The next module is how they share it without wrecking each other's work."
     },
     "next": "N5"
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaTriton",
+     "port": 5284,
+     "trace": "batch",
+     "name": "Dynamo-Triton: the queue overflows",
+     "scenario": "queue-overflows",
+     "at": {
+      "kind": "phase",
+      "value": "overflow"
+     },
+     "label": "Queue-overflow trace, paused at the first rejection",
+     "q": {
+      "standard": "The queue is given a limit: at most 16 requests may wait. A surge of 96 requests arrives faster than the model can answer. Two copies of the model sit behind the same limit, one with the dynamic batcher and one answering each request alone. Which rejects more, and is any admitted request held by the batcher past its delay of 2,000 µs?",
+      "novice": "The server is told that at most 16 requests may wait in line; any more are turned away. Then 96 requests arrive faster than the model can answer them. One copy of the server runs requests together in batches, and one answers each request alone. Which copy turns more people away?"
+     },
+     "options": [
+      "The batcher rejects more, because holding requests fills the queue",
+      "They reject the same number, because the limit is the same",
+      "Batching off rejects about three times as many, and no admitted request is held past the delay"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "Batching off rejects far more: 61 of the 96, against 19 with the dynamic batcher, which answers 77 where the unbatched copy answers 35. A batch clears several queue places at once, so the same limit of 16 overflows later and less often; under batching the first rejection comes only after 38 arrivals. The rejections are a row in the ledger, so arrived equals served plus executing plus queued plus rejected on every step. The delay promise is kept for everyone who got in: maxQueueDelayExceeded is 0, the longest deliberate hold is 2,000 µs, and the longest any admitted request waited in the queue is 11,500 µs. A bounded queue turns unbounded waiting into counted refusals, and batching decides how many. The queue limit and immediate rejection are documented Triton settings; the limit of 16, the surge and every timing are illustrative.",
+      "novice": "The copy that answers one request at a time turns away far more: 61 of the 96, against 19 for the copy that batches. Running several requests together empties several places in the line at once, so the line fills up later and less often. The batching copy answers 77 people and the other answers 35. Everyone turned away is counted, so the numbers always add up to the 96 who arrived. And nobody who got in was held back on purpose for longer than the short delay the server is allowed. A limit on the line means some people are refused quickly so that nobody waits for ever. The limit is a real Triton setting; the numbers here are examples."
+     },
+     "cite": [
+      "NvidiaTriton/backend/tests/test_scenarios.py::test_the_ledger_closes_on_every_step_with_the_rejections_as_a_row",
+      "NvidiaTriton/backend/tests/test_scenarios.py::test_rejections_are_counted_two_ways_that_agree",
+      "NvidiaTriton/backend/tests/test_scenarios.py::test_no_admitted_request_is_held_past_the_delay",
+      "NvidiaTriton/backend/tests/test_scenarios.py::test_the_limit_bounds_the_wait_of_every_admitted_request",
+      "NvidiaTriton/backend/tests/test_scenarios.py::test_the_rejections_are_the_queue_limits_doing"
+     ],
+     "pins": [
+      {
+       "step": 0,
+       "field": "queueLimit",
+       "value": 16
+      },
+      {
+       "step": 6,
+       "field": "arrived",
+       "value": 96
+      },
+      {
+       "step": 6,
+       "field": "requestsDropped",
+       "value": 19
+      },
+      {
+       "step": 6,
+       "field": "singleRequestsDropped",
+       "value": 61
+      },
+      {
+       "step": 6,
+       "field": "served",
+       "value": 77
+      },
+      {
+       "step": 6,
+       "field": "singleServed",
+       "value": 35
+      },
+      {
+       "step": 3,
+       "field": "requestsDropped",
+       "value": 1
+      },
+      {
+       "step": 3,
+       "field": "arrived",
+       "value": 38
+      },
+      {
+       "agg": "max",
+       "field": "maxQueueDelayExceeded",
+       "value": 0
+      },
+      {
+       "step": 6,
+       "field": "maxBatcherHoldUs",
+       "value": 2000
+      },
+      {
+       "step": 6,
+       "field": "maxQueueWaitUs",
+       "value": 11500
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaNIM",
+     "port": 5283,
+     "trace": "startup",
+     "name": "NIM: no profile fits the host",
+     "scenario": "no-profile-fits",
+     "at": {
+      "kind": "phase",
+      "value": "failed"
+     },
+     "label": "No-profile trace, paused where the container has failed to load",
+     "q": {
+      "standard": "The container starts on a host with 1 GPU of 40 GB. No profile in the manifest has a memory estimate that fits. Does it download anything, and what do its two health probes, live and ready, answer?",
+      "novice": "The package starts on a machine with 1 graphics chip that has 40 GB of memory. None of the versions of the model on its list is expected to fit. Does it download anything? And when asked \"are you alive?\" and \"are you ready?\", what does it say?"
+     },
+     "options": [
+      "It downloads nothing and exits",
+      "It downloads a fallback profile, fails to load it, and stays live but never ready",
+      "It downloads a fallback profile and serves it slowly"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "It downloads, and it never becomes ready. 0 profiles fit, and this NIM version treats a predicted shortfall as a warning, so it selects the one-GPU FP8 fallback (vllm-fp8-tp1-pp1), whose estimate is 54 GB against 40, a shortfall of 14. It downloads the profile's 30 GB, the backend fails to load it, and ready is false on every step while live answers true. 0 requests are served. A restart fails the same way, for 2 backend failures in all, but downloads nothing: the 30 GB come from the host cache and bytesDownloadedOnRestart stays 0. For an operator the point is that live and ready are different questions: a container can be healthy enough never to be restarted and still never serve. The warn-and-try behaviour is documented for NIM 2.1.6; which fallback is tried, the failure after the weights arrive, the restart and every gigabyte are the twin's reading.",
+      "novice": "It downloads 30 GB anyway and never becomes ready. This version of the package warns that the model looks too big, 54 GB against the chip's 40, and then tries regardless. The model fails to load. From then on the package answers \"yes\" to \"are you alive?\" and \"no\" to \"are you ready?\", and it answers no requests at all. Restarting it does not help, though the restart does not download the 30 GB a second time: it finds them already saved on the machine. The lesson is that alive and ready are two different questions, and a package can stay alive for ever without doing any work. That the package warns and tries is documented by NVIDIA; the rest is this model's reading."
+     },
+     "cite": [
+      "NvidiaNIM/backend/tests/test_scenarios.py::test_the_container_never_reports_ready_and_serves_nothing",
+      "NvidiaNIM/backend/tests/test_scenarios.py::test_a_fallback_is_taken_with_a_shortfall_and_not_refused",
+      "NvidiaNIM/backend/tests/test_scenarios.py::test_the_fallback_is_downloaded_once_and_counted",
+      "NvidiaNIM/backend/tests/test_scenarios.py::test_the_restart_downloads_nothing_and_that_zero_is_computed",
+      "NvidiaNIM/backend/tests/test_scenarios.py::test_liveness_answers_while_readiness_never_does"
+     ],
+     "pins": [
+      {
+       "step": 3,
+       "field": "gpuCount",
+       "value": 1
+      },
+      {
+       "step": 3,
+       "field": "gpuMemoryGbEach",
+       "value": 40
+      },
+      {
+       "step": 3,
+       "field": "profilesCompatible",
+       "value": 0
+      },
+      {
+       "step": 3,
+       "field": "selectedProfile",
+       "value": "vllm-fp8-tp1-pp1"
+      },
+      {
+       "step": 3,
+       "field": "estimatedGbNeeded",
+       "value": 54.0
+      },
+      {
+       "step": 3,
+       "field": "memoryShortfallGb",
+       "value": 14.0
+      },
+      {
+       "step": 4,
+       "field": "downloadedThisStartGb",
+       "value": 30
+      },
+      {
+       "step": 7,
+       "field": "downloadedTotalGb",
+       "value": 30
+      },
+      {
+       "step": 7,
+       "field": "servedFromCacheGb",
+       "value": 30
+      },
+      {
+       "agg": "max",
+       "field": "bytesDownloadedOnRestart",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "ready",
+       "value": false
+      },
+      {
+       "step": 6,
+       "field": "live",
+       "value": true
+      },
+      {
+       "step": 7,
+       "field": "requestsServed",
+       "value": 0
+      },
+      {
+       "step": 7,
+       "field": "backendFailures",
+       "value": 2
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "N5",
@@ -6691,7 +7538,98 @@ window.COURSE = {
      "novice": "That robot was only a simulation. A real robot cannot wait for a faraway computer to tell it what to do, and something has to stop it if its software freezes. The next module puts the computer on the machine itself."
     },
     "next": "N6"
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaOmniverse",
+     "port": 5286,
+     "trace": "compose",
+     "name": "Omniverse: a reference to a file that moved",
+     "scenario": "broken-reference",
+     "at": {
+      "kind": "phase",
+      "value": "missing"
+     },
+     "label": "Broken-reference trace, paused with robot.usd missing",
+     "q": {
+      "standard": "The CAD engineer moves robot.usd, so the reference to it in the layout layer now points at nothing. Nobody has touched the other layers. What does the stage do when it is next opened?",
+      "novice": "One engineer moves the robot's file to a different folder. The layout file still points at the old place, where there is now nothing. Nobody has touched the other files. What happens when someone opens the shared scene?"
+     },
+     "options": [
+      "It refuses to open until the reference is fixed",
+      "It opens without the asset, counts the error, and keeps every opinion the other layers hold",
+      "It opens, and the layout tool rewrites the reference to the file's last known location"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "It composes without the asset. The stage opens with 4 prims of 5 and 5 resolved values of 7, and unresolvedReferences reads 1. What only the missing file said is gone: the composed mass, 250 kg on the whole stage, is unresolved. What another layer said survives: the speed limit is still 1.5, because that opinion lives in the simulation layer and never depended on the file. Nobody repairs the hole by editing someone else's file, so sourceLayersModifiedByOthers is 0 on every step. When the owner puts the file back the count returns to 0 and the mass returns with it. A scene made of opinions degrades by losing opinions, not by failing whole. OpenUSD documents the composition error for an invalid asset path; that the rest of the stage composes is how OpenUSD is generally described and what this twin's resolver does, and how Omniverse applications display the error is not modelled.",
+      "novice": "The scene still opens, with 4 of its 5 objects. The hole is counted as 1 error. Anything only the missing file knew is gone for now, such as the robot's weight. Anything another file said is still there: the robot's speed limit is kept, because it was written in a different file. And nobody rewrites someone else's file to hide the problem. When the engineer puts the file back, everything returns. A scene built from many people's files loses only what the missing file said, and the rest carries on. The error itself is part of the published OpenUSD standard; how NVIDIA's own apps show it on screen is not part of this model."
+     },
+     "cite": [
+      "NvidiaOmniverse/backend/tests/test_scenarios.py::test_the_stage_composes_without_the_missing_file",
+      "NvidiaOmniverse/backend/tests/test_scenarios.py::test_the_unresolved_reference_is_counted_from_the_layers",
+      "NvidiaOmniverse/backend/tests/test_scenarios.py::test_no_weaker_file_is_rewritten",
+      "NvidiaOmniverse/backend/tests/test_scenarios.py::test_what_only_the_missing_file_said_is_gone_and_nothing_else"
+     ],
+     "pins": [
+      {
+       "step": 1,
+       "field": "unresolvedReferences",
+       "value": 1
+      },
+      {
+       "step": 1,
+       "field": "primsOnStage",
+       "value": 4
+      },
+      {
+       "step": 0,
+       "field": "primsOnStage",
+       "value": 5
+      },
+      {
+       "step": 1,
+       "field": "valuesResolved",
+       "value": 5
+      },
+      {
+       "step": 0,
+       "field": "valuesResolved",
+       "value": 7
+      },
+      {
+       "step": 0,
+       "field": "composedMassKg",
+       "value": 250.0
+      },
+      {
+       "step": 1,
+       "field": "composedMassKg",
+       "value": null
+      },
+      {
+       "step": 3,
+       "field": "composedMassKg",
+       "value": 250.0
+      },
+      {
+       "step": 1,
+       "field": "composedMaxSpeed",
+       "value": 1.5
+      },
+      {
+       "agg": "max",
+       "field": "sourceLayersModifiedByOthers",
+       "value": 0
+      },
+      {
+       "step": 3,
+       "field": "unresolvedReferences",
+       "value": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "N6",
@@ -7160,7 +8098,403 @@ window.COURSE = {
      "novice": "On a robot, the pictures reach the AI over short wires. In a data center they arrive over a network, through a card that has turned into a small computer of its own. The next module looks inside that card."
     },
     "next": "N7"
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaJetsonAGXThor",
+     "port": 5268,
+     "trace": "loop",
+     "name": "Jetson AGX Thor: the loop with NVIDIA's own model times",
+     "scenario": "loop-overruns",
+     "at": {
+      "kind": "phase",
+      "value": "act"
+     },
+     "label": "Loop-overrun trace, paused in the action head",
+     "q": {
+      "standard": "The loop closed inside one period using one developer's timing for the model. Run the same ledger with NVIDIA's own published stage times on this module: 38,000 µs for the backbone and 49,000 µs for the action head, against the same period. What happens to the cycle?",
+      "novice": "The robot's sense, think and act cycle fitted inside its time limit when we used one developer's measurement of how long the AI model takes. NVIDIA's own published times for that model on this computer are longer. Run the same cycle with NVIDIA's numbers. What happens?"
+     },
+     "options": [
+      "It still fits, with less slack",
+      "It misses the deadline, the miss is counted, and the robot decides on every second tick",
+      "It misses, so the work is sent to a remote GPU, which finishes in time"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "It overruns. The running total is 91,000 µs when the action head finishes, 41,000 µs past the deadline, and the commands leave 44,000 µs late. deadlinesMissed reads 1 from the stage that crosses the deadline, so nothing is hidden. The work comes to 94,000 µs, the loop waits 6,000 µs for the next tick, and the cycle occupies 100,000 µs, exactly 2 periods: the robot decides on every second tick. The loop still never leaves the robot (0 network hops). Offloading does not rescue it: with NVIDIA's figure for a faster remote GPU the cycle finishes at 72,000 µs, also 1 deadline late, after 2 hops. The stage times are NVIDIA's; the period, the other stages and the rule that an overrunning cycle skips the tick it missed are the twin's reading. This is the figure the main trace avoids, played in full.",
+      "novice": "It runs out of time. The deadline passes while the AI model is still working, and the robot's commands go out late. The model counts that as 1 missed deadline and does not hide it. In all, one trip round the cycle now takes almost two time slots where one was allowed, so the robot makes a decision on every second tick: half as often as planned. The work still all happens on the robot. Sending it to a faster computer elsewhere does not help either: that also finishes late, and adds 2 trips across the network. The model times are NVIDIA's own; the length of the time slot is this model's choice. This is the honest version of the story the main sequence tells."
+     },
+     "cite": [
+      "NvidiaJetsonAGXThor/backend/tests/test_scenarios.py::test_the_time_ledger_sums_exactly",
+      "NvidiaJetsonAGXThor/backend/tests/test_scenarios.py::test_the_deadline_miss_is_counted_not_hidden",
+      "NvidiaJetsonAGXThor/backend/tests/test_scenarios.py::test_the_stage_times_are_nvidias_own",
+      "NvidiaJetsonAGXThor/backend/tests/test_scenarios.py::test_the_loop_still_closes_on_the_robot",
+      "NvidiaJetsonAGXThor/backend/tests/test_scenarios.py::test_offloading_with_nvidias_figures_also_misses_and_takes_two_hops"
+     ],
+     "pins": [
+      {
+       "step": 3,
+       "field": "durationUs",
+       "value": 38000
+      },
+      {
+       "step": 4,
+       "field": "durationUs",
+       "value": 49000
+      },
+      {
+       "step": 4,
+       "field": "cumulativeUs",
+       "value": 91000
+      },
+      {
+       "step": 4,
+       "field": "overrunUs",
+       "value": 41000
+      },
+      {
+       "step": 4,
+       "field": "deadlinesMissed",
+       "value": 1
+      },
+      {
+       "step": 6,
+       "field": "overrunUs",
+       "value": 44000
+      },
+      {
+       "step": 6,
+       "field": "cumulativeUs",
+       "value": 94000
+      },
+      {
+       "step": 7,
+       "field": "durationUs",
+       "value": 6000
+      },
+      {
+       "step": 7,
+       "field": "cumulativeUs",
+       "value": 100000
+      },
+      {
+       "step": 7,
+       "field": "periodsUsed",
+       "value": 2
+      },
+      {
+       "agg": "max",
+       "field": "networkHopsInLoop",
+       "value": 0
+      },
+      {
+       "step": 6,
+       "field": "cfCumulativeUs",
+       "value": 72000
+      },
+      {
+       "step": 7,
+       "field": "cfDeadlinesMissed",
+       "value": 1
+      },
+      {
+       "step": 7,
+       "field": "cfNetworkHops",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaJetsonOrinNanoSuper",
+     "port": 5269,
+     "trace": "powermode",
+     "name": "Jetson Orin Nano Super: the model that does not fit",
+     "scenario": "model-does-not-fit",
+     "at": {
+      "kind": "phase",
+      "value": "retry"
+     },
+     "label": "Does-not-fit trace, paused at the second attempt in the 25 W mode",
+     "q": {
+      "standard": "The Super update moved the module from a 15 W to a 25 W power mode and the same model ran faster. Now load a model that asks for 9.2 GB of the kit's 8 GB of shared memory. It is refused at 15 W. You switch to 25 W and try again. What happens?",
+      "novice": "A software update let this small computer use 25 watts where it used 15, and the same AI model ran faster. Now try a bigger model, one that needs 9.2 GB of memory. The computer has 8 GB. It is refused at 15 watts. You switch to 25 watts and try again. What happens?"
+     },
+     "options": [
+      "It loads: the higher mode raises the memory clock and makes room",
+      "It is refused again, short by the same amount",
+      "It loads, but runs throttled"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "Refused again, by the same 1.2 GB. The switch changes 4 settings and 0 hardware: clocks and a power budget, not the size of the pool, which is 8 GB on every step. A power mode decides how fast a model runs; memory decides whether it runs at all. Both refusals are counted, and loadsRefused ends at 2. A model that asks for 4.2 GB then loads and runs at 39.2 tokens a second in the 25 W mode. The 8 GB and both modes' limits are NVIDIA's; the clean refusal before any weight is read is the twin's reading, and was not observed on a kit.",
+      "novice": "It is refused again, and it is too big by exactly the same amount, 1.2 GB. Changing the power setting changes 4 speed settings and no parts. It makes the computer faster, not bigger: the memory is 8 GB whatever the setting. So power decides how fast a model runs, and memory decides whether it can run at all. Both refusals are counted. A smaller model, needing 4.2 GB, then loads and runs. The 8 GB is NVIDIA's own figure; the tidy way the model is turned away here is this model's reading, not something seen on a real kit."
+     },
+     "cite": [
+      "NvidiaJetsonOrinNanoSuper/backend/tests/test_scenarios.py::test_the_power_mode_changes_nothing_about_fit",
+      "NvidiaJetsonOrinNanoSuper/backend/tests/test_scenarios.py::test_the_shortfall_is_the_engines_own_memory_ledger",
+      "NvidiaJetsonOrinNanoSuper/backend/tests/test_scenarios.py::test_every_refusal_is_counted_and_the_count_never_falls",
+      "NvidiaJetsonOrinNanoSuper/backend/tests/test_scenarios.py::test_the_pool_is_eight_gigabytes_on_every_step_and_never_overfilled"
+     ],
+     "pins": [
+      {
+       "step": 2,
+       "field": "modeBudgetWatts",
+       "value": 15.0
+      },
+      {
+       "step": 4,
+       "field": "modeBudgetWatts",
+       "value": 25.0
+      },
+      {
+       "step": 2,
+       "field": "memoryRequestedGb",
+       "value": 9.2
+      },
+      {
+       "step": 2,
+       "field": "memoryShortGb",
+       "value": 1.2
+      },
+      {
+       "step": 4,
+       "field": "memoryRequestedGb",
+       "value": 9.2
+      },
+      {
+       "step": 4,
+       "field": "memoryShortGb",
+       "value": 1.2
+      },
+      {
+       "step": 2,
+       "field": "settingsChanged",
+       "value": 0
+      },
+      {
+       "step": 4,
+       "field": "settingsChanged",
+       "value": 4
+      },
+      {
+       "agg": "max",
+       "field": "hardwareChanged",
+       "value": 0
+      },
+      {
+       "step": 0,
+       "field": "memoryTotalGb",
+       "value": 8.0
+      },
+      {
+       "agg": "max",
+       "field": "memoryTotalGb",
+       "value": 8.0
+      },
+      {
+       "step": 6,
+       "field": "loadsRefused",
+       "value": 2
+      },
+      {
+       "step": 5,
+       "field": "memoryRequestedGb",
+       "value": 4.2
+      },
+      {
+       "step": 5,
+       "field": "tokensPerSecond",
+       "value": 39.2
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaIGX",
+     "port": 5271,
+     "trace": "frame",
+     "name": "IGX: the safety microcontroller itself goes silent",
+     "scenario": "safety-mcu-heartbeat-lost",
+     "at": {
+      "kind": "phase",
+      "value": "safe"
+     },
+     "label": "Silent-MCU trace, paused with the machine stopped",
+     "q": {
+      "standard": "Before, the AI stack hung and the safety parts stopped the machine anyway. Now the AI stack is healthy, and the safety microcontroller, the part that commands the stop, is the one that goes silent. Nothing left on the board can command a stop. What does the machine do?",
+      "novice": "Before, the AI software froze and a small safety chip stopped the machine. This time the AI software is fine, and the small safety chip is the part that dies. There is now nothing on the board that can send a stop signal. What does the machine do?"
+     },
+     "options": [
+      "It keeps running: the AI stack is healthy and nothing asked for a stop",
+      "It keeps running until the AI stack notices and stops it",
+      "It stops, because the run permit lapses when nobody refreshes it"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "It stops, 40 ms after the microcontroller goes silent. The machine runs only while a run permit keeps being refreshed, so silence does not have to be a command: the design makes silence mean stop. After 3 missed refreshes the permit lapses and the drive removes torque. The AI path is alive on every step and plays no part in this: the frame in flight still reaches the display (46 ms glass to glass, 2 frames shown), and safetyActionsDependingOnAiStack stays 0. The cost is availability, since a machine that was doing nothing wrong is down until the microcontroller is reset. NVIDIA documents the parts and publishes no stop circuit and nothing about the safety microcontroller failing; the run permit and its timing illustrate ordinary de-energise-to-trip practice, which is the integrator's design.",
+      "novice": "It stops, 40 thousandths of a second later. The machine is only allowed to move while the safety chip keeps saying \"safe to run\", over and over. When the chip goes quiet, that message stops coming, and after 3 missed messages the motor's power is cut. Nobody has to send a stop signal: silence counts as stop. The AI software carries on showing pictures the whole time and has nothing to do with it. The price is that a machine doing nothing wrong has been stopped, and it stays stopped until the chip is restarted. NVIDIA describes the parts but not this circuit; the arrangement shown is common safety practice, drawn here as an example."
+     },
+     "cite": [
+      "NvidiaIGX/backend/tests/test_scenarios.py::test_the_machine_stops",
+      "NvidiaIGX/backend/tests/test_scenarios.py::test_the_ai_stacks_health_is_irrelevant_to_the_stop",
+      "NvidiaIGX/backend/tests/test_scenarios.py::test_the_stop_is_computed_from_the_graph_not_typed_in",
+      "NvidiaIGX/backend/tests/test_scenarios.py::test_the_stop_ledger_closes",
+      "NvidiaIGX/backend/tests/test_scenarios.py::test_the_frame_path_is_untouched"
+     ],
+     "pins": [
+      {
+       "step": 1,
+       "field": "smcuAlive",
+       "value": false
+      },
+      {
+       "step": 2,
+       "field": "permitRefreshesMissed",
+       "value": 3
+      },
+      {
+       "step": 2,
+       "field": "runPermitHeld",
+       "value": false
+      },
+      {
+       "step": 3,
+       "field": "stopLatencyMs",
+       "value": 40
+      },
+      {
+       "step": 3,
+       "field": "machineMoving",
+       "value": false
+      },
+      {
+       "step": 3,
+       "field": "aiPathAlive",
+       "value": true
+      },
+      {
+       "step": 4,
+       "field": "aiPathAlive",
+       "value": true
+      },
+      {
+       "agg": "max",
+       "field": "safetyActionsDependingOnAiStack",
+       "value": 0
+      },
+      {
+       "step": 4,
+       "field": "glassToGlassMs",
+       "value": 46
+      },
+      {
+       "step": 4,
+       "field": "framesDisplayed",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaDRIVEHyperion",
+     "port": 5270,
+     "trace": "drive",
+     "name": "DRIVE Hyperion: both computers fault",
+     "scenario": "both-computers-fault",
+     "at": {
+      "kind": "phase",
+      "value": "fallback"
+     },
+     "label": "Double-fault trace, paused during the last-resort stop",
+     "q": {
+      "standard": "One computer faulted and the other, already computing, took over after a short hold. Now the second computer faults 60 ms into that hold, before its commands are accepted. The car is at 90 km/h with no computer fit to drive it. Is there any step where nothing is in charge of the actuators?",
+      "novice": "Before, one of the car's two computers broke and the other took over. This time the second computer breaks too, a moment after the first and before it has taken over. The car is doing 90 km/h and neither computer can drive it. Is there any moment when nothing at all is in charge of the brakes and steering?"
+     },
+     "options": [
+      "Yes: between the second fault and the stop, nobody is in charge",
+      "No: the actuators hold the last command for the budget, then the vehicle's own brake controller stops the car",
+      "No: the first computer restarts in time to take over"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "No step has nobody in charge. safeControllers falls to 0, and the actuators keep holding the last command for exactly the 200 ms budget, 5.0 m of travel. Then authority passes to the vehicle's own brake controller, which stops the car in its lane in 6,250 ms and 78.125 m. The headline counter is honest about what that means: seconds without a safe controller, 0.0 before the faults, reads 6.39. The authority ledger gains a vehicle row, 16,250 ms by the end, and still sums to the clock, and singlePointsOfFailure stays 0, because it took two faults to get here. The car stops where it is and does not finish the trip, as before, but by a cruder path. All of this is illustrative: NVIDIA publishes the goal of a minimal-risk condition and nothing about a fault in both computers.",
+      "novice": "No. Something is always in charge. First the brakes and steering simply keep doing the last thing they were told, for 200 thousandths of a second, in which the car travels 5 metres. Then the car's own braking system, which is separate from both computers, takes over and stops the car in its lane in about 78 metres. The model does not pretend this is comfortable: it counts 6.39 seconds during which no working computer was driving. But at no point were the controls left to nobody. All of this is an illustration. NVIDIA says its aim is to bring the car to a safe state and does not publish what happens when both computers fail."
+     },
+     "cite": [
+      "NvidiaDRIVEHyperion/backend/tests/test_scenarios.py::test_no_step_has_nobody_in_charge",
+      "NvidiaDRIVEHyperion/backend/tests/test_scenarios.py::test_the_car_reaches_a_stop_by_the_last_resort_path",
+      "NvidiaDRIVEHyperion/backend/tests/test_scenarios.py::test_the_authority_ledger_sums_to_the_clock_with_the_last_resort_as_a_row",
+      "NvidiaDRIVEHyperion/backend/tests/test_scenarios.py::test_the_hold_runs_to_the_budget_and_never_past_it",
+      "NvidiaDRIVEHyperion/backend/tests/test_scenarios.py::test_a_double_fault_is_not_a_single_point_of_failure"
+     ],
+     "pins": [
+      {
+       "step": 0,
+       "field": "speedKph",
+       "value": 90
+      },
+      {
+       "step": 1,
+       "field": "durationMs",
+       "value": 60
+      },
+      {
+       "step": 2,
+       "field": "safeControllers",
+       "value": 0
+      },
+      {
+       "step": 2,
+       "field": "authority",
+       "value": "held"
+      },
+      {
+       "step": 2,
+       "field": "handoverGapMs",
+       "value": 200
+      },
+      {
+       "step": 2,
+       "field": "handoverGapMetres",
+       "value": 5.0
+      },
+      {
+       "step": 3,
+       "field": "authority",
+       "value": "vehicle"
+      },
+      {
+       "step": 3,
+       "field": "durationMs",
+       "value": 6250
+      },
+      {
+       "step": 3,
+       "field": "fallbackStopMetres",
+       "value": 78.125
+      },
+      {
+       "step": 0,
+       "field": "secondsWithoutASafeController",
+       "value": 0.0
+      },
+      {
+       "step": 4,
+       "field": "secondsWithoutASafeController",
+       "value": 6.39
+      },
+      {
+       "step": 4,
+       "field": "authorityMsVehicle",
+       "value": 16250
+      },
+      {
+       "agg": "max",
+       "field": "singlePointsOfFailure",
+       "value": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "N7",
@@ -7521,7 +8855,172 @@ window.COURSE = {
      "novice": "Network cards join servers together. Fill a whole rack and the limits become physical: how much power, how many cables, how much copper. The last module in this track removes those limits one at a time and shows what each removal costs."
     },
     "next": "N8"
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaConnectX8",
+     "port": 5273,
+     "trace": "transfer",
+     "name": "ConnectX-8: the registration is refused",
+     "scenario": "registration-fails",
+     "at": {
+      "kind": "phase",
+      "value": "register"
+     },
+     "label": "Registration-refused trace, paused at the refusal",
+     "q": {
+      "standard": "The transfer begins by registering 64 GB of GPU memory so the adapter can reach it directly. This time only 32 GB can be pinned, and the registration is refused on both servers. What moves across the link?",
+      "novice": "Before any data moves, the programs ask to lock 64 GB of graphics memory in place so the network card can reach it directly. This time only 32 GB can be locked, and the request is refused. What gets sent across the cable?"
+     },
+     "options": [
+      "All 64 GB, by a copy through host RAM and the kernel's network stack",
+      "The 32 GB that could be pinned",
+      "Nothing: the refusal is reported and no other path is substituted"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "Nothing. With no registered region there are no keys, the queue pair never leaves reset, and payloadDeliveredGb is 0 on every step. As important, silentFallbacks is 0 and the socket-path counters never move: nothing quietly reroutes 64 GB through host RAM, where it would arrive much later and look like a slow network. The application is told, and gives back what it opened; the control path ends at 18 kernel calls, 10 of them made by the time of the refusal. A fast path that fails loudly is a property worth checking for. The limit on how much GPU memory can be exposed to the adapter (the GPU's BAR size) and the fact that registration reports failure to its caller are documented by NVIDIA; the 32 GB figure, the timings and an application that stops and reports are the twin's reading. Middleware may choose another transport, but visibly.",
+      "novice": "Nothing at all. The fast route needs the memory locked first, and without that it cannot start. Just as important, nothing quietly switches to the slow route, where the data would be copied through the computer's ordinary memory and take far longer. The program is told the request was refused, and it hands back what it had opened. That matters to whoever runs the system: a job that fails with a clear message is easier to deal with than a job that secretly runs many times slower. The limit on how much graphics memory can be locked is documented by NVIDIA; the 32 GB figure and the program's tidy response are this model's reading."
+     },
+     "cite": [
+      "NvidiaConnectX8/backend/tests/test_scenarios.py::test_zero_bytes_move",
+      "NvidiaConnectX8/backend/tests/test_scenarios.py::test_nothing_falls_back_silently_to_a_copy_path",
+      "NvidiaConnectX8/backend/tests/test_scenarios.py::test_the_refusal_is_real",
+      "NvidiaConnectX8/backend/tests/test_scenarios.py::test_the_control_ledger_counts_the_refused_calls_and_no_deregistration"
+     ],
+     "pins": [
+      {
+       "step": 2,
+       "field": "requestedGb",
+       "value": 64
+      },
+      {
+       "step": 2,
+       "field": "pinnableGb",
+       "value": 32
+      },
+      {
+       "step": 2,
+       "field": "registrationRefused",
+       "value": true
+      },
+      {
+       "step": 2,
+       "field": "queuePairState",
+       "value": "reset"
+      },
+      {
+       "agg": "max",
+       "field": "payloadDeliveredGb",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "silentFallbacks",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "pinnedGb",
+       "value": 0
+      },
+      {
+       "agg": "max",
+       "field": "cfHostBytesWrittenGb",
+       "value": 0
+      },
+      {
+       "step": 2,
+       "field": "controlPathKernelCalls",
+       "value": 10
+      },
+      {
+       "step": 4,
+       "field": "controlPathKernelCalls",
+       "value": 18
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaBlueField3",
+     "port": 5272,
+     "trace": "tenant",
+     "name": "BlueField-3: left in the mode it ships in",
+     "scenario": "left-in-dpu-mode",
+     "at": {
+      "kind": "phase",
+      "value": "compromise"
+     },
+     "label": "DPU-mode trace, paused as root on the host tries the card",
+     "q": {
+      "standard": "In Zero Trust mode, root on the host made six attempts on the card and changed nothing. This time the operator never applies the restriction, and the card stays in the mode it ships in. The same six attempts are made. How many change the operator's policy, and can the operator tell afterwards who changed it?",
+      "novice": "When the cloud company locked the network card first, the customer's server tried six ways to tamper with it and none worked. This time nobody locks the card, so it stays in its factory setting. The server tries the same six things. How many of them change the rules on the card, and is there a record of who did it?"
+     },
+     "options": [
+      "None: the policy lives on the card's own cores in either mode",
+      "Three change it, and the card records no difference between host and operator",
+      "Three change it, and every change is attributed to whoever made it"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "Three of the 6 attempts change the policy, and 2 more read the card's state. In its shipping mode the card trusts the host: the host administrator may update and reconfigure it, so the isolation the tenant story depends on is a setting somebody has to apply before the host is powered. What still holds is the accounting. Every attempt is counted, and the policy version is always the operator's changes plus the host's: 4 at the paused step with 3 from the host, 5 at the end with 2 from the operator. Host cores spent on infrastructure stays 0. That this mode is the default for DPU models and is host-trusted is NVIDIA's documentation; each channel succeeding, the split between changes and reads, and the quarantine that follows are the twin's reading.",
+      "novice": "Three of the 6 attempts change the rules, and 2 more read the card's private settings. In its factory setting the card trusts the server it is plugged into, so the protection only exists if someone switches it on before the customer gets the server. What still works is the record: every attempt is counted, and every change to the rules is marked with who made it. By the end the rules have been changed 5 times, 2 by the cloud company and 3 by the server. That the factory setting trusts the server is in NVIDIA's documentation; the details of which attempts get through are this model's reading."
+     },
+     "cite": [
+      "NvidiaBlueField3/backend/tests/test_scenarios.py::test_every_attempt_is_counted",
+      "NvidiaBlueField3/backend/tests/test_scenarios.py::test_every_policy_change_is_attributed",
+      "NvidiaBlueField3/backend/tests/test_scenarios.py::test_the_totals_are_the_mode_tables_dpu_row",
+      "NvidiaBlueField3/backend/tests/test_scenarios.py::test_only_the_mode_and_the_words_differ_from_the_happy_path"
+     ],
+     "pins": [
+      {
+       "step": 8,
+       "field": "dpuMode",
+       "value": "dpu"
+      },
+      {
+       "step": 12,
+       "field": "hostAttemptsTotal",
+       "value": 6
+      },
+      {
+       "step": 8,
+       "field": "policyChangesFromHost",
+       "value": 3
+      },
+      {
+       "step": 12,
+       "field": "policyChangesFromHost",
+       "value": 3
+      },
+      {
+       "step": 12,
+       "field": "hostReadsOfDpuState",
+       "value": 2
+      },
+      {
+       "step": 8,
+       "field": "policyVersion",
+       "value": 4
+      },
+      {
+       "step": 12,
+       "field": "policyVersion",
+       "value": 5
+      },
+      {
+       "step": 12,
+       "field": "policyChangesFromOperator",
+       "value": 2
+      },
+      {
+       "agg": "max",
+       "field": "hostCoresSpentOnInfrastructure",
+       "value": 0
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "N8",
@@ -8027,7 +9526,407 @@ window.COURSE = {
      "novice": "That is NVIDIA's part of the story, from one plug to a whole megawatt. The Dell models build these parts into complete systems, and the main course shows how such a rack is powered, cooled and kept supplied with data. Go back to the course home to choose one."
     },
     "next": null
-   }
+   },
+   "failures": [
+    {
+     "twin": "NvidiaKyber800VDC",
+     "port": 5276,
+     "trace": "powerpath",
+     "name": "Kyber 800 V DC: a rectifier trips at full load",
+     "scenario": "rectifier-trips",
+     "at": {
+      "kind": "phase",
+      "value": "shed"
+     },
+     "label": "Rectifier-trip trace, paused as the rack sheds load",
+     "q": {
+      "standard": "The rack is at full load, 1,000,000 W on the 800 V busbar, fed by 4 equal rectifier modules with no spare. One trips. For the first seconds, storage on the bus fills the gap. When that is spent, what happens to the power delivered to the chips, and does the loss ledger still close?",
+      "novice": "The rack is running flat out. Its power comes through 4 converter units that turn grid power into 800 volts, and there is no spare. One of them switches itself off. For a few seconds a battery on the 800 volt line makes up the difference. When the battery is used up, what happens?"
+     },
+     "options": [
+      "Delivered power is unchanged: the remaining modules carry the load",
+      "The rack goes dark",
+      "The rack sheds a quarter of its load, and every watt is still accounted for"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "The rack sheds. With 3 of 4 modules online the plant can put 750,000 W on the busbar. During the ride-through, bus storage supplies 250,000 W and delivered power holds at 896,768 W; then the load drops and delivered power falls to 672,619 W, which is 224,149 W less, a stated amount. Busbar current falls from 1,250 A to 937.5 A, where 54 V would still need 13,888.9 A for the same power. Grid plus storage equals delivered plus loss on every step, so ledgerGapWatts is 0 throughout. Storage directly on the 800 V bus is in NVIDIA's white paper; that it carries a tripped module's share, four modules with no spare, the load shed and every timing are the twin's reading. A real plant would normally carry a spare module and the trip would cost nothing, and the twin's own copy says so.",
+      "novice": "The rack slows itself down by a quarter. With 3 of the 4 converter units working, there is only enough power for three quarters of the load, so the chips get 224,149 watts less than before. Nothing goes dark, and the battery gave the rack time to slow down in an orderly way. The sums still balance at every moment: power in from the grid and the battery equals power delivered plus power lost as heat. NVIDIA has published the idea of a battery on the 800 volt line; the rest of this story is the model's reading. A real site would usually have a spare converter, and losing one would cost nothing."
+     },
+     "cite": [
+      "NvidiaKyber800VDC/backend/tests/test_scenarios.py::test_every_stage_ledger_still_closes_on_every_step",
+      "NvidiaKyber800VDC/backend/tests/test_scenarios.py::test_delivered_power_falls_by_a_stated_amount",
+      "NvidiaKyber800VDC/backend/tests/test_scenarios.py::test_storage_fills_exactly_the_gap_and_only_while_the_rack_is_at_full_load",
+      "NvidiaKyber800VDC/backend/tests/test_scenarios.py::test_the_trip_is_real_and_happens_at_full_load"
+     ],
+     "pins": [
+      {
+       "step": 0,
+       "field": "busbarWatts",
+       "value": 1000000
+      },
+      {
+       "step": 0,
+       "field": "busVolts",
+       "value": 800
+      },
+      {
+       "step": 0,
+       "field": "rectifierModulesTotal",
+       "value": 4
+      },
+      {
+       "step": 4,
+       "field": "rectifierModulesOnline",
+       "value": 3
+      },
+      {
+       "step": 3,
+       "field": "busbarWatts",
+       "value": 750000
+      },
+      {
+       "step": 1,
+       "field": "storageWatts",
+       "value": 250000
+      },
+      {
+       "step": 2,
+       "field": "deliveredWatts",
+       "value": 896768
+      },
+      {
+       "step": 3,
+       "field": "deliveredWatts",
+       "value": 672619
+      },
+      {
+       "step": 3,
+       "field": "deliveredShortfallWatts",
+       "value": 224149
+      },
+      {
+       "step": 0,
+       "field": "busbarAmps",
+       "value": 1250.0
+      },
+      {
+       "step": 3,
+       "field": "busbarAmps",
+       "value": 937.5
+      },
+      {
+       "step": 3,
+       "field": "cfBusbarAmps",
+       "value": 13888.9
+      },
+      {
+       "agg": "max",
+       "field": "ledgerGapWatts",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaGraceCPU",
+     "port": 5275,
+     "trace": "watts",
+     "name": "Grace: a memory fault on the module",
+     "scenario": "memory-fault-on-module",
+     "at": {
+      "kind": "phase",
+      "value": "swap"
+     },
+     "label": "Memory-fault trace, paused during the module swap",
+     "q": {
+      "standard": "The memory is on the module with the processors, and there are 0 DIMM slots. A memory device fails in one node of a full rack and the module works around it. A second fault is more than it can absorb. What is replaced, and does the fault change how many nodes fit the rack's power budget?",
+      "novice": "In these servers the memory is fixed to the same board as the processors; there are no sticks of memory to pull out. A memory chip fails in one server of a full rack, and the board works around it. Then a second one fails, and it cannot. What has to be replaced? And does the rack now hold fewer servers?"
+     },
+     "options": [
+      "The failed memory device; the budget is unchanged",
+      "The whole module, memory and cores together; the budget arithmetic is unchanged",
+      "The whole module, and the rack must run one node fewer from then on"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "The whole module: 480 GB of memory and 144 cores leave for one bad device, and the node is out for 120 minutes, where a node with DIMMs would lose 24 GB, 0 cores and 20 minutes. The first fault costs nothing (0 GB replaced, 33 nodes still at load), which is NVIDIA's datasheet claim played as written. During the swap 32 nodes are at load and the rack draws 19,200 W. The budget arithmetic does not move: 33 nodes fit the budget on every step, 27 with DIMMs, and the rack returns to 19,800 W. A fault changes how many nodes are working, not how many fit. A fault beyond what the module absorbs, and the swap itself, are the twin's reading: NVIDIA describes neither and publishes no field-replacement procedure. Timings are illustrative and no failure rate is quoted.",
+      "novice": "The whole board: all 480 GB of memory and all 144 processor cores, for one bad chip. The server is out of action for about two hours. In an ordinary server you would pull out one stick of memory in about twenty minutes. The first failure cost nothing, as NVIDIA says it should. The rack still has room and power for 33 of these servers, the same as before: a fault changes how many are working for a while, not how many fit. That is the trade these servers make: they use less power, so more fit in a rack, and a memory fault costs more when it happens. NVIDIA does not describe a failure like the second one; that part is this model's reading."
+     },
+     "cite": [
+      "NvidiaGraceCPU/backend/tests/test_scenarios.py::test_the_replaced_unit_is_the_whole_module",
+      "NvidiaGraceCPU/backend/tests/test_scenarios.py::test_the_rack_budget_arithmetic_is_unchanged_on_every_step",
+      "NvidiaGraceCPU/backend/tests/test_scenarios.py::test_the_first_fault_is_absorbed_and_nothing_is_replaced",
+      "NvidiaGraceCPU/backend/tests/test_scenarios.py::test_the_second_fault_takes_one_node_out_and_only_one"
+     ],
+     "pins": [
+      {
+       "agg": "max",
+       "field": "dimmSlots",
+       "value": 0
+      },
+      {
+       "step": 3,
+       "field": "memoryReplacedGb",
+       "value": 480
+      },
+      {
+       "step": 3,
+       "field": "coresReplacedWithMemory",
+       "value": 144
+      },
+      {
+       "step": 3,
+       "field": "serviceMinutes",
+       "value": 120
+      },
+      {
+       "step": 3,
+       "field": "cfMemoryReplacedGb",
+       "value": 24
+      },
+      {
+       "step": 3,
+       "field": "cfCoresReplacedWithMemory",
+       "value": 0
+      },
+      {
+       "step": 3,
+       "field": "cfServiceMinutes",
+       "value": 20
+      },
+      {
+       "step": 1,
+       "field": "memoryReplacedGb",
+       "value": 0
+      },
+      {
+       "step": 1,
+       "field": "nodesOnline",
+       "value": 33
+      },
+      {
+       "step": 3,
+       "field": "nodesOnline",
+       "value": 32
+      },
+      {
+       "step": 3,
+       "field": "rackWatts",
+       "value": 19200
+      },
+      {
+       "step": 0,
+       "field": "nodesWithinBudget",
+       "value": 33
+      },
+      {
+       "step": 3,
+       "field": "nodesWithinBudget",
+       "value": 33
+      },
+      {
+       "step": 3,
+       "field": "cfNodesWithinBudget",
+       "value": 27
+      },
+      {
+       "step": 4,
+       "field": "rackWatts",
+       "value": 19800
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "port": 5277,
+     "trace": "assemble",
+     "name": "Vera Rubin NVL72: a module that is not seated",
+     "scenario": "module-not-seated",
+     "at": {
+      "kind": "phase",
+      "value": "check-fails"
+     },
+     "label": "Not-seated trace, paused at the failed mate check",
+     "q": {
+      "standard": "Every module in the tray blind-mates to the midplane, so a joint that has not closed cannot be seen. One network card stops a few millimetres short. The whole-tray check runs. What does it find, and what happens to main power?",
+      "novice": "Every part in this tray plugs into a board at the back, where you cannot see the plug meet the socket. One network card is pushed in a few millimetres short. The tray is tested before it is switched on. What does the test find, and is the tray switched on?"
+     },
+     "options": [
+      "It passes: the other mates carry the tray",
+      "It finds 13 of 14 modules, main power is held, and the fix is a reseat",
+      "It finds 13 of 14 modules, and a jumper cable is fitted round the joint"
+     ],
+     "answer": 1,
+     "a": {
+      "standard": "The check detects 13 modules of 14 and verifies 15 mates of 16, and fails. Main power is not applied, and the tray is not marked tested, until a check passes. The fix is to push the card home: 40 seconds, where the same reseat in a cabled tray would take 880, then a second full check, 2 in all, with the tray passing at 2,740 seconds on the clock. Nobody runs a cable round the joint, so internalCablesInTray is 0 on every step. The price of blind mating is that the joint you cannot see has to be tested for, and here the test costs far more time than the repair. All of this is illustrative: NVIDIA documents the cable-free tray and has not published how these trays are tested.",
+      "novice": "The test finds 13 of the 14 parts and fails. The tray is not switched on and does not go to the rack until the test passes. The fix takes 40 seconds: push the card all the way in. Then the whole test is run again. Nobody adds a cable to get round the bad connection, so the number of cables inside the tray stays at zero. Hidden plugs save a great deal of wiring, and the cost is that you must test for the connection you cannot see. Here the testing takes much longer than the repair. NVIDIA has not published how it tests these trays, so this whole sequence is an illustration."
+     },
+     "cite": [
+      "NvidiaVeraRubinNVL72/backend/tests/test_scenarios.py::test_the_tray_does_not_power_or_leave_the_bench_with_a_mate_missing",
+      "NvidiaVeraRubinNVL72/backend/tests/test_scenarios.py::test_no_cable_is_added_to_work_around_it",
+      "NvidiaVeraRubinNVL72/backend/tests/test_scenarios.py::test_the_missing_mate_is_counted_from_the_connection_ledger",
+      "NvidiaVeraRubinNVL72/backend/tests/test_scenarios.py::test_the_check_finds_it_and_fails",
+      "NvidiaVeraRubinNVL72/backend/tests/test_scenarios.py::test_the_fix_is_one_reseat_and_every_mate_is_made_once"
+     ],
+     "pins": [
+      {
+       "step": 5,
+       "field": "modulesDetected",
+       "value": 13
+      },
+      {
+       "step": 5,
+       "field": "modulesExpected",
+       "value": 14
+      },
+      {
+       "step": 5,
+       "field": "matesVerified",
+       "value": 15
+      },
+      {
+       "step": 5,
+       "field": "matesExpected",
+       "value": 16
+      },
+      {
+       "step": 5,
+       "field": "mainPowerApplied",
+       "value": false
+      },
+      {
+       "step": 7,
+       "field": "mainPowerApplied",
+       "value": false
+      },
+      {
+       "step": 7,
+       "field": "trayTested",
+       "value": false
+      },
+      {
+       "step": 8,
+       "field": "trayTested",
+       "value": true
+      },
+      {
+       "step": 7,
+       "field": "serviceSeconds",
+       "value": 40
+      },
+      {
+       "step": 7,
+       "field": "cfServiceSeconds",
+       "value": 880
+      },
+      {
+       "step": 8,
+       "field": "checksRun",
+       "value": 2
+      },
+      {
+       "step": 8,
+       "field": "elapsedSeconds",
+       "value": 2740
+      },
+      {
+       "agg": "max",
+       "field": "internalCablesInTray",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "twin": "NvidiaQuantumXPhotonics",
+     "port": 5274,
+     "trace": "lightpath",
+     "name": "Quantum-X Photonics: a laser source fails",
+     "scenario": "laser-source-fails",
+     "at": {
+      "kind": "phase",
+      "value": "servicecall"
+     },
+     "label": "Laser-failure trace, paused when service arrives",
+     "q": {
+      "standard": "The lasers are not inside the switch: they sit in modules in the faceplate, each feeding several ports. One laser module stops emitting. Compared with one failed pluggable transceiver in the older build, how many ports go dark, and where is the repair done?",
+      "novice": "This switch has no plug-in parts on its ports. Its light comes from laser units on the front panel, and each unit lights several ports. One laser unit stops working. Compared with one plug-in part failing on an older switch, how many ports go dark? And where does the repair happen?"
+     },
+     "options": [
+      "Fewer ports, repaired inside the chassis",
+      "The same number of ports, repaired at the faceplate",
+      "Four times as many ports, repaired at the faceplate with the switch running"
+     ],
+     "answer": 2,
+     "a": {
+      "standard": "8 ports go dark where the pluggable build would lose 2: each of the module's lasers lights one connector, so 136 of the 144 ports stay up. The repair is at the faceplate on every step, and the sealed, liquid-cooled inside is never opened. But the owner does not pull the module: the manual requires NVIDIA service, and the wait is most of the outage, 1,960 port-minutes by the time service arrives and 2,136 in all. The swap leaves the slot empty for 15 minutes, and all 144 ports return. Co-packaged optics delete the transceiver and move its failure to a shared part: fewer things to fail, and more ports behind each. Faceplate replacement with the system powered, and the service requirement, are from NVIDIA's manual; that the ports stay dark for the whole wait, which module fails and every time on the clock are the twin's reading.",
+      "novice": "8 ports go dark, where the older switch would lose 2. The other 136 keep working. The repair is done at the front of the switch while it is running, and the sealed inside is never opened. But the owner is not allowed to do it: NVIDIA's manual says NVIDIA's technician must, and most of the outage is spent waiting for that visit. When the unit is changed, all 144 ports come back. So the new design has fewer parts that can fail, and each failure takes more ports with it. The repair at the front panel and the rule about NVIDIA's technician are from the manual; how long the wait is, and that the ports stay dark throughout, are this model's reading."
+     },
+     "cite": [
+      "NvidiaQuantumXPhotonics/backend/tests/test_scenarios.py::test_the_repair_is_at_the_faceplate_on_every_step",
+      "NvidiaQuantumXPhotonics/backend/tests/test_scenarios.py::test_no_step_reaches_inside_the_chassis",
+      "NvidiaQuantumXPhotonics/backend/tests/test_scenarios.py::test_the_affected_ports_are_counted",
+      "NvidiaQuantumXPhotonics/backend/tests/test_scenarios.py::test_the_outage_ledger_is_ports_down_times_minutes_down",
+      "NvidiaQuantumXPhotonics/backend/tests/test_scenarios.py::test_the_slot_is_never_empty_past_the_manuals_limit"
+     ],
+     "pins": [
+      {
+       "step": 3,
+       "field": "portsDown",
+       "value": 8
+      },
+      {
+       "step": 3,
+       "field": "cfPortsDown",
+       "value": 2
+      },
+      {
+       "step": 3,
+       "field": "portsUp",
+       "value": 136
+      },
+      {
+       "step": 0,
+       "field": "portsUp",
+       "value": 144
+      },
+      {
+       "step": 8,
+       "field": "portsUp",
+       "value": 144
+      },
+      {
+       "step": 3,
+       "field": "repairAtFaceplate",
+       "value": true
+      },
+      {
+       "step": 5,
+       "field": "repairAtFaceplate",
+       "value": true
+      },
+      {
+       "step": 3,
+       "field": "portMinutesLost",
+       "value": 1960
+      },
+      {
+       "step": 8,
+       "field": "portMinutesLost",
+       "value": 2136
+      },
+      {
+       "step": 8,
+       "field": "slotEmptyMinutes",
+       "value": 15
+      },
+      {
+       "agg": "max",
+       "field": "pluggableTransceivers",
+       "value": 0
+      }
+     ]
+    }
+   ]
   }
  ],
  "tracks": [
@@ -8252,7 +10151,7 @@ window.COURSE = {
    "id": "what-goes-wrong",
    "title": "What goes wrong",
    "for": "Operators and anyone on call",
-   "time": "90 minutes",
+   "time": "4 to 5 hours",
    "failuresOnly": true,
    "steps": [
     {
@@ -8298,6 +10197,66 @@ window.COURSE = {
      "module": "E6",
      "only": [
       "DellAlienware"
+     ]
+    },
+    {
+     "module": "N1",
+     "only": [
+      "NvidiaGeForceRTX5090"
+     ]
+    },
+    {
+     "module": "N2",
+     "only": [
+      "NvidiaReflex",
+      "NvidiaDLSS",
+      "NvidiaGSync",
+      "NvidiaGeForceNOW"
+     ]
+    },
+    {
+     "module": "N3",
+     "only": [
+      "NvidiaMIG",
+      "NvidiaRunAI"
+     ]
+    },
+    {
+     "module": "N4",
+     "only": [
+      "NvidiaTriton",
+      "NvidiaNIM"
+     ]
+    },
+    {
+     "module": "N5",
+     "only": [
+      "NvidiaOmniverse"
+     ]
+    },
+    {
+     "module": "N6",
+     "only": [
+      "NvidiaJetsonAGXThor",
+      "NvidiaJetsonOrinNanoSuper",
+      "NvidiaIGX",
+      "NvidiaDRIVEHyperion"
+     ]
+    },
+    {
+     "module": "N7",
+     "only": [
+      "NvidiaConnectX8",
+      "NvidiaBlueField3"
+     ]
+    },
+    {
+     "module": "N8",
+     "only": [
+      "NvidiaKyber800VDC",
+      "NvidiaGraceCPU",
+      "NvidiaVeraRubinNVL72",
+      "NvidiaQuantumXPhotonics"
      ]
     }
    ]

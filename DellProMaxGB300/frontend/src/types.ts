@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the Pro Max with GB300 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -56,6 +57,7 @@ export interface DeskAnatomy {
   stats: Stat[];
   sources: SourceLink[];
   overview: string;
+  flowPaths?: FlowPathData[];
   photo: Photo | null;
 }
 
@@ -90,6 +92,7 @@ export interface InferenceState {
 
 export interface InferenceResponse {
   trace: InferenceState[];
+  viz?: Viz | null;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

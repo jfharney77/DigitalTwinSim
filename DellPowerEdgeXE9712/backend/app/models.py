@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "gpu",         # per-tray NVIDIA Blackwell GPUs (the reason the rack exists)
@@ -147,6 +148,9 @@ class PowerOnState(CamelModel):
 
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     scenario: ScenarioId = "nominal"
 
 

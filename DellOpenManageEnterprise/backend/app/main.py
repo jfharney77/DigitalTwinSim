@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import BaselineResponse, CatalogCategory, ConsoleAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="OpenManage Enterprise Baseline",
@@ -30,6 +31,7 @@ def get_baseline(level: int = Level) -> BaselineResponse:
     return leveled(
         BaselineResponse(
             trace=simulate(),
+            viz=VIZ,
             baseline=BASELINE_INFO,
             intro_title=BASELINE_INTRO_TITLE,
             intro=BASELINE_INTRO,

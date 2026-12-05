@@ -29,6 +29,7 @@ const INSTANCE_TAG: Record<InstancePhase, string> = {
   running: "running",
   saturated: "FULL, work queued",
   faulted: "FAULT",
+  reset: "GPU RESET",
 };
 
 const ERROR = "#e0685a";
@@ -151,7 +152,7 @@ export function GpuView({
       <g pointerEvents="none">
         {lanes.map((l) => {
           const p = phaseOf(l.idx);
-          const failed = p === "faulted";
+          const failed = p === "faulted" || p === "reset";
           const removed = p === "none";
           return (
             <g key={l.idx} className="instance-lane">
@@ -178,7 +179,7 @@ export function GpuView({
         const idx = instanceOf(r.id);
         const sp = idx !== null ? phaseOf(idx) : undefined;
         const gone = sp === "none";
-        const failed = sp === "faulted" && !isActive;
+        const failed = (sp === "faulted" || sp === "reset") && !isActive;
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
         const len = r.label.length || 1;
@@ -255,7 +256,7 @@ export function GpuView({
           {lanes.map((l) => {
             const p = phaseOf(l.idx);
             if (!p) return null;
-            const bad = p === "faulted" || p === "saturated";
+            const bad = p === "faulted" || p === "reset" || p === "saturated";
             const mem = anatomy.regions.find((r) => r.id === `mem-i${l.idx}`);
             const tx = mem ? rx(mem) + mem.w / 2 : rx(l) + l.w / 2;
             return (

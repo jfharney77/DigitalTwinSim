@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, SessionResponse, StackAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Pro Precision 7 R1 Inside",
@@ -30,6 +31,7 @@ def get_session(level: int = Level) -> SessionResponse:
     return leveled(
         SessionResponse(
             trace=simulate(),
+            viz=VIZ,
             psu_watts=PSU_WATTS,
             intro_title=SESSION_INTRO_TITLE,
             intro=SESSION_INTRO,

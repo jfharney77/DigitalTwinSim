@@ -24,6 +24,7 @@ from .models import (
 from .scenarios import SCENARIOS, scenario_info, simulate_scenario
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell NativeEdge Inside",
@@ -45,7 +46,7 @@ def get_onboard(
     ``?scenario=attestation-fails`` serves the failure trace from
     ``app/scenarios.py`` in the additive ``ScenarioResponse`` shape."""
     if scenario is None or scenario == SCENARIOS[0].id:
-        return leveled(OnboardResponse(trace=simulate()), level)
+        return leveled(OnboardResponse(trace=simulate(), viz=VIZ), level)
     trace = simulate_scenario(scenario)
     info = scenario_info(scenario)
     if trace is None or info is None:

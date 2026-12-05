@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "storage",     # drive bay/backplane, RAID controller, boot module
@@ -117,6 +118,9 @@ class PowerOnResponse(CamelModel):
     # The page's opening paragraph, leveled like the trace prose.
     intro: str = ""
     trace: list[PowerOnState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, WorkdayResponse, DeskAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Pro 5 Micro Inside",
@@ -30,6 +31,7 @@ def get_workday(level: int = Level) -> WorkdayResponse:
     return leveled(
         WorkdayResponse(
             trace=simulate(),
+            viz=VIZ,
             adapter_rating_watts=ADAPTER_RATING_W,
             intro_title=DAY_INTRO_TITLE,
             intro=DAY_INTRO,

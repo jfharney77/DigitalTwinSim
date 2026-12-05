@@ -26,6 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "user",       # an identity doing file I/O: a person or a service account
@@ -148,6 +149,9 @@ class IncidentState(CamelModel):
 
 class IncidentResponse(CamelModel):
     trace: list[IncidentState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
     # Which identity reaches which shares (its directory groups), as data, so
     # the UI draws the paths rather than assuming them.
     access: dict[str, list[str]]

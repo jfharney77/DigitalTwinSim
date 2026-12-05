@@ -1,0 +1,140 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "chassis-power",
+   "label": "",
+   "note": "The watts are illustrative. Each sled's band moves on its own; only the shared plant follows the others.",
+   "rows": [
+    {
+     "field": null,
+     "from": "Chassis power",
+     "to": "Sled 1",
+     "values": [
+      0.0,
+      12.0,
+      150.0,
+      260.0,
+      260.0,
+      260.0,
+      260.0,
+      260.0,
+      260.0,
+      260.0
+     ]
+    },
+    {
+     "field": null,
+     "from": "Chassis power",
+     "to": "Sled 2",
+     "values": [
+      0.0,
+      12.0,
+      12.0,
+      150.0,
+      140.0,
+      140.0,
+      140.0,
+      140.0,
+      140.0,
+      140.0
+     ]
+    },
+    {
+     "field": null,
+     "from": "Chassis power",
+     "to": "Sled 3",
+     "values": [
+      0.0,
+      12.0,
+      12.0,
+      150.0,
+      330.0,
+      330.0,
+      12.0,
+      0.0,
+      150.0,
+      330.0
+     ]
+    },
+    {
+     "field": null,
+     "from": "Chassis power",
+     "to": "Sled 4",
+     "values": [
+      0.0,
+      12.0,
+      12.0,
+      12.0,
+      150.0,
+      190.0,
+      190.0,
+      190.0,
+      190.0,
+      190.0
+     ]
+    },
+    {
+     "field": "plantWatts",
+     "from": "Chassis power",
+     "to": "Shared fans and supplies",
+     "values": null
+    }
+   ],
+   "title": "Chassis power, by sled and by the plant they share",
+   "totals": [
+    {
+     "field": "powerWatts",
+     "node": "Chassis power",
+     "side": "source",
+     "values": null
+    }
+   ],
+   "unit": "W"
+  }
+ ],
+ "trace": [
+  {
+   "plantWatts": 0,
+   "powerWatts": 0
+  },
+  {
+   "plantWatts": 12,
+   "powerWatts": 60
+  },
+  {
+   "plantWatts": 30,
+   "powerWatts": 216
+  },
+  {
+   "plantWatts": 72,
+   "powerWatts": 644
+  },
+  {
+   "plantWatts": 112,
+   "powerWatts": 992
+  },
+  {
+   "plantWatts": 114,
+   "powerWatts": 1034
+  },
+  {
+   "plantWatts": 74,
+   "powerWatts": 676
+  },
+  {
+   "plantWatts": 73,
+   "powerWatts": 663
+  },
+  {
+   "plantWatts": 82,
+   "powerWatts": 822
+  },
+  {
+   "plantWatts": 114,
+   "powerWatts": 1034
+  }
+ ]
+}

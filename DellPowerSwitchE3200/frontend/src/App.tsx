@@ -1,3 +1,5 @@
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchBoot, fetchTour } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
@@ -7,7 +9,7 @@ import { ChassisView } from "./components/ChassisView";
 import { BootControls } from "./components/BootControls";
 import { BootCounters } from "./components/BootCounters";
 import { LevelControl } from "./components/LevelControl";
-import { Timeline, TourPlayer, TwinLayout } from "@twinsim/twin-ui";
+import { TourPlayer, TwinLayout } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type { BootState, ChassisAnatomy, RegionKind } from "./types";
@@ -105,6 +107,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<ChassisAnatomy | null>(null);
   const [trace, setTrace] = useState<BootState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -138,6 +141,7 @@ export function App() {
       .then(([an, bt]) => {
         setAnatomy(an);
         setTrace(bt.trace);
+        setViz(bt.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(bt.trace);
@@ -329,16 +333,13 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
-              <Timeline
-                steps={trace.map((st) => ({
-                  phase: st.phase,
-                  cycleCost: st.cycleCost,
-                  label: st.label,
-                }))}
+              <TraceViz
+                viz={viz}
+                trace={trace}
                 cursor={cursor}
-                onCursor={(step) => {
+                onCursor={(i) => {
                   stop();
-                  setCursor(step);
+                  setCursor(i);
                 }}
               />
               <div className="mini an-hint">

@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "workload",   # the protected estate — VMs, databases, file shares
@@ -133,6 +134,9 @@ class LifecycleState(CamelModel):
 
 class LifecycleResponse(CamelModel):
     trace: list[LifecycleState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
 
 
 # --- Failure scenario: cleaning / garbage collection -----------------------
@@ -190,6 +194,9 @@ class CleaningState(LifecycleState):
 class CleaningResponse(CamelModel):
     scenario: str
     trace: list[CleaningState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
 
 
 class ScenarioInfo(CamelModel):

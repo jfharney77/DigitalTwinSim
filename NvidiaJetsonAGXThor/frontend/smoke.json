@@ -48,6 +48,45 @@
       ]
     },
     {
+      "hash": "#scenario=loop-overruns",
+      "name": "scenario-loop-overruns",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "The period timer fires",
+        "The same cycle with NVIDIA's own published stage times",
+        "past the deadline by"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=loop-overruns&phase=act",
+      "name": "scenario-loop-overruns-act",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note"
+      ],
+      "text": [
+        "The action head overruns the period",
+        "91,000 µs / 50,000 µs",
+        "41,000 µs"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -113,8 +152,15 @@
       "hash": "#tour/the-model-runs-on-the-module",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

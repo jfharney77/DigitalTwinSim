@@ -7,7 +7,8 @@ import { TowerView } from "./components/TowerView";
 import { AirflowControls } from "./components/AirflowControls";
 import { AirflowCounters, LayoutTable } from "./components/AirflowCounters";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -77,6 +78,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<TowerAnatomy | null>(null);
   const [trace, setTrace] = useState<AirflowState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -116,6 +118,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setLayoutRows(po.layouts);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
@@ -332,19 +335,40 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
-                  flow={state ? state.intakeCfm / FULL_SPEED_CFM : 0}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
-                Highlighted blocks are the parts working at this step. Arrows
-                at the three fan banks are air blown in; arrows at the rear
-                vents are air leaving with no fan behind them, and all of
-                them grow with the airflow. Watch the exhaust-fan count: it reads
+                Highlighted blocks are the parts working at this step. The
+                moving markers at the three fan banks are air blown in; the
+                markers at the rear vents are air leaving with no fan behind
+                them, and each line speeds up with its own airflow in the
+                trace. Watch the exhaust-fan count: it reads
                 zero on every step, including the one where the graphics
                 card is at its limit. Click a block to pin what it is; the
                 full tour lives under Guided tour.

@@ -90,6 +90,32 @@ Tour (`test_tour.py`): shared tour invariants; the signature step's cursor
 is the `fault` trace step (compared by label and state); no beat lights a
 region the trace has dark; scripts authored at levels 1, 3 and 5.
 
+## When it goes wrong: `both-computers-fault`
+
+`GET /api/drive?scenario=both-computers-fault` (UI:
+`#scenario=both-computers-fault`, listed by `GET /api/scenarios`; an unknown
+id is a 404) serves a second pure trace, `backend/app/doublefault.py`, built
+with the engine's own ledger functions. The happy path is byte-identical,
+pinned by digest in `tests/test_scenarios.py`.
+
+The trace starts at the happy path's cruise. Channel A faults; 60 ms into the
+command hold, before its commands are accepted, channel B faults too.
+
+- **What fails:** no computer is left. `secondsWithoutASafeController`, zero
+  on the happy path, reads 6.39 s by the same function. The car stops in its
+  lane and does not pull over.
+- **What still holds:** no step has authority `none`. The actuators hold the
+  last valid command for exactly the 200 ms budget (5.0 m), then the
+  vehicle's own brake controller stops the car at 4 m/s2 in 6.25 s and
+  78.1 m. The authority ledger gains a fifth column, `authorityMsVehicle`,
+  and still sums to the elapsed time. `singlePointsOfFailure` stays 0: this
+  took two faults.
+- **Illustrative throughout.** NVIDIA publishes the goal (a minimal-risk
+  condition that depends on the failure) and nothing about a fault in both
+  computers. The 60 ms, the 200 ms hold, the in-lane stop by the vehicle
+  maker's brake controller, the deceleration and the distances are this
+  twin's illustration, and the UI says so.
+
 ## Where research changed the brief
 
 - **"Fail-operational" is NVIDIA's word after all (corrected November 2026).** The first build said no NVIDIA page used it. The verification pass found it in NVIDIA's September 10, 2026 blog post, and found "minimal-risk condition" and "fallback strategy" in the NVIDIA Autonomous Vehicles Safety Report. The copy now says so. "Minimal-risk manoeuvre" (the stop itself) is still the regulators' term; NVIDIA's is "minimal risk condition".

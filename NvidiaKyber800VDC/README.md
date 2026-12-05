@@ -272,3 +272,26 @@ the file was added. A photograph shows on the tour beat named (behind the
 | `gb200-nvl72-rack` | `no-power-shelf-in-the-rack` | `ghost-shelf` | Not a Kyber rack, which is announced and not in service: a GB200 NVL72 rack as built today. The four dark rows of fan-faced modules near the top are power shelves, the AC-to-DC stage that 800 V DC distribution moves out of the rack. (Commons file "Nvidia DGX GB200.jpg") | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons |
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia Kyber", "Kyber", "HVDC rectifier data center", "Open Rack power shelf", "Open Rack busbar", "data center busbar". Nothing shows Kyber or an 800 V DC power path, which is announced and not in service; the photograph is of the rack design it replaces and is captioned as that.
+
+## Failure scenario: `rectifier-trips`
+
+`GET /api/powerpath?scenario=rectifier-trips` (listed by `GET /api/scenarios`,
+404 for an unknown id, `#scenario=rectifier-trips` in the UI). The trace starts
+at full load. One of four rectifier modules trips; bus storage supplies
+250,000 W while the rack is told to shed; the rack settles at 750 kW and
+delivered power falls from 896,768 W to 672,619 W (224,149 W). On every step
+`grid + storage == delivered + loss` exactly (`ledgerGapWatts` is 0): the
+stages upstream of the rack are the engine's `ledger()` at what the rectifier
+supplies and the rack's stages at the busbar power. The scenario has its own
+phases (`steady → trip → ride-through → shed → degraded`).
+`backend/app/scenarios.py` is pure; `backend/tests/test_scenarios.py` pins the
+energisation trace to a digest at every level.
+
+Documented (NVIDIA's October 2025 white paper): storage directly on the 800 V
+bus, layered by timescale; rectifier strings of about 1.5 MVA. The twin's
+reading: that the storage carries a tripped module's share, for ten seconds;
+four equal modules with no spare; the load shed; every timing. A real plant
+would normally carry a spare module, and the copy says so.
+
+The map's busway and feed labels now sit just above their blocks, because the
+flow markers run along those blocks' centre lines.

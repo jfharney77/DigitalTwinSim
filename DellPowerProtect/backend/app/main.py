@@ -23,6 +23,7 @@ from .models import (
     UseCase,
 )
 from .tour import TOUR_RESPONSE
+from .viz import CLEANING_VIZ, VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -46,10 +47,13 @@ def get_lifecycle(
     ``?scenario=cleaning-gc`` serves the failure trace, whose states extend
     ``LifecycleState`` with a capacity ledger."""
     if scenario == DEFAULT_SCENARIO_ID:
-        return leveled(LifecycleResponse(trace=simulate()), level)
+        return leveled(LifecycleResponse(trace=simulate(), viz=VIZ), level)
     if scenario == SCENARIO_ID:
         return leveled(
-            CleaningResponse(scenario=SCENARIO_ID, trace=simulate_cleaning()), level
+            CleaningResponse(
+                scenario=SCENARIO_ID, trace=simulate_cleaning(), viz=CLEANING_VIZ
+            ),
+            level,
         )
     raise HTTPException(status_code=404, detail=f"unknown scenario {scenario!r}")
 

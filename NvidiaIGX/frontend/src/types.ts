@@ -93,9 +93,17 @@ export type FramePhase =
   | "hang"
   | "detect"
   | "stop"
-  | "safe";
+  | "safe"
+  // The safety-mcu-heartbeat-lost scenario's own phases.
+  | "running"
+  | "silent"
+  | "lapse";
 
 export interface FrameState {
+  // Failure scenario only: the safety MCU and the run permit it refreshes.
+  smcuAlive?: boolean;
+  permitRefreshesMissed?: number;
+  runPermitHeld?: boolean;
   step: number;
   phase: FramePhase;
   label: string;
@@ -127,6 +135,8 @@ export interface LedgerLine {
 }
 
 export interface FrameResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: FrameState[];
   viz?: Viz | null;
   frameLedger: LedgerLine[];
@@ -166,4 +176,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace the twin can play, as GET /api/scenarios lists it.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  whatFails: string;
+  whatHolds: string;
+  basis: string;
+  sources: SourceLink[];
 }

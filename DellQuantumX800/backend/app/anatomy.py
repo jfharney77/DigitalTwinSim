@@ -264,3 +264,41 @@ ANATOMY = FabricAnatomy(
         ),
     ],
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The fabric's traffic, for the moving markers on the fabric page: every leaf
+# to every spine, along the mesh the map already draws. The first half of the
+# leaves are drawn sending up and the second half receiving down; the
+# exchange is symmetric and only that direction is drawn. Each line runs from
+# a leaf's top edge to a spine's bottom edge, a gap with no block in it, so
+# no marker crosses a label. All lines share one label and one field,
+# ``fabric_tbps``: the legend gives the fabric's total once and no line
+# claims a share of it.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_FAB = dict(
+    kind="data", label="Fabric traffic (one direction drawn)",
+    rate_field="fabric_tbps", unit="Tb/s",
+)
+
+
+def _flow_paths() -> list[FlowPath]:
+    spines = [r for r in ANATOMY.regions if r.kind == "spine"]
+    leaves = [r for r in ANATOMY.regions if r.kind == "leaf"]
+    paths: list[FlowPath] = []
+    for i, leaf in enumerate(leaves):
+        sending = i < len(leaves) // 2
+        for spine in spines:
+            up = [
+                (leaf.x + leaf.w / 2, leaf.y),
+                (spine.x + spine.w / 2, spine.y + spine.h),
+            ]
+            paths.append(FlowPath(
+                id=f"{leaf.id}-{spine.id}", **_FAB,
+                points=up if sending else up[::-1],
+            ))
+    return paths
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})

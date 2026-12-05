@@ -321,3 +321,26 @@ the file was added. A photograph shows on the tour beat named (behind the
 | `connectx7-ports-dgx-spark` | `ready-to-send` | `wire` | Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two wide cages on the right are the QSFP ports of its built-in ConnectX-7, the generation before. A cable between two cages like these is the link this twin's transfer crosses. (Commons file "Nvidia DGX Spark rear ports dllu.jpg") | Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons |
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "ConnectX-8", "ConnectX-7", "ConnectX-6", "ConnectX-5", "ConnectX-4", "ConnectX-3", "Mellanox ConnectX", "Mellanox MCX", "Mellanox network card", "OCP NIC 3.0" and the categories "Mellanox" and "NVIDIA ConnectX-7 SmartNIC". No photograph of a ConnectX-8 was found; the two photographs show earlier generations and are captioned as those.
+
+## Failure scenario: `registration-fails`
+
+`GET /api/transfer?scenario=registration-fails` (listed by
+`GET /api/scenarios`, 404 for an unknown id, `#scenario=registration-fails` in
+the UI). The applications open the device, ask to register 64 GB of GPU
+memory, and are refused because only 32 GB can be pinned. The queue pair stays
+in RESET, `payloadDeliveredGb` and `silentFallbacks` are 0 on every step, host
+RAM and the TCP/IP stack are never lit, and the control ledger ends at 18
+kernel calls (no deregistration). `backend/app/scenarios.py` is pure;
+`backend/tests/test_scenarios.py` pins the transfer trace to a digest at every
+level.
+
+The cause differs from the specification, which named the locked-memory
+limit. This twin's own verification found that the kernel charges
+`RLIMIT_MEMLOCK` for host pages (`umem.c`) and not for dma-buf GPU memory
+(`umem_dmabuf.c`), so the refusal is the BAR-size limit NVIDIA's GPUDirect
+RDMA guide documents. The 32 GB figure, the timings, and an application that
+stops and reports instead of choosing another transport are the twin's
+reading.
+
+The map also carries one flow path (`flowPaths`, spec 11): the payload along
+the RDMA route, at a rate read from the trace's `linkGbps`.

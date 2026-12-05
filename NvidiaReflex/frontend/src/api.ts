@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  ScenarioInfo,
   CatalogCategory,
   ClickResponse,
   PipelineAnatomy,
@@ -23,8 +24,19 @@ export async function fetchAnatomy(): Promise<PipelineAnatomy> {
   return r.json();
 }
 
-export async function fetchClick(): Promise<ClickResponse> {
-  const r = await apiFetch(url("/click"));
+// The trace, or a failure scenario served from the same endpoint. The
+// default scenario sends no parameter, so that request is unchanged.
+export const DEFAULT_SCENARIO = "gpu-bound";
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "cpu-bound"];
+
+export async function fetchClick(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<ClickResponse> {
+  const query =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/click") + query);
   if (!r.ok) throw new Error(`click ${r.status}`);
   return r.json();
 }
@@ -44,5 +56,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

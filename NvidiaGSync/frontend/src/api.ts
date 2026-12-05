@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   FramesResponse,
+  ScenarioInfo,
   ChainAnatomy,
   UseCase,
 } from "./types";
@@ -23,9 +24,25 @@ export async function fetchAnatomy(): Promise<ChainAnatomy> {
   return r.json();
 }
 
-export async function fetchFrames(): Promise<FramesResponse> {
-  const r = await apiFetch(url("/frames"));
+// The frame trace, or the failure scenario served from the same endpoint.
+// The default scenario sends no parameter, so that request is unchanged.
+export const DEFAULT_SCENARIO = "frames";
+
+export async function fetchFrames(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<FramesResponse> {
+  const q =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/frames") + q);
   if (!r.ok) throw new Error(`frames ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

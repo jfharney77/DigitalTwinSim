@@ -6,7 +6,13 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        "[data-flow-legend]",
+        ".flowpath-layer"
       ],
       "text": [
         "Telemetry",
@@ -26,7 +32,7 @@
         ".phase"
       ],
       "text": [
-        "Full load \u2014 every watt leaves in liquid"
+        "Full load — every watt leaves in liquid"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -42,7 +48,7 @@
         ".phase"
       ],
       "text": [
-        "Steady state \u2014 still no fans"
+        "Steady state — still no fans"
       ]
     },
     {
@@ -51,7 +57,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge XE8812 \u00b7 Vera Rubin NVL4 rack",
+        "PowerEdge XE8812 · Vera Rubin NVL4 rack",
         "Sources"
       ]
     },
@@ -98,7 +104,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "Full load \u2014 every watt leaves in liquid",
+        "Full load — every watt leaves in liquid",
         "Every watt leaves in liquid"
       ],
       "play": {

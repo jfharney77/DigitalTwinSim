@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchWatts, fetchTour } from "./api";
+import {
+  DEFAULT_SCENARIO,
+  SCENARIO_IDS,
+  fetchAnatomy,
+  fetchWatts,
+  fetchScenarios,
+  fetchTour,
+  fetchCounterfactual,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,12 +21,13 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { WattsState, NodeAnatomy, } from "./types";
+import type { Counterfactual, ScenarioInfo, WattsState, NodeAnatomy, } from "./types";
+import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -26,6 +35,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#compare")) return "compare";
   return "poweron";
 }
 
@@ -35,6 +45,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  compare: "compare",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -43,16 +54,32 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// The trace page's hash is a small key=value list:
+//   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+// All of them fall through pageFromHash() and land on the default page.
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+function scenarioFromHash(): string {
+  const s = hashParams().scenario;
+  return s && SCENARIO_IDS.includes(s) ? s : DEFAULT_SCENARIO;
+}
+
+// The starting cursor a #step=/#phase= link names, or null when it names none.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const p = hashParams();
+  if (p.step && /^\d+$/.test(p.step)) {
+    return Math.min(Number(p.step), states.length - 1);
+  }
+  if (p.phase) {
+    const i = states.findIndex((s) => s.phase === p.phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -61,14 +88,26 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays: the happy path, or the failure scenario (#scenario=).
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const pageRef = useRef(page);
+  pageRef.current = page;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the trace page keeps a chosen failure scenario in the
+    // address, so the link still names what is on screen.
+    const want =
+      page === "poweron" && scenarioRef.current !== DEFAULT_SCENARIO
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
-    const onPage = want
-      ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+    const onPage = PAGE_HASH[page]
+      ? h.startsWith(`#${PAGE_HASH[page]}`)
+      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -91,9 +130,10 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per scenario: a reading-level
+  // refetch must not yank the cursor back, but a new scenario is a new trace
+  // and starts from its own first step (or the step its link names).
+  const appliedFor = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<WattsState[]>([]);
@@ -107,26 +147,75 @@ export function App() {
     setRunning(false);
   }, []);
 
+  // The tour narrates the happy path, and the side-by-side map compares the
+  // two designs on it, so both always play that trace.
+  const liveScenario =
+    page === "tour" || page === "compare" ? DEFAULT_SCENARIO : scenario;
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the happy path still plays
+  }, [level]);
+
+  // The picker: a new scenario is a new trace, so playback stops and the
+  // address names it.
+  const chooseScenario = useCallback(
+    (id: string) => {
+      stop();
+      window.history.replaceState(
+        null,
+        "",
+        id === DEFAULT_SCENARIO
+          ? window.location.pathname + window.location.search
+          : `#scenario=${id}`,
+      );
+      setScenario(id);
+    },
+    [stop],
+  );
+
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchWatts()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchWatts(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        if (appliedFor.current !== liveScenario) {
+          const first = appliedFor.current === null;
+          appliedFor.current = liveScenario;
           const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+          if (pageRef.current === "tour") {
+            // The tour owns the cursor while its page is open.
+          } else if (s !== null) setCursor(s);
+          else if (!first) setCursor(0);
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+    return () => {
+      stale = true;
+    };
+  }, [level, liveScenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
+  // The counterfactual's map is fetched the first time the side-by-side
+  // view opens (and again on a level change). It carries no trace: both
+  // panes read the one cursor below.
+  const [cf, setCf] = useState<Counterfactual | null>(null);
+  const cfWanted = page === "compare" || cf !== null;
+  useEffect(() => {
+    if (!cfWanted) return;
+    fetchCounterfactual()
+      .then(setCf)
+      .catch((e) => setError(String(e)));
+  }, [level, cfWanted]);
+
   const tourWanted = page === "tour" || tour !== null;
   useEffect(() => {
     if (!tourWanted) return;
@@ -179,7 +268,17 @@ export function App() {
   // hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash());
+      const nextPage = pageFromHash();
+      setPage(nextPage);
+      if (nextPage === "poweron") {
+        const next = scenarioFromHash();
+        if (next !== scenarioRef.current) {
+          // A new scenario is a new trace; the fetch places the cursor.
+          stop();
+          setScenario(next);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -207,8 +306,21 @@ export function App() {
       }
     : undefined;
 
+  // The comparison node's rack, from the trace's own cf fields. Once the
+  // rack is filled it holds the comparison node's count within the budget.
+  const cfRackFill = state
+    ? {
+        racked: state.nodesRacked > 1 ? state.cfNodesWithinBudget : state.nodesRacked,
+        online: state.cfNodesOnline,
+        watts: state.cfRackWatts,
+        budget: state.budgetWatts,
+      }
+    : undefined;
+
   const selectedRegion =
-    anatomy?.regions.find((r) => r.id === regionId) ?? null;
+    (page === "compare" ? cf?.anatomy.regions.find((r) => r.id === regionId && r.kind !== "ghost") : null) ??
+    anatomy?.regions.find((r) => r.id === regionId) ??
+    null;
 
   return (
     <div className="app dell">
@@ -216,7 +328,7 @@ export function App() {
         <h1>NVIDIA Grace CPU Superchip</h1>
         <nav className="nav">
           <button
-            className={page === "poweron" ? "active" : ""}
+            className={page === "poweron" || page === "compare" ? "active" : ""}
             onClick={() => setPage("poweron")}
           >
             Memory on the module
@@ -246,7 +358,7 @@ export function App() {
             Guided tour
           </button>
         </nav>
-        {page === "poweron" && (
+        {(page === "poweron" || page === "compare") && (
           <span className="sub">
             {state ? state.label : "—"}
           </span>
@@ -322,7 +434,7 @@ export function App() {
         </div>
       )}
 
-      {page === "poweron" && (
+      {(page === "poweron" || page === "compare") && (
         <>
           <div className="an-hero">
             <h2>{intro?.title ?? ""}</h2>
@@ -332,12 +444,69 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="poweron-tour-link compare-toggle"
+              aria-pressed={page === "compare"}
+              onClick={() => setPage(page === "compare" ? "poweron" : "compare")}
+            >
+              {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
           </div>
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {anatomy && page === "compare" && cf && (
+                <CompareView
+                  stepIndex={cursor}
+                  stepCount={trace.length}
+                  stepLabel={state?.label}
+                  note={cf.note}
+                  selected={regionId}
+                  left={{
+                    title: cf.baseTitle,
+                    regions: anatomy.regions,
+                    map: (
+                      <NodeView
+                        anatomy={anatomy}
+                        active={new Set(state?.activeRegions ?? [])}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        rack={rackFill}
+                        overlay={
+                          <DiffOutline
+                            regions={anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                  right={{
+                    title: cf.title,
+                    regions: cf.anatomy.regions,
+                    map: (
+                      <NodeView
+                        anatomy={cf.anatomy}
+                        active={counterfactualActive(state?.activeRegions ?? [], cf.litWith)}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        rack={cfRackFill}
+                        moduleCaption={cf.moduleCaption}
+                        overlay={
+                          <DiffOutline
+                            regions={cf.anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                />
+              )}
+              {anatomy && page !== "compare" && (
                 <NodeView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
@@ -360,11 +529,14 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
+              {page !== "compare" && <div className="mini an-hint">
                 Highlighted blocks are the parts at work at this step. The
                 faint outline is the processor module: both processors, the
                 link between them and all of the memory are inside it, and
-                nothing in the node is a memory slot. The strip below is the
+                nothing in the node is a memory slot. The two dashed boxes
+                under the module mark where DIMM slots would be on the same
+                node built the other way. They are not part of this node and
+                never light. The strip below is the
                 rack: each tick is a mounting position, filled when a node
                 is racked and bright when it is at load, beside a bar of the
                 power budget in use. The counters to watch are DIMM slots
@@ -374,12 +546,17 @@ export function App() {
                 rack, the fault and the timings are illustrative. Click a
                 block to pin what it is; the full tour lives under Guided
                 tour.
-              </div>
+              </div>}
             </div>
           </div>
 
           <aside className="controls">
             <WattsControls
+              // The side-by-side map plays the happy path only, so it
+              // offers no scenario to pick.
+              scenarios={page === "compare" ? [] : scenarios}
+              scenarioId={page === "compare" ? DEFAULT_SCENARIO : scenario}
+              onScenario={chooseScenario}
               speed={speed}
               running={running}
               done={done}

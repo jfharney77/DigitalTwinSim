@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the PowerStore visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -137,6 +138,7 @@ export interface ScenarioInfo {
 
 export interface PowerOnResponse {
   trace: TraceState[];
+  viz?: Viz | null;
   // Present on failure scenarios only.
   scenario?: ScenarioInfo;
 }

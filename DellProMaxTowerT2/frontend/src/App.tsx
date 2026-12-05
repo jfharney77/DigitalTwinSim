@@ -7,7 +7,8 @@ import { TowerView } from "./components/TowerView";
 import { BudgetControls } from "./components/BudgetControls";
 import { BudgetCounters, FitMatrix } from "./components/BudgetCounters";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -73,6 +74,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<TowerAnatomy | null>(null);
   const [trace, setTrace] = useState<BudgetState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -112,6 +114,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setMatrix(po.matrix);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
@@ -329,13 +332,34 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   load={state ? state.dcWatts / state.psuRatingWatts : 0}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts drawing power at this step.
                 The bar inside the supply is the budget: the lit share is

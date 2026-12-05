@@ -12,6 +12,10 @@ const PHASE_LABEL: Record<ComposePhase, string> = {
   resolve: "override listed, stage recomposed",
   mute: "override muted",
   update: "asset re-exported beneath",
+  composed: "four files, stage composed",
+  missing: "referenced file missing",
+  reads: "stage read without it",
+  restored: "file restored by its owner",
 };
 
 const FILE_NAME: Record<string, string> = {
@@ -70,6 +74,23 @@ export function ComposeCounters({
             {from}
           </span>
         </div>
+        {state?.unresolvedReferences !== undefined && (
+          <>
+            <div className="stat">
+              <span>unresolved references</span>
+              <span className={state.unresolvedReferences ? "cf-bad" : ""}>
+                {state.unresolvedReferences}
+                {state.missingFiles && state.missingFiles.length > 0
+                  ? ` (${state.missingFiles.map((id) => FILE_NAME[id] ?? id).join(", ")})`
+                  : ""}
+              </span>
+            </div>
+            <div className="stat">
+              <span>prims on the stage</span>
+              <span>{state.primsOnStage}</span>
+            </div>
+          </>
+        )}
         <div className="stat">
           <span>composed mass</span>
           <span>

@@ -8,6 +8,9 @@ import { ClusterControls } from "./components/ClusterControls";
 import { ClusterCounters } from "./components/ClusterCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -71,6 +74,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<ClusterAnatomy | null>(null);
   const [trace, setTrace] = useState<ClusterState[]>([]);
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -108,6 +112,7 @@ export function App() {
       .then(([an, cl]) => {
         setAnatomy(an);
         setTrace(cl.trace);
+        setViz(cl.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(cl.trace);
@@ -384,13 +389,33 @@ export function App() {
                   rebuilding={(state?.rebuildParticipants ?? 0) > 0}
                   selected={regionId}
                   onSelect={setRegionId}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 {level <= 2 ? (
                   <>

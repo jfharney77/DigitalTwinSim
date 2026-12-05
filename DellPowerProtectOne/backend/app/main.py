@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PlatformAnatomy, PolicyResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerProtect One Control Plane",
@@ -30,6 +31,7 @@ def get_policy(level: int = Level) -> PolicyResponse:
     return leveled(
         PolicyResponse(
             trace=simulate(),
+            viz=VIZ,
             seams=list(SEAMS),
             intro_title=POLICY_INTRO_TITLE,
             intro=POLICY_INTRO,
@@ -55,3 +57,12 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# The counterfactual's map, for the side-by-side view (future_enhancements/12).
+from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
+
+
+@app.get("/api/counterfactual", response_model=CounterfactualResponse)
+def get_counterfactual(level: int = Level) -> CounterfactualResponse:
+    return leveled(COUNTERFACTUAL, level)

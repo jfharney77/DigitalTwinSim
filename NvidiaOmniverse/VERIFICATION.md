@@ -102,3 +102,12 @@ verbatim. What was found is mislabelling and unsourced description:
 - Which muteness scope a given Kit application uses by default.
 - The current version of `omni.kit.usd.layers` (the "latest" page read shows
   2.4.4; a search listed pages for 2.7.x).
+
+## Addendum, 4 December 2026: the `broken-reference` failure scenario
+
+| Source | Outcome | URL read | How read | Claims settled |
+|---|---|---|---|---|
+| OpenUSD API, `PcpErrorInvalidAssetPath` | new source | https://openusd.org/release/api/class_pcp_error_invalid_asset_path.html | verbatim quotes from a summarising fetch | "Invalid asset paths used by references or payloads." |
+| OpenUSD API, `UsdStage` | re-read for one method | https://openusd.org/release/api/class_usd_stage.html | verbatim quotes from a summarising fetch (first 100,000 characters of the page) | `GetCompositionErrors` returns a vector "containing all composition errors encountered when composing the prims and layer stacks on this stage." The part read says nothing about unresolved references. |
+
+Not supported by a page read for this scenario, and labelled the twin's reading in the UI: that the rest of the stage composes when a reference cannot be resolved and that the prim keeps its local opinions. It is how OpenUSD is generally described and it is what the twin's resolver already did.

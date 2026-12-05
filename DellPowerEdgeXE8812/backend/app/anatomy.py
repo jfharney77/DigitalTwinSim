@@ -419,3 +419,55 @@ POWERON_INTRO = L(
         "liquid = IT exactly, air = 0, every step."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# Where the coolant travels on this drawing, for the moving markers on the
+# power-on page: out of the CDU, up the supply manifold, across each board's
+# cold-plate branch, down the return manifold and back. The geometry follows
+# the regions above (the drawing is stylized, and so are these lines); the
+# rate is never stated here: it is the trace's ``flow_lpm``. Every line
+# shares one label because it is one loop: the legend gives the rack's flow
+# once and no line claims a share of it. Lines run beside the region labels,
+# never across them: along the manifolds' inner edges and in the gap under
+# each branch.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_SUPPLY_X = _R["supply-manifold"].x + _R["supply-manifold"].w - 0.7
+_RETURN_X = _R["return-manifold"].x + 0.7
+_TOP_Y = _R["supply-manifold"].y + 1
+_GAP_Y = (_R["supply-manifold"].y + _R["supply-manifold"].h + _R["cdu"].y) / 2
+_CDU_Y = _R["cdu"].y + 0.8
+_LOOP = dict(kind="coolant", label="Rack coolant loop", rate_field="flow_lpm", unit="L/min")
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="supply", **_LOOP,
+        points=[
+            (_R["cdu"].x + 2, _CDU_Y),
+            (_R["cdu"].x + 2, _GAP_Y),
+            (_SUPPLY_X, _GAP_Y),
+            (_SUPPLY_X, _TOP_Y),
+        ],
+    ),
+    *[
+        FlowPath(
+            id=f"under-{r.id}", **_LOOP,
+            points=[
+                (_R["supply-manifold"].x + _R["supply-manifold"].w, r.y + r.h + 0.5),
+                (_R["return-manifold"].x, r.y + r.h + 0.5),
+            ],
+        )
+        for r in ANATOMY.regions if r.kind == "coldplate"
+    ],
+    FlowPath(
+        id="return", **_LOOP,
+        points=[
+            (_RETURN_X, _TOP_Y),
+            (_RETURN_X, _GAP_Y),
+            (_R["cdu"].x + _R["cdu"].w - 2, _GAP_Y),
+            (_R["cdu"].x + _R["cdu"].w - 2, _CDU_Y),
+        ],
+    ),
+]})

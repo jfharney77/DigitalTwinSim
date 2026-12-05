@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the PowerRack visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -109,6 +110,7 @@ export interface DeliveryState {
 
 export interface DeliveryResponse {
   trace: DeliveryState[];
+  viz?: Viz | null;
   // Leveled landing prose for the Delivery page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

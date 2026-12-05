@@ -13,6 +13,7 @@ from .engine import ACCESS, COMPROMISED, simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, IncidentResponse, PlatformAnatomy, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -24,6 +25,7 @@ app = make_app(
 def incident_response() -> IncidentResponse:
     return IncidentResponse(
         trace=simulate(),
+        viz=VIZ,
         access={user: list(shares) for user, shares in ACCESS.items()},
         compromised_user=COMPROMISED,
         intro_title=INCIDENT_INTRO_TITLE,

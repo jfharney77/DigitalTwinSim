@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, NodeAnatomy, PlacementResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerEdge R9810 Inside",
@@ -30,6 +31,7 @@ def get_placement(level: int = Level) -> PlacementResponse:
     return leveled(
         PlacementResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=PLACEMENT_INTRO_TITLE,
             intro=PLACEMENT_INTRO,
         ),

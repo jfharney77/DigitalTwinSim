@@ -55,6 +55,9 @@ LoopPhase = Literal[
     "check",    # the real-time cores check the chunk against limits
     "actuate",  # the first targets leave on the CAN bus
     "slack",    # what is left of the period: the margin
+    # The loop-overruns failure scenario's last step (scenarios.py). The
+    # happy path never emits it.
+    "wait",     # the cycle overran: idle until the next tick it can start on
 ]
 
 # Where a region is. The renderer outlines each zone from this field, and
@@ -191,6 +194,42 @@ class LoopResponse(CamelModel):
     trace: list[LoopState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
+    arithmetic: LoopArithmetic
+    intro_title: str = ""
+    intro: str = ""
+
+
+class OverrunState(LoopState):
+    """A stage of the loop-overruns failure trace: the same ledger, plus
+    how far past the deadline the running total is."""
+
+    # cumulative - period, floored at zero: time past the first deadline.
+    overrun_us: int = Field(ge=0)
+    # Whole periods the cycle has started on so far (1 until the deadline
+    # passes, then 2): the cycle occupies this many ticks of the timer.
+    periods_used: int = Field(ge=1)
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the control cycle, or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class OverrunResponse(CamelModel):
+    """``GET /api/loop?scenario=loop-overruns``: the happy path's shape with
+    the failure trace, the sums behind it, and which scenario it is."""
+
+    scenario: ScenarioInfo
+    trace: list[OverrunState]
     viz: Viz | None = None
     arithmetic: LoopArithmetic
     intro_title: str = ""

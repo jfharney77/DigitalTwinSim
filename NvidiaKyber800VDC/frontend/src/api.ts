@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  ScenarioInfo,
   Counterfactual,
   CatalogCategory,
   PowerPathResponse,
@@ -24,8 +25,19 @@ export async function fetchAnatomy(): Promise<PathAnatomy> {
   return r.json();
 }
 
-export async function fetchPowerPath(): Promise<PowerPathResponse> {
-  const r = await apiFetch(url("/powerpath"));
+// The trace, or a failure scenario served from the same endpoint. The
+// default scenario sends no parameter, so that request is unchanged.
+export const DEFAULT_SCENARIO = "energise";
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "rectifier-trips"];
+
+export async function fetchPowerPath(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<PowerPathResponse> {
+  const query =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/powerpath") + query);
   if (!r.ok) throw new Error(`powerpath ${r.status}`);
   return r.json();
 }
@@ -51,5 +63,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

@@ -64,6 +64,88 @@
       ]
     },
     {
+      "hash": "#scenario=left-in-dpu-mode",
+      "name": "scenario-left-in-dpu-mode",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-picker",
+        ".scenario-reading"
+      ],
+      "text": [
+        "Left in DPU mode",
+        "1 / 13",
+        "Racked and cabled, no power",
+        "Documented by NVIDIA"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=left-in-dpu-mode&phase=compromise",
+      "name": "scenario-left-in-dpu-mode-compromise",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-reading"
+      ],
+      "text": [
+        "9 / 13",
+        "Root on the host tries five ways into the card, and all five work",
+        "DPU mode (as shipped)",
+        "allowed",
+        "HOST — ROOT, HOSTILE"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=left-in-dpu-mode&phase=aftermath",
+      "name": "scenario-left-in-dpu-mode-account",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "13 / 13",
+        "The account, with the host's changes on it",
+        "Policy version 5 equals 2 operator changes plus 3 host changes"
+      ]
+    },
+    {
+      "hash": "#phase=fastpath",
+      "name": "flow-forwarded",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".flowpath-track >> nth=0"
+      ],
+      "text": [
+        "Packets forwarded to the network: 1,000,000 packets at this step",
+        "Packets dropped in the card: no flow at this step"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "flow-dropped",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".flowpath-track >> nth=0"
+      ],
+      "text": [
+        "Packets dropped in the card: 5,000 packets at this step",
+        "Packets forwarded to the network: no flow at this step"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

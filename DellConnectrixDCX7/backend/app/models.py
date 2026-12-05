@@ -21,7 +21,9 @@ from typing import Literal
 
 from pydantic import Field
 
+from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "host",       # initiators: servers with Fibre Channel host bus adapters
@@ -100,6 +102,8 @@ class FabricAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where I/O travels on the map (twinkit.flow); the rate is a trace field.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class FabricState(CamelModel):
@@ -160,6 +164,9 @@ class FabricResponse(CamelModel):
     # in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

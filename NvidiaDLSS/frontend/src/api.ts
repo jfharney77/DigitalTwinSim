@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   PixelsResponse,
   PipelineAnatomy,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,8 +24,25 @@ export async function fetchAnatomy(): Promise<PipelineAnatomy> {
   return r.json();
 }
 
-export async function fetchPixels(): Promise<PixelsResponse> {
-  const r = await apiFetch(url("/pixels"));
+// The traces this twin can play. The first is the happy path; it is requested
+// with no parameter, so that request is unchanged.
+export const DEFAULT_SCENARIO = "one-second";
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "input-starved"];
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPixels(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<PixelsResponse> {
+  const which =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/pixels") + which);
   if (!r.ok) throw new Error(`pixels ${r.status}`);
   return r.json();
 }

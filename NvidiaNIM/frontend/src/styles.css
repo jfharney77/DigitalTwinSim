@@ -636,3 +636,22 @@ select:hover {
   font-weight: 700;
   color: var(--dell-blue);
 }
+
+/* --- Failure scenario (#scenario=<id>): the note under the page title and
+ * the sourcing note under the step description. Theme tokens only. */
+.app.dell .an-hero .scenario-line {
+  margin-top: 12px;
+}
+.app.dell .scenario-basis {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.app.dell .scenario-basis p {
+  margin: 0 0 8px;
+}
+.app.dell .scenario-basis a {
+  font-size: 13px;
+  color: var(--dell-blue);
+}

@@ -1,4 +1,9 @@
+import type { ScenarioInfo } from "../types";
+
 export function BatchControls({
+  scenarios,
+  scenarioId,
+  onScenario,
   speed,
   running,
   done,
@@ -9,6 +14,9 @@ export function BatchControls({
   onStep,
   onReset,
 }: {
+  scenarios: ScenarioInfo[];
+  scenarioId: string;
+  onScenario: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -22,7 +30,7 @@ export function BatchControls({
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause
@@ -45,18 +53,42 @@ export function BatchControls({
           onChange={(e) => onSpeed(Number(e.target.value))}
         />
       </label>
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginTop: 10 }}>
+          Scenario
+          <select
+            value={scenarioId}
+            onChange={(event) => onScenario(event.target.value)}
+          >
+            {scenarios.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="phase">
         {done ? "✓ " : ""}
         {phaseLabel}
       </div>
-      <div className="mini" style={{ marginTop: 8 }}>
-        The trace is fixed and computed by the backend; Run only plays it
-        back. Step walks one snapshot at a time. Each snapshot reads both
-        configurations at the same instant. The longest stage, a lone
-        request held while the GPU sits free, stays on screen longest.
-        The snapshots are not evenly spaced in time: the clock under
-        Telemetry says when each one is taken.
-      </div>
+      {scenarios.length > 1 && scenarioId !== scenarios[0].id ? (
+        <div className="mini" style={{ marginTop: 8 }}>
+          This is the failure scenario: a second fixed trace computed by the
+          backend. Run only plays it back, and Step walks one step at a
+          time. Choose the first entry under Scenario to return to the
+          happy path.
+        </div>
+      ) : (
+        <div className="mini" style={{ marginTop: 8 }}>
+          The trace is fixed and computed by the backend; Run only plays it
+          back. Step walks one snapshot at a time. Each snapshot reads both
+          configurations at the same instant. The longest stage, a lone
+          request held while the GPU sits free, stays on screen longest.
+          The snapshots are not evenly spaced in time: the clock under
+          Telemetry says when each one is taken.
+        </div>
+      )}
     </div>
   );
 }

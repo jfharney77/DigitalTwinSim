@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "profile",        # the profile attached to one slot (logical, not a part)
@@ -152,6 +153,9 @@ class ReplaceState(CamelModel):
 
 class ReplaceResponse(CamelModel):
     trace: list[ReplaceState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     # The landing page's prose, leveled like every other block of text in
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""

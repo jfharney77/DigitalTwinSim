@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ClusterAnatomy, NamespaceResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell PowerScale Inside",
@@ -28,7 +29,7 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
 
 @app.get("/api/namespace", response_model=NamespaceResponse)
 def get_namespace(level: int = Level) -> NamespaceResponse:
-    return leveled(NamespaceResponse(trace=simulate()), level)
+    return leveled(NamespaceResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

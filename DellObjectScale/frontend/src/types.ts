@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the ObjectScale visualizer. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -125,6 +126,7 @@ export interface KeyRow {
 
 export interface ObjectResponse {
   trace: ObjectState[];
+  viz?: Viz | null;
   keys: KeyRow[];
   key: string;
   question: string;
@@ -163,4 +165,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/counterfactual: the other machine as a map, for the side-by-side
+// view. Same regions in the same places, roles swapped.
+export interface Counterfactual {
+  baseTitle: string;
+  title: string;
+  note: string;
+  captions: string[];
+  anatomy: ObjectAnatomy;
+  litWith: Record<string, string[]>;
 }

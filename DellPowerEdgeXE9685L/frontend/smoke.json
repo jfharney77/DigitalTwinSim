@@ -7,7 +7,8 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".heat-split"
+        ".heat-split",
+        "[data-flow-legend]"
       ],
       "text": [
         "Telemetry",

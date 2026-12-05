@@ -7,7 +7,8 @@ import { ControllerView } from "./components/ControllerView";
 import { WriteControls } from "./components/WriteControls";
 import { WriteCounters } from "./components/WriteCounters";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -78,6 +79,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<ControllerAnatomy | null>(null);
   const [trace, setTrace] = useState<WriteState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -119,6 +121,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setEnergy(po.energy);
         setPolicies(po.policies);
@@ -349,6 +352,16 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step, and
                 a connector is drawn solid once both of its ends are. Writes

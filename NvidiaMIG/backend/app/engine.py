@@ -50,6 +50,13 @@ GPU_UNITS = SM_SLICES * UNITS_PER_SLICE
 #: The instance the story saturates and then faults.
 ACTOR = 2
 
+#: Instance phases in which an instance delivers nothing. "reset" is used
+#: only by the uncontained-memory-error scenario (``app/scenarios.py``): the
+#: instance exists and its GPU is being reset under it.
+DOWN = ("none", "faulted", "reset")
+#: Instance phases that mean the whole GPU has stopped under time-slicing.
+GPU_STOPPED = ("faulted", "reset")
+
 #: Each instance's size in units, from its profile's SM slices.
 SIZES = [PROFILES[LAYOUT[i]["profile"]]["sm"] * UNITS_PER_SLICE for i in INSTANCES]
 
@@ -86,7 +93,7 @@ def allocate_mig(demand: list[int], sizes: list[int], phases: list[str]) -> list
     its own demand and its own size, or nothing if it does not exist or has
     faulted. No term here mentions another instance."""
     return [
-        0 if phases[i] in ("none", "faulted") else min(demand[i], sizes[i])
+        0 if phases[i] in DOWN else min(demand[i], sizes[i])
         for i in range(len(demand))
     ]
 
@@ -174,7 +181,7 @@ def regions_for(mig_enabled: bool, phases: list[str], configuring: bool) -> list
     if configuring:
         lit += [r.id for r in ANATOMY.regions if r.kind == "control"]
     for idx, phase in zip(INSTANCES, phases):
-        if phase in ("none", "faulted"):
+        if phase in DOWN:
             continue
         lit += [f"sm-i{idx}", f"l2-i{idx}", f"mem-i{idx}", f"engine-i{idx}"]
     return lit
@@ -773,8 +780,14 @@ def _script() -> list[dict]:
 
 def simulate() -> list[SliceState]:
     """The GPU's story as pure data; every number is derived."""
+    return run_script(_script())
+
+
+def run_script(script: list[dict]) -> list[SliceState]:
+    """Derive every number for a list of authored rows. ``simulate()`` passes
+    the trace's own script; the failure scenario passes its own."""
     trace: list[SliceState] = []
-    for step, row in enumerate(_script()):
+    for step, row in enumerate(script):
         procs = row["procs"]
         demand = [sum(p) for p in procs]
         base = row["instances"]
@@ -783,11 +796,11 @@ def simulate() -> list[SliceState]:
 
         delivered = allocate_mig(demand, SIZES, phases)
         capacities = [
-            0 if p in ("none", "faulted") else s for p, s in zip(phases, SIZES)
+            0 if p in DOWN else s for p, s in zip(phases, SIZES)
         ]
         stranded = stranded_units(demand, delivered, capacities)
 
-        gpu_faulted = "faulted" in phases
+        gpu_faulted = any(p in GPU_STOPPED for p in phases)
         cf = allocate_timeslice(procs, GPU_UNITS, gpu_faulted)
         cf_capacity = [0 if gpu_faulted else GPU_UNITS]
         cf_stranded = stranded_units([sum(demand)], [sum(cf)], cf_capacity)

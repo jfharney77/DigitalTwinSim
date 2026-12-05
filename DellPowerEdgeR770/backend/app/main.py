@@ -12,6 +12,7 @@ from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PowerOnResponse, NodeAnatomy, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -30,6 +31,7 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
     return leveled(
         PowerOnResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=POWERON_INTRO_TITLE,
             intro=POWERON_INTRO,
         ),

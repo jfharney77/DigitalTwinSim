@@ -437,3 +437,42 @@ SESSION_INTRO = L(
         "dependence."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11, adopted under 52) -------------------
+# The only two things that cross the link, for the moving markers on the
+# session page: encoded pixels down to the desk and input up to the rack.
+# The lines cross the link above and below its label (the drawing is
+# stylized, and so are these lines). The rates are never stated here: they
+# are the trace's ``pixels_down_mbps`` and ``input_up_kbps``.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_DESK_EDGE = _R["desk-client"].x + _R["desk-client"].w
+_NIC_EDGE = _R["nic"].x
+_TURN_X = (_DESK_EDGE + _R["link"].x) / 2
+_UP_Y = _R["nic"].y + 1.2
+_DOWN_Y = (_R["desk-client"].y + _R["desk-client"].h + _R["tower-space"].y) / 2
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="input-up", kind="data", label="Input up the link",
+        rate_field="input_up_kbps", unit="kb/s",
+        points=[
+            (_DESK_EDGE, _R["keyboard-mouse"].y + _R["keyboard-mouse"].h / 2),
+            (_TURN_X, _R["keyboard-mouse"].y + _R["keyboard-mouse"].h / 2),
+            (_TURN_X, _UP_Y),
+            (_NIC_EDGE, _UP_Y),
+        ],
+    ),
+    FlowPath(
+        id="pixels-down", kind="data", label="Pixels down the link",
+        rate_field="pixels_down_mbps", unit="Mb/s",
+        points=[
+            (_NIC_EDGE, _DOWN_Y),
+            (_TURN_X, _DOWN_Y),
+            (_TURN_X, _R["desk-client"].y + _R["desk-client"].h - 2),
+            (_DESK_EDGE, _R["desk-client"].y + _R["desk-client"].h - 2),
+        ],
+    ),
+]})

@@ -1,3 +1,5 @@
+import type { FlowPathData } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Pro 5 Micro visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -65,6 +67,7 @@ export interface DeskAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  flowPaths?: FlowPathData[];
 }
 
 export type DayPhase =
@@ -106,6 +109,7 @@ export interface PowerState {
 
 export interface WorkdayResponse {
   trace: PowerState[];
+  viz?: Viz | null;
   adapterRatingWatts: number;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;

@@ -26,6 +26,8 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.flow import FlowPath
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "enclosure",   # the sealed IP66 shell: everything electronic is inside it
@@ -107,6 +109,10 @@ class BoxAnatomy(CamelModel):
     width: float
     height: float
     regions: list[BoxRegion]
+    # Where coolant, power or data travels on the map, and which trace
+    # field says how much (twinkit.flow). Optional: empty draws the map
+    # exactly as before.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
     stats: list[Stat]
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
@@ -159,6 +165,9 @@ class PowerOnState(CamelModel):
 
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The landing page's prose, leveled like every other block of text in
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""

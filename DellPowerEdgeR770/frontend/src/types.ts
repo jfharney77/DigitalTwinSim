@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the R770 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -91,6 +92,7 @@ export interface PowerOnState {
 
 export interface PowerOnResponse {
   trace: PowerOnState[];
+  viz?: Viz | null;
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

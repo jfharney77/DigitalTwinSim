@@ -179,3 +179,36 @@ def test_the_root_complex_limitation_is_attributed_to_nvidia():
     for sfx in ("a", "b"):
         d = BY_ID[f"pcie-{sfx}"].description
         assert "same upstream PCIe root complex" in d and "NVIDIA" in d
+
+
+def test_the_flow_path_follows_the_rdma_route_and_reads_the_trace():
+    """future_enhancements/11: the moving markers follow the RDMA path's own
+    regions, in order, and their rate is a trace field that is zero outside
+    the data phases and the link rate inside them."""
+    from app.anatomy import RDMA_PATH
+    from app.engine import simulate
+    from app.scenarios import simulate_registration_fails
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert len(ANATOMY.flow_paths) == 1
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    (path,) = ANATOMY.flow_paths
+    by_id = {r.id: r for r in ANATOMY.regions}
+    assert len(path.points) == len(RDMA_PATH.region_ids)
+    for (x, y), rid in zip(path.points, RDMA_PATH.region_ids):
+        r = by_id[rid]
+        assert r.x < x < r.x + r.w and r.y < y < r.y + r.h, rid
+        # Below the label, which the map prints 2.6 units under the top edge.
+        assert y > r.y + r.h / 2, rid
+    # No point lies inside a block of the socket path that is host memory.
+    host = [r for r in ANATOMY.regions if r.kind in {"hostmemory", "kernelstack"}]
+    for x, y in path.points:
+        assert not any(r.x <= x <= r.x + r.w and r.y <= y <= r.y + r.h for r in host)
+    assert path.rate_key in trace[0].model_dump(by_alias=True)
+    rates = [getattr(s, path.rate_field) for s in trace]
+    assert min(rates) == 0 and max(rates) > 0
+    # Nothing moves in the trace where the registration is refused.
+    assert all(getattr(s, path.rate_field) == 0 for s in simulate_registration_fails())

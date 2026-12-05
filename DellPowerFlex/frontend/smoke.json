@@ -7,7 +7,9 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".legend, .tw-legend"
+        ".legend, .tw-legend",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
       ],
       "text": [
         "There is no controller",
@@ -45,11 +47,13 @@
       "name": "pool-step-last",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".flow-legend"
       ],
       "text": [
         "9 / 9",
-        "one fewer server"
+        "one fewer server",
+        "Client I/O to the five nodes that stay up"
       ],
       "play": {
         "click": "button:text-is('Reset')",

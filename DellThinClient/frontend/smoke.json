@@ -6,7 +6,9 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".session-desc"
+        ".session-desc",
+        ".tw-traceviz",
+        ".tw-ch-plot"
       ],
       "text": [
         "Telemetry",

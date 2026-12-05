@@ -54,6 +54,16 @@ LightPhase = Literal[
     "laserswap",   # a laser module fails and is swapped at the faceplate
     "enginefault", # an optical sub-assembly fails: no faceplate swap exists
     "steady",      # repaired and carrying traffic
+    # The laser-source-fails scenario's own phases (app/scenarios.py). The
+    # happy path never reaches them.
+    "laserfault",  # one external laser source stops emitting
+    "located",     # telemetry names the module and its eight connectors
+    "servicecall", # the owner waits for NVIDIA service; nothing is opened
+    "extract",     # the module is pulled at the faceplate, system powered
+    "inspect",     # the fibre connector is scoped and cleaned
+    "seat",        # the replacement module is seated
+    "relit",       # the eight links retrain
+    "restored",    # 144 ports up; the chassis was never opened
 ]
 
 
@@ -142,6 +152,15 @@ class LightState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; the long stage (the sub-assembly fault) gets the most.
     cycle_cost: int = 1
+    # Failure-scenario fields (app/scenarios.py). All sit at their
+    # nothing-is-wrong defaults on every step of the happy path.
+    # Which of the 18 laser modules has failed, 1 to 18; None when none has.
+    failed_els: int | None = None
+    # Minutes the failed module's slot has stood empty. NVIDIA's manual
+    # allows at most 30.
+    slot_empty_minutes: int = Field(default=0, ge=0, le=30)
+    # The outage as a running count: ports down times minutes down.
+    port_minutes_lost: int = Field(default=0, ge=0)
 
 
 class Arithmetic(CamelModel):
@@ -182,6 +201,25 @@ class LightpathResponse(CamelModel):
     # in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # Which scenario this trace is; "healthy" is the original happy path.
+    scenario: str = "healthy"
+
+
+class Scenario(CamelModel):
+    """One selectable trace. ``sources`` back the failure's behaviour."""
+
+    id: str
+    name: str
+    summary: str
+    # Page prose that belongs to the scenario, leveled like everything else:
+    # the paragraph over the map, the note under the telemetry panel (which
+    # says what is documented and what is this twin's reading), and the
+    # playback hint.
+    intro: str = ""
+    telemetry_note: str = ""
+    playback_hint: str = ""
+    phases: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class CatalogOption(CamelModel):

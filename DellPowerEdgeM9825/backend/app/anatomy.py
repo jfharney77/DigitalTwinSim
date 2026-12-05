@@ -470,3 +470,48 @@ POWERON_INTRO = L(
         "liquid + air = IT; IT <= N+1 shelves; cores <= supported."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11, adopted under 52) -------------------
+# Where the coolant travels on this drawing, for the moving markers on the
+# power-on page. The geometry follows the regions above (the drawing is
+# stylized, and so are these lines); the rate is never stated here: it is the
+# trace's ``flow_lpm``. Every line shares one label because it is one loop:
+# the legend gives the rack's flow once and no line claims a share of it.
+# A branch runs along the lower edge of its cold-plate row, clear of the label.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_SUPPLY_X = _R["supply-manifold"].x + _R["supply-manifold"].w / 2
+_RETURN_X = _R["return-manifold"].x + _R["return-manifold"].w / 2
+_MANIFOLD_FOOT = _R["supply-manifold"].y + _R["supply-manifold"].h - 3
+_CDU_Y = _R["cdu"].y + 1.5
+_GAP_Y = (_R["return-manifold"].y + _R["return-manifold"].h + _R["cdu"].y) / 2
+_CDU_IN_X = _R["cdu"].x + _R["cdu"].w - 5
+_LOOP = dict(kind="coolant", label="Rack coolant loop", rate_field="flow_lpm", unit="L/min")
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="supply", **_LOOP,
+        points=[(_R["cdu"].x + 2, _CDU_Y), (_SUPPLY_X, _CDU_Y), (_SUPPLY_X, _MANIFOLD_FOOT)],
+    ),
+    *[
+        FlowPath(
+            id=f"flow-{r.id}", **_LOOP,
+            points=[
+                (_R["supply-manifold"].x + _R["supply-manifold"].w, r.y + r.h),
+                (_R["return-manifold"].x, r.y + r.h),
+            ],
+        )
+        for r in ANATOMY.regions if r.kind == "coldplate"
+    ],
+    FlowPath(
+        id="return", **_LOOP,
+        points=[
+            (_RETURN_X, _MANIFOLD_FOOT),
+            (_RETURN_X, _GAP_Y),
+            (_CDU_IN_X, _GAP_Y),
+            (_CDU_IN_X, _CDU_Y),
+        ],
+    ),
+]})

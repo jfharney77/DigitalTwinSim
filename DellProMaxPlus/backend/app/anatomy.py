@@ -478,3 +478,37 @@ ANATOMY = DeviceAnatomy(
         ),
     ],
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The weights' one crossing, for the moving markers on the inference page:
+# from the model file on the SSD to the PCIe link, and from the link into the
+# card's memory. Each line is drawn in the gap between two blocks, so no
+# marker crosses a label. Both share one label and one field, ``link_gbps``,
+# which is above zero on exactly one step of the trace: the markers move
+# while the weights load and never again.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_KIND = {r.kind: r for r in ANATOMY.regions}
+_WEIGHTS = dict(
+    kind="data", label="Weights crossing the PCIe link",
+    rate_field="link_gbps", unit="Gb/s",
+)
+
+
+def _flow_paths() -> list[FlowPath]:
+    src, strip, dest = _KIND["storage"], _KIND["link"], _KIND["aimemory"]
+    src_y, dest_y = src.y + src.h / 2, dest.y + dest.h / 2
+    return [
+        FlowPath(
+            id="file-to-link", **_WEIGHTS,
+            points=[(src.x + src.w, src_y), (strip.x, src_y)],
+        ),
+        FlowPath(
+            id="link-to-card-memory", **_WEIGHTS,
+            points=[(strip.x + strip.w, dest_y), (dest.x, dest_y)],
+        ),
+    ]
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})

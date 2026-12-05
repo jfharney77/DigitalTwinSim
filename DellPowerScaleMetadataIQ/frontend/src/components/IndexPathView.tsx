@@ -1,3 +1,4 @@
+import type React from "react";
 import type { IndexAnatomy, IndexRegion, PathLink, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
@@ -30,6 +31,8 @@ export function IndexPathView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
+  captions,
 }: {
   anatomy: IndexAnatomy;
   active?: Set<string>;
@@ -42,6 +45,10 @@ export function IndexPathView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, in the map's own coordinates (the compare view's
+  // outlines), and the two captions under the map when it is the other design.
+  overlay?: React.ReactNode;
+  captions?: string[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -222,8 +229,10 @@ export function IndexPathView({
 
       {anatomy.regions.map(renderRegion)}
 
+      {overlay}
+
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
-        ← ON THE CLUSTERS
+        {captions?.[0] ?? "← ON THE CLUSTERS"}
       </text>
       <text
         x={W - MARGIN}
@@ -233,7 +242,7 @@ export function IndexPathView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        OFF THE CLUSTERS →
+        {captions?.[1] ?? "OFF THE CLUSTERS →"}
       </text>
     </svg>
     </MapFrame>

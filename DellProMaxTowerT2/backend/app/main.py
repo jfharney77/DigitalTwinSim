@@ -13,6 +13,7 @@ from .engine import fit_matrix, simulate
 from .leveling import leveled, leveled_all
 from .models import BudgetResponse, CatalogCategory, TowerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -31,6 +32,7 @@ def get_budget(level: int = Level) -> BudgetResponse:
     return leveled(
         BudgetResponse(
             trace=simulate(),
+            viz=VIZ,
             matrix=fit_matrix(),
             intro_title=BUDGET_INTRO_TITLE,
             intro=BUDGET_INTRO,

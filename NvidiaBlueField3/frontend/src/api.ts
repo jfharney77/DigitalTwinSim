@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   TenantResponse,
   DpuAnatomy,
+  Scenario,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,9 +24,18 @@ export async function fetchAnatomy(): Promise<DpuAnatomy> {
   return r.json();
 }
 
-export async function fetchTenant(): Promise<TenantResponse> {
-  const r = await apiFetch(url("/tenant"));
+// The happy path is requested without a scenario parameter, so its URL is
+// what it was before scenarios existed.
+export async function fetchTenant(scenario = "healthy"): Promise<TenantResponse> {
+  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/tenant") + q);
   if (!r.ok) throw new Error(`tenant ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<Scenario[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

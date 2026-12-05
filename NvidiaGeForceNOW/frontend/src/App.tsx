@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchStream, fetchTour } from "./api";
+import { fetchAnatomy, fetchCounterfactual, fetchScenarios, fetchStream, fetchTour } from "./api";
+import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,12 +14,12 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, StreamState, StackAnatomy, } from "./types";
+import type { Arithmetic, Counterfactual, Scenario, StreamState, StackAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "stream" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "stream" | "anatomy" | "components" | "usecases" | "tour" | "compare";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -26,6 +27,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#compare")) return "compare";
   return "stream";
 }
 
@@ -35,6 +37,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  compare: "compare",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -43,16 +46,30 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N / #phase=<name> deep-links start playback at a chosen step, and
+// #scenario=<id> picks the trace. They compose with "&" in any order
+// (#scenario=path-collapses&phase=starve). All of them fall through
+// pageFromHash() and land on the default page.
+const HEALTHY = "healthy";
+
+function simHash(): { scenario: string; step: number | null; phase: string | null } {
+  const out = { scenario: HEALTHY, step: null as number | null, phase: null as string | null };
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(scenario|step|phase)=([a-z0-9_-]+)$/i);
+    if (!m) continue;
+    if (m[1] === "scenario") out.scenario = m[2];
+    else if (m[1] === "phase") out.phase = m[2];
+    else if (/^\d+$/.test(m[2])) out.step = Number(m[2]);
+  }
+  return out;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const { step, phase } = simHash();
+  if (step !== null) return Math.min(step, states.length - 1);
+  if (phase !== null) {
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -68,13 +85,19 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<StackAnatomy | null>(null);
   const [trace, setTrace] = useState<StreamState[]>([]);
+  // Which trace is playing: the happy path, or the failure scenario. The
+  // hash is the source of truth (the picker only rewrites it), so a scenario
+  // is always a link.
+  const [scenario, setScenario] = useState<string>(() => simHash().scenario);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
@@ -111,9 +134,13 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchStream()])
-      .then(([an, po]) => {
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchStream(scenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
+        setScenarios(sc);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
@@ -124,8 +151,34 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => {
+        if (stale) return;
+        // A scenario id the backend does not know (a mistyped deep link):
+        // say so and show the happy path, not a dead page.
+        if (scenario !== HEALTHY && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${scenario}". Showing the stream that adapts.`);
+          setScenario(HEALTHY);
+          window.location.hash = "";
+          return;
+        }
+        setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, scenario]);
+
+  // The counterfactual's map is fetched the first time the side-by-side
+  // view opens (and again on a level change). It carries no trace: both
+  // panes read the one cursor below.
+  const [cf, setCf] = useState<Counterfactual | null>(null);
+  const cfWanted = page === "compare" || cf !== null;
+  useEffect(() => {
+    if (!cfWanted) return;
+    fetchCounterfactual()
+      .then(setCf)
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, cfWanted]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -180,7 +233,21 @@ export function App() {
   // hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash());
+      const next = pageFromHash();
+      setPage(next);
+      // A scenario change resets the cursor and lets the fetch apply the
+      // rest of the hash against the new trace.
+      if (next === "stream") {
+        const wanted = simHash().scenario;
+        if (wanted !== scenario) {
+          stop();
+          setCursor(0);
+          setTrace([]);
+          hashApplied.current = false;
+          setScenario(wanted);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -189,7 +256,25 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [stop, scenario]);
+
+  // The guided tour and the side-by-side view narrate the happy path and
+  // drive this same cursor.
+  useEffect(() => {
+    if ((page === "tour" || page === "compare") && scenario !== HEALTHY) {
+      stop();
+      setCursor(0);
+      setTrace([]);
+      setScenario(HEALTHY);
+    }
+  }, [page, scenario, stop]);
+
+  const pickScenario = useCallback((id: string) => {
+    setNotice(null);
+    window.location.hash = id === HEALTHY ? "" : `scenario=${id}`;
+  }, []);
+  const activeScenario = scenarios.find((s) => s.id === scenario) ?? null;
+  const failing = scenario !== HEALTHY;
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -208,7 +293,7 @@ export function App() {
         <h1>NVIDIA GeForce NOW</h1>
         <nav className="nav">
           <button
-            className={page === "stream" ? "active" : ""}
+            className={page === "stream" || page === "compare" ? "active" : ""}
             onClick={() => setPage("stream")}
           >
             A stream’s round trip
@@ -238,10 +323,10 @@ export function App() {
             Guided tour
           </button>
         </nav>
-        {page === "stream" && (
+        {(page === "stream" || page === "compare") && (
           <span className="sub">
             {state
-              ? `${state.label} · round trip ${parseFloat((state.roundTripUs / 1000).toFixed(2))} ms · ${state.framesPastDeadline} frames late`
+              ? `${state.label} · round trip ${parseFloat((state.roundTripUs / 1000).toFixed(2))} ms · ${state.framesPastDeadline} frames late${failing ? ` · ${state.framesDropped} dropped` : ""}`
               : "—"}
           </span>
         )}
@@ -317,7 +402,7 @@ export function App() {
         </div>
       )}
 
-      {page === "stream" && (
+      {(page === "stream" || page === "compare") && (
         <>
           <div className="an-hero">
             <h2>{intro?.title ?? ""}</h2>
@@ -327,12 +412,76 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="session-tour-link compare-toggle"
+              aria-pressed={page === "compare"}
+              onClick={() => setPage(page === "compare" ? "stream" : "compare")}
+            >
+              {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
           </div>
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {notice && <div className="mini an-error scenario-notice">{notice}</div>}
+              {anatomy && page === "compare" && cf && (
+                <CompareView
+                  stepIndex={cursor}
+                  stepCount={trace.length}
+                  stepLabel={state?.label}
+                  note={cf.note}
+                  selected={regionId}
+                  left={{
+                    title: cf.baseTitle,
+                    regions: anatomy.regions,
+                    map: (
+                      <LoopView
+                        anatomy={anatomy}
+                        active={new Set(state?.activeRegions ?? [])}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        overlay={
+                          <DiffOutline
+                            regions={anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                  right={{
+                    title: cf.title,
+                    regions: cf.anatomy.regions,
+                    map: (
+                      <LoopView
+                        anatomy={cf.anatomy}
+                        // Nothing dashed lights on the right: a local PC has
+                        // no network and no rented rig to do the work.
+                        active={
+                          new Set(
+                            [...counterfactualActive(state?.activeRegions ?? [], cf.litWith)].filter(
+                              (id) => cf.anatomy.regions.find((r) => r.id === id)?.kind !== "ghost",
+                            ),
+                          )
+                        }
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        captions={cf.captions}
+                        overlay={
+                          <DiffOutline
+                            regions={cf.anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                />
+              )}
+              {anatomy && page !== "compare" && (
                 <LoopView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
@@ -343,6 +492,19 @@ export function App() {
               {state && (
                 <div className="session-desc">
                   <strong>{state.label}.</strong> {state.description}
+                </div>
+              )}
+              {failing && activeScenario && (
+                <div className="mini an-hint scenario-sources">
+                  {activeScenario.basis}{" "}
+                  {activeScenario.sources.map((src, i) => (
+                    <span key={src.url}>
+                      {i > 0 ? "; " : "Source: "}
+                      <a href={src.url} target="_blank" rel="noreferrer">
+                        {src.label}
+                      </a>
+                    </span>
+                  ))}
                 </div>
               )}
               <TraceViz
@@ -371,6 +533,9 @@ export function App() {
 
           <aside className="controls">
             <StreamControls
+              scenarios={page === "compare" ? [] : scenarios}
+              scenario={scenario}
+              onScenario={pickScenario}
               speed={speed}
               running={running}
               done={done}

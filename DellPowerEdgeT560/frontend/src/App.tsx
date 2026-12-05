@@ -7,7 +7,8 @@ import { TowerView } from "./components/TowerView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { FlowLayer, FlowLegend, ThemeToggle, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -97,6 +98,7 @@ export function App() {
     acoustics: AcousticRow[];
     supplies: SupplyRow[];
   } | null>(null);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -132,6 +134,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setTables({
           categories: po.categories,
@@ -355,13 +358,33 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts at work on this step. The
                 faint outline is the chassis; outside it are the room&apos;s

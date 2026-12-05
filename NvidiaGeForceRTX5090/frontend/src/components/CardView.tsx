@@ -19,6 +19,7 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 export function CardView({
   anatomy,
   active,
+  failed,
   selected,
   onSelect,
   onHover,
@@ -28,6 +29,8 @@ export function CardView({
 }: {
   anatomy: CardAnatomy;
   active?: Set<string>;
+  // Failure scenarios: regions that are down or refused at this step.
+  failed?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
@@ -90,7 +93,8 @@ export function CardView({
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;
-        const isActive = active?.has(r.id) ?? false;
+        const isFailed = failed?.has(r.id) ?? false;
+        const isActive = !isFailed && (active?.has(r.id) ?? false);
         const look = regionLook?.(r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
@@ -109,7 +113,13 @@ export function CardView({
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
-            className={isActive ? "an-region region-active" : "an-region"}
+            className={
+              isFailed
+                ? "an-region region-failed"
+                : isActive
+                  ? "an-region region-active"
+                  : "an-region"
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.(isSel ? null : r.id);

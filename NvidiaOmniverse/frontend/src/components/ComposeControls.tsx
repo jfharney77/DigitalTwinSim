@@ -1,9 +1,13 @@
 import { ControlPanel } from "@twinsim/twin-ui";
+import type { ScenarioInfo } from "../types";
 
 /**
  * ComposeControls — the shared {@link ControlPanel} with this twin's own note.
  */
 export function ComposeControls({
+  scenarios,
+  scenarioId,
+  onScenario,
   speed,
   running,
   done,
@@ -14,6 +18,9 @@ export function ComposeControls({
   onStep,
   onReset,
 }: {
+  scenarios: ScenarioInfo[];
+  scenarioId: string;
+  onScenario: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -24,6 +31,8 @@ export function ComposeControls({
   onStep: () => void;
   onReset: () => void;
 }) {
+  const current = scenarios.find((sc) => sc.id === scenarioId);
+  const failure = current && scenarios.length > 0 && current.id !== scenarios[0].id;
   return (
     <ControlPanel
       running={running}
@@ -37,6 +46,18 @@ export function ComposeControls({
       onSpeed={onSpeed}
       note={
         <>
+          {failure && current && (
+            <span className="scenario-note">
+              <strong>{current.name}.</strong> {current.summary} Watch:{" "}
+              {current.heroMetric}. {current.basis}
+              {current.sources.map((src) => (
+                <a key={src.url} href={src.url} target="_blank" rel="noreferrer">
+                  {src.label}
+                </a>
+              ))}
+              <br />
+            </span>
+          )}
           The sequence is a fixed trace computed by the backend; Run only
           plays it back. Each step dwells in proportion to the work the
           resolver did to compose the stage, so the step where the override
@@ -45,6 +66,22 @@ export function ComposeControls({
           it means consulting every layer.
         </>
       }
-    />
+    >
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginTop: 10 }}>
+          Scenario
+          <select
+            value={scenarioId}
+            onChange={(event) => onScenario(event.target.value)}
+          >
+            {scenarios.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </ControlPanel>
   );
 }

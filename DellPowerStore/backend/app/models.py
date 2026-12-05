@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "storage",     # NVMe drive bay + backplane
@@ -132,6 +133,9 @@ class PowerOnState(CamelModel):
 
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
 
 
 # --- Failure scenarios -------------------------------------------------------

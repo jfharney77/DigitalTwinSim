@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import BootResponse, CatalogCategory, ChassisAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerSwitch E3200-ON Inside",
@@ -27,7 +28,7 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 
 @app.get("/api/boot", response_model=BootResponse)
 def get_boot(level: int = Level) -> BootResponse:
-    return leveled(BootResponse(trace=simulate()), level)
+    return leveled(BootResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

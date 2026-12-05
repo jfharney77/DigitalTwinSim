@@ -4,6 +4,8 @@ no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,7 +13,15 @@ from .anatomy import ANATOMY, STARTUP_INTRO, STARTUP_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import ledger, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, StackAnatomy, StartupResponse, UseCase
+from .models import (
+    CatalogCategory,
+    NoFitResponse,
+    ScenarioInfo,
+    StackAnatomy,
+    StartupResponse,
+    UseCase,
+)
+from .nofit import DEFAULT, SCENARIO, SCENARIO_ID, SCENARIOS, simulate_no_fit
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -27,18 +37,46 @@ def get_anatomy(level: int = Level) -> StackAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/startup", response_model=StartupResponse)
-def get_startup(level: int = Level) -> StartupResponse:
-    return leveled(
-        StartupResponse(
-            trace=simulate(),
-            viz=VIZ,
-            ledger=ledger(),
-            intro_title=STARTUP_INTRO_TITLE,
-            intro=STARTUP_INTRO,
-        ),
-        level,
+def startup_response() -> StartupResponse:
+    return StartupResponse(
+        trace=simulate(),
+        viz=VIZ,
+        ledger=ledger(),
+        intro_title=STARTUP_INTRO_TITLE,
+        intro=STARTUP_INTRO,
     )
+
+
+def no_fit_response() -> NoFitResponse:
+    return NoFitResponse(
+        scenario=SCENARIO,
+        trace=simulate_no_fit(),
+        viz=VIZ,
+        intro_title=STARTUP_INTRO_TITLE,
+        intro=STARTUP_INTRO,
+    )
+
+
+@app.get("/api/startup", response_model=StartupResponse | NoFitResponse)
+def get_startup(
+    level: int = Level, scenario: str = DEFAULT.id
+) -> StartupResponse | NoFitResponse:
+    """The trace. With no ``scenario`` this is the happy path exactly as
+    before; ``?scenario=no-profile-fits`` serves the failure trace."""
+    if scenario == DEFAULT.id:
+        return leveled(startup_response(), level)
+    if scenario == SCENARIO_ID:
+        return leveled(no_fit_response(), level)
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the happy path and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

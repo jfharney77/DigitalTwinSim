@@ -1,3 +1,5 @@
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchCloud, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -77,6 +79,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<CloudAnatomy | null>(null);
   const [trace, setTrace] = useState<CloudState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -117,6 +120,7 @@ export function App() {
       .then(([an, cl]) => {
         setAnatomy(an);
         setTrace(cl.trace);
+        setViz(cl.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(cl.trace);
@@ -369,6 +373,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Note that unused hypervisor slots are dimmed rather than

@@ -46,6 +46,45 @@
       ]
     },
     {
+      "hash": "#scenario=safety-mcu-heartbeat-lost",
+      "name": "scenario-safety-mcu-heartbeat-lost",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "The safety MCU goes silent",
+        "Running: a frame on the display, the run permit fresh",
+        "What still holds"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=safety-mcu-heartbeat-lost&phase=safe",
+      "name": "scenario-safety-mcu-heartbeat-lost-stopped",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-hung >> nth=0"
+      ],
+      "text": [
+        "Machine stopped; the AI stack never noticed",
+        "lapsed: safe stop",
+        "silent to safe state",
+        "40 ms"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

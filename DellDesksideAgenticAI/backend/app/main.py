@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import AgentResponse, CatalogCategory, StackAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Deskside Agentic AI Inside",
@@ -32,6 +33,7 @@ def get_agent(level: int = Level) -> AgentResponse:
     return leveled(
         AgentResponse(
             trace=trace,
+            viz=VIZ,
             economics=economics(trace),
             intro_title=AGENT_INTRO_TITLE,
             intro=AGENT_INTRO,

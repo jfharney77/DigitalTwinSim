@@ -407,3 +407,55 @@ BUDGET_INTRO = L(
         "headroom 560, over 0. Matrix: same sum on 360/500/750 W."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# Where the power travels on this drawing, for the moving markers on the
+# budget page: AC into the inlet, DC out of the supply onto the 12 V rail,
+# and from the rail up to the processor, the graphics card (through the slot
+# and through the auxiliary cables: one flow on two lines) and everything
+# else. The geometry follows the regions above; the rates are never stated
+# here: each line reads its own trace field. Lines run beside the region
+# labels, never across them.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_RAIL_TOP = _R["rail-12v"].y
+_POWER = dict(kind="power", unit="W")
+_GPU = dict(label="Power to the graphics card", rate_field="gpu_watts", **_POWER)
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="wall", label="AC from the wall", rate_field="wall_watts", **_POWER,
+        points=[
+            (_R["ac-inlet"].x + 1, _R["ac-inlet"].y + _R["ac-inlet"].h - 1.2),
+            (_R["psu"].x - 0.2, _R["ac-inlet"].y + _R["ac-inlet"].h - 1.2),
+        ],
+    ),
+    FlowPath(
+        id="dc", label="DC out of the supply", rate_field="dc_watts", **_POWER,
+        points=[
+            (_R["psu"].x + _R["psu"].w - 4, _R["psu"].y),
+            (_R["psu"].x + _R["psu"].w - 4, _RAIL_TOP + 0.4),
+        ],
+    ),
+    FlowPath(
+        id="to-cpu", label="Power to the processor", rate_field="cpu_watts", **_POWER,
+        points=[(_R["cpu"].x + 2, _RAIL_TOP), (_R["cpu"].x + 2, _R["cpu"].y + _R["cpu"].h - 3)],
+    ),
+    FlowPath(
+        id="to-rest", label="Power to everything else", rate_field="rest_watts", **_POWER,
+        points=[(_R["board"].x + 2, _RAIL_TOP), (_R["board"].x + 2, _R["board"].y + _R["board"].h - 2)],
+    ),
+    FlowPath(
+        id="to-gpu-slot", **_GPU,
+        points=[(_R["pcie-slot"].x + 1.2, _RAIL_TOP), (_R["pcie-slot"].x + 1.2, _R["gpu"].y + _R["gpu"].h - 3)],
+    ),
+    FlowPath(
+        id="to-gpu-cables", **_GPU,
+        points=[
+            (_R["gpu-cables"].x + _R["gpu-cables"].w - 1.2, _RAIL_TOP),
+            (_R["gpu-cables"].x + _R["gpu-cables"].w - 1.2, _R["gpu"].y + _R["gpu"].h - 3),
+        ],
+    ),
+]})

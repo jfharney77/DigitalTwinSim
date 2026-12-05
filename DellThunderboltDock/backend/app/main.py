@@ -17,6 +17,7 @@ from .engine import (
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DockAnatomy, DockResponse, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -35,6 +36,7 @@ def get_dock(level: int = Level) -> DockResponse:
     return leveled(
         DockResponse(
             trace=simulate(),
+            viz=VIZ,
             adapter_rating_watts=ADAPTER_RATING_W,
             downstream_budget_watts=DOWNSTREAM_BUDGET_W,
             contracts=host_contracts(),

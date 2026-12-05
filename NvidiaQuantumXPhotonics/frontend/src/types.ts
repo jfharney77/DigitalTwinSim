@@ -69,7 +69,16 @@ export type LightPhase =
   | "ledger"
   | "laserswap"
   | "enginefault"
-  | "steady";
+  | "steady"
+  // The laser-source-fails scenario's own phases (backend/app/scenarios.py).
+  | "laserfault"
+  | "located"
+  | "servicecall"
+  | "extract"
+  | "inspect"
+  | "seat"
+  | "relit"
+  | "restored";
 
 export interface LightState {
   step: number;
@@ -91,6 +100,11 @@ export interface LightState {
   repairAtFaceplate: boolean;
   elapsedSeconds: number;
   cycleCost: number;
+  // Failure-scenario fields; all at their nothing-is-wrong defaults on the
+  // happy path.
+  failedEls: number | null;
+  slotEmptyMinutes: number;
+  portMinutesLost: number;
 }
 
 export interface Arithmetic {
@@ -125,6 +139,18 @@ export interface LightpathResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  scenario: string;
+}
+
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+  intro: string;
+  telemetryNote: string;
+  playbackHint: string;
+  phases: string[];
+  sources: SourceLink[];
 }
 
 export interface CatalogOption {

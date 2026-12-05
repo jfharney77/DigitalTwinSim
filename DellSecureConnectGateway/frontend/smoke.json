@@ -6,7 +6,10 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".session-desc"
+        ".session-desc",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-viz",
+        ".tw-hero-counter"
       ],
       "text": [
         "Telemetry",

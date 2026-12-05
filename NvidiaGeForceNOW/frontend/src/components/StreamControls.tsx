@@ -1,4 +1,9 @@
+import type { Scenario } from "../types";
+
 export function StreamControls({
+  scenarios,
+  scenario,
+  onScenario,
   speed,
   running,
   done,
@@ -9,6 +14,9 @@ export function StreamControls({
   onStep,
   onReset,
 }: {
+  scenarios: Scenario[];
+  scenario: string;
+  onScenario: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -22,7 +30,30 @@ export function StreamControls({
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginBottom: 10 }}>
+          Scenario
+          <select
+            className="scenario-picker"
+            value={scenario}
+            onChange={(e) => onScenario(e.target.value)}
+          >
+            {scenarios.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {scenarios
+        .filter((s) => s.id === scenario && s.id !== "healthy")
+        .map((s) => (
+          <div key={s.id} className="mini" style={{ marginBottom: 10 }}>
+            {s.summary}
+          </div>
+        ))}
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause

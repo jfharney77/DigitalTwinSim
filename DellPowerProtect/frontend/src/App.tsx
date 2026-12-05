@@ -14,7 +14,8 @@ import { LifecycleControls } from "./components/LifecycleControls";
 import { LifecycleCounters } from "./components/LifecycleCounters";
 import { CleaningCounters } from "./components/CleaningCounters";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -104,6 +105,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<SiteAnatomy | null>(null);
   const [trace, setTrace] = useState<TraceState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const scenarioRef = useRef(scenario);
@@ -152,6 +154,7 @@ export function App() {
         if (stale) return;
         setAnatomy(an);
         setTrace(lc.trace);
+        setViz(lc.viz ?? null);
         setScenarios(sc);
         setError(null);
         if (!hashApplied.current) {
@@ -445,6 +448,16 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               {isCleaning ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step. A

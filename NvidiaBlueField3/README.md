@@ -81,7 +81,7 @@ The twin is deliberately not a claim that the card cannot be broken:
   reading now rests on NVIDIA's "Host-trusted" label and its mlxprivhost
   manual, not on inference alone. And BlueField-4 has a datasheet.
 
-## Invariants (`backend/tests/`, 96 tests)
+## Invariants (`backend/tests/`, 119 tests)
 
 - `hostCoresSpentOnInfrastructure == 0` on every step, recomputed from the task
   ledger and the drawing's geometry; the engine's zone table agrees with the
@@ -130,6 +130,40 @@ The twin is deliberately not a claim that the card cannot be broken:
 
 Phase order: `off → dpuboot → lockdown → program → handover → firstpacket →
 fastpath → compromise → quarantine → limits → aftermath` (13 steps).
+
+## When it goes wrong: `left-in-dpu-mode`
+
+`GET /api/tenant?scenario=left-in-dpu-mode` (listed by `GET /api/scenarios`,
+`#scenario=left-in-dpu-mode` in the UI, 404 for an unknown id) is the same
+tenancy with one step missing: the operator never runs the restriction, so
+the card stays in DPU mode. `app/scenarios.py` takes the happy path's step
+records, changes only the mode, and folds them with the engine's own
+`run_steps`, so the outcomes change because `adjudicate` is given a different
+mode and for no other reason. The happy path is pinned by digest in
+`tests/test_scenarios.py`.
+
+- What fails: the same six attempts give 3 policy changes from the host and
+  2 reads, the DPU-mode row of the mode table.
+- What still holds: all six attempts are counted, and
+  `policyVersion == policyChangesFromOperator + policyChangesFromHost` on
+  every step (5 = 2 + 3 at the end). Host cores spent on infrastructure
+  stays 0, which is why nothing looks wrong before the breach.
+- Documented (NVIDIA's modes page and mlxprivhost manual): DPU models default
+  to DPU mode, the mode is listed host-trusted, the host administrator can
+  update the firmware and change the mode, an unrestricted host reads
+  PRIVILEGED.
+- This twin's reading, and labelled so in the copy: that each of the five
+  channels succeeds individually, the three-change and two-read split, the
+  forbidden burst still being dropped by the rules already in the pipeline
+  (the weakest claim: a host that has pushed its own image can rewrite them,
+  and the trace does not play that move), and the quarantine landing.
+
+## Flow markers
+
+The anatomy carries two `flowPaths` (`twinkit.flow`): packets forwarded to
+the network, and packets dropped in the card, which stop inside the pipeline
+block. Their rates are `packetsForwardedAtStep` and `packetsDroppedAtStep`,
+two additive trace fields summed from each step's packet batches.
 
 ## Run
 

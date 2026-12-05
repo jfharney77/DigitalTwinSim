@@ -23,6 +23,7 @@ export function PlatformView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
   anatomy: PlatformAnatomy;
   active?: Set<string>;
@@ -35,6 +36,8 @@ export function PlatformView({
   // offset. Both optional; without them the map draws as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -160,6 +163,7 @@ export function PlatformView({
           </g>
         );
       })}
+      {overlay}
       {/* Orientation: clients ask on the left, stripes stream from the right. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         GPU CLIENTS

@@ -36,6 +36,7 @@ export function HybridView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
   anatomy: ClusterAnatomy;
   active?: Set<string>;
@@ -49,7 +50,8 @@ export function HybridView({
   // Tour mode: a camera box in the anatomy's own coordinates, and a per-region
   // look (ghosting + peel offset). Without them the map draws as before.
   camera?: { x: number; y: number; w: number; h: number };
-  regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  regionLook?: (id: string) => { opacity: number; dx: number; dy: number };  // Drawn over the regions' wires (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -254,6 +256,7 @@ export function HybridView({
           />
         </g>
       )}
+      {overlay}
       {/* Orientation. Two lines — side by side the captions overran. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         ON-PREMISES ← the same OneFS → AZURE (rented blocks are dashed)

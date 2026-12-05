@@ -21,6 +21,7 @@ from .models import (
 )
 from .scenarios import BASELINE, SCENARIOS, simulate_scenario
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -45,7 +46,7 @@ def get_detect(
         trace = simulate_scenario(scenario)
     except KeyError:
         raise HTTPException(404, f"unknown scenario {scenario!r}") from None
-    return leveled(DetectResponse(trace=trace, scenario=scenario), level)
+    return leveled(DetectResponse(trace=trace, scenario=scenario, viz=VIZ), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

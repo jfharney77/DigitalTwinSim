@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the UltraSharp 52 hub-monitor visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -152,6 +153,7 @@ export interface LayoutRow {
 
 export interface DeskResponse {
   trace: DeskState[];
+  viz?: Viz | null;
   panelWidthPx: number;
   panelHeightPx: number;
   panelPixels: number;

@@ -7,7 +7,10 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".legend, .tw-legend"
+        ".legend, .tw-legend",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts"
       ],
       "text": [
         "Telemetry",
@@ -62,7 +65,9 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        "select[aria-label='Scenario']"
+        "select[aria-label='Scenario']",
+        ".tw-traceviz",
+        ".tw-ledgerflow"
       ],
       "text": [
         "Free space keeps shrinking",

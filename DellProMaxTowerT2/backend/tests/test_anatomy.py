@@ -184,3 +184,40 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "regions" in data and "description" in data["regions"][0]
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """future_enhancements/11: the moving markers follow data. The rate
+    behind each path is a trace field that exists, is a number, never goes
+    negative, is above zero somewhere and is zero somewhere (so the no-flow
+    drawing is reachable)."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert ANATOMY.flow_paths
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    for path in ANATOMY.flow_paths:
+        assert min(getattr(s, path.rate_field) for s in trace) == 0, path.id
+        assert path.rate_key in trace[0].model_dump(by_alias=True), path.id
+
+
+def test_no_flow_line_runs_through_the_middle_of_a_labelled_block():
+    """A marker must not sit on a region's label. Labels are drawn about a
+    block's centre, so no segment may pass within a line's width of the
+    centre of any block it crosses."""
+    for path in ANATOMY.flow_paths:
+        for (x1, y1), (x2, y2) in zip(path.points, path.points[1:]):
+            for r in ANATOMY.regions:
+                cx, cy = r.x + r.w / 2, r.y + r.h / 2
+                if x1 == x2:
+                    crosses = r.x < x1 < r.x + r.w and min(y1, y2) < r.y + r.h and max(y1, y2) > r.y
+                    off = abs(x1 - cx)
+                else:
+                    assert y1 == y2, "flow segments are axis-aligned"
+                    crosses = r.y < y1 < r.y + r.h and min(x1, x2) < r.x + r.w and max(x1, x2) > r.x
+                    off = abs(y1 - cy)
+                if crosses:
+                    assert off >= 1.5, (path.id, r.id, off)

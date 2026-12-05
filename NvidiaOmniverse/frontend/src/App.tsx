@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchCompose, fetchTour } from "./api";
+import {
+  DEFAULT_SCENARIO,
+  fetchAnatomy,
+  fetchCompose,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
+import type { ScenarioInfo } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -34,14 +41,33 @@ function pageFromHash(): Page {
 
 // Deep-link into the trace: #step=N (clamped) or #phase=<name> (first
 // matching state). Returns null when the hash names neither.
+// The trace page's hash is a small key=value list:
+//   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+// All of them fall through pageFromHash() and land on the trace page.
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+const SCENARIO_IDS = [DEFAULT_SCENARIO, "broken-reference"];
+
+function scenarioFromHash(): string {
+  const s = hashParams().scenario;
+  return s && SCENARIO_IDS.includes(s) ? s : DEFAULT_SCENARIO;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const p = hashParams();
+  if (p.step !== undefined && /^\d+$/.test(p.step)) {
+    return Math.min(Number(p.step), states.length - 1);
+  }
+  if (p.phase) {
+    const i = states.findIndex((s) => s.phase === p.phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -66,6 +92,8 @@ function tourStepFromHash(): string | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; pages may append their
     // own deep-link segments (#anatomy/<regionId>, #usecases/<id>), and the
@@ -76,7 +104,14 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    if (!onPage) {
+      // Coming back to the trace page keeps a chosen failure scenario in
+      // the address bar, so the link stays shareable.
+      window.location.hash =
+        page === "stage" && scenario !== DEFAULT_SCENARIO
+          ? `scenario=${scenario}`
+          : want;
+    }
     document.body.classList.add("dell-body");
   }, [page]);
 
@@ -100,7 +135,13 @@ export function App() {
   const timer = useRef<number | null>(null);
   // Apply a #step=/#phase= deep link only on the first successful load — a
   // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  const appliedFor = useRef<string | null>(null);
+  const loadedOnce = useRef(false);
+  // The guided tour pins steps of the default trace, so the tour page
+  // plays that one whatever the trace page has selected.
+  const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
   const speedRef = useRef(speed);
   speedRef.current = speed;
@@ -119,19 +160,53 @@ export function App() {
   // number are identical across levels, so the cursor is deliberately left
   // alone and the reader stays on the step they were reading.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchCompose()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchCompose(liveScenario)])
       .then(([an, cl]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(cl.trace);
         setViz(cl.viz ?? null);
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        if (appliedFor.current !== liveScenario) {
+          // Once per scenario: a reading-level refetch must not yank the
+          // cursor back, but a new scenario is a new trace and starts from
+          // the hash's step, or from zero.
           const start = initialStepFromHash(cl.trace);
-          if (start !== null) setCursor(start);
+          if (loadedOnce.current) {
+            stop();
+            setCursor(start ?? 0);
+          } else if (start !== null) {
+            setCursor(start);
+          }
+          appliedFor.current = liveScenario;
+          loadedOnce.current = true;
         }
       })
       .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, liveScenario, stop]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the default trace still plays
   }, [level]);
+
+  // The picker: a new scenario is a new trace, so playback stops and the
+  // cursor returns to the first step (the fetch effect above does both).
+  const chooseScenario = useCallback((id: string) => {
+    window.history.replaceState(
+      null,
+      "",
+      id === DEFAULT_SCENARIO
+        ? window.location.pathname + window.location.search
+        : `#scenario=${id}`,
+    );
+    appliedFor.current = null;
+    setScenario(id);
+  }, []);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -198,6 +273,16 @@ export function App() {
       if (stepId !== null && stepId !== tourStart.current) {
         tourStart.current = stepId;
         setTourRemount((n) => n + 1);
+      }
+      if (pageFromHash() === "stage") {
+        const nextScenario = scenarioFromHash();
+        if (nextScenario !== scenarioRef.current) {
+          // A different trace: the fetch effect places the cursor once it
+          // has the right steps to place it in.
+          appliedFor.current = null;
+          setScenario(nextScenario);
+          return;
+        }
       }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
@@ -411,6 +496,9 @@ export function App() {
 
           <aside className="controls">
             <ComposeControls
+              scenarios={scenarios}
+              scenarioId={scenario}
+              onScenario={chooseScenario}
               speed={speed}
               running={running}
               done={done}

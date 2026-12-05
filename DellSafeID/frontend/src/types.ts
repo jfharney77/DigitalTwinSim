@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the SafeID with ControlVault visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -130,6 +131,7 @@ export interface DesignRow {
 
 export interface SignInResponse {
   trace: SignInState[];
+  viz?: Viz | null;
   designs: DesignRow[];
   hostMemoryGb: number;
   hostDriveGb: number;

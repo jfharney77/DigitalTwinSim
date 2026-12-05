@@ -75,7 +75,11 @@ def test_engine_is_pure():
 
 
 def test_phases_match_the_model():
-    assert PHASE_ORDER == list(get_args(SchedulePhase))
+    # The model's phases are the happy path's, in order, followed by the
+    # ones only the failure scenario uses (tests/test_scenarios.py).
+    declared = list(get_args(SchedulePhase))
+    assert declared[: len(PHASE_ORDER)] == PHASE_ORDER
+    assert declared[len(PHASE_ORDER):] == ["waits", "unhurt", "admitted"]
     assert list(dict.fromkeys(s.phase for s in TRACE)) == PHASE_ORDER
     assert len(TRACE) == len(TICKS) == 9
     assert [s.elapsed_minutes for s in TRACE] == list(TICKS)

@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the T560 office-day visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -57,6 +58,8 @@ export interface TowerAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where power travels on the map (backend twinkit.flow).
+  flowPaths?: FlowPathData[];
 }
 
 export type DayPhase =
@@ -149,6 +152,8 @@ export interface DayResponse {
   categories: CategoryLimit[];
   acoustics: AcousticRow[];
   supplies: SupplyRow[];
+  // Optional drawing declarations (backend/app/viz.py).
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

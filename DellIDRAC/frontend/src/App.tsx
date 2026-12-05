@@ -9,7 +9,8 @@ import { BlockView } from "./components/BlockView";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   BringUpState,
@@ -149,6 +150,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<SubsystemMap | null>(null);
   const [trace, setTrace] = useState<BringUpState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -245,6 +247,7 @@ export function App() {
         if (stale) return;
         setAnatomy(an);
         setTrace(bu.trace);
+        setViz(bu.viz ?? null);
         traceRef.current = bu.trace;
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -471,6 +474,16 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step
                 {scenario === DEFAULT_SCENARIO

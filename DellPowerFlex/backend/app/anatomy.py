@@ -304,3 +304,38 @@ ANATOMY = ClusterAnatomy(
         ),
     ],
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# Client I/O on the cluster page: from the data clients, across the IP
+# fabric, straight into a node, with no controller in between. One line per
+# node that stays up for the whole trace. Node 6 fails part-way through and
+# the trace carries one aggregate figure, not a figure per node, so no line
+# is drawn to it: a line there would claim I/O the trace does not report.
+# All lines share one label and one field, ``iops_thousands``; the legend
+# gives the cluster's total once and no line claims a share of it. Reads and
+# writes go both ways; one direction is drawn.
+from twinkit.flow import FlowPath  # noqa: E402
+
+FLOW_NODES = [f"node-{i}" for i in range(1, 6)]  # the nodes that never fail
+
+
+def _flow_paths() -> list[FlowPath]:
+    by_id = {r.id: r for r in ANATOMY.regions}
+    clients = by_id["clients"]
+    paths: list[FlowPath] = []
+    for node_id in FLOW_NODES:
+        node = by_id[node_id]
+        x = node.x + node.w / 2
+        paths.append(FlowPath(
+            id=f"io-{node_id}",
+            kind="data",
+            label="Client I/O to the five nodes that stay up (one direction drawn)",
+            points=[(x, clients.y + clients.h - 1.5), (x, node.y)],
+            rate_field="iops_thousands",
+            unit="thousand IOPS",
+        ))
+    return paths
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})

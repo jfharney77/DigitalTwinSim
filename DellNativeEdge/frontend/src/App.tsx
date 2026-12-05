@@ -14,6 +14,8 @@ import { OnboardControls } from "./components/OnboardControls";
 import { OnboardCounters, elapsed } from "./components/OnboardCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -123,6 +125,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<PlatformMap | null>(null);
   const [trace, setTrace] = useState<OnboardState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const scenarioRef = useRef(scenario);
@@ -171,6 +174,7 @@ export function App() {
         setError(null);
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setScenarios(sc);
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -490,6 +494,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               {!unknownScenario && (
                 <div className="mini an-hint">
                   {showFailure &&

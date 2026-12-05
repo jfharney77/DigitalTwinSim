@@ -40,7 +40,8 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/smcusilent.py"
   ]
  },
  {
@@ -128,7 +129,8 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/smcusilent.py"
   ]
  },
  {

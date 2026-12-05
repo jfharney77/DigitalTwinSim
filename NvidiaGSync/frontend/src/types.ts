@@ -64,7 +64,12 @@ export type FramePhase =
   | "uneven"
   | "low"
   | "ceiling"
-  | "pulsar";
+  | "pulsar"
+  // The below-the-floor failure scenario's own steps.
+  | "falling"
+  | "crossing"
+  | "held"
+  | "deep";
 
 export type Band = "in" | "below" | "above";
 
@@ -154,6 +159,19 @@ export interface FramesResponse {
   // Leveled landing prose for the frames page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
+}
+
+// One trace this twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: SourceLink[];
 }
 
 export interface CatalogOption {

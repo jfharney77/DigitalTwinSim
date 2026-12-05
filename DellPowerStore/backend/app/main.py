@@ -24,6 +24,7 @@ from .models import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerStore Inside",
@@ -44,7 +45,7 @@ def get_poweron(
     sequence exactly as before; ``?scenario=node-loss-failover`` serves the
     failure trace, whose states carry the extra failure fields."""
     if scenario == POWER_ON.id:
-        return leveled(PowerOnResponse(trace=simulate()), level)
+        return leveled(PowerOnResponse(trace=simulate(), viz=VIZ), level)
     if scenario == SCENARIO_ID:
         return leveled(
             FailoverResponse(scenario=SCENARIO, trace=simulate_node_loss()), level

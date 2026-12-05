@@ -54,6 +54,8 @@ export function LoopView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
+  captions,
 }: {
   anatomy: StackAnatomy;
   active?: Set<string>;
@@ -65,6 +67,12 @@ export function LoopView({
   // added here) and a per-region look for the layer peel.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, in the same coordinates (the compare view's
+  // outlines round the parts that differ).
+  overlay?: React.ReactNode;
+  // The two orientation captions under the map. The compare view passes the
+  // other machine's.
+  captions?: string[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -242,8 +250,9 @@ export function LoopView({
           </g>
         );
       })()}
+      {overlay}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
-        LEFT — the device: click out, photon back
+        {captions?.[0] ?? "LEFT — the device: click out, photon back"}
       </text>
       <text
         x={W - MARGIN}
@@ -253,7 +262,7 @@ export function LoopView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        RIGHT — the rig: game, GPU, encoder
+        {captions?.[1] ?? "RIGHT — the rig: game, GPU, encoder"}
       </text>
     </svg>
     </MapFrame>

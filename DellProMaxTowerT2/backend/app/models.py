@@ -23,6 +23,8 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.flow import FlowPath
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "wall",      # the AC inlet: what the wall socket is asked for
@@ -101,6 +103,9 @@ class TowerAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where coolant, power or data travels on the map, and the trace field
+    # that says how much (twinkit.flow). Optional and additive.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class BudgetState(CamelModel):
@@ -163,6 +168,9 @@ class FitRow(CamelModel):
 
 class BudgetResponse(CamelModel):
     trace: list[BudgetState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
     # The peak-step arithmetic repeated for other supplies and cards.
     matrix: list[FitRow] = Field(default_factory=list)
     # The trace page's landing prose, leveled like every other block of text

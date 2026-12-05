@@ -26,6 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     # The people
@@ -189,6 +190,9 @@ class Economics(CamelModel):
 
 class AgentResponse(CamelModel):
     trace: list[AgentState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     economics: Economics
     intro_title: str = ""
     intro: str = ""

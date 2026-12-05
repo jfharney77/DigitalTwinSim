@@ -29,7 +29,9 @@ from typing import Literal
 
 from pydantic import Field
 
+from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "spine",     # Quantum-X800 spine switches — every leaf reaches every one
@@ -103,6 +105,8 @@ class FabricAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where traffic travels on the map (twinkit.flow); the rate is a trace field.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class FabricState(CamelModel):
@@ -144,6 +148,9 @@ class FabricState(CamelModel):
 
 class FabricResponse(CamelModel):
     trace: list[FabricState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

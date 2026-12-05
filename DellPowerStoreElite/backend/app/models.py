@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "storage",     # NVMe drive bays + backplanes (prior 2.5″, Elite E3)
@@ -130,6 +131,9 @@ class JoinState(CamelModel):
 
 class JoinResponse(CamelModel):
     trace: list[JoinState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ClusterAnatomy, ClusterResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell PowerFlex Inside",
@@ -27,7 +28,7 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
 
 @app.get("/api/cluster", response_model=ClusterResponse)
 def get_cluster(level: int = Level) -> ClusterResponse:
-    return leveled(ClusterResponse(trace=simulate()), level)
+    return leveled(ClusterResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

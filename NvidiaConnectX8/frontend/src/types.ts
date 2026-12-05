@@ -1,4 +1,5 @@
 import type { Viz } from "@twinsim/twin-ui";
+import type { FlowPathData } from "@twinsim/twin-ui";
 // Wire types for the ConnectX-8 SuperNIC visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -49,6 +50,8 @@ export interface Stat {
 }
 
 export interface PathAnatomy {
+  // Where the payload moves and which trace field gives its rate.
+  flowPaths?: FlowPathData[];
   id: string;
   name: string;
   vendor: string;
@@ -80,6 +83,12 @@ export type QueuePairState = "none" | "reset" | "init" | "rtr" | "rts";
 
 export interface TransferState {
   step: number;
+  // Failure scenario only (registration-fails).
+  failedRegions?: string[];
+  registrationRefused?: boolean;
+  requestedGb?: number;
+  pinnableGb?: number;
+  silentFallbacks?: number;
   phase: TransferPhase;
   label: string;
   description: string;
@@ -115,7 +124,20 @@ export interface PathModel {
   socketTransferMs: number;
 }
 
+// One trace the twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: { label: string; url: string }[];
+}
+
 export interface TransferResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: TransferState[];
   viz?: Viz | null;
   arithmetic: PathModel | null;

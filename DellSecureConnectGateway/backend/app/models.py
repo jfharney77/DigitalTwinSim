@@ -28,6 +28,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     # The customer's site
@@ -192,6 +193,9 @@ class SupportState(CamelModel):
 
 class SupportResponse(CamelModel):
     trace: list[SupportState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     intro_title: str = ""
     intro: str = ""
 

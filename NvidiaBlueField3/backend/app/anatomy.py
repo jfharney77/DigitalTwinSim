@@ -529,3 +529,52 @@ TENANT_INTRO = L(
         "computed. Mode table for ECPF-unrestricted and NIC."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# Where the host's packets travel, for the moving markers on the trace page.
+# Both paths leave the tenant's operating system, cross the PCIe link and
+# pass under the devices the host sees into the hardware pipeline. Forwarded
+# packets go on to the network ports. Dropped packets stop in the pipeline,
+# which is the claim: nothing the policy forbids reaches a port. The rates
+# are never stated here: they are the trace's ``packets_forwarded_at_step``
+# and ``packets_dropped_at_step``, summed from that step's packet batches.
+#
+# The route is laid out by hand so that no marker crosses a label: block
+# titles sit along the top of a block, task pills along the bottom, and the
+# two tall blocks print their labels sideways down the middle.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_OS, _LINK, _SEEN = _R["host-os"], _R["pcie-link"], _R["emulated-devices"]
+_PIPE, _PORTS = _R["hw-pipeline"], _R["network-ports"]
+
+#: Mid-height of the tenant's operating system, under its title.
+_Y_HOST = _OS.y + _OS.h * 0.7
+#: Under the sideways label of "Devices the host sees", above its lower edge.
+_Y_UNDER = _SEEN.y + _SEEN.h - 2.5
+#: Between the pipeline's title and its row of task pills.
+_Y_PIPE = _PIPE.y + _PIPE.h / 2
+_X_LINK = _LINK.x + _LINK.w / 2
+_X_GAP = (_SEEN.x + _SEEN.w + _PIPE.x) / 2
+
+_INTO_THE_PIPELINE: list[tuple[float, float]] = [
+    (_OS.x + _OS.w / 2, _Y_HOST),
+    (_X_LINK, _Y_HOST),
+    (_X_LINK, _Y_UNDER),
+    (_X_GAP, _Y_UNDER),
+    (_X_GAP, _Y_PIPE),
+]
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="forwarded", kind="data", label="Packets forwarded to the network",
+        rate_field="packets_forwarded_at_step", unit="packets at this step",
+        points=[*_INTO_THE_PIPELINE, (_PORTS.x, _Y_PIPE)],
+    ),
+    FlowPath(
+        id="dropped", kind="data", label="Packets dropped in the card",
+        rate_field="packets_dropped_at_step", unit="packets at this step",
+        points=[*_INTO_THE_PIPELINE, (_PIPE.x + _PIPE.w / 2, _Y_PIPE)],
+    ),
+]})

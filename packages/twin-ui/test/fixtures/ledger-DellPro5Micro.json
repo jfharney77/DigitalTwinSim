@@ -1,0 +1,134 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "budget",
+   "label": "",
+   "note": "Only the rating is Dell's figure. The draw in each column is illustrative.",
+   "rows": [
+    {
+     "field": "packageWatts",
+     "from": "Adapter rating",
+     "to": "Processor package",
+     "values": null
+    },
+    {
+     "field": "memoryWatts",
+     "from": "Adapter rating",
+     "to": "Memory",
+     "values": null
+    },
+    {
+     "field": "storageWatts",
+     "from": "Adapter rating",
+     "to": "Storage",
+     "values": null
+    },
+    {
+     "field": "platformWatts",
+     "from": "Adapter rating",
+     "to": "Platform",
+     "values": null
+    },
+    {
+     "field": "portsWatts",
+     "from": "Adapter rating",
+     "to": "USB ports",
+     "values": null
+    },
+    {
+     "field": "headroomWatts",
+     "from": "Adapter rating",
+     "to": "Headroom",
+     "values": null
+    }
+   ],
+   "title": "The adapter's rating, by what draws on it and what is left",
+   "totals": [
+    {
+     "field": "adapterRatingWatts",
+     "node": "Adapter rating",
+     "side": "source",
+     "values": null
+    }
+   ],
+   "unit": "W"
+  }
+ ],
+ "trace": [
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 90.0,
+   "memoryWatts": 0.0,
+   "packageWatts": 0.0,
+   "platformWatts": 0.0,
+   "portsWatts": 0.0,
+   "storageWatts": 0.0
+  },
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 88.8,
+   "memoryWatts": 0.0,
+   "packageWatts": 0.0,
+   "platformWatts": 1.2,
+   "portsWatts": 0.0,
+   "storageWatts": 0.0
+  },
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 45.0,
+   "memoryWatts": 3.0,
+   "packageWatts": 30.0,
+   "platformWatts": 6.0,
+   "portsWatts": 2.0,
+   "storageWatts": 4.0
+  },
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 78.0,
+   "memoryWatts": 1.5,
+   "packageWatts": 3.5,
+   "platformWatts": 4.5,
+   "portsWatts": 2.0,
+   "storageWatts": 0.5
+  },
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 12.0,
+   "memoryWatts": 5.0,
+   "packageWatts": 60.0,
+   "platformWatts": 8.0,
+   "portsWatts": 2.0,
+   "storageWatts": 3.0
+  },
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 20.0,
+   "memoryWatts": 5.0,
+   "packageWatts": 52.0,
+   "platformWatts": 8.0,
+   "portsWatts": 2.0,
+   "storageWatts": 3.0
+  },
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 5.0,
+   "memoryWatts": 5.0,
+   "packageWatts": 52.0,
+   "platformWatts": 8.0,
+   "portsWatts": 15.0,
+   "storageWatts": 5.0
+  },
+  {
+   "adapterRatingWatts": 90.0,
+   "headroomWatts": 88.0,
+   "memoryWatts": 0.5,
+   "packageWatts": 0.0,
+   "platformWatts": 1.5,
+   "portsWatts": 0.0,
+   "storageWatts": 0.0
+  }
+ ]
+}

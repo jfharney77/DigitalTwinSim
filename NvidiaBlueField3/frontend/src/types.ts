@@ -1,4 +1,4 @@
-import type { Viz } from "@twinsim/twin-ui";
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the BlueField-3 DPU visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -67,6 +67,8 @@ export interface DpuAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where packets travel on the map; the rates are trace fields.
+  flowPaths?: FlowPathData[];
 }
 
 export type TenantPhase =
@@ -141,6 +143,9 @@ export interface TenantState {
   packetsViaArm: number;
   packetsInHardware: number;
   flowsOffloaded: number;
+  // This step alone, summed from `batches`: what the flow markers follow.
+  packetsForwardedAtStep?: number;
+  packetsDroppedAtStep?: number;
   elapsedMs: number;
   cycleCost: number;
 }
@@ -165,6 +170,19 @@ export interface TenantResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Which scenario this trace is; "healthy" is the happy path.
+  scenario?: string;
+}
+
+// GET /api/scenarios: one selectable trace (backend/app/scenarios.py).
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+  intro: string;
+  reading: string;
+  phases: string[];
+  sources: SourceLink[];
 }
 
 export interface CatalogOption {

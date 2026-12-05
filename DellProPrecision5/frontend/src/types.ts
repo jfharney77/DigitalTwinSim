@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Pro Precision 5 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -101,6 +102,7 @@ export interface UpgradeState {
 
 export interface UpgradeResponse {
   trace: UpgradeState[];
+  viz?: Viz | null;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

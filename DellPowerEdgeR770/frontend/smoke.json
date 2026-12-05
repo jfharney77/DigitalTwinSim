@@ -6,7 +6,11 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        ".tw-controls-bar"
       ],
       "text": [
         "Telemetry",
@@ -51,7 +55,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge R770 \u00b7 2U Xeon 6 server built from DC-MHS modules",
+        "PowerEdge R770 · 2U Xeon 6 server built from DC-MHS modules",
         "Sources"
       ]
     },

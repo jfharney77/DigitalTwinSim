@@ -132,6 +132,30 @@ interpolation; the 15 W beat and the signature beat light the same hardware;
 the longest stage, the switch and the memory each get a beat; the uncapped
 row is never lit.
 
+## When it goes wrong: `model-does-not-fit`
+
+`GET /api/powermode?scenario=model-does-not-fit` (listed by
+`GET /api/scenarios`, `#scenario=model-does-not-fit` in the UI, a 404 for an
+unknown id) plays the session with a model larger than the pool. A model
+with 14 billion parameters at four bits per weight (7.0 GB of weights, 9.2 GB
+with the system and runtime state) is offered in the 15 W row, the kit is
+switched to the 25 W row, and it is offered again. The memory ledger reads
+9.2 GB requested against 8 GB, 1.2 GB short, in both rows; settings changed
+goes from 0 to 4 between the attempts and hardware changed stays 0. The
+session then loads the happy path's model, which fits. The happy-path trace
+is pinned byte-identical by `tests/test_scenarios.py`; the scenario lives in
+`backend/app/scenarios.py`, pure like the engine, and adds four optional
+fields to `ModeState` (`memoryRequestedGb`, `memoryShortGb`, `loadsRefused`,
+`modelName`), all at their defaults on the happy path.
+
+Sourced: the 8 GB of shared memory and every figure in the two rows
+(NVIDIA). Arithmetic: the 7.0 GB. Illustrative: the system and runtime
+sizes, the watts and temperatures. This twin's reading: that the load is
+refused by a check before any weight is read. No NVIDIA document read for
+this twin describes what a Jetson does when a model exceeds the pool; a real
+runtime may refuse, be stopped by Linux when memory runs out, or thrash on
+swap, and none of those was observed. The UI copy says so at every level.
+
 ## Where research changed the brief
 
 - **The modes are not 7 W / 15 W / 25 W.** The 7 W row belongs to the table

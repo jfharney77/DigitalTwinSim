@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchTenant, fetchTour } from "./api";
+import { fetchAnatomy, fetchScenarios, fetchTenant, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,8 +13,8 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DpuAnatomy, ModeRow, TenantState } from "./types";
-import { Legend } from "@twinsim/twin-ui";
+import type { DpuAnatomy, ModeRow, Scenario, TenantState } from "./types";
+import { FlowLayer, FlowLegend, Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -43,16 +43,30 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+const HEALTHY = "healthy";
+
+// #step=N / #phase=<name> deep-links start playback at a chosen step, and
+// #scenario=<id> picks the trace. They compose with "&" in any order
+// (#scenario=left-in-dpu-mode&phase=compromise). All of them fall through
+// pageFromHash() and land on the default page.
+function simHash(): { scenario: string; step: number | null; phase: string | null } {
+  const out = { scenario: HEALTHY, step: null as number | null, phase: null as string | null };
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(scenario|step|phase)=([a-z0-9_-]+)$/i);
+    if (!m) continue;
+    if (m[1] === "scenario") out.scenario = m[2];
+    else if (m[1] === "step" && /^\d+$/.test(m[2])) out.step = Number(m[2]);
+    else if (m[1] === "phase") out.phase = m[2];
+  }
+  return out;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const { step, phase } = simHash();
+  if (step !== null) return Math.min(step, states.length - 1);
+  if (phase !== null) {
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -80,6 +94,12 @@ export function App() {
     null,
   );
   const [modes, setModes] = useState<ModeRow[]>([]);
+  // Which trace is playing: the happy path or the failure scenario. The hash
+  // is the source of truth (the picker only rewrites it), so a scenario is
+  // always a link somebody can share.
+  const [scenario, setScenario] = useState<string>(() => simHash().scenario);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -99,6 +119,8 @@ export function App() {
   speedRef.current = speed;
   const traceRef = useRef<TenantState[]>([]);
   traceRef.current = trace;
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
 
   const stop = useCallback(() => {
     if (timer.current !== null) {
@@ -111,9 +133,11 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchTenant()])
-      .then(([an, po]) => {
+    Promise.all([fetchAnatomy(), fetchTenant(scenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
         setAnatomy(an);
+        setScenarios(sc);
+        setError(null);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
@@ -124,8 +148,17 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        // A scenario id the backend does not know (a mistyped deep link):
+        // say so and fall back to the happy path.
+        if (scenario !== HEALTHY && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${scenario}". Showing the restricted card.`);
+          setScenario(HEALTHY);
+          return;
+        }
+        setError(String(e));
+      });
+  }, [level, scenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -181,6 +214,17 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const wanted = simHash().scenario;
+      if (pageFromHash() === "day" && wanted !== scenarioRef.current) {
+        // A scenario change resets the cursor and lets the fetch effect
+        // apply any #step=/#phase= once the new trace has arrived.
+        stop();
+        setNotice(null);
+        setCursor(0);
+        hashApplied.current = false;
+        setScenario(wanted);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -190,6 +234,31 @@ export function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [stop]);
+
+  // The guided tour narrates the happy path only.
+  useEffect(() => {
+    if (page === "tour" && scenario !== HEALTHY) {
+      stop();
+      setCursor(0);
+      setScenario(HEALTHY);
+    }
+  }, [page, scenario, stop]);
+
+  const pickScenario = useCallback(
+    (id: string) => {
+      stop();
+      window.location.hash = id === HEALTHY ? "" : `scenario=${id}`;
+      if (id === HEALTHY) {
+        // An emptied hash may not fire hashchange in every browser.
+        setNotice(null);
+        setCursor(0);
+        setScenario(HEALTHY);
+      }
+    },
+    [stop],
+  );
+  const activeScenario = scenarios.find((s) => s.id === scenario) ?? null;
+  const failing = scenario !== HEALTHY;
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -321,8 +390,8 @@ export function App() {
       {page === "day" && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{failing && activeScenario ? activeScenario.name : (intro?.title ?? "")}</h2>
+            <p>{failing && activeScenario?.intro ? activeScenario.intro : (intro?.body ?? "")}</p>
             <button
               className="primary day-tour-link"
               onClick={() => setPage("tour")}
@@ -333,6 +402,7 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {notice && <div className="mini an-error scenario-notice">{notice}</div>}
               {anatomy && (
                 <DpuView
                   anatomy={anatomy}
@@ -341,7 +411,18 @@ export function App() {
                   onSelect={setRegionId}
                   tasks={state?.tasks}
                   hostile={state?.hostHostile}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="day-desc">
@@ -357,6 +438,24 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {failing && activeScenario && (
+                <div className="mini an-hint scenario-reading">
+                  <p>{activeScenario.reading}</p>
+                  {activeScenario.sources.length > 0 && (
+                    <p>
+                      Sources:{" "}
+                      {activeScenario.sources.map((src, i) => (
+                        <span key={src.url}>
+                          {i > 0 ? "; " : ""}
+                          <a href={src.url} target="_blank" rel="noreferrer">
+                            {src.label}
+                          </a>
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step, and
                 a connector is drawn solid once both of its ends are. The
@@ -382,6 +481,9 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              scenarios={scenarios}
+              scenario={scenario}
+              onScenario={pickScenario}
             />
             <TenantCounters
               viz={viz}
@@ -393,6 +495,7 @@ export function App() {
                 anatomy?.regions.find((r) => r.id === id)?.label ?? id
               }
               modes={modes}
+              failing={failing}
             />
             {selectedRegion && (
               <section className="an-panel">

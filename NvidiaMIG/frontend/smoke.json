@@ -4,70 +4,176 @@
       "hash": "",
       "name": "slice",
       "svg": true,
-      "visible": [".phase", ".poweron-desc"],
-      "text": ["Telemetry", "One whole GPU, MIG mode off", "neighbours disturbed"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "One whole GPU, MIG mode off",
+        "neighbours disturbed"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
     },
     {
       "hash": "#phase=fault",
       "name": "phase-fault",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Instance 2 faults; three neighbours are unchanged"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Instance 2 faults; three neighbours are unchanged"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#phase=saturate",
       "name": "phase-saturate",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["the idle slices next door stay idle", "30%"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "the idle slices next door stay idle",
+        "30%"
+      ]
     },
     {
       "hash": "#step=3",
       "name": "step-3",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["A 1g.20gb instance at position 6 closes the ledger", "8 + 0 free = 8"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A 1g.20gb instance at position 6 closes the ledger",
+        "8 + 0 free = 8"
+      ]
+    },
+    {
+      "hash": "#scenario=uncontained-memory-error",
+      "name": "scenario-uncontained",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "1 / 4",
+        "Four tenants running in four GPU instances",
+        "When it goes wrong: An error MIG cannot contain"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=uncontained-memory-error&phase=reset",
+      "name": "scenario-uncontained-reset",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "3 / 4",
+        "The GPU is reset: all four tenants stop",
+        "RESET · 0 of 122 asked",
+        "0 / 0 of 700"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
-      "text": ["Overview", "NVIDIA Multi-Instance GPU · one H100 cut four ways", "Sources"]
+      "text": [
+        "Overview",
+        "NVIDIA Multi-Instance GPU · one H100 cut four ways",
+        "Sources"
+      ]
     },
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "GPU instance profiles", "Where it lives"]
+      "text": [
+        "Categories",
+        "GPU instance profiles",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["One instance faults; three are unchanged", "One GPU, more than one user"],
-      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One instance faults; three are unchanged",
+        "One GPU, more than one user"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
     },
     {
       "hash": "#tour/sliced-in-hardware",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
-      "text": ["One instance faults; three are unchanged", "neighbours disturbed"],
-      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One instance faults; three are unchanged",
+        "neighbours disturbed"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
     },
     {
       "hash": "#tour/what-stays-shared",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

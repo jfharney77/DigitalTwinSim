@@ -21,3 +21,19 @@ VIZ = Viz(
     hero_counters=HERO_COUNTERS,
     timeline=TimelineSpec(longest_reason="the hours at full power across six pins nobody measures one by one"),
 )
+
+# The half-seated-connector scenario: the same counter, read against the
+# sense table's own counterfactual (a card that ignored the pins).
+FAILURE_VIZ = Viz(
+    hero_counters=[
+        HeroCounterSpec(
+            field="wattsDrawnAboveSensedLimit",
+            label="drawn above the sensed limit",
+            meaning="the card drew through a plug whose sense pins said no power",
+            unit="W",
+            counterfactual_field="ignoredAboveLimitWatts",
+            counterfactual_label="a card that ignored the pins",
+        ),
+    ],
+    timeline=TimelineSpec(longest_reason="the boot that does not happen"),
+)

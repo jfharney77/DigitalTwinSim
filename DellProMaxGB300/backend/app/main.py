@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DeskAnatomy, InferenceResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Pro Max with GB300 Inside",
@@ -30,7 +31,7 @@ def get_anatomy(level: int = Level) -> DeskAnatomy:
 def get_inference(level: int = Level) -> InferenceResponse:
     return leveled(
         InferenceResponse(
-            trace=simulate(),
+            viz=VIZ, trace=simulate(),
             intro_title=INFERENCE_INTRO_TITLE,
             intro=INFERENCE_INTRO,
         ),

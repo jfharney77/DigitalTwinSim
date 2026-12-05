@@ -24,6 +24,7 @@ export function TowerView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
   load,
 }: {
   anatomy: TowerAnatomy;
@@ -37,6 +38,8 @@ export function TowerView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
   // DC load over the supply's rating, 0..1. Drawn as a bar inside the supply.
   load?: number;
 }) {
@@ -164,6 +167,7 @@ export function TowerView({
         );
       })}
       {load !== undefined && budgetBar(anatomy, load)}
+      {overlay}
       {/* Orientation: consumers on top, the supply they stand on below. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         ABOVE — the parts that draw power

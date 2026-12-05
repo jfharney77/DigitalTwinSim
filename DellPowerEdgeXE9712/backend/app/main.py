@@ -21,6 +21,7 @@ from .models import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerEdge XE9712 Inside",
@@ -40,7 +41,7 @@ def get_poweron(level: int = Level, scenario: str = "nominal") -> PowerOnRespons
     if scenario not in {s.id for s in SCENARIOS}:
         raise HTTPException(status_code=404, detail=f"unknown scenario {scenario!r}")
     return leveled(
-        PowerOnResponse(trace=simulate(scenario), scenario=scenario), level
+        PowerOnResponse(viz=VIZ, trace=simulate(scenario), scenario=scenario), level
     )
 
 

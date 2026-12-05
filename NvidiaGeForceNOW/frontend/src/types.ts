@@ -78,6 +78,8 @@ export type StreamPhase =
   | "steady"
   | "degrade"
   | "adapt"
+  // Failure scenario only (backend/app/scenarios.py).
+  | "starve"
   | "end";
 
 export type SessionStatus = "none" | "starting" | "streaming" | "ended";
@@ -113,6 +115,8 @@ export interface StreamState {
   // Frames against the deadline; framesPastDeadline is the queue model's.
   framesSent: number;
   framesPastDeadline: number;
+  // Failure scenario only; 0 on every step of the happy path.
+  framesDropped: number;
   // The hero counters that are zero on every step, and their other columns.
   gameDataOnDeviceGb: number;
   gameDataInCloudGb: number;
@@ -133,8 +137,31 @@ export interface Arithmetic {
   bitsPerPixelRaw: number;
 }
 
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+  introTitle: string;
+  intro: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  phases: string[];
+  sources: SourceLink[];
+}
+
+// GET /api/counterfactual: the other machine's map (backend/app/counterfactual.py).
+export interface Counterfactual {
+  baseTitle: string;
+  title: string;
+  note: string;
+  captions: string[];
+  anatomy: StackAnatomy;
+  litWith: Record<string, string[]>;
+}
+
 export interface StreamResponse {
   trace: StreamState[];
+  scenario: string;
   viz?: Viz | null;
   arithmetic: Arithmetic;
   // Leveled landing prose for the stream page (backend/app/anatomy.py).

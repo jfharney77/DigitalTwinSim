@@ -93,7 +93,12 @@ export type AssemblePhase =
   | "run"
   | "fault"
   | "service"
-  | "returned";
+  | "returned"
+  // The module-not-seated failure scenario's own steps.
+  | "check-fails"
+  | "held"
+  | "reseat"
+  | "retest";
 
 export interface AssembleState {
   step: number;
@@ -125,6 +130,15 @@ export interface AssembleState {
   trayServing: boolean;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only on the module-not-seated failure trace: what the mate check found.
+  matesExpected?: number;
+  matesVerified?: number;
+  modulesExpected?: number;
+  modulesDetected?: number;
+  modulesNotSeated?: string[];
+  mateCheck?: "not-run" | "failed" | "passed";
+  mainPowerApplied?: boolean;
+  checksRun?: number;
 }
 
 export interface Arithmetic {
@@ -146,6 +160,19 @@ export interface AssembleResponse {
   // Leveled landing prose for the Assembly page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
+}
+
+// One trace this twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: SourceLink[];
 }
 
 export interface CatalogOption {

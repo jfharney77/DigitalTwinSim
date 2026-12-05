@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "application",  # the sign-in screen: what asks "is this the user?"
@@ -195,6 +196,9 @@ class DesignRow(CamelModel):
 
 class SignInResponse(CamelModel):
     trace: list[SignInState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     designs: list[DesignRow]
     host_memory_gb: float = camel("hostMemoryGb")
     host_drive_gb: float = camel("hostDriveGb")

@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ChassisAnatomy, JoinResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerStore Elite Inside",
@@ -28,7 +29,7 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 
 @app.get("/api/join", response_model=JoinResponse)
 def get_join(level: int = Level) -> JoinResponse:
-    return leveled(JoinResponse(trace=simulate()), level)
+    return leveled(JoinResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -29,6 +29,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.flow import FlowPath
 from twinkit.viz import Viz
 
 RegionKind = Literal[
@@ -140,6 +141,9 @@ class DpuAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where packets travel on the map (twinkit.flow). The rates are trace
+    # fields; a path never states one.
+    flow_paths: list[FlowPath] = camel("flowPaths", default_factory=list)
 
 
 class InfraTask(CamelModel):
@@ -220,6 +224,10 @@ class TenantState(CamelModel):
     packets_via_arm: int = camel("packetsViaArm", ge=0)
     packets_in_hardware: int = camel("packetsInHardware", ge=0)
     flows_offloaded: int = camel("flowsOffloaded", ge=0)
+    # The same ledger for this step alone, summed from ``batches``: what the
+    # moving markers on the map follow. Zero on a step with no packets.
+    packets_forwarded_at_step: int = camel("packetsForwardedAtStep", default=0, ge=0)
+    packets_dropped_at_step: int = camel("packetsDroppedAtStep", default=0, ge=0)
 
     # Illustrative clock, milliseconds since the start.
     elapsed_ms: int = camel("elapsedMs", ge=0)
@@ -250,6 +258,24 @@ class TenantResponse(CamelModel):
     dpu_arm_cores: int = camel("dpuArmCores")
     intro_title: str = camel("introTitle", default="")
     intro: str = ""
+    # Which scenario this trace is; "healthy" is the original happy path.
+    scenario: str = "healthy"
+
+
+class Scenario(CamelModel):
+    """One selectable trace (``GET /api/scenarios``). ``sources`` back the
+    failure's behaviour; ``reading`` says which parts are documented and
+    which are this twin's own reading."""
+
+    id: str
+    name: str
+    summary: str
+    # The paragraph over the map while this scenario plays.
+    intro: str = ""
+    # Documented behaviour against this twin's reading, shown under the map.
+    reading: str = ""
+    phases: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class CatalogOption(CamelModel):

@@ -26,6 +26,7 @@ export function TowerView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
   flow,
 }: {
   anatomy: TowerAnatomy;
@@ -39,6 +40,8 @@ export function TowerView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
   // Airflow as a share of full speed, 0..1. Drawn as arrows at fans and vents.
   flow?: number;
 }) {
@@ -166,6 +169,7 @@ export function TowerView({
         );
       })}
       {flow !== undefined && flow > 0 && airArrows(anatomy, active, flow)}
+      {overlay}
       {/* Orientation: air enters on three faces and leaves on the fourth. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         FRONT, TOP, BOTTOM — every fan blows in

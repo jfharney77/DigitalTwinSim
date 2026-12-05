@@ -43,6 +43,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 # The seven pillars of the DoD zero-trust reference architecture, plus the
 # policy engine that decides using all of them. The pillars are co-equal by
@@ -171,6 +172,9 @@ class AccessState(CamelModel):
 
 class AccessResponse(CamelModel):
     trace: list[AccessState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

@@ -333,3 +333,34 @@ the file was added. A photograph shows on the tour beat named (behind the
 | `gb200-nvl72-rack` | `meets-the-rack` | `rack-spine` | Not a Vera Rubin rack: a GB200 NVL72 rack, the generation before, seen from the front. Compute trays sit above and below a block of NVLink switch trays; a Vera Rubin NVL72 tray slides into a rack of the same kind and meets its spine, coolant and busbar at the back. (Commons file "Nvidia DGX GB200.jpg") | Pokiiri · CC BY-SA 4.0 · Wikimedia Commons |
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "Vera Rubin Nvidia", "Vera Rubin compute tray", "Nvidia Rubin", "NVL72", "Nvidia GTC 2026", "Nvidia CES 2026", "Nvidia Computex 2026" and the category "NVIDIA GB200 NVL72". Nothing shows Vera Rubin hardware; both photographs are of the GB200 generation before it and are captioned as that.
+
+## Failure scenario: `module-not-seated`
+
+`GET /api/assemble?scenario=module-not-seated` serves a second trace beside
+the happy path (`GET /api/scenarios` lists both; an unknown id is a 404;
+`#scenario=module-not-seated` opens it in the UI, and `&phase=check-fails`
+pauses it where the check finds the fault). The first four steps are the happy
+path's own. Then one SuperNIC (`nic-6`) is pushed in short of the midplane.
+
+| Step | Phase | Internal mates | Mate check | Main power | Clock |
+|---|---|---|---|---|---|
+| 4 | frontbays | 15 of 16 | not run | off | 300 s |
+| 5 | check-fails | 15 of 16 | failed: 13 of 14 modules | off | 600 s |
+| 6 | held | 15 of 16 | failed | off | 900 s |
+| 7 | reseat | 16 of 16 | failed (not rerun yet) | off | 940 s |
+| 8 | retest (max dwell) | 16 of 16 | passed | sequenced | 2,740 s |
+
+What must still hold, enforced in `backend/tests/test_scenarios.py`: main
+power, the tested flag, the rack and service all wait for a check that passes;
+`internalCablesInTray`, the same sum over the connection ledger as on the happy
+path, is 0 on every step and every connection in place is a ledger entry; the
+missing mate is exactly the unseated module's; the fix is one 40-second reseat
+(880 s in the cabled counterfactual); the happy path's trace is byte-identical
+to a pinned digest. The failure states carry the check's findings as extra
+fields; the happy path's states do not. The engine is not edited.
+
+**This scenario is illustrative.** NVIDIA documents a tray whose modules mate
+to a midplane with no cables inside. It has not published how trays are
+tested, whether a missing module blocks power sequencing, or any time used
+here; no primary source for a blind-mate interlock was found. The UI copy says
+so on the scenario note and in the steps.

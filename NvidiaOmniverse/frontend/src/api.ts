@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   StageAnatomy,
   ComposeResponse,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 
@@ -23,9 +24,26 @@ export async function fetchAnatomy(): Promise<StageAnatomy> {
   return r.json();
 }
 
-export async function fetchCompose(): Promise<ComposeResponse> {
-  const r = await apiFetch(url("/compose"));
+// The composition trace, or the failure scenario served from the same
+// endpoint. The default scenario sends no parameter, so that request is
+// unchanged.
+export const DEFAULT_SCENARIO = "compose";
+
+export async function fetchCompose(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<ComposeResponse> {
+  const q =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/compose") + q);
   if (!r.ok) throw new Error(`compose ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

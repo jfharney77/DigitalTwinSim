@@ -12,6 +12,7 @@ from .engine import WRITE_KIB, energy_budget, policy_outcomes, simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ControllerAnatomy, UseCase, WriteResponse
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -30,6 +31,7 @@ def get_write(level: int = Level) -> WriteResponse:
     return leveled(
         WriteResponse(
             trace=simulate(),
+            viz=VIZ,
             write_kib=WRITE_KIB,
             energy=energy_budget(),
             policies=policy_outcomes(),

@@ -12,6 +12,7 @@ from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, TrustMap, UseCase, VerifyResponse
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -30,6 +31,7 @@ def get_verify(level: int = Level) -> VerifyResponse:
     return leveled(
         VerifyResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=VERIFY_INTRO_TITLE,
             intro=VERIFY_INTRO,
         ),

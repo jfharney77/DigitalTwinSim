@@ -8,6 +8,8 @@ import { NamespaceControls } from "./components/NamespaceControls";
 import { NamespaceCounters } from "./components/NamespaceCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -75,6 +77,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<ClusterAnatomy | null>(null);
   const [trace, setTrace] = useState<NamespaceState[]>([]);
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -109,6 +112,7 @@ export function App() {
       .then(([an, ns]) => {
         setAnatomy(an);
         setTrace(ns.trace);
+        setViz(ns.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(ns.trace);
@@ -378,6 +382,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 {level <= 2 ? (
                   <>

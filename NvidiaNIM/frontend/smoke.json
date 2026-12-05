@@ -64,6 +64,45 @@
       ]
     },
     {
+      "hash": "#scenario=no-profile-fits",
+      "name": "scenario-no-profile-fits",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc"
+      ],
+      "text": [
+        "No profile fits",
+        "Stopped: the same image, a host with one 40 GB GPU",
+        "What still holds"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=no-profile-fits&phase=failed",
+      "name": "scenario-no-profile-fits-never-ready",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".verdicts"
+      ],
+      "text": [
+        "Never ready: live answers 200, ready does not",
+        "fallback, with a warning",
+        "14 GB short",
+        "200 · not ready"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -129,8 +168,15 @@
       "hash": "#tour/profile-chosen-at-startup",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

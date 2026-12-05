@@ -9,11 +9,13 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // processors, the link between them and all of the memory, which is the
 // lesson. Each memory bank draws short connections to the processor beside
 // it. The rack strip at the bottom draws one tick per mounting position.
+// Regions of kind "ghost" are the other design's parts: always dashed, drawn
+// under everything else, and never lit, whatever the trace says.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
-const KINDS: readonly RegionKind[] = ["storage", "cooling", "cpu", "memory", "c2c", "riser", "network", "management", "power", "feed", "rack"];
+const KINDS: readonly RegionKind[] = ["storage", "cooling", "cpu", "memory", "c2c", "riser", "network", "management", "power", "feed", "rack", "ghost"];
 const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
@@ -41,6 +43,8 @@ export function NodeView({
   camera: tourCamera,
   regionLook,
   rack,
+  overlay,
+  moduleCaption,
 }: {
   anatomy: NodeAnatomy;
   active?: Set<string>;
@@ -56,6 +60,12 @@ export function NodeView({
   // The rack's state at the current trace step; without it the strip is
   // drawn empty.
   rack?: RackFill;
+  // Drawn over the regions, in the map's own coordinates (the compare
+  // view's outlines).
+  overlay?: React.ReactNode;
+  // The line on the outline around the module. The compare view passes the
+  // counterfactual's; without it the map prints its own, as before.
+  moduleCaption?: string;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -81,7 +91,8 @@ export function NodeView({
   // The module outline: one box around everything flagged onModule.
   const onModule = anatomy.regions.filter((r) => r.onModule);
   const cpus = anatomy.regions.filter((r) => r.kind === "cpu");
-  const banks = anatomy.regions.filter((r) => r.kind === "memory");
+  // Only memory on the module is wired straight to the processor beside it.
+  const banks = anatomy.regions.filter((r) => r.kind === "memory" && r.onModule);
   const box =
     onModule.length > 0
       ? {
@@ -168,7 +179,7 @@ export function NodeView({
               fontSize={1.25}
               letterSpacing={0.15}
             >
-              ONE MODULE · no DIMM slots
+              {moduleCaption ?? "ONE MODULE · no DIMM slots"}
             </text>
           </>
         )}
@@ -185,10 +196,14 @@ export function NodeView({
           />
         ))}
       </g>
-      {anatomy.regions.map((r) => {
+      {[
+        ...anatomy.regions.filter((r) => r.kind === "ghost"),
+        ...anatomy.regions.filter((r) => r.kind !== "ghost"),
+      ].map((r) => {
         const style = KIND_STYLE[r.kind];
+        const ghost = r.kind === "ghost";
         const isSel = r.id === selected;
-        const isActive = active?.has(r.id) ?? false;
+        const isActive = !ghost && (active?.has(r.id) ?? false);
         const look = regionLook?.(r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
@@ -232,6 +247,7 @@ export function NodeView({
               fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
               strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeDasharray={ghost ? "1.2 0.9" : undefined}
             />
             {showVLabel && (
               <text
@@ -352,6 +368,7 @@ export function NodeView({
       >
         BELOW — the rack these nodes share one power feed in
       </text>
+      {overlay}
     </svg>
     </MapFrame>
   );

@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "timing",       # front SMA connectors: ePPS in/out, optional GNSS antenna
@@ -171,6 +172,9 @@ class SiteArithmetic(CamelModel):
 
 class CellSiteResponse(CamelModel):
     trace: list[CellSiteState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     arithmetic: SiteArithmetic | None = None
     # The landing page's prose, leveled like every other block of text in
     # the app (authored in ``anatomy.py``).

@@ -57,6 +57,43 @@
       ]
     },
     {
+      "hash": "#scenario=queue-overflows",
+      "name": "scenario-queue-overflows",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "The queue overflows",
+        "Loaded with a queue limit of 16; nothing sent yet",
+        "What still holds"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=queue-overflows&phase=overflow",
+      "name": "scenario-queue-overflows-first-rejection",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The queue is full: the first request is rejected",
+        "rejected (queue full)",
+        "expected 0"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -122,8 +159,31 @@
       "hash": "#tour/waits-to-ride-together",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
     }
   ]
 }

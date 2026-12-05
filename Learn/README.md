@@ -79,12 +79,12 @@ the NVIDIA stack, the electives, and the labs.
 
 ## When it goes wrong
 
-Ten narrative twins serve a second trace beside the happy path: one failure,
+Thirty narrative twins (ten Dell, twenty NVIDIA) serve a second trace beside the happy path: one failure,
 with its own invariant and tests, opened with `#scenario=<id>`. The module
 that teaches each twin carries a "When it goes wrong" stop for it, after the
 checks: a prediction with options, the deep link into the failure trace
 (locked until the reader commits), the answer hidden until revealed, and the
-tests that settle it. The "What goes wrong" track strings the ten stops
+tests that settle it. The "What goes wrong" track strings the thirty stops
 together and shows only them; a stop is done when its answer is revealed.
 Outside that track the stops are optional and do not count toward finishing a
 module.
@@ -101,6 +101,26 @@ module.
 | Running the estate | DellVxRail | `node-add-mismatch` | `&phase=refused` |
 | Running the estate | DellNativeEdge | `attestation-fails` | `&phase=quarantine` |
 | The laptop's power path | DellAlienware | `charge-taper-diagnostics` | `&phase=heat` |
+| One plug, one limit | NvidiaGeForceRTX5090 | `half-seated-connector` | `&phase=sense` |
+| The frame's journey | NvidiaReflex | `cpu-bound` | `&phase=queue` |
+| The frame's journey | NvidiaDLSS | `input-starved` | `&phase=ceiling` |
+| The frame's journey | NvidiaGSync | `below-the-floor` | `&phase=held` |
+| The frame's journey | NvidiaGeForceNOW | `path-collapses` | `&phase=starve` |
+| Sharing a GPU | NvidiaMIG | `uncontained-memory-error` | `&phase=reset` |
+| Sharing a GPU | NvidiaRunAI | `non-preemptible-over-quota` | `&phase=waits` |
+| Serving a model | NvidiaTriton | `queue-overflows` | `&phase=overflow` |
+| Serving a model | NvidiaNIM | `no-profile-fits` | `&phase=failed` |
+| One scene, many authors | NvidiaOmniverse | `broken-reference` | `&phase=missing` |
+| The loop closes on the machine, safely | NvidiaJetsonAGXThor | `loop-overruns` | `&phase=act` |
+| The loop closes on the machine, safely | NvidiaJetsonOrinNanoSuper | `model-does-not-fit` | `&phase=retry` |
+| The loop closes on the machine, safely | NvidiaIGX | `safety-mcu-heartbeat-lost` | `&phase=safe` |
+| The loop closes on the machine, safely | NvidiaDRIVEHyperion | `both-computers-fault` | `&phase=fallback` |
+| The adapter is a computer | NvidiaConnectX8 | `registration-fails` | `&phase=register` |
+| The adapter is a computer | NvidiaBlueField3 | `left-in-dpu-mode` | `&phase=compromise` |
+| The rack: amps, watts, cables and light | NvidiaKyber800VDC | `rectifier-trips` | `&phase=shed` |
+| The rack: amps, watts, cables and light | NvidiaGraceCPU | `memory-fault-on-module` | `&phase=swap` |
+| The rack: amps, watts, cables and light | NvidiaVeraRubinNVL72 | `module-not-seated` | `&phase=check-fails` |
+| The rack: amps, watts, cables and light | NvidiaQuantumXPhotonics | `laser-source-fails` | `&phase=servicecall` |
 
 ## Do it: the graded labs
 

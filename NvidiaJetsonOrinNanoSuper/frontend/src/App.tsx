@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchPowerMode, fetchTour } from "./api";
+import { fetchAnatomy, fetchPowerMode, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +13,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ModeState, KitAnatomy, } from "./types";
+import type { ModeState, KitAnatomy, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,16 +43,30 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+const HEALTHY = "healthy";
+
+// #step=N / #phase=<name> deep-links start playback at a chosen step, and
+// #scenario=<id> picks the trace. They compose with "&" in any order
+// (#scenario=model-does-not-fit&phase=retry). All of them fall through
+// pageFromHash() and land on the default page.
+function simHash(): { scenario: string; step: number | null; phase: string | null } {
+  const out = { scenario: HEALTHY, step: null as number | null, phase: null as string | null };
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(scenario|step|phase)=([a-z0-9_-]+)$/i);
+    if (!m) continue;
+    if (m[1] === "scenario") out.scenario = m[2];
+    else if (m[1] === "step" && /^\d+$/.test(m[2])) out.step = Number(m[2]);
+    else if (m[1] === "phase") out.phase = m[2];
+  }
+  return out;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const { step, phase } = simHash();
+  if (step !== null) return Math.min(step, states.length - 1);
+  if (phase !== null) {
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -79,7 +93,13 @@ export function App() {
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
-    const [cursor, setCursor] = useState(0);
+  // Which trace is playing: the healthy session, or the failure scenario.
+  // The hash is the source of truth (the picker only rewrites it), so a
+  // scenario is always a link.
+  const [scenario, setScenario] = useState<string>(() => simHash().scenario);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(6);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -98,6 +118,8 @@ export function App() {
   speedRef.current = speed;
   const traceRef = useRef<ModeState[]>([]);
   traceRef.current = trace;
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
 
   const stop = useCallback(() => {
     if (timer.current !== null) {
@@ -110,8 +132,12 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerMode()])
-      .then(([an, po]) => {
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchPowerMode(scenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
+        if (stale) return;
+        setError(null);
+        setScenarios(sc);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -122,8 +148,39 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        if (stale) return;
+        // A scenario id the backend does not know (a mistyped deep link):
+        // say so and show the healthy session, not a dead page.
+        if (scenario !== HEALTHY && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${scenario}". Showing the healthy session.`);
+          setScenario(HEALTHY);
+          window.location.hash = "";
+          return;
+        }
+        setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, scenario]);
+
+  // The guided tour narrates the healthy trace and drives this same cursor.
+  useEffect(() => {
+    if (page === "tour" && scenario !== HEALTHY) {
+      stop();
+      setCursor(0);
+      setTrace([]);
+      setScenario(HEALTHY);
+    }
+  }, [page, scenario, stop]);
+
+  const pickScenario = useCallback((id: string) => {
+    setNotice(null);
+    window.location.hash = id === HEALTHY ? "" : `scenario=${id}`;
+  }, []);
+  const activeScenario = scenarios.find((s) => s.id === scenario) ?? null;
+  const failing = scenario !== HEALTHY;
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -180,6 +237,19 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "day") {
+        // A scenario change resets the cursor and lets the fetch apply the
+        // rest of the hash against the new trace.
+        const wanted = simHash().scenario;
+        if (wanted !== scenarioRef.current) {
+          stop();
+          setCursor(0);
+          setTrace([]);
+          hashApplied.current = false;
+          setScenario(wanted);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -321,8 +391,9 @@ export function App() {
       {page === "day" && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            {/* A failure scenario brings its own heading and paragraph. */}
+            <h2>{(failing && activeScenario?.introTitle) || (intro?.title ?? "")}</h2>
+            <p>{(failing && activeScenario?.intro) || (intro?.body ?? "")}</p>
             <button
               className="primary day-tour-link"
               onClick={() => setPage("tour")}
@@ -333,6 +404,7 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {notice && <div className="mini an-error scenario-notice">{notice}</div>}
               {anatomy && (
                 <KitView
                   anatomy={anatomy}
@@ -355,20 +427,45 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
-                Highlighted blocks are what is in use at this step. On the
-                left, one row of the power-mode table is lit, and the dashed
-                line carries its clock caps across to the module. On the
-                right, watch that the lit hardware is the same at 15 W and at
-                25 W. Hardware changed and over-budget watts stay at zero;
-                settings changed, the rate, the temperature and tokens per
-                joule are what move. Click a block to pin what it is.
-              </div>
+              {failing ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are what is in use at this step. On the
+                  left, the lit row of the power-mode table changes between
+                  the two attempts. On the right, the memory block is the
+                  same 8 GB both times. Click a block to pin what it is.
+                </div>
+              ) : (
+                <div className="mini an-hint">
+                  Highlighted blocks are what is in use at this step. On the
+                  left, one row of the power-mode table is lit, and the dashed
+                  line carries its clock caps across to the module. On the
+                  right, watch that the lit hardware is the same at 15 W and at
+                  25 W. Hardware changed and over-budget watts stay at zero;
+                  settings changed, the rate, the temperature and tokens per
+                  joule are what move. Click a block to pin what it is.
+                </div>
+              )}
+              {failing && activeScenario && activeScenario.sources.length > 0 && (
+                <div className="mini an-hint scenario-sources">
+                  Sources for this scenario:{" "}
+                  {activeScenario.sources.map((src, i) => (
+                    <span key={src.url}>
+                      {i > 0 && " · "}
+                      <a href={src.url} target="_blank" rel="noreferrer">
+                        {src.label}
+                      </a>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
           <aside className="controls">
             <ModeControls
+              scenarios={scenarios}
+              scenario={scenario}
+              onScenario={pickScenario}
               speed={speed}
               running={running}
               done={done}
@@ -385,6 +482,8 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              failing={failing}
+              note={activeScenario?.telemetryNote ?? ""}
             />
             {selectedRegion && (
               <section className="an-panel">

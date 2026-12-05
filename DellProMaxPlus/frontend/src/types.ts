@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the Pro Max Plus inference visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -55,6 +56,8 @@ export interface DeviceAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where the weights travel on the map (backend twinkit.flow).
+  flowPaths?: FlowPathData[];
 }
 
 export type InferencePhase =
@@ -83,6 +86,8 @@ export interface InferenceState {
 
 export interface InferenceResponse {
   trace: InferenceState[];
+  // Optional drawing declarations (backend/app/viz.py).
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

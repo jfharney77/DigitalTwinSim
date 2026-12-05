@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DataResponse, PlatformAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Exascale + Lightning Inside",
@@ -27,7 +28,7 @@ def get_anatomy(level: int = Level) -> PlatformAnatomy:
 
 @app.get("/api/datapath", response_model=DataResponse)
 def get_datapath(level: int = Level) -> DataResponse:
-    return leveled(DataResponse(trace=simulate()), level)
+    return leveled(DataResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

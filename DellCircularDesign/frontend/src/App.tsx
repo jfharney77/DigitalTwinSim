@@ -12,6 +12,8 @@ import {
 } from "./components/LifecycleCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -102,6 +104,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<LifecycleMap | null>(null);
   const [trace, setTrace] = useState<MaterialState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -134,6 +137,7 @@ export function App() {
       .then(([an, lc]) => {
         setAnatomy(an);
         setTrace(lc.trace);
+        setViz(lc.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(lc.trace);
@@ -368,6 +372,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are where the material is at this step.
                 Watch the loop close: the final step lights the materials

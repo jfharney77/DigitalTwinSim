@@ -10,6 +10,9 @@ const PHASE_LABEL: Record<SchedulePhase, string> = {
   reclaim: "reclaim",
   resume: "resume from checkpoint",
   steady: "evening ledger",
+  waits: "waiting beside idle GPUs",
+  unhurt: "owner starts, no eviction",
+  admitted: "admitted inside quota",
 };
 
 const hours = (gpuMinutes: number) => (gpuMinutes / 60).toFixed(1);
@@ -27,6 +30,10 @@ export function ScheduleCounters({
   trace?: readonly object[];
   stepCount: number;
 }) {
+  // The failure scenario is the run in which the first counter leaves 0.
+  const leavesZero = (trace ?? []).some(
+    (s) => ((s as ScheduleState).gpusIdleWhileJobsWait ?? 0) > 0,
+  );
   const unused = state ? state.projects.reduce((n, p) => n + p.unusedQuota, 0) : 0;
   return (
     <div className="an-panel">
@@ -84,8 +91,10 @@ export function ScheduleCounters({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         Every number here is computed from the tables the trace carries: one
-        row per GPU, per workload and per project. The first two cannot be
-        anything but 0 in this run: the data model refuses another value.
+        row per GPU, per workload and per project.{" "}
+        {leavesZero
+          ? "In this scenario the first counter leaves 0 while a job that cannot be interrupted waits over quota. The second still cannot be anything but 0: the data model refuses another value."
+          : "The first two cannot be anything but 0 in this run: the data model refuses another value."}{" "}
         The table under the map runs the same day under a static partition
         and under borrowing with no reclaim, where they are not 0. The pool,
         the workloads and the times are illustrative.

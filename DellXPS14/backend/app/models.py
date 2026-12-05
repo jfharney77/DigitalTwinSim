@@ -27,6 +27,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "pcore",    # Cougar Cove performance cores — the big cores
@@ -153,6 +154,9 @@ class DayState(CamelModel):
 
 class DayResponse(CamelModel):
     trace: list[DayState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     battery_wh_full: float
     light_package_ceiling_watts: float
     intro_title: str = ""

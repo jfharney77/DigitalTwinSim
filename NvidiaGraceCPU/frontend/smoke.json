@@ -50,6 +50,47 @@
       ]
     },
     {
+      "hash": "#scenario=memory-fault-on-module",
+      "name": "scenario-memory-fault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "1 / 5",
+        "A full rack: 33 nodes at load inside 20,000 W",
+        "When it goes wrong: A memory fault on the module",
+        "33 / 33"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=memory-fault-on-module&phase=swap",
+      "name": "scenario-memory-fault-swap",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "4 / 5",
+        "The replaced unit is the whole module: 480 GB and 144 cores",
+        "32 / 33",
+        "33 (with DIMMs: 27)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -115,8 +156,32 @@
       "hash": "#tour/memory-on-the-module",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step",
+        "It is a yardstick computed by this twin"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
     }
   ]
 }

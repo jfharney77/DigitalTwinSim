@@ -642,3 +642,15 @@ select:hover {
 .app.dell .formula {
   margin-top: 6px;
 }
+
+/* --- Failure scenarios ------------------------------------------------------ */
+.app.dell .stat .stat-bad {
+  color: var(--dell-error);
+  font-weight: 500;
+}
+.app.dell .scenario-picker {
+  width: 100%;
+}
+.app.dell .scenario-sources a {
+  color: var(--dell-blue);
+}

@@ -135,3 +135,28 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "regions" in data and "description" in data["regions"][0]
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """future_enhancements/11: the moving markers follow data. The rate
+    behind every path is a trace field that exists, is a number, never goes
+    negative and is above zero somewhere; it is zero until the fabric
+    carries traffic, so the no-flow drawing is reachable. Every path runs
+    between a leaf and a spine through the gap between the two tiers."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert ANATOMY.flow_paths
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    assert trace[0].fabric_tbps == 0 and max(s.fabric_tbps for s in trace) > 0
+    spines = [r for r in ANATOMY.regions if r.kind == "spine"]
+    leaves = [r for r in ANATOMY.regions if r.kind == "leaf"]
+    assert len(ANATOMY.flow_paths) == len(spines) * len(leaves)
+    low, high = max(r.y + r.h for r in spines), min(r.y for r in leaves)
+    for path in ANATOMY.flow_paths:
+        assert sorted(y for _, y in path.points) == [low, high], path.id
+    for r in ANATOMY.regions:
+        assert not (r.y < high and r.y + r.h > low), r.id

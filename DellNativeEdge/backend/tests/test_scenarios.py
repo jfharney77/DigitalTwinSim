@@ -60,6 +60,11 @@ HAPPY_PATH_DIGESTS = {
 
 
 def _digest(payload: object) -> str:
+    # The optional ``viz`` drawing declaration (app/viz.py, spec 52) was added
+    # after these digests were taken. It is dropped before hashing, so the
+    # digests still pin the trace and its prose exactly as they were.
+    if isinstance(payload, dict):
+        payload = {k: v for k, v in payload.items() if k != "viz"}
     text = json.dumps(payload, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode()).hexdigest()
 

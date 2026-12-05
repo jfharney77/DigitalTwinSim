@@ -12,6 +12,10 @@ const PHASE_LABEL: Record<PixelPhase, string> = {
   latency: "cost: latency",
   cost: "cost: GPU time and memory",
   shift: "shifted to 6X",
+  steady: "60 rendered, 4X",
+  heavier: "48 rendered, 5X",
+  ceiling: "40 rendered, 6X",
+  starved: "30 rendered, panel short",
 };
 
 function n(v: number): string {

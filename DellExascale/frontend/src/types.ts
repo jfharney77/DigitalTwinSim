@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the Exascale + Lightning visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -52,6 +53,7 @@ export interface PlatformAnatomy {
   stats: Stat[];
   sources: SourceLink[];
   overview: string;
+  flowPaths?: FlowPathData[];
   photo: Photo | null;
 }
 
@@ -80,6 +82,7 @@ export interface DataState {
 
 export interface DataResponse {
   trace: DataState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

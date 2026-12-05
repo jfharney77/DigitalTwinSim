@@ -7,7 +7,8 @@ import { TimelineView } from "./components/TimelineView";
 import { DetectControls } from "./components/DetectControls";
 import { DetectCounters } from "./components/DetectCounters";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { emph } from "./components/Emph";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
@@ -138,6 +139,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<DetectAnatomy | null>(null);
   const [trace, setTrace] = useState<DetectState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [cursor, setCursor] = useState(0);
@@ -182,6 +184,7 @@ export function App() {
         if (stale) return;
         setAnatomy(an);
         setTrace(det.trace);
+        setViz(det.viz ?? null);
         setScenarios(sc);
         setError(null);
         if (!hashApplied.current) {
@@ -464,6 +467,16 @@ export function App() {
                   <strong>{state.label}.</strong> {emph(state.description)}
                 </div>
               )}
+              <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               {scenarioInfo && scenarioInfo.id !== BASELINE && (
                 <div className="mini an-hint">
                   <strong>{scenarioInfo.name}.</strong> {scenarioInfo.summary}{" "}

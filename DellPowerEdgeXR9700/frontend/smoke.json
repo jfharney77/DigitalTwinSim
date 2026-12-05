@@ -4,7 +4,7 @@
       "hash": "",
       "name": "poweron",
       "svg": true,
-      "visible": [".phase", ".poweron-desc"],
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-viz", ".tw-hero-counter", "[data-flow-legend]"],
       "text": ["Telemetry", "Mounted, sealed and dark at -40 °C"],
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
     },

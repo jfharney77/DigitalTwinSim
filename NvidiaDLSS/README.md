@@ -100,6 +100,11 @@ Key invariants (enforced in `backend/tests/`):
   the share is 1/1; with upscaling only, or generation only, it is 1/4.
 - **The ledger matches the map**: rendered : upscaled : generated is 1 : 3 : 12
   in pixels and in drawn area.
+- **The map draws two flows**, as markers that move from each network through
+  flip metering to the panel: the pixels Super Resolution fills in and the
+  frames frame generation makes. Their rates are the trace's `upscaledPixels`
+  and `generatedFrames`, so a path has no markers before its network is
+  switched on. Marker speed is illustrative: faster means more.
 - **Input is sampled at the rendered rate on every step**, never the displayed
   rate; the counterfactual interval (every frame rendered) is the display
   interval.
@@ -126,6 +131,35 @@ Key invariants (enforced in `backend/tests/`):
 
 Tour: 8 beats, 250 s, signature step **`one-pixel-in-sixteen`**, pinned to the
 `generate` step (the step whose label and ledger make the same claim).
+
+## When it goes wrong: `input-starved`
+
+`GET /api/pixels?scenario=input-starved` serves a second trace
+(`backend/app/scenarios.py`, pure, run through the same ledgers by
+`engine.run_steps`); `GET /api/scenarios` lists it, an unknown id is a 404,
+and `#scenario=input-starved` opens it in the UI. The happy path is pinned
+byte-identical by digest in `tests/test_scenarios.py`.
+
+| Phase | Rendered × multiplier | Shown | Input read | Rendered share |
+|---|---|---|---|---|
+| `steady` | 60 × 4X | 240 Hz | 60 Hz | 1 in 16 |
+| `heavier` | 48 × 5X | 240 Hz | 48 Hz | 1 in 20 |
+| `ceiling` | 40 × 6X | 240 Hz | 40 Hz | 1 in 24 |
+| `starved` | 30 × 6X | 180 Hz | 30 Hz | 1 in 24 |
+
+What still holds, as tests: input is read once per rendered frame on every
+step; rendered + upscaled + generated pixels equal the displayed pixels; and
+on the last step the 497,664,000 pixels (60 frames) the panel does not get
+are counted in `pixelsShortOfPanel`, not hidden.
+
+- **Documented by NVIDIA:** the 5X and 6X modes, that Dynamic Multi Frame
+  Generation changes the multiplier as the game runs, and that the newest
+  rendered frame is held back.
+- **The twin's reading:** which multiplier Dynamic mode picks at each frame
+  rate (NVIDIA publishes no rule), and what a panel does with 180 frames in
+  240 slots. Scene costs and frame rates are illustrative.
+- The spec asked for output held at 240 Hz throughout. The last step goes one
+  further on purpose, so that the loss appears as a row in the ledger.
 
 ## Where research changed the brief
 

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Thunderbolt 5 dock visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -122,6 +123,7 @@ export interface HostContract {
 
 export interface DockResponse {
   trace: DockState[];
+  viz?: Viz | null;
   adapterRatingWatts: number;
   downstreamBudgetWatts: number;
   contracts: HostContract[];

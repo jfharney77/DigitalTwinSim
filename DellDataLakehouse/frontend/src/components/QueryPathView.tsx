@@ -1,3 +1,4 @@
+import type React from "react";
 import type { LakehouseAnatomy, LakehouseRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
@@ -26,6 +27,8 @@ export function QueryPathView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
+  captions,
 }: {
   anatomy: LakehouseAnatomy;
   active?: Set<string>;
@@ -38,6 +41,10 @@ export function QueryPathView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, in the map's own coordinates (the compare view's
+  // outlines), and the two captions under the map when it is the other design.
+  overlay?: React.ReactNode;
+  captions?: string[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -242,8 +249,10 @@ export function QueryPathView({
 
       {anatomy.regions.map(renderRegion)}
 
+      {overlay}
+
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
-        ← ENGINE: STORES NOTHING
+        {captions?.[0] ?? "← ENGINE: STORES NOTHING"}
       </text>
       <text
         x={W - MARGIN}
@@ -253,7 +262,7 @@ export function QueryPathView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        DATA WHERE IT LIVES →
+        {captions?.[1] ?? "DATA WHERE IT LIVES →"}
       </text>
     </svg>
     </MapFrame>

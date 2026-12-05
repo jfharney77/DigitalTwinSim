@@ -40,6 +40,10 @@ def _day() -> PixelsResponse:
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# The failure scenario's steps are leveled prose too.
+from app.scenarios import simulate_input_starved  # noqa: E402
+
+simulate_input_starved()
 
 
 def test_levels_are_one_to_five():

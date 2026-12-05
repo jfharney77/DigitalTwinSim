@@ -10,6 +10,8 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // the numbers of the ledger sit on top of each other.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
+// What an overlay adds to anatomy coordinates to land on the regions.
+export const PIPELINE_MARGIN = MARGIN;
 const ZONE_PAD = 1.3;
 
 const ZONE_LABEL: Record<string, string> = {
@@ -88,6 +90,7 @@ export function PipelineView({
   camera: tourCamera,
   regionLook,
   regionText,
+  overlay,
 }: {
   anatomy: PipelineAnatomy;
   active?: Set<string>;
@@ -101,6 +104,9 @@ export function PipelineView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Trace mode: a second line to print inside a region (pixel counts).
   regionText?: Record<string, string>;
+  // Drawn over the regions, in the regions' own space once shifted by
+  // PIPELINE_MARGIN (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -257,6 +263,7 @@ export function PipelineView({
           </g>
         );
       })}
+      {overlay}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         GAME AND INPUT — read once per rendered frame
       </text>

@@ -7,7 +7,9 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".legend, .tw-legend"
+        ".legend, .tw-legend",
+        ".tw-traceviz",
+        ".tw-ch-plot"
       ],
       "text": [
         "AC connected at the PDUs",

@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchBatch, fetchTour } from "./api";
+import {
+  DEFAULT_SCENARIO,
+  fetchAnatomy,
+  fetchCounterfactual,
+  fetchBatch,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,6 +20,8 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import type { Counterfactual, ScenarioInfo } from "./types";
+import { CompareView, DiffOutline, diffRegions } from "@twinsim/twin-ui";
 import type {
   BatchState,
   ComparisonRow,
@@ -23,7 +32,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "batch" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "batch" | "anatomy" | "components" | "usecases" | "tour" | "compare";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -31,6 +40,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#compare")) return "compare";
   return "batch";
 }
 
@@ -40,6 +50,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  compare: "compare",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -48,34 +59,75 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// The trace page's hash is a small key=value list:
+//   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+// All of them fall through pageFromHash() and land on the default page.
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+const SCENARIO_IDS = [DEFAULT_SCENARIO, "queue-overflows"];
+
+function scenarioFromHash(): string {
+  const s = hashParams().scenario;
+  return s && SCENARIO_IDS.includes(s) ? s : DEFAULT_SCENARIO;
+}
+
+// The starting cursor a #step=/#phase= link names, or null when the hash
+// names neither (or an unknown phase) and playback starts at 0.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const p = hashParams();
+  if (p.step !== undefined && /^\d+$/.test(p.step)) {
+    return Math.min(Number(p.step), states.length - 1);
+  }
+  if (p.phase !== undefined) {
+    const i = states.findIndex((s) => s.phase === p.phase);
     return i >= 0 ? i : null;
   }
   return null;
 }
 
+// The side-by-side view lights each pane's own lane only: what the trace
+// lights, less the parts that map draws dashed (the other configuration).
+function ownLane(
+  anatomy: PipelineAnatomy,
+  active: string[],
+  ghostKind: string,
+): Set<string> {
+  const dashed = new Set(
+    anatomy.regions.filter((r) => r.kind === ghostKind).map((r) => r.id),
+  );
+  return new Set(active.filter((id) => !dashed.has(id)));
+}
+
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [scenarioInfo, setScenarioInfo] = useState<ScenarioInfo | null>(null);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the trace page keeps a chosen failure scenario in
+    // the address bar.
+    const want =
+      page === "batch" && scenario !== DEFAULT_SCENARIO
+        ? `scenario=${scenario}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<PipelineAnatomy | null>(null);
@@ -101,7 +153,15 @@ export function App() {
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
   // Apply the #step=/#phase= deep-link only on the first load — a
   // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // A new scenario is a new trace, which starts from the hash's step
+  // or from zero.
+  const appliedFor = useRef<string | null>(null);
+  const loadedOnce = useRef(false);
+  // The guided tour pins steps of the default trace, so the tour page
+  // plays that one whatever the trace page has selected.
+  const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<BatchState[]>([]);
@@ -118,8 +178,12 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBatch()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchBatch(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setScenarioInfo(po.scenario ?? null);
+        traceRef.current = po.trace;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -127,14 +191,43 @@ export function App() {
         setComparison(po.comparison);
         setConfigText(po.configText);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        if (appliedFor.current !== liveScenario) {
           const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+          if (loadedOnce.current) {
+            stop();
+            setCursor(s ?? 0);
+          } else if (s !== null) {
+            setCursor(s);
+          }
+          appliedFor.current = liveScenario;
+          loadedOnce.current = true;
         }
       })
       .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, liveScenario, stop]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the default trace still plays
   }, [level]);
+
+  // The picker: a new scenario is a new trace, so playback stops and the
+  // cursor returns to the first step (the fetch effect above does both).
+  const chooseScenario = useCallback((id: string) => {
+    window.history.replaceState(
+      null,
+      "",
+      id === DEFAULT_SCENARIO
+        ? window.location.pathname + window.location.search
+        : `#scenario=${id}`,
+    );
+    appliedFor.current = null;
+    setScenario(id);
+  }, []);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -145,6 +238,17 @@ export function App() {
       .then(setTour)
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
+
+  // The other configuration's map is fetched the first time the
+  // side-by-side view opens, and again when the reading level changes.
+  const [cf, setCf] = useState<Counterfactual | null>(null);
+  const cfWanted = page === "compare" || cf !== null;
+  useEffect(() => {
+    if (!cfWanted) return;
+    fetchCounterfactual()
+      .then(setCf)
+      .catch((e) => setError(String(e)));
+  }, [level, cfWanted]);
 
   const state = trace[cursor] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
@@ -190,7 +294,17 @@ export function App() {
   // hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash());
+      const next = pageFromHash();
+      setPage(next);
+      if (next !== "batch") return;
+      const nextScenario = scenarioFromHash();
+      if (nextScenario !== scenarioRef.current) {
+        // A different trace: the fetch effect places the cursor once it
+        // has the right steps to place it in.
+        appliedFor.current = null;
+        setScenario(nextScenario);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -218,7 +332,7 @@ export function App() {
         <h1>NVIDIA Dynamo-Triton</h1>
         <nav className="nav">
           <button
-            className={page === "batch" ? "active" : ""}
+            className={page === "batch" || page === "compare" ? "active" : ""}
             onClick={() => setPage("batch")}
           >
             Dynamic batching
@@ -248,7 +362,7 @@ export function App() {
             Guided tour
           </button>
         </nav>
-        {page === "batch" && (
+        {(page === "batch" || page === "compare") && (
           <span className="sub">
             {state ? state.label : "—"}
           </span>
@@ -322,22 +436,82 @@ export function App() {
         </div>
       )}
 
-      {page === "batch" && (
+      {(page === "batch" || page === "compare") && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{scenarioInfo ? scenarioInfo.name : (intro?.title ?? "")}</h2>
+            <p>{scenarioInfo ? scenarioInfo.summary : (intro?.body ?? "")}</p>
+            {scenarioInfo && (
+              <p className="scenario-line">
+                <strong>What fails.</strong> {scenarioInfo.whatFails}{" "}
+                <strong>What still holds.</strong> {scenarioInfo.whatHolds}
+              </p>
+            )}
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="poweron-tour-link compare-toggle"
+              aria-pressed={page === "compare"}
+              onClick={() => setPage(page === "compare" ? "batch" : "compare")}
+            >
+              {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
           </div>
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {anatomy && page === "compare" && cf && (
+                <CompareView
+                  stepIndex={cursor}
+                  stepCount={trace.length}
+                  stepLabel={state?.label}
+                  note={cf.note}
+                  selected={regionId}
+                  left={{
+                    title: cf.baseTitle,
+                    regions: anatomy.regions,
+                    map: (
+                      <PipelineView
+                        anatomy={anatomy}
+                        active={ownLane(anatomy, state?.activeRegions ?? [], cf.ghostKind)}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        overlay={
+                          <DiffOutline
+                            regions={anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                  right={{
+                    title: cf.title,
+                    regions: cf.anatomy.regions,
+                    map: (
+                      <PipelineView
+                        anatomy={cf.anatomy}
+                        active={ownLane(cf.anatomy, state?.activeRegions ?? [], cf.ghostKind)}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        overlay={
+                          <DiffOutline
+                            regions={cf.anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                />
+              )}
+              {anatomy && page !== "compare" && (
                 <PipelineView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
@@ -355,6 +529,21 @@ export function App() {
                   <summary>The model configuration this trace runs</summary>
                   <pre>{configText}</pre>
                 </details>
+              )}
+              {scenarioInfo && (
+                <div className="scenario-basis">
+                  <p>
+                    <strong>What is documented and what is this twin's reading.</strong>{" "}
+                    {scenarioInfo.basis}
+                  </p>
+                  <div className="an-sources">
+                    {scenarioInfo.sources.map((src) => (
+                      <a key={src.url} href={src.url} target="_blank" rel="noreferrer">
+                        {src.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                </div>
               )}
               <TraceViz
                 viz={viz}
@@ -382,6 +571,9 @@ export function App() {
 
           <aside className="controls">
             <BatchControls
+              scenarios={scenarios}
+              scenarioId={scenario}
+              onScenario={chooseScenario}
               speed={speed}
               running={running}
               done={done}

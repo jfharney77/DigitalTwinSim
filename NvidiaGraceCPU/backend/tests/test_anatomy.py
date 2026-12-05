@@ -5,7 +5,9 @@ serves, and there is nothing drawn, or drawable, that is a DIMM slot."""
 from typing import get_args
 
 from app.anatomy import ANATOMY
+from app.engine import CF_DIMM_GB, CF_DIMM_SLOTS, simulate
 from app.models import RegionKind
+from app.scenarios import simulate_memory_fault
 
 EXPECTED_KINDS = set(get_args(RegionKind))
 NODE_HEIGHT = 46  # the node occupies the PowerEdge twins' 100 x 46 footprint
@@ -76,6 +78,36 @@ def test_there_is_no_dimm_slot_to_draw():
         assert kind not in {"dimm", "slot", "dimmslot", "socket"}
     for r in ANATOMY.regions:
         assert "dimm" not in r.id and "slot" not in r.id, r.id
+
+
+def test_the_dashed_outlines_are_the_other_designs_slots_and_not_this_nodes():
+    """The only place DIMM slots appear on the map is as kind "ghost": a
+    dashed outline of where the counterfactual node's slots would be. It says
+    it is not here, it is off the module and clear of the outline the view
+    draws around it, its numbers are the engine's, and no step of either
+    trace lights it or counts a slot."""
+    ghosts = _by_kind("ghost")
+    assert [g.id for g in ghosts] == ["ghost-ddr5-a", "ghost-ddr5-b"]
+    x0, y0, x1, y1 = _bbox(_module())
+    # NodeView pads the outline by 1.4 units (and 1.6 more above, for its
+    # caption); the ghosts sit below all of it and inside the node.
+    drawn_bottom = y1 + 1.4
+    for g in ghosts:
+        assert "not here" in g.label, g.id
+        assert not g.on_module, g.id
+        assert g.photo is None, g.id
+        assert drawn_bottom <= g.y and g.y + g.h <= NODE_HEIGHT, g.id
+        assert x0 <= g.x and g.x + g.w <= x1, g.id
+        assert "Not part of this node" in g.description
+        assert f"{CF_DIMM_SLOTS} DDR5 slots" in g.description
+        assert f"{CF_DIMM_GB} GB modules" in g.description
+        assert "illustrative" in g.description
+    assert (ghosts[0].w, ghosts[0].h, ghosts[0].y) == (ghosts[1].w, ghosts[1].h, ghosts[1].y)
+    ids = {g.id for g in ghosts}
+    for trace in (simulate(), simulate_memory_fault()):
+        for s in trace:
+            assert not ids & set(s.active_regions), s.step
+            assert s.dimm_slots == 0, s.step
 
 
 def test_all_the_memory_is_on_the_module_and_nowhere_else():
@@ -196,6 +228,7 @@ def test_expected_counts():
     for kind, n in {
         "storage": 1, "cooling": 6, "cpu": 2, "memory": 4, "c2c": 1, "riser": 2,
         "network": 1, "management": 1, "power": 2, "feed": 1, "rack": 1,
+        "ghost": 2,
     }.items():
         assert len(_by_kind(kind)) == n, kind
 

@@ -11,6 +11,9 @@ const PHASE_LABEL: Record<ModePhase, string> = {
   high: "generating, 25 W mode",
   steady: "25 W mode, thermal steady state",
   restore: "back in the 15 W mode",
+  attempt: "load refused, 15 W mode",
+  retry: "load refused, 25 W mode",
+  fallback: "a model that fits, 25 W mode",
 };
 
 function w(watts: number): string {
@@ -27,12 +30,18 @@ export function PowerCounters({
   viz,
   trace,
   stepCount,
+  failing = false,
+  note = "",
 }: {
   state: ModeState | null;
   stepIndex: number;
   viz?: Viz | null;
   trace?: readonly object[];
   stepCount: number;
+  // True on the failure scenario: the memory ledger's request rows lead.
+  failing?: boolean;
+  // The scenario's leveled note (backend/app/scenarios.py).
+  note?: string;
 }) {
   return (
     <div className="an-panel">
@@ -46,6 +55,32 @@ export function PowerCounters({
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
       </div>
+      {failing && (
+        <>
+          <div className="stat">
+            <span>model</span>
+            <span>{state && state.modelName ? state.modelName : "none yet"}</span>
+          </div>
+          <div className="stat">
+            <span>memory requested · pool</span>
+            <span className="hero">
+              {state && state.memoryRequestedGb > 0
+                ? `${state.memoryRequestedGb.toFixed(1)} of ${state.memoryTotalGb.toFixed(0)} GB`
+                : `nothing of ${state ? state.memoryTotalGb.toFixed(0) : "—"} GB`}
+            </span>
+          </div>
+          <div className="stat">
+            <span>memory short</span>
+            <span className={state && state.memoryShortGb > 0 ? "stat-bad" : ""}>
+              {state ? `${state.memoryShortGb.toFixed(1)} GB` : "—"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>loads refused</span>
+            <span>{state ? state.loadsRefused : 0}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>settings changed since boot</span>
         <span>{state ? state.settingsChanged : 0}</span>
@@ -128,6 +163,11 @@ export function PowerCounters({
           {state.socWatts} = {w(state.moduleWatts)} of{" "}
           {state.modeBudgetWatts.toFixed(0)} W (CPU, GPU, memory, rest of the
           module)
+        </div>
+      )}
+      {failing && note && (
+        <div className="mini scenario-note" style={{ marginTop: 8 }}>
+          {note}
         </div>
       )}
       <div className="mini" style={{ marginTop: 8 }}>

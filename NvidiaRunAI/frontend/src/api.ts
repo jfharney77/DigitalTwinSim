@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   PoolAnatomy,
   ScheduleResponse,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,8 +24,25 @@ export async function fetchAnatomy(): Promise<PoolAnatomy> {
   return r.json();
 }
 
-export async function fetchSchedule(): Promise<ScheduleResponse> {
-  const r = await apiFetch(url("/schedule"));
+// The traces this twin can play. The first is the happy path; it is requested
+// with no parameter, so that request is unchanged.
+export const DEFAULT_SCENARIO = "one-day";
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "non-preemptible-over-quota"];
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSchedule(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<ScheduleResponse> {
+  const which =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/schedule") + which);
   if (!r.ok) throw new Error(`schedule ${r.status}`);
   return r.json();
 }

@@ -29,6 +29,7 @@ from .models import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Alienware 39 5K OLED Inside",
@@ -39,6 +40,7 @@ app = make_app(
 def session_response() -> SessionResponse:
     return SessionResponse(
         trace=simulate(),
+        viz=VIZ,
         physical_pixels=PHYSICAL_PIXELS,
         peak_nits=PEAK_NITS,
         full_field_nits=FULL_FIELD_NITS,

@@ -53,6 +53,12 @@ ComposePhase = Literal[
     "resolve",    # the override joins the stack; the stage is recomposed
     "mute",       # the override is muted; the earlier value returns
     "update",     # the CAD tool re-exports beneath everyone; nothing breaks
+    # The broken-reference failure scenario's own steps (scenarios.py). The
+    # happy path never emits them.
+    "composed",   # four files on disk, the stage composed, nothing wrong
+    "missing",    # the referenced file is gone from where the reference points
+    "reads",      # a tool reads the stage that composed without it
+    "restored",   # the owner puts the file back; nobody else wrote anything
 ]
 
 ArcKind = Literal["local", "reference"]
@@ -212,6 +218,40 @@ class ComposeResponse(CamelModel):
     trace: list[ComposeState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
+
+
+class BrokenReferenceState(ComposeState):
+    """A step of the broken-reference failure trace: the same ledger, plus
+    what the stage could not reach."""
+
+    # References on the stage whose target file is not on disk right now.
+    # Counted by walking every reference in every staged layer.
+    unresolved_references: int = Field(ge=0)
+    # Region ids of the files those references name.
+    missing_files: list[str] = Field(default_factory=list)
+    # Prims on the composed stage. Falls when a referenced file's prims go.
+    prims_on_stage: int = Field(ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the composition, or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class BrokenReferenceResponse(CamelModel):
+    """``GET /api/compose?scenario=broken-reference``."""
+
+    scenario: ScenarioInfo
+    trace: list[BrokenReferenceState]
     viz: Viz | None = None
 
 

@@ -232,6 +232,49 @@ class PowerPathResponse(CamelModel):
     intro: str = ""
 
 
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the energisation or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class RectifierTripState(PowerPathState):
+    """One step of the rectifier-trips trace: a power-path state plus what
+    the trip adds. Its phases are the scenario's own."""
+
+    phase: str  # type: ignore[assignment]
+    # Regions running short at this step: drawn in the error colour.
+    failed_regions: list[str] = Field(default_factory=list)
+    rectifier_modules_total: int = Field(ge=1)
+    rectifier_modules_online: int = Field(ge=0)
+    # Busbar power the modules still online can carry.
+    rectifier_capacity_watts: int = Field(ge=0)
+    # Power the DC-bus storage is supplying at the rack's input. A source
+    # row of the ledger beside the grid.
+    storage_watts: int = Field(ge=0)
+    # grid + storage: everything entering the path.
+    supply_watts: int = Field(ge=0)
+    # supply - delivered - loss. Exists to be zero.
+    ledger_gap_watts: int = Field(ge=0, le=0)
+    # How far delivered power is below the full-load figure.
+    delivered_shortfall_watts: int = Field(ge=0)
+
+
+class ScenarioPowerPathResponse(PowerPathResponse):
+    """``GET /api/powerpath?scenario=<id>``: the same shape, plus which
+    scenario, with the failure states."""
+
+    scenario: ScenarioInfo
+    trace: list[RectifierTripState]  # type: ignore[assignment]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

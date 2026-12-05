@@ -8,6 +8,8 @@ import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -78,6 +80,7 @@ export function App() {
   );
   const [budget, setBudget] = useState({ full: 70, ceiling: 5 });
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -112,6 +115,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setBudget({ full: po.batteryWhFull, ceiling: po.lightPackageCeilingWatts });
         if (!hashApplied.current) {
@@ -336,6 +340,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch P-cores awake: it reads zero through the idle desktop,

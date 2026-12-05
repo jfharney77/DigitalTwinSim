@@ -66,7 +66,12 @@ export type ComposePhase =
   | "override"
   | "resolve"
   | "mute"
-  | "update";
+  | "update"
+  // The broken-reference failure scenario's own steps.
+  | "composed"
+  | "missing"
+  | "reads"
+  | "restored";
 
 export interface Opinion {
   layer: string;
@@ -110,11 +115,28 @@ export interface ComposeState {
   exportsToUsd: number;
   elapsedMinutes: number;
   cycleCost: number;
+  // Only on the broken-reference failure trace.
+  unresolvedReferences?: number;
+  missingFiles?: string[];
+  primsOnStage?: number;
 }
 
 export interface ComposeResponse {
   trace: ComposeState[];
   viz?: Viz | null;
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
+}
+
+// One trace this twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: SourceLink[];
 }
 
 export interface CatalogOption {

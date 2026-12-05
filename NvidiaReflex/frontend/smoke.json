@@ -28,7 +28,7 @@
         ".phase"
       ],
       "text": [
-        "The hand-off — no queue to wait in",
+        "The hand-off \u2014 no queue to wait in",
         "The click's ledger"
       ],
       "play": {
@@ -45,7 +45,7 @@
         ".phase"
       ],
       "text": [
-        "Photons — the ledger closes at 25 ms"
+        "Photons \u2014 the ledger closes at 25 ms"
       ]
     },
     {
@@ -56,8 +56,47 @@
         ".phase"
       ],
       "text": [
-        "Reflex 2 Frame Warp — announced, not released"
+        "Reflex 2 Frame Warp \u2014 announced, not released"
       ]
+    },
+    {
+      "hash": "#scenario=cpu-bound",
+      "name": "scenario-cpu-bound",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-basis"
+      ],
+      "text": [
+        "CPU-bound game",
+        "A CPU-bound game, before the click",
+        "1 / 10",
+        "Documented"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=cpu-bound&phase=queue",
+      "name": "scenario-cpu-bound-queue",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "7 / 10",
+        "The hand-off, and there was never a queue"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -65,7 +104,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Reflex · click to photons",
+        "NVIDIA Reflex \u00b7 click to photons",
         "Sources"
       ]
     },
@@ -113,7 +152,7 @@
       ],
       "text": [
         "The render queue is deleted",
-        "The hand-off — no queue to wait in"
+        "The hand-off \u2014 no queue to wait in"
       ],
       "play": {
         "click": "button:text-is('Previous')",
@@ -125,8 +164,15 @@
       "hash": "#tour/ten-milliseconds-remain",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

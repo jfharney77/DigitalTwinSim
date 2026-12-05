@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DayResponse, LaptopAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell XPS 14 Inside",
@@ -29,7 +30,7 @@ def get_anatomy(level: int = Level) -> LaptopAnatomy:
 def get_day(level: int = Level) -> DayResponse:
     return leveled(
         DayResponse(
-            trace=simulate(),
+            viz=VIZ, trace=simulate(),
             battery_wh_full=BATTERY_WH_FULL,
             light_package_ceiling_watts=LIGHT_PACKAGE_CEILING_W,
             intro_title=DAY_INTRO_TITLE,

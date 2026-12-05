@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   SliceResponse,
   GpuAnatomy,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,8 +24,25 @@ export async function fetchAnatomy(): Promise<GpuAnatomy> {
   return r.json();
 }
 
-export async function fetchSlice(): Promise<SliceResponse> {
-  const r = await apiFetch(url("/slice"));
+// The traces this twin can play. The first is the happy path; it is requested
+// with no parameter, so that request is unchanged.
+export const DEFAULT_SCENARIO = "slice-and-fault";
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "uncontained-memory-error"];
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSlice(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<SliceResponse> {
+  const which =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/slice") + which);
   if (!r.ok) throw new Error(`slice ${r.status}`);
   return r.json();
 }

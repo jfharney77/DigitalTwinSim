@@ -13,6 +13,7 @@ from .engine import layouts, simulate
 from .leveling import leveled, leveled_all
 from .models import AirflowResponse, CatalogCategory, TowerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -31,6 +32,7 @@ def get_airflow(level: int = Level) -> AirflowResponse:
     return leveled(
         AirflowResponse(
             trace=simulate(),
+            viz=VIZ,
             layouts=layouts(),
             intro_title=AIRFLOW_INTRO_TITLE,
             intro=AIRFLOW_INTRO,

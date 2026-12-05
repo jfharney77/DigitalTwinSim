@@ -39,6 +39,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "node",          # a PowerScale node: compute + memory + network + drives
@@ -161,6 +162,9 @@ class NamespaceState(CamelModel):
 
 class NamespaceResponse(CamelModel):
     trace: list[NamespaceState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

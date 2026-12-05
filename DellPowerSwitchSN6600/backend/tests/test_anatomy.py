@@ -163,3 +163,47 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "regions" in data and "description" in data["regions"][0]
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """The moving markers follow data: the rate behind each path is a trace
+    field that exists, is a number, never goes negative, is above zero
+    somewhere and is zero somewhere (so the no-flow drawing is reachable)."""
+    from app.anatomy import ANATOMY
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert ANATOMY.flow_paths
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    for path in ANATOMY.flow_paths:
+        assert min(getattr(s, path.rate_field) for s in trace) == 0, path.id
+        assert path.rate_key in trace[0].model_dump(by_alias=True), path.id
+
+
+def test_no_flow_path_runs_through_the_middle_of_a_region_it_crosses():
+    """A region's label is drawn at its centre. No path segment may pass
+    within the middle third of a region's height and width at once, so a
+    moving marker never sits on a label."""
+    from app.anatomy import ANATOMY
+
+    def crosses(a, b, r):
+        cx0, cx1 = r.x + r.w / 3, r.x + 2 * r.w / 3
+        cy0, cy1 = r.y + r.h / 3, r.y + 2 * r.h / 3
+        for i in range(21):
+            t = i / 20
+            x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            if cx0 < x < cx1 and cy0 < y < cy1:
+                return True
+        return False
+
+    # Regions that only frame other regions and carry no centred label.
+    frames: set[str] = set()
+    for path in ANATOMY.flow_paths:
+        for a, b in zip(path.points, path.points[1:]):
+            for r in ANATOMY.regions:
+                if r.id in frames:
+                    continue
+                assert not crosses(a, b, r), (path.id, r.id)

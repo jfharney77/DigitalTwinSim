@@ -14,6 +14,8 @@ import { FirstRunControls } from "./components/FirstRunControls";
 import { FirstRunCounters, clockLabel } from "./components/FirstRunCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -108,6 +110,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<ClusterAnatomy | null>(null);
   const [trace, setTrace] = useState<FirstRunState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const scenarioRef = useRef(scenario);
@@ -155,6 +158,7 @@ export function App() {
         setError(null);
         setAnatomy(an);
         setTrace(fr.trace);
+        setViz(fr.viz ?? null);
         setScenarios(sc);
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -489,6 +493,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               {isFailure ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step.

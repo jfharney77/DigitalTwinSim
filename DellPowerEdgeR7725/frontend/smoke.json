@@ -6,7 +6,9 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line"
       ],
       "text": [
         "Telemetry",

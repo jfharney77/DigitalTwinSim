@@ -63,7 +63,8 @@
    "Also read as raw Markdown (docs/user_guide/batcher.md, server main); the two agree"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/overflow.py"
   ]
  },
  {
@@ -95,7 +96,8 @@
    "max_batch_size: 'This can only decrease what is allowed by the model itself. A max_batch_size value of 0 indicates that batching is not allowed for the model'"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/overflow.py"
   ]
  },
  {

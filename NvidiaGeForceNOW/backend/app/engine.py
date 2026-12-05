@@ -53,6 +53,10 @@ from .models import Arithmetic, StreamState
 FPS = 120
 MODE_4K = (3840, 2160)
 MODE_1080P = (1920, 1080)
+#: The lowest mode NVIDIA lists a connection speed for (15 Mbit/s for 720p
+#: at 60 fps). Only the failure scenario in ``scenarios.py`` reaches it.
+MODE_720P = (1280, 720)
+FPS_FLOOR = 60
 #: Uncompressed colour depth used for the raw side of the bit ledger.
 BITS_PER_PIXEL = 24
 
@@ -83,7 +87,7 @@ INPUT_US = 1_000
 RENDER_US = 7_000
 DISPLAY_US = 5_000
 #: Encode and decode time per frame, by mode. Illustrative.
-CODEC_US = {MODE_4K: 3_000, MODE_1080P: 2_000}
+CODEC_US = {MODE_4K: 3_000, MODE_1080P: 2_000, MODE_720P: 1_500}
 
 #: How long a frame may wait in the bottleneck queue before it misses its
 #: display slot: the receiver's jitter buffer, about two frames at 120 fps.
@@ -163,6 +167,7 @@ def stage_ledger(
     capacity_bps: int = CAPACITY_GOOD,
     propagation_us: int = PROPAGATION_US,
     queue_us: int = 0,
+    fps: int = FPS,
 ) -> dict[str, int]:
     """The seven stages of one streamed round trip, in microseconds.
 
@@ -175,7 +180,7 @@ def stage_ledger(
         "render": RENDER_US,
         "encode": CODEC_US[mode],
         "downlink": propagation_us
-        + transit_us(frame_bits(bitrate_bps, FPS), capacity_bps)
+        + transit_us(frame_bits(bitrate_bps, fps), capacity_bps)
         + queue_us,
         "decode": CODEC_US[mode],
         "display": DISPLAY_US,
@@ -218,6 +223,36 @@ def run_queue(
         backlog_bits = max(0, backlog_bits + bits - drain_per_frame)
         peak = max(peak, backlog_bits)
     return {"late": late, "backlog": backlog_bits, "peak": peak}
+
+
+def run_queue_dropping(
+    frames: list[int],
+    capacity_bps: int,
+    fps: int = FPS,
+    slack_us: int = SLACK_US,
+    backlog_bits: int = 0,
+) -> dict[str, int]:
+    """The same bottleneck with a sender that has no smaller frame to offer.
+
+    A frame that would be late (the bits queued ahead of it take longer
+    than ``slack_us`` to drain) is not sent at all: it is dropped at the
+    sender and counted. Every frame that is sent therefore arrives inside
+    its deadline. Returns the number sent, the number dropped, the backlog
+    left and the largest backlog seen. ``sent + dropped == len(frames)``.
+    """
+    drain_per_frame = capacity_bps // fps
+    sent = 0
+    dropped = 0
+    peak = backlog_bits
+    for bits in frames:
+        if backlog_bits * 1_000_000 > slack_us * capacity_bps:
+            dropped += 1
+            bits = 0
+        else:
+            sent += 1
+        backlog_bits = max(0, backlog_bits + bits - drain_per_frame)
+        peak = max(peak, backlog_bits)
+    return {"sent": sent, "dropped": dropped, "backlog": backlog_bits, "peak": peak}
 
 
 def arithmetic() -> Arithmetic:
@@ -1071,24 +1106,49 @@ def _steps() -> list[dict]:
 
 def simulate() -> list[StreamState]:
     """The stream as pure data, with every ledger run over it."""
+    return run(_steps())
+
+
+def run(steps: list[dict]) -> list[StreamState]:
+    """Run every ledger over a list of moments (see :func:`_steps`).
+
+    Two optional keys exist for the failure scenario and are absent from
+    every step of the happy path: ``fps`` (the step's frame rate, default
+    :data:`FPS`) and ``drop`` (the sender drops a frame that would be late
+    instead of queueing it).
+    """
     states: list[StreamState] = []
     on_device_gb = 0.0
     in_cloud_gb = 0.0
     frames_sent = 0
     late = 0
+    dropped = 0
     backlog = 0
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(steps):
         data = data_ledger(s["placements"])
         power = power_ledger(s["loads"])
         on_device_gb += data["device"]
         in_cloud_gb += data["cloud"]
 
         mode = s["mode"]
+        fps = s.get("fps", FPS)
         queue_us = 0
-        if s["frames"]:
-            queue = run_queue(
-                [frame_bits(s["bitrate"], FPS)] * s["frames"],
+        if s["frames"] and s.get("drop"):
+            queue = run_queue_dropping(
+                [frame_bits(s["bitrate"], fps)] * s["frames"],
                 s["capacity"],
+                fps=fps,
+                backlog_bits=backlog,
+            )
+            backlog = queue["backlog"]
+            dropped += queue["dropped"]
+            frames_sent += queue["sent"]
+            queue_us = transit_us(backlog, s["capacity"])
+        elif s["frames"]:
+            queue = run_queue(
+                [frame_bits(s["bitrate"], fps)] * s["frames"],
+                s["capacity"],
+                fps=fps,
                 backlog_bits=backlog,
             )
             backlog = queue["backlog"]
@@ -1098,11 +1158,13 @@ def simulate() -> list[StreamState]:
 
         spent = dict.fromkeys(STAGES, 0)
         if s["reached"]:
-            ledger = stage_ledger(mode, s["bitrate"], s["capacity"], queue_us=queue_us)
+            ledger = stage_ledger(
+                mode, s["bitrate"], s["capacity"], queue_us=queue_us, fps=fps
+            )
             for stage in STAGES[: s["reached"]]:
                 spent[stage] = ledger[stage]
 
-        raw = raw_bps(mode, FPS) if mode else 0
+        raw = raw_bps(mode, fps) if mode else 0
         states.append(
             StreamState(
                 step=i,
@@ -1113,7 +1175,7 @@ def simulate() -> list[StreamState]:
                 session_status=s["status"],
                 stream_width=mode[0] if mode else 0,
                 stream_height=mode[1] if mode else 0,
-                stream_fps=FPS if mode else 0,
+                stream_fps=fps if mode else 0,
                 input_us=spent["input"],
                 uplink_us=spent["uplink"],
                 render_us=spent["render"],
@@ -1131,6 +1193,7 @@ def simulate() -> list[StreamState]:
                 input_up_kbps=s["input"],
                 frames_sent=frames_sent,
                 frames_past_deadline=late,
+                frames_dropped=dropped,
                 game_data_on_device_gb=round(on_device_gb, 3),
                 game_data_in_cloud_gb=round(in_cloud_gb, 3),
                 render_watts_at_device=round(power["device"], 1),

@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PairAnatomy, PairResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Pro Max with GB10 Inside",
@@ -31,6 +32,7 @@ def get_pair(level: int = Level) -> PairResponse:
     return leveled(
         PairResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=PAIR_INTRO_TITLE,
             intro=PAIR_INTRO,
         ),

@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the PowerScale Cybersecurity Suite visualizer. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -99,6 +100,7 @@ export interface IncidentState {
 
 export interface IncidentResponse {
   trace: IncidentState[];
+  viz?: Viz | null;
   // Which identity reaches which shares (backend/app/engine.py ACCESS).
   access: Record<string, string[]>;
   compromisedUser: string;

@@ -328,6 +328,36 @@ ANATOMY = DeskAnatomy(
 
 
 # The trace page's landing prose, leveled like everything else.
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The GPU's reads of the weights that live in LPDDR5X: out of the CPU-side
+# memory, through the NVLink-C2C link, into the GPU. One path, the same
+# polyline the map already draws dashed on those steps, and its rate is the
+# trace's ``c2c_gbps``: zero until the first token is computed.
+from twinkit.flow import FlowPath  # noqa: E402
+
+
+def _centre(region) -> tuple[float, float]:
+    return (region.x + region.w / 2, region.y + region.h / 2)
+
+
+def _flow_paths() -> list[FlowPath]:
+    by_kind = {r.kind: r for r in ANATOMY.regions}
+    mem, link, gpu = (_centre(by_kind[k]) for k in ("cpumemory", "c2c", "gpu"))
+    return [
+        FlowPath(
+            id="c2c-loads",
+            kind="data",
+            label="GPU reads of weights held in LPDDR5X, over NVLink-C2C",
+            points=[mem, (link[0], mem[1]), link, gpu],
+            rate_field="c2c_gbps",
+            rate_key="c2cGbps",
+            unit="GB/s",
+        )
+    ]
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})
+
 INFERENCE_INTRO_TITLE = L(
     novice="What happens when this workstation runs a model bigger than its AI chip's memory",
     plain="Running a model bigger than the GPU's memory, with nothing copied",

@@ -29,6 +29,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "blueprint",    # a fabric design: built in by Dell, or a user's copy of one
@@ -226,6 +227,9 @@ class IntentInfo(CamelModel):
 
 class IntentResponse(CamelModel):
     trace: list[IntentState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     intent: IntentInfo
     # The trace page's landing prose, leveled like every other block of text
     # in the app (authored in ``anatomy.py``).

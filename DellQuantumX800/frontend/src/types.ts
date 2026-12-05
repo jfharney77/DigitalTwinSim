@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the Quantum-X800 visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -51,6 +52,8 @@ export interface FabricAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where traffic travels on the map (backend twinkit.flow).
+  flowPaths?: FlowPathData[];
 }
 
 export type FabricPhase =
@@ -82,6 +85,8 @@ export interface FabricState {
 
 export interface FabricResponse {
   trace: FabricState[];
+  // Optional drawing declarations (backend/app/viz.py).
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

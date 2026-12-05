@@ -14,6 +14,8 @@ import { PipelineControls } from "./components/PipelineControls";
 import { PipelineCounters } from "./components/PipelineCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -136,6 +138,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<PlatformMap | null>(null);
   const [trace, setTrace] = useState<PipelineState[]>([]);
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -171,6 +174,7 @@ export function App() {
         if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setScenarios(sc);
         if (!hashApplied.current) {
           // First load, or a scenario change: the cursor starts where the hash
@@ -438,6 +442,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 {failing &&
                   "Blocks outlined in red are blocked or starved at this step; the break itself, marked with a cross, is the company's proxy between the gateway and the cloud. "}

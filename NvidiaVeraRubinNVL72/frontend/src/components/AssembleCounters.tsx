@@ -15,7 +15,17 @@ const PHASE_LABEL: Record<AssemblePhase, string> = {
   fault: "module fault",
   service: "module pulled",
   returned: "back in service",
+  "check-fails": "mate check fails",
+  held: "held on the bench",
+  reseat: "reseating the module",
+  retest: "verifying every mate again",
 };
+
+const CHECK_LABEL = {
+  "not-run": "not run yet",
+  failed: "failed",
+  passed: "passed",
+} as const;
 
 // Seconds as a reader would say them; the engine's values are whole seconds.
 function fmt(seconds: number): string {
@@ -70,6 +80,31 @@ export function AssembleCounters({
         <span>blind mates inside the tray</span>
         <span>{state ? `${state.internalMates} / 16` : "0 / 16"}</span>
       </div>
+      {state?.mateCheck !== undefined && (
+        <>
+          <div className="stat">
+            <span>mate check</span>
+            <span className={state.mateCheck === "failed" ? "cf-bad" : ""}>
+              {CHECK_LABEL[state.mateCheck]}
+              {state.checksRun
+                ? ` · ${state.modulesDetected} / ${state.modulesExpected} modules, ${state.matesVerified} / ${state.matesExpected} mates`
+                : ""}
+            </span>
+          </div>
+          <div className="stat">
+            <span>modules not seated</span>
+            <span className={state.modulesNotSeated?.length ? "cf-bad" : ""}>
+              {state.modulesNotSeated?.length
+                ? state.modulesNotSeated.join(", ")
+                : "none"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>main power to the modules</span>
+            <span>{state.mainPowerApplied ? "sequenced" : "held off"}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>hoses inside the tray</span>
         <span>{state ? state.internalHosesInTray : 0}</span>

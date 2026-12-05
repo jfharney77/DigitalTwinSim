@@ -59,3 +59,12 @@ How sources were read:
 - Whether the Uber, Lucid and Nuro test vehicle is a Hyperion build, and whether the Munich programme started.
 - Counterpoint Research and eeNews Europe (search excerpts, as before).
 - Everything about the handover mechanism remains the twin's model. No NVIDIA document read describes arbitration, a primary and a standby, handover timing, sensor fan-out or power topology. DriveOS safety manuals are behind NVIDIA's developer programme and were not read.
+
+## Failure scenario `both-computers-fault` (added 2026-12-04)
+
+No source was fetched for this pass, and none read earlier describes a fault
+in both computers. The scenario is illustrative throughout and says so in its
+own copy: the 60 ms between the faults, the 200 ms hold, the in-lane stop by
+the vehicle maker's brake controller, the 4 m/s2 deceleration and the
+distances. It cites only the safety report (the minimal-risk goal) and the
+product page (two computers).

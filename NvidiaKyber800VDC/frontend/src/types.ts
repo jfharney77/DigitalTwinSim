@@ -97,6 +97,15 @@ export type PowerPathPhase =
 
 export interface PowerPathState {
   step: number;
+  // Failure scenario only (rectifier-trips).
+  failedRegions?: string[];
+  rectifierModulesTotal?: number;
+  rectifierModulesOnline?: number;
+  rectifierCapacityWatts?: number;
+  storageWatts?: number;
+  supplyWatts?: number;
+  ledgerGapWatts?: number;
+  deliveredShortfallWatts?: number;
   phase: PowerPathPhase;
   label: string;
   description: string;
@@ -139,7 +148,20 @@ export interface Arithmetic {
   cfEndToEndPercent: number;
 }
 
+// One trace the twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: { label: string; url: string }[];
+}
+
 export interface PowerPathResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: PowerPathState[];
   viz?: Viz | null;
   ledger: LedgerRow[];

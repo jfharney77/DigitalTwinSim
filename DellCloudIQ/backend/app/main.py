@@ -24,6 +24,7 @@ from .models import (
 from .scenarios import HEALTHY, SCENARIOS, simulate_scenario
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="CloudIQ Inside",
@@ -44,12 +45,12 @@ def get_pipeline(
     """The trace. Without ``?scenario=`` this is the healthy pipeline, exactly
     as before; a failure scenario id returns that scenario's trace instead."""
     if scenario == HEALTHY:
-        return leveled(PipelineResponse(trace=simulate()), level)
+        return leveled(PipelineResponse(viz=VIZ, trace=simulate()), level)
     try:
         trace = simulate_scenario(scenario)
     except KeyError:
         raise HTTPException(404, f"unknown scenario {scenario!r}") from None
-    return leveled(PipelineResponse(trace=trace, scenario=scenario), level)
+    return leveled(PipelineResponse(viz=VIZ, trace=trace, scenario=scenario), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

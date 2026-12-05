@@ -110,3 +110,7 @@ that V-SYNC on blocks the GPU on the flip.
 - VESA and HDMI pages were read through a summarising fetch.
 - Whether any Pulsar monitor beyond the first four has shipped: none was
   found in searches on 27 November 2026, which is not proof of absence.
+
+## Addendum, 4 December 2026: the `below-the-floor` failure scenario
+
+No new source was read. The scenario cites two sources already verified above (PC Perspective 2015; TFTCentral's ASUS review) and adds no claim beyond them: re-scanning below the minimum is documented; the 48 Hz floor, the frame times and the placement rule are the twin's and are labelled so in the scenario's `basis`, shown in the UI.

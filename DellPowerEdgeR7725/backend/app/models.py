@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "numanode",    # what the operating system sees: one NUMA node per band
@@ -149,6 +150,9 @@ class MemoryState(CamelModel):
 
 class MemoryResponse(CamelModel):
     trace: list[MemoryState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The trace page's landing prose, leveled like every other block of text
     # (authored in ``anatomy.py``).
     intro_title: str = ""

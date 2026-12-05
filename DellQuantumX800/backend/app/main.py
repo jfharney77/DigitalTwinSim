@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Quantum-X800 InfiniBand Inside",
@@ -28,7 +29,7 @@ def get_anatomy(level: int = Level) -> FabricAnatomy:
 
 @app.get("/api/fabric", response_model=FabricResponse)
 def get_fabric(level: int = Level) -> FabricResponse:
-    return leveled(FabricResponse(trace=simulate()), level)
+    return leveled(FabricResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

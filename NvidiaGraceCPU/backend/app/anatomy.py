@@ -19,10 +19,16 @@ module (``on_module``), directly beside its own processor with nothing in
 between; the module's outline contains only processors, memory and the link
 between the processors; nothing else on the map is memory; and there is no
 region, and no region kind, for a DIMM slot.
+
+Two regions of kind ``ghost`` sit in the strip below the module. They are
+the dashed outline of where the counterfactual node's DIMM slots would be,
+labelled as not here and never lit by the trace. The side-by-side view
+(``counterfactual.py``) draws that other node by promoting them.
 """
 
 from __future__ import annotations
 
+from .engine import CF_DIMM_GB, CF_DIMM_SLOTS, CPUS_PER_MODULE, MEMORY_GB
 from .leveling import L
 from .models import NodeAnatomy, NodeRegion, Photo, SourceLink, Stat
 
@@ -114,6 +120,21 @@ _CPU_DESC = (
     "At full load the trace charges both processors 468 W together, which "
     "is NVIDIA's 500 W module figure less the memory watts NVIDIA quotes; "
     "the subtraction is this twin's."
+)
+
+# The counterfactual's slots, split evenly between the two processors.
+CF_SLOTS_PER_CPU = CF_DIMM_SLOTS // CPUS_PER_MODULE
+
+_GHOST_DESC = (
+    "Not part of this node. The dashed outline marks where memory slots "
+    "would sit if the same node kept its memory in DIMMs: the twin's "
+    f"counterfactual needs {CF_DIMM_SLOTS} DDR5 slots, {CF_SLOTS_PER_CPU} for "
+    f"each processor, to reach the same bandwidth, holding {MEMORY_GB} GB as "
+    f"{CF_DIMM_GB} GB modules. On the Grace module that memory is the "
+    "LPDDR5X beside each processor, so this node has no slot here and the "
+    "trace never lights this outline. The slot count is this twin's "
+    "arithmetic, and the position is illustrative. Open the side-by-side "
+    "view to see the other node drawn."
 )
 
 ANATOMY = NodeAnatomy(
@@ -304,6 +325,16 @@ ANATOMY = NodeAnatomy(
         NodeRegion(
             id="mem-b-2", kind="memory", label="LPDDR5X",
             x=51, y=27, w=9, h=14, on_module=True, description=_MEM_DESC,
+        ),
+        # Where the counterfactual node's slots would be: outside the module,
+        # in the strip below it, one outline for each processor's share.
+        NodeRegion(
+            id="ghost-ddr5-a", kind="ghost", label="DIMM slots · not here",
+            x=20, y=42.5, w=19, h=3.5, description=_GHOST_DESC,
+        ),
+        NodeRegion(
+            id="ghost-ddr5-b", kind="ghost", label="DIMM slots · not here",
+            x=41, y=42.5, w=19, h=3.5, description=_GHOST_DESC,
         ),
         NodeRegion(
             id="psu-1", kind="power", label="PSU 1",

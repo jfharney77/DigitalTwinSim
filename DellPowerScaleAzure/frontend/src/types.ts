@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the Dell PowerScale for Microsoft Azure twin. These mirror
 // the pydantic models in backend/app/models.py, which serialize
 // snake_case → camelCase.
@@ -57,6 +58,8 @@ export interface ClusterAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where replicated data travels on the map (backend twinkit.flow).
+  flowPaths?: FlowPathData[];
 }
 
 export type ExtendPhase =
@@ -114,6 +117,8 @@ export interface Arithmetic {
 export interface ExtendResponse {
   trace: ExtendState[];
   arithmetic: Arithmetic | null;
+  // Optional drawing declarations (backend/app/viz.py).
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

@@ -35,6 +35,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "materials",    # the material pool: recycled cobalt, copper, steel, plastics — plus virgin
@@ -169,6 +170,9 @@ class MaterialState(CamelModel):
 
 class MaterialResponse(CamelModel):
     trace: list[MaterialState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

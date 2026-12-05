@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the XE8812 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -56,6 +57,8 @@ export interface RackAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where coolant or air travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
 }
 
 export type PowerOnPhase =
@@ -92,6 +95,7 @@ export interface PowerOnState {
 
 export interface PowerOnResponse {
   trace: PowerOnState[];
+  viz?: Viz | null;
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

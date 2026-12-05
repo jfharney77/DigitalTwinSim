@@ -25,6 +25,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
 
@@ -114,6 +115,9 @@ class PathAnatomy(CamelModel):
     height: float
     regions: list[PathRegion]
     paths: list[DataPath]
+    # Where the payload moves on the map and which trace field says how
+    # fast (twinkit.flow); drawn by the shared FlowLayer.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
     stats: list[Stat]
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
@@ -188,6 +192,42 @@ class TransferResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the transfer or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class RefusedTransferState(TransferState):
+    """One step of the registration-fails trace: a transfer state plus what
+    the refusal adds."""
+
+    # Regions the adapter was refused: drawn in the error colour.
+    failed_regions: list[str] = Field(default_factory=list)
+    registration_refused: bool = False
+    # What the application asked to pin, and what the GPU would allow.
+    requested_gb: int = Field(ge=0)
+    pinnable_gb: int = Field(ge=0)
+    # Times the payload was moved by another path without the application
+    # choosing it. Exists to be zero.
+    silent_fallbacks: int = Field(ge=0, le=0)
+
+
+class ScenarioTransferResponse(TransferResponse):
+    """``GET /api/transfer?scenario=<id>``: the same shape, plus which
+    scenario, with the failure states."""
+
+    scenario: ScenarioInfo
+    trace: list[RefusedTransferState]  # type: ignore[assignment]
 
 
 class CatalogOption(CamelModel):

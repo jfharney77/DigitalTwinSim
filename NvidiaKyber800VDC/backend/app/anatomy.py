@@ -521,6 +521,19 @@ def _route(ids: list[str]) -> list[tuple[float, float]]:
     return [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
 
 
+def _down_the_edge(ids: list[str], inset: float = 0.8) -> list[tuple[float, float]]:
+    """From the first block's centre out to just inside the blocks' shared
+    right edge, then straight down to the last block's centre line. The
+    regulator's label fills its block's width on its centre line, so a
+    route through the centres would run the markers over it; the edge is
+    clear of every label in the column."""
+    blocks = [_R[i] for i in ids]
+    first, last = blocks[0], blocks[-1]
+    edge = min(b.x + b.w for b in blocks) - inset
+    y0, y1 = first.y + first.h / 2, last.y + last.h / 2
+    return [(first.x + first.w / 2, y0), (edge, y0), (edge, y1)]
+
+
 _PATH = ANATOMY.power_path
 _FEED, _DCDC = _PATH.index("rack-feed"), _PATH.index("dcdc")
 
@@ -535,6 +548,6 @@ ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
     ),
     FlowPath(
         id="to-the-gpus", kind="power", label="Delivered to the GPUs",
-        rate_field="delivered_watts", unit="W", points=_route(_PATH[_DCDC:]),
+        rate_field="delivered_watts", unit="W", points=_down_the_edge(_PATH[_DCDC:]),
     ),
 ]})

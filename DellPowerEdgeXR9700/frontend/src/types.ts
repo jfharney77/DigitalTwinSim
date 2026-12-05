@@ -1,3 +1,5 @@
+import type { FlowPathData } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the XR9700 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -55,6 +57,8 @@ export interface BoxAnatomy {
   width: number;
   height: number;
   regions: BoxRegion[];
+  // Where coolant, power or data travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
   stats: Stat[];
   sources: SourceLink[];
   overview: string;
@@ -97,6 +101,7 @@ export interface PowerOnState {
 
 export interface PowerOnResponse {
   trace: PowerOnState[];
+  viz?: Viz | null;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

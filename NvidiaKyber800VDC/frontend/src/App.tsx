@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchPowerPath, fetchTour, fetchCounterfactual } from "./api";
+import { DEFAULT_SCENARIO, SCENARIO_IDS, fetchAnatomy, fetchPowerPath, fetchScenarios, fetchTour, fetchCounterfactual } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -17,6 +17,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import type { ScenarioInfo } from "./types";
 import type {
   Arithmetic,
   LedgerRow,
@@ -54,16 +55,30 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// Deep links on the trace page, alone or joined with "&":
+//   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+function scenarioFromHash(): string {
+  const s = hashParams().scenario;
+  return s && SCENARIO_IDS.includes(s) ? s : DEFAULT_SCENARIO;
+}
+
+// Where playback starts: both fall through pageFromHash() and land on the
+// default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -72,16 +87,27 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [scenarioInfo, setScenarioInfo] = useState<ScenarioInfo | null>(null);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the trace page keeps a chosen failure scenario in the
+    // address, so the link can be shared.
+    const want =
+      page === "poweron" && scenario !== DEFAULT_SCENARIO
+        ? `scenario=${scenario}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<PathAnatomy | null>(null);
@@ -107,9 +133,12 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep link once per scenario: a reading-level
+  // refetch must not yank the cursor back, but a new scenario is a new trace
+  // and starts from its own first step. The tour and every other page read
+  // the happy path.
+  const appliedFor = useRef<string | null>(null);
+  const liveScenario = page === "poweron" ? scenario : DEFAULT_SCENARIO;
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<PowerPathState[]>([]);
@@ -126,7 +155,7 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerPath()])
+    Promise.all([fetchAnatomy(), fetchPowerPath(liveScenario)])
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
@@ -137,13 +166,22 @@ export function App() {
           cfLedger: po.cfLedger,
           arithmetic: po.arithmetic,
         });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        setScenarioInfo(po.scenario ?? null);
+        if (appliedFor.current !== liveScenario) {
+          const first = appliedFor.current === null;
+          appliedFor.current = liveScenario;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
+          else if (!first) setCursor(0);
         }
       })
       .catch((e) => setError(String(e)));
+  }, [level, liveScenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the happy path still plays
   }, [level]);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -213,6 +251,13 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const nextScenario = scenarioFromHash();
+      if (nextScenario !== scenarioRef.current) {
+        // A new trace: the fetch effect places the cursor when it arrives.
+        stop();
+        setScenario(nextScenario);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -230,6 +275,21 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  // The picker: a new scenario is a new trace, so playback stops and the
+  // address changes to a link that reopens it.
+  const chooseScenario = (id: string) => {
+    stop();
+    window.history.replaceState(
+      null,
+      "",
+      id === DEFAULT_SCENARIO
+        ? window.location.pathname + window.location.search
+        : `#scenario=${id}`,
+    );
+    setScenario(id);
+  };
+  const failing = page === "poweron" ? scenarioInfo : null;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -349,8 +409,26 @@ export function App() {
       {(page === "poweron" || page === "compare") && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{failing ? failing.name : (intro?.title ?? "")}</h2>
+            <p>{failing ? failing.summary : (intro?.body ?? "")}</p>
+            {failing && (
+              <p className="scenario-basis">{failing.basis}</p>
+            )}
+            {scenarios.length > 1 && (
+              <label className="field scenario-pick">
+                Scenario
+                <select
+                  value={scenario}
+                  onChange={(event) => chooseScenario(event.target.value)}
+                >
+                  {scenarios.map((sc) => (
+                    <option key={sc.id} value={sc.id}>
+                      {sc.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -420,6 +498,7 @@ export function App() {
                 <PathView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
+                  failed={new Set(state?.failedRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
                   overlay={

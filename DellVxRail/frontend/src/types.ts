@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the VxRail visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -111,6 +112,7 @@ export interface ScenarioInfo {
 
 export interface FirstRunResponse {
   trace: FirstRunState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

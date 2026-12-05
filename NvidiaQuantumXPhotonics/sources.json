@@ -77,6 +77,17 @@
   ]
  },
  {
+  "url": "https://networking-docs.nvidia.com/xdrswitcheshw/1.6/",
+  "label": null,
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://networking-docs.nvidia.com/xdrswitcheshw/1.6/els-replacement-procedure-for-q3450-ld-systems",
   "label": "Same manual — ELS Replacement Procedure for Q3450-LD Systems (extraction tool, connector inspection and cleaning, 30-minute limit)",
   "publisher": "networking-docs.nvidia.com",
@@ -84,7 +95,8 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -95,7 +107,8 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {

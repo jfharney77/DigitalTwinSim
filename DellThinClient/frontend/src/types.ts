@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the thin-client visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -109,6 +110,8 @@ export interface SessionResponse {
   // Leveled landing prose for the session page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Optional drawing declarations (backend/app/viz.py).
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

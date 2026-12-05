@@ -44,7 +44,11 @@ export function PathCounters({
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
-        <span>{s ? PHASE_LABEL[s.phase] : "—"}</span>
+        <span>{s
+            ? ((PHASE_LABEL as Record<string, string>)[s.phase] ??
+              // A failure scenario's phases are its own; show the id.
+              String(s.phase).replace(/-/g, " "))
+            : "—"}</span>
       </div>
       <div className="stat">
         <span>step</span>

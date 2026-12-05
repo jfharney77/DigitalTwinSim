@@ -1,3 +1,5 @@
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAccess, fetchAnatomy, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -109,6 +111,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<ZeroTrustMap | null>(null);
   const [trace, setTrace] = useState<AccessState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -142,6 +145,7 @@ export function App() {
       .then(([an, acc]) => {
         setAnatomy(an);
         setTrace(acc.trace);
+        setViz(acc.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(acc.trace);
@@ -369,6 +373,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted pillars feed the decision at this step; lit
                 spokes show the policy engine drawing on them. Two moments

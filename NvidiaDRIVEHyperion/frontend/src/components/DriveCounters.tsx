@@ -12,6 +12,8 @@ const PHASE_LABEL: Record<DrivePhase, string> = {
   handover: "B in authority",
   mrm: "minimal-risk manoeuvre",
   stopped: "stopped and secured",
+  "second-fault": "A and B down, command held",
+  fallback: "last-resort stop in lane",
 };
 
 const CHANNEL_LABEL: Record<ChannelState, string> = {
@@ -27,6 +29,7 @@ const AUTHORITY_LABEL: Record<Authority, string> = {
   a: "channel A",
   b: "channel B",
   held: "last command held",
+  vehicle: "the vehicle's own brake controller",
 };
 
 const secs = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
@@ -52,7 +55,13 @@ export function DriveCounters({
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? state.authorityMsVehicle !== undefined && state.phase === "stopped"
+              ? "stopped in lane, computers down"
+              : PHASE_LABEL[state.phase]
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -104,6 +113,18 @@ export function DriveCounters({
         <span>authority: nobody</span>
         <span>{secs(state?.authorityMsNobody ?? 0)}</span>
       </div>
+      {state?.authorityMsVehicle !== undefined && (
+        <>
+          <div className="stat">
+            <span>authority: vehicle (last resort)</span>
+            <span>{secs(state.authorityMsVehicle)}</span>
+          </div>
+          <div className="stat">
+            <span>distance of the last-resort stop</span>
+            <span>{(state.fallbackStopMetres ?? 0).toFixed(1)} m</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>elapsed (illustrative)</span>
         <span>{secs(state?.elapsedMs ?? 0)}</span>
@@ -113,8 +134,8 @@ export function DriveCounters({
         from the authority ledger: time the vehicle drove itself with no
         healthy, verified, computing channel aboard. The second is counted
         from the map: regions whose loss alone would leave no channel able
-        to drive. The four authority lines add up to the elapsed time
-        exactly. The command hold is not zero and is shown: it is the time
+        to drive. The {state?.authorityMsVehicle !== undefined ? "five" : "four"}{" "}
+        authority lines add up to the elapsed time exactly. The command hold is not zero and is shown: it is the time
         the actuators kept the last valid command. The two computers and
         the sensor counts are NVIDIA's. The handover, the speed and every
         duration are illustrative; NVIDIA does not publish them.

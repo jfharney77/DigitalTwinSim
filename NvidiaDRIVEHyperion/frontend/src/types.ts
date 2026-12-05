@@ -67,15 +67,22 @@ export type DrivePhase =
   | "fault"
   | "handover"
   | "mrm"
-  | "stopped";
+  | "stopped"
+  // The both-computers-fault scenario's own phases.
+  | "second-fault"
+  | "fallback";
 
 // What one control channel is doing; "standby" is hot (verified, computing).
 export type ChannelState = "off" | "selftest" | "standby" | "driving" | "faulted";
 
 // Whose commands the actuators follow; "held" is the handover gap.
-export type Authority = "none" | "a" | "b" | "held";
+// "vehicle" appears only in the failure scenario: the last-resort stop.
+export type Authority = "none" | "a" | "b" | "held" | "vehicle";
 
 export interface DriveState {
+  // Failure scenario only: the ledger's fifth column and the stop it paid for.
+  authorityMsVehicle?: number;
+  fallbackStopMetres?: number;
   step: number;
   phase: DrivePhase;
   label: string;
@@ -106,6 +113,8 @@ export interface DriveState {
 }
 
 export interface DriveResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: DriveState[];
   viz?: Viz | null;
   // Leveled landing prose (backend/app/anatomy.py).
@@ -145,4 +154,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace the twin can play, as GET /api/scenarios lists it.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  whatFails: string;
+  whatHolds: string;
+  basis: string;
+  sources: SourceLink[];
 }

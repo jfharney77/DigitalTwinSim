@@ -32,6 +32,7 @@ export function FabricView({
   zones,
   blockedPath,
   stalled,
+  overlay,
 }: {
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -49,6 +50,8 @@ export function FabricView({
   zones?: Zone[];
   blockedPath?: string[];
   stalled?: Set<string>;
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -310,6 +313,8 @@ export function FabricView({
       </g>
 
       {anatomy.regions.map(renderRegion)}
+
+      {overlay}
 
       {/* An attempt the fabric refused: drawn from sender toward the
           destination and stopped inside the director. */}

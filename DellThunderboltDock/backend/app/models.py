@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "host",        # the laptop at the other end of the cable
@@ -185,6 +186,9 @@ class HostContract(CamelModel):
 
 class DockResponse(CamelModel):
     trace: list[DockState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
     adapter_rating_watts: float
     downstream_budget_watts: float
     contracts: list[HostContract]

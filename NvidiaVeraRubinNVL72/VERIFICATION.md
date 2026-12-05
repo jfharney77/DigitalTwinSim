@@ -91,3 +91,7 @@ quotation marks; every quoted phrase in the copy was found verbatim.
 - Where StorageReview's 100 minutes came from (keynote, briefing or slide).
 - The MQD quick-disconnect specification, which the MGX document lists as a
   pending OCP contribution.
+
+## Addendum, 4 December 2026: the `module-not-seated` failure scenario
+
+No new source was read and none was found. NVIDIA has not published a tray test procedure, a presence or seating interlock, or any timing for either (see "Still unverified" above). The scenario is labelled illustrative in its `basis`, in the trace steps and in the README. It cites only the 5 January 2026 developer blog, for the cable-free midplane tray.

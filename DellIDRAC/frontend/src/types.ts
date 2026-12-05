@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the iDRAC9 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -113,6 +114,7 @@ export interface BringUpState {
 
 export interface BringUpResponse {
   trace: BringUpState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

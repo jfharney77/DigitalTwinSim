@@ -13,6 +13,7 @@ from .engine import SHIP_ROUND_TRIP_DAYS, simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, LaptopAnatomy, RepairResponse, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -31,6 +32,7 @@ def get_repair(level: int = Level) -> RepairResponse:
     return leveled(
         RepairResponse(
             trace=simulate(),
+            viz=VIZ,
             ship_round_trip_days=SHIP_ROUND_TRIP_DAYS,
             intro_title=REPAIR_INTRO_TITLE,
             intro=REPAIR_INTRO,

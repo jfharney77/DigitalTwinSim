@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the circular-design lifecycle visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize
 // snake_case → camelCase.
@@ -92,6 +93,7 @@ export interface MaterialState {
 
 export interface MaterialResponse {
   trace: MaterialState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

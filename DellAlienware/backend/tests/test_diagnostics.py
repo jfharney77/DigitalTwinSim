@@ -312,7 +312,9 @@ def test_endpoint_without_the_param_is_the_plug_in_trace_byte_for_byte():
     assert plain.status_code == named.status_code == 200
     assert plain.content == named.content
     data = plain.json()
-    assert set(data) == {"profile", "scenario", "adapter", "summary", "trace"}
+    # ``viz`` is the optional drawing declaration (app/viz.py), added in
+    # future_enhancements/52; the trace under it is pinned by PLUG_IN_DIGEST.
+    assert set(data) == {"profile", "scenario", "adapter", "summary", "trace", "viz"}
     assert "chargeLimiter" not in data["trace"][0]
 
 

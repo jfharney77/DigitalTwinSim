@@ -4,6 +4,8 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,7 +13,22 @@ from .anatomy import ANATOMY, CLICK_INTRO, CLICK_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import mode_rows, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ClickResponse, PipelineAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    ClickResponse,
+    PipelineAnatomy,
+    ScenarioClickResponse,
+    ScenarioInfo,
+    UseCase,
+)
+from .scenarios import (
+    DEFAULT_ID,
+    SCENARIO,
+    SCENARIO_ID,
+    SCENARIOS,
+    saved_ms,
+    simulate_cpu_bound,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -42,9 +59,42 @@ def get_anatomy(level: int = Level) -> PipelineAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/click", response_model=ClickResponse)
-def get_click(level: int = Level) -> ClickResponse:
-    return leveled(click_response(), level)
+def cpu_bound_response() -> ScenarioClickResponse:
+    trace = simulate_cpu_bound()
+    last = trace[-1]
+    return ScenarioClickResponse(
+        scenario=SCENARIO,
+        trace=trace,
+        viz=VIZ,
+        end_to_end_ms=last.click_age_ms,
+        cf_end_to_end_ms=last.cf_click_age_ms,
+        saved_ms=saved_ms(),
+        modes=mode_rows(),
+        intro_title=CLICK_INTRO_TITLE,
+        intro=CLICK_INTRO,
+    )
+
+
+@app.get("/api/click", response_model=ClickResponse | ScenarioClickResponse)
+def get_click(
+    level: int = Level, scenario: str = DEFAULT_ID
+) -> ClickResponse | ScenarioClickResponse:
+    """The trace. With no ``scenario`` (or ``gpu-bound``) this is the click
+    exactly as before; ``?scenario=cpu-bound`` serves the failure trace."""
+    if scenario == DEFAULT_ID:
+        return leveled(click_response(), level)
+    if scenario == SCENARIO_ID:
+        return leveled(cpu_bound_response(), level)
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the GPU-bound click and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -1,0 +1,86 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "panel-power",
+   "label": "",
+   "note": "An OLED panel has no backlight, so that band is empty on every step. The watts are illustrative.",
+   "rows": [
+    {
+     "field": "emissionWatts",
+     "from": "Panel power",
+     "to": "Light from the pixels",
+     "values": null
+    },
+    {
+     "field": "electronicsWatts",
+     "from": "Panel power",
+     "to": "Electronics",
+     "values": null
+    },
+    {
+     "field": "backlightWatts",
+     "from": "Panel power",
+     "to": "Backlight",
+     "values": null
+    }
+   ],
+   "title": "Panel power, by what spends it",
+   "totals": [
+    {
+     "field": "panelWatts",
+     "node": "Panel power",
+     "side": "source",
+     "values": null
+    }
+   ],
+   "unit": "W"
+  }
+ ],
+ "trace": [
+  {
+   "backlightWatts": 0.0,
+   "electronicsWatts": 0.3,
+   "emissionWatts": 0.0,
+   "panelWatts": 0.3
+  },
+  {
+   "backlightWatts": 0.0,
+   "electronicsWatts": 24.0,
+   "emissionWatts": 12.357,
+   "panelWatts": 36.357
+  },
+  {
+   "backlightWatts": 0.0,
+   "electronicsWatts": 24.0,
+   "emissionWatts": 150.0,
+   "panelWatts": 174.0
+  },
+  {
+   "backlightWatts": 0.0,
+   "electronicsWatts": 24.0,
+   "emissionWatts": 49.583,
+   "panelWatts": 73.583
+  },
+  {
+   "backlightWatts": 0.0,
+   "electronicsWatts": 24.0,
+   "emissionWatts": 37.917,
+   "panelWatts": 61.917
+  },
+  {
+   "backlightWatts": 0.0,
+   "electronicsWatts": 0.5,
+   "emissionWatts": 0.0,
+   "panelWatts": 0.5
+  },
+  {
+   "backlightWatts": 0.0,
+   "electronicsWatts": 9.0,
+   "emissionWatts": 0.0,
+   "panelWatts": 9.0
+  }
+ ]
+}

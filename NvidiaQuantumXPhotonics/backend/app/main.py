@@ -4,6 +4,8 @@ pure engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,7 +13,14 @@ from .anatomy import ANATOMY, LIGHTPATH_INTRO, LIGHTPATH_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, LightpathResponse, SwitchAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    LightpathResponse,
+    Scenario,
+    SwitchAnatomy,
+    UseCase,
+)
+from .scenarios import HEALTHY, SCENARIO_TITLES, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -28,17 +37,38 @@ def get_anatomy(level: int = Level) -> SwitchAnatomy:
 
 
 @app.get("/api/lightpath", response_model=LightpathResponse)
-def get_lightpath(level: int = Level) -> LightpathResponse:
+def get_lightpath(
+    level: int = Level,
+    scenario: str = Query(HEALTHY, description="A scenario id from /api/scenarios"),
+) -> LightpathResponse:
+    """The light-path trace. Without ``?scenario=`` this is the happy path,
+    exactly as before; ``?scenario=laser-source-fails`` is the failure trace
+    (``app/scenarios.py``), with that scenario's own landing prose."""
+    produce = TRACES.get(scenario)
+    if produce is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    chosen = next(s for s in SCENARIOS if s.id == scenario)
     return leveled(
         LightpathResponse(
-            trace=simulate(),
+            trace=produce(),
             viz=VIZ,
             arithmetic=ARITHMETIC,
-            intro_title=LIGHTPATH_INTRO_TITLE,
-            intro=LIGHTPATH_INTRO,
+            intro_title=SCENARIO_TITLES.get(scenario, LIGHTPATH_INTRO_TITLE),
+            intro=chosen.intro or LIGHTPATH_INTRO,
+            scenario=scenario,
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def get_scenarios(level: int = Level) -> list[Scenario]:
+    """The selectable traces, the happy path first, each failure with the
+    sources its behaviour rests on."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

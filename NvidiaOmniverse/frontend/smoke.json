@@ -74,6 +74,48 @@
       }
     },
     {
+      "hash": "#scenario=broken-reference",
+      "name": "scenario-broken-reference",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "Four files, one stage, nothing wrong",
+        "1 / 4",
+        "The CAD tool moves robot.usd away",
+        "unresolved references"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=broken-reference&phase=missing",
+      "name": "scenario-broken-reference-missing",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note",
+        ".cf-bad"
+      ],
+      "text": [
+        "robot.usd is moved, and the reference points at nothing",
+        "2 / 4",
+        "1 (robot.usd)",
+        "prims on the stage"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

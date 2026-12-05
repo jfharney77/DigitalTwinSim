@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchLightpath, fetchTour, fetchCounterfactual } from "./api";
+import {
+  fetchAnatomy,
+  fetchLightpath,
+  fetchScenarios,
+  fetchTour,
+  fetchCounterfactual,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -15,7 +21,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, SwitchAnatomy, LightState, } from "./types";
+import type { Arithmetic, SwitchAnatomy, LightState, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -47,16 +53,30 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+const HEALTHY = "healthy";
+
+// #step=N / #phase=<name> deep-links start playback at a chosen step, and
+// #scenario=<id> picks the trace. They compose with "&" in any order
+// (#scenario=laser-source-fails&phase=servicecall). All of them fall through
+// pageFromHash() and land on the default page.
+function simHash(): { scenario: string; step: number | null; phase: string | null } {
+  const out = { scenario: HEALTHY, step: null as number | null, phase: null as string | null };
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(scenario|step|phase)=([a-z0-9_-]+)$/i);
+    if (!m) continue;
+    if (m[1] === "scenario") out.scenario = m[2];
+    else if (m[1] === "step" && /^\d+$/.test(m[2])) out.step = Number(m[2]);
+    else if (m[1] === "phase") out.phase = m[2];
+  }
+  return out;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const { step, phase } = simHash();
+  if (step !== null) return Math.min(step, states.length - 1);
+  if (phase !== null) {
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -65,13 +85,28 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace is playing: the happy path, or a failure scenario. The hash
+  // is the source of truth (the picker only rewrites it), so a scenario is
+  // always a link somebody can share.
+  const [scenario, setScenario] = useState<string>(() => simHash().scenario);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the trace page from another page keeps the scenario
+    // that was playing: its link is put back in the address bar.
+    const want =
+      page === "fabric" && scenarioRef.current !== HEALTHY
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
-      ? h.startsWith(`#${want}`)
+      ? page === "fabric"
+        ? /(^#|&)scenario=/.test(h)
+        : h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
@@ -104,6 +139,7 @@ export function App() {
   const traceRef = useRef<LightState[]>([]);
   traceRef.current = trace;
 
+
   const stop = useCallback(() => {
     if (timer.current !== null) {
       clearInterval(timer.current);
@@ -115,21 +151,32 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchLightpath()])
-      .then(([an, po]) => {
+    Promise.all([fetchAnatomy(), fetchLightpath(scenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setArithmetic(po.arithmetic);
         setIntro({ title: po.introTitle, body: po.intro });
+        setScenarios(sc);
+        setError(null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        // A scenario id the backend does not know (a mistyped deep link):
+        // say so and fall back to the happy path.
+        if (scenario !== HEALTHY && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${scenario}". Showing the happy path.`);
+          setScenario(HEALTHY);
+          return;
+        }
+        setError(String(e));
+      });
+  }, [level, scenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -198,6 +245,20 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      // A scenario change resets the cursor and lets the fetch above apply
+      // any #step=/#phase= that came with it.
+      const wanted = simHash().scenario;
+      const onSim = !/^#(anatomy|components|usecases|tour|compare)/.test(
+        window.location.hash,
+      );
+      if (onSim && wanted !== scenarioRef.current) {
+        stop();
+        setNotice(null);
+        setCursor(0);
+        hashApplied.current = false;
+        setScenario(wanted);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -207,6 +268,21 @@ export function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [stop]);
+
+  // The guided tour narrates the happy path only.
+  useEffect(() => {
+    if (page === "tour" && scenario !== HEALTHY) {
+      stop();
+      setCursor(0);
+      setScenario(HEALTHY);
+    }
+  }, [page, scenario, stop]);
+
+  const pickScenario = useCallback((id: string) => {
+    window.location.hash = id === HEALTHY ? "" : `scenario=${id}`;
+  }, []);
+  const activeScenario = scenarios.find((s) => s.id === scenario) ?? null;
+  const failing = scenario !== HEALTHY;
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -349,6 +425,7 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {notice && <div className="mini an-error scenario-notice">{notice}</div>}
               {anatomy && page === "compare" && cf && (
                 <CompareView
                   stepIndex={cursor}
@@ -410,6 +487,21 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {failing && activeScenario && activeScenario.sources.length > 0 && (
+                <div className="mini an-hint scenario-sources">
+                  How this failure behaves is drawn from:{" "}
+                  {activeScenario.sources.map((src, i) => (
+                    <span key={src.url}>
+                      {i > 0 ? "; " : ""}
+                      <a href={src.url} target="_blank" rel="noreferrer">
+                        {src.label}
+                      </a>
+                    </span>
+                  ))}
+                  . Timings, and what the ports do while the module is out,
+                  are this twin's reading.
+                </div>
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -419,6 +511,15 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {failing ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts this step involves. In
+                  this scenario they stay on the faceplate side of the map:
+                  the laser modules, the fibre behind them and the
+                  connectors. The ASIC package and the liquid loop never
+                  light, because the repair never reaches them.
+                </div>
+              ) : (
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 The trace follows one bit from the ASIC to the faceplate.
@@ -429,11 +530,15 @@ export function App() {
                 modules would stand. Click a block to pin what it is; the
                 full map lives under Inside the switch.
               </div>
+              )}
             </div>
           </div>
 
           <aside className="controls">
             <LightpathControls
+              scenarios={scenarios}
+              scenario={scenario}
+              onScenario={pickScenario}
               speed={speed}
               running={running}
               done={done}
@@ -451,6 +556,8 @@ export function App() {
               arithmetic={arithmetic}
               stepIndex={cursor}
               stepCount={trace.length}
+              failing={failing}
+              note={activeScenario?.telemetryNote ?? ""}
             />
             {selectedRegion && (
               <section className="an-panel">

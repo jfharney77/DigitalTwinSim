@@ -187,6 +187,57 @@ class DriveResponse(CamelModel):
     counterfactuals: list[Stat] = Field(default_factory=list)
 
 
+# --- the failure scenario (future_enhancements/51) ---------------------------
+
+# Phases of the ``both-computers-fault`` trace, in order. It starts where the
+# happy path's cruise ends.
+DoubleFaultPhase = Literal[
+    "cruise",        # 90 km/h, A driving, B computing the same drive unused
+    "fault",         # A faults; the actuators hold the last valid command
+    "second-fault",  # B faults before its commands are accepted
+    "fallback",      # the vehicle's own controller brakes to a stop in lane
+    "stopped",       # stationary, held by the vehicle, both computers down
+]
+
+#: Whose commands the actuators follow in the failure trace. ``vehicle`` is
+#: the last resort: no computer is commanding, and the vehicle's own brake
+#: controller is acting on its timeout.
+DoubleFaultAuthority = Literal["none", "a", "b", "held", "vehicle"]
+
+
+class DoubleFaultState(DriveState):
+    """One stretch of the failure trace. The same ledger as ``DriveState``
+    with a fifth column, so that the five still sum to ``elapsed_ms``."""
+
+    phase: DoubleFaultPhase  # type: ignore[assignment]
+    authority: DoubleFaultAuthority  # type: ignore[assignment]
+    # Cumulative milliseconds the vehicle's own controller was in charge.
+    authority_ms_vehicle: int = Field(ge=0)
+    # Distance covered while braking on the last-resort path.
+    fallback_stop_metres: float = Field(ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play, as ``GET /api/scenarios`` lists it."""
+
+    id: str
+    name: str
+    summary: str
+    # What fails, and what must still hold while it does.
+    what_fails: str = ""
+    what_holds: str = ""
+    # What is documented behaviour and what is this twin's reading.
+    basis: str = ""
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class DoubleFaultResponse(DriveResponse):
+    """``GET /api/drive?scenario=both-computers-fault``."""
+
+    trace: list[DoubleFaultState]  # type: ignore[assignment]
+    scenario: ScenarioInfo
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

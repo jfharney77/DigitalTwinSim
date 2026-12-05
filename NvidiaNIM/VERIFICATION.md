@@ -98,3 +98,17 @@ The twin reports both pages, attributes each, and does not reconcile them.
   Model-Free NIM, Model Signature Verification, the 2.0.13 release notes, the
   archived 1.15.0 profiles page.
 - Release dates: none are printed on the pages read.
+
+## Failure scenario `no-profile-fits` (added 2026-12-04)
+
+No source was fetched for this pass. The scenario follows the 2.1.6 wording
+recorded above ("warnings, not startup rejections"; "attempts to download and
+start the selected profile without automatically reducing context length"),
+which is why it downloads the fallback where `future_enhancements/51`
+expected "nothing is downloaded" (the 2.0.13 behaviour). Still not documented
+and labelled as the twin's reading in the scenario's copy: which fallback is
+tried, how and when the backend fails, whether the proxy outlives it, and
+what a restart does. The statement that the vLLM engine refuses to start when
+its KV cache cannot hold the configured context length is from general
+knowledge of that open-source project and was not checked against a source
+in this pass.

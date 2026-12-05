@@ -1228,6 +1228,13 @@ def _steps() -> list[dict]:
 
 def simulate() -> list[TenantState]:
     """The trace as pure data, with every counter computed from the ledgers."""
+    return run_steps(_steps())
+
+
+def run_steps(steps: list[dict]) -> list[TenantState]:
+    """Fold a list of step records into states. Every counter is accumulated
+    here from the ledgers, so a failure scenario (``app/scenarios.py``) that
+    changes only the card's mode gets its numbers from the same arithmetic."""
     states: list[TenantState] = []
     elapsed = 0
     attempts_total = 0
@@ -1235,7 +1242,7 @@ def simulate() -> list[TenantState]:
     reads = 0
     changes_from_operator = 0
     sent = forwarded = dropped = via_arm = in_hardware = 0
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(steps):
         elapsed += s["duration"]
         mode: str = s["mode"]
         tasks = (
@@ -1296,6 +1303,12 @@ def simulate() -> list[TenantState]:
                 packets_via_arm=via_arm,
                 packets_in_hardware=in_hardware,
                 flows_offloaded=s["offloaded"],
+                packets_forwarded_at_step=sum(
+                    b.count for b in batches if b.verdict == "forward"
+                ),
+                packets_dropped_at_step=sum(
+                    b.count for b in batches if b.verdict == "drop"
+                ),
                 elapsed_ms=elapsed,
                 cycle_cost=s["cost"],
             )

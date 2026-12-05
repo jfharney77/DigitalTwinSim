@@ -46,12 +46,69 @@
       ]
     },
     {
+      "hash": "#scenario=laser-source-fails",
+      "name": "scenario-laser-source-fails",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-picker"
+      ],
+      "text": [
+        "1 / 9",
+        "A laser source fails, and the chassis stays closed",
+        "failed laser module",
+        "Steady: 144 ports up on 18 laser modules"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=laser-source-fails&phase=servicecall",
+      "name": "scenario-laser-source-fails-servicecall",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".stat-bad"
+      ],
+      "text": [
+        "4 / 9",
+        "Service call: the owner does not pull the module",
+        "7 of 18",
+        "1,960",
+        "136 / 144"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=laser-source-fails&phase=restored",
+      "name": "scenario-laser-source-fails-restored",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "9 / 9",
+        "Restored: the chassis was never opened",
+        "2,136",
+        "15 min",
+        "144 / 144"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Quantum-X Photonics Q3450-LD \u00b7 co-packaged optics",
+        "NVIDIA Quantum-X Photonics Q3450-LD · co-packaged optics",
         "Sources"
       ]
     },
@@ -111,8 +168,15 @@
       "hash": "#tour/half-an-inch-of-copper",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     },
     {
       "hash": "#compare",
@@ -121,8 +185,14 @@
       "visible": [
         ".compare-pane svg >> visible=true"
       ],
-      "text": ["Both maps show the same step"],
-      "play": { "click": "button:text-is('Step')", "watch": ".compare-step >> visible=true", "times": 2 }
+      "text": [
+        "Both maps show the same step"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
     }
   ]
 }

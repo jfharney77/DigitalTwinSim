@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the MX7000 narrative twin. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -106,6 +107,7 @@ export interface ReplaceState {
 
 export interface ReplaceResponse {
   trace: ReplaceState[];
+  viz?: Viz | null;
   // Leveled landing prose for the landing page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

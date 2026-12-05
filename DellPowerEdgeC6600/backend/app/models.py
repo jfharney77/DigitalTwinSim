@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "compute",       # one sled's processor and its DDR5 DIMMs
@@ -146,6 +147,9 @@ class PowerOnState(CamelModel):
 
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The Power-on page's landing prose, leveled like every other block of
     # text in the app (authored in ``anatomy.py``).
     intro_title: str = ""

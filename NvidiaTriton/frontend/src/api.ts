@@ -1,5 +1,7 @@
 import { getLevel } from "./level";
 import type {
+  Counterfactual,
+  ScenarioInfo,
   CatalogCategory,
   BatchResponse,
   PipelineAnatomy,
@@ -23,8 +25,19 @@ export async function fetchAnatomy(): Promise<PipelineAnatomy> {
   return r.json();
 }
 
-export async function fetchBatch(): Promise<BatchResponse> {
-  const r = await apiFetch(url("/batch"));
+// The trace this twin plays by default, and the id the backend lists it under.
+export const DEFAULT_SCENARIO = "dynamic-batching";
+
+// The trace, or the failure scenario served from the same endpoint. The
+// default scenario sends no parameter, so that request is unchanged.
+export async function fetchBatch(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<BatchResponse> {
+  const extra =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/batch") + extra);
   if (!r.ok) throw new Error(`batch ${r.status}`);
   return r.json();
 }
@@ -44,5 +57,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCounterfactual(): Promise<Counterfactual> {
+  const r = await apiFetch(url("/counterfactual"));
+  if (!r.ok) throw new Error(`counterfactual ${r.status}`);
   return r.json();
 }

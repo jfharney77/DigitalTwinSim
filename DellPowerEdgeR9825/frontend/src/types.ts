@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the R9825 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -114,6 +115,7 @@ export interface Arithmetic {
 
 export interface ConsolidateResponse {
   trace: ConsolidateState[];
+  viz?: Viz | null;
   arithmetic: Arithmetic | null;
   // Leveled landing prose (backend/app/anatomy.py).
   introTitle: string;

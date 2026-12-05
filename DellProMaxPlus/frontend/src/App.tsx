@@ -1,3 +1,5 @@
+import { FlowLayer, FlowLegend, TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchInference, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -74,6 +76,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<DeviceAnatomy | null>(null);
   const [trace, setTrace] = useState<InferenceState[]>([]);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -107,6 +110,7 @@ export function App() {
       .then(([an, inf]) => {
         setAnatomy(an);
         setTrace(inf.trace);
+        setViz(inf.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(inf.trace);
@@ -366,13 +370,33 @@ export function App() {
                   linkBusy={(state?.linkGbps ?? 0) > 0}
                   selected={regionId}
                   onSelect={setRegionId}
+                  overlay={
+                    <FlowLayer
+                      paths={anatomy.flowPaths}
+                      state={state}
+                      trace={trace}
+                      offset={2.5}
+                    />
+                  }
                 />
+              )}
+              {anatomy && (
+                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 {level <= 2 ? (
                   <>

@@ -675,3 +675,42 @@ select:hover {
 .ledger tr.ledger-live .uc-part {
   color: var(--dell-blue);
 }
+
+/* Failure scenario: the picker and the documented-versus-reading note sit in
+ * the landing block, above the map. */
+.app.dell .scenario-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 12px;
+  text-align: left;
+  max-width: 420px;
+}
+.app.dell .scenario-pick select {
+  flex: 1 1 auto;
+  min-height: 36px;
+  font: inherit;
+  color: var(--dell-text);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 4px 8px;
+}
+.app.dell .scenario-basis {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+
+/* Failure scenarios: a region that is down or running short at this step.
+ * The diagram is dark in both themes, so the mix is against the panel colour. */
+.region-failed rect {
+  fill: color-mix(in srgb, var(--dell-error) 22%, #0d1420);
+  stroke: color-mix(in srgb, var(--dell-error) 70%, #ffffff);
+  stroke-width: 0.5;
+  stroke-dasharray: 1.2 0.8;
+}
+.region-failed text {
+  fill: color-mix(in srgb, var(--dell-error) 45%, #ffffff);
+}

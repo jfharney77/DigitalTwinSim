@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PowerOnResponse, RackAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerEdge M9825 Inside",
@@ -30,6 +31,7 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
     return leveled(
         PowerOnResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=POWERON_INTRO_TITLE,
             intro=POWERON_INTRO,
         ),

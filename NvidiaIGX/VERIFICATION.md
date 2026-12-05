@@ -100,3 +100,13 @@ byte-identical to the shared copy.
   datasheet lists them under networking without saying what drives them.
 - A current NVIDIA URL for the Orin SEP developer guide and product
   specification; the archive captures are from 2023 and 2024.
+
+## Failure scenario `safety-mcu-heartbeat-lost` (added 2026-12-04)
+
+No source was fetched for this pass. Nothing read earlier describes the
+safety MCU failing or a stop circuit for IGX Thor. The run permit that the
+safety MCU must keep refreshing, its 10 ms period and three-refresh window
+are the twin's illustration of de-energise-to-trip practice, which is named
+as general machine-safety practice and not attributed to NVIDIA or to a
+cited standard. The scenario cites only the safety brief and the archived
+IGX Orin safety MCU page.

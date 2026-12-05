@@ -11,6 +11,7 @@ to what it was before scenarios existed.
 from __future__ import annotations
 
 import hashlib
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -292,7 +293,15 @@ HAPPY_PATH_SHA256 = {
 
 @pytest.mark.parametrize("path", sorted(HAPPY_PATH_SHA256))
 def test_the_happy_path_is_byte_identical(path):
-    body = client.get(path).content
+    # The optional ``viz`` drawing declaration (app/viz.py, spec 52) was added
+    # after these hashes were taken. It is removed and the rest re-serialized
+    # the way the server writes it, so the hashes still pin the trace and its
+    # prose byte for byte.
+    payload = client.get(path).json()
+    assert payload.pop("viz")
+    body = json.dumps(
+        payload, ensure_ascii=False, allow_nan=False, indent=None, separators=(",", ":")
+    ).encode("utf-8")
     assert hashlib.sha256(body).hexdigest() == HAPPY_PATH_SHA256[path]
 
 

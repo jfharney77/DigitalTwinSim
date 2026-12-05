@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchObject, fetchTour } from "./api";
+import { fetchAnatomy, fetchCounterfactual, fetchObject, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -8,6 +8,10 @@ import { ObjectControls } from "./components/ObjectControls";
 import { ObjectCounters } from "./components/ObjectCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
+import type { Counterfactual } from "./types";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -20,7 +24,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "object" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "object" | "anatomy" | "components" | "usecases" | "tour" | "compare";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -28,6 +32,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#compare")) return "compare";
   return "object";
 }
 
@@ -37,6 +42,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  compare: "compare",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -60,6 +66,15 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+// What is lit on the other design's map: the trace's own regions, plus a
+// promoted part when the parts it stands in for are lit, minus the parts the
+// other design does not have (a dashed block never lights).
+function otherActive(active: string[], cf: Counterfactual): Set<string> {
+  const lit = counterfactualActive(active, cf.litWith);
+  for (const r of cf.anatomy.regions) if (r.kind === "ghost") lit.delete(r.id);
+  return lit;
+}
+
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
@@ -70,7 +85,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -84,6 +99,7 @@ export function App() {
     null,
   );
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -118,6 +134,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setKeys(po.keys);
         setTraceKey(po.key);
         setQuestion(po.question);
@@ -133,6 +150,18 @@ export function App() {
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
+  // The counterfactual's map is fetched the first time the side-by-side
+  // view opens (and again on a level change). It carries no trace: both
+  // panes read the one cursor below.
+  const [cf, setCf] = useState<Counterfactual | null>(null);
+  const cfWanted = page === "compare" || cf !== null;
+  useEffect(() => {
+    if (!cfWanted) return;
+    fetchCounterfactual()
+      .then(setCf)
+      .catch((e) => setError(String(e)));
+  }, [level, cfWanted]);
+
   const tourWanted = page === "tour" || tour !== null;
   useEffect(() => {
     if (!tourWanted) return;
@@ -212,7 +241,7 @@ export function App() {
         <h1>Dell ObjectScale</h1>
         <nav className="nav">
           <button
-            className={page === "object" ? "active" : ""}
+            className={page === "object" || page === "compare" ? "active" : ""}
             onClick={() => setPage("object")}
           >
             Life of an object
@@ -242,7 +271,7 @@ export function App() {
             Guided tour
           </button>
         </nav>
-        {page === "object" && (
+        {(page === "object" || page === "compare") && (
           <span className="sub">
             {state ? state.label : "—"}
           </span>
@@ -314,7 +343,7 @@ export function App() {
         </div>
       )}
 
-      {page === "object" && (
+      {(page === "object" || page === "compare") && (
         <>
           <div className="an-hero">
             <h2>{intro?.title ?? ""}</h2>
@@ -324,12 +353,67 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="poweron-tour-link compare-toggle"
+              aria-pressed={page === "compare"}
+              onClick={() => setPage(page === "compare" ? "object" : "compare")}
+            >
+              {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
           </div>
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {anatomy && page === "compare" && cf && (
+                <CompareView
+                  stepIndex={cursor}
+                  stepCount={trace.length}
+                  stepLabel={state?.label}
+                  note={cf.note}
+                  selected={regionId}
+                  left={{
+                    title: cf.baseTitle,
+                    regions: anatomy.regions,
+                    map: (
+                      <ObjectPathView
+                        anatomy={anatomy}
+                        active={new Set(state?.activeRegions ?? [])}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        overlay={
+                          <DiffOutline
+                            regions={anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                  right={{
+                    title: cf.title,
+                    regions: cf.anatomy.regions,
+                    map: (
+                      <ObjectPathView
+                        anatomy={cf.anatomy}
+                        active={otherActive(state?.activeRegions ?? [], cf)}
+                        selected={regionId}
+                        onSelect={setRegionId}
+                        captions={cf.captions}
+                        overlay={
+                          <DiffOutline
+                            regions={cf.anatomy.regions}
+                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                            offset={2.5}
+                          />
+                        }
+                      />
+                    ),
+                  }}
+                />
+              )}
+              {anatomy && page !== "compare" && (
                 <ObjectPathView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
@@ -348,6 +432,15 @@ export function App() {
                   <pre>{question}</pre>
                 </details>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch the wide band in the middle: it lights when a key is

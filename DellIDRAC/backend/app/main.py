@@ -22,6 +22,7 @@ from .models import (
 )
 from .scenarios import DEFAULT_SCENARIO, SCENARIOS
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -54,7 +55,7 @@ def get_bringup(
     # Returned as the already-dumped dict (None fields dropped) so the static
     # snapshot builder, which calls this function directly, writes exactly what
     # FastAPI's response_model_exclude_none path serves. See docs/STATIC_HOSTING.md.
-    return leveled(BringUpResponse(trace=trace), level).model_dump(
+    return leveled(BringUpResponse(trace=trace, viz=VIZ), level).model_dump(
         mode="json", by_alias=True, exclude_none=True
     )
 

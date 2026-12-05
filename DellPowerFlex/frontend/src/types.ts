@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the PowerFlex pool visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -50,6 +51,7 @@ export interface ClusterAnatomy {
   stats: Stat[];
   sources: SourceLink[];
   overview: string;
+  flowPaths?: FlowPathData[];
   photo: Photo | null;
 }
 
@@ -80,6 +82,7 @@ export interface ClusterState {
 
 export interface ClusterResponse {
   trace: ClusterState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

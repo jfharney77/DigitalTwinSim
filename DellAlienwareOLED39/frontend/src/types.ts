@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the AW3926QW visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -110,6 +111,7 @@ export interface LimiterPoint {
 
 export interface SessionResponse {
   trace: SessionState[];
+  viz?: Viz | null;
   physicalPixels: number;
   peakNits: number;
   fullFieldNits: number;

@@ -127,3 +127,52 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "regions" in data and "description" in data["regions"][0]
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """future_enhancements/11: the moving markers follow data, and the rate
+    behind each path is a trace field that exists, is a number, never goes
+    negative, is above zero somewhere and is zero somewhere (so the no-flow
+    drawing is reachable)."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert ANATOMY.flow_paths
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    for path in ANATOMY.flow_paths:
+        assert min(getattr(s, path.rate_field) for s in trace) == 0, path.id
+        assert path.rate_key in trace[0].model_dump(by_alias=True), path.id
+
+
+def test_no_flow_line_reaches_the_node_that_fails():
+    """The trace has one I/O figure for the cluster. A line into the failed
+    node would show I/O there after it is gone, so lines go only to the
+    nodes the engine keeps up, and every one of them is lit on every step
+    that serves I/O."""
+    from app.anatomy import FLOW_NODES
+    from app.engine import FAILED_NODE, SURVIVORS, simulate
+
+    assert FLOW_NODES == SURVIVORS and FAILED_NODE not in FLOW_NODES
+    assert [p.id for p in ANATOMY.flow_paths] == [f"io-{n}" for n in SURVIVORS]
+    for state in simulate():
+        if state.iops_thousands > 0:
+            assert set(SURVIVORS) <= set(state.active_regions), state.step
+
+
+def test_no_flow_line_crosses_a_block_label():
+    """Each line is vertical. It starts under the clients band's label, ends
+    on a node's top edge, and passes the fabric band clear of its centred
+    label."""
+    by_id = {r.id: r for r in ANATOMY.regions}
+    clients, fabric = by_id["clients"], by_id["fabric"]
+    half_label = len(fabric.label) * 1.9 * 0.62 / 2 + 1
+    for path in ANATOMY.flow_paths:
+        (x0, y0), (x1, y1) = path.points
+        assert x0 == x1
+        assert y0 - clients.y >= 4.5
+        assert abs(x0 - (fabric.x + fabric.w / 2)) > half_label, path.id
+        node = by_id[path.id.removeprefix("io-")]
+        assert y1 == node.y

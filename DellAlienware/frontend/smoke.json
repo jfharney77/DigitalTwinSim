@@ -6,7 +6,10 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".pp-desc"
+        ".pp-desc",
+        ".tw-traceviz",
+        ".tw-ledgerflow",
+        ".tw-ch-plot"
       ],
       "text": [
         "Telemetry",

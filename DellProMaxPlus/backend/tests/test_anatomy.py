@@ -132,3 +132,26 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "regions" in data and "description" in data["regions"][0]
+
+
+def test_flow_paths_are_on_the_map_and_move_on_exactly_one_step():
+    """future_enhancements/11: the moving markers follow data. The rate
+    behind both paths is ``link_gbps``, which is above zero on exactly one
+    step: the weights cross once. No path crosses a block, so no marker sits
+    on a label."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert ANATOMY.flow_paths
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    assert {p.rate_field for p in ANATOMY.flow_paths} == {"link_gbps"}
+    assert sum(1 for s in trace if s.link_gbps > 0) == 1
+    for path in ANATOMY.flow_paths:
+        (x1, y1), (x2, y2) = path.points
+        assert y1 == y2 and x1 < x2
+        for r in ANATOMY.regions:
+            inside = r.y < y1 < r.y + r.h and x1 < r.x + r.w and r.x < x2
+            assert not inside, (path.id, r.id)

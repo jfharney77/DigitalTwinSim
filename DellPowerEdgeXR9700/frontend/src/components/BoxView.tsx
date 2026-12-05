@@ -24,7 +24,10 @@ export function BoxView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
   anatomy: BoxAnatomy;
   active?: Set<string>;
   selected?: string | null;
@@ -160,6 +163,7 @@ export function BoxView({
           </g>
         );
       })}
+      {overlay}
       {/* Orientation: pole on the left, weather on the right. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         POLE, left

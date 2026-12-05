@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DeliveryResponse, RackAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell PowerRack Inside",
@@ -30,6 +31,7 @@ def get_delivery(level: int = Level) -> DeliveryResponse:
     return leveled(
         DeliveryResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=DELIVERY_INTRO_TITLE,
             intro=DELIVERY_INTRO,
         ),

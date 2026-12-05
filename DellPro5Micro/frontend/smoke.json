@@ -6,7 +6,11 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".day-desc"
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-lf-flow",
+        ".tw-ch-stack",
+        ".flow-legend"
       ],
       "text": [
         "Telemetry",
@@ -41,7 +45,9 @@
       "name": "step-6",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".flow-legend",
+        ".flowpath-layer"
       ],
       "text": [
         "Ports loaded — 85 of 90 watts, nothing over"

@@ -237,3 +237,54 @@ def test_the_memory_figure_is_the_current_datasheets_everywhere():
         assert "16 GB" not in text, level
     assert "32 GB" in leveled(ANATOMY, 3).overview
     assert "2021" in BY_ID["dpu-memory"].description
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """future_enhancements/11: the moving markers follow data, and the rate
+    behind each path is a trace field that exists, is a number, never goes
+    negative, is above zero somewhere and is zero somewhere."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert [p.id for p in ANATOMY.flow_paths] == ["forwarded", "dropped"]
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    for path in ANATOMY.flow_paths:
+        assert min(getattr(s, path.rate_field) for s in trace) == 0, path.id
+        assert path.rate_key in trace[0].model_dump(by_alias=True), path.id
+
+
+def test_the_flow_rates_are_the_packet_ledger_step_by_step():
+    """Each step's flow is that step's batches, and the steps add up to the
+    running totals the counters show."""
+    from app.engine import simulate
+
+    forwarded = dropped = 0
+    for s in simulate():
+        assert s.packets_forwarded_at_step == sum(
+            b.count for b in s.batches if b.verdict == "forward"
+        )
+        assert s.packets_dropped_at_step == sum(
+            b.count for b in s.batches if b.verdict == "drop"
+        )
+        forwarded += s.packets_forwarded_at_step
+        dropped += s.packets_dropped_at_step
+        assert (forwarded, dropped) == (s.packets_forwarded, s.packets_dropped)
+
+
+def test_dropped_packets_stop_in_the_pipeline_and_forwarded_ones_reach_the_ports():
+    """The picture's claim: the dropped path ends inside the pipeline block,
+    the forwarded path ends on the network ports' edge, and no path point is
+    in a block the packets do not pass (the Arm cores, the DPU's memory)."""
+    by_id = {p.id: p for p in ANATOMY.flow_paths}
+    pipe, ports = BY_ID["hw-pipeline"], BY_ID["network-ports"]
+    x, y = by_id["dropped"].points[-1]
+    assert pipe.x < x < pipe.x + pipe.w and pipe.y < y < pipe.y + pipe.h
+    x, y = by_id["forwarded"].points[-1]
+    assert x == ports.x and ports.y < y < ports.y + ports.h
+    assert by_id["dropped"].points[0] == by_id["forwarded"].points[0]
+    start = BY_ID["host-os"]
+    x, y = by_id["forwarded"].points[0]
+    assert start.x < x < start.x + start.w and start.y < y < start.y + start.h

@@ -4,14 +4,17 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, TENANT_INTRO, TENANT_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import DPU_ARM_CORES, HOST_CORES, mode_rows, simulate
+from .engine import DPU_ARM_CORES, HOST_CORES, mode_rows
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DpuAnatomy, TenantResponse, UseCase
+from .models import CatalogCategory, DpuAnatomy, Scenario, TenantResponse, UseCase
+from .scenarios import HEALTHY, SCENARIOS, TRACES, mode_rows_for
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -28,12 +31,24 @@ def get_anatomy(level: int = Level) -> DpuAnatomy:
 
 
 @app.get("/api/tenant", response_model=TenantResponse)
-def get_tenant(level: int = Level) -> TenantResponse:
+def get_tenant(
+    level: int = Level,
+    scenario: str = Query(HEALTHY, description="A scenario id from /api/scenarios"),
+) -> TenantResponse:
+    """The tenant trace. Without ``?scenario=`` this is the happy path,
+    exactly as before; ``?scenario=left-in-dpu-mode`` is the failure trace."""
+    produce = TRACES.get(scenario)
+    if produce is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
     return leveled(
         TenantResponse(
-            trace=simulate(),
+            trace=produce(),
+            scenario=scenario,
             viz=VIZ,
-            modes=mode_rows(),
+            modes=mode_rows_for(scenario, mode_rows()),
             host_cores=HOST_CORES,
             dpu_arm_cores=DPU_ARM_CORES,
             intro_title=TENANT_INTRO_TITLE,
@@ -41,6 +56,13 @@ def get_tenant(level: int = Level) -> TenantResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def get_scenarios(level: int = Level) -> list[Scenario]:
+    """The selectable traces, the happy path first, the failure with its
+    sources and its documented-versus-reading note."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

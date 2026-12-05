@@ -63,7 +63,11 @@ export type SchedulePhase =
   | "return"
   | "reclaim"
   | "resume"
-  | "steady";
+  | "steady"
+  // the non-preemptible-over-quota failure scenario
+  | "waits"
+  | "unhurt"
+  | "admitted";
 
 export type ProjectId = "vision" | "nlp" | "robotics";
 export type JobStatus = "unsubmitted" | "pending" | "running" | "terminating" | "done";
@@ -220,4 +224,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace this twin can play: the happy path or its failure scenario.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  holds: string;
+  basis: string;
+  sources: SourceLink[];
 }

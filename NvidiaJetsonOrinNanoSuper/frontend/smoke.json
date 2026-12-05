@@ -48,6 +48,49 @@
       ]
     },
     {
+      "hash": "#scenario=model-does-not-fit",
+      "name": "scenario-model-does-not-fit",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-picker"
+      ],
+      "text": [
+        "1 / 7",
+        "A model larger than the pool: the power mode changes nothing about fit",
+        "loads refused",
+        "memory short",
+        "Sources for this scenario"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=model-does-not-fit&phase=retry",
+      "name": "scenario-model-does-not-fit-retry",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".stat-bad"
+      ],
+      "text": [
+        "5 / 7",
+        "25 W mode: the same model, the same 1.2 GB too big",
+        "9.2 of 8 GB",
+        "1.2 GB",
+        "25W (nvpmodel -m 1)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -113,8 +156,15 @@
       "hash": "#tour/eight-gigabytes-shared",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

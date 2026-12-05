@@ -25,7 +25,10 @@ export function RackView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
   anatomy: RackAnatomy;
   active?: Set<string>;
   selected?: string | null;
@@ -250,6 +253,7 @@ export function RackView({
 
       {anatomy.regions.map(renderRegion)}
 
+      {overlay}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         RACK ↑ — cold in on the left, warm out on the right, no fans
       </text>

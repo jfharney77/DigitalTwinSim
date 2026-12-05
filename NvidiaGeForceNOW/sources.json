@@ -170,7 +170,8 @@
    "per-device modes: 5K/240/360 on Windows, macOS, Linux; 4K 120 on LG/Samsung TVs; 4K 60 on SHIELD; QHD 90/120 on handhelds"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {

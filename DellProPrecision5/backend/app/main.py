@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, LaptopAnatomy, UpgradeResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Pro Precision 5 Inside",
@@ -31,6 +32,7 @@ def get_upgrade(level: int = Level) -> UpgradeResponse:
     return leveled(
         UpgradeResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=UPGRADE_INTRO_TITLE,
             intro=UPGRADE_INTRO,
             ledger=LEDGER,

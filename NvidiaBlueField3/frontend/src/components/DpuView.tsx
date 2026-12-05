@@ -125,7 +125,10 @@ export function DpuView({
   regionLook,
   tasks,
   hostile,
+  overlay,
 }: {
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
   anatomy: DpuAnatomy;
   active?: Set<string>;
   selected?: string | null;
@@ -362,6 +365,7 @@ export function DpuView({
       >
         DPU — the operator's own computer
       </text>
+      {overlay}
     </svg>
     </MapFrame>
   );

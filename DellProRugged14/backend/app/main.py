@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, LaptopAnatomy, ShiftResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Pro Rugged 14 Inside",
@@ -29,7 +30,7 @@ def get_anatomy(level: int = Level) -> LaptopAnatomy:
 def get_shift(level: int = Level) -> ShiftResponse:
     return leveled(
         ShiftResponse(
-            trace=simulate(),
+            viz=VIZ, trace=simulate(),
             pack_wh_full=PACK_WH_FULL,
             installed_wh_at_start=INSTALLED_WH_AT_START,
             handover_wh=HANDOVER_WH,

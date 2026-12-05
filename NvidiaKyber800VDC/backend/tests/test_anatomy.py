@@ -187,3 +187,23 @@ def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
     for path in ANATOMY.flow_paths:
         assert min(getattr(s, path.rate_field) for s in trace) == 0, path.id
         assert path.rate_key in trace[0].model_dump(by_alias=True), path.id
+
+
+def test_no_flow_path_runs_along_a_label():
+    """The markers must not cover a region's label. The busway and the feed
+    carry their labels above the block (frontend PathView), so the route
+    through their centre lines is clear; in the load column the route runs
+    inside the right edge, clear of the regulator's full-width label."""
+    by_id = {r.id: r for r in ANATOMY.regions}
+    path = next(p for p in ANATOMY.flow_paths if p.id == "to-the-gpus")
+    vrm = by_id["vrm"]
+    crossing = [
+        (a, b) for a, b in zip(path.points, path.points[1:])
+        if min(a[1], b[1]) <= vrm.y + vrm.h / 2 <= max(a[1], b[1])
+    ]
+    assert crossing, "the path no longer passes the regulator"
+    for a, b in crossing:
+        assert a[0] == b[0] and a[0] >= vrm.x + vrm.w - 1.0, "it crosses the label's span"
+    for x, y in path.points:
+        assert any(r.x <= x <= r.x + r.w and r.y <= y <= r.y + r.h
+                   for r in (by_id[i] for i in ("dcdc", "vrm", "gpu")))

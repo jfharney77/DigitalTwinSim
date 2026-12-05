@@ -6,7 +6,9 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line"
       ],
       "text": [
         "Telemetry",
@@ -142,6 +144,22 @@
         "click": "button:text-is('Show the photo')",
         "watch": ".tour-stage",
         "times": 1
+      }
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
       }
     }
   ]

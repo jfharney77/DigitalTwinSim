@@ -162,3 +162,26 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "zone" in data["regions"][0]
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """future_enhancements/11: the moving markers follow data. The rate behind
+    each path is a trace field that exists, is a number, never goes negative,
+    is above zero somewhere and is zero somewhere (so the no-flow drawing is
+    reachable). Each hop runs in the gap between two blocks, so no marker
+    sits on a region or its label."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert len(ANATOMY.flow_paths) == 3
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    for path in ANATOMY.flow_paths:
+        assert min(getattr(s, path.rate_field) for s in trace) == 0, path.id
+        assert path.rate_key in trace[0].model_dump(by_alias=True), path.id
+        (ax, ay), (bx, by) = path.points
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        for r in ANATOMY.regions:
+            assert not (r.x < mx < r.x + r.w and r.y < my < r.y + r.h), (path.id, r.id)

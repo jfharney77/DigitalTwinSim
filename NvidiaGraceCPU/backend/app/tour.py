@@ -84,7 +84,9 @@ def layer_map(anatomy: NodeAnatomy) -> dict[str, int]:
     for region in anatomy.regions:
         if region.on_module:
             layers[region.id] = _ON_THE_MODULE
-        elif region.kind == "cooling":
+        elif region.kind in {"cooling", "ghost"}:
+            # The dashed outline of the other design's DIMM slots is at
+            # board level, under the lid, where slots would be.
             layers[region.id] = _LID_OFF
         else:
             layers[region.id] = _OUTSIDE

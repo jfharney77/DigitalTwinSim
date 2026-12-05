@@ -14,11 +14,21 @@ const PHASE_LABEL: Record<LightPhase, string> = {
   laserswap: "laser module fault",
   enginefault: "optical sub-assembly fault",
   steady: "steady",
+  laserfault: "laser module dark",
+  located: "fault located",
+  servicecall: "waiting for service",
+  extract: "module pulled",
+  inspect: "connector inspected",
+  seat: "replacement seated",
+  relit: "links retrained",
+  restored: "restored",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
 
-function fmtElapsed(s: number): string {
+function fmtElapsed(s: number, minutes = false): string {
+  // The failure scenario's clock is counted in minutes, like its ledger.
+  if (minutes) return `t+${n(Math.round(s / 60))} min`;
   if (s < 3600) return `t+${s}s`;
   if (s < 86_400) return `t+${Math.round(s / 360) / 10}h`;
   return `t+${Math.round(s / 86_400)} days`;
@@ -31,7 +41,13 @@ export function LightpathCounters({
   viz,
   trace,
   stepCount,
+  failing = false,
+  note = "",
 }: {
+  // True on a failure scenario: the panel adds that scenario's own rows.
+  failing?: boolean;
+  // The scenario's leveled note under the rows (backend/app/scenarios.py).
+  note?: string;
   state: LightState | null;
   arithmetic: Arithmetic | null;
   stepIndex: number;
@@ -102,10 +118,45 @@ export function LightpathCounters({
           </tr>
         </tbody>
       </table>
+      {failing && s && (
+        <>
+          <div className="stat">
+            <span>failed laser module</span>
+            <span className={s.failedEls !== null ? "stat-bad" : undefined}>
+              {s.failedEls !== null
+                ? `${s.failedEls} of ${arithmetic?.elsModules ?? "—"}`
+                : "none"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>ports down</span>
+            <span className={s.portsDown > 0 ? "stat-bad" : undefined}>
+              {n(s.portsDown)}
+            </span>
+          </div>
+          <div className="stat">
+            <span>port-minutes lost</span>
+            <span>{n(s.portMinutesLost)}</span>
+          </div>
+          <div className="stat">
+            <span>slot empty</span>
+            <span>{s.slotEmptyMinutes} min</span>
+          </div>
+          <div className="stat">
+            <span>chassis opened</span>
+            <span>{s.repairAtFaceplate ? "no" : "yes"}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>elapsed (illustrative)</span>
-        <span>{s ? fmtElapsed(s.elapsedSeconds) : "t+0s"}</span>
+        <span>{s ? fmtElapsed(s.elapsedSeconds, failing) : "t+0s"}</span>
       </div>
+      {failing && note && (
+        <div className="mini scenario-note" style={{ marginTop: 8 }}>
+          {note}
+        </div>
+      )}
       {arithmetic && (
         <div className="mini formula">
           {arithmetic.asicPackages} packages × 6 sub-assemblies × 3 engines ={" "}

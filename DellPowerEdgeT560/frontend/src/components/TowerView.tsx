@@ -31,6 +31,7 @@ export function TowerView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
   anatomy: TowerAnatomy;
   active?: Set<string>;
@@ -43,6 +44,8 @@ export function TowerView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the cords and under the blocks (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -175,6 +178,7 @@ export function TowerView({
           })}
         </g>
       )}
+      {overlay}
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;

@@ -26,6 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "pixels",   # a zone of the self-emitting pixel array (12 drawn, of 11 million pixels)
@@ -182,6 +183,9 @@ class LimiterPoint(CamelModel):
 
 class SessionResponse(CamelModel):
     trace: list[SessionState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     physical_pixels: int
     peak_nits: float
     full_field_nits: float

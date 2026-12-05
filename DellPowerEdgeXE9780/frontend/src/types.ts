@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the XE9780 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -100,6 +101,8 @@ export interface PowerOnResponse {
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Optional drawing declarations (backend/app/viz.py).
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

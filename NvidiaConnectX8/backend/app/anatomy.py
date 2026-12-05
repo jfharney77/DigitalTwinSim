@@ -535,3 +535,32 @@ _REGION_PHOTOS = {"nic-a": PHOTO_CONNECTX3_CARD}
 for _region in ANATOMY.regions:
     if _region.id in _REGION_PHOTOS:
         _region.photo = _REGION_PHOTOS[_region.id]
+
+
+# --- the moving payload (future_enhancements/11) -----------------------------
+# One flow path, along the RDMA route the map already draws: through the
+# hardware row, GPU memory to GPU memory. Its rate is the trace's own
+# ``link_gbps``, so nothing moves until the transfer phase and nothing moves
+# in a trace where no byte is delivered. The route runs in the lower part of
+# each block (the same offset the frontend's drawn RDMA line uses), below
+# the labels, which sit at the top of these tall blocks.
+from twinkit.flow import FlowPath  # noqa: E402
+
+#: Fraction of a block's height the RDMA route sits below its centre line.
+RDMA_ROUTE_DROP = 0.28
+
+_BY_ID = {r.id: r for r in ANATOMY.regions}
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="rdma-payload",
+        kind="data",
+        label="Payload, GPU memory to GPU memory",
+        rate_field="link_gbps",
+        unit="Gb/s",
+        points=[
+            (r.x + r.w / 2, r.y + r.h / 2 + r.h * RDMA_ROUTE_DROP)
+            for r in (_BY_ID[i] for i in RDMA_PATH.region_ids)
+        ],
+    ),
+]})

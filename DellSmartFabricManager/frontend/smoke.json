@@ -4,8 +4,17 @@
       "hash": "",
       "name": "intent",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".fabric-table"],
-      "text": ["Telemetry", "Six switches racked and cabled, nothing declared"],
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fabric-table",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
+      ],
+      "text": [
+        "Telemetry",
+        "Six switches racked and cabled, nothing declared"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -16,8 +25,13 @@
       "hash": "#phase=validate",
       "name": "phase-validate",
       "svg": true,
-      "visible": [".phase", ".link-mismatch"],
-      "text": ["Cabling validated against the blueprint: two links are crossed"],
+      "visible": [
+        ".phase",
+        ".link-mismatch"
+      ],
+      "text": [
+        "Cabling validated against the blueprint: two links are crossed"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -28,8 +42,12 @@
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Configuration pushed to six switches"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Configuration pushed to six switches"
+      ]
     },
     {
       "hash": "#anatomy",
@@ -44,19 +62,31 @@
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "Cabling validation", "Where it lives"]
+      "text": [
+        "Categories",
+        "Cabling validation",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["A fabric declared, checked, then built", "A manager beside a fabric"],
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A fabric declared, checked, then built",
+        "A manager beside a fabric"
+      ],
       "play": {
         "click": "button:text-is('Next')",
         "watch": ".tour-caption",
@@ -67,8 +97,14 @@
       "hash": "#tour/checked-before-pushed",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
-      "text": ["Checked before anything is pushed", "Six match; two are crossed"],
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Checked before anything is pushed",
+        "Six match; two are crossed"
+      ],
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",

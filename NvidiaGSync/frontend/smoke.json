@@ -51,6 +51,45 @@
       ]
     },
     {
+      "hash": "#scenario=below-the-floor",
+      "name": "scenario-below-the-floor",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "The desktop, before the frame rate falls",
+        "The frame rate slides under the panel",
+        "Watch: repeat scans"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=below-the-floor&phase=held",
+      "name": "scenario-below-the-floor-held",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".frame-lanes",
+        ".scenario-note"
+      ],
+      "text": [
+        "Held at 30 frames a second: every frame shown twice",
+        "13 repeat scans"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

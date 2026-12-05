@@ -4,70 +4,174 @@
       "hash": "",
       "name": "drive",
       "svg": true,
-      "visible": [".phase", ".poweron-desc"],
-      "text": ["Telemetry", "Parked, both computers off", "seconds without a safe controller"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Parked, both computers off",
+        "seconds without a safe controller"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
     },
     {
       "hash": "#phase=fault",
       "name": "phase-fault",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Channel A faults at speed; the actuators hold", "120 ms"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Channel A faults at speed; the actuators hold",
+        "120 ms"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#phase=mrm",
       "name": "phase-mrm",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Minimal-risk manoeuvre: slow, pull over, stop"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Minimal-risk manoeuvre: slow, pull over, stop"
+      ]
     },
     {
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Stopped and secured on one computer"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Stopped and secured on one computer"
+      ]
+    },
+    {
+      "hash": "#scenario=both-computers-fault",
+      "name": "scenario-both-computers-fault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Both computers fault",
+        "Cruising at 90 km/h on A, with B computing unused",
+        "What still holds"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=both-computers-fault&phase=fallback",
+      "name": "scenario-both-computers-fault-last-resort",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed >> nth=0"
+      ],
+      "text": [
+        "Last resort: the vehicle's own brake controller stops the car in lane",
+        "authority: vehicle (last resort)",
+        "78.1 m",
+        "expected 0 s"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
-      "text": ["Overview", "NVIDIA DRIVE Hyperion · two computers, one vehicle", "Sources"]
+      "text": [
+        "Overview",
+        "NVIDIA DRIVE Hyperion · two computers, one vehicle",
+        "Sources"
+      ]
     },
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "In-vehicle computers", "Where it lives"]
+      "text": [
+        "Categories",
+        "In-vehicle computers",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["The driving computer fails, and there is no gap", "Two computers for one vehicle"],
-      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The driving computer fails, and there is no gap",
+        "Two computers for one vehicle"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
     },
     {
       "hash": "#tour/fault-without-a-gap",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
-      "text": ["Channel A faults at speed; the actuators hold", "command hold"],
-      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Channel A faults at speed; the actuators hold",
+        "command hold"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
     },
     {
       "hash": "#tour/thirty-six-sensors",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

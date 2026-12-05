@@ -26,4 +26,8 @@
 <rect x="63.8" y="101.7" width="12.3" height="16.8" rx="2" fill="#a0e2fc"/>
 <rect x="63.8" y="120.5" width="12.3" height="16.8" rx="2" fill="#a0e2fc"/>
 </g>
+<g fill="none" stroke-width="1.2" stroke-dasharray="4 3">
+<rect x="86" y="130.8" width="46.9" height="8.6" rx="2" stroke="#a9b1b6"/>
+<rect x="137.8" y="130.8" width="46.9" height="8.6" rx="2" stroke="#a9b1b6"/>
+</g>
 </svg>

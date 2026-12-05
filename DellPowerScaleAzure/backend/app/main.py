@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ClusterAnatomy, ExtendResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell PowerScale for Microsoft Azure",
@@ -28,7 +29,7 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
 
 @app.get("/api/extend", response_model=ExtendResponse)
 def get_extend(level: int = Level) -> ExtendResponse:
-    return leveled(ExtendResponse(trace=simulate(), arithmetic=ARITHMETIC), level)
+    return leveled(ExtendResponse(viz=VIZ, trace=simulate(), arithmetic=ARITHMETIC), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

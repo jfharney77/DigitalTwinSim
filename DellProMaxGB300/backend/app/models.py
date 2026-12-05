@@ -24,6 +24,8 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.flow import FlowPath
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "addressspace",  # the one coherent address space both memories form
@@ -101,6 +103,9 @@ class DeskAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Optional: where data travels on the map, and the trace field that says
+    # how much (twinkit.flow). Additive.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class InferenceState(CamelModel):
@@ -140,6 +145,9 @@ class InferenceState(CamelModel):
 
 class InferenceResponse(CamelModel):
     trace: list[InferenceState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     # The trace page's landing prose, leveled like every other block of text
     # (authored in ``anatomy.py``).
     intro_title: str = ""

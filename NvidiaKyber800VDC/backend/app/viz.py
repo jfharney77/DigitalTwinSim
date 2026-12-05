@@ -95,3 +95,46 @@ VIZ = Viz(
     # The playback note's own words for why the longest step is long.
     timeline=TimelineSpec(longest_reason="the insulation check and precharge of the 800 V bus"),
 )
+
+# The rectifier-trips scenario: the ledger's remainder (which exists to be
+# zero), then where the watts come from and where they go, step by step.
+FAILURE_VIZ = Viz(
+    hero_counters=[
+        HeroCounterSpec(
+            field="ledgerGapWatts",
+            label="watts the ledger cannot account for",
+            meaning="grid plus storage no longer equalled delivered plus loss",
+            unit="W",
+        ),
+        *HERO_COUNTERS,
+    ],
+    charts=[
+        ChartSpec(
+            fields=["gridWatts", "storageWatts"],
+            kind="stack",
+            total="supplyWatts",
+            unit="W",
+            title="Where the watts come from",
+            labels=["from the grid", "from bus storage"],
+        ),
+        ChartSpec(
+            fields=["deliveredWatts", "lossWatts"],
+            kind="stack",
+            total="supplyWatts",
+            unit="W",
+            title="Where they go",
+            labels=["delivered to silicon", "lost on the way"],
+        ),
+        ChartSpec(
+            fields=["deliveredShortfallWatts"],
+            unit="W",
+            labels=["delivered power below full load"],
+        ),
+        ChartSpec(
+            fields=["busbarAmps", "cfBusbarAmps"],
+            unit="A",
+            labels=["busbar current at 800 V", "busbar current at 54 V"],
+        ),
+    ],
+    timeline=TimelineSpec(longest_reason="the ride-through on bus storage"),
+)

@@ -22,6 +22,8 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.flow import FlowPath
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     # Outside the box
@@ -110,6 +112,9 @@ class DeskAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where the watts travel on the map (twinkit.flow). The rate along each
+    # path is a trace field; the anatomy states no number.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class PowerState(CamelModel):
@@ -159,6 +164,9 @@ class PowerState(CamelModel):
 
 class WorkdayResponse(CamelModel):
     trace: list[PowerState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     adapter_rating_watts: float
     intro_title: str = ""
     intro: str = ""

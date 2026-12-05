@@ -25,6 +25,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "battery",   # a battery bay; holds one 53.5 Wh 3-cell pack, or nothing
@@ -158,6 +159,9 @@ class ShiftState(CamelModel):
 
 class ShiftResponse(CamelModel):
     trace: list[ShiftState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     pack_wh_full: float
     installed_wh_at_start: float
     handover_wh: float

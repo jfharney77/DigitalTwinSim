@@ -1,3 +1,4 @@
+import type React from "react";
 import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
@@ -26,6 +27,8 @@ export function PlatformView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
+  captions,
 }: {
   anatomy: PlatformAnatomy;
   active?: Set<string>;
@@ -38,6 +41,10 @@ export function PlatformView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, in the map's own coordinates (the compare view's
+  // outlines), and the two captions under the map when it is the other design.
+  overlay?: React.ReactNode;
+  captions?: string[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -65,7 +72,10 @@ export function PlatformView({
   const isOn = (r: PlatformRegion) => active?.has(r.id) ?? false;
   const of = (...kinds: RegionKind[]) =>
     anatomy.regions.filter((r) => kinds.includes(r.kind));
-  const control = of("control")[0];
+  // The console that spans both engines. In the compare view's other design
+  // there are two consoles, and the wide one is still the one drawn over the
+  // orchestration column.
+  const control = [...of("control")].sort((a, b) => b.w - a.w)[0];
   const engineTops = of(...ENGINE_TOP_KINDS);
   const units = of("storageunit");
   const stores = of("storage");
@@ -240,8 +250,10 @@ export function PlatformView({
 
       {anatomy.regions.map(renderRegion)}
 
+      {overlay}
+
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
-        DECIDES ↑ — one control plane over both engines
+        {captions?.[0] ?? "DECIDES ↑ — one control plane over both engines"}
       </text>
       <text
         x={W - MARGIN}
@@ -251,7 +263,7 @@ export function PlatformView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        WRITES ↓ — through DD Boost
+        {captions?.[1] ?? "WRITES ↓ — through DD Boost"}
       </text>
     </svg>
     </MapFrame>

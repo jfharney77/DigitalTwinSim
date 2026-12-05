@@ -1,4 +1,9 @@
+import type { Scenario } from "../types";
+
 export function LightpathControls({
+  scenarios,
+  scenario,
+  onScenario,
   speed,
   running,
   done,
@@ -9,6 +14,9 @@ export function LightpathControls({
   onStep,
   onReset,
 }: {
+  scenarios: Scenario[];
+  scenario: string;
+  onScenario: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -22,7 +30,30 @@ export function LightpathControls({
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginBottom: 10 }}>
+          Scenario
+          <select
+            className="scenario-picker"
+            value={scenario}
+            onChange={(e) => onScenario(e.target.value)}
+          >
+            {scenarios.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {scenarios
+        .filter((s) => s.id === scenario && s.id !== "healthy")
+        .map((s) => (
+          <div key={s.id} className="mini" style={{ marginBottom: 10 }}>
+            {s.summary}
+          </div>
+        ))}
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause
@@ -50,9 +81,8 @@ export function LightpathControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The trace is fixed and computed by the backend; Run only plays it
-        back. Step walks one event at a time. The step with no faceplate
-        repair, the optical sub-assembly fault, stays on screen longest.
+        {scenarios.find((s) => s.id === scenario)?.playbackHint ||
+          "The trace is fixed and computed by the backend; Run only plays it back. Step walks one event at a time. The step with no faceplate repair, the optical sub-assembly fault, stays on screen longest."}
       </div>
     </div>
   );

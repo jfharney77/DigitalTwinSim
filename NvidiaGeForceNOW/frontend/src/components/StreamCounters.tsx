@@ -15,6 +15,7 @@ const PHASE_LABEL: Record<StreamPhase, string> = {
   steady: "steady stream",
   degrade: "path narrowed — frames late",
   adapt: "stream adapted",
+  starve: "frames being dropped",
   end: "session ended",
 };
 
@@ -137,6 +138,12 @@ export function StreamCounters({
       <div className="stat">
         <span>frames counted</span>
         <span>{state ? state.framesSent : 0}</span>
+      </div>
+      <div className="stat">
+        <span>frames dropped at the sender</span>
+        <span className={state && state.framesDropped > 0 ? "stat-bad" : undefined}>
+          {state ? state.framesDropped : 0}
+        </span>
       </div>
       <div className="stat">
         <span>game data in the cloud</span>

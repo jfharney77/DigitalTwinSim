@@ -4,8 +4,15 @@
       "hash": "",
       "name": "schedule",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".fleet-table"],
-      "text": ["Telemetry", "Three projects, 32 GPUs, nothing running"],
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fleet-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Three projects, 32 GPUs, nothing running"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -16,8 +23,12 @@
       "hash": "#phase=borrow",
       "name": "phase-borrow",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Vision borrows 8 idle GPUs over quota"],
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Vision borrows 8 idle GPUs over quota"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -28,8 +39,53 @@
       "hash": "#step=6",
       "name": "step-6",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Reclaimed: the borrowed GPUs go back to their owner"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Reclaimed: the borrowed GPUs go back to their owner"
+      ]
+    },
+    {
+      "hash": "#scenario=non-preemptible-over-quota",
+      "name": "scenario-non-preemptible",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note",
+        ".fleet-table"
+      ],
+      "text": [
+        "1 / 7",
+        "08:00: three workloads start inside quota",
+        "When it goes wrong: A job that cannot be interrupted asks to borrow"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=non-preemptible-over-quota&phase=waits",
+      "name": "scenario-non-preemptible-waits",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "3 / 7",
+        "10:00: the sweep may not borrow, and 8 idle GPUs stand beside it",
+        "18 + 14 = 32",
+        "This means a GPU sat idle while a job that fits was waiting"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -44,19 +100,31 @@
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "Deserved quota", "Where it lives"]
+      "text": [
+        "Categories",
+        "Deserved quota",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["A quota is a guarantee, not a fence", "One pool, three projects"],
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A quota is a guarantee, not a fence",
+        "One pool, three projects"
+      ],
       "play": {
         "click": "button:text-is('Next')",
         "watch": ".tour-caption",
@@ -67,8 +135,14 @@
       "hash": "#tour/borrowed-then-returned",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
-      "text": ["Borrowed, then returned", "A quota is a guarantee, not a fence."],
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Borrowed, then returned",
+        "A quota is a guarantee, not a fence."
+      ],
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",
@@ -79,8 +153,15 @@
       "hash": "#tour/in-quota-first",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

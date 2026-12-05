@@ -12,6 +12,7 @@ import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
 from app.engine import simulate
+from app.scenarios import simulate_half_seated
 from app.leveling import (
     DEFAULT_LEVEL,
     LEVELS,
@@ -28,6 +29,7 @@ from app.models import PowerResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+simulate_half_seated()
 
 
 def test_levels_are_one_to_five():

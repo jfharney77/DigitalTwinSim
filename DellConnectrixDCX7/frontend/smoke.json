@@ -6,7 +6,11 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ledgerflow",
+        ".tw-ch-plot",
+        "[data-flow-legend]"
       ],
       "text": [
         "Telemetry",

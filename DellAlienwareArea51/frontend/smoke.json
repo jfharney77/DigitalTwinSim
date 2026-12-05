@@ -7,7 +7,13 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".fit-table"
+        ".fit-table",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        "[data-flow-legend]",
+        ".flowpath-layer"
       ],
       "text": [
         "Telemetry",

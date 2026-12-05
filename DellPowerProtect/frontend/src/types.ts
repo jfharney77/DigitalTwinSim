@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the PowerProtect visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -82,6 +83,7 @@ export interface LifecycleState {
 
 export interface LifecycleResponse {
   trace: LifecycleState[];
+  viz?: Viz | null;
 }
 
 // The cleaning (garbage collection) failure scenario. Its states extend the
@@ -121,6 +123,7 @@ export type TraceState = Omit<LifecycleState, "phase"> & {
 export interface TraceResponse {
   scenario?: string;
   trace: TraceState[];
+  viz?: Viz | null;
 }
 
 export interface ScenarioInfo {

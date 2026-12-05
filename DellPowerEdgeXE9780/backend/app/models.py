@@ -29,6 +29,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "gpu",         # the eight Blackwell Ultra SXM modules on the HGX B300 baseboard
@@ -165,6 +166,9 @@ class PowerOnResponse(CamelModel):
     # text in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

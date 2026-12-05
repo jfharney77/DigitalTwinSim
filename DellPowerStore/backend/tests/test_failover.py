@@ -24,6 +24,7 @@ from app.failover import (
 from app.leveling import leveled
 from app.main import app as api
 from app.models import FailoverResponse, PowerOnResponse, PowerOnState
+from app.viz import VIZ
 from twinkit.testing import (
     TraceProfile,
     assert_deterministic,
@@ -243,15 +244,21 @@ def test_the_power_on_state_model_gained_no_fields():
 def test_the_power_on_endpoint_is_byte_identical():
     """With no scenario, with the default named, and at every level, the
     endpoint returns the bytes it returned before the scenario existed:
-    the serialized, leveled simulate() trace and nothing else."""
+    the serialized, leveled simulate() trace. The one addition since is the
+    optional ``viz`` drawing declaration (app/viz.py, spec 52); with it
+    removed the body is the trace and nothing else."""
     client = TestClient(api)
     for level in (1, 3, 5):
-        want = leveled(PowerOnResponse(trace=simulate()), level)
+        want = leveled(PowerOnResponse(trace=simulate(), viz=VIZ), level)
         expected = want.model_dump_json(by_alias=True).encode()
+        trace_only = leveled(PowerOnResponse(trace=simulate()), level)
         bare = client.get(f"/api/poweron?level={level}")
         named = client.get(f"/api/poweron?level={level}&scenario=power-on")
         assert bare.status_code == named.status_code == 200
         assert bare.content == named.content == expected
+        body = bare.json()
+        assert set(body) == {"trace", "viz"}
+        assert body["trace"] == trace_only.model_dump(mode="json", by_alias=True)["trace"]
     assert len(simulate()) == 14
     assert simulate()[-1].label == "Serving I/O — active/active"
 

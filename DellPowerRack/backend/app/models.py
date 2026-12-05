@@ -26,6 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "dock",         # a rack's service entry: where a site service lands
@@ -170,6 +171,9 @@ class DeliveryState(CamelModel):
 
 class DeliveryResponse(CamelModel):
     trace: list[DeliveryState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The landing page's prose, leveled like every other block of text in
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""

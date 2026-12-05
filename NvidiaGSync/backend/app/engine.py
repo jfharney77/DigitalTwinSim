@@ -261,13 +261,15 @@ def strobes(interval_ticks: int) -> bool:
     return SCAN_TICKS <= interval_ticks <= PULSAR_MAX_TICKS
 
 
-def fixed_refresh_table() -> list[dict]:
-    """The whole frame list on fixed-refresh displays at 60, 144 and 360 Hz."""
+def fixed_refresh_table(frames: list[int] | None = None) -> list[dict]:
+    """The whole frame list on fixed-refresh displays at 60, 144 and 360 Hz.
+    ``frames`` defaults to the trace's own list."""
+    frames = ALL_FRAMES if frames is None else frames
     rows = []
     for hz in FIXED_TABLE_HZ:
         period = TICKS_PER_SECOND // hz
-        tearing = present_tearing(ALL_FRAMES, period)
-        vsync = present_vsync(ALL_FRAMES, period)
+        tearing = present_tearing(frames, period)
+        vsync = present_vsync(frames, period)
         rows.append(dict(
             refresh_hz=hz,
             period_ms=ms(period),
@@ -763,23 +765,37 @@ _ACTIVE = {
 
 def simulate() -> list[FramesState]:
     """The full trace: one state per batch of frames."""
-    tearing = present_tearing(ALL_FRAMES)
-    vsync = present_vsync(ALL_FRAMES)
-    variable, _scans = present_variable(ALL_FRAMES)
+    return build_trace(PHASE_FRAMES, _describe, _ACTIVE, _CYCLE_COST, PULSAR_PHASES)
+
+
+def build_trace(
+    phase_frames: list[tuple[str, list[int]]],
+    describe,
+    active: dict[str, list[str]],
+    cycle_cost: dict[str, int],
+    pulsar_phases: tuple[str, ...] = (),
+) -> list[FramesState]:
+    """One state per batch of frames, for any list of batches. ``simulate``
+    runs it over the twin's own 68 frames; a scenario (``scenarios.py``)
+    runs the same arithmetic over a different list with its own prose."""
+    all_frames: list[int] = [d for _, frames in phase_frames for d in frames]
+    tearing = present_tearing(all_frames)
+    vsync = present_vsync(all_frames)
+    variable, _scans = present_variable(all_frames)
 
     # Which frame belongs to which phase.
-    phase_of: list[str] = [p for p, frames in PHASE_FRAMES for _ in frames]
+    phase_of: list[str] = [p for p, frames in phase_frames for _ in frames]
 
     # Backlight ledger, frame by frame, on the variable-refresh path.
     strobed_flags = [
-        phase_of[i] in PULSAR_PHASES and strobes(r["interval"])
+        phase_of[i] in pulsar_phases and strobes(r["interval"])
         for i, r in enumerate(variable)
     ]
 
     states: list[FramesState] = []
     start = 0
     prev_elapsed = 0
-    for step, (phase, frames) in enumerate(PHASE_FRAMES):
+    for step, (phase, frames) in enumerate(phase_frames):
         end = start + len(frames)
         upto = variable[:end]
         here = variable[start:end]
@@ -797,9 +813,9 @@ def simulate() -> list[FramesState]:
             r["interval"] for r, s in zip(here, strobed_flags[start:end]) if s
         )
 
-        f_tear = _totals(tearing, ALL_FRAMES, start, end, with_scans=False)
-        f_vsync = _totals(vsync, ALL_FRAMES, start, end, with_scans=True)
-        f_var = _totals(variable, ALL_FRAMES, start, end, with_scans=True)
+        f_tear = _totals(tearing, all_frames, start, end, with_scans=False)
+        f_vsync = _totals(vsync, all_frames, start, end, with_scans=True)
+        f_var = _totals(variable, all_frames, start, end, with_scans=True)
 
         collisions_here = sum(1 for r in here if r["collided"])
         collision_wait = sum(r["wait"] for r in here if r["collided"])
@@ -834,13 +850,13 @@ def simulate() -> list[FramesState]:
             strobe_on=ms(step_strobed // PULSE_DIVISOR),
             strobe_span=ms(step_strobed),
         )
-        label, description = _describe(phase, numbers)
+        label, description = describe(phase, numbers)
 
         records = [
             FrameRecord(
                 index=i,
-                render_ticks=ALL_FRAMES[i],
-                render_ms=ms(ALL_FRAMES[i]),
+                render_ticks=all_frames[i],
+                render_ms=ms(all_frames[i]),
                 band=variable[i]["band"],
                 tear_fraction=(
                     round(tearing[i]["tear_fraction"], 4)
@@ -860,7 +876,7 @@ def simulate() -> list[FramesState]:
             phase=phase,
             label=label,
             description=description,
-            active_regions=list(_ACTIVE[phase]),
+            active_regions=list(active[phase]),
             frames_rendered=end,
             step_frames=len(frames),
             step_slowest_fps=numbers["slow_fps"],
@@ -877,14 +893,14 @@ def simulate() -> list[FramesState]:
             repeat_collisions=sum(1 for r in upto if r["collided"]),
             ms_waited_outside_range=ms(sum(r["wait"] for r in outside)),
             torn_frames_if_ceiling_tears=sum(1 for r in upto if r["wait"] > 0),
-            pulsar_enabled=phase in PULSAR_PHASES,
+            pulsar_enabled=phase in pulsar_phases,
             strobed_scans=sum(1 for s in strobed_flags[:end] if s),
             strobed_ticks=strobed_ticks,
             backlight_on_ticks=steady_ticks + strobed_ticks // PULSE_DIVISOR,
             frames=records,
             elapsed_ms=f_var.elapsed_ms,
             duration_ms=ms(f_var.elapsed_ticks - prev_elapsed),
-            cycle_cost=_CYCLE_COST[phase],
+            cycle_cost=cycle_cost[phase],
         ))
         prev_elapsed = f_var.elapsed_ticks
         start = end

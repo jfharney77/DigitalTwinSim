@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the CloudIQ / Dell AIOps visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase. The shapes are renamed for the SaaS domain (PlatformMap /
@@ -101,6 +102,7 @@ export interface PipelineState {
 
 export interface PipelineResponse {
   trace: PipelineState[];
+  viz?: Viz | null;
   scenario: string;
 }
 

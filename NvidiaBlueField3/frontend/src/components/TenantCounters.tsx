@@ -42,7 +42,11 @@ export function TenantCounters({
   stepCount,
   regionLabel,
   modes,
+  failing = false,
 }: {
+  // True on the failure scenario, where the lockdown phase is the step that
+  // was skipped.
+  failing?: boolean;
   state: TenantState | null;
   stepIndex: number;
   viz?: Viz | null;
@@ -58,7 +62,13 @@ export function TenantCounters({
         <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
         <div className="stat">
           <span>phase</span>
-          <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+          <span>
+            {state
+              ? failing && state.phase === "lockdown"
+                ? "lockdown skipped"
+                : PHASE_LABEL[state.phase]
+              : "—"}
+          </span>
         </div>
         <div className="stat">
           <span>step</span>

@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   LoopResponse,
+  ScenarioInfo,
   RobotAnatomy,
   UseCase,
 } from "./types";
@@ -23,9 +24,26 @@ export async function fetchAnatomy(): Promise<RobotAnatomy> {
   return r.json();
 }
 
-export async function fetchLoop(): Promise<LoopResponse> {
-  const r = await apiFetch(url("/loop"));
+// The control-cycle trace, or the failure scenario served from the same
+// endpoint. The default scenario sends no parameter, so that request is
+// unchanged.
+export const DEFAULT_SCENARIO = "loop";
+
+export async function fetchLoop(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<LoopResponse> {
+  const q =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/loop") + q);
   if (!r.ok) throw new Error(`loop ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

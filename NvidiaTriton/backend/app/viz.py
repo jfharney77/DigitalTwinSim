@@ -12,6 +12,10 @@ HERO_COUNTERS = [
         field="requestsDropped",
         label="requests dropped",
         meaning="a request arrived and was never served",
+        # The same count for the copy of the model with batching off, which
+        # the trace already carries on every step.
+        counterfactual_field="singleRequestsDropped",
+        counterfactual_label="batching off",
     ),
     HeroCounterSpec(
         field="maxQueueDelayExceeded",
@@ -24,4 +28,11 @@ HERO_COUNTERS = [
 VIZ = Viz(
     hero_counters=HERO_COUNTERS,
     timeline=TimelineSpec(longest_reason="a lone request held while the GPU sits free"),
+)
+
+# The failure scenario's trace (app/overflow.py) draws the same two counters;
+# its longest step is a different one.
+OVERFLOW_VIZ = Viz(
+    hero_counters=HERO_COUNTERS,
+    timeline=TimelineSpec(longest_reason="the first request refused by a full queue"),
 )

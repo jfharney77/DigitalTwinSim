@@ -146,3 +146,29 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "regions" in data and "description" in data["regions"][0]
+
+
+def test_flow_path_is_on_the_map_and_reads_the_c2c_rate():
+    """future_enhancements/11: the moving markers follow data. The one path
+    runs from the CPU-side memory through the C2C link into the GPU, and its
+    rate is the trace's own C2C figure: zero before the first token, above
+    zero after, and never anything the trace does not say."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert [p.id for p in ANATOMY.flow_paths] == ["c2c-loads"]
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    path = ANATOMY.flow_paths[0]
+    assert min(s.c2c_gbps for s in trace) == 0 < max(s.c2c_gbps for s in trace)
+    assert path.rate_key in trace[0].model_dump(by_alias=True)
+    by_kind = {r.kind: r for r in ANATOMY.regions}
+    first, last = path.points[0], path.points[-1]
+    for kind, (x, y) in (("cpumemory", first), ("gpu", last)):
+        r = by_kind[kind]
+        assert r.x < x < r.x + r.w and r.y < y < r.y + r.h, kind
+    # Clear of the label line near the top of each block it starts or ends in.
+    assert first[1] - by_kind["cpumemory"].y >= 4.5
+    assert last[1] - by_kind["gpu"].y >= 4.5

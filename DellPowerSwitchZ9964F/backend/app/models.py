@@ -25,6 +25,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "ghost",     # the third tier a 51.2T chip would need — drawn, never built
@@ -150,6 +151,9 @@ class Arithmetic(CamelModel):
 
 class FabricResponse(CamelModel):
     trace: list[FabricState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
     arithmetic: Arithmetic
     # The trace page's landing prose, leveled like every other block of text
     # in the app (authored in ``anatomy.py``).

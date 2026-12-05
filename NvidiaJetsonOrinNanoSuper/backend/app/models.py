@@ -60,6 +60,10 @@ ModePhase = Literal[
     "high",     # the same model, the same parts, the 25 W mode
     "steady",   # ten minutes on: thermal steady state
     "restore",  # one command back to 15 W
+    # The model-does-not-fit failure scenario's own phases (app/scenarios.py).
+    "attempt",   # a model larger than the pool is offered at 15 W
+    "retry",     # the same model is offered again at 25 W
+    "fallback",  # a model that fits is loaded and generates
 ]
 
 
@@ -194,6 +198,18 @@ class ModeState(CamelModel):
     elapsed_minutes: float = Field(ge=0)
     # UI dwell ticks; the thermal steady state gets the most.
     cycle_cost: int = 1
+    # Failure-scenario fields (app/scenarios.py); each sits at its
+    # nothing-is-wrong default on every step of the happy path.
+    # What the offered model would need resident, system included, in GB.
+    # Zero when no load is being attempted.
+    memory_requested_gb: float = camel("memoryRequestedGb", default=0.0, ge=0)
+    # The request minus the pool, floored at zero: the memory ledger's
+    # ``over`` column for the request.
+    memory_short_gb: float = camel("memoryShortGb", default=0.0, ge=0)
+    # Loads refused so far in the session.
+    loads_refused: int = Field(default=0, ge=0)
+    # The model resident or on offer at this step; empty before any.
+    model_name: str = ""
 
 
 class PowerModeResponse(CamelModel):
@@ -206,6 +222,25 @@ class PowerModeResponse(CamelModel):
     throttle_trip_c: float = camel("throttleTripC")
     intro_title: str = ""
     intro: str = ""
+    # Which scenario this trace is; "healthy" is the original session.
+    scenario: str = "healthy"
+
+
+class Scenario(CamelModel):
+    """One selectable trace. ``sources`` back the failure's behaviour."""
+
+    id: str
+    name: str
+    summary: str
+    # Page prose that belongs to the scenario, leveled like the step text:
+    # the heading and paragraph over the map, and the note under the
+    # telemetry rows saying what is documented and what is this twin's
+    # reading.
+    intro_title: str = ""
+    intro: str = ""
+    telemetry_note: str = ""
+    phases: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class CatalogOption(CamelModel):

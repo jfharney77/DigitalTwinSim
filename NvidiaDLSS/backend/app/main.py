@@ -4,6 +4,8 @@ state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -19,7 +21,19 @@ from .engine import (
     simulate,
 )
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PipelineAnatomy, PixelsResponse, UseCase
+from .models import (
+    CatalogCategory,
+    PipelineAnatomy,
+    PixelsResponse,
+    ScenarioInfo,
+    UseCase,
+)
+from .scenarios import (
+    DEFAULT_SCENARIO_ID,
+    SCENARIO_ID,
+    SCENARIOS,
+    simulate_input_starved,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -36,10 +50,24 @@ def get_anatomy(level: int = Level) -> PipelineAnatomy:
 
 
 @app.get("/api/pixels", response_model=PixelsResponse)
-def get_pixels(level: int = Level) -> PixelsResponse:
+def get_pixels(
+    level: int = Level, scenario: str = DEFAULT_SCENARIO_ID
+) -> PixelsResponse:
+    """The trace. With no ``scenario`` this is the one second of pixels
+    exactly as before; ``?scenario=input-starved`` serves the failure trace,
+    run through the same ledgers."""
+    if scenario == DEFAULT_SCENARIO_ID:
+        trace = simulate()
+    elif scenario == SCENARIO_ID:
+        trace = simulate_input_starved()
+    else:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
     return leveled(
         PixelsResponse(
-            trace=simulate(),
+            trace=trace,
             viz=VIZ,
             output_width_px=OUTPUT_WIDTH_PX,
             output_height_px=OUTPUT_HEIGHT_PX,
@@ -52,6 +80,12 @@ def get_pixels(level: int = Level) -> PixelsResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the happy path and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

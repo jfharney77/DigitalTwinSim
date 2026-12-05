@@ -292,7 +292,15 @@ def test_the_happy_path_trace_is_byte_identical():
 def test_the_happy_path_endpoint_is_byte_identical(level):
     plain = client.get(f"/api/lifecycle?level={level}")
     assert plain.status_code == 200
-    assert hashlib.sha256(plain.content).hexdigest() == HAPPY_PATH_SHA256[level]
+    # The response has since gained one additive field, ``viz`` (drawing
+    # declarations, app/viz.py). It is last on the wire; the pinned bytes are
+    # the response as it was, so re-serialize without it exactly as FastAPI
+    # does and hash that.
+    body = plain.json()
+    assert list(body) == ["trace", "viz"]
+    del body["viz"]
+    before = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+    assert hashlib.sha256(before).hexdigest() == HAPPY_PATH_SHA256[level]
     named = client.get(f"/api/lifecycle?level={level}&scenario={DEFAULT_SCENARIO_ID}")
     assert named.content == plain.content
     assert "failedRegions" not in plain.text and "cleanableTb" not in plain.text

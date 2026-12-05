@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, SafeIdAnatomy, SignInResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell SafeID with ControlVault Inside",
@@ -31,6 +32,7 @@ def get_signin(level: int = Level) -> SignInResponse:
     return leveled(
         SignInResponse(
             trace=simulate(),
+            viz=VIZ,
             designs=design_rows(),
             host_memory_gb=HOST_MEMORY_GB,
             host_drive_gb=HOST_DRIVE_GB,

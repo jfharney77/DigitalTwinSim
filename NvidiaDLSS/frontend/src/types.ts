@@ -1,4 +1,4 @@
-import type { Viz } from "@twinsim/twin-ui";
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the NVIDIA DLSS pixel-ledger visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -73,6 +73,8 @@ export interface PipelineAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Optional: paths the moving markers follow (backend twinkit.flow).
+  flowPaths?: FlowPathData[];
 }
 
 export type PixelPhase =
@@ -84,7 +86,12 @@ export type PixelPhase =
   | "display"
   | "latency"
   | "cost"
-  | "shift";
+  | "shift"
+  // the input-starved failure scenario
+  | "steady"
+  | "heavier"
+  | "ceiling"
+  | "starved";
 
 export interface PixelState {
   step: number;
@@ -197,4 +204,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace this twin can play: the happy path or its failure scenario.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  holds: string;
+  basis: string;
+  sources: SourceLink[];
 }

@@ -14,6 +14,7 @@ const PHASE_LABEL: Record<StartupPhase, string> = {
   restart: "restarted from cache",
   rehost: "started on another host",
   unchanged: "serving the same request",
+  failed: "backend stopped, never ready",
 };
 
 const FIT_LABEL: Record<Fit, string> = {
@@ -47,7 +48,15 @@ export function StartupCounters({
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? state.backendFailures !== undefined && state.phase === "load"
+              ? "loading, then out of memory"
+              : state.backendFailures !== undefined && state.phase === "restart"
+                ? "restarted, same failure"
+                : PHASE_LABEL[state.phase]
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -93,7 +102,11 @@ export function StartupCounters({
                 <td>{p.estimatedGbPerGpu}</td>
                 <td>
                   {FIT_LABEL[p.fit]}
-                  {p.selected ? " · selected" : ""}
+                  {p.selected
+                    ? state.fallbackUsed
+                      ? " · fallback, with a warning"
+                      : " · selected"
+                    : ""}
                 </td>
               </tr>
             ))}
@@ -116,6 +129,22 @@ export function StartupCounters({
         <span>weights in GPU memory</span>
         <span>{state ? `${state.weightsInGpuMemoryGb} GB` : "0 GB"}</span>
       </div>
+      {state?.backendFailures !== undefined && (
+        <>
+          <div className="stat">
+            <span>estimate needed · GPU memory</span>
+            <span>
+              {state.estimatedGbNeeded
+                ? `${state.estimatedGbNeeded} · ${state.gpuMemoryGbEach} GB (${state.memoryShortfallGb} GB short)`
+                : "nothing selected"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>backend starts that failed</span>
+            <span>{state.backendFailures}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>/v1/health/live · /v1/health/ready</span>
         <span>

@@ -455,3 +455,55 @@ AIRFLOW_INTRO = L(
         "Layouts: as built, +rear fan, flipped (negative)."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# Where the air travels on this drawing, for the moving markers on the
+# airflow page: in through each filtered fan bank, out through the two rear
+# vents that have no fan. The geometry follows the regions above; the rates
+# are never stated here: each line reads its own trace field (``front_cfm``,
+# ``top_cfm``, ``bottom_cfm``, ``rear_vent_cfm``, ``slot_vent_cfm``). Air is
+# this machine's coolant, so the lines take the coolant colour. Lines cross a
+# filter or fan bank beside its label, and stop at a vent's inner face.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_AIR = dict(kind="coolant", unit="CFM")
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="air-front", label="Air in, front fans", rate_field="front_cfm", **_AIR,
+        points=[
+            (0.3, _R["fans-front"].y + _R["fans-front"].h - 2),
+            (_R["fans-front"].x + _R["fans-front"].w + 6, _R["fans-front"].y + _R["fans-front"].h - 2),
+        ],
+    ),
+    FlowPath(
+        id="air-top", label="Air in, top fans", rate_field="top_cfm", **_AIR,
+        points=[
+            (_R["fans-top"].x + 4, 0.3),
+            (_R["fans-top"].x + 4, _R["radiator"].y + _R["radiator"].h + 2.5),
+        ],
+    ),
+    FlowPath(
+        id="air-bottom", label="Air in, bottom fans", rate_field="bottom_cfm", **_AIR,
+        points=[
+            (_R["fans-bottom"].x + 1.5, ANATOMY.height - 0.3),
+            (_R["fans-bottom"].x + 1.5, _R["fans-bottom"].y - 6),
+        ],
+    ),
+    FlowPath(
+        id="air-rear", label="Air out, rear vent", rate_field="rear_vent_cfm", **_AIR,
+        points=[
+            (_R["cpu"].x + _R["cpu"].w + 4, _R["rear-vent"].y + 4),
+            (_R["rear-vent"].x - 0.4, _R["rear-vent"].y + 4),
+        ],
+    ),
+    FlowPath(
+        id="air-slot", label="Air out, slot vents", rate_field="slot_vent_cfm", **_AIR,
+        points=[
+            (_R["gpu"].x + _R["gpu"].w + 0.6, _R["slot-vent"].y + _R["slot-vent"].h / 2),
+            (_R["slot-vent"].x - 0.4, _R["slot-vent"].y + _R["slot-vent"].h / 2),
+        ],
+    ),
+]})

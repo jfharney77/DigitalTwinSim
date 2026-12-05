@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DeviceAnatomy, InferenceResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Pro Max Plus Inside",
@@ -28,7 +29,7 @@ def get_anatomy(level: int = Level) -> DeviceAnatomy:
 
 @app.get("/api/inference", response_model=InferenceResponse)
 def get_inference(level: int = Level) -> InferenceResponse:
-    return leveled(InferenceResponse(trace=simulate()), level)
+    return leveled(InferenceResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

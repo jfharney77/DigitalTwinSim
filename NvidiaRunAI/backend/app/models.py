@@ -44,6 +44,11 @@ SchedulePhase = Literal[
     "reclaim",  # the borrower is evicted and the owner's workload starts
     "resume",   # the evicted workload restarts from its last checkpoint
     "steady",   # evening: the day's ledger
+    # The non-preemptible-over-quota failure scenario only
+    # (``app/scenarios.py``; it also uses "inquota" and "steady"):
+    "waits",     # a non-preemptible request over quota waits beside idle GPUs
+    "unhurt",    # the quota's owner starts with no eviction
+    "admitted",  # the request finally fits inside its own quota and starts
 ]
 
 ProjectId = Literal["vision", "nlp", "robotics"]
@@ -223,6 +228,30 @@ class ScheduleState(CamelModel):
     cycle_cost: int = 1
 
 
+class FailureScheduleState(ScheduleState):
+    """A step of the failure scenario. The happy path's state refuses any
+    value but 0 for ``gpus_idle_while_jobs_wait``; the scenario exists to
+    show that counter leaving 0, so this class lets it. The guarantee
+    counter keeps its bound: it must still be 0."""
+
+    gpus_idle_while_jobs_wait: int = Field(ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the happy path or a failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What must still hold while the failure plays.
+    holds: str
+    # What is sourced and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class JobInfo(CamelModel):
     """A workload as submitted: the demand, before any policy touches it."""
 
@@ -308,3 +337,10 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class FailureScheduleResponse(ScheduleResponse):
+    """The failure scenario's response: the same shape, with states that may
+    carry a non-zero ``gpusIdleWhileJobsWait``."""
+
+    trace: list[FailureScheduleState]  # type: ignore[assignment]

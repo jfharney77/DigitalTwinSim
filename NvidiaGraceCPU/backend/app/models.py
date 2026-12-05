@@ -40,6 +40,10 @@ RegionKind = Literal[
     "power",       # two hot-swap power supplies in the rear corners
     "feed",        # the rack's power feed: the budget the trace fills
     "rack",        # the other nodes sharing that feed
+    # Where the same node's DIMM slots would be if its memory were not on
+    # the module. Drawn dashed and never lit: it is the other design's part,
+    # not a slot on this node. The side-by-side view promotes it.
+    "ghost",
 ]
 
 # Phases, in order. The first half measures one node; the second half fills
@@ -55,6 +59,12 @@ WattsPhase = Literal[
     "fault",     # one node logs uncorrectable memory errors and is drained
     "swap",      # the whole module is replaced (the long stage)
     "steady",    # the rack is back at full count; nothing can be added to it
+    # The memory-fault-on-module failure scenario only (``app/scenarios.py``;
+    # it also reuses "swap"):
+    "serving",   # the full rack at load, before any fault
+    "absorbed",  # a memory device fails and the module provisions around it
+    "drained",   # a fault the module cannot absorb; the node goes to standby
+    "restored",  # the node is back at load with a new module
 ]
 
 
@@ -173,6 +183,21 @@ class WattsState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; the long stage (the module swap) gets more.
     cycle_cost: int = 1
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the happy path or a failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What must still hold while the failure plays.
+    holds: str
+    # What is sourced and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class WattsResponse(CamelModel):

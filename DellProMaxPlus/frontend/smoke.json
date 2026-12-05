@@ -4,7 +4,7 @@
       "hash": "",
       "name": "inference",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".legend, .tw-legend"],
+      "visible": [".phase", ".poweron-desc", ".legend, .tw-legend", ".tw-traceviz", ".tw-ch-plot", "[data-flow-legend]"],
       "text": ["Telemetry", "The weights never move", "1 / 8", "model on disk"],
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
     },

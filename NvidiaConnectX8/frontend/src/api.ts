@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  ScenarioInfo,
   CatalogCategory,
   TransferResponse,
   PathAnatomy,
@@ -23,8 +24,19 @@ export async function fetchAnatomy(): Promise<PathAnatomy> {
   return r.json();
 }
 
-export async function fetchTransfer(): Promise<TransferResponse> {
-  const r = await apiFetch(url("/transfer"));
+// The trace, or a failure scenario served from the same endpoint. The
+// default scenario sends no parameter, so that request is unchanged.
+export const DEFAULT_SCENARIO = "transfer";
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "registration-fails"];
+
+export async function fetchTransfer(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<TransferResponse> {
+  const query =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/transfer") + query);
   if (!r.ok) throw new Error(`transfer ${r.status}`);
   return r.json();
 }
@@ -44,5 +56,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

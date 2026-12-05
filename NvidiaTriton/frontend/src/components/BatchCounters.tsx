@@ -16,6 +16,12 @@ const PHASE_LABEL: Record<BatchPhase, string> = {
   burst: "burst of sixteen",
   drain: "unbatched copy draining",
   done: "done: ledgers closed",
+  armed: "loaded with a queue limit",
+  surge: "surge: one per half millisecond",
+  filling: "queue filling",
+  overflow: "queue full: first rejection",
+  shedding: "rejecting at the door",
+  closed: "closed: rejections counted",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -85,7 +91,7 @@ export function BatchCounters({
             <td>{state ? n(state.singleQueued) : 0}</td>
           </tr>
           <tr>
-            <td>dropped</td>
+            <td>{state?.queueLimit ? "rejected (queue full)" : "dropped"}</td>
             <td className="cmp-ours">{state ? n(state.requestsDropped) : 0}</td>
             <td>{state ? n(state.singleRequestsDropped) : 0}</td>
           </tr>
@@ -102,9 +108,18 @@ export function BatchCounters({
         </tbody>
       </table>
       <div className="mini formula">
-        The ledger, in each column: answered + on the GPU + queued + dropped
-        = arrived, exactly, on every step.
+        The ledger, in each column: answered + on the GPU + queued +{" "}
+        {state?.queueLimit ? "rejected" : "dropped"} = arrived, exactly, on
+        every step.
       </div>
+      {state?.queueLimit !== undefined && (
+        <div className="stat" style={{ marginTop: 10 }}>
+          <span>queue limit (max_queue_size)</span>
+          <span>
+            {n(state.queued)} of {n(state.queueLimit)} in use
+          </span>
+        </div>
+      )}
       <div className="stat" style={{ marginTop: 10 }}>
         <span>executions started (batched)</span>
         <span>{state ? n(state.batchesRun) : "0"}</span>
@@ -165,8 +180,10 @@ export function BatchCounters({
         {settings ? ms(settings.execBaseUs) : "2 ms"} per execution plus{" "}
         {settings ? ms(settings.execPerItemUs) : "0.5 ms"} per request) and
         the arrival times are illustrative; the batcher's rules are the ones
-        in Triton's documentation. The middle row of the lower table is
-        Triton's default delay of 0.
+        in Triton's documentation.
+        {comparison.length > 0
+          ? " The middle row of the lower table is Triton's default delay of 0."
+          : ""}
       </div>
     </div>
   );

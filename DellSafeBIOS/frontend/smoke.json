@@ -6,7 +6,11 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".verify-desc"
+        ".verify-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter"
       ],
       "text": [
         "Telemetry",

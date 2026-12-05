@@ -50,10 +50,19 @@ SlicePhase = Literal[
     "fault",      # instance 2's application faults; the others carry on
     "recover",    # instance 2's application restarts inside its instance
     "steady",     # four instances serving again
+    # The uncontained-memory-error failure scenario only (``app/scenarios.py``):
+    "serving",      # four tenants running, before the error
+    "uncontained",  # an uncontained memory error is logged in instance 2
+    "reset",        # the neighbours are drained and the whole GPU is reset
+    "restored",     # four tenants serving again
 ]
 
 #: What one GPU instance is doing. Each has its own value on every step.
-InstancePhase = Literal["none", "created", "running", "saturated", "faulted"]
+InstancePhase = Literal[
+    "none", "created", "running", "saturated", "faulted",
+    # the failure scenario only: the instance exists, its GPU is being reset
+    "reset",
+]
 
 
 class Photo(CamelModel):
@@ -159,6 +168,21 @@ class SliceState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; the long stage (the saturated instance) gets more.
     cycle_cost: int = 1
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the happy path or a failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What must still hold while the failure plays.
+    holds: str
+    # What is sourced and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class SliceResponse(CamelModel):

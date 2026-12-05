@@ -650,3 +650,9 @@ select:hover {
   white-space: nowrap;
   padding: 2px 6px 2px 0;
 }
+
+/* --- Failure scenarios ---------------------------------------------------- */
+.scenario-note a {
+  display: block;
+  margin-top: 4px;
+}

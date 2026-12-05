@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the XE9712 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -93,6 +94,7 @@ export interface PowerOnState {
 
 export interface PowerOnResponse {
   trace: PowerOnState[];
+  viz?: Viz | null;
   scenario: ScenarioId;
 }
 

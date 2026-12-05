@@ -456,3 +456,38 @@ ANATOMY = ClusterAnatomy(
         ),
     ],
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The SyncIQ run's data, for the moving markers on the trace page: from the
+# on-premises node row to the WAN link, and from the link to the Azure
+# virtual machines, along the wire the map already draws. Each line sits in
+# the gap between a column and the link block, so no marker crosses a label.
+# Both share one label and one field, ``link_gbps``, which is zero on every
+# step where nothing is being replicated.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_SYNC = dict(
+    kind="data", label="SyncIQ data over the WAN link",
+    rate_field="link_gbps", unit="Gb/s",
+)
+
+
+def _flow_paths() -> list[FlowPath]:
+    link = next(r for r in ANATOMY.regions if r.kind == "link")
+    nodes = [r for r in ANATOMY.regions if r.kind == "node"]
+    vms = [r for r in ANATOMY.regions if r.kind == "vm"]
+    y = link.y + link.h / 2
+    return [
+        FlowPath(
+            id="nodes-to-link", **_SYNC,
+            points=[(max(r.x + r.w for r in nodes), y), (link.x, y)],
+        ),
+        FlowPath(
+            id="link-to-azure", **_SYNC,
+            points=[(link.x + link.w, y), (min(r.x for r in vms), y)],
+        ),
+    ]
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})

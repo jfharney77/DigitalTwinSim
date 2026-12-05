@@ -8,6 +8,8 @@ import { JoinControls } from "./components/JoinControls";
 import { JoinCounters } from "./components/JoinCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type { ChassisAnatomy, JoinState, RegionKind } from "./types";
 import { TourPlayer } from "@twinsim/twin-ui";
@@ -96,6 +98,7 @@ export function App() {
   const traceRef = useRef<JoinState[]>([]);
   traceRef.current = trace;
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -128,6 +131,7 @@ export function App() {
       .then(([an, jn]) => {
         setAnatomy(an);
         setTrace(jn.trace);
+        setViz(jn.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(jn.trace);
@@ -354,6 +358,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 The top band is the prior-generation array, the bottom band

@@ -68,7 +68,12 @@ export type SlicePhase =
   | "saturate"
   | "fault"
   | "recover"
-  | "steady";
+  | "steady"
+  // the uncontained-memory-error failure scenario
+  | "serving"
+  | "uncontained"
+  | "reset"
+  | "restored";
 
 // What one GPU instance is doing; each has its own value on every step.
 export type InstancePhase =
@@ -76,7 +81,9 @@ export type InstancePhase =
   | "created"
   | "running"
   | "saturated"
-  | "faulted";
+  | "faulted"
+  // the failure scenario only: the GPU is being reset under the instance
+  | "reset";
 
 // Work is in units of one hundredth of an SM slice; the GPU has 700. The
 // cf* fields are the same demand under time-slicing.
@@ -149,4 +156,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace this twin can play: the happy path or its failure scenario.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  holds: string;
+  basis: string;
+  sources: SourceLink[];
 }

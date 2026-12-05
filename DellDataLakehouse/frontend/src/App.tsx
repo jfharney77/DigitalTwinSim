@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchQuery, fetchTour } from "./api";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
+import { fetchAnatomy, fetchQuery, fetchTour, fetchCounterfactual } from "./api";
+import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
+import type { Counterfactual } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -20,7 +24,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "query" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "query" | "anatomy" | "components" | "usecases" | "tour" | "compare";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -28,6 +32,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#compare")) return "compare";
   return "query";
 }
 
@@ -37,6 +42,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  compare: "compare",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -70,7 +76,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -87,6 +93,7 @@ export function App() {
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -117,6 +124,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setLedger(po.ledger);
         setSql(po.sql);
         setIntro({ title: po.introTitle, body: po.intro });
@@ -139,7 +147,27 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
+  // The counterfactual's map is fetched the first time the side-by-side
+  // view opens (and again on a level change). It carries no trace: both
+  // panes read the one cursor below.
+  const [cf, setCf] = useState<Counterfactual | null>(null);
+  const cfWanted = page === "compare" || cf !== null;
+  useEffect(() => {
+    if (!cfWanted) return;
+    fetchCounterfactual()
+      .then(setCf)
+      .catch((e) => setError(String(e)));
+  }, [level, cfWanted]);
+
   const state = trace[cursor] ?? null;
+  // What is lit in the other design's pane: what the trace lights, plus each
+  // promoted part whose litWith regions are lit, minus the parts that design
+  // does not have (they are dashed there and stay dark).
+  const cfActive = new Set(
+    [...counterfactualActive(state?.activeRegions ?? [], cf?.litWith)].filter(
+      (id) => cf?.anatomy.regions.find((r) => r.id === id)?.kind !== "ghost",
+    ),
+  );
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -211,7 +239,7 @@ export function App() {
         <h1>Dell Data Lakehouse</h1>
         <nav className="nav">
           <button
-            className={page === "query" ? "active" : ""}
+            className={page === "query" || page === "compare" ? "active" : ""}
             onClick={() => setPage("query")}
           >
             Federated query
@@ -241,7 +269,7 @@ export function App() {
             Guided tour
           </button>
         </nav>
-        {page === "query" && (
+        {(page === "query" || page === "compare") && (
           <span className="sub">
             {state ? state.label : "—"}
           </span>
@@ -314,7 +342,7 @@ export function App() {
         </div>
       )}
 
-      {page === "query" && (
+      {(page === "query" || page === "compare") && (
         <>
           <div className="an-hero">
             <h2>{intro?.title ?? ""}</h2>
@@ -324,12 +352,67 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="poweron-tour-link compare-toggle"
+              aria-pressed={page === "compare"}
+              onClick={() => setPage(page === "compare" ? "query" : "compare")}
+            >
+              {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
           </div>
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {anatomy && page === "compare" && cf && (
+                <CompareView
+                  stepIndex={cursor}
+                  stepCount={trace.length}
+                  stepLabel={state?.label}
+                  note={cf.note}
+                  selected={regionId}
+                  left={{
+                    title: cf.baseTitle,
+                    regions: anatomy.regions,
+                    map: (
+                        <QueryPathView
+                          anatomy={anatomy}
+                          active={new Set(state?.activeRegions ?? [])}
+                          selected={regionId}
+                          onSelect={setRegionId}
+                          overlay={
+                            <DiffOutline
+                              regions={anatomy.regions}
+                              ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                              offset={2.5}
+                            />
+                          }
+                        />
+                    ),
+                  }}
+                  right={{
+                    title: cf.title,
+                    regions: cf.anatomy.regions,
+                    map: (
+                        <QueryPathView
+                          anatomy={cf.anatomy}
+                          active={cfActive}
+                          selected={regionId}
+                          onSelect={setRegionId}
+                          captions={cf.captions}
+                          overlay={
+                            <DiffOutline
+                              regions={cf.anatomy.regions}
+                              ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                              offset={2.5}
+                            />
+                          }
+                        />
+                    ),
+                  }}
+                />
+              )}
+              {anatomy && page !== "compare" && (
                 <QueryPathView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
@@ -348,6 +431,15 @@ export function App() {
                   <pre>{sql}</pre>
                 </details>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch the network strip in the middle: it lights only while

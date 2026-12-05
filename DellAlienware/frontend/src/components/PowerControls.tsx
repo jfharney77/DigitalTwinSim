@@ -281,7 +281,7 @@ export function PowerControls({
             </p>
           </InfoDot>
         </div>
-        <div className="btnrow">
+        <div className="btnrow tw-controls-bar">
           {running ? (
             <button className="primary" onClick={onPause}>
               Pause

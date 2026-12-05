@@ -13,7 +13,9 @@ export type RegionKind =
   | "management"
   | "power"
   | "feed"
-  | "rack";
+  | "rack"
+  // Where the same node's DIMM slots would be: dashed, never lit.
+  | "ghost";
 
 export interface Photo {
   url: string;
@@ -71,7 +73,12 @@ export type WattsPhase =
   | "budget"
   | "fault"
   | "swap"
-  | "steady";
+  | "steady"
+  // the memory-fault-on-module failure scenario
+  | "serving"
+  | "absorbed"
+  | "drained"
+  | "restored";
 
 export interface WattsState {
   step: number;
@@ -154,4 +161,26 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace this twin can play: the happy path or its failure scenario.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  holds: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+// GET /api/counterfactual: the other machine as a map, for the side-by-side
+// view. Same regions in the same places, roles swapped.
+export interface Counterfactual {
+  baseTitle: string;
+  title: string;
+  note: string;
+  moduleCaption: string;
+  anatomy: NodeAnatomy;
+  litWith: Record<string, string[]>;
 }

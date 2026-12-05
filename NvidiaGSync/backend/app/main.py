@@ -4,6 +4,8 @@ state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -26,7 +28,17 @@ from .models import (
     ChainAnatomy,
     FixedRefreshRow,
     FramesResponse,
+    ScenarioFramesResponse,
+    ScenarioInfo,
     UseCase,
+)
+from .scenarios import (
+    ALL_FRAMES as SCENARIO_FRAMES,
+    DEFAULT_ID,
+    SCENARIO,
+    SCENARIO_ID,
+    SCENARIOS,
+    simulate_below_the_floor,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -60,9 +72,43 @@ def get_anatomy(level: int = Level) -> ChainAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/frames", response_model=FramesResponse)
-def get_frames(level: int = Level) -> FramesResponse:
-    return leveled(frames_response(), level)
+def scenario_response() -> ScenarioFramesResponse:
+    """The below-the-floor trace in the happy path's shape, with the
+    fixed-refresh table recomputed over the scenario's own frames."""
+    base = frames_response()
+    return ScenarioFramesResponse(
+        **{
+            **{name: getattr(base, name) for name in FramesResponse.model_fields},
+            "trace": simulate_below_the_floor(),
+            "fixed_refresh_table": [
+                FixedRefreshRow(**row) for row in fixed_refresh_table(SCENARIO_FRAMES)
+            ],
+        },
+        scenario=SCENARIO,
+    )
+
+
+@app.get("/api/frames", response_model=FramesResponse | ScenarioFramesResponse)
+def get_frames(
+    level: int = Level, scenario: str = DEFAULT_ID
+) -> FramesResponse | ScenarioFramesResponse:
+    """The trace. With no ``scenario`` (or ``frames``) this is the stretch
+    of play exactly as before; ``?scenario=below-the-floor`` serves the
+    failure trace."""
+    if scenario == DEFAULT_ID:
+        return leveled(frames_response(), level)
+    if scenario == SCENARIO_ID:
+        return leveled(scenario_response(), level)
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the stretch of play and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

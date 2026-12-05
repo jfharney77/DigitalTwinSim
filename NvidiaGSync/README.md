@@ -250,3 +250,36 @@ watts), `DellAlienwareArea51/` (the desktop on the GPU side of this cable).
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "G-Sync", "G-Sync monitor", "G-Sync module board", "ROG Swift monitor", "PG278Q", "Acer Predator XB monitor" and "gaming monitor 360Hz". No photograph of a G-SYNC module, a G-SYNC monitor or a Pulsar display was found. One screenshot of the NVIDIA app was looked at and declined ([`images.json`](images.json), `declined`).
+
+## Failure scenario: `below-the-floor`
+
+`GET /api/frames?scenario=below-the-floor` serves a second trace beside the
+happy path (`GET /api/scenarios` lists both; an unknown id is a 404;
+`#scenario=below-the-floor` opens it in the UI, and `&phase=held` pauses it
+where every frame is shown twice). Thirty frames slide from 90 frames a second
+through the 48 Hz floor and are held at 30 and then 15 frames a second.
+
+| Step | Phase | Frames | Variable refresh |
+|---|---|---|---|
+| 0 | idle | none | nothing |
+| 1 | falling | 8 at 90 to 50 fps, in range | 0 repeats, 0 torn, 0 ms |
+| 2 | crossing | 4 at 46 to 34 fps | 6 repeat scans, 2 collisions, 2.639 ms waited |
+| 3 | held | 12 at 30 fps (max dwell) | 13 repeat scans, 0 collisions |
+| 4 | deep | 6 at 15 fps | 18 repeat scans, 0 collisions |
+
+What must still hold, enforced in `backend/tests/test_scenarios.py`: no frame
+is torn on the variable-refresh path; the repeat count is exact (37 repeat
+scans, recounted from the list of scan starts, and `scans == frames + repeats`
+on every step); no two scans are closer than 200 ticks or further apart than
+1,500; the time ledger closes on all three paths; the happy path's trace is
+byte-identical to a digest pinned before the engine was touched.
+
+**Documented:** a variable-refresh display re-scans the previous frame below
+its minimum, and PC Perspective measured the 2013-era module doing so.
+**This twin's reading:** the 48 Hz floor, every frame time, and the placement
+rule. The January 2026 Pulsar monitors do not behave this way (1 to 360 Hz
+since firmware 1.1.4, per TFTCentral), and the UI copy says so.
+
+The engine change is a refactor only: `simulate()` now calls
+`build_trace(phase_frames, describe, active, cycle_cost, pulsar_phases)`, and
+`app/scenarios.py` runs the same function over its own frames and prose.

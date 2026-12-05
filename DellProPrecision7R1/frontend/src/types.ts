@@ -1,3 +1,5 @@
+import type { FlowPathData } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Pro Precision 7 R1 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -60,6 +62,8 @@ export interface StackAnatomy {
   width: number;
   height: number;
   regions: StackRegion[];
+  // Where coolant, power or data travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
   stats: Stat[];
   sources: SourceLink[];
   overview: string;
@@ -110,6 +114,7 @@ export interface SessionState {
 
 export interface SessionResponse {
   trace: SessionState[];
+  viz?: Viz | null;
   // One supply's rating (Dell), for the headroom read-out.
   psuWatts: number;
   // Leveled landing prose for the session page (backend/app/anatomy.py).

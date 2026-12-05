@@ -141,3 +141,7 @@ MIPI CSI-2 is the camera interface found in phones.
   `test_edges`, `test_seam_integrity`, and Learn's
   `test_scenario_quoted_numbers[PhysicsCDU]`), in a directory another pass is
   editing; none reads this twin. `scenarios` alone: 15 passed.
+
+## Addendum, 4 December 2026: the `loop-overruns` failure scenario
+
+No new source was read. The scenario uses the figures recorded above from NVIDIA's Isaac-GR00T `n1d6` deployment guide (Thor with TensorRT: 5 + 38 + 49 = 92 ms, 10.9 Hz; RTX 5090: 31 ms). The twin's own: the split of the 31 ms, the rule that an overrunning cycle skips the missed tick (10 Hz here, against NVIDIA's 10.9 Hz back to back), and leaving NVIDIA's 5 ms of data processing out because the twin's own sensing stages stand in its place (94 ms of work, against 92 ms end to end). All of this is in the scenario's `basis`, shown in the UI.

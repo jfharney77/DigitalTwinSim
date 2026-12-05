@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the PowerProtect One visualizer. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -107,6 +108,7 @@ export interface Seam {
 
 export interface PolicyResponse {
   trace: PolicyState[];
+  viz?: Viz | null;
   seams: Seam[];
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
@@ -143,4 +145,15 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/counterfactual: the other design as a map, for the side-by-side
+// view. Same regions in the same places, roles swapped.
+export interface Counterfactual {
+  baseTitle: string;
+  title: string;
+  note: string;
+  captions: string[];
+  anatomy: PlatformAnatomy;
+  litWith: Record<string, string[]>;
 }

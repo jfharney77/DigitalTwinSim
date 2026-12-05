@@ -1,5 +1,7 @@
 import { getLevel } from "./level";
 import type {
+  Counterfactual,
+  Scenario,
   CatalogCategory,
   StreamResponse,
   StackAnatomy,
@@ -23,8 +25,11 @@ export async function fetchAnatomy(): Promise<StackAnatomy> {
   return r.json();
 }
 
-export async function fetchStream(): Promise<StreamResponse> {
-  const r = await apiFetch(url("/stream"));
+// The happy path is requested with no scenario parameter, so its URL is what
+// it was before scenarios existed.
+export async function fetchStream(scenario = "healthy"): Promise<StreamResponse> {
+  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/stream") + q);
   if (!r.ok) throw new Error(`stream ${r.status}`);
   return r.json();
 }
@@ -44,5 +49,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<Scenario[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCounterfactual(): Promise<Counterfactual> {
+  const r = await apiFetch(url("/counterfactual"));
+  if (!r.ok) throw new Error(`counterfactual ${r.status}`);
   return r.json();
 }

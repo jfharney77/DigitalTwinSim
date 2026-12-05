@@ -14,6 +14,9 @@ const PHASE_LABEL: Record<FramePhase, string> = {
   detect: "heartbeat window",
   stop: "safe stop asserted",
   safe: "machine in safe state",
+  running: "running, run permit fresh",
+  silent: "safety MCU silent",
+  lapse: "run permit lapsed",
 };
 
 function Ledger({
@@ -68,6 +71,8 @@ export function FrameCounters({
   frameLedger: LedgerLine[];
   stopLedger: LedgerLine[];
 }) {
+  // The failure scenario's states carry the safety MCU's own fields.
+  const silentScenario = state?.smcuAlive !== undefined;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -92,18 +97,41 @@ export function FrameCounters({
         <span>frames displayed</span>
         <span>{state ? state.framesDisplayed : 0}</span>
       </div>
-      <div className="stat">
-        <span>heartbeats missed</span>
-        <span>{state ? state.heartbeatsMissed : 0}</span>
-      </div>
-      <div className="stat">
-        <span>since the hang</span>
-        <span>{state ? `${state.stopLatencyMs} ms` : "0 ms"}</span>
-      </div>
-      <div className="stat">
-        <span>safe-stop output</span>
-        <span>{state ? (state.safeStopAsserted ? "asserted" : "not asserted") : "—"}</span>
-      </div>
+      {silentScenario && state ? (
+        <>
+          <div className="stat">
+            <span>safety MCU</span>
+            <span>{state.smcuAlive ? "answering" : "silent"}</span>
+          </div>
+          <div className="stat">
+            <span>run-permit refreshes missed</span>
+            <span>{state.permitRefreshesMissed ?? 0}</span>
+          </div>
+          <div className="stat">
+            <span>since the safety MCU went silent</span>
+            <span>{state.stopLatencyMs} ms</span>
+          </div>
+          <div className="stat">
+            <span>run permit on the stop output</span>
+            <span>{state.runPermitHeld ? "held" : "lapsed: safe stop"}</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="stat">
+            <span>heartbeats missed</span>
+            <span>{state ? state.heartbeatsMissed : 0}</span>
+          </div>
+          <div className="stat">
+            <span>since the hang</span>
+            <span>{state ? `${state.stopLatencyMs} ms` : "0 ms"}</span>
+          </div>
+          <div className="stat">
+            <span>safe-stop output</span>
+            <span>{state ? (state.safeStopAsserted ? "asserted" : "not asserted") : "—"}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>machine</span>
         <span>{state ? (state.machineMoving ? "moving" : "stopped") : "—"}</span>
@@ -122,14 +150,18 @@ export function FrameCounters({
         title="Stop ledger (illustrative)"
         lines={stopLedger}
         phase={state?.phase ?? null}
-        total="hang to safe state"
+        total={silentScenario ? "silent to safe state" : "hang to safe state"}
       />
       <div className="mini" style={{ marginTop: 8 }}>
         Both ledgers close exactly: the totals are the sums of their lines and
         nothing else. The count of safety actions depending on the AI stack is
         worked out from the map&apos;s dependency graph and reads zero
         throughout; with the stop routed through the application the same
-        calculation gives two. NVIDIA documents the parts. The stop chain
+        calculation gives two.
+        {silentScenario
+          ? " In this scenario the stop has no decision stage: the run permit lapses by itself."
+          : ""}{" "}
+        NVIDIA documents the parts. The stop chain
         shown, the heartbeat window and every millisecond are this
         twin&apos;s illustration, not NVIDIA measurements.
       </div>

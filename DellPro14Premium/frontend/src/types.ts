@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Dell Pro 14 Premium visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -115,6 +116,7 @@ export interface RepairState {
 
 export interface RepairResponse {
   trace: RepairState[];
+  viz?: Viz | null;
   shipRoundTripDays: number;
   // Leveled landing prose for the repair page (backend/app/anatomy.py).
   introTitle: string;

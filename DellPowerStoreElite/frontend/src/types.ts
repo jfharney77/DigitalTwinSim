@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the PowerStore Elite visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -83,6 +84,7 @@ export interface JoinState {
 
 export interface JoinResponse {
   trace: JoinState[];
+  viz?: Viz | null;
 }
 
 export interface CatalogOption {

@@ -1,3 +1,5 @@
+import type { FlowPathData } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the SN6600-LD visualizer. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -52,6 +54,8 @@ export interface RackAnatomy {
   width: number;
   height: number;
   regions: RackRegion[];
+  // Where coolant, power or data travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
   stats: Stat[];
   sources: SourceLink[];
   overview: string;
@@ -107,6 +111,7 @@ export interface Arithmetic {
 
 export interface BringUpResponse {
   trace: RackState[];
+  viz?: Viz | null;
   arithmetic: Arithmetic;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;

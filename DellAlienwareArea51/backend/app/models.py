@@ -25,6 +25,8 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.flow import FlowPath
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "filter",    # a removable dust filter on an intake face
@@ -101,6 +103,9 @@ class TowerAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where coolant, power or data travels on the map, and the trace field
+    # that says how much (twinkit.flow). Optional and additive.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class AirflowState(CamelModel):
@@ -170,6 +175,9 @@ class LayoutRow(CamelModel):
 
 class AirflowResponse(CamelModel):
     trace: list[AirflowState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
     # The full-speed arithmetic repeated for other fan layouts.
     layouts: list[LayoutRow] = Field(default_factory=list)
     # The trace page's landing prose, leveled like every other block of text

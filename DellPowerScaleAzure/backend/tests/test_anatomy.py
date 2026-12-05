@@ -241,3 +241,26 @@ def test_camel_case_wire_format():
         "applicationChanges", "dellHardwareInAzure",
     ):
         assert key in state, key
+
+
+def test_flow_paths_are_on_the_map_and_read_the_link_rate():
+    """future_enhancements/11: the moving markers follow data. The rate
+    behind both paths is ``link_gbps``: it exists, is a number, never goes
+    negative, is above zero while a SyncIQ run is sending and zero before
+    the first one. No path crosses a block, so no marker sits on a label."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert ANATOMY.flow_paths
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    assert {p.rate_field for p in ANATOMY.flow_paths} == {"link_gbps"}
+    assert trace[0].link_gbps == 0 and any(s.link_gbps > 0 for s in trace)
+    for path in ANATOMY.flow_paths:
+        (x1, y1), (x2, y2) = path.points
+        assert y1 == y2 and x1 < x2
+        for r in ANATOMY.regions:
+            inside = r.y < y1 < r.y + r.h and x1 < r.x + r.w and r.x < x2
+            assert not inside, (path.id, r.id)

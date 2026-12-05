@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "client",       # the SQL client or BI tool that asks the question
@@ -165,6 +166,9 @@ class SourceLedger(CamelModel):
 
 class QueryResponse(CamelModel):
     trace: list[QueryState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     ledger: list[SourceLedger]
     # The query the trace follows, as text.
     sql: str

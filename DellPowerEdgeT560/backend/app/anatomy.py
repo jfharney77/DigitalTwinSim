@@ -456,3 +456,34 @@ DAY_INTRO = L(
         "1-2, dataHallRequirements = 0. Watts illustrative."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# The two power cords, for the moving markers on the office-day page: the
+# wall socket to each supply, along the cords the map already draws. Each
+# cord has its own trace field, so when cord A is pulled its markers stop
+# and cord B's speed up: ``supply_a_watts`` falls to zero and
+# ``supply_b_watts`` takes the whole load. The cords run through the gap
+# between the supplies and the socket, so no marker crosses a label.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+
+
+def _cord(supply_id: str, letter: str, field: str) -> FlowPath:
+    outlet, supply = _R["wall-outlet"], _R[supply_id]
+    return FlowPath(
+        id=f"cord-{letter.lower()}", kind="power",
+        label=f"Cord {letter}, wall socket to supply {letter}",
+        rate_field=field, unit="W",
+        points=[
+            (outlet.x, outlet.y + outlet.h / 2),
+            (supply.x + supply.w, supply.y + supply.h / 2),
+        ],
+    )
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    _cord("psu-1", "A", "supply_a_watts"),
+    _cord("psu-2", "B", "supply_b_watts"),
+]})

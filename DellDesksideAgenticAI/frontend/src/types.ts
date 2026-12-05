@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the deskside agentic AI visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -121,6 +122,7 @@ export interface Economics {
 
 export interface AgentResponse {
   trace: AgentState[];
+  viz?: Viz | null;
   economics: Economics;
   // Leveled landing prose for the task page (backend/app/anatomy.py).
   introTitle: string;

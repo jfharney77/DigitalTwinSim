@@ -165,12 +165,18 @@ POOL_INFO = PoolInfo(
 # --- the scheduler -----------------------------------------------------------
 
 
-def _new_jobs() -> list[dict]:
+def priority_of(job_id: str, category: str, priorities: dict[str, int] | None = None) -> int:
+    """A workload's priority: its category's documented default, unless the
+    submitter set one (the failure scenario does, for one workload)."""
+    return (priorities or {}).get(job_id, CATEGORY_PRIORITY[category])
+
+
+def _new_jobs(priorities: dict[str, int] | None = None) -> list[dict]:
     return [
         dict(
             id=i, name=n, project=p, category=c, gpus=g,
-            priority=CATEGORY_PRIORITY[c],
-            preemptible=CATEGORY_PRIORITY[c] < NON_PREEMPTIBLE_FROM,
+            priority=priority_of(i, c, priorities),
+            preemptible=priority_of(i, c, priorities) < NON_PREEMPTIBLE_FROM,
             submit=t, work=w, interval=k, order=order,
             status="unsubmitted", progress=0, lost=0, evictions=0, waited=0,
             started=None, slots=[], entitled=False,
@@ -349,7 +355,8 @@ def guarantees_violated(jobs: list[dict]) -> int:
 
 
 def run(
-    policy: str, pool_gpus: int = POOL_GPUS, quotas: dict[str, int] | None = None
+    policy: str, pool_gpus: int = POOL_GPUS, quotas: dict[str, int] | None = None,
+    *, priorities: dict[str, int] | None = None, ticks: tuple[int, ...] = TICKS,
 ) -> list[dict]:
     """The day's demand under one policy: one snapshot per tick.
 
@@ -364,11 +371,13 @@ def run(
             f"quotas {quotas} must cover the projects {sorted(QUOTAS)} and add up to "
             f"the pool of {pool_gpus}"
         )
-    jobs = _new_jobs()
+    # ``priorities`` and ``ticks`` default to the day ``simulate()`` serves;
+    # the failure scenario (``app/scenarios.py``) passes its own.
+    jobs = _new_jobs(priorities)
     ledger = dict(allocated=0, idle=0, terminating=0, owner_wait=0)
     snaps: list[dict] = []
     previous = 0
-    for now in TICKS:
+    for now in ticks:
         dt = now - previous
         previous = now
         # Time passes with the statuses the last cycle left behind.
@@ -465,7 +474,18 @@ def simulate() -> list[ScheduleState]:
     """One day on the pool under Run:ai's policy, with the same day under a
     static partition and under borrowing without reclaim beside it."""
     runs = {policy: run(policy) for policy in POLICIES}
-    copy = _copy()
+    return build_trace(runs, _copy())
+
+
+def build_trace(
+    runs: dict[str, list[dict]],
+    copy: list[tuple[str, str, str]],
+    state_cls: type[ScheduleState] = ScheduleState,
+    costs: list[int] | None = None,
+) -> list[ScheduleState]:
+    """Turn one day's snapshots into states. ``simulate()`` passes its own
+    runs and prose; the failure scenario passes its own, with a state class
+    that may carry a non-zero hero counter and its own dwell per step."""
     trace: list[ScheduleState] = []
     for i, snap in enumerate(runs["reclaim"]):
         jobs = snap["jobs"]
@@ -479,7 +499,7 @@ def simulate() -> list[ScheduleState]:
         mine = _counters("reclaim", snap)
         lost_before = sum(j["lost"] for j in before["jobs"]) if before else 0
         phase, label, description = copy[i]
-        trace.append(ScheduleState(
+        trace.append(state_cls(
             step=i,
             phase=phase,
             label=label,
@@ -543,7 +563,10 @@ def simulate() -> list[ScheduleState]:
                 _counters(policy, runs[policy][i]) for policy in POLICIES if policy != "reclaim"
             ],
             elapsed_minutes=snap["now"],
-            cycle_cost=cycle_cost_for(mine.lost_gpu_minutes - lost_before),
+            cycle_cost=(
+                costs[i] if costs
+                else cycle_cost_for(mine.lost_gpu_minutes - lost_before)
+            ),
         ))
     return trace
 

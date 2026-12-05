@@ -223,6 +223,44 @@ class PowerResponse(CamelModel):
     intro: str = ""
 
 
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the seated plug or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class HalfSeatedState(PowerState):
+    """One step of the half-seated-connector trace: a power state plus what
+    the unseated plug adds."""
+
+    # Regions that are not connected or never switch on: drawn in the error
+    # colour.
+    failed_regions: list[str] = Field(default_factory=list)
+    plug_fully_seated: bool = False
+    card_powers_on: bool = False
+    # What the card would want at full load (NVIDIA's 575 W).
+    demand_watts: int = Field(ge=0)
+    # The counterfactual from the sense table: connector watts above the
+    # limit if a card ignored the sense pins and ran at full power. Zero
+    # until the pins are read.
+    ignored_above_limit_watts: int = Field(ge=0)
+
+
+class ScenarioPowerResponse(PowerResponse):
+    """``GET /api/power?scenario=<id>``: the same shape, plus which scenario,
+    with the failure states."""
+
+    scenario: ScenarioInfo
+    trace: list[HalfSeatedState]  # type: ignore[assignment]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -11,6 +11,8 @@ engine pure and the wire format unchanged — see ``leveling.py``.
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -18,7 +20,21 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, StageAnatomy, ComposeResponse, UseCase
+from .models import (
+    BrokenReferenceResponse,
+    CatalogCategory,
+    ComposeResponse,
+    ScenarioInfo,
+    StageAnatomy,
+    UseCase,
+)
+from .scenarios import (
+    DEFAULT_ID,
+    SCENARIO,
+    SCENARIO_ID,
+    SCENARIOS,
+    simulate_broken_reference,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -35,9 +51,32 @@ def get_anatomy(level: int = Level) -> StageAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/compose", response_model=ComposeResponse)
-def get_compose(level: int = Level) -> ComposeResponse:
-    return leveled(ComposeResponse(trace=simulate(), viz=VIZ), level)
+@app.get("/api/compose", response_model=ComposeResponse | BrokenReferenceResponse)
+def get_compose(
+    level: int = Level, scenario: str = DEFAULT_ID
+) -> ComposeResponse | BrokenReferenceResponse:
+    """The trace. With no ``scenario`` (or ``compose``) this is the
+    composition exactly as before; ``?scenario=broken-reference`` serves the
+    failure trace, whose states carry three extra fields."""
+    if scenario == DEFAULT_ID:
+        return leveled(ComposeResponse(trace=simulate(), viz=VIZ), level)
+    if scenario == SCENARIO_ID:
+        return leveled(
+            BrokenReferenceResponse(
+                scenario=SCENARIO, trace=simulate_broken_reference(), viz=VIZ
+            ),
+            level,
+        )
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the composition and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

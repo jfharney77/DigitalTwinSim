@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerSwitch Z9964F-ON Fabric",
@@ -29,7 +30,7 @@ def get_anatomy(level: int = Level) -> FabricAnatomy:
 def get_fabric(level: int = Level) -> FabricResponse:
     return leveled(
         FabricResponse(
-            trace=simulate(),
+            viz=VIZ, trace=simulate(),
             arithmetic=ARITHMETIC,
             intro_title=FABRIC_INTRO_TITLE,
             intro=FABRIC_INTRO,

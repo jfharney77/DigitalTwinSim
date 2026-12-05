@@ -4,6 +4,8 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,10 +13,24 @@ from .anatomy import ANATOMY, POWER_INTRO, POWER_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import sense_table, sharing_table, simulate
 from .leveling import leveled, leveled_all
-from .models import CardAnatomy, CatalogCategory, PowerResponse, UseCase
+from .models import (
+    CardAnatomy,
+    CatalogCategory,
+    PowerResponse,
+    ScenarioInfo,
+    ScenarioPowerResponse,
+    UseCase,
+)
+from .scenarios import (
+    DEFAULT_ID,
+    SCENARIO,
+    SCENARIO_ID,
+    SCENARIOS,
+    simulate_half_seated,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import FAILURE_VIZ, VIZ
 
 app = make_app(
     title="NVIDIA GeForce RTX 5090 Inside",
@@ -27,19 +43,48 @@ def get_anatomy(level: int = Level) -> CardAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/power", response_model=PowerResponse)
-def get_power(level: int = Level) -> PowerResponse:
-    return leveled(
-        PowerResponse(
-            trace=simulate(),
-            viz=VIZ,
-            sense_table=sense_table(),
-            sharing=sharing_table(),
-            intro_title=POWER_INTRO_TITLE,
-            intro=POWER_INTRO,
-        ),
-        level,
+@app.get("/api/power", response_model=PowerResponse | ScenarioPowerResponse)
+def get_power(
+    level: int = Level, scenario: str = DEFAULT_ID
+) -> PowerResponse | ScenarioPowerResponse:
+    """The trace. With no ``scenario`` (or ``fully-seated``) this is the
+    power trace exactly as before; ``?scenario=half-seated-connector`` serves
+    the failure trace, whose states carry the extra failure fields."""
+    if scenario == DEFAULT_ID:
+        return leveled(
+            PowerResponse(
+                trace=simulate(),
+                viz=VIZ,
+                sense_table=sense_table(),
+                sharing=sharing_table(),
+                intro_title=POWER_INTRO_TITLE,
+                intro=POWER_INTRO,
+            ),
+            level,
+        )
+    if scenario == SCENARIO_ID:
+        return leveled(
+            ScenarioPowerResponse(
+                scenario=SCENARIO,
+                trace=simulate_half_seated(),
+                viz=FAILURE_VIZ,
+                sense_table=sense_table(),
+                sharing=sharing_table(),
+                intro_title=POWER_INTRO_TITLE,
+                intro=POWER_INTRO,
+            ),
+            level,
+        )
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the seated plug and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

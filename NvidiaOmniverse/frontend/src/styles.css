@@ -609,3 +609,13 @@ select:hover {
   font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: 11px;
 }
+
+/* --- Failure scenarios ---------------------------------------------------- */
+.scenario-note a {
+  display: block;
+  margin-top: 4px;
+}
+.app.dell .cf-bad {
+  color: var(--dell-error);
+  font-weight: 500;
+}

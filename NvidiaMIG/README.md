@@ -108,6 +108,30 @@ Tour (`test_tour.py`): `assert_tour_invariants`; the signature step's
 cursor is the fault step (compared by label), lights exactly the three
 surviving lanes and is the longest beat; the long stage has its own beat.
 
+## When it goes wrong: `uncontained-memory-error`
+
+`GET /api/slice?scenario=uncontained-memory-error` serves a second trace
+(`backend/app/scenarios.py`, pure, derived by the same `engine.run_script`);
+`GET /api/scenarios` lists it, an unknown id is a 404, and
+`#scenario=uncontained-memory-error` opens it in the UI. The happy path is
+pinned byte-identical by digest in `tests/test_scenarios.py`.
+
+Phases: `serving → uncontained → reset → restored`. Instance 2 logs an
+uncontained memory error. The three neighbours keep running until they have
+drained, then the whole GPU is reset: 0 of 440 units delivered, all four
+tenants stopped, `neighboursDisturbed` 3 (time-slicing: 3). The slice ledger
+stays at 8 of 8 and 7 of 7 throughout.
+
+- **Documented by NVIDIA:** the Xid 95 guidance, quoted verbatim in the step
+  (drain the other GPU instances, wait, reset the GPU; with MIG disabled,
+  reboot the node immediately).
+- **The twin's reading:** NVIDIA's table labels the entry "A100 only" and the
+  map is an H100. Whether GPU instances survive a reset is not stated on the
+  pages read, so the trace keeps the layout drawn and makes no claim. The
+  clock is illustrative.
+- A new instance phase, `reset`, exists only in this scenario; a test holds
+  the happy path free of it.
+
 ## Where research changed the brief
 
 - **"Up to seven instances" does not close the ledger.** Seven `1g.10gb`

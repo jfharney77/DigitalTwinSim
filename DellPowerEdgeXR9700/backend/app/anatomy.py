@@ -459,3 +459,34 @@ POWERON_INTRO = L(
         "headroom minimal at rated max."
     ),
 )
+
+
+# --- Flow paths (future_enhancements/11, adopted under 52) -------------------
+# Where the heat travels on this drawing, for the moving markers on the
+# power-on page: out of the cold plate along the sealed loop, through the
+# pump to the outer heat exchanger, back cooler, and from the exchanger's
+# fins into outside air. The lines run along the edges of the cold plate and
+# pump, clear of their labels (the drawing is stylized, and so are these
+# lines). The rate is never stated here: it is the trace's ``shell_watts``,
+# the heat the loop is delivering to the shell on that step, which is zero
+# until the pump runs. The three lines share one label because it is one
+# flow of heat: the legend gives it once and no line claims a share of it.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_PLATE, _EXCH, _AIR = _R["coldplate"], _R["exchanger"], _R["outside-air"]
+_OUT_Y = _PLATE.y + _PLATE.h - 0.45
+_BACK_Y = _PLATE.y + 0.45
+_HEAT = dict(
+    kind="coolant", label="Heat carried to the shell",
+    rate_field="shell_watts", unit="W",
+)
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(id="loop-out", **_HEAT, points=[(_PLATE.x + 2, _OUT_Y), (_EXCH.x + 2, _OUT_Y)]),
+    FlowPath(id="loop-back", **_HEAT, points=[(_EXCH.x + 2, _BACK_Y), (_PLATE.x + 2, _BACK_Y)]),
+    FlowPath(
+        id="shell-to-air", **_HEAT,
+        points=[(_EXCH.x + _EXCH.w - 1, _OUT_Y), (_AIR.x + 4, _OUT_Y)],
+    ),
+]})

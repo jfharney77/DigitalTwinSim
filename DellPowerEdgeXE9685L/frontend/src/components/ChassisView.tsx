@@ -24,8 +24,11 @@ export function ChassisView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
   flowing,
 }: {
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
   anatomy: ServerAnatomy;
   // True while coolant flows: the loop outline draws bright.
   flowing?: boolean;
@@ -196,6 +199,7 @@ export function ChassisView({
           </g>
         );
       })}
+      {overlay}
       {/* Orientation: top-down plan, front at the left. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         FRONT — NVMe bay &amp; twelve fans

@@ -1,3 +1,5 @@
+import type { ScenarioInfo } from "../types";
+
 export function PixelControls({
   speed,
   running,
@@ -8,6 +10,9 @@ export function PixelControls({
   onPause,
   onStep,
   onReset,
+  scenarios,
+  scenarioId,
+  onScenario,
 }: {
   speed: number;
   running: boolean;
@@ -18,11 +23,16 @@ export function PixelControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  scenarios: ScenarioInfo[];
+  scenarioId: string;
+  onScenario: (id: string) => void;
 }) {
+  const current = scenarios.find((sc) => sc.id === scenarioId);
+  const failure = scenarios.length > 0 && current && current.id !== scenarios[0].id;
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause
@@ -35,6 +45,39 @@ export function PixelControls({
         <button onClick={onStep}>Step</button>
         <button onClick={onReset}>Reset</button>
       </div>
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginTop: 10 }}>
+          Scenario
+          <select
+            className="scenario-select"
+            value={scenarioId}
+            onChange={(event) => onScenario(event.target.value)}
+          >
+            {scenarios.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {failure && current && (
+        <div className="mini scenario-note" style={{ marginTop: 8 }}>
+          <strong>When it goes wrong: {current.name}.</strong> {current.summary}
+          <br />
+          <strong>What still holds.</strong> {current.holds}
+          <br />
+          <strong>What is sourced.</strong> {current.basis}{" "}
+          {current.sources.map((src, i) => (
+            <span key={src.url}>
+              {i > 0 ? " · " : ""}
+              <a href={src.url} target="_blank" rel="noreferrer">
+                {src.label}
+              </a>
+            </span>
+          ))}
+        </div>
+      )}
       <label className="field" style={{ marginTop: 10 }}>
         Speed
         <input

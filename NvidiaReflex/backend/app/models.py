@@ -185,6 +185,25 @@ class ClickResponse(CamelModel):
     intro: str = ""
 
 
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play: the GPU-bound click or its failure."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is documented and what is this twin's reading.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class ScenarioClickResponse(ClickResponse):
+    """``GET /api/click?scenario=<id>``: the same shape, plus which scenario."""
+
+    scenario: ScenarioInfo
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

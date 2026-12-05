@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ObjectAnatomy, ObjectResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell ObjectScale",
@@ -23,7 +24,7 @@ app = make_app(
 
 def object_response() -> ObjectResponse:
     return ObjectResponse(
-        trace=simulate(),
+        viz=VIZ, trace=simulate(),
         keys=KEY_ROWS,
         key=KEY,
         question=QUESTION,
@@ -59,3 +60,12 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# The counterfactual's map, for the side-by-side view (future_enhancements/12).
+from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
+
+
+@app.get("/api/counterfactual", response_model=CounterfactualResponse)
+def get_counterfactual(level: int = Level) -> CounterfactualResponse:
+    return leveled(COUNTERFACTUAL, level)

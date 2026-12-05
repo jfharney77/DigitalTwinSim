@@ -124,3 +124,48 @@ def test_camel_case_wire_format():
     data = ANATOMY.model_dump(by_alias=True)
     assert "formFactor" in data
     assert "regions" in data and "description" in data["regions"][0]
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """future_enhancements/11: the moving markers follow data, and the rate
+    behind each path is a trace field that exists, is a number, never goes
+    negative, is above zero somewhere and is zero somewhere (so the no-flow
+    drawing is reachable)."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert len(ANATOMY.flow_paths) == 16
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    for path in ANATOMY.flow_paths:
+        assert min(getattr(s, path.rate_field) for s in trace) == 0, path.id
+        assert path.rate_key in trace[0].model_dump(by_alias=True), path.id
+
+
+def test_flow_starts_when_the_stripes_do():
+    """Nothing moves while the client is still asking the metadata server
+    where the stripes live; the markers start on the step the data servers
+    start streaming."""
+    from app.engine import simulate
+
+    for state in simulate():
+        assert (state.throughput_gbps > 0) == (state.data_servers_streaming > 0)
+
+
+def test_no_flow_marker_crosses_a_block_label():
+    """A block's label is a line near its top edge, or a vertical line down
+    its centre when the block is tall and narrow. Every hop stays clear of
+    both in every block it touches."""
+    def inside(r, x, y):
+        return r.x <= x <= r.x + r.w and r.y <= y <= r.y + r.h
+
+    for path in ANATOMY.flow_paths:
+        for x, y in path.points:
+            for r in ANATOMY.regions:
+                if not inside(r, x, y):
+                    continue
+                assert y - r.y >= 4.5, (path.id, r.id)  # the line near the top
+                if r.h > r.w:  # and the vertical line a tall block may use
+                    assert abs(x - (r.x + r.w / 2)) >= 1.5, (path.id, r.id)

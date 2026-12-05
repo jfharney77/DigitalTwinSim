@@ -29,7 +29,7 @@
         ".phase"
       ],
       "text": [
-        "The sense pins are read — the limit exists before the load"
+        "The sense pins are read \u2014 the limit exists before the load"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -45,8 +45,50 @@
         ".phase"
       ],
       "text": [
-        "Full power — 575 W, and the connector is under its limit"
+        "Full power \u2014 575 W, and the connector is under its limit"
       ]
+    },
+    {
+      "hash": "#scenario=half-seated-connector",
+      "name": "scenario-half-seated",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table",
+        ".scenario-basis"
+      ],
+      "text": [
+        "Plug not fully seated",
+        "Seated in the slot, no cable yet",
+        "drawn above the sensed limit",
+        "Documented"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=half-seated-connector&phase=sense",
+      "name": "scenario-half-seated-sense",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table",
+        ".region-failed >> nth=0"
+      ],
+      "text": [
+        "The sense pins read open/open: the limit is 0 W",
+        "a card that ignored the pins"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -54,7 +96,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA GeForce RTX 5090 · graphics card",
+        "NVIDIA GeForce RTX 5090 \u00b7 graphics card",
         "Sources"
       ]
     },
@@ -101,7 +143,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "The sense pins are read — the limit exists before the load",
+        "The sense pins are read \u2014 the limit exists before the load",
         "The sense pins set the limit"
       ],
       "play": {
@@ -114,8 +156,15 @@
       "hash": "#tour/one-plug-sixteen-pins",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import viz_for
 
 app = make_app(
     title="Connectrix ED-DCX7 Director",
@@ -27,9 +28,11 @@ def get_anatomy(level: int = Level) -> FabricAnatomy:
 
 @app.get("/api/fabric", response_model=FabricResponse)
 def get_fabric(level: int = Level) -> FabricResponse:
+    trace = simulate()
     return leveled(
         FabricResponse(
-            trace=simulate(),
+            trace=trace,
+            viz=viz_for(trace),
             zones=ZONE_LIST,
             intro_title=FABRIC_INTRO_TITLE,
             intro=FABRIC_INTRO,

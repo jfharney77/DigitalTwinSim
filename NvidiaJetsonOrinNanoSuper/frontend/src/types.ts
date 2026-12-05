@@ -72,7 +72,11 @@ export type ModePhase =
   | "switch"
   | "high"
   | "steady"
-  | "restore";
+  | "restore"
+  // The model-does-not-fit failure scenario's own phases.
+  | "attempt"
+  | "retry"
+  | "fallback";
 
 // One row of the power-mode table (NVIDIA's documentation).
 export interface PowerMode {
@@ -127,6 +131,12 @@ export interface ModeState {
   fanPercent: number;
   elapsedMinutes: number;
   cycleCost: number;
+  // Failure-scenario fields; all at their nothing-is-wrong defaults on the
+  // healthy trace (backend/app/scenarios.py).
+  memoryRequestedGb: number;
+  memoryShortGb: number;
+  loadsRefused: number;
+  modelName: string;
 }
 
 export interface PowerModeResponse {
@@ -138,6 +148,19 @@ export interface PowerModeResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  scenario: string;
+}
+
+// One selectable trace (GET /api/scenarios), leveled like the step text.
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+  introTitle: string;
+  intro: string;
+  telemetryNote: string;
+  phases: string[];
+  sources: SourceLink[];
 }
 
 export interface CatalogOption {

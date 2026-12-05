@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DayResponse, TowerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerEdge T560 in an Office",
@@ -35,6 +36,7 @@ def get_office(level: int = Level) -> DayResponse:
             categories=CATEGORIES,
             acoustics=acoustic_rows(),
             supplies=supply_rows(),
+            viz=VIZ,
         ),
         level,
     )

@@ -21,6 +21,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "soc",       # the BMC system-on-chip / iDRAC service processor
@@ -162,6 +163,9 @@ class BringUpState(CamelModel):
 
 class BringUpResponse(CamelModel):
     trace: list[BringUpState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
 
 
 class ScenarioInfo(CamelModel):

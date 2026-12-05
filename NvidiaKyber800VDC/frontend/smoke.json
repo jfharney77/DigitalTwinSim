@@ -47,12 +47,53 @@
       ]
     },
     {
+      "hash": "#scenario=rectifier-trips",
+      "name": "scenario-rectifier-trips",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-basis"
+      ],
+      "text": [
+        "A rectifier trips at full load",
+        "Full load: a megawatt on the busbar, four modules sharing it",
+        "watts the ledger cannot account for",
+        "Documented"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=rectifier-trips&phase=shed",
+      "name": "scenario-rectifier-trips-shed",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".region-failed >> nth=0"
+      ],
+      "text": [
+        "The rack sheds a quarter: 750 kW on the busbar, storage off",
+        "224,149",
+        "4 / 5"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA 800 VDC power architecture · Kyber rack",
+        "NVIDIA 800 VDC power architecture \u00b7 Kyber rack",
         "Sources"
       ]
     },
@@ -112,8 +153,15 @@
       "hash": "#tour/no-power-shelf-in-the-rack",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     },
     {
       "hash": "#compare",
@@ -122,8 +170,14 @@
       "visible": [
         ".compare-pane svg >> visible=true"
       ],
-      "text": ["Both maps show the same step"],
-      "play": { "click": "button:text-is('Step')", "watch": ".compare-step >> visible=true", "times": 2 }
+      "text": [
+        "Both maps show the same step"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
     }
   ]
 }

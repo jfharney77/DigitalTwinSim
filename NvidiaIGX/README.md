@@ -98,6 +98,34 @@ hang → detect → stop → safe` (11 steps, one per phase).
   intro and all 8 scripts at 1/3/5. Tour narration that quotes a duration
   says it is illustrative.
 
+## When it goes wrong: `safety-mcu-heartbeat-lost`
+
+`GET /api/frame?scenario=safety-mcu-heartbeat-lost` (UI:
+`#scenario=safety-mcu-heartbeat-lost`, listed by `GET /api/scenarios`; an
+unknown id is a 404) serves a second pure trace, `backend/app/smcusilent.py`.
+The happy path is byte-identical, pinned by digest in
+`tests/test_scenarios.py`.
+
+The happy path hangs the AI stack. This trace keeps the AI stack healthy and
+stops the safety MCU, the last active part before the stop wire.
+
+- **What fails:** nothing on the board can command a stop any more, and a
+  healthy process is stopped: availability is lost until the safety MCU is
+  reset (the BMC manages it).
+- **What still holds:** the machine stops 40 ms after the MCU goes silent
+  (30 ms for three missed refreshes of the run permit, 10 ms for the drive to
+  remove torque; the ledger closes). The frame in flight still reaches the
+  display in 46 ms. `safetyActionsDependingOnAiStack` stays 0, and the tests
+  run the same trace with the AI stack hung to show every stop field is
+  identical.
+- **Computed:** `run_permit_held` walks the anatomy's `requires` graph from
+  the stop output. With a stop output that has to be commanded
+  (`output="command"`) the same model never stops the machine.
+- **Illustrative.** NVIDIA documents the parts and publishes no stop circuit
+  for IGX Thor and nothing about the safety MCU failing. The run permit, its
+  10 ms refresh and three-refresh window are this twin's illustration of
+  ordinary de-energise-to-trip practice, which is the integrator's design.
+
 ## Where research changed the brief
 
 - **IGX Thor is the current generation, not IGX Orin.** NVIDIA's developer

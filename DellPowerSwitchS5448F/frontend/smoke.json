@@ -6,7 +6,11 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter"
       ],
       "text": [
         "Telemetry",
@@ -51,7 +55,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerSwitch S5448F-ON \u00b7 a leaf pair",
+        "PowerSwitch S5448F-ON · a leaf pair",
         "Sources"
       ]
     },

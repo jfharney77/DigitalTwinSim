@@ -6,7 +6,11 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter"
       ],
       "text": [
         "Telemetry",
@@ -51,7 +55,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge XE9785L \u00b7 8-GPU AMD Instinct node",
+        "PowerEdge XE9785L · 8-GPU AMD Instinct node",
         "Sources"
       ]
     },

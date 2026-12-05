@@ -32,6 +32,7 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   power: "power supplies",
   feed: "rack power feed",
   rack: "nodes in the rack",
+  ghost: "DIMM slots, not here",
 };
 
 // Swatches for the legend: the shared palette, by kind family, as in NodeView.
@@ -47,6 +48,7 @@ export const KIND_SWATCH = kindSwatches<RegionKind>([
   "power",
   "feed",
   "rack",
+  "ghost",
 ]);
 
 export function AnatomyPage() {

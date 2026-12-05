@@ -65,9 +65,18 @@ export type BatchPhase =
   | "backlog"
   | "burst"
   | "drain"
-  | "done";
+  | "done"
+  // The queue-overflows scenario's phases.
+  | "armed"
+  | "surge"
+  | "filling"
+  | "overflow"
+  | "shedding"
+  | "closed";
 
 export interface BatchState {
+  // Failure scenario only: ModelQueuePolicy.max_queue_size for the trace.
+  queueLimit?: number;
   step: number;
   phase: BatchPhase;
   label: string;
@@ -139,6 +148,8 @@ export interface ComparisonRow {
 }
 
 export interface BatchResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: BatchState[];
   viz?: Viz | null;
   settings: ModelSettings;
@@ -180,4 +191,26 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One trace the twin can play, as GET /api/scenarios lists it.
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  whatFails: string;
+  whatHolds: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+// GET /api/counterfactual: the other configuration's map (side-by-side view).
+export interface Counterfactual {
+  baseTitle: string;
+  title: string;
+  note: string;
+  captions: string[];
+  anatomy: PipelineAnatomy;
+  litWith: Record<string, string[]>;
+  ghostKind: string;
 }

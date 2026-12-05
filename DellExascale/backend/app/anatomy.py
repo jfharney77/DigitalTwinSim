@@ -330,3 +330,48 @@ ANATOMY = PlatformAnatomy(
         ),
     ],
 )
+
+
+# --- Flow paths (future_enhancements/11) -----------------------------------
+# File data on the data-path page, drawn in the read direction: flash to
+# data server, data server to the stripe fan-out, across the fabric, into the
+# GPU racks. Four rows, as the trace counts four data servers streaming. Every
+# line is a short hop across the seam between two blocks, placed below or
+# beside the block labels so a marker never crosses one. All lines share one
+# label and one field, ``throughput_gbps``: the legend gives the aggregate
+# once and no line claims a share of it. A checkpoint moves the other way
+# along the same lines; the trace carries one aggregate number, so one
+# direction is drawn and the label says so.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_DATA = dict(
+    kind="data", label="File data (read direction drawn)",
+    rate_field="throughput_gbps", unit="Gb/s",
+)
+_REACH = 2.0  # how far a hop reaches into the block on each side of a seam
+
+
+def _hop(a, b, y_a: float, y_b: float) -> list[tuple[float, float]]:
+    """From inside ``a``'s left edge to inside ``b``'s right edge."""
+    return [(a.x + _REACH, y_a), (b.x + b.w - _REACH, y_b)]
+
+
+def _flow_paths() -> list[FlowPath]:
+    paths: list[FlowPath] = []
+    clients, fabric, fanout = _R["clients"], _R["fabric"], _R["fanout"]
+    for i in range(1, 5):
+        server, media = _R[f"data-ds{i}"], _R[f"media-ds{i}"]
+        y = server.y + server.h * 0.7  # below the block's label
+        # Where this row's stripe meets the fan-out, kept inside it.
+        y_fan = min(y, fanout.y + fanout.h - _REACH)
+        paths += [
+            FlowPath(id=f"media-ds{i}", **_DATA, points=_hop(media, server, y, y)),
+            FlowPath(id=f"stripe-ds{i}", **_DATA, points=_hop(server, fanout, y, y_fan)),
+            FlowPath(id=f"fabric-ds{i}", **_DATA, points=_hop(fanout, fabric, y_fan, y_fan)),
+            FlowPath(id=f"clients-ds{i}", **_DATA, points=_hop(fabric, clients, y_fan, y_fan)),
+        ]
+    return paths
+
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})

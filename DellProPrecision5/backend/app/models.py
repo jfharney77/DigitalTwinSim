@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "cpu",        # the Intel Core Ultra Series 3 (Panther Lake) processor
@@ -159,6 +160,9 @@ class UpgradeState(CamelModel):
 
 class UpgradeResponse(CamelModel):
     trace: list[UpgradeState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The trace page's landing prose, leveled like every other block of text
     # (authored in ``anatomy.py``).
     intro_title: str = ""

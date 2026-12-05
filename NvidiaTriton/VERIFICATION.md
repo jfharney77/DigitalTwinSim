@@ -66,3 +66,13 @@ corrected above:
 - NVIDIA's tutorial figures themselves: they are NVIDIA's measurements, on
   an unspecified Triton version and (apparently) an A100.
 - Nothing was compiled or run against a real Triton server.
+
+## Failure scenario `queue-overflows` (added 2026-12-04)
+
+No source was fetched for this pass. The scenario rests on what the
+2026-11-27 pass already read in `model_config.proto`: `ModelQueuePolicy`,
+`max_queue_size` 0 meaning no maximum, and a full queue rejecting immediately.
+The error a rejected client receives was not read and is not quoted. The
+limit of 16, the surge, the timings, the order of events at one instant and
+the same limit on the unbatched copy are the twin's own and are labelled so
+in the scenario's copy.

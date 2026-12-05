@@ -193,3 +193,26 @@ def test_vendor_figures_are_labelled_as_dells():
     for stat in ANATOMY.stats:
         if any(w in stat.label for w in ("bandwidth", "latency", "Availability", "limits")):
             assert "Dell" in stat.label, stat.label
+
+
+def test_flow_paths_are_on_the_map_and_read_a_real_trace_field():
+    """future_enhancements/11: the moving markers follow data. The rate
+    behind every path is a trace field that exists, is a number, never goes
+    negative and is above zero somewhere; it is zero before the port logins,
+    so the no-flow drawing is reachable. No path crosses a block, so no
+    marker sits on a label."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    assert ANATOMY.flow_paths
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    assert trace[0].io_gbps == 0 and trace[-1].io_gbps > 0
+    for path in ANATOMY.flow_paths:
+        (x1, y1), (x2, y2) = path.points
+        assert y1 == y2 and x1 < x2
+        for r in ANATOMY.regions:
+            inside = r.y < y1 < r.y + r.h and x1 < r.x + r.w and r.x < x2
+            assert not inside, (path.id, r.id)

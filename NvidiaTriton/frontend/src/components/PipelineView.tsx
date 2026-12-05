@@ -25,6 +25,7 @@ export function PipelineView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
   anatomy: PipelineAnatomy;
   active?: Set<string>;
@@ -37,6 +38,9 @@ export function PipelineView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, in the map's own units (the compare view's
+  // outlines).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -96,6 +100,8 @@ export function PipelineView({
   hop(frontend, queue, KIND_STYLE.queue.text);
   hop(queue, batcher, KIND_STYLE.batcher.text);
   hop(batcher, instance, KIND_STYLE.batcher.text);
+  // With batching off there is no batcher: the queue feeds the instance.
+  if (!batcher) hop(queue, instance, KIND_STYLE.queue.text);
   hop(instance, gpu, KIND_STYLE.gpu.text);
   hop(frontend, baseline[0], KIND_STYLE.baseline.text, true);
   for (let i = 0; i + 1 < baseline.length; i++) {
@@ -225,6 +231,7 @@ export function PipelineView({
       </g>
 
       {anatomy.regions.map(renderRegion)}
+      {overlay}
 
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         ← REQUESTS IN

@@ -137,6 +137,40 @@ Tour: nine beats, 216 s, signature step **`borrowed-then-returned`** whose
 `trace_cursor` is step 6 (compared by label, and by the identity of the
 eight GPUs that changed hands).
 
+## When it goes wrong: `non-preemptible-over-quota`
+
+`GET /api/schedule?scenario=non-preemptible-over-quota` serves a second trace
+(`backend/app/scenarios.py`, pure, run by the same `engine.run` and
+`engine.build_trace`); `GET /api/scenarios` lists it, an unknown id is a 404,
+and `#scenario=non-preemptible-over-quota` opens it in the UI. The happy path
+is pinned byte-identical by digest in `tests/test_scenarios.py`.
+
+The scenario was first specified as a borrower that cannot be interrupted,
+with the quota's owner left waiting. NVIDIA's documentation rules that out: a
+non-preemptible workload runs only inside deserved quota. So the trace plays
+what the rule does. It is the same day with one change: Vision submits its
+sweep at priority 125, which makes it non-preemptible.
+
+| Step | Clock | What happens | `gpusIdleWhileJobsWait` |
+|---|---|---|---|
+| 0 | 08:00 | Three workloads start inside quota | 0 |
+| 1 | 09:00 | Vision fills its quota | 0 |
+| 2 | 10:00 | The sweep is over quota and may not borrow; it waits | 8 |
+| 3 | 11:00 | A preemptible Robotics run borrows 2; the sweep still waits | 8 |
+| 4 | 14:10 | NLP's in-quota request starts at once; nothing is evicted | 0 |
+| 5 | 18:00 | The sweep starts inside quota after 480 minutes | 0 |
+| 6 | 20:00 | 18,520 useful GPU-minutes (main trace 20,312) | 0 |
+
+What still holds, as tests: no GPU is double-booked; a non-preemptible
+workload never holds an over-quota GPU; `guaranteesViolated`, `evictions`,
+`lostGpuMinutes` and `ownerWaitMinutes` are 0 all day; allocated + idle
+GPU-minutes equal 32 × elapsed. The failure states use
+`FailureScheduleState`, which lets the hero counter leave 0; the happy path's
+`ScheduleState` still refuses it, and a test says so.
+
+That a team would submit a sweep this way is the twin's reading. The rule
+itself, the 100 threshold and the 125 priority are NVIDIA's documentation.
+
 ## Where research changed the brief
 
 - **Reclaim, not preemption.** The brief said "the borrower's

@@ -1,4 +1,9 @@
+import type { ScenarioInfo } from "../types";
+
 export function AssembleControls({
+  scenarios,
+  scenarioId,
+  onScenario,
   speed,
   running,
   done,
@@ -9,6 +14,9 @@ export function AssembleControls({
   onStep,
   onReset,
 }: {
+  scenarios: ScenarioInfo[];
+  scenarioId: string;
+  onScenario: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -19,10 +27,12 @@ export function AssembleControls({
   onStep: () => void;
   onReset: () => void;
 }) {
+  const current = scenarios.find((sc) => sc.id === scenarioId);
+  const failure = current && scenarios.length > 0 && current.id !== scenarios[0].id;
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause
@@ -45,10 +55,36 @@ export function AssembleControls({
           onChange={(e) => onSpeed(Number(e.target.value))}
         />
       </label>
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginTop: 10 }}>
+          Scenario
+          <select
+            value={scenarioId}
+            onChange={(event) => onScenario(event.target.value)}
+          >
+            {scenarios.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="phase">
         {done ? "✓ " : ""}
         {phaseLabel}
       </div>
+      {failure && current && (
+        <div className="mini scenario-note" style={{ marginTop: 8 }}>
+          <strong>{current.name}.</strong> {current.summary} Watch:{" "}
+          {current.heroMetric}. {current.basis}
+          {current.sources.map((src) => (
+            <a key={src.url} href={src.url} target="_blank" rel="noreferrer">
+              {src.label}
+            </a>
+          ))}
+        </div>
+      )}
       <div className="mini" style={{ marginTop: 8 }}>
         The assembly and service sequence is a fixed trace computed by the
         backend; Run only plays it back. Step walks one event at a time —

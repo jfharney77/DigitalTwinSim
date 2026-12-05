@@ -40,6 +40,8 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.flow import FlowPath
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "client",      # storage data clients — the servers consuming volumes
@@ -116,6 +118,9 @@ class ClusterAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Optional: where client I/O travels on the map, and the trace field that
+    # says how much (twinkit.flow). Additive.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class ClusterState(CamelModel):
@@ -155,6 +160,9 @@ class ClusterState(CamelModel):
 
 class ClusterResponse(CamelModel):
     trace: list[ClusterState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

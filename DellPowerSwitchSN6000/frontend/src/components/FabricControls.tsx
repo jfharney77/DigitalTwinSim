@@ -53,7 +53,7 @@ export function FabricControls({
             {s.summary}
           </div>
         ))}
-      <div className="btnrow">
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause

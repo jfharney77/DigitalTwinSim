@@ -4,6 +4,8 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,10 +13,24 @@ from .anatomy import ANATOMY, DRIVE_INTRO, DRIVE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import counterfactuals, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DriveResponse, UseCase, VehicleAnatomy
+from .models import (
+    CatalogCategory,
+    DoubleFaultResponse,
+    DriveResponse,
+    ScenarioInfo,
+    UseCase,
+    VehicleAnatomy,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .doublefault import (
+    DEFAULT,
+    SCENARIO,
+    SCENARIO_ID,
+    SCENARIOS,
+    simulate_double_fault,
+)
+from .viz import DOUBLE_FAULT_VIZ, VIZ
 
 app = make_app(
     title="NVIDIA DRIVE Hyperion Inside",
@@ -27,18 +43,46 @@ def get_anatomy(level: int = Level) -> VehicleAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/drive", response_model=DriveResponse)
-def get_drive(level: int = Level) -> DriveResponse:
-    return leveled(
-        DriveResponse(
-            trace=simulate(),
-            viz=VIZ,
-            intro_title=DRIVE_INTRO_TITLE,
-            intro=DRIVE_INTRO,
-            counterfactuals=counterfactuals(),
-        ),
-        level,
+def drive_response() -> DriveResponse:
+    return DriveResponse(
+        trace=simulate(),
+        viz=VIZ,
+        intro_title=DRIVE_INTRO_TITLE,
+        intro=DRIVE_INTRO,
+        counterfactuals=counterfactuals(),
     )
+
+
+def double_fault_response() -> DoubleFaultResponse:
+    return DoubleFaultResponse(
+        scenario=SCENARIO,
+        trace=simulate_double_fault(),
+        viz=DOUBLE_FAULT_VIZ,
+        intro_title=DRIVE_INTRO_TITLE,
+        intro=DRIVE_INTRO,
+    )
+
+
+@app.get("/api/drive", response_model=DriveResponse | DoubleFaultResponse)
+def get_drive(
+    level: int = Level, scenario: str = DEFAULT.id
+) -> DriveResponse | DoubleFaultResponse:
+    """The trace. With no ``scenario`` this is the happy path exactly as
+    before; ``?scenario=both-computers-fault`` serves the failure trace."""
+    if scenario == DEFAULT.id:
+        return leveled(drive_response(), level)
+    if scenario == SCENARIO_ID:
+        return leveled(double_fault_response(), level)
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the happy path and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

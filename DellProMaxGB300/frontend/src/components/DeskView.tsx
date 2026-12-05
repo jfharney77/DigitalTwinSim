@@ -29,6 +29,7 @@ export function DeskView({
   camera: tourCamera,
   regionLook,
   loads,
+  overlay,
 }: {
   anatomy: DeskAnatomy;
   active?: Set<string>;
@@ -43,6 +44,8 @@ export function DeskView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // True while the GPU is reading LPDDR5X-resident weights over NVLink-C2C.
   loads?: boolean;
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -168,6 +171,7 @@ export function DeskView({
         );
       })}
       {loads && loadPath(anatomy)}
+      {overlay}
       {/* Orientation: the abstraction on top, the peripherals at the bottom. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         TOP — one coherent address space

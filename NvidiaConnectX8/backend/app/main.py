@@ -4,6 +4,8 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,10 +13,24 @@ from .anatomy import ANATOMY, TRANSFER_INTRO, TRANSFER_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PathAnatomy, TransferResponse, UseCase
+from .models import (
+    CatalogCategory,
+    PathAnatomy,
+    ScenarioInfo,
+    ScenarioTransferResponse,
+    TransferResponse,
+    UseCase,
+)
+from .scenarios import (
+    DEFAULT_ID,
+    SCENARIO,
+    SCENARIO_ID,
+    SCENARIOS,
+    simulate_registration_fails,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import FAILURE_VIZ, VIZ
 
 app = make_app(
     title="NVIDIA ConnectX-8 SuperNIC Inside",
@@ -27,18 +43,46 @@ def get_anatomy(level: int = Level) -> PathAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/transfer", response_model=TransferResponse)
-def get_transfer(level: int = Level) -> TransferResponse:
-    return leveled(
-        TransferResponse(
-            trace=simulate(),
-            viz=VIZ,
-            arithmetic=ARITHMETIC,
-            intro_title=TRANSFER_INTRO_TITLE,
-            intro=TRANSFER_INTRO,
-        ),
-        level,
+@app.get("/api/transfer", response_model=TransferResponse | ScenarioTransferResponse)
+def get_transfer(
+    level: int = Level, scenario: str = DEFAULT_ID
+) -> TransferResponse | ScenarioTransferResponse:
+    """The trace. With no ``scenario`` (or ``transfer``) this is the transfer
+    exactly as before; ``?scenario=registration-fails`` serves the failure
+    trace, whose states carry the extra failure fields."""
+    if scenario == DEFAULT_ID:
+        return leveled(
+            TransferResponse(
+                trace=simulate(),
+                viz=VIZ,
+                arithmetic=ARITHMETIC,
+                intro_title=TRANSFER_INTRO_TITLE,
+                intro=TRANSFER_INTRO,
+            ),
+            level,
+        )
+    if scenario == SCENARIO_ID:
+        return leveled(
+            ScenarioTransferResponse(
+                scenario=SCENARIO,
+                trace=simulate_registration_fails(),
+                viz=FAILURE_VIZ,
+                arithmetic=ARITHMETIC,
+                intro_title=TRANSFER_INTRO_TITLE,
+                intro=TRANSFER_INTRO,
+            ),
+            level,
+        )
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the transfer and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

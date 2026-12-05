@@ -6,7 +6,9 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
       ],
       "text": [
         "Telemetry",
@@ -39,10 +41,13 @@
       "name": "step-6",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".flow-legend",
+        ".flowpath-layer .flowpath"
       ],
       "text": [
-        "Decode — tokens stream"
+        "Decode — tokens stream",
+        "GPU reads of weights held in LPDDR5X"
       ]
     },
     {

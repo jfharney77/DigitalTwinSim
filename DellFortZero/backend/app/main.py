@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import AccessResponse, CatalogCategory, UseCase, ZeroTrustMap
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Project Fort Zero Inside",
@@ -27,7 +28,7 @@ def get_anatomy(level: int = Level) -> ZeroTrustMap:
 
 @app.get("/api/access", response_model=AccessResponse)
 def get_access(level: int = Level) -> AccessResponse:
-    return leveled(AccessResponse(trace=simulate()), level)
+    return leveled(AccessResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

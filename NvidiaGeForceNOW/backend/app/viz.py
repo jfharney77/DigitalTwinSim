@@ -18,6 +18,10 @@ HERO_COUNTERS = [
         label="game data on the device",
         meaning="the game was installed on the device",
         unit="GB",
+        # A local gaming PC keeps on the device what this stream keeps in
+        # the data center: the same placements, routed the other way.
+        counterfactual_field="gameDataInCloudGb",
+        counterfactual_label="local gaming PC",
     ),
     HeroCounterSpec(
         field="renderWattsAtDevice",

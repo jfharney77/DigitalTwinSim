@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "console",  # the IT technician's console, somewhere else
@@ -165,6 +166,9 @@ class RepairState(CamelModel):
 
 class RepairResponse(CamelModel):
     trace: list[RepairState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
     # The illustrative length of the alternative: box, courier, bench, back.
     ship_round_trip_days: float
     intro_title: str = ""

@@ -25,6 +25,8 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.flow import FlowPath
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     # At the desk
@@ -118,6 +120,10 @@ class StackAnatomy(CamelModel):
     width: float
     height: float
     regions: list[StackRegion]
+    # Where coolant, power or data travels on the map, and which trace
+    # field says how much (twinkit.flow). Optional: empty draws the map
+    # exactly as before.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
     stats: list[Stat]
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
@@ -173,6 +179,9 @@ class SessionState(CamelModel):
 
 class SessionResponse(CamelModel):
     trace: list[SessionState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The rating of one power supply, for the UI's headroom read-out (Dell).
     psu_watts: float
     intro_title: str = ""

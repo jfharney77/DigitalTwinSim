@@ -22,6 +22,7 @@ from .models import (
 from .nodeadd import SCENARIOS, simulate_node_add
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="VxRail Inside",
@@ -69,7 +70,7 @@ def get_firstrun(level: int = Level, scenario: str = ScenarioParam) -> dict:
     # Returned as the already-dumped dict (None fields dropped) so the static
     # snapshot builder, which calls this function directly, writes exactly what
     # FastAPI's response_model_exclude_none path serves. See docs/STATIC_HOSTING.md.
-    return leveled(FirstRunResponse(trace=TRACES[_known(scenario)]()), level).model_dump(
+    return leveled(FirstRunResponse(trace=TRACES[_known(scenario)](), viz=VIZ), level).model_dump(
         mode="json", by_alias=True, exclude_none=True
     )
 

@@ -62,6 +62,62 @@
       ]
     },
     {
+      "hash": "#step=4",
+      "name": "flow",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-flow-legend]",
+        "[data-flow-path='upscaled-pixels']"
+      ],
+      "text": [
+        "Frames made by frame generation: 180 frames a second",
+        "Pixels filled in by Super Resolution: 373,248,000 pixels a second",
+        "faster means more, not a measured velocity"
+      ]
+    },
+    {
+      "hash": "#scenario=input-starved",
+      "name": "scenario-input-starved",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "1 / 4",
+        "60 rendered frames, four shown for each: 240 on the panel",
+        "When it goes wrong: The input starves",
+        "60 Hz / 240 Hz"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=input-starved&phase=starved",
+      "name": "scenario-input-starved-short",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "4 / 4",
+        "30 rendered at 6X: 180 frames for 240 slots",
+        "30 Hz / 180 Hz",
+        "497,664,000"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -127,8 +183,15 @@
       "hash": "#tour/what-the-models-cost",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

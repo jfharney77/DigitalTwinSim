@@ -4,7 +4,7 @@
       "hash": "",
       "name": "baseline",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".fleet-table"],
+      "visible": [".phase", ".poweron-desc", ".fleet-table", ".tw-traceviz", ".tw-ch-plot"],
       "text": ["Telemetry", "Six servers in service, no console"],
       "play": {
         "click": "button:text-is('Step')",

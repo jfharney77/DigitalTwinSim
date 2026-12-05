@@ -4,7 +4,7 @@
       "hash": "",
       "name": "bringup",
       "svg": true,
-      "visible": [".phase", ".poweron-desc"],
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-viz", ".tw-hero-counter", "[data-flow-legend]"],
       "text": ["Telemetry", "Racked, dry and dark", "heat to air"],
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
     },

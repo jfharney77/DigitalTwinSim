@@ -22,6 +22,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, DeskAnatomy, DeskResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell UltraSharp 52 Thunderbolt Hub Monitor Inside",
@@ -39,6 +40,7 @@ def get_desk(level: int = Level) -> DeskResponse:
     return leveled(
         DeskResponse(
             trace=simulate(),
+            viz=VIZ,
             panel_width_px=PANEL_WIDTH_PX,
             panel_height_px=PANEL_HEIGHT_PX,
             panel_pixels=PANEL_PIXELS,

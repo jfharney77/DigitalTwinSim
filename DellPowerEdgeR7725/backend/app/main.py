@@ -14,6 +14,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ServerAnatomy, MemoryResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell PowerEdge R7725 Inside",
@@ -31,6 +32,7 @@ def get_memory(level: int = Level) -> MemoryResponse:
     return leveled(
         MemoryResponse(
             trace=simulate(),
+            viz=VIZ,
             intro_title=MEMORY_INTRO_TITLE,
             intro=MEMORY_INTRO,
         ),

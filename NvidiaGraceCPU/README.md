@@ -46,6 +46,18 @@ The idea is carried three ways:
 | Geometry | Every memory region is flagged `on_module` and sits directly beside its own processor; the module outline (the bounding box of the on-module regions) encloses nothing else; no region kind exists for a DIMM slot. |
 | Tour | Signature step `memory-on-the-module`, pinned to the `load` trace step ("Full load: the memory is on the module and draws 32 W"). |
 
+## Compare side by side
+
+`#compare` (the "Compare side by side" button on the trace page) draws this
+node beside the same node with its memory in DIMM slots, both stepped by the
+one cursor on the happy-path trace. The right-hand map is
+`GET /api/counterfactual` (`backend/app/counterfactual.py`): the same regions
+in the same places, with the two dashed "DIMM slots · not here" outlines
+promoted to memory and the four LPDDR5X banks dashed. That node is a
+yardstick this twin computes, not a product; its slot count and watts are the
+engine's `cf` figures, which rest on NVIDIA's one-fifth power claim, and
+where the slots sit on the board is illustrative.
+
 ## Run
 
 ```
@@ -127,6 +139,33 @@ label and by numbers (32 W, 160 W, 0 slots), the longest stage's beat, and
 that the closing beat states the cost and the successor at levels 1, 3, 5.
 `test_catalog.py` resolves every id and checks the use-case arithmetic
 against the engine. `test_leveling.py` is the shared file.
+
+## When it goes wrong: `memory-fault-on-module`
+
+`GET /api/watts?scenario=memory-fault-on-module` serves a second trace
+(`backend/app/scenarios.py`, pure, built by the same `engine._state` model);
+`GET /api/scenarios` lists it, an unknown id is a 404, and
+`#scenario=memory-fault-on-module` opens it in the UI. The happy path is
+pinned byte-identical by digest in `tests/test_scenarios.py`.
+
+The happy path already ends with a memory fault and a module swap. The
+scenario is that fault on its own, in a rack that is already full, and it
+plays the step the happy path only mentions in prose.
+
+Phases: `serving → absorbed → drained → swap → restored`.
+
+- `absorbed` plays NVIDIA's datasheet sentence as written: the co-packaged
+  memory's provisioning and error detection "eliminates the need to service
+  or replace failed memory in the field". The node stays at load and nothing
+  is replaced.
+- `drained` and `swap` are the twin's reading: a second fault the module
+  cannot absorb, and the whole module exchanged, 480 GB and 144 cores for one
+  failed device. NVIDIA describes neither and publishes no field-replacement
+  procedure in the sources read. The 120 and 20 minutes are illustrative.
+
+What still holds, as tests: the replaced unit is the whole module;
+`nodesWithinBudget` is 33 (27 with DIMMs) on every step; the node ledger
+closes; `rackWatts` never exceeds the 20,000 W budget.
 
 ## Where research changed the brief
 

@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "namespace",   # the configured path under /ifs on one cluster
@@ -178,6 +179,9 @@ class ClusterLedger(CamelModel):
 
 class IndexResponse(CamelModel):
     trace: list[IndexState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     clusters: list[ClusterLedger]
     # The question the trace asks, as text.
     question: str

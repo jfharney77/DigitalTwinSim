@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel, camel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "source",       # a computer on the desk
@@ -222,6 +223,9 @@ class LayoutRow(CamelModel):
 
 class DeskResponse(CamelModel):
     trace: list[DeskState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     panel_width_px: int
     panel_height_px: int
     panel_pixels: int

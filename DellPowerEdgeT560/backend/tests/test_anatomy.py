@@ -187,3 +187,33 @@ def test_dells_own_placement_is_stated():
     """Research changed the brief: Dell's guide calls the T560 appropriate
     for an attended data center. The overview has to say so."""
     assert "attended data center" in ANATOMY.overview
+
+
+def test_flow_paths_are_the_two_cords_and_each_reads_its_own_supply():
+    """future_enhancements/11: the moving markers follow data. Each cord's
+    rate is its own supply's trace field, which exists, is a number, never
+    goes negative and is above zero somewhere. With cord A pulled its field
+    is zero while cord B's is not, so the picture shows one cord stopped. The
+    cords cross the gap between the supplies and the socket and no block
+    stands in it, so no marker sits on a label."""
+    from app.engine import simulate
+    from twinkit.flow import flow_path_problems
+
+    trace = simulate()
+    paths = {p.id: p for p in ANATOMY.flow_paths}
+    assert set(paths) == {"cord-a", "cord-b"}
+    assert flow_path_problems(
+        ANATOMY.flow_paths, width=ANATOMY.width, height=ANATOMY.height, trace=trace
+    ) == []
+    assert paths["cord-a"].rate_field == "supply_a_watts"
+    assert paths["cord-b"].rate_field == "supply_b_watts"
+    pulled = next(s for s in trace if s.phase == "cordpull")
+    assert pulled.supply_a_watts == 0 < pulled.supply_b_watts
+    assert "psu-1" not in pulled.active_regions and "psu-2" in pulled.active_regions
+    for path in ANATOMY.flow_paths:
+        (x1, y1), (x2, y2) = path.points
+        left, right = min(x1, x2), max(x1, x2)
+        low, high = min(y1, y2), max(y1, y2)
+        for r in ANATOMY.regions:
+            overlaps = r.x < right and r.x + r.w > left and r.y < high and r.y + r.h > low
+            assert not overlaps, (path.id, r.id)

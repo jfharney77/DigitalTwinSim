@@ -93,6 +93,15 @@ Effort is S (a day or two), M (about a week) or L (several weeks).
 |---|---|---|
 | 50 | [A generator for new twins](50-a-generator-for-new-twins.md) | M |
 
+## Added 2026-12-04
+
+Two larger specs written after the visual set landed. Each continues earlier specs and is sized for parallel per-twin work.
+
+| # | Specification | Effort |
+|---|---|---|
+| 51 | [A failure scenario for every NVIDIA twin](51-a-failure-scenario-for-every-nvidia-twin.md) (supersedes 26) | L |
+| 52 | [Take the pilot visuals to every twin they fit](52-take-the-pilot-visuals-to-every-twin-they-fit.md) (continues 10, 11, 12, 20, 24) | L |
+
 ## Where to start
 
 - **Broken now:** 33, 34, 35 and 37 fix checks that pass without checking.

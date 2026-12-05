@@ -44,6 +44,7 @@ function connector(a: PathRegion, b: PathRegion): [number, number, number, numbe
 export function PathView({
   anatomy,
   active,
+  failed,
   selected,
   onSelect,
   onHover,
@@ -54,6 +55,8 @@ export function PathView({
 }: {
   anatomy: PathAnatomy;
   active?: Set<string>;
+  // Failure scenarios: regions running short or down at this step.
+  failed?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the tooltip; null on leave.
@@ -134,7 +137,8 @@ export function PathView({
     const style = KIND_STYLE[r.kind];
     const ghost = r.kind === "ghost";
     const isSel = r.id === selected;
-    const isActive = !ghost && (active?.has(r.id) ?? false);
+    const isFailed = !ghost && (failed?.has(r.id) ?? false);
+    const isActive = !ghost && !isFailed && (active?.has(r.id) ?? false);
     const look = regionLook?.(r.id);
     const x = r.x + MARGIN;
     const y = r.y + MARGIN;
@@ -144,6 +148,11 @@ export function PathView({
     const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
     const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.6) / (len * 0.62));
     const showLabel = !!r.label && r.h > 3.4 && hSize >= 1.05;
+    // The power path runs along the centre line of the two thin blocks it
+    // passes through, where a label would sit, so the moving flow markers
+    // would cover it. Those two carry their label just above the block.
+    const labelAbove = r.kind === "busway" || r.kind === "feed";
+    const aboveSize = Math.min(1.8, (r.w + 4) / (len * 0.62));
     const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.05;
     const stroke = isSel || isActive ? "var(--accent)" : style.stroke;
     const textFill = isSel || isActive ? "var(--accent)" : style.text;
@@ -151,7 +160,13 @@ export function PathView({
       <g
         key={r.id}
         {...a11yMap.region(r.id)}
-        className={isActive ? "an-region region-active" : "an-region"}
+        className={
+          isFailed
+            ? "an-region region-failed"
+            : isActive
+              ? "an-region region-active"
+              : "an-region"
+        }
         onClick={(e) => {
           e.stopPropagation();
           onSelect?.(isSel ? null : r.id);
@@ -194,10 +209,10 @@ export function PathView({
         {showLabel && (
           <text
             x={x + r.w / 2}
-            y={y + (r.h < 6.5 ? r.h / 2 + hSize * 0.35 : 2.6)}
+            y={labelAbove ? y - 0.8 : y + (r.h < 6.5 ? r.h / 2 + hSize * 0.35 : 2.6)}
             textAnchor="middle"
             fill={textFill}
-            fontSize={hSize}
+            fontSize={labelAbove ? aboveSize : hSize}
             letterSpacing={0.12}
           >
             {r.label}

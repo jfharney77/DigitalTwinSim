@@ -1,4 +1,9 @@
+import type { Scenario } from "../types";
+
 export function ModeControls({
+  scenarios,
+  scenario,
+  onScenario,
   speed,
   running,
   done,
@@ -9,6 +14,9 @@ export function ModeControls({
   onStep,
   onReset,
 }: {
+  scenarios: Scenario[];
+  scenario: string;
+  onScenario: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -22,7 +30,30 @@ export function ModeControls({
   return (
     <div className="an-panel">
       <h2>Playback</h2>
-      <div className="btnrow">
+      {scenarios.length > 1 && (
+        <label className="field" style={{ marginBottom: 10 }}>
+          Scenario
+          <select
+            className="scenario-picker"
+            value={scenario}
+            onChange={(e) => onScenario(e.target.value)}
+          >
+            {scenarios.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {scenarios
+        .filter((s) => s.id === scenario && s.id !== "healthy")
+        .map((s) => (
+          <div key={s.id} className="mini" style={{ marginBottom: 10 }}>
+            {s.summary}
+          </div>
+        ))}
+      <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
             Pause
@@ -50,10 +81,21 @@ export function ModeControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The session is a fixed trace computed by the backend; Run only
-        plays it back. Step walks one stretch at a time — the thermal
-        steady state stays on screen longest, because that is where the
-        higher mode costs something.
+        {scenario === "healthy" ? (
+          <>
+            The session is a fixed trace computed by the backend; Run only
+            plays it back. Step walks one stretch at a time — the thermal
+            steady state stays on screen longest, because that is where the
+            higher mode costs something.
+          </>
+        ) : (
+          <>
+            The session is a fixed trace computed by the backend; Run only
+            plays it back. Step walks one stretch at a time. The second
+            attempt stays on screen longest, because it is the comparison
+            the scenario exists for.
+          </>
+        )}
       </div>
     </div>
   );

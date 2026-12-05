@@ -182,6 +182,42 @@ game's store); naming the fallback rig RTX 4080-class.
 release were used instead). `investor.nvidia.com`'s copy of the press
 release returns 403; the same release was read at `nvidianews.nvidia.com`.
 
+## When it goes wrong: `path-collapses`
+
+`GET /api/stream?scenario=path-collapses` (listed by `GET /api/scenarios`,
+`#scenario=path-collapses` in the UI, 404 for an unknown id) is the trace
+beside the happy path. The path falls to 8 Mbit/s, under the stream's lowest
+rung of 1280 x 720 at 60 fps and 12 Mbit/s, so adaptation runs out. The
+sender then drops every frame that would be late. The first ten steps are
+the happy path's; the trace then runs `degrade` (the collapse: 11 of 12
+frames late, 425 ms of queue, a 507.75 ms round trip), `adapt` (the floor:
+54 produced, 19 sent, 35 dropped), `starve` (one frame in three dropped,
+every second) and `end`.
+
+Held by `backend/tests/test_scenarios.py`: the happy path is byte-identical
+to a digest taken before the engine was edited; the seven stages sum to the
+round trip on every step; frames sent (192) plus frames dropped (55) equal
+the 247 produced; no frame sent at the floor is late; both device counters
+stay at zero. `framesDropped` is the one added field and is zero on every
+step of the happy path.
+
+Documented: NVIDIA's system requirements ask for at least 15 Mbit/s for 720p
+at 60 fps, the lowest mode listed. This twin's reading: the 12 Mbit/s rung,
+the 8 Mbit/s path, the 12-frame reaction window, and the rule that a frame
+which would be late is dropped at the sender. NVIDIA does not publish its
+adaptation rules or what the service does below its minimum, and the UI copy
+says so on the scenario's own steps.
+
+## Side by side: a local gaming PC
+
+`#compare` draws the stream's map beside the machine it replaces
+(`backend/app/counterfactual.py`, `GET /api/counterfactual`): the dashed GPU
+outline on the device becomes a real GPU, and the network and the rented rig
+become dashed. Both panes follow the one cursor. The local PC's round trip
+(13 ms) is `engine.local_ledger`, the same stage times with the four
+streaming stages removed. The "game data on the device" hero counter carries
+the local PC's figure beside its own zero, read from `gameDataInCloudGb`.
+
 ## Cross-references
 
 - `DellProPrecision7R1/` and `DellThinClient/` — the same bargain (only

@@ -8,6 +8,8 @@ import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -100,6 +102,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<RackAnatomy | null>(null);
   const [trace, setTrace] = useState<PowerOnState[]>([]);
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -143,6 +146,7 @@ export function App() {
         if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         if (appliedFor.current !== liveScenario) {
           const start = initialStepFromHash(po.trace);
           if (loadedOnce.current) {
@@ -440,6 +444,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 {level <= 2 ? (
                   <>

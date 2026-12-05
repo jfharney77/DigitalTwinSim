@@ -26,7 +26,7 @@
         ".phase"
       ],
       "text": [
-        "Transfer — GPU memory to GPU memory, the kernel dark"
+        "Transfer \u2014 GPU memory to GPU memory, the kernel dark"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -42,8 +42,49 @@
         ".phase"
       ],
       "text": [
-        "Register — 64 GB of GPU memory pinned on each server"
+        "Register \u2014 64 GB of GPU memory pinned on each server"
       ]
+    },
+    {
+      "hash": "#scenario=registration-fails",
+      "name": "scenario-registration-fails",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-basis"
+      ],
+      "text": [
+        "Registration is refused",
+        "Two servers, one tensor, a limit nobody has met yet",
+        "payload delivered",
+        "silent fallbacks to a copy path",
+        "Documented"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=registration-fails&phase=register",
+      "name": "scenario-registration-refused",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".region-failed >> nth=0"
+      ],
+      "text": [
+        "Register: 64 GB asked for, 32 GB pinnable, refused",
+        "payload delivered"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -51,7 +92,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA ConnectX-8 SuperNIC · one transfer between two GPU servers",
+        "NVIDIA ConnectX-8 SuperNIC \u00b7 one transfer between two GPU servers",
         "Sources"
       ]
     },
@@ -98,7 +139,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "Transfer — GPU memory to GPU memory, the kernel dark",
+        "Transfer \u2014 GPU memory to GPU memory, the kernel dark",
         "The kernel leaves the data path"
       ],
       "play": {
@@ -111,8 +152,15 @@
       "hash": "#tour/the-ordinary-route",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
     }
   ]
 }

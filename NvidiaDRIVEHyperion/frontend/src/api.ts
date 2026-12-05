@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  ScenarioInfo,
   CatalogCategory,
   DriveResponse,
   VehicleAnatomy,
@@ -23,8 +24,19 @@ export async function fetchAnatomy(): Promise<VehicleAnatomy> {
   return r.json();
 }
 
-export async function fetchDrive(): Promise<DriveResponse> {
-  const r = await apiFetch(url("/drive"));
+// The trace this twin plays by default, and the id the backend lists it under.
+export const DEFAULT_SCENARIO = "drive";
+
+// The trace, or the failure scenario served from the same endpoint. The
+// default scenario sends no parameter, so that request is unchanged.
+export async function fetchDrive(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<DriveResponse> {
+  const extra =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/drive") + extra);
   if (!r.ok) throw new Error(`drive ${r.status}`);
   return r.json();
 }
@@ -44,5 +56,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

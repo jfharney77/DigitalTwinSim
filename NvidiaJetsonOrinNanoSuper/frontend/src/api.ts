@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   PowerModeResponse,
+  Scenario,
   KitAnatomy,
   UseCase,
 } from "./types";
@@ -23,9 +24,18 @@ export async function fetchAnatomy(): Promise<KitAnatomy> {
   return r.json();
 }
 
-export async function fetchPowerMode(): Promise<PowerModeResponse> {
-  const r = await apiFetch(url("/powermode"));
+// "healthy" is the default and is not sent, so the healthy request is the
+// one it was before scenarios existed.
+export async function fetchPowerMode(scenario = "healthy"): Promise<PowerModeResponse> {
+  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/powermode") + q);
   if (!r.ok) throw new Error(`powermode ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<Scenario[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

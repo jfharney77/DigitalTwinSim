@@ -77,7 +77,13 @@ SECOND_US = 1_000_000
 #: Illustrative GPU time, microseconds. A scene's cost is what the renderer
 #: takes for one 1920 x 1080 frame; other resolutions scale with the pixel
 #: count, which is a simplification.
-SCENE_RENDER_US_1080P = {"standard": 12_500, "heavy": 20_000}
+SCENE_RENDER_US_1080P = {
+    "standard": 12_500,
+    "heavy": 20_000,
+    # Used only by the input-starved failure scenario (``app/scenarios.py``).
+    "heavier": 16_000,
+    "heaviest": 28_000,
+}
 REFERENCE_RENDER_PIXELS = 1920 * 1080
 UPSCALE_US_PER_FRAME = 1_600
 GENERATE_US_BASE = 1_200
@@ -976,9 +982,15 @@ def _steps() -> list[dict]:
 
 def simulate() -> list[PixelState]:
     """The second as pure data, with every ledger run over it."""
+    return run_steps(_steps())
+
+
+def run_steps(steps: list[dict]) -> list[PixelState]:
+    """Run every ledger over a list of authored stages. ``simulate()`` passes
+    the trace's own stages; the failure scenario passes its own."""
     states: list[PixelState] = []
     elapsed = 0
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(steps):
         elapsed += s["duration"]
         w, h = render_size(s["mode"])
         led = pixel_ledger(w, h, s["fps"], s["mult"], s["upscaling"], s["generating"])

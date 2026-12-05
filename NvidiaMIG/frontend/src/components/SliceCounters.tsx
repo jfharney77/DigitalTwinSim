@@ -11,6 +11,10 @@ const PHASE_LABEL: Record<SlicePhase, string> = {
   fault: "instance 2 faulted",
   recover: "instance 2 restarting",
   steady: "four instances again",
+  serving: "four tenants running",
+  uncontained: "uncontained error in instance 2",
+  reset: "GPU reset, all four stopped",
+  restored: "four tenants again",
 };
 
 const INSTANCE_LABEL: Record<InstancePhase, string> = {
@@ -19,6 +23,7 @@ const INSTANCE_LABEL: Record<InstancePhase, string> = {
   running: "running",
   saturated: "FULL",
   faulted: "FAULT",
+  reset: "RESET",
 };
 
 const PROFILE = ["2g.20gb", "2g.20gb", "2g.20gb", "1g.20gb"];

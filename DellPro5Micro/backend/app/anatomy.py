@@ -447,3 +447,37 @@ DAY_INTRO = L(
         "peak 85 W with USB loads. Sustained 95% of burst."
     ),
 )
+
+
+# Where the watts travel (future_enhancements/11). Three hops, each in the gap
+# between two blocks so no marker crosses a label: wall to adapter, adapter to
+# the DC jack, and the USB ports back out to what they feed. The rate on each
+# is a trace field; nothing here states a number.
+from twinkit.flow import FlowPath  # noqa: E402
+
+_R = {r.id: r for r in ANATOMY.regions}
+_POWER = dict(kind="power", unit="W")
+
+ANATOMY = ANATOMY.model_copy(update={"flow_paths": [
+    FlowPath(
+        id="wall-to-adapter", label="AC from the wall", rate_field="wall_watts", **_POWER,
+        points=[
+            (_R["mains"].x + _R["mains"].w / 2, _R["mains"].y + _R["mains"].h),
+            (_R["adapter"].x + _R["adapter"].w / 2, _R["adapter"].y),
+        ],
+    ),
+    FlowPath(
+        id="adapter-to-jack", label="DC from the adapter", rate_field="system_watts", **_POWER,
+        points=[
+            (_R["adapter"].x + _R["adapter"].w, _R["adapter"].y + _R["adapter"].h / 2),
+            (_R["dc-in"].x, _R["dc-in"].y + _R["dc-in"].h / 2),
+        ],
+    ),
+    FlowPath(
+        id="ports-to-devices", label="Delivered through the USB ports", rate_field="ports_watts", **_POWER,
+        points=[
+            (_R["usb-ports"].x, _R["usb-ports"].y + _R["usb-ports"].h / 2),
+            (_R["usb-devices"].x + _R["usb-devices"].w, _R["usb-devices"].y + _R["usb-devices"].h / 2),
+        ],
+    ),
+]})

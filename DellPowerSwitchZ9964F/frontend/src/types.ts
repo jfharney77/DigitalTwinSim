@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Z9964F-ON visualizer. These mirror the pydantic models
 // in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -101,6 +102,7 @@ export interface Arithmetic {
 
 export interface FabricResponse {
   trace: FabricState[];
+  viz?: Viz | null;
   arithmetic: Arithmetic;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;

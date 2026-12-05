@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "spine",         # the spine switches the pair's uplinks reach
@@ -162,6 +163,9 @@ class Arithmetic(CamelModel):
 
 class FabricResponse(CamelModel):
     trace: list[FabricState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; carries no numbers.
+    viz: Viz | None = None
     arithmetic: Arithmetic
     # The trace page's landing prose, leveled like every other block of text
     # in the app (authored in ``anatomy.py``).

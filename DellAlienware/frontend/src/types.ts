@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Alienware m18 digital twin. These hand-mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase, per the normative contract (dellalienware_api_contract.md).
@@ -162,6 +163,8 @@ export interface SimulateResponse {
   summary: Summary;
   trace: PowerState[];
   traceScenario?: TraceScenario; // only on a failure trace
+  // Optional drawing declarations (backend/app/viz.py); plug-in trace only.
+  viz?: Viz | null;
 }
 
 // --- Anatomy ---

@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, CellSiteResponse, SledAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerEdge XR8720t Inside",
@@ -30,6 +31,7 @@ def get_cellsite(level: int = Level) -> CellSiteResponse:
     return leveled(
         CellSiteResponse(
             trace=simulate(),
+            viz=VIZ,
             arithmetic=site_arithmetic(),
             intro_title=CELLSITE_INTRO_TITLE,
             intro=CELLSITE_INTRO,

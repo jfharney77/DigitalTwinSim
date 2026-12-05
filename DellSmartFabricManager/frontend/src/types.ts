@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the SmartFabric Manager visualizer. These mirror the
 // pydantic models in backend/app/models.py, which serialize snake_case →
 // camelCase.
@@ -148,6 +149,7 @@ export interface IntentInfo {
 
 export interface IntentResponse {
   trace: IntentState[];
+  viz?: Viz | null;
   intent: IntentInfo;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;

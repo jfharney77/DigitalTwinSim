@@ -119,7 +119,20 @@ export interface ModeRow {
   basis: string;
 }
 
+// One trace the twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: { label: string; url: string }[];
+}
+
 export interface ClickResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: ClickState[];
   viz?: Viz | null;
   endToEndMs: number;

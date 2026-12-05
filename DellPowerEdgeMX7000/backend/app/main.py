@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ReplaceResponse, ChassisAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerEdge MX7000 Inside",
@@ -29,7 +30,7 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 def get_replace(level: int = Level) -> ReplaceResponse:
     return leveled(
         ReplaceResponse(
-            trace=simulate(),
+            viz=VIZ, trace=simulate(),
             intro_title=REPLACE_INTRO_TITLE,
             intro=REPLACE_INTRO,
         ),

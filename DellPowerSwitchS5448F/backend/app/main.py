@@ -12,6 +12,7 @@ from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
 from .tour import TOUR_RESPONSE
+from .viz import VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -30,6 +31,7 @@ def get_pair(level: int = Level) -> FabricResponse:
     return leveled(
         FabricResponse(
             trace=simulate(),
+            viz=VIZ,
             arithmetic=ARITHMETIC,
             intro_title=PAIR_INTRO_TITLE,
             intro=PAIR_INTRO,

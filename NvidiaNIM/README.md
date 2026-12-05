@@ -136,6 +136,36 @@ from a category; the sibling twins are named.
 
 `test_leveling.py`: the shared file, with this twin's response model.
 
+## When it goes wrong: `no-profile-fits`
+
+`GET /api/startup?scenario=no-profile-fits` (UI: `#scenario=no-profile-fits`,
+listed by `GET /api/scenarios`; an unknown id is a 404) serves a second pure
+trace, `backend/app/nofit.py`, built from the engine's own profile
+arithmetic. The happy path is byte-identical, pinned by digest in
+`tests/test_scenarios.py`.
+
+The image is started on host C, one 40 GB GPU. No profile's estimate fits:
+two need two GPUs, bf16 on one GPU has 60 GB of weights, and fp8 on one GPU
+is low memory (30 GB of weights fit, the 54 GB estimate does not).
+
+- **What fails:** NIM 2.1.6 warns, takes the fp8 fallback, downloads its
+  30 GB and tries to start it at the full context length. The backend stops
+  14 GB short. `/v1/health/ready` never returns 200 and 0 requests are served.
+  A restart repeats the failure.
+- **What still holds:** the byte ledger closes on every step (30 = 30
+  downloaded + 0 from cache, then 30 = 0 + 30 on the restart);
+  `bytesDownloadedOnRestart` is 0 and is computed (30 GB with the cache
+  inside the container); `/v1/health/live` answers throughout.
+- **Deviation from the plan.** `future_enhancements/51` expected "nothing is
+  downloaded". That is the 2.0.13 behaviour ("excluded from selection"). The
+  2.1.6 pages say a predicted shortfall produces "warnings, not startup
+  rejections" and that NIM "attempts to download and start the selected
+  profile", so the trace downloads the fallback and counts it.
+- **This twin's reading:** which fallback is tried, that the backend fails
+  after the weights are in (how the open-source vLLM engine behaves when its
+  KV cache cannot hold the configured context), that the proxy stays up, the
+  restart, and every gigabyte and second.
+
 ## Where research changed the brief
 
 - **No pre-built engine per GPU model in the current line.** The brief

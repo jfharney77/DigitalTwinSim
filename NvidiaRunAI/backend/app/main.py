@@ -3,6 +3,8 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -10,7 +12,21 @@ from .anatomy import ANATOMY, SCHEDULE_INTRO, SCHEDULE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import POOL_INFO, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PoolAnatomy, ScheduleResponse, UseCase
+from .models import (
+    CatalogCategory,
+    FailureScheduleResponse,
+    PoolAnatomy,
+    ScenarioInfo,
+    ScheduleResponse,
+    UseCase,
+)
+from .scenarios import (
+    DEFAULT_SCENARIO_ID,
+    SCENARIO_ID,
+    SCENARIO_POOL,
+    SCENARIOS,
+    simulate_non_preemptible,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -26,8 +42,29 @@ def get_anatomy(level: int = Level) -> PoolAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/schedule", response_model=ScheduleResponse)
-def get_schedule(level: int = Level) -> ScheduleResponse:
+@app.get("/api/schedule", response_model=ScheduleResponse | FailureScheduleResponse)
+def get_schedule(
+    level: int = Level, scenario: str = DEFAULT_SCENARIO_ID
+) -> ScheduleResponse | FailureScheduleResponse:
+    """The trace. With no ``scenario`` this is the day exactly as before;
+    ``?scenario=non-preemptible-over-quota`` serves the failure trace, run by
+    the same scheduler, whose states may carry a non-zero hero counter."""
+    if scenario == SCENARIO_ID:
+        return leveled(
+            FailureScheduleResponse(
+                trace=simulate_non_preemptible(),
+                viz=VIZ,
+                pool=SCENARIO_POOL,
+                intro_title=SCHEDULE_INTRO_TITLE,
+                intro=SCHEDULE_INTRO,
+            ),
+            level,
+        )
+    if scenario != DEFAULT_SCENARIO_ID:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
     return leveled(
         ScheduleResponse(
             trace=simulate(),
@@ -38,6 +75,12 @@ def get_schedule(level: int = Level) -> ScheduleResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the happy path and its failure."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

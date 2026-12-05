@@ -646,3 +646,14 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- Failure scenario -------------------------------------------------------- */
+.app.dell .scenario-picker {
+  width: 100%;
+}
+.app.dell .scenario-reading p {
+  margin: 0 0 6px;
+}
+.app.dell .scenario-reading a {
+  color: var(--dell-blue);
+}

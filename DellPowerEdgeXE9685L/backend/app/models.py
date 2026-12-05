@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.flow import FlowPath
 from twinkit.viz import Viz
 
 RegionKind = Literal[
@@ -96,6 +97,10 @@ class ServerAnatomy(CamelModel):
     width: float
     height: float
     regions: list[ServerRegion]
+    # Where coolant, power or data travels on the map, and which trace
+    # field says how much (twinkit.flow). Optional: empty draws the map
+    # exactly as before.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
     stats: list[Stat]
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str

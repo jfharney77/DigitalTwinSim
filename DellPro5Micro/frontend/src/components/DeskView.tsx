@@ -1,3 +1,4 @@
+import type React from "react";
 import type { DeskAnatomy, DeskRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
@@ -52,6 +53,7 @@ export function DeskView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
   anatomy: DeskAnatomy;
   active?: Set<string>;
@@ -63,6 +65,8 @@ export function DeskView({
   // added here) and a per-region look for the layer peel.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -283,6 +287,7 @@ export function DeskView({
           </g>
         );
       })()}
+      {overlay}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         OUTSIDE — AC becomes DC here
       </text>

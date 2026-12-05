@@ -26,3 +26,10 @@ VIZ = Viz(
     hero_counters=HERO_COUNTERS,
     timeline=TimelineSpec(longest_reason="the minimal-risk manoeuvre that stops the vehicle"),
 )
+
+# The failure scenario's trace (app/doublefault.py) draws the same two
+# counters; its longest step is a different one.
+DOUBLE_FAULT_VIZ = Viz(
+    hero_counters=HERO_COUNTERS,
+    timeline=TimelineSpec(longest_reason="the in-lane stop by the vehicle's own brake controller"),
+)

@@ -49,6 +49,62 @@
       ]
     },
     {
+      "hash": "#scenario=path-collapses",
+      "name": "scenario-path-collapses",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc",
+        ".scenario-picker"
+      ],
+      "text": [
+        "When it goes wrong: the path collapses below the lowest rung",
+        "1 / 14",
+        "frames dropped at the sender"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=path-collapses&phase=degrade",
+      "name": "scenario-path-collapses-collapse",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-sources"
+      ],
+      "text": [
+        "Collapse — the path falls to 8 megabits per second",
+        "11 / 14",
+        "507.75 ms",
+        "425 ms"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=path-collapses&phase=starve",
+      "name": "scenario-path-collapses-starve",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".stat-bad"
+      ],
+      "text": [
+        "Starve — one frame in three is dropped, every second",
+        "13 / 14",
+        "1280 x 720 at 60 fps",
+        "12 · 8 Mbit/s",
+        "Documented: NVIDIA asks for at least 15 megabits per second"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -114,8 +170,32 @@
       "hash": "#tour/the-click-leaves",
       "name": "tour-photo",
       "svg": true,
-      "visible": [".tour-caption", "button:text-is('Show the photo')"],
-      "play": { "click": "button:text-is('Show the photo')", "watch": ".tour-stage", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step",
+        "The right-hand map is the machine this stream replaces"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
     }
   ]
 }

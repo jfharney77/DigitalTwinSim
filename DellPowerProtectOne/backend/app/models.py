@@ -31,6 +31,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "ghost",          # the second console a separate deployment has — drawn, never built
@@ -162,6 +163,9 @@ class Seam(CamelModel):
 
 class PolicyResponse(CamelModel):
     trace: list[PolicyState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
     # The counterfactual's hand-offs as data, so the UI lists them rather than
     # asserting a number.
     seams: list[Seam]

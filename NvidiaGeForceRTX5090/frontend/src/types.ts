@@ -75,6 +75,12 @@ export type PowerPhase =
 
 export interface PowerState {
   step: number;
+  // Failure scenario only (half-seated-connector).
+  failedRegions?: string[];
+  plugFullySeated?: boolean;
+  cardPowersOn?: boolean;
+  demandWatts?: number;
+  ignoredAboveLimitWatts?: number;
   phase: PowerPhase;
   label: string;
   description: string;
@@ -135,7 +141,20 @@ export interface SharingRow {
   visibleToTheCard: boolean;
 }
 
+// One trace the twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: { label: string; url: string }[];
+}
+
 export interface PowerResponse {
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
   trace: PowerState[];
   viz?: Viz | null;
   senseTable: SenseRow[];

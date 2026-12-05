@@ -32,7 +32,10 @@ const cf = await (await fetch(`${base}/api/counterfactual`)).json();
 const trace = (await (await fetch(`${base}${traceEndpoint}`)).json()).trace;
 const other = new Map(cf.anatomy.regions.map((r) => [r.id, r]));
 const differing = anatomy.regions.filter((r) => r.kind !== other.get(r.id).kind || r.label !== other.get(r.id).label).map((r) => r.id).sort();
-const promoted = anatomy.regions.filter((r) => r.kind === "ghost" && other.get(r.id).kind !== "ghost").map((r) => r.id);
+// A twin whose drawn-but-not-built regions use another kind (Triton's
+// "baseline" lane) says so with an optional `ghostKind` on the response.
+const ghostKind = cf.ghostKind ?? "ghost";
+const promoted = anatomy.regions.filter((r) => r.kind === ghostKind && other.get(r.id).kind !== ghostKind).map((r) => r.id);
 
 let exe;
 try { exe = chromium.executablePath(); } catch { exe = ""; }

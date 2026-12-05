@@ -672,3 +672,30 @@ select:hover {
   font-weight: 700;
   padding-top: 6px;
 }
+
+/* Failure scenario: the picker and the documented-versus-reading note sit in
+ * the landing block, above the map. */
+.app.dell .scenario-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 12px;
+  text-align: left;
+  max-width: 420px;
+}
+.app.dell .scenario-pick select {
+  flex: 1 1 auto;
+  min-height: 36px;
+  font: inherit;
+  color: var(--dell-text);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 4px 8px;
+}
+.app.dell .scenario-basis {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--dell-muted);
+}

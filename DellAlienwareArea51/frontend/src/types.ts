@@ -1,3 +1,4 @@
+import type { FlowPathData, Viz } from "@twinsim/twin-ui";
 // Wire types for the Alienware Area-51 visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -54,6 +55,8 @@ export interface TowerAnatomy {
   sources: SourceLink[];
   overview: string;
   photo: Photo | null;
+  // Where coolant or air travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
 }
 
 export type AirflowPhase =
@@ -112,6 +115,7 @@ export interface LayoutRow {
 
 export interface AirflowResponse {
   trace: AirflowState[];
+  viz?: Viz | null;
   layouts: LayoutRow[];
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;

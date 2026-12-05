@@ -1,3 +1,4 @@
+import type { FlowPathData } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the XE9685L visualizer. These mirror the pydantic models in
 // backend/app/models.py, which serialize snake_case → camelCase.
@@ -53,6 +54,8 @@ export interface ServerAnatomy {
   width: number;
   height: number;
   regions: ServerRegion[];
+  // Where coolant, power or data travels, and the trace field that says how much.
+  flowPaths?: FlowPathData[];
   stats: Stat[];
   sources: SourceLink[];
   overview: string;

@@ -31,7 +31,8 @@
    "prints $249 (document dated December 2024)"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -52,7 +53,8 @@
    "JetPack 5.1.5 to enable Super Mode"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -121,7 +123,8 @@
    "MAXN and MAXN_SUPER are experimental modes, not recommended for prolonged heavy workloads"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {

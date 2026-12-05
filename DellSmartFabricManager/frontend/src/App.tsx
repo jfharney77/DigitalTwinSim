@@ -9,6 +9,8 @@ import { IntentControls } from "./components/IntentControls";
 import { IntentCounters } from "./components/IntentCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { TraceViz } from "@twinsim/twin-ui";
+import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -83,6 +85,7 @@ export function App() {
     null,
   );
   const [cursor, setCursor] = useState(0);
+  const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -117,6 +120,7 @@ export function App() {
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setViz(po.viz ?? null);
         setIntent(po.intent);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
@@ -354,6 +358,15 @@ export function App() {
                 </div>
               )}
               {state && <FabricTables state={state} />}
+              <TraceViz
+                viz={viz}
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. The
                 column on the left is the manager; the dashed green lines are

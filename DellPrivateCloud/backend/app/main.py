@@ -21,6 +21,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, CloudAnatomy, CloudResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="Dell Private Cloud Inside",
@@ -36,7 +37,7 @@ def get_anatomy(level: int = Level) -> CloudAnatomy:
 
 @app.get("/api/cloud", response_model=CloudResponse)
 def get_cloud(level: int = Level) -> CloudResponse:
-    return leveled(CloudResponse(trace=simulate()), level)
+    return leveled(CloudResponse(viz=VIZ, trace=simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

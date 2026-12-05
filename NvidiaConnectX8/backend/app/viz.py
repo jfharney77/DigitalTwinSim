@@ -29,3 +29,23 @@ VIZ = Viz(
     hero_counters=HERO_COUNTERS,
     timeline=TimelineSpec(longest_reason="pinning and registering the memory"),
 )
+
+# The registration-fails scenario: the two numbers that must stay at zero
+# when the registration is refused, ahead of the twin's own.
+FAILURE_VIZ = Viz(
+    hero_counters=[
+        HeroCounterSpec(
+            field="payloadDeliveredGb",
+            label="payload delivered",
+            meaning="bytes moved although the memory was never registered",
+            unit="GB",
+        ),
+        HeroCounterSpec(
+            field="silentFallbacks",
+            label="silent fallbacks to a copy path",
+            meaning="the payload took the socket path without the application choosing it",
+        ),
+        HERO_COUNTERS[0],
+    ],
+    timeline=TimelineSpec(longest_reason="the refused registration"),
+)

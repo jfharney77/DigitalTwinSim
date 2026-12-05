@@ -13,6 +13,7 @@ from .leveling import leveled, leveled_all
 from .models import CatalogCategory, FabricAnatomy, IntentResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="SmartFabric Manager Intent",
@@ -29,7 +30,7 @@ def get_anatomy(level: int = Level) -> FabricAnatomy:
 def get_intent(level: int = Level) -> IntentResponse:
     return leveled(
         IntentResponse(
-            trace=simulate(),
+            viz=VIZ, trace=simulate(),
             intent=INTENT_INFO,
             intro_title=INTENT_INTRO_TITLE,
             intro=INTENT_INTRO,

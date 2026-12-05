@@ -21,6 +21,7 @@ from .models import (
 from .scenarios import HEALTHY, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viz import VIZ
 
 app = make_app(
     title="PowerSwitch SN6000 Inside",
@@ -46,7 +47,7 @@ def get_fabric(
             status_code=404,
             detail=f"unknown scenario {scenario!r}; see /api/scenarios",
         )
-    return leveled(FabricResponse(trace=produce(), scenario=scenario), level)
+    return leveled(FabricResponse(trace=produce(), scenario=scenario, viz=VIZ), level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

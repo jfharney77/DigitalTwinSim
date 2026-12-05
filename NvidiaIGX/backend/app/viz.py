@@ -20,3 +20,10 @@ VIZ = Viz(
     hero_counters=HERO_COUNTERS,
     timeline=TimelineSpec(longest_reason="the heartbeat window: the wait before a separate watcher can be sure the AI stack has hung"),
 )
+
+# The failure scenario's trace (app/smcusilent.py) draws the same counter;
+# its longest step is a different one.
+SILENT_VIZ = Viz(
+    hero_counters=HERO_COUNTERS,
+    timeline=TimelineSpec(longest_reason="the wait for three missed refreshes of the run permit"),
+)

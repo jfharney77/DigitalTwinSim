@@ -34,7 +34,9 @@ from typing import Literal
 
 from pydantic import Field
 
+from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
+from twinkit.viz import Viz
 
 RegionKind = Literal[
     "host",      # the host CPU — orchestrates, then gets out of the way
@@ -109,6 +111,8 @@ class DeviceAnatomy(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
     photo: Photo | None = None
+    # Where the weights travel on the map (twinkit.flow); the rate is a trace field.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
 class InferenceState(CamelModel):
@@ -147,6 +151,9 @@ class InferenceState(CamelModel):
 
 class InferenceResponse(CamelModel):
     trace: list[InferenceState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
 
 
 class CatalogOption(CamelModel):

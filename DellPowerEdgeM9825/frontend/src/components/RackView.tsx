@@ -24,7 +24,10 @@ export function RackView({
   onHover,
   camera: tourCamera,
   regionLook,
+  overlay,
 }: {
+  // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
+  overlay?: React.ReactNode;
   anatomy: RackAnatomy;
   active?: Set<string>;
   selected?: string | null;
@@ -160,6 +163,7 @@ export function RackView({
           </g>
         );
       })}
+      {overlay}
       {/* Orientation: a front elevation drawn as the power and coolant circuit. */}
       <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
         COOLANT in, left · WATTS in, top

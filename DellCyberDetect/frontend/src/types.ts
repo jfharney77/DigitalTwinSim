@@ -1,3 +1,4 @@
+import type { Viz } from "@twinsim/twin-ui";
 // Wire types for the Cyber Detect visualizer. These mirror the pydantic
 // models in backend/app/models.py, which serialize snake_case → camelCase.
 
@@ -90,6 +91,7 @@ export interface DetectState {
 
 export interface DetectResponse {
   trace: DetectState[];
+  viz?: Viz | null;
   scenario: string;
 }
 

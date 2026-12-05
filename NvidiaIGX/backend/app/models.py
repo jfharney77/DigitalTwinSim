@@ -218,6 +218,68 @@ class FrameResponse(CamelModel):
     intro: str = ""
 
 
+# --- the failure scenario (future_enhancements/51) ---------------------------
+
+# Phases of the ``safety-mcu-heartbeat-lost`` trace, in order. The AI stack
+# is healthy on every one of them.
+SilentPhase = Literal[
+    "running",  # a frame on the display, the safety chain armed
+    "silent",   # the safety MCU stops; its first permit refresh is missed
+    "lapse",    # the window runs out and the run permit lapses
+    "safe",     # the drive removes torque: the machine is stopped
+    "display",  # the frame in flight reaches the display anyway
+]
+
+
+class SilentState(FrameState):
+    """One step of the failure trace: the same fields as ``FrameState`` plus
+    the run permit the safety MCU has to keep refreshing."""
+
+    phase: SilentPhase  # type: ignore[assignment]
+    # False from the moment the safety MCU stops.
+    smcu_alive: bool
+    # Refreshes of the run permit that were due and did not arrive.
+    permit_refreshes_missed: int = Field(ge=0)
+    # True while the stop output still carries a fresh run permit. Computed
+    # from the dependency graph and the set of parts that have stopped.
+    run_permit_held: bool
+
+
+class SilentLedgerLine(CamelModel):
+    """One line of the scenario's stop ledger."""
+
+    id: str
+    label: str
+    ms: int
+    phase: SilentPhase
+
+
+class ScenarioInfo(CamelModel):
+    """One trace this twin can play, as ``GET /api/scenarios`` lists it."""
+
+    id: str
+    name: str
+    summary: str
+    # What fails, and what must still hold while it does.
+    what_fails: str = ""
+    what_holds: str = ""
+    # What is documented behaviour and what is this twin's reading.
+    basis: str = ""
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class SilentResponse(CamelModel):
+    """``GET /api/frame?scenario=safety-mcu-heartbeat-lost``."""
+
+    scenario: ScenarioInfo
+    trace: list[SilentState]
+    viz: Viz | None = None
+    frame_ledger: list[LedgerLine] = Field(default_factory=list)
+    stop_ledger: list[SilentLedgerLine] = Field(default_factory=list)
+    intro_title: str = ""
+    intro: str = ""
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str
