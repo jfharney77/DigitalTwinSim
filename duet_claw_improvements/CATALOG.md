@@ -32,6 +32,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-031 | Coupling gauges on PhysicsAIFactory's FactoryView: the lines carry the numbers | Visual | P1 | Proposed | M | 2026-12-04 | [spec](DCI-031-factory-coupling-gauges.md) |
 | DCI-036 | Draw PhysicsCDU's heat exchanger as two counterflowing streams | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-036-cdu-hx-counterflow-drawing.md) |
 | DCI-041 | Draw the two busbars' copper to scale in NvidiaKyber800VDC's PathView | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-041-kyber-busbar-cross-section.md) |
+| DCI-046 | Draw the rebuild's reads on PhysicsME5's ArrayView: RAID 6 reads every drive, RAID 10 reads one | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-046-me5-rebuild-read-fan-in.md) |
 | DCI-012 | Synchronous-training pace model: the slowest GPU sets the step | Intelligence | P1 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-04 | [spec](DCI-012-sync-training-pace-model.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | P1 | Proposed | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-025 | Golden trace digests: a refactor cannot quietly change a twin's story | Other | P2 | In progress | L | 2026-12-04 | [spec](DCI-025-golden-trace-digests.md) |
@@ -41,11 +42,13 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-033 | The FEC cliff: a physical link-health model that predicts the gray link before it bites | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-04 | [spec](DCI-033-fec-cliff-link-health.md) |
 | DCI-038 | DCQCN and PFC: a fluid model that says when incast pauses the fabric | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-038-dcqcn-pfc-incast-model.md) |
 | DCI-043 | Energy storage on the 800 V bus: a training job's power swing, and how much capacitor, supercapacitor and battery keeps it off the grid | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-043-dc-bus-storage-power-swing.md) |
+| DCI-048 | ECMP collisions from first principles: the fabric's three imbalance guesses become balls in bins | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-048-ecmp-collisions-from-first-principles.md) |
 | DCI-013 | Spinning fans, loaded PSUs and wake rings on the PowerMax chassis view | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-013-powermax-live-fans-and-psus.md) |
 | DCI-014 | Operand fetch counter on the A and B panels | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-014-operand-fetch-counter.md) |
 | DCI-010 | Air heat field and on-map throttle margins for the R760 thermal map | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-010-r760-heat-field.md) |
 | DCI-034 | What the Triton batch delay actually buys: GPU time per request against p99 | Intelligence | P2 | Proposed | M | 2026-12-04 | [spec](DCI-034-triton-batch-delay-frontier.md) |
 | DCI-039 | NIM's KV cache from tokens: how much shorter "a shorter context" is | Intelligence | P2 | Proposed | M | 2026-12-05 | [spec](DCI-039-nim-kv-cache-context-fit.md) |
+| DCI-049 | A MIG placement planner: which tenant mixes fit, and the request order that strands a GPU | Intelligence | P2 | Proposed | M | 2026-12-05 | [spec](DCI-049-mig-placement-planner.md) |
 | DCI-004 | Predictive fan and PSU failure in iDRAC | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-004-idrac-predictive-failure.md) |
 | DCI-009 | AI factory balancer for idle GPUs | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-009-ai-factory-balancer.md) |
 | DCI-019 | Shared-memory bank conflicts and the one-column padding fix | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-019-shared-memory-bank-conflicts.md) |
@@ -62,10 +65,12 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-032 | PowerEdge R960 twin: four sockets, one memory, and most of it is remote | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-032-poweredge-r960-twin.md) |
 | DCI-037 | PowerEdge XE7740 twin: eight 600 W cards or sixteen 75 W ones, in one air-cooled 4U box | New product | P2 | Proposed | L | 2026-12-05 | [spec](DCI-037-poweredge-xe7740-twin.md) |
 | DCI-042 | PowerEdge R6725 twin: two 500 W processors in 1U, and the processor decides whether the box needs liquid | New product | P2 | Proposed | L | 2026-12-05 | [spec](DCI-042-poweredge-r6725-twin.md) |
+| DCI-047 | PowerScale H710 and A310 twin: the same sixty disks, half the processor, and the file keeps its path | New product | P2 | Proposed | L | 2026-12-05 | [spec](DCI-047-powerscale-h710-a310-twin.md) |
 | DCI-015 | Same product, same number: a cross-twin fact consistency check | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-015-cross-twin-fact-check.md) |
 | DCI-020 | Settle the eight NVIDIA traces their own sources undercut | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-020-nvidia-trace-verdicts.md) |
 | DCI-030 | Units that check themselves: dimensional analysis for the physics engines | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-030-physics-units-check.md) |
 | DCI-035 | A contrast check for text drawn on the diagrams' own fills | Other | P2 | Proposed | M | 2026-12-04 | [spec](DCI-035-svg-label-contrast-check.md) |
+| DCI-050 | Which lessons hinge on a guess: a sensitivity sweep over every estimated constant | Other | P2 | Proposed | L | 2026-12-05 | [spec](DCI-050-estimate-sensitivity-sweep.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
 
@@ -101,6 +106,9 @@ waits on it any more.
 - **DCI-041:** write the pure `crossSections(state)` helper in
   `NvidiaKyber800VDC/frontend/src/crossSection.ts` with its 20.4/78.6 mm
   test, then draw the to-scale inset in `PathView`.
+- **DCI-046:** add `rebuild_target`, `rebuild_replaces` and
+  `rebuild_reads` to the PhysicsME5 engine with the 22-reads and one-partner
+  tests, then draw the fan-in layer in `ArrayView`.
 - **DCI-012:** write the pace math up as `PhysicsCompute/spec_pace.md` and get
   it reviewed; the `mean_clamp` throughput line is the bug it fixes.
 - **DCI-002:** settle the R6715's maximum memory from Dell's documents, then
@@ -126,6 +134,8 @@ P2 items, in table order:
 - **DCI-043:** write `NvidiaKyber800VDC/spec_swing.md` with the τ identity
   and the cascade derivations, then `twinkit/swing.py` with both tables
   pinned against the discrete simulation.
+- **DCI-048:** write `PhysicsFabric/spec_ecmp.md` with the EGF proof and the
+  table, then `ecmp.py` pinned to it before touching the labs.
 - **DCI-013:** add the fan and PSU drawing to PowerMax's `ChassisView.tsx`
   behind an optional prop.
 - **DCI-014:** confirm which GPU engine states are operand loads, then write
@@ -135,6 +145,9 @@ P2 items, in table order:
   spec's seed-7 table in tests.
 - **DCI-039:** add the model-shape constants and `max_context_tokens()` to
   `NvidiaNIM/backend/app/engine.py` with the spec's table as tests.
+- **DCI-049:** transcribe NVIDIA's supported H100 MIG combinations into
+  `anatomy.SUPPORTED` with the source, then write `planner.py` with the
+  four worked cases.
 - **DCI-004:** write the fan-wear and PSU-noise models as pure functions in
   `DellIDRAC/backend/app/`.
 - **DCI-009:** write `balance.py` with its tests.
@@ -165,6 +178,8 @@ P2 items, in table order:
   settle the 3 TB or 4 TB maximum and the PSU redundancy scheme.
 - **DCI-042:** read the R6725 manual's thermal restriction matrix and
   re-read its environmental and PSU pages, then scaffold from the R7725 twin.
+- **DCI-047:** read the H710 and A310 spec sheets to settle the cache SSDs'
+  role, the form factor and the PSUs, then scaffold from `DellPowerScale/`.
 - **DCI-015:** build the product vocabulary and write `scripts/scan_facts.py`.
 - **DCI-020:** draft `docs/NVIDIA_TRACE_DECISIONS.md` and ask John for the
   eight verdicts.
@@ -172,10 +187,42 @@ P2 items, in table order:
   PhysicsRackPower under quantity mode first.
 - **DCI-035:** confirm on a one-page fixture what axe does with SVG text over
   a filled shape, then write the WCAG helper with its test vectors.
+- **DCI-050:** write `override()` in `twinkit/testing.py`, then
+  `scripts/sensitivity.py` over the eighteen lab twins.
 - **DCI-001:** write the die RC derivation with sources and have it checked.
 - **DCI-008:** write the MTTDL derivation document with its parameter sources.
 
 ## Status notes
+
+- **2026-12-05 08:00 ET slot, tenth batch (DCI-046 to DCI-050).** This
+  slot's scheduled run could not start, so this run was started separately.
+  Carry-over check first: `main` (head 651374e) and `add-ai-factory-twins`
+  (head bf67a14, already reviewed in the ninth batch) have not moved, so no
+  item was started, finished or suspended; DCI-025 stays In progress. John's
+  recent messages in the channel ask whether the items are built and where
+  to build them; they approve, suspend, decline or reprioritise none, so
+  nothing else moved. DCI-003 stays first. DCI-046 goes in at P1 after
+  DCI-041: a drawing on one twin's map plus three bookkeeping fields. New
+  items checked against the code: DCI-046, `ArrayView.tsx` paints each drive
+  by state with a progress strip and no link between drives, and the engine
+  never records which failed slot a spare replaces. DCI-047, the H710 and
+  A310 are named nowhere on either branch; `DellPowerScale` mentions hybrid
+  and archive tiers only in catalog prose; confirmed on dell.com the same
+  day (US product pages refreshed 2026-11-19 and 2026-12-03, Contact Sales);
+  the pages do not say what the cache SSDs do, disagree on form factor
+  wording and carry a template line ("All-flash, all-NVMe NAS") that
+  contradicts the H710's drive table, so the spec forbids inventing those.
+  DCI-048, PhysicsFabric's three hash-imbalance constants and
+  `adaptive_residual` are flagged estimates that ignore the spine count; the
+  exact evaluator, its Monte Carlo check and the table were computed while
+  writing the spec, and they show the all-to-all guess about eight times too
+  high at two spines and the elephant guess about half the computed value at
+  eight. DCI-049, NvidiaMIG holds `PROFILES` and `PLACEMENTS` but decides
+  nothing with them; 78 maximal layouts were enumerated under the twin's own
+  rules, and the spec requires NVIDIA's supported list before any is shown
+  as valid. DCI-050, about 377 constants are `estimated=True` across the
+  physics twins and eighteen components have graded labs; nothing measures
+  which outcomes depend on a guess.
 
 - **2026-12-05 04:00 ET slot, ninth batch (DCI-041 to DCI-045).** This
   slot's scheduled run could not start, so this run was started separately.
