@@ -167,3 +167,4 @@ memory ceilings and the default PSU) carry the lesson.
 ## Status history
 
 - 2026-12-04: Proposed. Facts confirmed on dell.com the same day.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.

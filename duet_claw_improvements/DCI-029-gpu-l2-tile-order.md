@@ -167,3 +167,4 @@ no-cache trace. Preset tuning for a clear lesson takes time.
 
 - 2026-12-04: Proposed. LRU table and closed forms computed while writing the
   spec.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.

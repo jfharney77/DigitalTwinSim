@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** In progress
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -133,3 +133,18 @@ tests.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-05 04:00 ET check: **In progress.** John's `bf67a14` on
+  `add-ai-factory-twins` ("Failure scenarios for the NVIDIA twins", spec 51)
+  pins each NVIDIA twin's happy-path trace to a sha256 in that twin's
+  `backend/tests/test_scenarios.py` (`HAPPY_SHA256`, `HAPPY_DIGESTS` or
+  `HEALTHY_SHA256`, per reading level where the twin has levels; 28 test
+  files carry such a pin). That is this item's core mechanism, on about 20
+  of roughly 110 components, for the default route only. Still missing:
+  the shared `scripts/golden.py` (record, check, accept), the committed
+  `golden/` store, the first-differing-step diff, coverage of every route
+  `build_static.py` enumerates, and one canonicalisation (each twin's
+  `_digest` hand-rolls its own JSON dump; some hash the served body, some the
+  engine's list, some include the level). Next step: factor the twenty
+  `_digest` helpers into one `twinkit.golden.digest()` with a fixed
+  canonical form, re-pin those twins with it (their digests change once, on
+  purpose), then build `golden.py` on top.
