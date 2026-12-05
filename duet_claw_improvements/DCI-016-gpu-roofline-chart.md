@@ -133,3 +133,4 @@ maths is already in `analyze()`; the work is layout and keeping the axes stable.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. twin-ui now has chart components (`packages/twin-ui/src/components/charts/`, from `future_enhancements/24`); draw the roofline with them.

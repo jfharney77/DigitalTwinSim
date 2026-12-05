@@ -145,3 +145,4 @@ per-phase values in the engine, and about 100 lines of SVG. No new physics.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. It moved `DellQuantumX800/frontend/src/components/FabricView.tsx` to the shared palette (`kindStyles`, `kindActiveFills`) and added pan and zoom (`usePanZoom`); the credit-ledger colours should come from the same palette.

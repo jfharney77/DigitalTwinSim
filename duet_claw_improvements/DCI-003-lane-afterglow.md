@@ -76,3 +76,4 @@ toggle, plus a performance check. No backend change.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. It also wrapped `GPU/frontend/src/components/DieView.tsx` in twin-ui's `MapFrame` / `useAccessibleMap` (each SM is a named region, "lit" when any lane is busy); the afterglow must keep those region props and can reuse the busy-SM set.

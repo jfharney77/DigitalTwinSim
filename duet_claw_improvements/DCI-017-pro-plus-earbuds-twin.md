@@ -159,3 +159,4 @@ specifications need a document read first.
 ## Status history
 
 - 2026-12-04: Proposed. Confirmed on dell.com the same day.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.

@@ -75,3 +75,4 @@ addition to an existing view.
 
 - 2026-12-04: Proposed. Rebuilt from a scheduled run that could not save its
   files.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. It edited `DellPowerScale/frontend/src/components/ClusterView.tsx` (shared palette, accessible map); build the gauges on that version.

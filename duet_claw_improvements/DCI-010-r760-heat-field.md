@@ -90,3 +90,4 @@ CFD.
 - 2026-12-04: Proposed. Rebuilt from a scheduled run that could not save its
   files. Narrowed after the code check: per-region colouring and margin bars
   already exist.
+- 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. It edited `ThermalChassisView.tsx` and the twin's styles; build on that version.
