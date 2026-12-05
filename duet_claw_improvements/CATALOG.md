@@ -33,6 +33,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-036 | Draw PhysicsCDU's heat exchanger as two counterflowing streams | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-036-cdu-hx-counterflow-drawing.md) |
 | DCI-041 | Draw the two busbars' copper to scale in NvidiaKyber800VDC's PathView | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-041-kyber-busbar-cross-section.md) |
 | DCI-046 | Draw the rebuild's reads on PhysicsME5's ArrayView: RAID 6 reads every drive, RAID 10 reads one | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-046-me5-rebuild-read-fan-in.md) |
+| DCI-051 | Draw today's bytes through PhysicsDataDomain's PipelineView: the stream narrows where dedupe and compression remove it | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-051-datadomain-pipeline-byte-stream.md) |
 | DCI-012 | Synchronous-training pace model: the slowest GPU sets the step | Intelligence | P1 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-04 | [spec](DCI-012-sync-training-pace-model.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | P1 | Proposed | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-025 | Golden trace digests: a refactor cannot quietly change a twin's story | Other | P2 | In progress | L | 2026-12-04 | [spec](DCI-025-golden-trace-digests.md) |
@@ -43,12 +44,15 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-038 | DCQCN and PFC: a fluid model that says when incast pauses the fabric | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-038-dcqcn-pfc-incast-model.md) |
 | DCI-043 | Energy storage on the 800 V bus: a training job's power swing, and how much capacitor, supercapacitor and battery keeps it off the grid | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-043-dc-bus-storage-power-swing.md) |
 | DCI-048 | ECMP collisions from first principles: the fabric's three imbalance guesses become balls in bins | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-048-ecmp-collisions-from-first-principles.md) |
+| DCI-053 | The fingerprint index from first principles: summary vector, locality cache and fragmentation replace PhysicsDataDomain's ingest knee | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-053-datadomain-fingerprint-index-model.md) |
 | DCI-013 | Spinning fans, loaded PSUs and wake rings on the PowerMax chassis view | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-013-powermax-live-fans-and-psus.md) |
 | DCI-014 | Operand fetch counter on the A and B panels | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-014-operand-fetch-counter.md) |
 | DCI-010 | Air heat field and on-map throttle margins for the R760 thermal map | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-010-r760-heat-field.md) |
 | DCI-034 | What the Triton batch delay actually buys: GPU time per request against p99 | Intelligence | P2 | Proposed | M | 2026-12-04 | [spec](DCI-034-triton-batch-delay-frontier.md) |
 | DCI-039 | NIM's KV cache from tokens: how much shorter "a shorter context" is | Intelligence | P2 | Proposed | M | 2026-12-05 | [spec](DCI-039-nim-kv-cache-context-fit.md) |
 | DCI-049 | A MIG placement planner: which tenant mixes fit, and the request order that strands a GPU | Intelligence | P2 | Proposed | M | 2026-12-05 | [spec](DCI-049-mig-placement-planner.md) |
+| DCI-054 | Who pays for PhysicsMX7000's fans: the shared fan watts billed to the sleds that caused them | Intelligence | P2 | Proposed | M | 2026-12-05 | [spec](DCI-054-mx7000-fan-bill-per-sled.md) |
+| DCI-055 | Keep or replace: the carbon break-even for swapping a working laptop for a more efficient one, in PhysicsLifecycle | Intelligence | P2 | Proposed | M | 2026-12-05 | [spec](DCI-055-lifecycle-carbon-replacement-breakeven.md) |
 | DCI-004 | Predictive fan and PSU failure in iDRAC | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-004-idrac-predictive-failure.md) |
 | DCI-009 | AI factory balancer for idle GPUs | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-009-ai-factory-balancer.md) |
 | DCI-019 | Shared-memory bank conflicts and the one-column padding fix | Intelligence | P2 | Proposed | L | 2026-12-04 | [spec](DCI-019-shared-memory-bank-conflicts.md) |
@@ -57,6 +61,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-040 | Pipeline-parallel training step on two dies: microbatches, the bubble and the slow stage | Intelligence | P2 | Proposed | L | 2026-12-05 | [spec](DCI-040-gpu-pipeline-parallel-mlp.md) |
 | DCI-044 | Fused attention in the GPU twin: the score matrix that never leaves the chip, and when that saves traffic | Intelligence | P2 | Proposed | L | 2026-12-05 | [spec](DCI-044-gpu-fused-attention.md) |
 | DCI-045 | Speculative decoding in the GPU twin: a draft model buys tokens with idle arithmetic | Intelligence | P2 | Proposed | L | 2026-12-05 | [spec](DCI-045-gpu-speculative-decoding.md) |
+| DCI-052 | PowerProtect Data Domain DD6410 in PhysicsDataDomain: the licence fills before the disks do | New product | P2 | Proposed | M | 2026-12-05 | [spec](DCI-052-powerprotect-dd6410-appliance.md) |
 | DCI-011 | PowerEdge T160 twin: one of everything, so every fault is downtime | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-011-poweredge-t160-twin.md) |
 | DCI-006 | PowerScale F910 twin: a denser node that cannot join the old pool | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-006-powerscale-f910-twin.md) |
 | DCI-017 | Dell Pro Plus Earbuds (EB525) twin: one pair of ears, eight hosts | New product | P2 | Proposed | L | 2026-12-04 | [spec](DCI-017-pro-plus-earbuds-twin.md) |
@@ -109,6 +114,9 @@ waits on it any more.
 - **DCI-046:** add `rebuild_target`, `rebuild_replaces` and
   `rebuild_reads` to the PhysicsME5 engine with the 22-reads and one-partner
   tests, then draw the fan-in layer in `ArrayView`.
+- **DCI-051:** add `todays_unique_logical_tb` and `todays_stranded_tb` to
+  the PhysicsDataDomain engine with the four byte identities as tests, then
+  draw the narrowing bands on `PipelineView`'s arrows.
 - **DCI-012:** write the pace math up as `PhysicsCompute/spec_pace.md` and get
   it reviewed; the `mean_clamp` throughput line is the bug it fixes.
 - **DCI-002:** settle the R6715's maximum memory from Dell's documents, then
@@ -136,6 +144,9 @@ P2 items, in table order:
   pinned against the discrete simulation.
 - **DCI-048:** write `PhysicsFabric/spec_ecmp.md` with the EGF proof and the
   table, then `ecmp.py` pinned to it before touching the labs.
+- **DCI-053:** write `PhysicsDataDomain/spec_index.md` with the SISL
+  derivation and the FAST 2008 figures re-checked, then `index_model.py`
+  pinned to the spec's miss-rate table.
 - **DCI-013:** add the fan and PSU drawing to PowerMax's `ChassisView.tsx`
   behind an optional prop.
 - **DCI-014:** confirm which GPU engine states are operand loads, then write
@@ -148,6 +159,11 @@ P2 items, in table order:
 - **DCI-049:** transcribe NVIDIA's supported H100 MIG combinations into
   `anatomy.SUPPORTED` with the source, then write `planner.py` with the
   four worked cases.
+- **DCI-054:** write `PhysicsMX7000/backend/app/fanbill.py` (standalone
+  need, airport-game Shapley) and pin the spec's three rows plus a
+  brute-force Shapley check.
+- **DCI-055:** write `PhysicsLifecycle/backend/app/breakeven.py` and pin the
+  spec's six-row break-even table.
 - **DCI-004:** write the fan-wear and PSU-noise models as pure functions in
   `DellIDRAC/backend/app/`.
 - **DCI-009:** write `balance.py` with its tests.
@@ -164,6 +180,9 @@ P2 items, in table order:
 - **DCI-045:** write `GPU/backend/app/spec_decode.py`
   (`expected_tokens`, `speedup`, `best_k`, the seeded accept rule) and pin
   the speedup table.
+- **DCI-052:** add `CapacityTier` and the `dd6410` entry with the white
+  paper's Table 3 and the three source disagreements, then the licence and
+  shelf events.
 - **DCI-011:** re-open the T160 manual pages and fill `sources.json`.
 - **DCI-006:** confirm the F910's pool rules from Dell's documents.
 - **DCI-017:** read the EB525 spec sheet on dell.com and settle its name.
@@ -193,6 +212,30 @@ P2 items, in table order:
 - **DCI-008:** write the MTTDL derivation document with its parameter sources.
 
 ## Status notes
+
+- **2026-12-05 12:00 ET slot, eleventh batch (DCI-051 to DCI-055).** This
+  slot's scheduled run could not start, so this run was started separately.
+  Carry-over check first: `main` (head 651374e) and `add-ai-factory-twins`
+  (head bf67a14) have not moved since the tenth batch, so no item was
+  started, finished or suspended; DCI-025 stays In progress. John's recent
+  messages in the channel ask whether the items are built and where to
+  build them; they approve, suspend, decline or reprioritise none, so
+  nothing else moved. DCI-003 stays first. DCI-051 goes in at P1 after
+  DCI-046: two fields the engine already computes, plus a drawing on one
+  map. New items checked against the code: DCI-051, `PipelineView.tsx`
+  computes an arrow width `w` it never uses and draws every stage arrow at
+  0.5, and the engine discards the after-dedupe and stranded bytes.
+  DCI-052, the DD6410 is named on neither branch outside two image captions
+  in `RESEARCH_ASSETS.md`; confirmed on dell.com the same day (product page
+  last refreshed 2026-11-26, Contact Sales; InfoHub article; white paper
+  H04492.1, March 2026; family datasheet), whose logical capacity, cloud
+  tier and reduction figures disagree, and the spec says how. DCI-053, the
+  ingest knee rests on three estimated constants; the miss-rate closed form
+  was checked against a seeded discrete simulation while writing the spec
+  (within 4 % for the large-cache form). DCI-054, PhysicsMX7000 books fan
+  watts to the chassis only; the table was computed from its own constants.
+  DCI-055, PhysicsLifecycle has no break-even or refresh calculation; the
+  table was computed from its own constants.
 
 - **2026-12-05 08:00 ET slot, tenth batch (DCI-046 to DCI-050).** This
   slot's scheduled run could not start, so this run was started separately.
