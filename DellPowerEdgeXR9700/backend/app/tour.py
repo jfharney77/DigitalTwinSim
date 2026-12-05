@@ -31,6 +31,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -254,6 +256,88 @@ def build_tour(anatomy: BoxAnatomy) -> Tour:
             layer_reveal=_ELECTRONICS,
             trace_cursor=4,
             duration_ms=24_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "So far the box has only warmed itself up and started. Next it "
+                        "does a full day's work, handling phone traffic and AI at the "
+                        "same time, and it makes far more heat. What do you think has to "
+                        "change at the wall of the box to get that heat out?"
+                    ),
+                    standard=(
+                        "The box goes from a cold start to full radio traffic plus AI "
+                        "inference, and far more heat. What changes at the enclosure wall "
+                        "to carry it out?"
+                    ),
+                    expert=(
+                        "Cold start to full RAN plus inference: what changes at the wall?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "A flap opens and fans pull outside air across the electronics "
+                            "when they get hot"
+                        ),
+                        standard=(
+                            "A vent opens and fans draw outside air across the electronics at "
+                            "high load"
+                        ),
+                        expert=(
+                            "Vent opens; forced outside air at load"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Nothing new crosses the wall. The pump runs faster and all the "
+                            "heat leaves as warm liquid, with no outside air let in"
+                        ),
+                        standard=(
+                            "Nothing new crosses the wall: the pump speeds up and every watt "
+                            "leaves in the coolant, with no outside air inside"
+                        ),
+                        expert=(
+                            "Nothing: pump speeds up, zero outside air"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Nothing can change, so the box slows its work down to stay cool "
+                            "enough"
+                        ),
+                        standard=(
+                            "Nothing can change, so the box throttles the workload to stay "
+                            "within its limit"
+                        ),
+                        expert=(
+                            "Nothing; the workload is throttled"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "About 385 W of heat is made inside the box. The heat given off "
+                        "at the outer heat exchanger is exactly equal to it, and the "
+                        "amount of outside air passing through the box is zero. Every "
+                        "part is inside the sealed wall, so there is nothing left for "
+                        "moving air to carry. Air-cooled outdoor servers need a dust "
+                        "filter. This box has no filter because it has no airflow."
+                    ),
+                    standard=(
+                        "About 385 W is dissipated inside the enclosure. The heat "
+                        "rejected at the outer exchanger equals it exactly, and the "
+                        "outside air through the enclosure is zero: every part is inside "
+                        "the sealed wall. The air-cooled XR servers need a dust filter; "
+                        "this box deletes the filter by deleting the airflow."
+                    ),
+                    expert=(
+                        "About 385 W inside; exchanger heat equals it exactly; outside "
+                        "air through the enclosure is zero. No airflow, so no filter."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

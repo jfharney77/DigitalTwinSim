@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -254,6 +256,97 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_GPU_FIELD,
             trace_cursor=5,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The eight graphics processors are joined together inside "
+                        "the tray. Next, each one needs a connection to the network "
+                        "outside the server. This server has four slots for add-in "
+                        "cards. How many of those slots will the graphics "
+                        "processors' network connections use?"
+                    ),
+                    standard=(
+                        "The NVLink domain is up and stops at eight. The eight GPU "
+                        "fabric ports are about to train. How many of the four PCIe "
+                        "card slots will GPU networking use?"
+                    ),
+                    expert=(
+                        "Fabric ports about to train. PCIe slots used for GPU "
+                        "networking?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "All four slots, with each network card shared between two "
+                            "graphics processors"
+                        ),
+                        standard=(
+                            "All four slots, each card carrying two GPUs"
+                        ),
+                        expert=(
+                            "All four, two GPUs per card"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None of the card slots: each graphics processor leaves "
+                            "through its own network adapter and socket on the same "
+                            "board"
+                        ),
+                        standard=(
+                            "None of the slots: each GPU leaves through its own "
+                            "SuperNIC and OSFP cage on the baseboard"
+                        ),
+                        expert=(
+                            "None; on-board SuperNIC and OSFP per GPU"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One slot, holding a single card that all eight graphics "
+                            "processors share"
+                        ),
+                        standard=(
+                            "One slot, holding an uplink card the eight GPUs share"
+                        ),
+                        expert=(
+                            "One shared uplink card"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Each graphics processor's way out is short and stays on "
+                        "the GPU board: the processor, its own ConnectX-8 network "
+                        "adapter, and its own OSFP socket for the cable. NVIDIA "
+                        "builds one adapter per graphics processor onto the board, "
+                        "and Dell lists the eight built-in sockets as standard. No "
+                        "card slot is on any of those paths, so the counter of "
+                        "slots used for GPU networking reads 0. The price is that "
+                        "the adapter cannot be chosen and a network fault means "
+                        "servicing the GPU tray."
+                    ),
+                    standard=(
+                        "No card slot is on any GPU's path out of the server. "
+                        "Each GPU's way out is GPU, its own ConnectX-8 SuperNIC, "
+                        "its own OSFP cage, all on the HGX baseboard: NVIDIA "
+                        "integrates the SuperNICs one per GPU, and Dell lists the "
+                        "eight embedded cages as the B300 default. No card slot is "
+                        "on any of those paths, so PCIe slots used for GPU "
+                        "networking reads 0. The trade: the NIC is fixed and a NIC "
+                        "fault means servicing the GPU tray."
+                    ),
+                    expert=(
+                        "GPU, its ConnectX-8, its OSFP cage, all on the HGX "
+                        "baseboard, one per GPU. No slot on any path: PCIe slots "
+                        "used for GPU networking reads 0. NIC fixed; faults are "
+                        "tray service."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

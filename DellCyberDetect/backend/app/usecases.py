@@ -12,6 +12,7 @@ when it started, or an insurer asking to see the evidence.
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -24,29 +25,88 @@ USE_CASES: list[UseCase] = [
             "Tuesday morning."
         ),
         narrative=[
-            "The incident is discovered on a Friday, when an application "
-            "starts failing on records it cannot parse. By then the "
-            "encryption campaign has been running for most of a week, "
-            "carefully enough that nothing tripped. The immediate question "
-            "is not who did it or how — those matter later. The question "
-            "is which snapshot to restore, and every snapshot on the array "
-            "looks identical from the outside.",
-            "Without content evidence there are two options and both are "
-            "bad. Restore the most recent copy and the corruption comes "
-            "back with it, possibly not obviously, possibly surfacing "
-            "weeks later as another puzzling application fault. Or go back "
-            "far enough to feel safe — a month, say — and discard a "
-            "month of orders, production records, and quality data that "
-            "were perfectly fine. Organizations routinely choose the "
-            "second, and the cost of that choice is usually the largest "
-            "single number in the incident.",
-            "Content analysis collapses the choice into a fact. Reading "
-            "the bytes inside every snapshot establishes that Tuesday "
-            "03:00 is the last copy whose contents parse, and the restore "
-            "runs from there. The lasting change is not the recovery: it "
-            "is that scanning now runs continuously against new snapshots, "
-            "so the next incident is discovered in the length of a scan "
-            "rather than in the length of a week.",
+            L(
+                standard=(
+                    "The incident is discovered on a Friday, when an application "
+                    "starts failing on records it cannot parse. By then the "
+                    "encryption campaign has been running for most of a week, "
+                    "carefully enough that nothing tripped. The immediate question "
+                    "is not who did it or how — those matter later. The question "
+                    "is which snapshot to restore, and every snapshot on the array "
+                    "looks identical from the outside."
+                ),
+                novice=(
+                    "The attack is found on a Friday, when an application starts "
+                    "failing because it can no longer read some of its own records. "
+                    "By then the attacker has been scrambling files for most of a "
+                    "week, slowly and carefully enough that no alarm went off. Who "
+                    "did it and how can wait. The urgent question is which saved "
+                    "copy, or snapshot, to bring back. And every snapshot on the "
+                    "storage array looks the same from the outside."
+                ),
+                expert=(
+                    "Discovered Friday through unparseable records, after most of a "
+                    "week of encryption that tripped nothing. The immediate question "
+                    "is the restore point, and the snapshots are indistinguishable "
+                    "from outside."
+                ),
+            ),
+            L(
+                standard=(
+                    "Without content evidence there are two options and both are "
+                    "bad. Restore the most recent copy and the corruption comes "
+                    "back with it, possibly not obviously, possibly surfacing "
+                    "weeks later as another puzzling application fault. Or go back "
+                    "far enough to feel safe — a month, say — and discard a "
+                    "month of orders, production records, and quality data that "
+                    "were perfectly fine. Organizations routinely choose the "
+                    "second, and the cost of that choice is usually the largest "
+                    "single number in the incident."
+                ),
+                novice=(
+                    "If nobody has read what is inside the copies, there are two "
+                    "choices and both are bad. Bring back the newest copy and the "
+                    "damage comes back too, perhaps quietly, perhaps showing up weeks "
+                    "later as another strange application fault. Or go back far "
+                    "enough to feel safe, say a month, and throw away a month of "
+                    "orders, production records and quality data that had nothing "
+                    "wrong with them. Organisations often pick the second. What that "
+                    "choice costs is usually the biggest single number in the whole "
+                    "incident."
+                ),
+                expert=(
+                    "Without content evidence: restore the newest copy and reinstate "
+                    "the corruption, or go back a month and discard a month of good "
+                    "orders, production and quality data. The second is routine, and "
+                    "usually the largest cost in the incident."
+                ),
+            ),
+            L(
+                standard=(
+                    "Content analysis collapses the choice into a fact. Reading "
+                    "the bytes inside every snapshot establishes that Tuesday "
+                    "03:00 is the last copy whose contents parse, and the restore "
+                    "runs from there. The lasting change is not the recovery: it "
+                    "is that scanning now runs continuously against new snapshots, "
+                    "so the next incident is discovered in the length of a scan "
+                    "rather than in the length of a week."
+                ),
+                novice=(
+                    "Reading the contents turns that choice into a fact. Going "
+                    "through the bytes inside every snapshot shows that the copy from "
+                    "Tuesday at 03:00 is the last one whose contents still read "
+                    "correctly, so the restore starts from there. The change that "
+                    "lasts comes afterwards. New snapshots are now checked all the "
+                    "time, so the next attack is found in the time one check takes, "
+                    "where this one took a week."
+                ),
+                expert=(
+                    "Content analysis fixes Tuesday 03:00 as the last copy that "
+                    "parses, and the restore runs from it. The lasting change is "
+                    "continuous scanning: time-to-discovery drops from a week to one "
+                    "scan."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(
@@ -124,28 +184,89 @@ USE_CASES: list[UseCase] = [
             "is guesswork."
         ),
         narrative=[
-            "In a regulated industry the recovery is only half the "
-            "obligation. Within days there will be questions from a "
-            "supervisor, an insurer, and eventually a post-incident "
-            "review, and they converge on the same three: when did the "
-            "attacker get in, what did they touch, and how do you know. "
-            "Answers assembled from logs and inference are weak, "
-            "particularly when the attacker had administrative access and "
-            "the logs were reachable.",
-            "Content analysis produces evidence rather than inference. "
-            "Because every snapshot has been read, the earliest corrupted "
-            "copy is a fact with a timestamp, which fixes the start of the "
-            "damage; the set of affected files fixes the scope; and the "
-            "gap between intrusion and first corruption gives the dwell "
-            "time that everyone will ask about first. None of this depends "
-            "on logs the attacker could have edited.",
-            "This is also the configuration where vault-side analysis "
-            "earns its place. A verdict issued inside an isolated vault "
-            "cannot have been influenced by an adversary who owns "
-            "production — which matters more than it sounds, because a "
-            "patient attacker attacks the detection before attacking the "
-            "data. The practical answer is both: fast answers on the "
-            "array, authoritative ones behind the air gap.",
+            L(
+                standard=(
+                    "In a regulated industry the recovery is only half the "
+                    "obligation. Within days there will be questions from a "
+                    "supervisor, an insurer, and eventually a post-incident "
+                    "review, and they converge on the same three: when did the "
+                    "attacker get in, what did they touch, and how do you know. "
+                    "Answers assembled from logs and inference are weak, "
+                    "particularly when the attacker had administrative access and "
+                    "the logs were reachable."
+                ),
+                novice=(
+                    "A bank answers to a regulator, so getting the systems back is "
+                    "only half the job. Within days there will be questions from the "
+                    "supervisor who oversees the bank, from its insurer, and later "
+                    "from a formal review of the incident. They all come down to the "
+                    "same three: when did the attacker get in, what did they touch, "
+                    "and how do you know? Answers pieced together from system logs "
+                    "and educated guesses are weak. They are weaker still when the "
+                    "attacker had administrator access and could have reached those "
+                    "logs."
+                ),
+                expert=(
+                    "In a regulated industry recovery is half the obligation. "
+                    "Supervisor, insurer and post-incident review ask when, what and "
+                    "how you know. Log-derived inference is weak when the attacker "
+                    "held admin access and the logs were reachable."
+                ),
+            ),
+            L(
+                standard=(
+                    "Content analysis produces evidence rather than inference. "
+                    "Because every snapshot has been read, the earliest corrupted "
+                    "copy is a fact with a timestamp, which fixes the start of the "
+                    "damage; the set of affected files fixes the scope; and the "
+                    "gap between intrusion and first corruption gives the dwell "
+                    "time that everyone will ask about first. None of this depends "
+                    "on logs the attacker could have edited."
+                ),
+                novice=(
+                    "Reading the contents gives proof where logs give guesses. Every "
+                    "snapshot has been read, so the earliest damaged copy is a fact "
+                    "with a date and time on it, and that fixes when the damage "
+                    "began. The list of damaged files fixes how far it spread. The "
+                    "gap between the break-in and the first damage gives the dwell "
+                    "time, the length of time the attacker was inside before acting, "
+                    "which is the number everyone asks for first. None of this relies "
+                    "on logs the attacker could have edited."
+                ),
+                expert=(
+                    "Evidence, not inference: the earliest corrupt snapshot "
+                    "timestamps the start, the affected file set fixes scope, and "
+                    "intrusion-to-first-corruption gives dwell time. Independent of "
+                    "attacker-editable logs."
+                ),
+            ),
+            L(
+                standard=(
+                    "This is also the configuration where vault-side analysis "
+                    "earns its place. A verdict issued inside an isolated vault "
+                    "cannot have been influenced by an adversary who owns "
+                    "production — which matters more than it sounds, because a "
+                    "patient attacker attacks the detection before attacking the "
+                    "data. The practical answer is both: fast answers on the "
+                    "array, authoritative ones behind the air gap."
+                ),
+                novice=(
+                    "This is also the setup where checking inside the vault earns its "
+                    "place. The vault is a locked-away copy of the data that the "
+                    "everyday systems cannot reach. A result produced there cannot "
+                    "have been tampered with by an attacker who controls those "
+                    "everyday systems. That counts for more than it sounds, because a "
+                    "patient attacker goes after the alarm before going after the "
+                    "data. The practical answer is to do both: a fast answer on the "
+                    "storage array and a trusted one behind the air gap."
+                ),
+                expert=(
+                    "Vault-side analysis earns its place here: a verdict from the "
+                    "isolated vault cannot be influenced by an adversary who owns "
+                    "production, and patient attackers target detection first. Run "
+                    "both: fast on the array, authoritative behind the air gap."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(
@@ -223,27 +344,82 @@ USE_CASES: list[UseCase] = [
             "patient-safety event."
         ),
         narrative=[
-            "Most organizations, faced with an unresolvable question about "
-            "which copy is clean, take the safe option and restore from "
-            "far enough back that nobody can argue. Clinical systems "
-            "cannot. A month of missing results, medication records, and "
-            "notes is not an accounting cost to be written off; it is a "
-            "direct risk to patients, and the systems downstream will "
-            "carry the inconsistency for years.",
-            "So the precision of the answer is doing something different "
-            "here from what it does elsewhere. In the manufacturer's case "
-            "it saves money. Here it is the difference between a recovery "
-            "that is clinically acceptable and one that is not, which "
-            "means the detection is not a cost-optimization control at "
-            "all — it is what makes recovery an option.",
-            "The configuration follows from that. Snapshot frequency has "
-            "to be high, because the interval sets how much is lost even "
-            "with a perfect answer. Retention has to be deep enough for "
-            "realistic dwell times rather than for a storage budget. And "
-            "the finding has to reach a human quickly, because a verdict "
-            "sitting in an unwatched console is not a control — this repo's "
-            "PowerProtect twin covers the vault side of the same hospital "
-            "scenario, and the two are designed to be read together.",
+            L(
+                standard=(
+                    "Most organizations, faced with an unresolvable question about "
+                    "which copy is clean, take the safe option and restore from "
+                    "far enough back that nobody can argue. Clinical systems "
+                    "cannot. A month of missing results, medication records, and "
+                    "notes is not an accounting cost to be written off; it is a "
+                    "direct risk to patients, and the systems downstream will "
+                    "carry the inconsistency for years."
+                ),
+                novice=(
+                    "When nobody can say which saved copy is clean, most "
+                    "organisations play safe. They restore from so far back that no "
+                    "one can argue. A hospital cannot do that. A month of missing "
+                    "test results, medication records and clinical notes is not a sum "
+                    "of money to write off. It puts patients at risk directly, and "
+                    "every system that depends on those records will carry the gaps "
+                    "for years."
+                ),
+                expert=(
+                    "Most organizations resolve an unanswerable clean-copy question "
+                    "by restoring from far back. Clinical systems cannot: a month of "
+                    "missing results, medication records and notes is a "
+                    "patient-safety risk, not a write-off."
+                ),
+            ),
+            L(
+                standard=(
+                    "So the precision of the answer is doing something different "
+                    "here from what it does elsewhere. In the manufacturer's case "
+                    "it saves money. Here it is the difference between a recovery "
+                    "that is clinically acceptable and one that is not, which "
+                    "means the detection is not a cost-optimization control at "
+                    "all — it is what makes recovery an option."
+                ),
+                novice=(
+                    "So a precise answer does a different job here. For the "
+                    "manufacturer it saved money. For the hospital it decides whether "
+                    "the recovery is medically acceptable at all. That means the "
+                    "detection is not there to cut costs. It is the thing that makes "
+                    "recovery possible in the first place."
+                ),
+                expert=(
+                    "Precision is not cost optimization here. It separates a "
+                    "clinically acceptable recovery from an unacceptable one, so "
+                    "detection is what makes recovery an option."
+                ),
+            ),
+            L(
+                standard=(
+                    "The configuration follows from that. Snapshot frequency has "
+                    "to be high, because the interval sets how much is lost even "
+                    "with a perfect answer. Retention has to be deep enough for "
+                    "realistic dwell times rather than for a storage budget. And "
+                    "the finding has to reach a human quickly, because a verdict "
+                    "sitting in an unwatched console is not a control — this repo's "
+                    "PowerProtect twin covers the vault side of the same hospital "
+                    "scenario, and the two are designed to be read together."
+                ),
+                novice=(
+                    "The setup follows from that. Snapshots have to be taken often, "
+                    "because the gap between them is how much can be lost even with a "
+                    "perfect answer. Old copies have to be kept for as long as "
+                    "attackers really stay hidden, not for as long as a storage "
+                    "budget allows. And the finding has to reach a person quickly, "
+                    "because a result on a screen nobody watches protects nothing. "
+                    "This repo's PowerProtect twin covers the vault side of the same "
+                    "hospital story, and the two are meant to be read together."
+                ),
+                expert=(
+                    "Hence: high snapshot frequency, since the interval bounds loss "
+                    "even with a perfect verdict; retention sized to realistic dwell "
+                    "time, not storage budget; and fast alerting. The PowerProtect "
+                    "twin covers the vault side of the same hospital scenario."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(

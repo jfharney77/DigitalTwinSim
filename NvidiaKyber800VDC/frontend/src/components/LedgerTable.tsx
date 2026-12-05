@@ -81,28 +81,35 @@ export function LedgerTable({
   cfLedger,
   arithmetic,
   active,
+  labRun = false,
 }: {
   ledger: LedgerRow[];
   cfLedger: LedgerRow[];
   arithmetic: Arithmetic | null;
   active: Set<string>;
+  // True while the ledger is a reader's lab scenario.
+  labRun?: boolean;
 }) {
   if (ledger.length === 0 || cfLedger.length === 0) return null;
   return (
     <div className="an-card uc-build ledger">
-      <h3>The megawatt's ledger, both ways</h3>
+      <h3>{labRun ? "Your path's ledger, beside the 54 V design" : "The megawatt's ledger, both ways"}</h3>
       <p className="mini">
-        One megawatt entering the rack busbar, followed back to the grid and
+        {labRun ? "The power you set" : "One megawatt"} entering the rack busbar, followed back to the grid and
         forward to the silicon. Every row is in = out + loss in whole watts,
         and each row's output is the next row's input.
         {arithmetic &&
-          ` End to end: ${arithmetic.endToEndPercent}% at 800 V DC against ${arithmetic.cfEndToEndPercent}% at 54 V.`}{" "}
-        Stage efficiencies are illustrative and were chosen to sit inside
-        NVIDIA's claim of up to 5% better end-to-end efficiency; they do not
-        test it.
+          ` End to end: ${arithmetic.endToEndPercent}% at ${arithmetic.busVolts} V DC against ${arithmetic.cfEndToEndPercent}% at 54 V.`}{" "}
+        {labRun
+          ? "Stage efficiencies are illustrative, and the ones on your path are the ones you set."
+          : "Stage efficiencies are illustrative and were chosen to sit inside NVIDIA's claim of up to 5% better end-to-end efficiency; they do not test it."}
       </p>
       <div className="ledger-pair">
-        <Ledger title="800 V DC path" rows={ledger} active={active} />
+        <Ledger
+          title={`${arithmetic?.busVolts ?? 800} V DC path${labRun ? " (yours)" : ""}`}
+          rows={ledger}
+          active={active}
+        />
         <Ledger
           title="54 V path (today's design, the counterfactual)"
           rows={cfLedger}

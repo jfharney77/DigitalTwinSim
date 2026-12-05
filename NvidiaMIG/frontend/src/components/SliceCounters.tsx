@@ -1,6 +1,6 @@
 import { TraceHeroCounters } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import type { InstancePhase, SlicePhase, SliceState } from "../types";
+import type { InstancePhase, RunState, SlicePhase, SliceState } from "../types";
 
 const PHASE_LABEL: Record<SlicePhase, string> = {
   whole: "one GPU, MIG off",
@@ -26,6 +26,16 @@ const INSTANCE_LABEL: Record<InstancePhase, string> = {
   reset: "RESET",
 };
 
+// A lab run's partition and demand are the reader's, so its phase names
+// name no instance and no count.
+const RUN_PHASE_LABEL: Partial<Record<SlicePhase, string>> = {
+  partition: "creating your partition",
+  running: "tenants running",
+  fault: "busiest tenant faulted",
+  recover: "faulted tenant restarting",
+  steady: "serving again",
+};
+
 const PROFILE = ["2g.20gb", "2g.20gb", "2g.20gb", "1g.20gb"];
 
 export function SliceCounters({
@@ -34,8 +44,11 @@ export function SliceCounters({
   viz,
   trace,
   stepCount,
+  labRun = false,
 }: {
-  state: SliceState | null;
+  // True while the trace is a reader's lab scenario, not the fixed one.
+  labRun?: boolean;
+  state: (SliceState & Partial<Pick<RunState, "instanceProfiles" | "outOfMemory" | "memoryNeedGb" | "actor">>) | null;
   stepIndex: number;
   viz?: Viz | null;
   trace?: readonly object[];
@@ -47,7 +60,11 @@ export function SliceCounters({
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? ((labRun ? RUN_PHASE_LABEL[state.phase] : undefined) ?? PHASE_LABEL[state.phase])
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -90,13 +107,15 @@ export function SliceCounters({
       {[0, 1, 2, 3].map((i) => (
         <div className="stat" key={i}>
           <span>
-            instance {i + 1} · {PROFILE[i]}
+            instance {i + 1} · {(state?.instanceProfiles ? state.instanceProfiles[i] : PROFILE[i]) || "none"}
           </span>
           <span>
             {state
               ? state.instancePhases[i] === "none"
                 ? "not created"
-                : `${INSTANCE_LABEL[state.instancePhases[i]]} · ${state.deliveredUnits[i]} of ${state.demandUnits[i]} asked · turns: ${state.cfDeliveredUnits[i]}`
+                : state.outOfMemory?.[i]
+                  ? `out of memory: needs ${state.memoryNeedGb?.[i]} GB of ${state.instanceMemoryGb[i]} · 0 of ${state.demandUnits[i]} asked · turns: ${state.cfDeliveredUnits[i]}`
+                  : `${INSTANCE_LABEL[state.instancePhases[i]]} · ${state.deliveredUnits[i]} of ${state.demandUnits[i]} asked · turns: ${state.cfDeliveredUnits[i]}`
               : "not created"}
           </span>
         </div>
@@ -117,7 +136,7 @@ export function SliceCounters({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         Neighbours disturbed exists to be zero. It counts tenants other than
-        instance 2 that deliver less than they asked for and less than their
+        {labRun ? " the one that faults " : " instance 2 "}that deliver less than they asked for and less than their
         own instance holds, and it is computed from the deliveries on each
         step. The line under it is the same count for the same demand under
         time-slicing, where each process gets an equal turn on the whole GPU

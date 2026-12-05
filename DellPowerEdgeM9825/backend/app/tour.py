@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -301,6 +303,111 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
             layer_reveal=_SLEDS,
             trace_cursor=7,
             duration_ms=30_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "All 36,864 cores are switched on and waiting. A "
+                        "job is about to put every one of them to work, "
+                        "and the rack will use about 108 kilowatts of "
+                        "electricity, all of which turns into heat. This "
+                        "rack is cooled by liquid. How much of that heat "
+                        "do you think the liquid carries away?"
+                    ),
+                    standard=(
+                        "A job is about to load every core, taking the "
+                        "rack to about 108 kW. How much of that heat "
+                        "leaves in the coolant?"
+                    ),
+                    expert=(
+                        "At about 108 kW full load, what share of the heat "
+                        "is in coolant?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "All of it. The rack is liquid-cooled, so "
+                                "every watt of heat ends up in the liquid "
+                                "and none in the air."
+                            ),
+                            standard=(
+                                "All of it: a liquid-cooled rack puts "
+                                "every watt into the coolant."
+                            ),
+                            expert=(
+                                "All: 108 kW to coolant."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "Only a small part. Most of the heat still "
+                                "leaves in air, and the liquid is there "
+                                "just to help the fans."
+                            ),
+                            standard=(
+                                "A small part: most of the heat still "
+                                "leaves in air."
+                            ),
+                            expert=(
+                                "A minority; air dominates."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "About three quarters. The heat of the "
+                                "processors, 79 kilowatts, goes into the "
+                                "liquid, and the other 29 kilowatts stays "
+                                "in the air."
+                            ),
+                            standard=(
+                                "About three quarters: 79 kW of processor "
+                                "heat to the cold plates, 29 kW left in "
+                                "air."
+                            ),
+                            expert=(
+                                "About 73%: 79 kW liquid, 29 kW air."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "Only the processors have cold plates, the metal "
+                        "blocks with liquid running through them. Their "
+                        "heat, about 79 kilowatts, goes into the liquid, "
+                        "and it warms the liquid by about 10 degrees, "
+                        "inside the 12 that is allowed. The other 29 "
+                        "kilowatts comes from parts cooled by air and is "
+                        "sent to the cooling coil on the rear door. The "
+                        "two add up exactly to the load: 79 plus 29. About "
+                        "73 percent of this rack's heat is processor heat. "
+                        "The electricity is covered too: 132 kilowatts can "
+                        "be counted on, which leaves 24 to spare."
+                    ),
+                    standard=(
+                        "At full load 79 kW of processor heat goes into "
+                        "the cold plates, a rise of about 10 degrees at "
+                        "120 litres a minute, inside the 12 allowed. The "
+                        "other 29 kW is left in air and sent to the rear "
+                        "door, and the ledger closes with no tolerance: 79 "
+                        "plus 29 equals the load. About 73 percent of this "
+                        "rack's heat is CPU heat. The watts are covered "
+                        "too: 132 kW usable, 24 of headroom."
+                    ),
+                    expert=(
+                        "79 kW to the cold plates (about 10 degrees at 120 "
+                        "L/min, 12 allowed) plus 29 kW in air to the rear "
+                        "door equals the load. About 73 percent CPU heat; "
+                        "132 kW usable, 24 of headroom."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

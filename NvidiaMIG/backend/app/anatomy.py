@@ -25,6 +25,8 @@ leaves one memory slice unused, which is why the map does not draw it.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import GpuAnatomy, GpuRegion, Photo, SourceLink, Stat
 
@@ -110,91 +112,270 @@ SM_UNIT = 8.0
 L2_UNIT = 4.0
 MEM_UNIT = 9.0
 
-_SM_DESC = (
-    "This instance's SM slices. An SM (streaming multiprocessor) is the "
-    "GPU's unit of compute: a block of cores with its own scheduler, which "
-    "runs the threads of a CUDA kernel. In MIG mode the SMs are divided into "
-    "seven SM slices, each about one seventh of the SMs available, and an "
-    "instance is given whole slices: two for a 2g profile, one for a 1g "
-    "profile. Work submitted to this instance runs on these SMs and no "
-    "others. It cannot spill onto a neighbour's idle SMs, and a neighbour's "
-    "work cannot land here. The width of the block is its slice count."
+_SM_DESC = L(
+    standard=(
+        "This instance's SM slices. An SM (streaming multiprocessor) is the "
+        "GPU's unit of compute: "
+        + term("SM", "a block of cores with its own scheduler, which runs the threads of a CUDA kernel")
+        + ". In MIG mode the SMs are divided into "
+        "seven SM slices, each about one seventh of the SMs available, and an "
+        "instance is given whole slices: two for a 2g profile, one for a 1g "
+        "profile. Work submitted to this instance runs on these SMs and no "
+        "others. It cannot spill onto a neighbour's idle SMs, and a neighbour's "
+        "work cannot land here. The width of the block is its slice count."
+    ),
+    novice=(
+        "The computing part of this instance. A GPU's computing is "
+        "done by units called SMs, streaming multiprocessors. Each SM "
+        "is a block of cores with a scheduler of its own, and it runs "
+        "the many threads of a CUDA kernel (a program written for the "
+        "GPU). In MIG mode the SMs are divided into seven groups "
+        "called SM slices, each about one seventh of the SMs "
+        "available. An instance is given whole slices: two for a 2g "
+        "profile and one for a 1g profile. Work sent to this instance "
+        "runs on these SMs and on no others. It cannot spill over onto "
+        "a neighbour's SMs, even if they are idle. And a neighbour's "
+        "work cannot land here. The width of the block on the map "
+        "shows how many slices it has."
+    ),
+    expert=(
+        "This instance's SM slices. SMs are divided into seven slices, "
+        "each about 1/7 of the SMs; instances take whole slices (two "
+        "for 2g, one for 1g). Work here runs on these SMs only: no "
+        "spill onto a neighbour's idle SMs, no neighbour's work here. "
+        "Block width is slice count."
+    ),
 )
 
-_L2_DESC = (
-    "This instance's L2 cache banks. The L2 cache sits between the SMs and "
-    "the memory, and on a GPU without MIG every process shares it, so one "
-    "process's memory traffic can evict another's data. NVIDIA's MIG guide "
-    "says each instance's processors have separate and isolated paths "
-    "through the entire memory system, including the L2 cache banks, so an "
-    "instance keeps the same cache allocation whatever its neighbours do. "
-    "The profile table gives the 2g.20gb profile two eighths of the cache "
-    "and the 1g.20gb profile one eighth, although both hold two memory "
-    "slices."
+_L2_DESC = L(
+    standard=(
+        "This instance's L2 cache banks. The L2 cache sits between the SMs and "
+        "the memory, and on a GPU without MIG every process shares it, so one "
+        "process's memory traffic can evict another's data. NVIDIA's MIG guide "
+        "says each instance's processors have separate and isolated paths "
+        "through the entire memory system, including the L2 cache banks, so an "
+        "instance keeps the same cache allocation whatever its neighbours do. "
+        "The profile table gives the 2g.20gb profile two eighths of the cache "
+        "and the 1g.20gb profile one eighth, although both hold two memory "
+        "slices."
+    ),
+    novice=(
+        "The cache that belongs to this instance. A cache is a small, "
+        "fast store that keeps recently used data close at hand. The "
+        "L2 cache sits between the SMs, the computing units, and the "
+        "memory. On a GPU without MIG every program shares it, so one "
+        "program's traffic to and from memory can push another "
+        "program's data out. NVIDIA's MIG guide says that each "
+        "instance's processors have separate and isolated paths "
+        "through the entire memory system, including the L2 cache "
+        "banks. An instance therefore keeps the same amount of cache "
+        "whatever its neighbours are doing. One detail from the "
+        "profile table: the 2g.20gb profile gets two eighths of the "
+        "cache and the 1g.20gb profile gets one eighth, although both "
+        "hold two memory slices."
+    ),
+    expert=(
+        "This instance's L2 cache banks, between SMs and memory. "
+        "Shared without MIG, so one process can evict another's data; "
+        "with MIG, NVIDIA's guide says each instance has separate, "
+        "isolated paths through the memory system including the L2 "
+        "banks, so its allocation is neighbour-independent. 2g.20gb "
+        "gets 2/8 of the cache, 1g.20gb 1/8, though both hold two "
+        "memory slices."
+    ),
 )
 
-_MEM_DESC = (
-    "This instance's memory slices. NVIDIA defines a memory slice as the "
-    "smallest fraction of the GPU's memory, including the memory controllers "
-    "and cache that go with it: roughly one eighth of the capacity and one "
-    "eighth of the bandwidth. This instance holds two of the eight, 20 GB by "
-    "its profile name. The limit is hard in both directions. A process here "
-    "that asks for more than its instance holds gets an out-of-memory error, "
-    "even when a neighbour's memory is empty, and no neighbour can take "
-    "memory from here. The usable figure the driver reports is a little "
-    "below the nominal one."
+_MEM_DESC = L(
+    standard=(
+        "This instance's memory slices. NVIDIA defines a memory slice as the "
+        "smallest fraction of the GPU's memory, including the memory controllers "
+        "and cache that go with it: roughly one eighth of the capacity and one "
+        "eighth of the bandwidth. This instance holds two of the eight, 20 GB by "
+        "its profile name. The limit is hard in both directions. A process here "
+        "that asks for more than its instance holds gets an out-of-memory error, "
+        "even when a neighbour's memory is empty, and no neighbour can take "
+        "memory from here. The usable figure the driver reports is a little "
+        "below the nominal one."
+    ),
+    novice=(
+        "The memory that belongs to this instance. NVIDIA defines a "
+        "memory slice as the smallest fraction of the GPU's memory, "
+        "including the memory controllers and cache that go with it. "
+        "One slice is roughly an eighth of the capacity and an eighth "
+        "of the bandwidth, the speed at which memory can be read and "
+        "written. This instance holds two of the eight slices, which "
+        "is 20 GB by the name of its profile. The limit is firm in "
+        "both directions. A program here that asks for more than the "
+        "instance holds gets an out-of-memory error, even if a "
+        "neighbour's memory is sitting empty. And no neighbour can "
+        "take memory from here. The amount the driver reports as "
+        "usable is a little below the nominal figure."
+    ),
+    expert=(
+        "This instance's memory slices. A slice is the smallest "
+        "fraction of GPU memory with its controllers and cache, "
+        "roughly 1/8 of capacity and bandwidth; this instance holds "
+        "two, a nominal 20 GB. Hard in both directions: OOM here even "
+        "when a neighbour is empty, and no neighbour can take from "
+        "here. Reported usable memory is slightly below nominal."
+    ),
 )
 
-_ENGINE_DESC = (
-    "This instance's own engines. A GPU engine is a unit that executes one "
-    "kind of work and is scheduled independently: the copy engines move "
-    "data in and out, NVDEC decodes video, and the JPEG engine decodes "
-    "images. NVIDIA's H100 table gives a 2g.20gb instance two copy engines, "
-    "two decoders and two JPEG engines, and a 1g.20gb instance one of each. "
-    "Engines are part of what an instance is, so one tenant's transfers do "
-    "not queue behind another's. The optical-flow accelerator is the "
-    "exception: only the whole-GPU profile and one special 1g profile "
-    "carry it, and no instance in this layout has it."
+_ENGINE_DESC = L(
+    standard=(
+        "This instance's own engines. A GPU engine is "
+        + term("GPU engine", "a unit that executes one kind of work and is scheduled independently")
+        + ": the copy engines move "
+        "data in and out, NVDEC decodes video, and the JPEG engine decodes "
+        "images. NVIDIA's H100 table gives a 2g.20gb instance two copy engines, "
+        "two decoders and two JPEG engines, and a 1g.20gb instance one of each. "
+        "Engines are part of what an instance is, so one tenant's transfers do "
+        "not queue behind another's. The optical-flow accelerator is the "
+        "exception: only the whole-GPU profile and one special 1g profile "
+        "carry it, and no instance in this layout has it."
+    ),
+    novice=(
+        "The engines that belong to this instance. An engine is a part "
+        "of the GPU that does one kind of work and has its own queue. "
+        "The copy engines move data in and out. NVDEC decodes video. "
+        "The JPEG engine decodes images. NVIDIA's table for the H100 "
+        "gives a 2g.20gb instance two copy engines, two video decoders "
+        "and two JPEG engines, and a 1g.20gb instance one of each. "
+        "Engines are part of what an instance is. So one user's data "
+        "transfers do not wait in a queue behind another user's. There "
+        "is one exception, the optical-flow accelerator. Only the "
+        "profile that takes the whole GPU and one special 1g profile "
+        "have it, and no instance in this layout does."
+    ),
+    expert=(
+        "This instance's engines: copy engines, NVDEC, JPEG, each "
+        "independently scheduled. H100 table: two of each for 2g.20gb, "
+        "one of each for 1g.20gb. Per-instance, so tenants' transfers "
+        "do not queue behind each other. The optical-flow accelerator "
+        "is only on the whole-GPU profile and one special 1g profile; "
+        "none here."
+    ),
 )
 
-_HOST_DESC = (
-    "The PCIe link to the server. All four instances reach the host through "
-    "the one physical connector the GPU has, and the host sees each "
-    "instance as a separate device with its own identifier. MIG does not "
-    "divide this link, and NVIDIA's guide does not describe a per-instance "
-    "share of it. The twin draws it as shared and does not model contention "
-    "on it."
+_HOST_DESC = L(
+    standard=(
+        "The PCIe link to the server. All four instances reach the host through "
+        "the one physical connector the GPU has, and the host sees each "
+        "instance as a separate device with its own identifier. MIG does not "
+        "divide this link, and NVIDIA's guide does not describe a per-instance "
+        "share of it. The twin draws it as shared and does not model contention "
+        "on it."
+    ),
+    novice=(
+        "The connection between the GPU and the server it sits in, "
+        "called a PCIe link. The GPU has one physical connector, and "
+        "all four instances reach the server through it. The server "
+        "sees each instance as a separate device with its own "
+        "identifier. MIG does not divide this link. NVIDIA's guide "
+        "does not describe any share of it belonging to one instance. "
+        "The twin draws the link as shared, and it does not model "
+        "instances competing for it."
+    ),
+    expert=(
+        "The one PCIe link. All four instances use it and enumerate as "
+        "separate devices. MIG does not divide it and NVIDIA's guide "
+        "describes no per-instance share. Drawn shared; contention not "
+        "modelled."
+    ),
 )
 
-_POWER_DESC = (
-    "The GPU's power delivery. There is one power budget for the whole GPU. "
-    "MIG's profile table divides SMs, memory, cache and engines; it has no "
-    "column for watts, and NVIDIA's guide documents no per-instance power "
-    "limit. The trace shows one wattage for the GPU, which rises when any "
-    "instance works harder. That figure is illustrative. Whether a busy "
-    "neighbour can cost another instance clock speed through a shared power "
-    "or thermal limit is not something the guide states, and the twin does "
-    "not model it."
+_POWER_DESC = L(
+    standard=(
+        "The GPU's power delivery. There is one power budget for the whole GPU. "
+        "MIG's profile table divides SMs, memory, cache and engines; it has no "
+        "column for watts, and NVIDIA's guide documents no per-instance power "
+        "limit. The trace shows one wattage for the GPU, which rises when any "
+        "instance works harder. That figure is illustrative. Whether a busy "
+        "neighbour can cost another instance clock speed through a shared power "
+        "or thermal limit is not something the guide states, and the twin does "
+        "not model it."
+    ),
+    novice=(
+        "The parts that feed the GPU its electricity. The whole GPU "
+        "has one budget of power. MIG's table of profiles divides up "
+        "SMs, memory, cache and engines. It has no column for watts, "
+        "and NVIDIA's guide documents no power limit for a single "
+        "instance. The trace shows one wattage for the GPU, and it "
+        "goes up when any instance works harder. That figure is "
+        "illustrative. Could a busy neighbour slow another instance "
+        "down by pushing the GPU against a shared limit on power or "
+        "temperature? The guide does not say, and the twin does not "
+        "model it."
+    ),
+    expert=(
+        "One power budget for the GPU. The profile table has no watts "
+        "column and the guide documents no per-instance power limit. "
+        "The trace shows one illustrative GPU wattage that rises with "
+        "any instance's load. Whether a busy neighbour can cost "
+        "another instance clock speed through a shared power or "
+        "thermal limit is unstated and not modelled."
+    ),
 )
 
-_COOLING_DESC = (
-    "The one heat sink or cold plate. Heat from every instance leaves "
-    "through the same metal, so temperature is a property of the GPU, not "
-    "of an instance. This is the counterpart of the shared fans in the "
-    "DellPowerEdgeC6600 twin: the partition divides the silicon that "
-    "computes and stores, and leaves the plant that feeds and cools it "
-    "whole."
+_COOLING_DESC = L(
+    standard=(
+        "The one heat sink or cold plate. Heat from every instance leaves "
+        "through the same metal, so temperature is a property of the GPU, not "
+        "of an instance. This is the counterpart of the shared fans in the "
+        "DellPowerEdgeC6600 twin: the partition divides the silicon that "
+        "computes and stores, and leaves the plant that feeds and cools it "
+        "whole."
+    ),
+    novice=(
+        "The GPU's single heat sink or cold plate, the metal that "
+        "carries its heat away. Heat from every instance leaves "
+        "through the same metal. Temperature therefore belongs to the "
+        "GPU as a whole and not to any one instance. The "
+        "DellPowerEdgeC6600 twin has the same idea in its shared fans. "
+        "The cut divides the parts of the chip that compute and store. "
+        "It leaves whole the equipment that feeds the chip and cools "
+        "it."
+    ),
+    expert=(
+        "One heat sink or cold plate: temperature is a property of the "
+        "GPU, not of an instance. The counterpart of the shared fans "
+        "in the DellPowerEdgeC6600 twin: the silicon is partitioned, "
+        "the plant is not."
+    ),
 )
 
-_CONTROL_DESC = (
-    "The driver's MIG configuration: the record of which GPU instances "
-    "exist, from which profiles, at which positions. An administrator "
-    "writes it with nvidia-smi, or the GPU Operator's MIG Manager writes it "
-    "on a Kubernetes node. It is consulted when instances are created or "
-    "destroyed and is not in the path of any kernel or any byte. Changing "
-    "it needs the affected instances idle; turning MIG mode on needs the "
-    "whole GPU idle. On an H100 the mode and the instances are both lost "
-    "at reboot and must be reapplied."
+_CONTROL_DESC = L(
+    standard=(
+        "The driver's MIG configuration: the record of which GPU instances "
+        "exist, from which profiles, at which positions. An administrator "
+        "writes it with nvidia-smi, or the GPU Operator's MIG Manager writes it "
+        "on a Kubernetes node. It is consulted when instances are created or "
+        "destroyed and is not in the path of any kernel or any byte. Changing "
+        "it needs the affected instances idle; turning MIG mode on needs the "
+        "whole GPU idle. On an H100 the mode and the instances are both lost "
+        "at reboot and must be reapplied."
+    ),
+    novice=(
+        "The MIG configuration, held by the driver, the software that "
+        "runs the GPU. It is the record of which instances exist, "
+        "which profile each was made from, and where each is placed. "
+        "An administrator writes it with the nvidia-smi tool. On a "
+        "server run by Kubernetes, the MIG Manager in NVIDIA's GPU "
+        "Operator writes it. The record is read when instances are "
+        "created or destroyed. It is not in the path of any running "
+        "program or of any data. To change it, the instances affected "
+        "have to be idle. To switch MIG mode on, the whole GPU has to "
+        "be idle. On an H100, both the mode and the instances are lost "
+        "when the server restarts, and have to be applied again."
+    ),
+    expert=(
+        "The driver's MIG configuration: which instances exist, from "
+        "which profiles, at which positions. Written by nvidia-smi or "
+        "the GPU Operator's MIG Manager. Read at create and destroy; "
+        "not in any kernel's or byte's path. Changes need the affected "
+        "instances idle; enabling MIG needs the whole GPU idle. On an "
+        "H100, mode and instances are lost at reboot."
+    ),
 )
 
 

@@ -28,10 +28,10 @@
   "nodeHeight": 16
  },
  "counts": {
-  "feeds": 33,
-  "argues with": 78,
+  "feeds": 34,
+  "argues with": 82,
   "completes": 37,
-  "mentions": 362
+  "mentions": 357
  },
  "nodes": [
   {
@@ -1627,17 +1627,17 @@
   {
    "from": "DellDesksideAgenticAI",
    "to": "DellProMaxGB300",
-   "relation": "completes",
+   "relation": "argues with",
    "asserted": false,
-   "sentence": "The DellProMaxGB300 twin in this repo has the same idea as its third use case, from the hardware side; the DellProMaxPlus twin is the other end of the range, one person and a model that never leaves a laptop.",
-   "source": "DellDesksideAgenticAI/backend/app/usecases.py"
+   "sentence": "The DellProMaxGB300 twin in this repo shows the opposite design, where the processor and the GPU share one memory.",
+   "source": "DellDesksideAgenticAI/backend/app/catalog.py"
   },
   {
    "from": "DellDesksideAgenticAI",
    "to": "DellProMaxPlus",
-   "relation": "completes",
+   "relation": "argues with",
    "asserted": false,
-   "sentence": "The DellProMaxGB300 twin in this repo has the same idea as its third use case, from the hardware side; the DellProMaxPlus twin is the other end of the range, one person and a model that never leaves a laptop.",
+   "sentence": "The DellProMaxPlus twin is the opposite end of the range: one person, and a model that never leaves a laptop.",
    "source": "DellDesksideAgenticAI/backend/app/usecases.py"
   },
   {
@@ -1675,18 +1675,18 @@
   {
    "from": "DellObjectScale",
    "to": "DellCloudIQ",
-   "relation": "mentions",
+   "relation": "completes",
    "asserted": false,
-   "sentence": "…the cluster. - `DellDataLakehouse/` — the query engine that travels to table files such as those S3 Tables holds. - `PhysicsStorage/` — ObjectScale is one of its product personalities. - `DellPowerProtect/`, `DellCloudIQ/`, and the unbuilt `DellAIDataPlatform/` spec are also named in the copy.",
-   "source": "DellObjectScale/README.md"
+   "sentence": "Dell's AIOps monitoring service, the subject of the DellCloudIQ twin, watches ObjectScale systems together with everything else a company runs.",
+   "source": "DellObjectScale/backend/app/anatomy.py"
   },
   {
    "from": "DellObjectScale",
    "to": "DellDataLakehouse",
-   "relation": "mentions",
+   "relation": "argues with",
    "asserted": false,
-   "sentence": "Its copy still calls this twin a spec. - `DellPowerFlex/` — the same refusal of a controller, for block storage. - `DellExascale/` — ObjectScale is one personality of that hardware; that twin is the parallel file path. - `DellPowerScaleMetadataIQ/` — the same \"ask, do not walk\" answer for a file system, with the index off the cluster. - `DellDataLakehouse/` — the query engine that travels to table files such as tho…",
-   "source": "DellObjectScale/README.md"
+   "sentence": "The DellDataLakehouse twin shows the other side of this arrangement, the program that runs the queries.",
+   "source": "DellObjectScale/backend/app/catalog.py"
   },
   {
    "from": "DellObjectScale",
@@ -1731,10 +1731,10 @@
   {
    "from": "DellObjectScale",
    "to": "PhysicsStorage",
-   "relation": "mentions",
+   "relation": "argues with",
    "asserted": false,
-   "sentence": "…ScaleMetadataIQ/` — the same \"ask, do not walk\" answer for a file system, with the index off the cluster. - `DellDataLakehouse/` — the query engine that travels to table files such as those S3 Tables holds. - `PhysicsStorage/` — ObjectScale is one of its product personalities. - `DellPowerProtect/`, `DellCloudIQ/`, and the unbuilt `DellAIDataPlatform/` spec are also named in the copy.",
-   "source": "DellObjectScale/README.md"
+   "sentence": "DellPowerScale is the sibling argument (OneFS kept the tree and removed the volume); PhysicsStorage carries ObjectScale as a personality.",
+   "source": "DellObjectScale/backend/app/catalog.py"
   },
   {
    "from": "DellOpenManageEnterprise",
@@ -3763,10 +3763,10 @@
   {
    "from": "DellSecureConnectGateway",
    "to": "DellMDR",
-   "relation": "mentions",
+   "relation": "feeds",
    "asserted": false,
-   "sentence": "The unbuilt `DellMDR/` spec is where Policy Manager's syslog stream would go.",
-   "source": "DellSecureConnectGateway/README.md"
+   "sentence": "Syslog streaming feeds a security monitoring service, such as the one in the DellMDR spec.",
+   "source": "DellSecureConnectGateway/backend/app/catalog.py"
   },
   {
    "from": "DellSecureConnectGateway",
@@ -4019,10 +4019,10 @@
   {
    "from": "NvidiaConnectX8",
    "to": "DellExascale",
-   "relation": "mentions",
+   "relation": "completes",
    "asserted": false,
-   "sentence": "That workstation has a ConnectX-8. - `DellExascale/`: metadata leaves the data path; this twin is that idea one layer down, and GPUDirect Storage joins the two. - `DellPowerEdgeXE9780/`: where the ConnectX-8 device sits (on the GPU board).",
-   "source": "NvidiaConnectX8/README.md"
+   "sentence": "The DellExascale/ twin tells the same story from the storage side.",
+   "source": "NvidiaConnectX8/backend/app/usecases.py"
   },
   {
    "from": "NvidiaConnectX8",

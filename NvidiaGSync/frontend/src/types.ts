@@ -205,3 +205,55 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- the lab inputs (future_enhancements/27) --------------------------------
+
+// What a reader sets in a lab: the panel's variable-refresh range, a
+// frame-rate cap (0 is none) and how many frames of each kind the GPU
+// produces. Mirrors backend/app/models.py `Scenario`, which enforces it.
+export interface Scenario {
+  minRefreshHz: number;
+  maxRefreshHz: number;
+  frameCapFps: number;
+  matchedFrames: number;
+  unevenFrames: number;
+  lowFrames: number;
+  fastFrames: number;
+  pulsarFrames: number;
+}
+
+// A reader's run, totalled on the variable-refresh path.
+export interface RunSummary {
+  frames: number;
+  framesInRange: number;
+  framesBelowRange: number;
+  framesAboveRange: number;
+  repeatedScans: number;
+  repeatCollisions: number;
+  msWaitedOutsideRange: number;
+  worstWaitMs: number;
+  strobedFrames: number;
+  elapsedMs: number;
+  framesPerSecond: number;
+  fixedTornFrames: number;
+  fixedMsWaited: number;
+  fastestFps: number;
+  slowestFps: number;
+}
+
+// POST /api/frames: the default trace's shape, plus the inputs, the totals
+// and the choices the inputs accept.
+export interface RunResponse extends FramesResponse {
+  inputs: Scenario;
+  summary: RunSummary;
+  minHzChoices: number[];
+  maxHzChoices: number[];
+  capFpsChoices: number[];
+}
+
+export interface Explain {
+  id: string;
+  title: string;
+  equation: string;
+  explanation: string;
+}

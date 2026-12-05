@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-05 — optional `question` on `twinkit.tour.TourStep`, rules in `assert_tour_invariants`, the hold-and-ask behaviour in `TourPlayer`, and one question on the beat before the signature step in all 90 narrative tours at levels 1, 3 and 5. `e2e/tour_question.check.mjs` checks the hold, keyboard, narration and contrast. An answer is not remembered across a reload.
 
 ## Problem
 

@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -222,6 +224,103 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
             layer_reveal=_ON_THE_BOARD,
             trace_cursor=4,
             duration_ms=28_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Next the server works through a full office day with "
+                        "a person sitting beside it. The twin runs four tests "
+                        "on every step. Does the power supply work on this "
+                        "wall voltage? Is the circuit big enough? Is the noise "
+                        "within one of Dell's office categories? Is the room "
+                        "below 35 °C? Each test that fails counts as one thing "
+                        "the server would need a data centre for. How many "
+                        "will this build fail during office hours?"
+                    ),
+                    standard=(
+                        "Office hours come next, under load, beside a person. "
+                        "Four tests run on every step: does the supply run at "
+                        "this voltage, is the circuit large enough, is the "
+                        "sound in an office category, is the room under 35 °C. "
+                        "Each failure is one data-hall requirement. How many "
+                        "does this build fail?"
+                    ),
+                    expert=(
+                        "Office hours under load. Four tests: supply at this "
+                        "voltage, circuit size, office acoustic category, room "
+                        "under 35 °C. How many data-hall requirements?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "One. A server that is quiet enough when idle gets "
+                            "louder once it starts working, and that takes its "
+                            "noise out of the office categories."
+                        ),
+                        standard=(
+                            "One: quiet at idle, but under load the sound "
+                            "leaves the office categories."
+                        ),
+                        expert=(
+                            "One: acoustics fail under load."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None. All four tests pass and the count is zero, "
+                            "so the server asks the building for nothing but a "
+                            "socket and a room."
+                        ),
+                        standard=(
+                            "None. All four tests pass and the count is zero."
+                        ),
+                        expert=(
+                            "None: the count is zero."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One. A two-processor server at work needs more "
+                            "current than an ordinary shared 15 amp office "
+                            "circuit can carry all day."
+                        ),
+                        standard=(
+                            "One: a working two-socket server needs more than "
+                            "a shared 15 A office circuit carries "
+                            "continuously."
+                        ),
+                        expert=(
+                            "One: the 15 A circuit is too small."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Dell's figure for this quietest build while working "
+                        "is 4.4 bels, and the quietest office category allows "
+                        "5.0, so the noise test passes. The server takes 2.38 "
+                        "A from the wall, out of the 12 A that a 15 A circuit "
+                        "carries continuously, so the circuit test passes with "
+                        "room to spare. The power supplies run at this voltage "
+                        "and the room is under 35 °C. All four pass, so the "
+                        "count is zero. That is true of this build, and other "
+                        "builds of the same server do not pass."
+                    ),
+                    standard=(
+                        "Dell's operating figure for the quietest build is 4.4 "
+                        "bels, inside category 1's limit of 5.0. The wall "
+                        "carries 2.38 A of the 12 A a 15 A circuit carries "
+                        "continuously. The supply runs at this voltage and the "
+                        "room is under 35 °C, so all four tests pass and the "
+                        "count is zero. That is a property of this build."
+                    ),
+                    expert=(
+                        "4.4 bels against category 1's 5.0; 2.38 A of 12 A "
+                        "continuous; supply runs at low line; room under 35 "
+                        "°C. All four pass: zero."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

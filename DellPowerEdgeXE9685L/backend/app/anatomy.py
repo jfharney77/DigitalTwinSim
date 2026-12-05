@@ -22,6 +22,8 @@ the fans span the chassis because air still passes through every part of it.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, ServerAnatomy, ServerRegion, SourceLink, Stat
 
@@ -39,25 +41,77 @@ SERVER_ILLO = Photo(
 GPU_W = 9.0
 GPU_H = 15.0
 
-_GPU_DESC = (
-    "One of the eight GPUs on the NVIDIA HGX baseboard. HGX is NVIDIA's "
-    "standard eight-GPU board, which server makers build a chassis around. "
-    "Dell's technical guide lists the HGX B200 here: eight Blackwell GPUs "
-    "with 180 GB of HBM3e (high-bandwidth memory stacked beside the GPU die) "
-    "and 1,000 W each. Dell's launch announcement also named the HGX H200. "
-    "Each GPU sits under a cold plate, a metal block with coolant channels "
-    "pressed onto the chip, so its heat goes into the liquid loop, not the "
-    "air. In this twin's ledger, all of a GPU's watts are liquid watts."
+_GPU_DESC = L(
+    standard=(
+        "One of the eight GPUs on the NVIDIA HGX baseboard. HGX is "
+        + term(
+            "HGX",
+            "NVIDIA's standard eight-GPU board, which server makers build "
+            "a chassis around",
+        )
+        + ". Dell's technical guide lists the HGX B200 here: eight "
+          "Blackwell GPUs with 180 GB of HBM3e ("
+          + term("HBM3e", "high-bandwidth memory stacked beside the GPU die")
+          + ") and 1,000 W each. Dell's launch announcement also named the "
+          "HGX H200. Each GPU sits under a cold plate, a metal block with "
+          "coolant channels pressed onto the chip, so its heat goes into "
+          "the liquid loop, not the air. In this twin's ledger, all of a "
+          "GPU's watts are liquid watts."
+    ),
+    novice=(
+        "One of the server's eight GPUs. A GPU is a chip built to do huge "
+        "numbers of simple calculations at once, which is what artificial "
+        "intelligence work needs. All eight sit on one large circuit board "
+        "that NVIDIA designs, called HGX, and server makers such as Dell "
+        "build the rest of the machine around it. Dell's technical guide "
+        "lists the HGX B200 version here: eight GPUs of NVIDIA's Blackwell "
+        "generation, each with 180 GB of very fast memory right next to "
+        "the chip and each using 1,000 watts. Dell's launch announcement "
+        "also named an older version, the HGX H200. Every GPU sits under a "
+        "cold plate. That is a metal block with channels for liquid, "
+        "pressed onto the chip, so the chip's heat goes into the liquid "
+        "and not into the air. In this twin's count, every watt a GPU uses "
+        "is taken away by liquid."
+    ),
+    expert=(
+        "One of eight GPUs on the HGX baseboard. Dell's technical guide "
+        "lists the HGX B200: Blackwell, 180 GB HBM3e and 1,000 W per GPU; "
+        "the launch announcement also named the HGX H200. Each is under a "
+        "cold plate, so in this ledger all GPU watts are liquid watts."
+    ),
 )
 
-_NIC_DESC = (
-    "One of the eight PCIe Gen5 x16 slots this twin assigns to the scale-out "
-    "network, one NIC per GPU. Dell's technical guide lists 400 Gb/s "
-    "InfiniBand or Ethernet adapters and 400 Gb/s DPUs among the options, up "
-    "to twelve of them. Past the server, GPU-to-GPU traffic uses RDMA "
-    "(remote direct memory access: the NIC moves data without the host CPU). "
-    "A NIC has no cold plate. Its heat, and the heat of its optical "
-    "transceiver, leaves in the air the fans push through the chassis."
+_NIC_DESC = L(
+    standard=(
+        "One of the eight PCIe Gen5 x16 slots this twin assigns to the scale-out "
+        "network, one NIC per GPU. Dell's technical guide lists 400 Gb/s "
+        "InfiniBand or Ethernet adapters and 400 Gb/s DPUs among the options, up "
+        "to twelve of them. Past the server, GPU-to-GPU traffic uses RDMA "
+        "(remote direct memory access: the NIC moves data without the host CPU). "
+        "A NIC has no cold plate. Its heat, and the heat of its optical "
+        "transceiver, leaves in the air the fans push through the chassis."
+    ),
+    novice=(
+        "One of eight slots for network cards, one card for each GPU. This "
+        "is this twin's own way of dividing up the slots. A network card, "
+        "or NIC, is what connects the server to other servers. Dell's "
+        "technical guide lists very fast cards among the choices, 400 "
+        "gigabits a second, using either of two networking standards, "
+        "InfiniBand or Ethernet, and allows up to twelve. When a GPU in "
+        "this server needs to exchange data with a GPU in another server, "
+        "the card moves the data directly, without making the server's "
+        "main processor handle it. That method is called RDMA. A network "
+        "card has no cold plate. Its heat, and the heat of the small "
+        "optical part that turns its signals into light for the cable, is "
+        "blown out by the fans."
+    ),
+    expert=(
+        "One of the eight PCIe Gen5 x16 slots this twin assigns to "
+        "scale-out, one NIC per GPU. The guide lists 400 Gb/s InfiniBand "
+        "or Ethernet adapters and 400 Gb/s DPUs, up to twelve. Off-chassis "
+        "GPU traffic is RDMA. No cold plate: NIC and transceiver heat "
+        "leaves in air."
+    ),
 )
 
 
@@ -166,177 +220,468 @@ ANATOMY = ServerAnatomy(
         ServerRegion(
             id="nvme-bay", kind="storage", label="NVMe bay",
             x=0, y=0, w=7, h=60,
-            description=(
-                "The front drive bay: eight 2.5-inch U.2 NVMe SSDs wired "
-                "straight to the host with no RAID controller (Dell's "
-                "technical guide), plus a BOSS-N1 module (Boot Optimized "
-                "Storage Solution: two mirrored M.2 drives) for the "
-                "operating system. Datasets and model checkpoints stage here "
-                "on their way into GPU memory. Drives have no cold plates. "
-                "They sit at the front, in the coolest air the fans draw in."
+            description=L(
+                standard=(
+                    "The front drive bay: eight 2.5-inch U.2 NVMe SSDs wired "
+                    "straight to the host with no RAID controller (Dell's "
+                    "technical guide), plus a BOSS-N1 module (Boot Optimized "
+                    "Storage Solution: two mirrored M.2 drives) for the "
+                    "operating system. Datasets and model checkpoints stage here "
+                    "on their way into GPU memory. Drives have no cold plates. "
+                    "They sit at the front, in the coolest air the fans draw in."
+                ),
+                novice=(
+                    "The drive bay at the front. It holds eight fast "
+                    "solid-state drives, each connected straight to the "
+                    "server. Dell's technical guide says there is no "
+                    "controller card in between to combine them. There is "
+                    "also a small module called BOSS-N1, which holds two "
+                    "more small drives that keep identical copies of the "
+                    "operating system, so the server still starts if one "
+                    "of them fails. The big drives are a staging area. "
+                    "Training data and saved copies of a model wait here "
+                    "on their way into the GPUs' memory. Drives have no "
+                    "cold plates. They sit at the very front, where the "
+                    "air the fans pull in is coolest."
+                ),
+                expert=(
+                    "Front bay: eight 2.5-inch U.2 NVMe SSDs "
+                    "direct-attached with no RAID controller (Dell's "
+                    "technical guide), plus a BOSS-N1 mirrored M.2 boot "
+                    "module. Staging for datasets and checkpoints. Air "
+                    "cooled, in the coolest inlet air."
+                ),
             ),
         ),
         ServerRegion(
             id="fans-cpu", kind="airflow", label="6 fans · CPU",
             x=8, y=0, w=6, h=19,
-            description=(
-                "Six of the server's twelve fans. Dell's technical guide "
-                "puts six on the upper tray with the processors and six on "
-                "the lower tray with the GPU baseboard. This is what "
-                "separates the XE9685L from the fanless XE8812 twin: the "
-                "cold plates take the processors' heat, but the 24 memory "
-                "modules beside them, the voltage regulators and the PCIe "
-                "cards behind them have no plates, and this bank moves "
-                "their heat out the back."
+            description=L(
+                standard=(
+                    "Six of the server's twelve fans. Dell's technical guide "
+                    "puts six on the upper tray with the processors and six on "
+                    "the lower tray with the GPU baseboard. This is what "
+                    "separates the XE9685L from the fanless XE8812 twin: the "
+                    "cold plates take the processors' heat, but the 24 memory "
+                    "modules beside them, the voltage regulators and the PCIe "
+                    "cards behind them have no plates, and this bank moves "
+                    "their heat out the back."
+                ),
+                novice=(
+                    "Six of the server's twelve fans. Dell's technical "
+                    "guide puts six on the upper tray, where the "
+                    "processors are, and six on the lower tray, where the "
+                    "GPU board is. These fans are the difference between "
+                    "this server and the XE8812 twin in this repo, which "
+                    "has no fans at all. Here the cold plates take away "
+                    "the heat of the processors. But the 24 memory modules "
+                    "beside them, the parts that convert electrical power "
+                    "for the chips, and the add-in cards behind them have "
+                    "no cold plates. This row of fans pushes their heat "
+                    "out of the back of the server."
+                ),
+                expert=(
+                    "Six of twelve fans; the guide puts six on the CPU "
+                    "tray and six on the GPU tray. Unlike the fanless "
+                    "XE8812, the 24 DIMMs, the VRs and the PCIe cards here "
+                    "have no plates, and this bank exhausts their heat."
+                ),
             ),
         ),
         ServerRegion(
             id="fans-gpu", kind="airflow", label="6 fans · GPU tray",
             x=8, y=21, w=6, h=39,
-            description=(
-                "The other six fans, on the GPU tray. The GPUs themselves "
-                "are under cold plates, but the baseboard around them is "
-                "not: the voltage regulators that feed eight 1,000 W GPUs "
-                "lose a few percent of that power as heat, and that heat "
-                "goes into air. Watch the fan duty in playback. It is above "
-                "zero on every step where the host is powered, and it "
-                "climbs with the load even though most of the new heat goes "
-                "to liquid."
+            description=L(
+                standard=(
+                    "The other six fans, on the GPU tray. The GPUs themselves "
+                    "are under cold plates, but the baseboard around them is "
+                    "not: the voltage regulators that feed eight 1,000 W GPUs "
+                    "lose a few percent of that power as heat, and that heat "
+                    "goes into air. Watch the fan duty in playback. It is above "
+                    "zero on every step where the host is powered, and it "
+                    "climbs with the load even though most of the new heat goes "
+                    "to liquid."
+                ),
+                novice=(
+                    "The other six fans, on the tray that holds the GPUs. "
+                    "The GPUs are under cold plates, but the circuit board "
+                    "around them is not. That board carries voltage "
+                    "regulators, the parts that turn the incoming "
+                    "electricity into the exact form a chip needs. Feeding "
+                    "eight GPUs of 1,000 watts each, they lose a few "
+                    "percent of that power as heat, and that heat goes "
+                    "into the air. Watch how hard the fans work as the "
+                    "story plays. They are running on every step where the "
+                    "main server is powered. They speed up as the server "
+                    "works harder, even though most of the extra heat goes "
+                    "into the liquid."
+                ),
+                expert=(
+                    "Six fans on the GPU tray. The GPUs are plated, the "
+                    "baseboard is not: VR loss on eight 1,000 W GPUs goes "
+                    "to air. Fan duty is non-zero on every host-powered "
+                    "step and rises with load even though most added heat "
+                    "goes to liquid."
+                ),
             ),
         ),
         ServerRegion(
             id="coolant-supply", kind="coolant", label="Coolant supply",
             x=16, y=0, w=46, h=4,
-            description=(
-                "The supply side of the direct-liquid loop. Cool liquid "
-                "arrives from the rack's manifold through hoses at the rear "
-                "and is distributed to a cold plate on each processor, each "
-                "GPU and the NVLink switches. Dell's technical guide "
-                "describes separate rear tubes for the processor loop and "
-                "the GPU loop; the drawing shows one supply for both. Dell "
-                "does not name the coolant in the material this twin could "
-                "open, and the flow shown in the trace is illustrative. The "
-                "IR7000 twin tells a rack loop's story from the rack's side."
+            description=L(
+                standard=(
+                    "The supply side of the direct-liquid loop. Cool liquid "
+                    "arrives from the rack's manifold through hoses at the rear "
+                    "and is distributed to a cold plate on each processor, each "
+                    "GPU and the NVLink switches. Dell's technical guide "
+                    "describes separate rear tubes for the processor loop and "
+                    "the GPU loop; the drawing shows one supply for both. Dell "
+                    "does not name the coolant in the material this twin could "
+                    "open, and the flow shown in the trace is illustrative. The "
+                    "IR7000 twin tells a rack loop's story from the rack's side."
+                ),
+                novice=(
+                    "Where the cooling liquid comes in. Cool liquid "
+                    "arrives through hoses at the back of the server from "
+                    "a pipe that runs up the rack, called a manifold. "
+                    "Inside, it is shared out to a cold plate on each "
+                    "processor, each GPU and the chips that link the GPUs "
+                    "together. Dell's technical guide describes separate "
+                    "tubes at the back for the processors and for the "
+                    "GPUs. The drawing keeps things simple and shows one "
+                    "supply for both. The material this twin could open "
+                    "does not say what the liquid is, and the amount of "
+                    "flow shown in the story is an illustration. The "
+                    "IR7000 twin in this repo tells the story of a cooling "
+                    "loop from the rack's point of view."
+                ),
+                expert=(
+                    "DLC supply: from the rack manifold through rear hoses "
+                    "to cold plates on each CPU, each GPU and the NVLink "
+                    "switches. The guide describes separate rear tubes for "
+                    "CPU and GPU loops; one supply is drawn. Coolant is "
+                    "unnamed in the material opened, and the trace's flow "
+                    "is illustrative. See the IR7000 twin."
+                ),
             ),
         ),
         ServerRegion(
             id="coolant-return", kind="coolant", label="Coolant return",
             x=16, y=56, w=46, h=4,
-            description=(
-                "The return side: warmed liquid carries the cold-plate heat "
-                "back to the rack manifold and on to the CDU (coolant "
-                "distribution unit), which hands it to the building's "
-                "water. At full load in this twin that is 9,100 W, 70% of "
-                "what the server draws. Everything drawn between this band "
-                "and the supply band has a cold plate. Nothing drawn "
-                "outside them does."
+            description=L(
+                standard=(
+                    "The return side: warmed liquid carries the cold-plate heat "
+                    "back to the rack manifold and on to the CDU (coolant "
+                    "distribution unit), which hands it to the building's "
+                    "water. At full load in this twin that is 9,100 W, 70% of "
+                    "what the server draws. Everything drawn between this band "
+                    "and the supply band has a cold plate. Nothing drawn "
+                    "outside them does."
+                ),
+                novice=(
+                    "Where the cooling liquid goes out. The liquid has "
+                    "passed through the cold plates and is now warm. It "
+                    "carries that heat back to the pipe on the rack, and "
+                    "from there to a unit called the CDU, or coolant "
+                    "distribution unit, which passes the heat on to the "
+                    "building's water. When the server in this twin is "
+                    "working flat out, the liquid carries away 9,100 "
+                    "watts, which is 70% of all the power the server uses. "
+                    "The drawing follows a simple rule. Every part drawn "
+                    "between this band and the supply band has a cold "
+                    "plate. No part drawn outside them has one."
+                ),
+                expert=(
+                    "DLC return: cold-plate heat back to the manifold and "
+                    "the CDU, then facility water. 9,100 W at full load "
+                    "here, 70% of draw. Everything between the two bands "
+                    "is plated; nothing outside is."
+                ),
             ),
         ),
         ServerRegion(
             id="cpu-1", kind="cpu", label="EPYC 9005 · 1",
             x=18, y=6, w=18, h=12,
-            description=(
-                "The first of two 5th-generation AMD EPYC 9005 processors, "
-                "up to 192 cores each. The host boots the operating system, "
-                "prepares data and launches work on the GPUs. Dell's "
-                "technical guide lists parts with a default TDP (thermal "
-                "design power) of 300 to 500 W. The processor has its own "
-                "cold plate, so its heat is liquid heat."
+            description=L(
+                standard=(
+                    "The first of two 5th-generation AMD EPYC 9005 processors, "
+                    "up to 192 cores each. The host boots the operating system, "
+                    "prepares data and launches work on the GPUs. Dell's "
+                    "technical guide lists parts with a default TDP (thermal "
+                    "design power) of 300 to 500 W. The processor has its own "
+                    "cold plate, so its heat is liquid heat."
+                ),
+                novice=(
+                    "The first of the server's two main processors. It is "
+                    "an AMD EPYC 9005, from the fifth generation of that "
+                    "family, and each one can have up to 192 cores, a core "
+                    "being a part of the chip that can run its own task. "
+                    "The processors are the host: they start the operating "
+                    "system, get the data ready and hand work to the GPUs. "
+                    "Dell's technical guide lists models rated from 300 to "
+                    "500 watts. That rating is the amount of heat the "
+                    "cooling has to be able to remove. The processor has "
+                    "its own cold plate, so its heat is carried away by "
+                    "liquid."
+                ),
+                expert=(
+                    "First of two 5th Gen AMD EPYC 9005, up to 192 cores "
+                    "each. Boots the OS, prepares data, launches GPU work. "
+                    "The guide lists 300 to 500 W default TDP parts. "
+                    "Cold-plated: liquid heat."
+                ),
             ),
         ),
         ServerRegion(
             id="cpu-2", kind="cpu", label="EPYC 9005 · 2",
             x=40, y=6, w=18, h=12,
-            description=(
-                "The second EPYC 9005, also under a cold plate. Two sockets "
-                "give up to 384 cores for eight GPUs, a high ratio of host "
-                "cores to GPUs, which matters for workloads where data "
-                "preparation on the CPU would otherwise leave the GPUs "
-                "waiting. The same eight-GPU board with Intel hosts is the "
-                "XE9680L, the liquid-cooled sibling of the XE9680 twin."
+            description=L(
+                standard=(
+                    "The second EPYC 9005, also under a cold plate. Two sockets "
+                    "give up to 384 cores for eight GPUs, a high ratio of host "
+                    "cores to GPUs, which matters for workloads where data "
+                    "preparation on the CPU would otherwise leave the GPUs "
+                    "waiting. The same eight-GPU board with Intel hosts is the "
+                    "XE9680L, the liquid-cooled sibling of the XE9680 twin."
+                ),
+                novice=(
+                    "The second processor, also under a cold plate. With "
+                    "two processors the server has up to 384 cores to "
+                    "serve eight GPUs. That is a lot of ordinary computing "
+                    "power for each GPU. It matters for jobs where the "
+                    "data has to be prepared on the processors first. If "
+                    "the processors cannot keep up, the GPUs sit and wait. "
+                    "Dell also sells the same eight-GPU board with Intel "
+                    "processors in place of AMD. That server is the "
+                    "XE9680L, the liquid-cooled relative of the XE9680, "
+                    "which has its own twin in this repo."
+                ),
+                expert=(
+                    "Second EPYC 9005, cold-plated. Up to 384 host cores "
+                    "for eight GPUs, a high ratio for CPU-bound data "
+                    "preparation. The Intel-hosted equivalent is the "
+                    "XE9680L, liquid-cooled sibling of the XE9680 twin."
+                ),
             ),
         ),
         *[_gpu(i) for i in range(1, 9)],
         ServerRegion(
             id="nvswitch", kind="nvswitch", label="NVLink switches",
             x=57, y=21, w=5, h=32,
-            description=(
-                "The NVLink switch chips on the HGX baseboard. NVLink is "
-                "NVIDIA's GPU-to-GPU interconnect, and these switches join "
-                "the eight GPUs into one domain in which any GPU can read "
-                "another's memory directly. As in the XE9680 twin, that "
-                "domain stops at eight: past the chassis, traffic leaves "
-                "through the NICs. Dell's technical guide gives the NVLink "
-                "switch its own cold-plate loop, so this strip is inside "
-                "the liquid box."
+            description=L(
+                standard=(
+                    "The NVLink switch chips on the HGX baseboard. NVLink is "
+                    "NVIDIA's GPU-to-GPU interconnect, and these switches join "
+                    "the eight GPUs into one domain in which any GPU can read "
+                    "another's memory directly. As in the XE9680 twin, that "
+                    "domain stops at eight: past the chassis, traffic leaves "
+                    "through the NICs. Dell's technical guide gives the NVLink "
+                    "switch its own cold-plate loop, so this strip is inside "
+                    "the liquid box."
+                ),
+                novice=(
+                    "The chips that link the GPUs to each other. NVLink is "
+                    "NVIDIA's own very fast connection between GPUs. These "
+                    "switch chips, which sit on the GPU board, join all "
+                    "eight GPUs into one group, and inside the group any "
+                    "GPU can read another's memory directly. The group "
+                    "ends at eight, as it does in the XE9680 twin. To "
+                    "reach a GPU in another server, data has to leave "
+                    "through the network cards. Dell's technical guide "
+                    "gives these switch chips their own cold plate and "
+                    "their own liquid circuit, which is why this strip is "
+                    "drawn inside the liquid-cooled area."
+                ),
+                expert=(
+                    "NVLink switch chips on the HGX baseboard, joining "
+                    "eight GPUs into one domain with direct peer memory "
+                    "access. As in the XE9680 twin the domain stops at "
+                    "eight; beyond the chassis traffic uses the NICs. The "
+                    "guide gives the NVLink switch its own cold-plate "
+                    "loop."
+                ),
             ),
         ),
         ServerRegion(
             id="memory", kind="memory", label="24× DDR5 RDIMM",
             x=64, y=0, w=22, h=14,
-            description=(
-                "The host's memory: 24 DDR5 RDIMM slots, twelve per "
-                "processor, up to 3 TB. Dell's technical guide says all 24 "
-                "must be populated with the B200 board. In the real chassis "
-                "the modules flank the processors; they are drawn here, "
-                "outside the coolant bands, because they have no cold "
-                "plates. Memory is one of the reasons the server still has "
-                "fans."
+            description=L(
+                standard=(
+                    "The host's memory: 24 DDR5 RDIMM slots, twelve per "
+                    "processor, up to 3 TB. Dell's technical guide says all 24 "
+                    "must be populated with the B200 board. In the real chassis "
+                    "the modules flank the processors; they are drawn here, "
+                    "outside the coolant bands, because they have no cold "
+                    "plates. Memory is one of the reasons the server still has "
+                    "fans."
+                ),
+                novice=(
+                    "The memory the main processors work in. There are 24 "
+                    "slots, twelve for each processor, for a type of "
+                    "memory module called DDR5, and they can hold up to 3 "
+                    "TB in total. Dell's technical guide says every one of "
+                    "the 24 has to be filled when the server has the B200 "
+                    "GPU board. In the real machine the modules stand on "
+                    "either side of the processors. They are drawn here "
+                    "outside the two coolant bands for a reason: they have "
+                    "no cold plates. The memory is one of the reasons this "
+                    "server still needs fans."
+                ),
+                expert=(
+                    "24 DDR5 RDIMM slots, twelve per socket, up to 3 TB; "
+                    "the guide requires all 24 populated with the B200 "
+                    "board. Physically beside the CPUs, drawn outside the "
+                    "coolant bands because unplated. One reason the fans "
+                    "remain."
+                ),
             ),
         ),
         ServerRegion(
             id="vr-pcie", kind="board", label="Regulators + PCIe switches",
             x=64, y=16, w=22, h=14,
-            description=(
-                "The parts of the boards that no cold plate covers: the "
-                "voltage regulators that step power down for the GPUs and "
-                "processors, and the four PCIe switch chips that Dell's "
-                "technical guide puts in front of the twelve expansion "
-                "slots. A regulator feeding a 1,000 W GPU loses a few "
-                "percent as heat, and eight of them add up. In this twin's "
-                "illustrative ledger this region is the largest single "
-                "source of air heat after the power supplies."
+            description=L(
+                standard=(
+                    "The parts of the boards that no cold plate covers: the "
+                    "voltage regulators that step power down for the GPUs and "
+                    "processors, and the four PCIe switch chips that Dell's "
+                    "technical guide puts in front of the twelve expansion "
+                    "slots. A regulator feeding a 1,000 W GPU loses a few "
+                    "percent as heat, and eight of them add up. In this twin's "
+                    "illustrative ledger this region is the largest single "
+                    "source of air heat after the power supplies."
+                ),
+                novice=(
+                    "The parts of the circuit boards that no cold plate "
+                    "covers. There are two kinds. Voltage regulators turn "
+                    "the incoming electricity into the exact form the GPUs "
+                    "and processors need. And four switch chips, which "
+                    "Dell's technical guide places in front of the twelve "
+                    "slots for add-in cards, share out the connections to "
+                    "those slots. A regulator feeding a GPU of 1,000 watts "
+                    "loses a few percent of that power as heat. With eight "
+                    "GPUs that adds up. In this twin's count, which is "
+                    "illustrative, this area gives off more heat into the "
+                    "air than anything except the power supplies."
+                ),
+                expert=(
+                    "The unplated board areas: GPU and CPU voltage "
+                    "regulators and the four PCIe switch chips the guide "
+                    "puts ahead of the twelve slots. VR loss at a few "
+                    "percent of eight 1,000 W GPUs adds up; in this "
+                    "illustrative ledger it is the largest air-heat source "
+                    "after the PSUs."
+                ),
             ),
         ),
         ServerRegion(
             id="idrac", kind="management", label="iDRAC9",
             x=64, y=32, w=22, h=8,
-            description=(
-                "The iDRAC9 (integrated Dell Remote Access Controller), the "
-                "server's BMC (baseboard management controller): a small "
-                "always-on computer with its own network port that wakes on "
-                "standby power, sequences the power-on, runs the fans and "
-                "watches every temperature and leak sensor. This repo has a "
-                "whole twin about it."
+            description=L(
+                standard=(
+                    "The iDRAC9 (integrated Dell Remote Access Controller), the "
+                    "server's BMC (baseboard management controller): a small "
+                    "always-on computer with its own network port that wakes on "
+                    "standby power, sequences the power-on, runs the fans and "
+                    "watches every temperature and leak sensor. This repo has a "
+                    "whole twin about it."
+                ),
+                novice=(
+                    "A small computer inside the server that never "
+                    "switches off. Dell calls it the iDRAC9, short for "
+                    "integrated Dell Remote Access Controller, and the "
+                    "general name for such a part is a baseboard "
+                    "management controller. It has its own network "
+                    "connection. It starts up on a trickle of standby "
+                    "power, before the main server is on. It decides the "
+                    "order in which the server's parts are powered on, "
+                    "controls the fans, and watches every temperature "
+                    "sensor and every leak sensor. This repo has a whole "
+                    "twin about it."
+                ),
+                expert=(
+                    "iDRAC9, the BMC: always on with its own port, wakes "
+                    "on standby power, sequences power-on, runs the fans "
+                    "and monitors every temperature and leak sensor. See "
+                    "the iDRAC twin."
+                ),
             ),
         ),
         ServerRegion(
             id="psu-bank", kind="power", label="6× 3,000 W PSU",
             x=64, y=42, w=22, h=18,
-            description=(
-                "Six 3,000 W Titanium-rated power supplies (Dell's technical "
-                "guide). Unlike the XE9785L twin's node, which clips onto a "
-                "rack busbar, this server carries its own supplies and "
-                "plugs into ordinary rack power strips, which is part of "
-                "what fitting a standard 19-inch rack means. Five supplies "
-                "carry full performance with one spare; three and three "
-                "tolerates losing a whole feed but may throttle. A supply "
-                "that is 94 to 96% efficient turns the rest into heat, and "
-                "that heat leaves in air through the supplies' own fans."
+            description=L(
+                standard=(
+                    "Six 3,000 W Titanium-rated power supplies (Dell's technical "
+                    "guide). Unlike the XE9785L twin's node, which clips onto a "
+                    "rack busbar, this server carries its own supplies and "
+                    "plugs into ordinary rack power strips, which is part of "
+                    "what fitting a standard 19-inch rack means. Five supplies "
+                    "carry full performance with one spare; three and three "
+                    "tolerates losing a whole feed but may throttle. A supply "
+                    "that is 94 to 96% efficient turns the rest into heat, and "
+                    "that heat leaves in air through the supplies' own fans."
+                ),
+                novice=(
+                    "The server's six power supplies, each able to deliver "
+                    "3,000 watts and each with the top efficiency rating, "
+                    "called Titanium. These facts come from Dell's "
+                    "technical guide. This server carries its own power "
+                    "supplies and plugs into the ordinary power strips "
+                    "found in any rack. That is part of what it means for "
+                    "it to fit a standard rack, 19 inches wide. The "
+                    "XE9785L twin in this repo shows the other approach, "
+                    "where a server clips onto a metal power bar built "
+                    "into a special rack. The six supplies can be used in "
+                    "two ways. Five can run the server at full performance "
+                    "with one as a spare. Or three can be connected to "
+                    "each of two separate power feeds, so the server "
+                    "survives losing a whole feed, though it may have to "
+                    "slow down. A supply that is 94 to 96% efficient turns "
+                    "the remaining few percent into heat. That heat is "
+                    "blown out by the supplies' own fans."
+                ),
+                expert=(
+                    "Six 3,000 W Titanium PSUs (Dell's technical guide), "
+                    "in-chassis on standard rack PDUs, unlike the "
+                    "busbar-fed XE9785L node. 5+1 carries full "
+                    "performance; 3+3 survives a feed loss but may "
+                    "throttle. At 94 to 96% efficiency the loss leaves in "
+                    "air through the PSU fans."
+                ),
             ),
         ),
         *[_nic(i) for i in range(1, 9)],
         ServerRegion(
             id="extra-slots", kind="network", label="4 more slots",
             x=88, y=41, w=12, h=19,
-            description=(
-                "The other four of the twelve PCIe Gen5 x16 slots. Twelve "
-                "slots for eight GPUs is a figure Dell quotes often for "
-                "this server: after one NIC per GPU there are four left for "
-                "storage networking or DPUs (data processing units, NICs "
-                "with their own processors). How the twelve are split is "
-                "the buyer's choice; eight and four is this twin's reading. "
-                "These cards are air cooled like the NICs above them."
+            description=L(
+                standard=(
+                    "The other four of the twelve PCIe Gen5 x16 slots. Twelve "
+                    "slots for eight GPUs is a figure Dell quotes often for "
+                    "this server: after one NIC per GPU there are four left for "
+                    "storage networking or DPUs (data processing units, NICs "
+                    "with their own processors). How the twelve are split is "
+                    "the buyer's choice; eight and four is this twin's reading. "
+                    "These cards are air cooled like the NICs above them."
+                ),
+                novice=(
+                    "The remaining four of the server's twelve slots for "
+                    "add-in cards. Dell often points out that this server "
+                    "has twelve slots for eight GPUs. Give each GPU one "
+                    "network card and there are four slots left. They can "
+                    "hold cards that connect to storage, or DPUs. A DPU, "
+                    "or data processing unit, is a network card with a "
+                    "processor of its own. The buyer decides how to divide "
+                    "the twelve. Eight and four is how this twin reads it. "
+                    "These cards are cooled by air, like the network cards "
+                    "drawn above them."
+                ),
+                expert=(
+                    "The other four of twelve PCIe Gen5 x16 slots. After "
+                    "one NIC per GPU, four remain for storage networking "
+                    "or DPUs. The split is the buyer's; eight and four is "
+                    "this twin's reading. Air cooled."
+                ),
             ),
         ),
     ],

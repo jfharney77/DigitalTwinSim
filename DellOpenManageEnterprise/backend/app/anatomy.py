@@ -28,6 +28,8 @@ far side of the servers from everything that manages them.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import ConsoleAnatomy, ConsoleRegion, SourceLink, Stat
 
@@ -225,153 +227,338 @@ ANATOMY = ConsoleAnatomy(
         ConsoleRegion(
             id="catalog-online", kind="catalog", label="Dell online catalog",
             x=4, y=2, w=28, h=6,
-            description=(
-                "A catalog is the list of firmware and driver versions "
-                "available for each server model. This one is fetched from "
-                "Dell: in OpenManage Enterprise 4.8 the choices are the "
-                "Dell Enterprise Catalog and the Infrastructure Update "
-                "Catalog, refreshed manually or automatically on a daily "
-                "or weekly schedule. It is the least work and always "
-                "current. The price is that the desired state moves when "
-                "Dell publishes, not when you decide. Dell KB 000412381 "
-                "records a case from January 2026: catalog 26.01.05 "
-                "carried a Dell Connectivity Client component that "
-                "OpenManage Enterprise did not yet support and that "
-                "restarted servers although it was marked as needing no "
-                "reboot. Dell removed it in the next catalog and added "
-                "support in version 4.6.0. The trace in this twin does "
-                "not use this catalog."
+            description=L(
+                standard=(
+                    "A catalog is "
+                    + term("firmware catalog", "the list of firmware and driver versions available for each server model")
+                    + ". This one is fetched from Dell: in OpenManage "
+                      "Enterprise 4.8 the choices are the Dell Enterprise "
+                      "Catalog and the Infrastructure Update Catalog, "
+                      "refreshed manually or automatically on a daily or "
+                      "weekly schedule. It is the least work and always "
+                      "current. The price is that the desired state moves when "
+                      "Dell publishes, not when you decide. Dell KB 000412381 "
+                      "records a case from January 2026: catalog 26.01.05 "
+                      "carried a Dell Connectivity Client component that "
+                      "OpenManage Enterprise did not yet support and that "
+                      "restarted servers although it was marked as needing no "
+                      "reboot. Dell removed it in the next catalog and added "
+                      "support in version 4.6.0. The trace in this twin does "
+                      "not use this catalog."
+                ),
+                novice=(
+                    "A catalog is a list of the firmware and driver versions "
+                    "that exist for each model of server. This one comes "
+                    "straight from Dell, and the console can fetch it again by "
+                    "hand or automatically every day or every week. It is the "
+                    "least work, and it is always up to date. The price is "
+                    "that the versions your servers are measured against "
+                    "change when Dell publishes, and not when you decide. "
+                    "Dell's knowledge base records a case from January 2026. A "
+                    "catalog carried a component that the console did not yet "
+                    "support, and it restarted servers although it was marked "
+                    "as needing no restart. Dell removed it from the next "
+                    "catalog. The trace in this twin does not use this "
+                    "catalog."
+                ),
+                expert=(
+                    "Dell Enterprise Catalog or Infrastructure Update Catalog "
+                    "(OME 4.8), refreshed manually, daily or weekly. Desired "
+                    "state moves when Dell publishes. KB 000412381: catalog "
+                    "26.01.05 carried a Dell Connectivity Client component "
+                    "that rebooted servers marked no-reboot; removed in the "
+                    "next catalog, supported from 4.6.0. Not used by the "
+                    "trace."
+                ),
             ),
         ),
         ConsoleRegion(
             id="catalog-custom", kind="catalog", label="Custom repository",
             x=36, y=2, w=28, h=6,
-            description=(
-                "A catalog and its update packages kept on your own "
-                "network share (NFS, CIFS, HTTP or HTTPS) and added to the "
-                "console as a Network Path. It is built with Dell "
-                "Repository Manager, a separate free application in the "
-                "OpenManage family that assembles custom repositories of "
-                "Dell Update Packages and the catalog file describing "
-                "them. The versions in it are the ones you chose and "
-                "tested, and they change only when you rebuild it. It is "
-                "also the option for a site with no route to dell.com. "
-                "This is the catalog the trace chooses. Dell's guide notes "
-                "that for shares on Windows Server 2019 or later the "
-                "catalog must come from Repository Manager 3.3.2 or later."
+            description=L(
+                standard=(
+                    "A catalog and its update packages kept on your own "
+                    "network share (NFS, CIFS, HTTP or HTTPS) and added to the "
+                    "console as a Network Path. It is built with Dell "
+                    "Repository Manager, a separate free application in the "
+                    "OpenManage family that assembles custom repositories of "
+                    "Dell Update Packages and the catalog file describing "
+                    "them. The versions in it are the ones you chose and "
+                    "tested, and they change only when you rebuild it. It is "
+                    "also the option for a site with no route to dell.com. "
+                    "This is the catalog the trace chooses. Dell's guide notes "
+                    "that for shares on Windows Server 2019 or later the "
+                    "catalog must come from Repository Manager 3.3.2 or later."
+                ),
+                novice=(
+                    "A catalog of your own, kept with its update files on a "
+                    "file server inside your network. You build it with Dell "
+                    "Repository Manager, a separate free program from Dell "
+                    "that collects the update installers you choose and writes "
+                    "the list describing them. The versions in it are the ones "
+                    "you picked and tested, and they change only when you "
+                    "rebuild it. A site with no connection to Dell's website "
+                    "has to work this way. This is the catalog the trace uses."
+                ),
+                expert=(
+                    "Catalog and DUPs on an NFS, CIFS, HTTP or HTTPS share, "
+                    "added as a Network Path; built with Dell Repository "
+                    "Manager. Changes only on rebuild; the option for sites "
+                    "with no route to dell.com. The trace's catalog. For "
+                    "shares on Windows Server 2019 or later the catalog must "
+                    "come from Repository Manager 3.3.2 or later (Dell)."
+                ),
             ),
         ),
         ConsoleRegion(
             id="console", kind="console", label="OpenManage Enterprise console",
             x=4, y=11, w=92, h=6,
-            description=(
-                "The console itself: a virtual appliance with a web "
-                "interface and an API, not software installed on the "
-                "servers. Dell lists it for VMware ESXi, Microsoft "
-                "Hyper-V, KVM and other hypervisors, managing up to 8,000 "
-                "devices, or monitoring up to 25,000. It is drawn as one "
-                "band across all three groups because that is the claim: "
-                "one place holds the inventory of every server and one "
-                "declaration covers them all. It holds data about servers "
-                "and sends instructions to their iDRACs. It carries none "
-                "of their traffic, which is why it sits at the top of the "
-                "map and the workloads at the bottom. Installing and "
-                "using it needs no licence, according to Dell's support "
-                "article; some features described elsewhere on this map "
-                "do."
+            description=L(
+                standard=(
+                    "The console itself: a virtual appliance with a web "
+                    "interface and an API, not software installed on the "
+                    "servers. Dell lists it for VMware ESXi, Microsoft "
+                    "Hyper-V, KVM and other hypervisors, managing up to 8,000 "
+                    "devices, or monitoring up to 25,000. It is drawn as one "
+                    "band across all three groups because that is the claim: "
+                    "one place holds the inventory of every server and one "
+                    "declaration covers them all. It holds data about servers "
+                    "and sends instructions to their iDRACs. It carries none "
+                    "of their traffic, which is why it sits at the top of the "
+                    "map and the workloads at the bottom. Installing and "
+                    "using it needs no licence, according to Dell's support "
+                    "article; some features described elsewhere on this map "
+                    "do."
+                ),
+                novice=(
+                    "The console itself. It is a virtual appliance, a "
+                    "ready-made virtual machine with a web page to work in, "
+                    "and it is not installed on the servers it manages. The "
+                    "map draws it as one band across all three groups of "
+                    "servers because that is the point of it: one place knows "
+                    "what is in every server, and one statement covers them "
+                    "all. It holds information about servers and sends "
+                    "instructions to their iDRACs, the management computers on "
+                    "their motherboards. None of the servers' real work passes "
+                    "through it, which is why it is at the top of the map and "
+                    "the work is at the bottom. Dell's support article says it "
+                    "needs no licence to install and use. Some features "
+                    "described elsewhere on this map do need one."
+                ),
+                expert=(
+                    "A virtual appliance with a web UI and API, on ESXi, "
+                    "Hyper-V, KVM and other hypervisors (Dell): up to 8,000 "
+                    "managed devices, or 25,000 monitored. One inventory and "
+                    "one declaration across all groups. Control only: it "
+                    "carries no workload traffic. No licence to install or use "
+                    "(Dell); some features elsewhere on the map are licensed."
+                ),
             ),
         ),
         ConsoleRegion(
             id="inventory-svc", kind="inventory", label="Discovery + inventory",
             x=4, y=19, w=16, h=6,
-            description=(
-                "Two jobs that together make up what the console knows. "
-                "Discovery scans an address range with credentials and "
-                "onboards what it finds; for PowerEdge servers Dell lists "
-                "Redfish and WS-Man as the protocols to the iDRAC. "
-                "Inventory then reads each device's hardware and firmware "
-                "versions and stores them. The stored copy is what every "
-                "compliance report is computed from. It is a snapshot: "
-                "Dell KB 000510650 states that the console does not "
-                "continuously poll devices for firmware changes outside "
-                "scheduled or triggered inventory tasks. Inventory runs "
-                "on a schedule and on demand; Dell's guide does not state "
-                "a default interval on the pages this twin used, so none "
-                "is given here."
+            description=L(
+                standard=(
+                    "Two jobs that together make up what the console knows. "
+                    "Discovery scans an address range with credentials and "
+                    "onboards what it finds; for PowerEdge servers Dell lists "
+                    "Redfish and WS-Man as the protocols to the iDRAC. "
+                    "Inventory then reads each device's hardware and firmware "
+                    "versions and stores them. The stored copy is what every "
+                    "compliance report is computed from. It is a snapshot: "
+                    "Dell KB 000510650 states that the console does not "
+                    "continuously poll devices for firmware changes outside "
+                    "scheduled or triggered inventory tasks. Inventory runs "
+                    "on a schedule and on demand; Dell's guide does not state "
+                    "a default interval on the pages this twin used, so none "
+                    "is given here."
+                ),
+                novice=(
+                    "Two jobs that between them make up everything the console "
+                    "knows. Discovery tries a range of network addresses with "
+                    "a user name and password and adds the devices that "
+                    "answer. Inventory then reads what each device contains "
+                    "and which firmware versions it runs, and stores that. "
+                    "Every compliance report is worked out from the stored "
+                    "copy. The copy is like a photograph. Dell states that the "
+                    "console does not keep watching servers for firmware "
+                    "changes between inventories. Inventory is taken on a "
+                    "schedule and when someone asks for it. The pages this "
+                    "twin used give no default for how often, so none is given "
+                    "here."
+                ),
+                expert=(
+                    "Discovery onboards from an address range with credentials "
+                    "(Redfish and WS-Man to the iDRAC, per Dell). Inventory "
+                    "stores hardware and firmware versions, the basis of every "
+                    "report. A snapshot: no polling for firmware changes "
+                    "between inventory tasks (KB 000510650). Default interval "
+                    "not stated on the pages used."
+                ),
             ),
         ),
         ConsoleRegion(
             id="baseline-svc", kind="baseline", label="Firmware baseline",
             x=23, y=19, w=16, h=6,
-            description=(
-                "A baseline is a catalog bound to a set of devices or "
-                "groups, with a name. That is the whole object, and it is "
-                "the centre of this twin: desired state, declared once, "
-                "for many servers. It lives under Configuration > "
-                "Firmware/Driver Compliance. Creating one writes nothing "
-                "to any server; Dell's guide says non-compliant devices "
-                "are not updated automatically and should be updated in a "
-                "maintenance window. The dialog also offers an option to "
-                "select only components that need no reboot. A baseline "
-                "persists after the fleet reaches it, so the next "
-                "compliance check measures against the same declaration."
+            description=L(
+                standard=(
+                    "A baseline is "
+                    + term("firmware baseline", "a catalog bound to a set of devices or groups, with a name")
+                    + ". That is the whole object, and it is the centre of "
+                      "this twin: desired state, declared once, for many "
+                      "servers. It lives under Configuration > Firmware/Driver "
+                      "Compliance. Creating one writes nothing to any server; "
+                      "Dell's guide says non-compliant devices are not updated "
+                      "automatically and should be updated in a maintenance "
+                      "window. The dialog also offers an option to select only "
+                      "components that need no reboot. A baseline persists "
+                      "after the fleet reaches it, so the next compliance "
+                      "check measures against the same declaration."
+                ),
+                novice=(
+                    "A baseline is a catalog tied to a set of servers or "
+                    "groups and given a name. Nothing more. It is the centre "
+                    "of this twin: what the servers should be running, stated "
+                    "once, for many of them. Making a baseline changes nothing "
+                    "on any server. Dell's guide says servers that do not "
+                    "match are not updated automatically and should be updated "
+                    "in a maintenance window. The baseline remains after every "
+                    "server matches it, so the next check measures against the "
+                    "same statement."
+                ),
+                expert=(
+                    "A named catalog bound to devices or groups, under "
+                    "Configuration > Firmware/Driver Compliance. Declared "
+                    "desired state; creating it writes nothing (Dell: "
+                    "non-compliant devices are not updated automatically). "
+                    "Offers a no-reboot-components option. Persists as the "
+                    "reference after convergence."
+                ),
             ),
         ),
         ConsoleRegion(
             id="report-svc", kind="report", label="Compliance report",
             x=42, y=19, w=16, h=6,
-            description=(
-                "Check Compliance compares the stored inventory with the "
-                "baseline; View Report shows the result. Each row is one "
-                "component on one device with its current version, the "
-                "baseline version, a status and a Reboot Required value. "
-                "The statuses in Dell's guide are OK, Upgrade, Critical "
-                "(behind, and the update is rated Recommended or Urgent), "
-                "Warning (behind, rated Optional), Downgrade (ahead of the "
-                "baseline) and Unknown. Reboot Required reads Yes, If "
-                "Needed or No. A baseline takes the status of its least "
-                "compliant device. The report is drawn left of the job "
-                "engine because it comes first: Make Compliant is a "
-                "button on this report."
+            description=L(
+                standard=(
+                    "Check Compliance compares the stored inventory with the "
+                    "baseline; View Report shows the result. Each row is one "
+                    "component on one device with its current version, the "
+                    "baseline version, a status and a Reboot Required value. "
+                    "The statuses in Dell's guide are OK, Upgrade, Critical "
+                    "(behind, and the update is rated Recommended or Urgent), "
+                    "Warning (behind, rated Optional), Downgrade (ahead of the "
+                    "baseline) and Unknown. Reboot Required reads Yes, If "
+                    "Needed or No. A baseline takes the status of its least "
+                    "compliant device. The report is drawn left of the job "
+                    "engine because it comes first: Make Compliant is a "
+                    "button on this report."
+                ),
+                novice=(
+                    "The compliance check sets the console's stored record of "
+                    "each server beside the baseline, and the report shows the "
+                    "result. Each line is one part of one server. It gives the "
+                    "version the part runs now, the version the baseline "
+                    "wants, a status, and whether installing the update would "
+                    "restart the server. A baseline as a whole takes the "
+                    "status of its worst server. The report is drawn to the "
+                    "left of the update jobs because it comes first. The "
+                    "button that starts an update, Make Compliant, is on this "
+                    "report."
+                ),
+                expert=(
+                    "Check Compliance compares stored inventory to the "
+                    "baseline; View Report lists, per component per device, "
+                    "current version, baseline version, status (OK, Upgrade, "
+                    "Critical, Warning, Downgrade, Unknown) and Reboot "
+                    "Required (Yes, If Needed, No). A baseline takes its least "
+                    "compliant device's status. Make Compliant starts here."
+                ),
             ),
         ),
         ConsoleRegion(
             id="jobs-svc", kind="jobs", label="Update jobs",
             x=61, y=19, w=16, h=6,
-            description=(
-                "Make Compliant creates an update job. It can run now or "
-                "be scheduled, and for servers it asks one more question. "
-                "Reboot server immediately restarts the host as part of "
-                "the job, with a choice of graceful reboot, forced "
-                "shutdown or power cycle. Stage for next server reboot "
-                "delivers the update and leaves it to take effect "
-                "whenever the host next restarts. Options to reset the "
-                "iDRAC and to clear its job queue first are offered too. "
-                "Dell's guide allows one update task per target at a time "
-                "and notes that the console reboots the target server "
-                "even if the job fails in iDRAC. Staging is what lets the "
-                "restart happen at a time people chose, and it is why "
-                "unplanned reboots stay at zero in this trace."
+            description=L(
+                standard=(
+                    "Make Compliant creates an update job. It can run now or "
+                    "be scheduled, and for servers it asks one more question. "
+                    "Reboot server immediately restarts the host as part of "
+                    "the job, with a choice of graceful reboot, forced "
+                    "shutdown or power cycle. Stage for next server reboot "
+                    "delivers the update and leaves it to take effect "
+                    "whenever the host next restarts. Options to reset the "
+                    "iDRAC and to clear its job queue first are offered too. "
+                    "Dell's guide allows one update task per target at a time "
+                    "and notes that the console reboots the target server "
+                    "even if the job fails in iDRAC. Staging is what lets the "
+                    "restart happen at a time people chose, and it is why "
+                    "unplanned reboots stay at zero in this trace."
+                ),
+                novice=(
+                    "Pressing Make Compliant creates an update job. The job "
+                    "can run now or at a time you set. For servers it asks one "
+                    "more thing. One choice restarts the server as part of the "
+                    "job. The other, staging, delivers the update and leaves "
+                    "it waiting until the server next restarts, whenever that "
+                    "is. Dell's guide allows one update job for a server at a "
+                    "time, and notes that the console restarts the server even "
+                    "if the job fails in the iDRAC. Staging is what lets the "
+                    "restart happen at a time people chose. It is why this "
+                    "trace has no unplanned restarts."
+                ),
+                expert=(
+                    "Make Compliant creates the job, now or scheduled. Reboot "
+                    "server immediately (graceful, forced shutdown or power "
+                    "cycle) or Stage for next server reboot. Optional iDRAC "
+                    "reset and job-queue clear. One update task per target; "
+                    "the console reboots the target even if the iDRAC job "
+                    "fails (Dell). Staging keeps unplanned reboots at zero in "
+                    "the trace."
+                ),
             ),
         ),
         ConsoleRegion(
             id="config-svc", kind="config", label="Config compliance",
             x=80, y=19, w=16, h=6,
-            description=(
-                "The same idea applied to settings. A compliance template "
-                "defines the desired configuration (BIOS, iDRAC and other "
-                "attributes), taken from a deployment template, a "
-                "reference server or an import. A configuration "
-                "compliance baseline ties it to devices, and the console "
-                "reports each as Compliant, Not compliant or Compliance "
-                "Incomplete. Remediation can be staged to the next "
-                "reboot. Dell's guide says servers need an "
-                "Enterprise-level licence for this, and Dell's support "
-                "article places configuration and drift detection under "
-                "the OpenManage Enterprise Advanced licence. The trace in "
-                "this twin follows a firmware baseline and never lights "
-                "this block; it is here because drift in settings is the "
-                "other half of the same problem."
+            description=L(
+                standard=(
+                    "The same idea applied to settings. A compliance template "
+                    "defines the desired configuration (BIOS, iDRAC and other "
+                    "attributes), taken from a deployment template, a "
+                    "reference server or an import. A configuration "
+                    "compliance baseline ties it to devices, and the console "
+                    "reports each as Compliant, Not compliant or Compliance "
+                    "Incomplete. Remediation can be staged to the next "
+                    "reboot. Dell's guide says servers need an "
+                    "Enterprise-level licence for this, and Dell's support "
+                    "article places configuration and drift detection under "
+                    "the OpenManage Enterprise Advanced licence. The trace in "
+                    "this twin follows a firmware baseline and never lights "
+                    "this block; it is here because drift in settings is the "
+                    "other half of the same problem."
+                ),
+                novice=(
+                    "The same idea used for settings. A compliance template "
+                    "lists the settings a server should have, and it can be "
+                    "copied from a server that is set up correctly. Tie it to "
+                    "a set of servers, and the console reports which ones "
+                    "match. The fix can be held until the server's next "
+                    "restart. This feature needs a licence. The trace in this "
+                    "twin follows a firmware baseline and never lights this "
+                    "block. It is on the map because settings that drift are "
+                    "the other half of the same problem."
+                ),
+                expert=(
+                    "A compliance template (BIOS, iDRAC and other attributes, "
+                    "from a deployment template, reference server or import) "
+                    "bound to devices as a configuration baseline: Compliant, "
+                    "Not compliant, Compliance Incomplete. Remediation can "
+                    "stage to the next reboot. Licensed: Enterprise-level per "
+                    "Dell's guide, Advanced per its support article. Never lit "
+                    "by the trace."
+                ),
             ),
         ),
         _idrac("web", 0, "web-1"),

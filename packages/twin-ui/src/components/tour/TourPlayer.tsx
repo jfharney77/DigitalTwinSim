@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { makeRegionLook, useCameraTween, useReducedMotion } from "./motion";
 import { silence, speak, speechSupported } from "./narration";
+import { holdsForQuestion, questionOf, spokenAnswer, spokenQuestion } from "./question";
+import { TourQuestionPanel } from "./TourQuestionPanel";
 import type { CameraBox, Tour, TourRegion, TourStage } from "./types";
 import "./tour.css";
 
@@ -47,14 +49,16 @@ export interface TourPlayerProps {
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
 const CAMERA_MS = 1100;
 
-function isTyping(target: EventTarget | null): boolean {
+/** Whether the focused element wants this key for itself. A form field takes
+ * every key. A button takes only Space (its own activation): the arrows must
+ * keep moving between beats after the reader clicks Play or Next, which
+ * leaves that button focused. */
+function isTyping(target: EventTarget | null, key: string): boolean {
   const el = target as HTMLElement | null;
   if (!el) return false;
   const tag = el.tagName;
-  return (
-    tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON" ||
-    el.isContentEditable
-  );
+  if (tag === "BUTTON") return key === " ";
+  return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el.isContentEditable;
 }
 
 export function TourPlayer({
@@ -84,6 +88,13 @@ export function TourPlayer({
   const [freeView, setFreeView] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
   const [captionOver, setCaptionOver] = useState(false);
+  // Questions (spec 29). `answers` holds the choice committed on each step,
+  // `skipped` the questions waved past; `waiting` is true while playback is
+  // stopped at the end of a step for its question. None of it touches the
+  // timeline: a tour's length is its steps' durations and nothing else.
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set());
+  const [waiting, setWaiting] = useState(false);
 
   // The rAF loop reads these without re-subscribing every frame.
   const pos = useRef({ index, elapsed });
@@ -95,6 +106,12 @@ export function TourPlayer({
   speedRef.current = speed;
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+  const skippedRef = useRef(skipped);
+  skippedRef.current = skipped;
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
 
   const step = steps[Math.min(index, steps.length - 1)];
   const offsets = useMemo(() => {
@@ -110,6 +127,13 @@ export function TourPlayer({
   const goTo = useCallback((i: number, at = 0) => {
     const n = stepsRef.current.length;
     const next = Math.max(0, Math.min(n - 1, i));
+    if (waitingRef.current) {
+      // Leaving a question the tour stopped for. Moving on picks playback up
+      // again, as it was before the question; moving back stays paused.
+      waitingRef.current = false;
+      setWaiting(false);
+      if (next > pos.current.index) setPlaying(true);
+    }
     pos.current = { index: next, elapsed: at };
     hold.current = 0;
     setIndex(next);
@@ -135,6 +159,15 @@ export function TourPlayer({
           // one extra step-length, so a voice that never reports "done"
           // cannot stall the tour.
           e = cur.durationMs;
+        } else if (holdsForQuestion(cur, answersRef.current, skippedRef.current)) {
+          // The beat is told; now ask. The clock stops here, at the end of
+          // the step, so thinking time adds nothing to the tour's position.
+          pos.current = { index: p.index, elapsed: cur.durationMs };
+          setElapsed(cur.durationMs);
+          waitingRef.current = true;
+          setWaiting(true);
+          setPlaying(false);
+          return;
         } else if (p.index < all.length - 1) {
           goTo(p.index + 1, 0);
           frame = requestAnimationFrame(tick);
@@ -167,6 +200,26 @@ export function TourPlayer({
     return cancel;
   }, [playing, muted, step.script, index]);
 
+  // The question is read out when the tour stops for it, and the explanation
+  // once, right after the reader commits. Before that the explanation is
+  // handed to nothing: not the page, not the narrator.
+  const question = questionOf(step);
+  const answer = answers[step.id];
+  const justAnswered = useRef<string | null>(null);
+  useEffect(() => {
+    if (muted || !question || !speechSupported()) return;
+    if (answer !== undefined) {
+      if (justAnswered.current !== step.id) return; // answered on an earlier visit
+      return speak(spokenAnswer(question, answer), speedRef.current, () => {});
+    }
+    if (!waiting) return;
+    return speak(spokenQuestion(question), speedRef.current, () => {});
+  }, [waiting, muted, question, answer, step.id]);
+
+  useEffect(() => () => {
+    justAnswered.current = null; // leaving the step: do not say it again on return
+  }, [step.id]);
+
   useEffect(() => () => silence(), []);
 
   // --- drive the host's trace cursor, report the step ----------------------
@@ -185,14 +238,43 @@ export function TourPlayer({
     setTakenOver(true);
   }, []);
 
+  const skipQuestion = useCallback((stepId: string) => {
+    if (skippedRef.current.has(stepId)) return;
+    const next = new Set(skippedRef.current);
+    next.add(stepId);
+    skippedRef.current = next;
+    setSkipped(next);
+  }, []);
+
   const resume = useCallback(() => {
     setTakenOver(false);
     setFreeView(false);
     const p = pos.current;
     const all = stepsRef.current;
+    // Play, pressed while a question waits, is one more way to skip it.
+    if (waitingRef.current) {
+      skipQuestion(all[p.index].id);
+      waitingRef.current = false;
+      setWaiting(false);
+    }
     if (p.index === all.length - 1 && p.elapsed >= all[p.index].durationMs) goTo(0, 0);
     setPlaying(true);
-  }, [goTo]);
+  }, [goTo, skipQuestion]);
+
+  const answerQuestion = (choice: number) => {
+    if (!question || answersRef.current[step.id] !== undefined) return;
+    const next = { ...answersRef.current, [step.id]: choice };
+    answersRef.current = next;
+    justAnswered.current = step.id;
+    setAnswers(next);
+  };
+  const playRef = useRef<HTMLButtonElement>(null);
+  const leaveQuestion = (skip: boolean) => {
+    if (skip) skipQuestion(step.id);
+    silence();
+    playRef.current?.focus(); // the panel is about to leave the page
+    goTo(pos.current.index + 1);
+  };
 
   const togglePlay = useCallback(() => {
     if (playing) setPlaying(false);
@@ -210,7 +292,7 @@ export function TourPlayer({
   // --- keyboard ---------------------------------------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target, e.key)) return;
       if (e.key === " ") {
         e.preventDefault();
         togglePlay();
@@ -247,6 +329,8 @@ export function TourPlayer({
 
   const photo = step.photoId ? tour.photos.find((p) => p.id === step.photoId) ?? null : null;
   const position = offsets.starts[index] + Math.min(elapsed, step.durationMs);
+  // While the beat is still being told the question stays out of sight.
+  const asking = question !== null && (!playing || answer !== undefined || elapsed >= step.durationMs);
   const finished = !playing && index === steps.length - 1 && elapsed >= step.durationMs;
 
   const seek = (ms: number) => {
@@ -281,6 +365,19 @@ export function TourPlayer({
         </div>
         {!captionOver && caption}
 
+        {asking && question && (
+          <TourQuestionPanel
+            key={step.id}
+            question={question}
+            answer={answer}
+            waiting={waiting}
+            canContinue={index < steps.length - 1}
+            onAnswer={answerQuestion}
+            onSkip={() => leaveQuestion(true)}
+            onContinue={() => leaveQuestion(false)}
+          />
+        )}
+
         {takenOver && (
           <div className="tour-takeover" role="status">
             <span>The tour is paused so you can look around.</span>
@@ -296,7 +393,7 @@ export function TourPlayer({
             <button onClick={() => goTo(index - 1)} disabled={index === 0}>
               Previous
             </button>
-            <button className="primary" onClick={togglePlay}>
+            <button ref={playRef} className="primary" onClick={togglePlay}>
               {playing ? "Pause" : finished ? "Replay" : "Play"}
             </button>
             <button onClick={() => goTo(index + 1)} disabled={index === steps.length - 1}>

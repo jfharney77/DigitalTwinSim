@@ -30,7 +30,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -291,6 +293,94 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
             layer_reveal=_PARTS,
             trace_cursor=5,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The long job is still running, and the machine is using "
+                        "70 watts of the 90 its power adapter can supply. Now some "
+                        "devices are plugged into the USB ports, and they take 15 "
+                        "watts to run. Where do you think those 15 watts come from?"
+                    ),
+                    standard=(
+                        "The sustained job is drawing 70 W of the adapter's 90 W. "
+                        "Bus-powered USB devices now take 15 W from the ports. "
+                        "Where does that 15 W come from?"
+                    ),
+                    expert=(
+                        "Sustained at 70 of 90 W; add 15 W of bus-powered USB "
+                        "load. Source?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "From a separate supply for the USB ports. The adapter's "
+                            "90 watts are only for the parts inside the box"
+                        ),
+                        standard=(
+                            "From the ports' own supply, separate from the adapter's "
+                            "90 W"
+                        ),
+                        expert=(
+                            "Separate port budget"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "From the same adapter as everything else. The total goes "
+                            "up to 85 watts of the 90 available"
+                        ),
+                        standard=(
+                            "From the same adapter: the ledger rises to 85 W of 90 W"
+                        ),
+                        expert=(
+                            "Same adapter: 85 of 90 W"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "From the processor's share. The machine slows the "
+                            "processor down by 15 watts to make room for the devices"
+                        ),
+                        standard=(
+                            "From the processor's share: the package is cut by 15 W to "
+                            "make room"
+                        ),
+                        expert=(
+                            "Package cut 15 W"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "A USB port is also a small power outlet, and what it "
+                        "gives out comes from the adapter, just like the power for "
+                        "the parts inside. The total rises to 85 watts against the "
+                        "adapter's 90, which leaves 5 watts spare, so nothing is "
+                        "over budget. The processor keeps its 52 watts. The 15 "
+                        "watts are used up in the devices outside the box, so the "
+                        "heat inside the case is still 70 watts. The wattages are "
+                        "illustrative. The 90 watt rating is sourced."
+                    ),
+                    standard=(
+                        "The ports share the adapter's budget. "
+                        "A port is a power outlet, and what it delivers is drawn "
+                        "from the adapter like any internal load. The ledger reads "
+                        "package 52, memory 5, storage 5, platform 8 and ports 15: "
+                        "85 W against a 90 W rating, with 5 W of headroom and "
+                        "over-budget watts at zero. The 15 W is dissipated outside "
+                        "the box, so chassis heat is 70 W. The rating is sourced; "
+                        "the watts are illustrative."
+                    ),
+                    expert=(
+                        "Ports draw from the adapter: 52 + 5 + 5 + 8 + 15 = 85 of "
+                        "90 W, headroom 5 W, overBudgetWatts 0. Chassis heat 70 W. "
+                        "Watts illustrative."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

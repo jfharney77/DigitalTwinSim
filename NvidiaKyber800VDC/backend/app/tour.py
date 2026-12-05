@@ -27,6 +27,8 @@ model, so ``PathAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -325,6 +327,99 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             layer_reveal=_LOAD,
             trace_cursor=6,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Next the rack goes to full power, one megawatt. "
+                        "The metal bar that feeds it runs at 800 volts. "
+                        "Today's racks run their bar at 54 volts. For the "
+                        "same megawatt, how much more current do you "
+                        "think the 54 volt bar would have to carry?"
+                    ),
+                    standard=(
+                        "Full load is next: one megawatt on the 800 volt "
+                        "busbar. How much more current would the same "
+                        "megawatt need on a 54 volt busbar?"
+                    ),
+                    expert=(
+                        "1 MW: busbar current at 54 V relative to 800 V?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "About the same. The rack uses a megawatt "
+                            "either way, so the current in the bar is the "
+                            "same too"
+                        ),
+                        standard=(
+                            "About the same: the load is a megawatt "
+                            "either way, so the busbar current does not "
+                            "change"
+                        ),
+                        expert=(
+                            "Unchanged; same load"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "About fifteen times as much. The 800 volt "
+                            "bar carries 1,250 amps, and at 54 volts the "
+                            "same megawatt needs about 18,519 amps"
+                        ),
+                        standard=(
+                            "About fifteen times as much: 1,250 amps at "
+                            "800 volts against about 18,519 amps at 54"
+                        ),
+                        expert=(
+                            "About 15 times: 1,250 A against 18,519 A"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Sixty-four times as much, the same number "
+                            "the converter beside the chips divides the "
+                            "voltage by"
+                        ),
+                        standard=(
+                            "Sixty-four times as much, the ratio of the "
+                            "converter beside the chips"
+                        ),
+                        expert=(
+                            "64 times, the converter ratio"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Current is power divided by voltage. One "
+                        "megawatt at 800 volts is 1,250 amps. The same "
+                        "megawatt at 54 volts is about 18,519 amps, which "
+                        "is 800 divided by 54 times as much, close to "
+                        "fifteen. More current needs more copper in the "
+                        "same proportion. In this twin's example sizing, "
+                        "the 800 volt bar is about 15 kilograms of copper "
+                        "and the 54 volt bar about 221. The 64 belongs to "
+                        "the converter beside the chips, which works from "
+                        "800 volts down to 12."
+                    ),
+                    standard=(
+                        "Current is power over voltage. At 800 volts a "
+                        "megawatt is 1,250 amps. The same megawatt at 54 "
+                        "volts is about 18,519 amps, 800 over 54 times as "
+                        "much. At the same current density the copper "
+                        "scales with it: in this twin's illustrative "
+                        "sizing, about 15 kilograms against about 221."
+                    ),
+                    expert=(
+                        "I = P/V: 1,250 A at 800 V, about 18,519 A at 54 "
+                        "V, 800/54 times. Copper scales: about 15 kg "
+                        "against about 221 kg (illustrative)."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

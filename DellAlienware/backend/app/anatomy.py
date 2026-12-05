@@ -14,6 +14,8 @@ guardrails: favor a correct mental model over exact mm placement.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Anatomy, Photo, PhotoHotspot, Region, SourceLink, Stat
 
@@ -67,20 +69,65 @@ P_M18_INTERIOR = Photo(
 )
 
 _FAN_DESC = (
-    "One of the two main fans. High-blade-count blowers pull air through "
-    "the bottom intake, push it across the fin stacks at the heat-pipe "
-    "ends, and exhaust it out the rear and sides. Fan curves follow the "
-    "AWCC (Alienware Command Center) thermal mode — from 'Quiet' up to "
-    "'Full Speed', which pins them at 100%. The brief full-speed blip at "
-    "power-on is a documented self-test, not a fault."
+    L(
+        standard=(
+            "One of the two main fans. High-blade-count blowers pull air through "
+            "the bottom intake, push it across the fin stacks at the heat-pipe "
+            "ends, and exhaust it out the rear and sides. Fan curves follow the "
+            "AWCC (Alienware Command Center) thermal mode — from 'Quiet' up to "
+            "'Full Speed', which pins them at 100%. The brief full-speed blip at "
+            "power-on is a documented self-test, not a fault."
+        ),
+        novice=(
+            "One of the laptop's two main fans. Each has many small "
+            "blades. It draws cool air in through openings in the "
+            "underside, pushes it across a stack of thin metal fins "
+            "where the heat from the chips ends up, and blows the "
+            "warmed air out of the back and sides. How fast the fans "
+            "spin follows the cooling setting you choose in Alienware "
+            "Command Center (AWCC), Dell's control program. The "
+            "settings run from \"Quiet\" up to \"Full Speed\", which "
+            "holds the fans at 100% all the time. When you switch the "
+            "laptop on, the fans race to full speed for a moment. "
+            "Dell documents that as a self-test. It is not a fault."
+        ),
+        expert=(
+            "High-blade-count blower: bottom intake, across the fin "
+            "stacks at the heat-pipe ends, out the rear and sides. "
+            "Curves follow the AWCC thermal mode, 'Quiet' through "
+            "'Full Speed' (pinned at 100%). The power-on full-speed "
+            "blip is a documented self-test."
+        ),
+    )
 )
 
 _IO_DESC = (
-    "A side port cluster: USB-A, USB-C, and audio on the chassis edge, "
-    "wired back to the motherboard. Bus-powered peripherals hanging off "
-    "these ports count against the same adapter power budget as the CPU "
-    "and GPU — Dell's hybrid-power KB calls out 'gaming with USB devices "
-    "attached' as a load that can push total demand past the adapter."
+    L(
+        standard=(
+            "A side port cluster: USB-A, USB-C, and audio on the chassis edge, "
+            "wired back to the motherboard. Bus-powered peripherals hanging off "
+            "these ports count against the same adapter power budget as the CPU "
+            "and GPU — Dell's hybrid-power KB calls out 'gaming with USB devices "
+            "attached' as a load that can push total demand past the adapter."
+        ),
+        novice=(
+            "A group of sockets on the side of the laptop: the older "
+            "rectangular USB-A, the newer oval USB-C, and audio. They "
+            "are wired back to the main circuit board. Anything you "
+            "plug in that takes its power from the socket, such as an "
+            "external drive, draws on the same supply of adapter "
+            "power that the processor and graphics chip are sharing. "
+            "Dell's support article on hybrid power names \"gaming "
+            "with USB devices attached\" as a load that can push the "
+            "total above what the adapter can supply."
+        ),
+        expert=(
+            "Side port cluster: USB-A, USB-C, audio. Bus-powered "
+            "peripherals count against the same adapter budget as CPU "
+            "and GPU; Dell's hybrid-power KB cites 'gaming with USB "
+            "devices attached' as a load that can exceed the adapter."
+        ),
+    )
 )
 
 
@@ -113,14 +160,38 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="Vapor chamber · heat pipes",
             x=20, y=4, w=42, h=6,
             description=(
-                "The copper thermal assembly bridging the CPU and GPU dies "
-                "to both fans' fin stacks. On this class of machine it "
-                "combines heat pipes with a vapor chamber — a flat, sealed "
-                "plate in which a working fluid evaporates over the die and "
-                "condenses at the cool end, spreading heat far faster than "
-                "solid copper. Dell brands the stack 'Cryo-tech'; on the "
-                "highest trims a gallium-based liquid-metal compound "
-                "(Element 31) replaces conventional paste on the CPU die."
+                L(
+                    standard=(
+                        "The copper thermal assembly bridging the CPU and GPU dies "
+                        "to both fans' fin stacks. On this class of machine it "
+                        "combines heat pipes with a vapor chamber — "
+                        + term("vapor chamber", "a flat, sealed plate in which a working fluid evaporates over the die and condenses at the cool end, spreading heat far faster than solid copper")
+                        + ". Dell brands the stack 'Cryo-tech'; on the highest trims "
+                        "a gallium-based liquid-metal compound (Element 31) "
+                        "replaces conventional paste on the CPU die."
+                    ),
+                    novice=(
+                        "The copper part that carries heat away from the two "
+                        "hottest chips, the processor and the graphics chip, to "
+                        "the fins in front of both fans. It combines two things. "
+                        "Heat pipes are sealed copper tubes. A vapor chamber is a "
+                        "flat sealed plate with a little liquid inside. The "
+                        "liquid boils where the plate touches the hot chip, "
+                        "travels as vapor to the cooler end, and turns back into "
+                        "liquid there, giving up its heat. That moves heat far "
+                        "faster than a solid piece of copper could. Dell's name "
+                        "for the whole assembly is \"Cryo-tech\". On the most "
+                        "expensive versions the usual paste between the processor "
+                        "and the plate is replaced with a liquid metal based on "
+                        "gallium, which Dell calls Element 31."
+                    ),
+                    expert=(
+                        "Copper assembly bridging CPU and GPU dies to both fin "
+                        "stacks: heat pipes plus a vapor chamber. Branded "
+                        "'Cryo-tech'; top trims use a gallium-based liquid metal "
+                        "(Element 31) on the CPU die."
+                    ),
+                )
             ),
         ),
         Region(
@@ -129,12 +200,38 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="DC-in jack",
             x=74, y=2, w=6, h=5,
             description=(
-                "The rear power jack: a 7.4 mm outer / 5.1 mm inner coaxial "
-                "barrel carrying 19.5 V DC, plus a third center pin that is "
-                "a 1-Wire data line. Over that pin the laptop reads the "
-                "adapter's PSID (power supply ID) EEPROM to learn its "
-                "wattage before trusting it — a bent center pin is the "
-                "classic cause of BIOS reporting the adapter as 'Unknown'."
+                L(
+                    standard=(
+                        "The rear power jack: a 7.4 mm outer / 5.1 mm inner coaxial "
+                        "barrel carrying 19.5 V DC, plus a third center pin that is "
+                        "a 1-Wire data line. Over that pin the laptop reads the "
+                        "adapter's PSID (power supply ID) EEPROM to learn its "
+                        "wattage before trusting it — a bent center pin is the "
+                        "classic cause of BIOS reporting the adapter as 'Unknown'."
+                    ),
+                    novice=(
+                        "The socket on the back where the power adapter plugs in. "
+                        "The plug is a round barrel 7.4 mm across on the outside "
+                        "and 5.1 mm on the inside, and it brings in 19.5 volts of "
+                        "direct current. In the middle of the socket is a third "
+                        "contact, a thin pin, which carries data and not power. "
+                        "Through that pin the laptop reads "
+                        + term("PSID", "a small memory chip inside the adapter")
+                        + ", the PSID or power supply ID, to find out how many watts "
+                        "the adapter can supply. It does this before it relies on "
+                        "the adapter for anything. If the pin gets bent, the read "
+                        "fails, and the laptop's setup screen (BIOS) lists the "
+                        "adapter as \"Unknown\". That is the classic cause of that "
+                        "message."
+                    ),
+                    expert=(
+                        "7.4 mm / 5.1 mm coaxial barrel at 19.5 V DC plus a "
+                        "centre-pin 1-Wire line to the adapter's PSID EEPROM, "
+                        "read for wattage before the adapter is trusted. A bent "
+                        "centre pin is the classic cause of an 'Unknown' adapter "
+                        "in BIOS."
+                    ),
+                )
             ),
         ),
         Region(
@@ -143,14 +240,39 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="CPU",
             x=26, y=12, w=14, h=10,
             description=(
-                "The processor die, soldered to the motherboard under the "
-                "thermal assembly. It can burst far above its sustained "
-                "power, and package temperatures touching 99–100 °C under "
-                "load are documented as normal: Intel's thermal control "
-                "circuit trims a few hundred MHz at the limit rather than "
-                "shutting down. A 'TCC offset' slider in Alienware Command "
-                "Center can move that trigger up to 15 °C lower for a "
-                "cooler, slightly slower machine."
+                L(
+                    standard=(
+                        "The processor die, soldered to the motherboard under the "
+                        "thermal assembly. It can burst far above its sustained "
+                        "power, and package temperatures touching 99–100 °C under "
+                        "load are documented as normal: Intel's thermal control "
+                        "circuit trims a few hundred MHz at the limit rather than "
+                        "shutting down. A 'TCC offset' slider in Alienware Command "
+                        "Center can move that trigger up to 15 °C lower for a "
+                        "cooler, slightly slower machine."
+                    ),
+                    novice=(
+                        "The processor, the chip that runs the programs. It is "
+                        "soldered to the main circuit board and sits under the "
+                        "cooling assembly. For short periods it can use far more "
+                        "power than it can keep up for long. Under heavy work its "
+                        "temperature will touch 99 to 100 °C, and Dell documents "
+                        "that as normal. A protective circuit made by Intel, the "
+                        "chip's maker, slows the processor by a few hundred "
+                        "megahertz when it reaches the limit. It does not switch "
+                        "the laptop off. In Alienware Command Center there is a "
+                        "slider called \"TCC offset\" that lowers the temperature "
+                        "at which this slowing begins, by up to 15 °C. The result "
+                        "is a cooler machine that is slightly slower."
+                    ),
+                    expert=(
+                        "Soldered under the thermal assembly. Bursts far above "
+                        "sustained power; 99–100 °C package temperatures are "
+                        "documented as normal, with Intel's TCC trimming a few "
+                        "hundred MHz at the limit. The AWCC 'TCC offset' lowers "
+                        "the trigger by up to 15 °C."
+                    ),
+                )
             ),
         ),
         Region(
@@ -159,13 +281,36 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="GPU die",
             x=48, y=12, w=16, h=12,
             description=(
-                "The discrete GPU, soldered alongside the CPU and sharing "
-                "the same thermal assembly. Its power budget is the TGP "
-                "(total graphics power) — the sustained wattage the "
-                "platform lets it draw, 175 W here, which the GPU only "
-                "gets on AC with a recognized full-wattage adapter. On "
-                "battery or an 'Unknown' adapter the platform cuts this "
-                "limit sharply."
+                L(
+                    standard=(
+                        "The discrete GPU, soldered alongside the CPU and sharing "
+                        "the same thermal assembly. Its power budget is the TGP "
+                        "(total graphics power) — the sustained wattage the "
+                        "platform lets it draw, 175 W here, which the GPU only "
+                        "gets on AC with a recognized full-wattage adapter. On "
+                        "battery or an 'Unknown' adapter the platform cuts this "
+                        "limit sharply."
+                    ),
+                    novice=(
+                        "The graphics chip, which draws the picture in games and "
+                        "also does heavy calculation. It is a separate chip from "
+                        "the processor, soldered next to it and cooled by the "
+                        "same assembly. The amount of power it is allowed is "
+                        "called TGP, total graphics power. That is the number of "
+                        "watts the laptop lets it draw continuously, and here it "
+                        "is 175. The chip only gets that full allowance when the "
+                        "laptop is on mains power through an adapter it has "
+                        "recognized and that is large enough. On battery, or on "
+                        "an adapter the laptop lists as \"Unknown\", the allowance "
+                        "is cut sharply."
+                    ),
+                    expert=(
+                        "Discrete GPU soldered beside the CPU on the shared "
+                        "thermal assembly. TGP is 175 W, granted only on AC with "
+                        "a recognized full-wattage adapter; on battery or an "
+                        "'Unknown' adapter the platform cuts the limit sharply."
+                    ),
+                )
             ),
         ),
         Region(
@@ -174,11 +319,28 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label=f"{vram} VRAM",
             x=48, y=25, w=16, h=4,
             description=(
-                f"The GPU's dedicated graphics memory: {vram} packages "
-                "arranged around the GPU die to keep trace lengths short. "
-                "They share the GPU's thermal solution via pads to the "
-                "vapor-chamber plate, and their power draw is accounted "
-                "inside the GPU's TGP budget."
+                L(
+                    standard=(
+                        f"The GPU's dedicated graphics memory: {vram} packages "
+                        "arranged around the GPU die to keep trace lengths short. "
+                        "They share the GPU's thermal solution via pads to the "
+                        "vapor-chamber plate, and their power draw is accounted "
+                        "inside the GPU's TGP budget."
+                    ),
+                    novice=(
+                        f"The graphics chip's own memory, called VRAM. It is made of {vram} "
+                        "memory chips placed close around the graphics chip so that the "
+                        "wiring between them stays short. They have no cooler of their own. "
+                        "Soft heat-conducting pads press them against the same vapor-chamber "
+                        "plate that cools the graphics chip. The power they use is counted "
+                        "inside the graphics chip's allowance, the TGP (total graphics "
+                        "power), and is not an extra on top of it."
+                    ),
+                    expert=(
+                        f"{vram} packages around the GPU die for short traces, padded to the "
+                        "vapor-chamber plate. Their draw is inside the GPU's TGP budget."
+                    ),
+                )
             ),
         ),
         Region(
@@ -187,13 +349,36 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="Embedded controller",
             x=20, y=24, w=8, h=6,
             description=(
-                "The EC (embedded controller): a small always-on "
-                "microcontroller that runs even when the laptop is 'off', "
-                "drawing a few watts from battery or standby power. It "
-                "owns the power button, the keyboard, the fans, the "
-                "adapter PSID handshake, and the power-budget decision — "
-                "the whole plug-in sequence in this simulator is the EC's "
-                "state machine."
+                L(
+                    standard=(
+                        "The EC (embedded controller): a small always-on "
+                        "microcontroller that runs even when the laptop is 'off', "
+                        "drawing a few watts from battery or standby power. It "
+                        "owns the power button, the keyboard, the fans, the "
+                        "adapter PSID handshake, and the power-budget decision — "
+                        "the whole plug-in sequence in this simulator is the EC's "
+                        "state machine."
+                    ),
+                    novice=(
+                        "The embedded controller, or EC, is a tiny separate "
+                        "computer on the main board. It never switches off. It "
+                        "keeps running when the laptop looks \"off\", using a few "
+                        "watts from the battery or from the adapter. It looks "
+                        "after the power button, the keyboard and the fans. It "
+                        "also reads the adapter's identity chip (the PSID) and "
+                        "decides how much power each part of the laptop may have. "
+                        "Everything that happens in this simulator when you plug "
+                        "the adapter in is this one chip working through its list "
+                        "of steps in order."
+                    ),
+                    expert=(
+                        "Always-on microcontroller, a few watts from battery or "
+                        "standby power. Owns the power button, keyboard, fans, "
+                        "the PSID handshake and the power-budget decision; the "
+                        "plug-in sequence in this simulator is the EC's state "
+                        "machine."
+                    ),
+                )
             ),
         ),
         Region(
@@ -202,12 +387,33 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="Charger · power path",
             x=66, y=12, w=10, h=8,
             description=(
-                "The charging and power-path stage near the DC-in jack: "
-                "the circuitry that decides whether the system runs from "
-                "the adapter, the battery, or both at once (hybrid power), "
-                "and that steps 19.5 V down to the pack's charge voltage "
-                "through the precharge, constant-current, and constant-"
-                "voltage stages of a Li-ion charge cycle."
+                L(
+                    standard=(
+                        "The charging and power-path stage near the DC-in jack: "
+                        "the circuitry that decides whether the system runs from "
+                        "the adapter, the battery, or both at once (hybrid power), "
+                        "and that steps 19.5 V down to the pack's charge voltage "
+                        "through the precharge, constant-current, and constant-"
+                        "voltage stages of a Li-ion charge cycle."
+                    ),
+                    novice=(
+                        "The circuitry next to the power socket that directs the "
+                        "electricity. It decides, moment by moment, whether the "
+                        "laptop runs from the adapter, from the battery, or from "
+                        "both together, which Dell calls hybrid power. It also "
+                        "charges the battery. To do that it lowers the adapter's "
+                        "19.5 volts to the voltage the battery needs, and it "
+                        "works through the stages every lithium-ion battery is "
+                        "charged in: a gentle start called precharge, then a "
+                        "steady current, then a steady voltage as the battery "
+                        "fills."
+                    ),
+                    expert=(
+                        "Power-path stage beside DC-in: selects adapter, battery "
+                        "or both (hybrid power) and bucks 19.5 V to pack voltage "
+                        "through precharge, CC and CV."
+                    ),
+                )
             ),
         ),
         Region(
@@ -216,11 +422,32 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="SO-DIMM slots",
             x=30, y=25, w=14, h=8,
             description=(
-                "Two user-accessible SO-DIMM slots for DDR5 system memory "
-                "— one of the reasons the m-series chassis is thick where "
-                "thin-and-light designs solder RAM. Memory is checked "
-                "during POST; the power LED blinking a red/blue 2,3 code "
-                "means no memory was detected."
+                L(
+                    standard=(
+                        "Two user-accessible SO-DIMM slots for DDR5 system memory "
+                        "— one of the reasons the m-series chassis is thick where "
+                        "thin-and-light designs solder RAM. Memory is checked "
+                        "during POST; the power LED blinking a red/blue 2,3 code "
+                        "means no memory was detected."
+                    ),
+                    novice=(
+                        "Two sockets for the laptop's main memory, the DDR5 "
+                        "modules that programs use while they run. The modules "
+                        "are a small laptop size called SO-DIMM, and the owner "
+                        "can reach and change them. That is one reason this kind "
+                        "of laptop is thick. Thin, light laptops solder their "
+                        "memory to the board, where it cannot be replaced. The "
+                        "laptop tests its memory every time it starts, in a "
+                        "routine called POST. If the power light blinks in red "
+                        "and blue with the pattern Dell numbers 2,3, the test "
+                        "found no memory at all."
+                    ),
+                    expert=(
+                        "Two user-accessible DDR5 SO-DIMM slots, one reason the "
+                        "chassis is thick. Checked during POST; a red/blue 2,3 "
+                        "power-LED code means no memory detected."
+                    ),
+                )
             ),
         ),
         Region(
@@ -229,10 +456,29 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="M.2 SSD slots",
             x=66, y=22, w=10, h=8,
             description=(
-                "M.2 slots for NVMe SSDs, under thermal pads that sink "
-                "into the chassis. The OS loads from here during boot; "
-                "sustained transfers add a handful of watts to the system "
-                "power the adapter budget must cover."
+                L(
+                    standard=(
+                        "M.2 slots for NVMe SSDs, under thermal pads that sink "
+                        "into the chassis. The OS loads from here during boot; "
+                        "sustained transfers add a handful of watts to the system "
+                        "power the adapter budget must cover."
+                    ),
+                    novice=(
+                        "Sockets for the laptop's storage drives. They take "
+                        "solid-state drives in the small M.2 shape that use the "
+                        "fast NVMe connection. Soft heat-conducting pads sit on "
+                        "top and pass the drives' warmth into the laptop's body. "
+                        "The operating system is read from here each time the "
+                        "laptop starts. When a drive is busy copying for a long "
+                        "time it uses a few extra watts, and those watts come out "
+                        "of the same adapter supply as everything else."
+                    ),
+                    expert=(
+                        "M.2 NVMe slots under thermal pads sinking into the "
+                        "chassis. Boot device; sustained transfers add a handful "
+                        "of watts to the adapter budget."
+                    ),
+                )
             ),
         ),
         Region(
@@ -241,10 +487,28 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="Wi-Fi module",
             x=8, y=20, w=8, h=6,
             description=(
-                "The M.2 2230 wireless module (Wi-Fi + Bluetooth), with "
-                "antenna leads running up into the display lid. A "
-                "single-digit-watt consumer, but one that stays powered "
-                "in modern-standby sleep states."
+                L(
+                    standard=(
+                        "The M.2 2230 wireless module (Wi-Fi + Bluetooth), with "
+                        "antenna leads running up into the display lid. A "
+                        "single-digit-watt consumer, but one that stays powered "
+                        "in modern-standby sleep states."
+                    ),
+                    novice=(
+                        "The small card that provides Wi-Fi and Bluetooth. It is "
+                        "the short M.2 2230 size, and thin antenna wires run from "
+                        "it up into the lid behind the screen. It uses very "
+                        "little power, fewer than ten watts. It matters to the "
+                        "power story for one reason: it stays switched on while "
+                        "the laptop is in its modern sleep state, known as modern "
+                        "standby."
+                    ),
+                    expert=(
+                        "M.2 2230 Wi-Fi + Bluetooth, antenna leads into the lid. "
+                        "Single-digit watts, but powered through modern-standby "
+                        "sleep states."
+                    ),
+                )
             ),
         ),
         Region(
@@ -267,14 +531,40 @@ def _regions_18_inch(vram: str = "GDDR6") -> list[Region]:
             label="Battery · 6-cell Li-ion",
             x=14, y=42, w=72, h=18,
             description=(
-                "The 6-cell lithium-ion pack spanning the front of the "
-                "chassis, with its own battery management system. It is "
-                "not just a backup: under peak load the platform "
-                "deliberately discharges it in parallel with the AC "
-                "adapter (hybrid power), and its firmware enforces the "
-                "94–100% hold band, the precharge rules for a deeply "
-                "drained pack, and the under-voltage protection that "
-                "hard-stops everything if a weak adapter lets it run dry."
+                L(
+                    standard=(
+                        "The 6-cell lithium-ion pack spanning the front of the "
+                        "chassis, with its own battery management system. It is "
+                        "not just a backup: under peak load the platform "
+                        "deliberately discharges it in parallel with the AC "
+                        "adapter (hybrid power), and its firmware enforces the "
+                        "94–100% hold band, the precharge rules for a deeply "
+                        "drained pack, and the under-voltage protection that "
+                        "hard-stops everything if a weak adapter lets it run dry."
+                    ),
+                    novice=(
+                        "The battery, a lithium-ion pack of six cells that runs "
+                        "across the front of the laptop. It has its own small "
+                        "control circuit, called a battery management system. The "
+                        "battery is more than a reserve for when the mains is "
+                        "unplugged. When the laptop is working at its hardest, it "
+                        "deliberately draws on the battery and the adapter at the "
+                        "same time, which Dell calls hybrid power. The battery's "
+                        "own software also enforces three rules. Between 94% and "
+                        "100% full it is held where it is and not topped up. A "
+                        "battery that has been run very low is charged gently at "
+                        "first. And if a weak adapter lets the battery run "
+                        "completely flat, under-voltage protection cuts all power "
+                        "to protect the cells."
+                    ),
+                    expert=(
+                        "6-cell Li-ion pack with its own BMS. Discharged in "
+                        "parallel with AC under peak load (hybrid power). "
+                        "Firmware enforces the 94–100% hold band, precharge for a "
+                        "deeply drained pack and UVP hard-stop if a weak adapter "
+                        "runs it dry."
+                    ),
+                )
             ),
         ),
     ]

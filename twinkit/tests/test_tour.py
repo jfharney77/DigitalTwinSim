@@ -218,3 +218,30 @@ def test_the_shared_tour_module_is_itself_pure():
     import twinkit.tour
 
     assert_tour_invariants(_tour(_good()), MAP, TRACE, "the-idea", module=twinkit.tour)
+
+
+# --- questions (spec 29) ------------------------------------------------------
+
+def test_a_question_rides_on_the_wire_and_adds_no_time():
+    from twinkit.tour import Tour, TourChoice, TourQuestion, TourStep, total_duration_ms
+
+    def step(sid, question=None):
+        return TourStep(id=sid, title=sid, script="s", duration_ms=30_000,
+                        camera=CameraTarget(x=0, y=0, w=10, h=10), question=question)
+
+    q = TourQuestion(
+        prompt="Which?",
+        choices=[TourChoice(text="This", correct=True), TourChoice(text="That")],
+        explanation="Because.",
+    )
+    plain = Tour(id="t", title="t", intro="i", steps=[step("a"), step("b")])
+    asking = Tour(id="t", title="t", intro="i", steps=[step("a", q), step("b")])
+    assert total_duration_ms(asking) == total_duration_ms(plain) == 60_000
+    wire = asking.model_dump(by_alias=True)["steps"]
+    assert wire[0]["question"] == {
+        "prompt": "Which?",
+        "choices": [{"text": "This", "correct": True}, {"text": "That", "correct": False}],
+        "explanation": "Because.",
+    }
+    assert wire[1]["question"] is None
+    assert not [k for k in wire[0]["question"] if "ms" in k.lower() or "duration" in k.lower()]

@@ -14,6 +14,7 @@ migration.
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -26,30 +27,97 @@ USE_CASES: list[UseCase] = [
             "failover pause."
         ),
         narrative=[
-            "Database teams are not, on the whole, persuaded by peak "
-            "throughput figures. What they care about is the tail: the "
-            "slowest one percent of operations, and what happens to it "
-            "when something breaks. On a controller array, losing a "
-            "controller means a failover — paths renegotiated, I/O paused "
-            "for a period measured in seconds, and a set of applications "
-            "that each handle that pause differently and badly.",
-            "The relevant PowerFlex property is that there is nothing to "
-            "fail over to, because there was never anything in the middle. "
-            "A lost node removes its share of the throughput and nothing "
-            "else; clients simply stop addressing one server and keep "
-            "addressing the others, because a redundant copy of "
-            "everything the dead node held was already sitting on them. "
-            "The trace in this twin shows the shape: a dip to roughly "
-            "ninety percent, a rebuild running underneath live traffic, "
-            "and full protection restored without an administrator being "
-            "involved.",
-            "Two configuration choices carry most of the risk. Fault sets "
-            "must be declared, because scattering copies across nodes only "
-            "protects you if the nodes actually fail independently, and a "
-            "rack losing power will disabuse you of that assumption at the "
-            "worst moment. And the fabric must be sized for rebuild rather "
-            "than for steady state, since recovery speed is bounded by how "
-            "fast survivors can shuttle fragments between themselves.",
+            L(
+                standard=(
+                    "Database teams are not, on the whole, persuaded by peak "
+                    "throughput figures. What they care about is the tail: the "
+                    "slowest one percent of operations, and what happens to it "
+                    "when something breaks. On a controller array, losing a "
+                    "controller means a failover — paths renegotiated, I/O paused "
+                    "for a period measured in seconds, and a set of applications "
+                    "that each handle that pause differently and badly."
+                ),
+                novice=(
+                    "The people who run databases are seldom impressed by "
+                    "top-speed figures. What they watch is the slowest one "
+                    "request in every hundred, and what happens to it when "
+                    "something breaks. A traditional storage system has a "
+                    "controller at its centre that all data passes through. If "
+                    "that controller fails, the system switches to a spare. While "
+                    "it does, the connections are set up again and reading and "
+                    "writing stop for some seconds. Every application copes with "
+                    "that pause in its own way, and most cope badly."
+                ),
+                expert=(
+                    "Database teams judge the tail: the slowest one percent, "
+                    "especially during a failure. On a controller array a lost "
+                    "controller means failover, with paths renegotiated and I/O "
+                    "paused for seconds, handled differently and badly by each "
+                    "application."
+                ),
+            ),
+            L(
+                standard=(
+                    "The relevant PowerFlex property is that there is nothing to "
+                    "fail over to, because there was never anything in the middle. "
+                    "A lost node removes its share of the throughput and nothing "
+                    "else; clients simply stop addressing one server and keep "
+                    "addressing the others, because a redundant copy of "
+                    "everything the dead node held was already sitting on them. "
+                    "The trace in this twin shows the shape: a dip to roughly "
+                    "ninety percent, a rebuild running underneath live traffic, "
+                    "and full protection restored without an administrator being "
+                    "involved."
+                ),
+                novice=(
+                    "PowerFlex has nothing to switch over to, because there was "
+                    "never anything in the middle. When a server is lost, the "
+                    "pool loses that server's share of the speed and nothing "
+                    "more. The computers using the storage stop sending requests "
+                    "to the dead server and carry on with the others. They can, "
+                    "because a second copy of everything the dead server held was "
+                    "already on the others. The trace in this twin shows what "
+                    "that looks like. Speed dips to roughly ninety percent. The "
+                    "lost copies are made again while normal work carries on. "
+                    "Full protection returns without an administrator doing "
+                    "anything."
+                ),
+                expert=(
+                    "Nothing sits in the middle, so there is nothing to fail over "
+                    "to: a lost node removes its share of throughput and clients "
+                    "keep addressing the survivors, which already hold a copy. "
+                    "The trace shows a dip to roughly ninety percent, a rebuild "
+                    "under live traffic, and protection restored unattended."
+                ),
+            ),
+            L(
+                standard=(
+                    "Two configuration choices carry most of the risk. Fault sets "
+                    "must be declared, because scattering copies across nodes only "
+                    "protects you if the nodes actually fail independently, and a "
+                    "rack losing power will disabuse you of that assumption at the "
+                    "worst moment. And the fabric must be sized for rebuild rather "
+                    "than for steady state, since recovery speed is bounded by how "
+                    "fast survivors can shuttle fragments between themselves."
+                ),
+                novice=(
+                    "Two decisions made at setup carry most of the risk. The "
+                    "first is fault sets, which tell the software which servers "
+                    "would go down together. Spreading copies across servers only "
+                    "protects you if those servers fail separately, and a rack "
+                    "losing its power is how people find out that theirs do not. "
+                    "The second is the network. It should be sized for the repair "
+                    "that follows a failure, not for an ordinary day, because the "
+                    "pool can only recover as fast as the surviving servers can "
+                    "send pieces of data to each other."
+                ),
+                expert=(
+                    "Two choices carry the risk. Declare fault sets, since "
+                    "scattered copies protect only against independent failures. "
+                    "Size the fabric for rebuild, not steady state, since "
+                    "recovery is bounded by fragment transfer between survivors."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(
@@ -126,27 +194,87 @@ USE_CASES: list[UseCase] = [
             "are bought separately and added whenever they run short."
         ),
         narrative=[
-            "Platform teams have an awkward relationship with storage "
-            "arrays. An array is bought in a lump, sized against a guess "
-            "about three years from now, and expanded in increments that "
-            "have more to do with the vendor's shelf sizes than with what "
-            "anyone needs. Meanwhile the platform above it grows one node "
-            "at a time, continuously, in response to demand nobody "
-            "predicted.",
-            "A pool made of servers matches that rhythm because the "
-            "increment is a server. Need capacity: add a storage node and "
-            "let the pool rebalance onto it. Need compute: add an "
-            "application node, which costs no drives. There is no shelf "
-            "size, no forklift, and — because there is no controller "
-            "defining the system's shape — no upper bound imposed by a "
-            "component you bought at the start.",
-            "The mixed topology is worth taking seriously here rather than "
-            "treating as a curiosity. Estates arrive at inconsistency by "
-            "evolution: a few hyperconverged nodes bought for a project, a "
-            "block of dedicated storage nodes bought later, and a strong "
-            "wish not to run them as two systems. An architecture that "
-            "tolerates both in one pool turns what would have been a "
-            "migration into a configuration.",
+            L(
+                standard=(
+                    "Platform teams have an awkward relationship with storage "
+                    "arrays. An array is bought in a lump, sized against a guess "
+                    "about three years from now, and expanded in increments that "
+                    "have more to do with the vendor's shelf sizes than with what "
+                    "anyone needs. Meanwhile the platform above it grows one node "
+                    "at a time, continuously, in response to demand nobody "
+                    "predicted."
+                ),
+                novice=(
+                    "Teams that run platforms for other people's software have an "
+                    "awkward time with traditional storage systems. Such a system "
+                    "is bought in one large purchase, sized by guessing what will "
+                    "be needed three years from now. It is then enlarged in steps "
+                    "that match the sizes the maker happens to sell, not what "
+                    "anyone needs. Meanwhile the platform sitting on top of it "
+                    "grows one server at a time, all the time, to meet demand "
+                    "that nobody foresaw."
+                ),
+                expert=(
+                    "An array is bought in a lump against a three-year guess and "
+                    "expanded in vendor shelf sizes, while the platform above it "
+                    "grows a node at a time against unpredicted demand."
+                ),
+            ),
+            L(
+                standard=(
+                    "A pool made of servers matches that rhythm because the "
+                    "increment is a server. Need capacity: add a storage node and "
+                    "let the pool rebalance onto it. Need compute: add an "
+                    "application node, which costs no drives. There is no shelf "
+                    "size, no forklift, and — because there is no controller "
+                    "defining the system's shape — no upper bound imposed by a "
+                    "component you bought at the start."
+                ),
+                novice=(
+                    "A pool made of servers grows in the same way the platform "
+                    "does, because the unit you add is one server. If you need "
+                    "more storage, add a storage server and let the pool spread "
+                    "data onto it. If you need more computing power, add an "
+                    "application server, which needs no drives. There are no "
+                    "fixed step sizes and no day when everything has to be "
+                    "swapped at once. And because no controller sets the system's "
+                    "shape, nothing you bought at the start puts a ceiling on how "
+                    "far it can grow."
+                ),
+                expert=(
+                    "The increment is a server: a storage node plus a rebalance "
+                    "for capacity, a driveless application node for compute. No "
+                    "shelf size, no forklift and, with no controller, no ceiling "
+                    "set by an early purchase."
+                ),
+            ),
+            L(
+                standard=(
+                    "The mixed topology is worth taking seriously here rather than "
+                    "treating as a curiosity. Estates arrive at inconsistency by "
+                    "evolution: a few hyperconverged nodes bought for a project, a "
+                    "block of dedicated storage nodes bought later, and a strong "
+                    "wish not to run them as two systems. An architecture that "
+                    "tolerates both in one pool turns what would have been a "
+                    "migration into a configuration."
+                ),
+                novice=(
+                    "It is worth taking the mixed layout seriously here. "
+                    "Organisations end up with a mixture as time goes on. They "
+                    "buy a few servers that both run applications and hold "
+                    "storage for one project. Later they buy a group of "
+                    "storage-only servers. They would very much like not to run "
+                    "the two as separate systems. A design that accepts both "
+                    "kinds in one pool turns what would have been a job of moving "
+                    "data into a matter of changing settings."
+                ),
+                expert=(
+                    "Estates become mixed by evolution: some hyperconverged nodes "
+                    "for a project, dedicated storage nodes later, and no wish to "
+                    "run two systems. One pool that tolerates both turns a "
+                    "migration into a configuration."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(
@@ -226,28 +354,88 @@ USE_CASES: list[UseCase] = [
             "add the new generation, rebalance, retire the old."
         ),
         narrative=[
-            "Storage refreshes are among the least popular projects in "
-            "infrastructure. The old array and the new array coexist for "
-            "months, data is migrated volume by volume, every application "
-            "owner has to be persuaded to accept a maintenance window, and "
-            "the schedule slips because one team will not. The cost is "
-            "rarely the hardware; it is the coordination.",
-            "When the storage system is made of interchangeable servers, "
-            "the refresh stops being a migration and becomes an expansion "
-            "followed by a contraction. Add nodes of the new generation to "
-            "the existing pool. Let the software rebalance chunks onto "
-            "them — the same mechanism that handles a rebuild, doing the "
-            "same many-to-many work. Then tell it to remove the old nodes, "
-            "and it drains them the same way. Hosts keep running "
-            "throughout and never see a dropped path, because from a "
-            "client's point of view nothing happened except the map "
-            "changing.",
-            "This is the property that is hardest to appreciate from a "
-            "specification sheet and easiest to appreciate after living "
-            "through the alternative. It is also the clearest illustration "
-            "of what removing the controller actually bought: not "
-            "primarily speed, but the freedom for the system's shape to "
-            "change while it is running.",
+            L(
+                standard=(
+                    "Storage refreshes are among the least popular projects in "
+                    "infrastructure. The old array and the new array coexist for "
+                    "months, data is migrated volume by volume, every application "
+                    "owner has to be persuaded to accept a maintenance window, and "
+                    "the schedule slips because one team will not. The cost is "
+                    "rarely the hardware; it is the coordination."
+                ),
+                novice=(
+                    "Replacing old storage is one of the least welcome jobs in "
+                    "running computer systems. The old system and the new one sit "
+                    "side by side for months. Data is moved across one volume at "
+                    "a time. The owner of every application has to be talked into "
+                    "a planned shutdown, and the schedule slips because one team "
+                    "refuses. The hardware is rarely the expensive part. Getting "
+                    "everyone to agree is."
+                ),
+                expert=(
+                    "A storage refresh means months of coexistence, "
+                    "volume-by-volume migration and a maintenance window "
+                    "negotiated with every application owner. The cost is "
+                    "coordination, not hardware."
+                ),
+            ),
+            L(
+                standard=(
+                    "When the storage system is made of interchangeable servers, "
+                    "the refresh stops being a migration and becomes an expansion "
+                    "followed by a contraction. Add nodes of the new generation to "
+                    "the existing pool. Let the software rebalance chunks onto "
+                    "them — the same mechanism that handles a rebuild, doing the "
+                    "same many-to-many work. Then tell it to remove the old nodes, "
+                    "and it drains them the same way. Hosts keep running "
+                    "throughout and never see a dropped path, because from a "
+                    "client's point of view nothing happened except the map "
+                    "changing."
+                ),
+                novice=(
+                    "When the storage system is made of servers that are all "
+                    "alike, replacing it is no longer a move. It is a matter of "
+                    "growing the pool and then shrinking it. First add servers of "
+                    "the new generation to the pool you already have. The "
+                    "software spreads pieces of data onto them, using the same "
+                    "method it uses to repair itself after a failure, with every "
+                    "server sending to and receiving from every other. Then tell "
+                    "it to remove the old servers, and it empties them the same "
+                    "way. The computers using the storage keep running the whole "
+                    "time and never lose a connection. As far as they can tell, "
+                    "the only thing that changed was their map of where the data "
+                    "is."
+                ),
+                expert=(
+                    "The refresh becomes expansion then contraction: add "
+                    "new-generation nodes, rebalance with the same many-to-many "
+                    "machinery as a rebuild, then drain and remove the old. Hosts "
+                    "never see a dropped path; only the map changes."
+                ),
+            ),
+            L(
+                standard=(
+                    "This is the property that is hardest to appreciate from a "
+                    "specification sheet and easiest to appreciate after living "
+                    "through the alternative. It is also the clearest illustration "
+                    "of what removing the controller actually bought: not "
+                    "primarily speed, but the freedom for the system's shape to "
+                    "change while it is running."
+                ),
+                novice=(
+                    "This benefit is hard to see on a list of features and easy "
+                    "to see once you have lived through the other way of doing "
+                    "things. It also shows most clearly what taking out the "
+                    "controller achieved. The main gain was not speed. It was "
+                    "that the system is free to change its shape while it is "
+                    "running."
+                ),
+                expert=(
+                    "Hard to read off a spec sheet, obvious after the "
+                    "alternative. What removing the controller bought is chiefly "
+                    "the freedom to change shape while running, not speed."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(

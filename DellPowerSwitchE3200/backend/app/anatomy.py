@@ -20,6 +20,8 @@ Look, December 2022).
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import ChassisAnatomy, ChassisRegion, Photo, SourceLink, Stat
 
@@ -114,17 +116,41 @@ ANATOMY = ChassisAnatomy(
             kind="ports",
             label="Access ports · front panel",
             x=1, y=1, w=7, h=32,
-            description=(
-                "The front-panel access ports — the edge-facing side of the "
-                "switch. Depending on model this is 24 fiber SFP ports "
-                "(E3224F), 48 RJ45 copper GbE ports (E3248P), or 48 RJ45 "
-                "Multigigabit ports that auto-sense 1/2.5/5/10GbE "
-                "(E3248PXE). Each copper port pairs a PHY (the analog "
-                "transceiver that puts bits on the wire) with the switching "
-                "ASIC. Auto-negotiation and auto-MDI/MDIX live here. Per-port "
-                "Energy-Efficient Ethernet is on the spec sheet too, but Dell "
-                "notes Enterprise SONiC does not support it, so on the 48-port "
-                "models it is hardware waiting for software."
+            description=L(
+                standard=(
+                    "The front-panel access ports — the edge-facing side of "
+                    "the switch. Depending on model this is 24 fiber SFP ports "
+                    "(E3224F), 48 RJ45 copper GbE ports (E3248P), or 48 RJ45 "
+                    "Multigigabit ports that auto-sense 1/2.5/5/10GbE "
+                    "(E3248PXE). Each copper port pairs a PHY ("
+                    + term("PHY", "the analog transceiver that puts bits on the wire")
+                    + ") with the switching ASIC. Auto-negotiation and "
+                      "auto-MDI/MDIX live here. Per-port Energy-Efficient "
+                      "Ethernet is on the spec sheet too, but Dell notes "
+                      "Enterprise SONiC does not support it, so on the 48-port "
+                      "models it is hardware waiting for software."
+                ),
+                novice=(
+                    "The sockets on the front that devices plug into. Which "
+                    "sockets they are depends on the model: 24 for fibre-optic "
+                    "cable, 48 for ordinary copper network cable at one "
+                    "gigabit a second, or 48 copper sockets that set their own "
+                    "speed from 1 up to 10 gigabits a second. Behind each "
+                    "copper socket is a small chip that turns the bits into "
+                    "electrical signals on the wire and back. The sockets also "
+                    "agree a speed with the device at the other end by "
+                    "themselves. The specification sheet lists a power-saving "
+                    "feature for each socket as well. Dell notes that the "
+                    "SONiC operating system does not support it, so on the "
+                    "48-socket models it is hardware waiting for software."
+                ),
+                expert=(
+                    "Front access ports: 24 SFP (E3224F), 48 RJ45 GbE (E3248P) "
+                    "or 48 Multigig 1/2.5/5/10GbE (E3248PXE). A PHY per copper "
+                    "port in front of the ASIC; auto-negotiation and "
+                    "auto-MDI/MDIX. EEE is on the spec sheet but unsupported "
+                    "by Enterprise SONiC."
+                ),
             ),
         ),
         ChassisRegion(
@@ -132,12 +158,26 @@ ANATOMY = ChassisAnatomy(
             kind="uplink",
             label="4× SFP+ / SFP28",
             x=1, y=34, w=7, h=6,
-            description=(
-                "Four integrated front uplink cages: 10GbE SFP+ on the "
-                "E3224F/E3248P, or 25GbE SFP28 on the E3248PXE. These take "
-                "pluggable optics or direct-attach copper and are the usual "
-                "path to an aggregation or distribution layer when the rear "
-                "100GbE ports are more than the site needs."
+            description=L(
+                standard=(
+                    "Four integrated front uplink cages: 10GbE SFP+ on the "
+                    "E3224F/E3248P, or 25GbE SFP28 on the E3248PXE. These take "
+                    "pluggable optics or direct-attach copper and are the usual "
+                    "path to an aggregation or distribution layer when the rear "
+                    "100GbE ports are more than the site needs."
+                ),
+                novice=(
+                    "Four faster sockets on the front for links to the rest of "
+                    "the network. Each takes a small plug-in module for fibre "
+                    "cable, or a short ready-made copper cable. They are the "
+                    "usual way to reach the next layer of switches when the "
+                    "two very fast sockets on the back are more than the site "
+                    "needs."
+                ),
+                expert=(
+                    "Four front uplink cages: 10GbE SFP+ (E3224F, E3248P) or "
+                    "25GbE SFP28 (E3248PXE), for optics or DAC."
+                ),
             ),
         ),
         ChassisRegion(
@@ -145,14 +185,30 @@ ANATOMY = ChassisAnatomy(
             kind="mgmt",
             label="Console · USB · OOB mgmt",
             x=1, y=41, w=7, h=6,
-            description=(
-                "The management cluster on the front panel: a 10/100/1000BASE-T "
-                "out-of-band (OOB) management port on a network isolated from "
-                "the data ports, a USB Type-A port for USB auto-configuration "
-                "(drop a config file on a flash drive and the switch deploys "
-                "itself), and two console ports — a MicroUSB Type-B and an RJ45 "
-                "RS-232 — for direct serial access when there is no network at "
-                "all."
+            description=L(
+                standard=(
+                    "The management cluster on the front panel: a 10/100/1000BASE-T "
+                    "out-of-band (OOB) management port on a network isolated from "
+                    "the data ports, a USB Type-A port for USB auto-configuration "
+                    "(drop a config file on a flash drive and the switch deploys "
+                    "itself), and two console ports — a MicroUSB Type-B and an RJ45 "
+                    "RS-232 — for direct serial access when there is no network at "
+                    "all."
+                ),
+                novice=(
+                    "The sockets used to manage the switch, grouped together "
+                    "on the front. One is a network socket on a separate "
+                    "network from the one that carries users' traffic. One is "
+                    "a USB socket: put a memory stick with a settings file in "
+                    "it and the switch sets itself up. Two more connect a "
+                    "laptop straight to the switch by cable, for when there is "
+                    "no network at all."
+                ),
+                expert=(
+                    "Front management cluster: 10/100/1000BASE-T OOB port on "
+                    "an isolated network, USB Type-A for auto-configuration, "
+                    "MicroUSB Type-B and RJ45 RS-232 consoles."
+                ),
             ),
         ),
         ChassisRegion(
@@ -160,16 +216,37 @@ ANATOMY = ChassisAnatomy(
             kind="poe",
             label="PoE power subsystem (PSE)",
             x=10, y=1, w=14, h=46,
-            description=(
-                "The Power-over-Ethernet subsystem: the Power Sourcing "
-                "Equipment (PSE) controllers that inject DC power onto the "
-                "same twisted pairs that carry data, so an access point, "
-                "IP phone or camera needs only one cable. The E3248P delivers "
-                "802.3at (Type 2, up to 30W per port); the E3248PXE delivers "
-                "802.3bt (Type 4, up to 90W per port). The total PoE budget is "
-                "set by the installed power supplies, which is why these "
-                "models take the biggest PSUs and optional external power "
-                "shelves. The fiber E3224F has no PoE."
+            description=L(
+                standard=(
+                    "The Power-over-Ethernet subsystem: the Power Sourcing "
+                    "Equipment (PSE) "
+                    + term("PSE", "controllers that inject DC power onto the same twisted pairs that carry data")
+                    + ", so an access point, IP phone or camera needs only one "
+                      "cable. The E3248P delivers 802.3at (Type 2, up to 30W "
+                      "per port); the E3248PXE delivers 802.3bt (Type 4, up to "
+                      "90W per port). The total PoE budget is set by the "
+                      "installed power supplies, which is why these models "
+                      "take the biggest PSUs and optional external power "
+                      "shelves. The fiber E3224F has no PoE."
+                ),
+                novice=(
+                    "The part that sends electrical power out along the "
+                    "network cables. Power travels on the same wires as the "
+                    "data, so an access point, a phone or a camera needs only "
+                    "one cable. The 30 watt model can supply up to 30 watts "
+                    "from each socket and the top model up to 90. The total "
+                    "that all the sockets can supply together depends on the "
+                    "power supplies fitted. That is why these two models have "
+                    "the biggest power supplies and can take extra ones in a "
+                    "separate box. The fibre model sends out no power."
+                ),
+                expert=(
+                    "PSE controllers injecting DC on the data pairs. E3248P: "
+                    "802.3at Type 2, 30W per port. E3248PXE: 802.3bt Type 4, "
+                    "90W per port. Budget set by installed PSUs, hence the "
+                    "largest supplies and optional external shelves. None on "
+                    "the E3224F."
+                ),
             ),
         ),
         ChassisRegion(
@@ -177,15 +254,36 @@ ANATOMY = ChassisAnatomy(
             kind="cpu",
             label="Control plane · 4-core CPU",
             x=27, y=1, w=28, h=6,
-            description=(
-                "The control-plane computer: a 4-core CPU with 8GB (E3224F) or "
-                "16GB (E3248) of memory and a 32GB SSD. It runs the network "
-                "operating system — the Linux-based SmartFabric OS10 or "
-                "Enterprise SONiC — which owns the CLI, SNMP and APIs, speaks "
-                "the routing protocols (BGP, OSPF, PIM, BFD), and programs the "
-                "ASIC. It does not touch packets in the fast path; it decides "
-                "the rules the ASIC then enforces at line rate. Dual firmware "
-                "images on-board allow a safe upgrade or rollback."
+            description=L(
+                standard=(
+                    "The control-plane computer: a 4-core CPU with 8GB (E3224F) or "
+                    "16GB (E3248) of memory and a 32GB SSD. It runs the network "
+                    "operating system — the Linux-based SmartFabric OS10 or "
+                    "Enterprise SONiC — which owns the CLI, SNMP and APIs, speaks "
+                    "the routing protocols (BGP, OSPF, PIM, BFD), and programs the "
+                    "ASIC. It does not touch packets in the fast path; it decides "
+                    "the rules the ASIC then enforces at line rate. Dual firmware "
+                    "images on-board allow a safe upgrade or rollback."
+                ),
+                novice=(
+                    "The switch's own small computer: a processor with memory "
+                    "and a small solid-state drive. It runs the switch's "
+                    "operating system. That system provides the commands an "
+                    "administrator types, exchanges information with other "
+                    "switches about where traffic should go, and loads the "
+                    "resulting rules into the switching chip. It does not "
+                    "handle the traffic itself. It decides the rules, and the "
+                    "switching chip applies them at full speed. The switch "
+                    "keeps two copies of its software, so an upgrade that goes "
+                    "wrong can be undone."
+                ),
+                expert=(
+                    "Control plane: 4-core CPU, 8GB (E3224F) or 16GB (E3248) "
+                    "RAM, 32GB SSD. Runs OS10 or Enterprise SONiC: CLI, SNMP, "
+                    "APIs, BGP, OSPF, PIM, BFD, and ASIC programming. Not in "
+                    "the fast path. Dual firmware images for upgrade and "
+                    "rollback."
+                ),
             ),
         ),
         ChassisRegion(
@@ -193,16 +291,36 @@ ANATOMY = ChassisAnatomy(
             kind="asic",
             label="Switching ASIC · data plane",
             x=27, y=8, w=28, h=32,
-            description=(
-                "The switching ASIC — the packet processor at the heart of "
-                "the switch, and where 'non-blocking, line-rate' is actually "
-                "delivered. Every frame is switched or routed in hardware here "
-                "in a store-and-forward pipeline: it looks up the destination "
-                "in on-chip tables (MAC address table, IP routes, VLANs, "
-                "ACLs held in TCAM), buffers it (8MB, or 32MB on the "
-                "E3248PXE), and forwards it — up to 2167 Mpps with no CPU in "
-                "the loop. VXLAN encapsulation and MLAG hashing run in this "
-                "silicon too."
+            description=L(
+                standard=(
+                    "The switching ASIC — the packet processor at the heart of "
+                    "the switch, and where 'non-blocking, line-rate' is actually "
+                    "delivered. Every frame is switched or routed in hardware here "
+                    "in a store-and-forward pipeline: it looks up the destination "
+                    "in on-chip tables (MAC address table, IP routes, VLANs, "
+                    "ACLs held in TCAM), buffers it (8MB, or 32MB on the "
+                    "E3248PXE), and forwards it — up to 2167 Mpps with no CPU in "
+                    "the loop. VXLAN encapsulation and MLAG hashing run in this "
+                    "silicon too."
+                ),
+                novice=(
+                    "The switching chip, which does the switch's real work. "
+                    "Every piece of traffic passes through it. The chip takes "
+                    "in each piece whole, looks up where it should go in "
+                    "tables kept on the chip, holds it briefly in memory if "
+                    "the way out is busy, and sends it on. All of this happens "
+                    "in hardware, with the switch's small computer playing no "
+                    "part, and that is how every socket can run at full speed "
+                    "at once. Some more advanced network features run in this "
+                    "chip too."
+                ),
+                expert=(
+                    "The data plane: store-and-forward switching and routing "
+                    "in hardware against on-chip tables (MAC, routes, VLANs, "
+                    "ACLs in TCAM), 8MB buffer or 32MB on the E3248PXE, up to "
+                    "2167 Mpps with no CPU in the loop. VXLAN encapsulation "
+                    "and MLAG hashing included."
+                ),
             ),
         ),
         *[
@@ -229,14 +347,31 @@ ANATOMY = ChassisAnatomy(
             kind="power",
             label="PSU 1 · 80+ Platinum",
             x=76, y=1, w=23, h=16,
-            description=(
-                "One of two internal, hot-swappable 80 PLUS Platinum power "
-                "supplies (87%+ efficient in all modes). Rated per model — "
-                "550W on the E3224F, 1050W on the E3248P, 1600W on the "
-                "E3248PXE — because most of that wattage is the PoE budget "
-                "handed to the front ports, not the switch's own draw. Running "
-                "two gives 1+1 redundancy; either can carry the system, and "
-                "each is fed from a separate cord."
+            description=L(
+                standard=(
+                    "One of two internal, hot-swappable 80 PLUS Platinum power "
+                    "supplies (87%+ efficient in all modes). Rated per model — "
+                    "550W on the E3224F, 1050W on the E3248P, 1600W on the "
+                    "E3248PXE — because most of that wattage is the PoE budget "
+                    "handed to the front ports, not the switch's own draw. Running "
+                    "two gives 1+1 redundancy; either can carry the system, and "
+                    "each is fed from a separate cord."
+                ),
+                novice=(
+                    "One of two power supplies inside the switch. Either can "
+                    "be pulled out and replaced while the switch runs. They "
+                    "waste little electricity as heat. Their size depends on "
+                    "the model, because most of the power is not for the "
+                    "switch itself. It is passed on through the front sockets "
+                    "to the devices plugged into them. With two fitted, either "
+                    "one can run the switch alone, and each has its own power "
+                    "cord."
+                ),
+                expert=(
+                    "One of two internal hot-swap 80 PLUS Platinum supplies "
+                    "(87%+): 550W (E3224F), 1050W (E3248P), 1600W (E3248PXE), "
+                    "sized mostly by the PoE budget. 1+1 with separate cords."
+                ),
             ),
         ),
         ChassisRegion(
@@ -244,16 +379,36 @@ ANATOMY = ChassisAnatomy(
             kind="power",
             label="PSU 2 · 80+ Platinum",
             x=76, y=18, w=23, h=16,
-            description=(
-                "The second hot-swap power supply. On the E3224F it can be AC "
-                "or DC (add two 550W DC supplies for DC redundancy). Optional "
-                "external MPS-1S / MPS-3S power shelves add still more supplies "
-                "to extend the PoE budget on the E3248P and E3248PXE beyond "
-                "what fits internally. Dell's installation guide puts the "
-                "ceiling at 1440W of PoE on the E3248P and 4800W on the "
-                "E3248PXE, and the second figure is reachable only with an "
-                "MPS-3S shelf — the way you power a full row of 90W Wi-Fi "
-                "access points."
+            description=L(
+                standard=(
+                    "The second hot-swap power supply. On the E3224F it can be AC "
+                    "or DC (add two 550W DC supplies for DC redundancy). Optional "
+                    "external MPS-1S / MPS-3S power shelves add still more supplies "
+                    "to extend the PoE budget on the E3248P and E3248PXE beyond "
+                    "what fits internally. Dell's installation guide puts the "
+                    "ceiling at 1440W of PoE on the E3248P and 4800W on the "
+                    "E3248PXE, and the second figure is reachable only with an "
+                    "MPS-3S shelf — the way you power a full row of 90W Wi-Fi "
+                    "access points."
+                ),
+                novice=(
+                    "The second power supply. On the fibre model it can be a "
+                    "kind that runs from the DC power found in telephone "
+                    "company buildings. The two models that power devices can "
+                    "also take a separate box of extra power supplies, to send "
+                    "out more power than the two inside can provide. Dell's "
+                    "installation guide puts the limit at 1,440 watts for the "
+                    "30 watt model and 4,800 watts for the top model. The "
+                    "second figure can be reached only with the larger box. "
+                    "That is how a whole row of 90 watt Wi-Fi access points "
+                    "gets its power."
+                ),
+                expert=(
+                    "Second hot-swap PSU; AC or DC on the E3224F. External "
+                    "MPS-1S / MPS-3S shelves extend the PoE budget on the "
+                    "E3248P and E3248PXE. Ceilings per Dell's installation "
+                    "guide: 1440W and 4800W, the latter only with an MPS-3S."
+                ),
             ),
         ),
         ChassisRegion(
@@ -261,15 +416,33 @@ ANATOMY = ChassisAnatomy(
             kind="uplink",
             label="2× 100GbE QSFP28 (rear)",
             x=76, y=35, w=23, h=12,
-            description=(
-                "Two high-capacity 100GbE QSFP28 uplink ports on the rear of "
-                "the chassis — the 'built-in rear high capacity ports' that let "
-                "an edge switch hand off to the core or spine without "
-                "consuming the front cages. Under both OS10 and Enterprise "
-                "SONiC, Dell documents them as Ethernet ports running at 100GbE "
-                "or 40GbE (stacking over them is an OS6 feature of the sibling "
-                "N3200 line, not available here). These are the fat pipes out "
-                "of the closet."
+            description=L(
+                standard=(
+                    "Two high-capacity 100GbE QSFP28 uplink ports on the rear of "
+                    "the chassis — the 'built-in rear high capacity ports' that let "
+                    "an edge switch hand off to the core or spine without "
+                    "consuming the front cages. Under both OS10 and Enterprise "
+                    "SONiC, Dell documents them as Ethernet ports running at 100GbE "
+                    "or 40GbE (stacking over them is an OS6 feature of the sibling "
+                    "N3200 line, not available here). These are the fat pipes out "
+                    "of the closet."
+                ),
+                novice=(
+                    "Two very fast sockets on the back, each able to carry 100 "
+                    "gigabits a second. They connect the switch to the centre "
+                    "of the network and leave the front sockets free for other "
+                    "things. Dell's documents say they work as ordinary "
+                    "network sockets at 100 or 40 gigabits a second under "
+                    "either operating system. A related family of Dell "
+                    "switches can use sockets like these to join several "
+                    "switches into one, and that feature is not available "
+                    "here. These are the big pipes out of the wiring closet."
+                ),
+                expert=(
+                    "2 x 100GbE QSFP28 on the rear, documented as Ethernet at "
+                    "100GbE or 40GbE under OS10 and Enterprise SONiC. No "
+                    "stacking (an OS6 feature of the N3200 line)."
+                ),
             ),
         ),
     ],

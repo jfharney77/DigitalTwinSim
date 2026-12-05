@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DigitalTwinSim — glossary and search</title>
+<script>
+  // The theme every twin shares (localStorage "twin-theme"), applied before
+  // the first paint so a dark-theme reader never sees a light frame.
+  (function () {
+    try {
+      var t = window.localStorage.getItem("twin-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) { /* storage blocked: follow the system */ }
+  })();
+</script>
+<style>
+  /* The chrome tokens of packages/twin-ui/src/tokens.css, light and dark. The
+     dark set is written twice because CSS cannot share a block between a media
+     query and an attribute selector. */
+  :root {
+    --dell-blue: #0672cb; --dell-blue-hover: #0059a8; --dell-tint: #f2f8fd;
+    --dell-text: #161616; --dell-muted: #636363; --dell-border: #d2d2d2;
+    --dell-page: #f5f6f7; --dell-surface: #fff; --dell-track: #e8eaed; --dell-on-blue: #fff;
+    --dell-error: #ce1126; --dell-warning: #8a5a00; --dell-ok: #1f6b3a;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --dell-blue: #6cb4f5; --dell-blue-hover: #9ccdf9; --dell-tint: #17293b;
+      --dell-text: #e6e8eb; --dell-muted: #a9afb8; --dell-border: #3d444e;
+      --dell-page: #121417; --dell-surface: #1b1e23; --dell-track: #2b3038; --dell-on-blue: #0b1220;
+      --dell-error: #ff7d8c; --dell-warning: #e3b34a; --dell-ok: #74d291;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --dell-blue: #6cb4f5; --dell-blue-hover: #9ccdf9; --dell-tint: #17293b;
+    --dell-text: #e6e8eb; --dell-muted: #a9afb8; --dell-border: #3d444e;
+    --dell-page: #121417; --dell-surface: #1b1e23; --dell-track: #2b3038; --dell-on-blue: #0b1220;
+    --dell-error: #ff7d8c; --dell-warning: #e3b34a; --dell-ok: #74d291;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--dell-page); color: var(--dell-text);
+         font-family: "Roboto", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  h1 { color: var(--dell-blue); font-size: 28px; font-weight: 500; }
+  h2 { font-size: 18px; font-weight: 500; margin: 28px 0 4px; }
+  p.lede { margin: 12px 0 0; max-width: 86ch; color: var(--dell-muted); line-height: 1.55; }
+  a { color: var(--dell-blue); text-decoration: none; }
+  a:hover { color: var(--dell-blue-hover); text-decoration: underline; }
+  p a { text-decoration: underline; }
+  code { font-size: 13px; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--dell-blue); outline-offset: 2px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--dell-border); border-radius: 4px; overflow: hidden;
+         background: var(--dell-surface); }
+  .seg button { font-size: 13px; line-height: 1; padding: 8px 12px; border: 0; background: transparent; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--dell-blue); color: var(--dell-on-blue); }
+  .seg button:focus-visible { outline-offset: -2px; }
+
+  .search { margin-top: 20px; }
+  .search label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .search input { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 4px;
+                  border: 1px solid var(--dell-border); background: var(--dell-surface); color: var(--dell-text); }
+  .search input:focus-visible { outline-offset: 0; border-color: var(--dell-blue); }
+  .hint { font-size: 13px; color: var(--dell-muted); margin-top: 6px; line-height: 1.5; }
+  kbd { font: 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 1px 5px; border-radius: 3px;
+        border: 1px solid var(--dell-border); background: var(--dell-surface); }
+
+  .filters { display: grid; gap: 10px; margin-top: 16px; }
+  .filters .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .filters .name { font-size: 13px; color: var(--dell-muted); min-width: 56px; }
+  .filters button { font-size: 13px; line-height: 1; padding: 7px 12px; border-radius: 16px; cursor: pointer;
+                    border: 1px solid var(--dell-border); background: var(--dell-surface); color: var(--dell-text); }
+  .filters button:hover { border-color: var(--dell-blue); color: var(--dell-blue); }
+  .filters button[aria-pressed="true"] { background: var(--dell-blue); border-color: var(--dell-blue); color: var(--dell-on-blue); }
+  .filters .n { margin-left: 4px; font-size: 12px; }
+  #status { font-size: 13px; color: var(--dell-muted); margin-top: 14px; min-height: 1.4em; }
+
+  .letters { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .letters button { min-width: 30px; padding: 6px 0; font-size: 13px; border-radius: 4px; cursor: pointer;
+                    border: 1px solid var(--dell-border); background: var(--dell-surface); }
+  .letters button:hover { border-color: var(--dell-blue); color: var(--dell-blue); }
+
+  ul.list { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; }
+  .term, .hit { background: var(--dell-surface); border: 1px solid var(--dell-border); border-radius: 4px; }
+  .term > button { display: block; width: 100%; text-align: left; padding: 12px 14px; border: 0; background: transparent;
+                   cursor: pointer; border-radius: 4px; }
+  .term .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+  .term .word { font-size: 16px; font-weight: 500; color: var(--dell-blue); overflow-wrap: anywhere; }
+  .term .gist { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--dell-text); }
+  .term .more { padding: 0 14px 14px; display: grid; gap: 12px; }
+  .term .def { font-size: 14px; line-height: 1.5; }
+  .term .def .text { display: block; }
+  .term .where { display: block; margin-top: 4px; font-size: 13px; color: var(--dell-muted); line-height: 1.7; }
+  .term h4 { font-size: 13px; font-weight: 500; color: var(--dell-muted); }
+  .chip { display: inline-block; font-size: 11px; border-radius: 10px; padding: 2px 8px; white-space: nowrap;
+          background: var(--dell-track); color: var(--dell-text); }
+  .chip.marked { background: var(--dell-tint); color: var(--dell-ok); }
+  .chip.differs { background: var(--dell-tint); color: var(--dell-warning); }
+  .hit { padding: 12px 14px; }
+  .hit a { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .hit .kind { font-size: 12px; color: var(--dell-muted); margin-left: 8px; white-space: nowrap; }
+  .hit p { font-size: 14px; line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; }
+  .hit b, .term b { font-weight: 700; }
+  .plain { font-size: 14px; color: var(--dell-muted); margin-top: 8px; line-height: 1.5; }
+  .morebtn { margin-top: 10px; font-size: 14px; padding: 9px 16px; border-radius: 4px; cursor: pointer;
+             border: 1px solid var(--dell-blue); background: var(--dell-surface); color: var(--dell-blue); }
+  .note { background: var(--dell-tint); border-radius: 6px; padding: 14px 16px; margin-top: 28px; max-width: 96ch;
+          line-height: 1.5; font-size: 14px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) { main { padding: 24px 16px 48px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Glossary and search</h1>
+    <div class="seg" role="group" aria-label="Page theme" id="theme">
+      <button type="button" data-theme-choice="light">Light</button>
+      <button type="button" data-theme-choice="dark">Dark</button>
+      <button type="button" data-theme-choice="system">Auto</button>
+    </div>
+  </div>
+  <p class="lede">
+    Every twin explains its vocabulary where you first meet it. This page collects those
+    explanations in one list, and searches the overviews, trace steps, catalog entries and tour
+    scripts of every twin. Each result opens the twin at the passage. Nothing here is written
+    for this page: the definitions are the twins' own words, and the list is rebuilt from them by
+    <code>scripts/gen_glossary.py</code>. Back to <a href="index.html">all twins</a>.
+  </p>
+
+  <div class="search" role="search">
+    <label for="q">Search terms and passages</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" aria-describedby="keys" />
+    <p class="hint" id="keys">
+      <kbd>/</kbd> moves here. <kbd>↓</kbd> and <kbd>↑</kbd> move through the results,
+      <kbd>Enter</kbd> opens one, <kbd>Esc</kbd> clears the search.
+    </p>
+  </div>
+
+  <div class="filters">
+    <div class="row" role="group" aria-label="What to show" id="f-kind"><span class="name">Show</span></div>
+    <div class="row" role="group" aria-label="Which terms" id="f-origin"><span class="name">Terms</span></div>
+  </div>
+  <p id="status" role="status" aria-live="polite">Loading the glossary.</p>
+
+  <section id="terms-section" aria-labelledby="terms-title">
+    <h2 id="terms-title">Terms</h2>
+    <div class="letters" id="letters" role="group" aria-label="Jump to a letter"></div>
+    <ul class="list" id="terms"></ul>
+    <button type="button" class="morebtn" id="terms-more" hidden>Show more terms</button>
+  </section>
+
+  <section id="hits-section" aria-labelledby="hits-title" hidden>
+    <h2 id="hits-title">Passages in the twins</h2>
+    <ul class="list" id="hits"></ul>
+    <button type="button" class="morebtn" id="hits-more" hidden>Show more passages</button>
+  </section>
+
+  <div class="note">
+    A term <b>marked in the source</b> was wrapped in <code>term(...)</code> by the twin's author,
+    and a test fails if two twins mark one term with different definitions. A term
+    <b>found in the text</b> was not marked: the generator found a sentence that spells it out
+    (an abbreviation beside its long form, "short for", or "called") and quotes it. Those are a
+    program's reading of a sentence, so each one shows where the sentence is. The search covers
+    the standard reading level; a definition found at another level says which.
+  </div>
+</main>
+<script>
+/* search-core:start
+   Everything between these two markers is pure: no DOM, no fetch. A test
+   (twinkit/tests/test_glossary.py) runs it under node against the generated
+   files, so what the page searches with is what the test checked. */
+var GlossarySearch = (function () {
+  "use strict";
+
+  // The same cut scripts/gen_glossary.py makes: lower-case runs of letters
+  // and digits, stopwords dropped.
+  function tokenize(text, stopwords) {
+    var found = String(text).toLowerCase().match(/[a-z0-9]+/g) || [];
+    return found.filter(function (t) { return !stopwords[t]; });
+  }
+
+  function lowerBound(sorted, value) {
+    var lo = 0, hi = sorted.length;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (sorted[mid] < value) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+  }
+
+  function prepare(index) {
+    var stop = {};
+    index.stopwords.forEach(function (w) { stop[w] = true; });
+    return { index: index, stop: stop };
+  }
+
+  function postings(index, at) {
+    var out = [], total = 0, row = index.postings[at];
+    for (var i = 0; i < row.length; i++) { total += row[i]; out.push(total); }
+    return out;
+  }
+
+  // Passages that hold every word of the query. The last word may be the
+  // start of a word, so results arrive while the reader is still typing.
+  // Returns [{doc, score}], best first.
+  function searchDocs(ready, query, kinds) {
+    var index = ready.index, wanted = tokenize(query, ready.stop);
+    if (!wanted.length) return [];
+    var words = index.tokens, hit = null;
+    for (var n = 0; n < wanted.length; n++) {
+      var tok = wanted[n], lo = lowerBound(words, tok), hi = lo, ids = {};
+      if (n === wanted.length - 1) {
+        while (hi < words.length && words[hi].lastIndexOf(tok, 0) === 0) hi++;
+      } else if (hi < words.length && words[hi] === tok) {
+        hi++;
+      }
+      for (var at = lo; at < hi; at++) {
+        var exact = words[at] === tok ? 2 : 1;
+        postings(index, at).forEach(function (d) { ids[d] = Math.max(ids[d] || 0, exact); });
+      }
+      if (hit === null) {
+        hit = ids;
+      } else {
+        var both = {};
+        for (var d in hit) if (ids[d]) both[d] = hit[d] + ids[d];
+        hit = both;
+      }
+    }
+    var out = [];
+    for (var id in hit) {
+      var doc = index.docs[id];
+      if (kinds && !kinds[index.kinds[doc[1]]]) continue;
+      var title = doc[3].toLowerCase(), score = hit[id];
+      wanted.forEach(function (t) { if (title.indexOf(t) >= 0) score += 4; });
+      if (index.kinds[doc[1]] === "overview") score += 1;
+      out.push({ doc: +id, score: score });
+    }
+    out.sort(function (a, b) { return b.score - a.score || a.doc - b.doc; });
+    return out;
+  }
+
+  // Glossary entries for a query: the name first (exact, then starts with,
+  // then contains), then entries whose definition holds every word.
+  // Returns indexes into glossary.terms, best first.
+  function searchTerms(glossary, query) {
+    var q = String(query).trim().toLowerCase();
+    if (!q) return [];
+    var parts = q.split(/\s+/), out = [];
+    glossary.terms.forEach(function (entry, i) {
+      var name = entry.term.toLowerCase(), rank = -1;
+      if (name === q) rank = 0;
+      else if (name.lastIndexOf(q, 0) === 0) rank = 1;
+      else if (name.indexOf(q) >= 0) rank = 2;
+      else {
+        var text = entry.definitions.map(function (d) { return d.text; }).join(" ").toLowerCase();
+        if (parts.every(function (p) { return text.indexOf(p) >= 0; })) rank = 3;
+      }
+      if (rank >= 0) out.push({ term: i, rank: rank });
+    });
+    out.sort(function (a, b) { return a.rank - b.rank || a.term - b.term; });
+    return out.map(function (x) { return x.term; });
+  }
+
+  // About `width` characters of `text` around the first word of the query.
+  function snippet(text, wanted, width) {
+    var lower = text.toLowerCase(), at = -1;
+    wanted.forEach(function (t) {
+      var m = new RegExp("(^|[^a-z0-9])" + t).exec(lower);
+      if (m && (at < 0 || m.index < at)) at = m.index;
+    });
+    if (at < 0) at = 0;
+    var start = Math.max(0, at - Math.floor(width / 3)), end = Math.min(text.length, start + width);
+    if (start > 0) { var sp = text.indexOf(" ", start); if (sp >= 0 && sp < at) start = sp + 1; }
+    if (end < text.length) { var back = text.lastIndexOf(" ", end); if (back > at) end = back; }
+    return (start > 0 ? "… " : "") + text.slice(start, end) + (end < text.length ? " …" : "");
+  }
+
+  return { tokenize: tokenize, prepare: prepare, searchDocs: searchDocs, searchTerms: searchTerms, snippet: snippet };
+})();
+if (typeof module !== "undefined") module.exports = GlossarySearch;
+/* search-core:end */
+
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var PAGE = 60, HITS = 30;
+  var glossary, ready, twinByName = {};
+  var state = { q: "", kind: "all", origin: "all", termLimit: PAGE, hitLimit: HITS };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function h(name, attrs, text) {
+    var e = document.createElement(name);
+    for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // --- theme: the key every twin shares.
+  function currentTheme() {
+    try {
+      var t = window.localStorage.getItem("twin-theme");
+      return t === "light" || t === "dark" ? t : "system";
+    } catch (e) { return document.documentElement.getAttribute("data-theme") || "system"; }
+  }
+  function showTheme(t) {
+    if (t === "system") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", t);
+    [].forEach.call($("theme").querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-theme-choice") === t ? "true" : "false");
+    });
+  }
+  [].forEach.call($("theme").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-theme-choice");
+      try { window.localStorage.setItem("twin-theme", t); } catch (e) { /* not kept; still applied */ }
+      showTheme(t);
+    });
+  });
+  showTheme(currentTheme());
+  window.addEventListener("storage", function (ev) { if (ev.key === "twin-theme") showTheme(currentTheme()); });
+
+  // --- links into the twins. On the hosted site twin-hosted.js rewrites them.
+  function twinLink(name, hash, text) {
+    var twin = twinByName[name];
+    if (!twin || !twin.port) return h("span", {}, text);
+    return h("a", { href: "http://localhost:" + twin.port + "/" + (hash || ""), "data-twin-start": twin.directory,
+                    "data-nav": "" }, text);
+  }
+
+  function bolded(host, text, wanted) {
+    if (!wanted.length) { host.appendChild(document.createTextNode(text)); return; }
+    var esc = wanted.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+    var re = new RegExp("(^|[^A-Za-z0-9])(" + esc.join("|") + ")[A-Za-z0-9]*", "gi"), last = 0, m;
+    while ((m = re.exec(text))) {
+      var from = m.index + m[1].length;
+      host.appendChild(document.createTextNode(text.slice(last, from)));
+      host.appendChild(h("b", {}, text.slice(from, re.lastIndex)));
+      last = re.lastIndex;
+      if (re.lastIndex === m.index) re.lastIndex++;
+    }
+    host.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  // --- one term.
+  var HOW = { marked: "Marked in the source", expansion: "Spelled out in the text", called: "Introduced in a sentence" };
+
+  function whereLine(place) {
+    var span = h("span", {});
+    span.appendChild(twinLink(place.twin, place.hash, place.twin + (place.where ? " · " + place.where : "")));
+    if (place.level !== 3) {
+      span.appendChild(document.createTextNode(" (at reading level " + place.level + ", " + glossary.levels[place.level] + ")"));
+    }
+    return span;
+  }
+
+  function termDetails(entry) {
+    var box = h("div", { "class": "more" });
+    entry.definitions.forEach(function (d) {
+      var def = h("div", { "class": "def" });
+      def.appendChild(h("h4", {}, HOW[d.how]));
+      def.appendChild(h("span", { "class": "text" }, d.how === "called" ? "“" + d.text + "”" : d.text));
+      var where = h("span", { "class": "where" });
+      d.twins.forEach(function (place, i) {
+        if (i) where.appendChild(document.createTextNode("; "));
+        where.appendChild(whereLine(place));
+      });
+      def.appendChild(where);
+      box.appendChild(def);
+    });
+    var uses = h("div", { "class": "def" });
+    var total = entry.appears.reduce(function (n, a) { return n + a.count; }, 0);
+    uses.appendChild(h("h4", {}, entry.appears.length
+      ? "Used in " + total + (total === 1 ? " passage" : " passages") + " across " + entry.appears.length +
+        (entry.appears.length === 1 ? " twin" : " twins")
+      : "Not used in any passage at the standard reading level"));
+    var list = h("span", { "class": "where" });
+    entry.appears.forEach(function (a, i) {
+      if (i) list.appendChild(document.createTextNode("; "));
+      a.links.forEach(function (link, j) {
+        if (j) list.appendChild(document.createTextNode(", "));
+        list.appendChild(twinLink(a.twin, link.hash, (j ? "" : a.twin + " · ") + link.where));
+      });
+      if (a.count > a.links.length) list.appendChild(document.createTextNode(" and " + (a.count - a.links.length) + " more"));
+    });
+    uses.appendChild(list);
+    if (entry.appears.length) {
+      var all = h("button", { type: "button", "class": "morebtn", "data-nav": "" }, "Search every passage for " + entry.term);
+      all.addEventListener("click", function () { setQuery(entry.term); $("q").focus(); });
+      uses.appendChild(all);
+    }
+    box.appendChild(uses);
+    return box;
+  }
+
+  function termRow(entry, wanted, open) {
+    var li = h("li", { "class": "term", "data-letter": letterOf(entry.term) });
+    var b = h("button", { type: "button", "aria-expanded": "false", "data-nav": "" });
+    var head = h("span", { "class": "head" });
+    head.appendChild(h("span", { "class": "word" }, entry.term));
+    head.appendChild(h("span", { "class": "chip " + entry.origin }, entry.origin === "marked" ? "marked in the source" : "found in the text"));
+    if (entry.differs) head.appendChild(h("span", { "class": "chip differs" }, "defined differently"));
+    b.appendChild(head);
+    var gist = h("span", { "class": "gist" }), first = entry.definitions[0];
+    bolded(gist, first.how === "called" ? "“" + first.text + "”" : first.text, wanted);
+    b.appendChild(gist);
+    li.appendChild(b);
+    var details = null;
+    function toggle(show) {
+      if (show && !details) { details = termDetails(entry); li.appendChild(details); }
+      if (details) details.hidden = !show;
+      b.setAttribute("aria-expanded", show ? "true" : "false");
+    }
+    b.addEventListener("click", function () { toggle(b.getAttribute("aria-expanded") !== "true"); });
+    if (open) toggle(true);
+    return li;
+  }
+
+  function letterOf(term) {
+    var c = term.replace(/^[^A-Za-z0-9]+/, "").charAt(0).toUpperCase();
+    return c >= "A" && c <= "Z" ? c : "#";
+  }
+
+  function originOk(entry) {
+    if (state.origin === "all") return true;
+    if (state.origin === "differs") return entry.differs;
+    return entry.origin === state.origin;
+  }
+
+  // --- drawing.
+  function render() {
+    var q = state.q.trim(), wanted = GlossarySearch.tokenize(q, ready.stop);
+    var showTerms = state.kind === "all" || state.kind === "terms";
+    var showHits = q && state.kind !== "terms";
+
+    var termIds = q ? GlossarySearch.searchTerms(glossary, q)
+                    : glossary.terms.map(function (_, i) { return i; });
+    termIds = termIds.filter(function (i) { return originOk(glossary.terms[i]); });
+    var list = $("terms");
+    list.textContent = "";
+    $("terms-section").hidden = !showTerms;
+    $("letters").hidden = !!q;
+    if (showTerms) {
+      var limit = q ? state.termLimit : termIds.length;
+      termIds.slice(0, limit).forEach(function (i, n) {
+        var entry = glossary.terms[i];
+        list.appendChild(termRow(entry, wanted, !!q && n === 0 && entry.term.toLowerCase() === q.toLowerCase()));
+      });
+      if (!termIds.length) list.appendChild(h("li", { "class": "plain" }, q ? "No term matches." : "No term of this kind yet."));
+      $("terms-more").hidden = termIds.length <= limit;
+    }
+
+    var hits = [];
+    $("hits-section").hidden = !showHits;
+    if (showHits) {
+      var kinds = null;
+      if (state.kind !== "all") { kinds = {}; kinds[state.kind] = true; }
+      hits = GlossarySearch.searchDocs(ready, q, kinds);
+      var out = $("hits");
+      out.textContent = "";
+      hits.slice(0, state.hitLimit).forEach(function (x) {
+        var doc = ready.index.docs[x.doc], twin = ready.index.twins[doc[0]];
+        var li = h("li", { "class": "hit" });
+        li.appendChild(twinLink(twin.name, doc[2], twin.name + " · " + doc[3]));
+        li.appendChild(h("span", { "class": "kind" }, ready.index.kindLabels[doc[1]]));
+        var p = h("p");
+        bolded(p, GlossarySearch.snippet(doc[4], wanted, 260), wanted);
+        li.appendChild(p);
+        out.appendChild(li);
+      });
+      if (!hits.length) {
+        out.appendChild(h("li", { "class": "plain" }, wanted.length
+          ? "No passage holds every word. Try fewer words, or the start of one."
+          : "Those words are too common to search for on their own."));
+      }
+      $("hits-more").hidden = hits.length <= state.hitLimit;
+    }
+
+    var c = glossary.counts, said;
+    if (!q) {
+      said = termIds.length + (termIds.length === 1 ? " term" : " terms") + " from " + c.twins + " twins. " +
+             c.passages.toLocaleString("en-US") + " passages can be searched.";
+    } else {
+      said = (showTerms ? termIds.length + (termIds.length === 1 ? " term" : " terms") : "") +
+             (showTerms && showHits ? " and " : "") +
+             (showHits ? hits.length + (hits.length === 1 ? " passage" : " passages") : "") + " for “" + q + "”.";
+    }
+    $("status").textContent = said;
+    try {
+      history.replaceState(null, "", q ? "#q=" + encodeURIComponent(q) : location.pathname + location.search);
+    } catch (e) { /* a file: page may refuse; the search still works */ }
+  }
+
+  function setQuery(q) {
+    state.q = q; state.termLimit = PAGE; state.hitLimit = HITS;
+    if ($("q").value !== q) $("q").value = q;
+    render();
+  }
+
+  function chips(host, key, options) {
+    options.forEach(function (opt) {
+      var b = h("button", { type: "button", "aria-pressed": opt[0] === state[key] ? "true" : "false" }, opt[1]);
+      if (opt[2] != null) b.appendChild(h("span", { "class": "n" }, String(opt[2])));
+      b.addEventListener("click", function () {
+        state[key] = opt[0];
+        [].forEach.call(host.querySelectorAll("button"), function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        render();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  // --- keys: "/" to the box, arrows through whatever can be opened.
+  function navItems() {
+    return [].filter.call(document.querySelectorAll("#terms [data-nav], #hits [data-nav], #terms-more, #hits-more"),
+                          function (e) {
+                            // On the hosted site a twin that is not hosted loses its href.
+                            return e.offsetParent !== null && (e.tagName !== "A" || e.hasAttribute("href"));
+                          });
+  }
+  document.addEventListener("keydown", function (ev) {
+    var box = $("q"), active = document.activeElement;
+    if (ev.key === "/" && active !== box && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      ev.preventDefault(); box.focus(); box.select(); return;
+    }
+    if (ev.key === "Escape" && (active === box || (active && active.closest && active.closest("#terms, #hits")))) {
+      if (state.q) setQuery("");
+      box.focus(); return;
+    }
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+    var items = navItems(), at = items.indexOf(active);
+    if (active === box) {
+      if (ev.key === "ArrowDown" && items.length) { ev.preventDefault(); items[0].focus(); }
+      return;
+    }
+    if (at < 0) return;
+    ev.preventDefault();
+    if (ev.key === "ArrowUp" && at === 0) { box.focus(); return; }
+    var next = items[at + (ev.key === "ArrowDown" ? 1 : -1)];
+    if (next) next.focus();
+  });
+
+  $("q").addEventListener("input", function () { setQuery($("q").value); });
+  $("terms-more").addEventListener("click", function () { state.termLimit += PAGE; render(); });
+  $("hits-more").addEventListener("click", function () { state.hitLimit += HITS; render(); });
+
+  function fromHash() {
+    var m = /^#(?:q|term)=(.*)$/.exec(location.hash || "");
+    try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; }
+  }
+  window.addEventListener("hashchange", function () { var q = fromHash(); if (q !== state.q) setQuery(q); });
+
+  Promise.all(["glossary.json", "glossary-index.json"].map(function (name) {
+    return fetch(name, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error(name);
+      return r.json();
+    });
+  })).then(function (got) {
+    glossary = got[0];
+    ready = GlossarySearch.prepare(got[1]);
+    glossary.twins.forEach(function (t) { twinByName[t.name] = t; });
+    var c = glossary.counts, perKind = [0, 0, 0, 0];
+    ready.index.docs.forEach(function (d) { perKind[d[1]]++; });
+    chips($("f-kind"), "kind", [["all", "Everything", null], ["terms", "Terms", c.terms]].concat(
+      ready.index.kinds.map(function (k, i) { return [k, ready.index.kindLabels[i] + (k === "catalog" ? "" : "s"), perKind[i]]; })));
+    chips($("f-origin"), "origin", [["all", "All", c.terms], ["marked", "Marked in the source", c.marked],
+                                    ["harvested", "Found in the text", c.harvested],
+                                    ["differs", "Defined differently", glossary.terms.filter(function (e) { return e.differs; }).length]]);
+    var seen = {};
+    glossary.terms.forEach(function (e) { seen[letterOf(e.term)] = true; });
+    Object.keys(seen).sort().forEach(function (letter) {
+      var b = h("button", { type: "button", "aria-label": "Terms starting with " + (letter === "#" ? "a digit" : letter) }, letter);
+      b.addEventListener("click", function () {
+        var row = document.querySelector('#terms li[data-letter="' + letter + '"] button');
+        if (row) { row.scrollIntoView({ block: "start" }); row.focus(); }
+      });
+      $("letters").appendChild(b);
+    });
+    setQuery(fromHash());
+  }, function () {
+    $("status").textContent = "glossary.json or glossary-index.json could not be read. Serve the repository root over HTTP " +
+      "(python3 -m http.server) instead of opening the file, or run python3 scripts/gen_glossary.py if they are missing.";
+    $("terms-section").hidden = true;
+  });
+})();
+</script>
+</body>
+</html>

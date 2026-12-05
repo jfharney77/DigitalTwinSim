@@ -25,6 +25,8 @@ entry in the budget.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, SourceLink, StackAnatomy, StackRegion, Stat
 
@@ -142,187 +144,412 @@ ANATOMY = StackAnatomy(
         StackRegion(
             id="display", kind="display", label="Display", zone="device",
             x=3, y=4, w=22, h=12,
-            description=(
-                "Where the round trip ends: the screen shows the decoded "
-                "frame, and the light leaving it is the photon in "
-                "input-to-photon. A display refreshes at fixed intervals, "
-                "so a decoded frame waits for the next refresh and then for "
-                "the pixels to change. This twin charges 5 ms for that "
-                "(illustrative). A 120 Hz panel is needed to show a 120 "
-                "frames-per-second stream, and a 360 Hz panel to show "
-                "the 360 frames-per-second mode."
+            description=L(
+                standard=(
+                    "Where the round trip ends: the screen shows the decoded "
+                    "frame, and the light leaving it is the photon in "
+                    "input-to-photon. A display refreshes at fixed intervals, "
+                    "so a decoded frame waits for the next refresh and then for "
+                    "the pixels to change. This twin charges 5 ms for that "
+                    "(illustrative). A 120 Hz panel is needed to show a 120 "
+                    "frames-per-second stream, and a 360 Hz panel to show "
+                    "the 360 frames-per-second mode."
+                ),
+                novice=(
+                    "The screen, where the journey of a click ends. It shows "
+                    "the picture the device has just unpacked, and the light "
+                    "leaving the screen is the last step. A screen redraws "
+                    "itself at fixed moments, so a finished picture waits for "
+                    "the next redraw and then for the dots on the screen to "
+                    "change. This twin allows 5 thousandths of a second for "
+                    "that, an illustrative figure. A screen can only show as "
+                    "many pictures a second as it can redraw, so the fastest "
+                    "modes need a fast screen."
+                ),
+                expert=(
+                    "End of the round trip: the photon in input-to-photon. A "
+                    "decoded frame waits for the next refresh and the pixel "
+                    "response, 5 ms here (illustrative). 120 Hz for a 120 fps "
+                    "stream, 360 Hz for the 360 fps mode."
+                ),
             ),
         ),
         StackRegion(
             id="app", kind="decoder", label="GeForce NOW app · decode", zone="device",
             photo=PHOTO_SHIELD_TV_2017,
             x=3, y=18, w=22, h=8,
-            description=(
-                "The GeForce NOW client: a native app on Windows, macOS, "
-                "Linux, handhelds, TVs and phones, or a browser tab. It "
-                "does two jobs. It forwards input to the rig, and it "
-                "receives the video stream and decodes it, normally with "
-                "the device's hardware video decoder. Decoding is a job "
-                "for a media engine, not a gaming GPU, which is why a thin "
-                "laptop such as the one in this repo's DellXPS14 twin can "
-                "show a game it could never render. It holds the current "
-                "frame in memory and none of the game. This twin charges "
-                "3 ms to decode a 4K frame (illustrative)."
+            description=L(
+                standard=(
+                    "The GeForce NOW client: a native app on Windows, macOS, "
+                    "Linux, handhelds, TVs and phones, or a browser tab. It "
+                    "does two jobs. It forwards input to the rig, and it "
+                    "receives the video stream and decodes it, normally with "
+                    "the device's hardware video decoder. Decoding is a job "
+                    "for a media engine, not a gaming GPU, which is why a thin "
+                    "laptop such as the one in this repo's DellXPS14 twin can "
+                    "show a game it could never render. It holds the current "
+                    "frame in memory and none of the game. This twin charges "
+                    "3 ms to decode a 4K frame (illustrative)."
+                ),
+                novice=(
+                    "The GeForce NOW program on the player's device. It can be "
+                    "an installed app or just a page in a web browser. It does "
+                    "two jobs. It sends the player's clicks and key presses to "
+                    "the computer in the data centre. And it receives the "
+                    "video and unpacks it into pictures, normally with the "
+                    "device's own chip for playing video. Playing video is "
+                    "easy work compared with drawing a game. That is why a "
+                    "thin laptop can show a game it could never run itself. "
+                    "The program holds the current picture in memory and no "
+                    "part of the game."
+                ),
+                expert=(
+                    "The client: native app or browser tab. Forwards input and "
+                    "decodes the stream on the device's hardware video "
+                    "decoder, a media-engine job, which is why a thin laptop "
+                    "(see the DellXPS14 twin) can show what it cannot render. "
+                    "Holds the current frame, none of the game. Decode: 3 ms "
+                    "for a 4K frame (illustrative)."
+                ),
             ),
         ),
         StackRegion(
             id="gpu-space", kind="ghost", label="Where a gaming GPU would be", zone="device",
             x=3, y=28, w=22, h=13,
-            description=(
-                "The place in the device where a gaming graphics card "
-                "would sit, drawn dashed because the stream does not need "
-                "one. A local gaming PC puts a card such as the one in this "
-                "repo's NvidiaGeForceRTX5090 twin here, with the game "
-                "installed beside it and several hundred watts of heat. In "
-                "this twin the region is never lit: no step of the stream "
-                "uses anything at this spot. What the player gets in "
-                "exchange for the empty space is the network's share of "
-                "the round trip."
+            description=L(
+                standard=(
+                    "The place in the device where a gaming graphics card "
+                    "would sit, drawn dashed because the stream does not need "
+                    "one. A local gaming PC puts a card such as the one in this "
+                    "repo's NvidiaGeForceRTX5090 twin here, with the game "
+                    "installed beside it and several hundred watts of heat. In "
+                    "this twin the region is never lit: no step of the stream "
+                    "uses anything at this spot. What the player gets in "
+                    "exchange for the empty space is the network's share of "
+                    "the round trip."
+                ),
+                novice=(
+                    "The place inside the device where a graphics card for "
+                    "games would go. It is drawn with a dashed outline because "
+                    "nothing is needed there. A gaming PC has a powerful card "
+                    "in this spot, with the game stored beside it, and the "
+                    "card gives off several hundred watts of heat. In this "
+                    "twin the spot never lights up, because no step of the "
+                    "stream uses it. What the player gets in return for the "
+                    "empty space is the time spent crossing the network."
+                ),
+                expert=(
+                    "Where a gaming GPU would sit, dashed because the stream "
+                    "needs none (compare the NvidiaGeForceRTX5090 twin). Never "
+                    "lit. The price of the empty space is the network's share "
+                    "of the round trip."
+                ),
             ),
         ),
         StackRegion(
             id="controls", kind="input", label="Mouse, keyboard, gamepad", zone="device",
             x=3, y=45, w=22, h=9,
-            description=(
-                "Where the round trip starts. A click or a stick movement "
-                "is sampled by the device and handed to the GeForce NOW "
-                "app, which sends it to the rig. This twin charges 1 ms "
-                "for sampling and sending (illustrative). Input is tiny: "
-                "tens of kilobits per second against tens of megabits of "
-                "video coming back."
+            description=L(
+                standard=(
+                    "Where the round trip starts. A click or a stick movement "
+                    "is sampled by the device and handed to the GeForce NOW "
+                    "app, which sends it to the rig. This twin charges 1 ms "
+                    "for sampling and sending (illustrative). Input is tiny: "
+                    "tens of kilobits per second against tens of megabits of "
+                    "video coming back."
+                ),
+                novice=(
+                    "The mouse, keyboard or game controller, where the journey "
+                    "of a click begins. The device notices the click and "
+                    "passes it to the GeForce NOW program, which sends it to "
+                    "the computer in the data centre. This twin allows one "
+                    "thousandth of a second for that, an illustrative figure. "
+                    "Input is a tiny amount of data. The video coming back is "
+                    "about a thousand times more."
+                ),
+                expert=(
+                    "Start of the round trip: input sampled and sent, 1 ms "
+                    "here (illustrative). Tens of kilobits per second up "
+                    "against tens of megabits of video down."
+                ),
             ),
         ),
         # ---- The network --------------------------------------------------
         StackRegion(
             id="downlink", kind="downlink", label="Downlink · encoded frames", zone="network",
             x=30, y=4, w=28, h=22,
-            description=(
-                "The path from the data center to the device: NVIDIA's "
-                "network, the internet between, the player's internet "
-                "provider, and the home router or Wi-Fi. It carries the "
-                "encoded video, 42 megabits per second in this twin's 4K "
-                "stream at 120 frames per second. NVIDIA asks for a 45 "
-                "megabit connection for that mode. The time to cross has "
-                "three parts: distance (10 ms here), the time to push one "
-                "frame's bits through the path (3.5 ms for 350,000 bits "
-                "at 100 megabits per second), and any time spent waiting "
-                "in a queue when more bits arrive than the path can "
-                "carry. It is the largest single entry in the budget and "
-                "the one the stream adapts to. NVIDIA names Comcast, "
-                "Deutsche Telekom and BT Group as network partners. Its "
-                "press release says Comcast is working through the "
-                "DOCSIS standard, Deutsche Telekom through its 5G "
-                "network, and that BT Group plans to trial L4S; Tom's "
-                "Hardware describes all three as L4S partners."
+            description=L(
+                standard=(
+                    "The path from the data center to the device: NVIDIA's "
+                    "network, the internet between, the player's internet "
+                    "provider, and the home router or Wi-Fi. It carries the "
+                    "encoded video, 42 megabits per second in this twin's 4K "
+                    "stream at 120 frames per second. NVIDIA asks for a 45 "
+                    "megabit connection for that mode. The time to cross has "
+                    "three parts: distance (10 ms here), the time to push one "
+                    "frame's bits through the path (3.5 ms for 350,000 bits "
+                    "at 100 megabits per second), and any time spent waiting "
+                    "in a queue when more bits arrive than the path can "
+                    "carry. It is the largest single entry in the budget and "
+                    "the one the stream adapts to. NVIDIA names Comcast, "
+                    "Deutsche Telekom and BT Group as network partners. Its "
+                    "press release says Comcast is working through the "
+                    "DOCSIS standard, Deutsche Telekom through its 5G "
+                    "network, and that BT Group plans to trial L4S; Tom's "
+                    "Hardware describes all three as L4S partners."
+                ),
+                novice=(
+                    "The route the video takes from the data centre to the "
+                    "device: NVIDIA's network, the internet in between, the "
+                    "player's internet provider, and the router or Wi-Fi at "
+                    "home. The time to cross it has three parts. One is "
+                    "distance. One is the time needed to push all the data of "
+                    "one picture through the connection. The last is any time "
+                    "spent waiting in a queue, which happens when more data "
+                    "arrives than the connection can carry. This is the "
+                    "largest single share of the whole delay. It is also the "
+                    "part the stream adjusts to when the connection changes."
+                ),
+                expert=(
+                    "Data center to device: 42 Mbit/s for 4K at 120 fps here "
+                    "(NVIDIA asks for 45). Crossing time is distance (10 ms), "
+                    "serialisation (3.5 ms for 350,000 bits at 100 Mbit/s) and "
+                    "queueing. The largest budget entry and the one the stream "
+                    "adapts to. Named partners: Comcast (DOCSIS), Deutsche "
+                    "Telekom (5G), BT Group (planned L4S trial)."
+                ),
             ),
         ),
         StackRegion(
             id="uplink", kind="uplink", label="Uplink · input", zone="network",
             x=30, y=46, w=28, h=6,
-            description=(
-                "The same network in the other direction, drawn thinner "
-                "because it carries about a thousandth as much: input "
-                "events, a few tens of kilobits per second. It costs the "
-                "same distance, 10 ms in this twin. NVIDIA requires less "
-                "than 80 ms of network latency to one of its data centers "
-                "and says most players in supported regions see under "
-                "30 ms. This twin assumes 20 ms, split evenly between the "
-                "two directions (illustrative)."
+            description=L(
+                standard=(
+                    "The same network in the other direction, drawn thinner "
+                    "because it carries about a thousandth as much: input "
+                    "events, a few tens of kilobits per second. It costs the "
+                    "same distance, 10 ms in this twin. NVIDIA requires less "
+                    "than 80 ms of network latency to one of its data centers "
+                    "and says most players in supported regions see under "
+                    "30 ms. This twin assumes 20 ms, split evenly between the "
+                    "two directions (illustrative)."
+                ),
+                novice=(
+                    "The same network in the other direction, from the device "
+                    "to the data centre. It is drawn thinner because it "
+                    "carries about a thousandth as much data: only the "
+                    "player's clicks and key presses. The distance is the "
+                    "same, so it takes just as long to cross. NVIDIA requires "
+                    "that a signal reach one of its data centres in under 80 "
+                    "thousandths of a second, and says most players in the "
+                    "regions it serves see under 30. This twin assumes 20, "
+                    "half in each direction. That figure is illustrative."
+                ),
+                expert=(
+                    "Input upstream, a few tens of kbit/s, about a thousandth "
+                    "of the downlink. Same distance: 10 ms here. NVIDIA "
+                    "requires under 80 ms to a data center and says most "
+                    "players see under 30; this twin assumes 20 ms split "
+                    "evenly (illustrative)."
+                ),
             ),
         ),
         # ---- The data center ------------------------------------------------
         StackRegion(
             id="dc-network", kind="edge", label="Data-center network", zone="cloud",
             x=63, y=4, w=6, h=50,
-            description=(
-                "The network inside the NVIDIA data center, which both "
-                "directions pass through: input arrives here and encoded "
-                "frames leave here. NVIDIA says the Blackwell-generation "
-                "rigs are paired with NVIDIA ConnectX-7 networking. "
-                "NVIDIA operates data centers in many regions and assigns "
-                "a session to a nearby one, because distance is latency "
-                "that nothing later in the loop can win back."
+            description=L(
+                standard=(
+                    "The network inside the NVIDIA data center, which both "
+                    "directions pass through: input arrives here and encoded "
+                    "frames leave here. NVIDIA says the Blackwell-generation "
+                    "rigs are paired with NVIDIA ConnectX-7 networking. "
+                    "NVIDIA operates data centers in many regions and assigns "
+                    "a session to a nearby one, because distance is latency "
+                    "that nothing later in the loop can win back."
+                ),
+                novice=(
+                    "The network inside NVIDIA's data centre. Both directions "
+                    "pass through it. Clicks arrive here, and compressed "
+                    "pictures leave here. NVIDIA has data centres in many "
+                    "regions and gives each session to one near the player. "
+                    "Distance costs time, and nothing later in the journey can "
+                    "win that time back."
+                ),
+                expert=(
+                    "In-facility network for both directions; ConnectX-7 on "
+                    "the Blackwell rigs (NVIDIA). Sessions go to a nearby "
+                    "region because distance is latency nothing downstream "
+                    "recovers."
+                ),
             ),
         ),
         StackRegion(
             id="encoder", kind="encoder", label="Capture and encode", zone="cloud",
             x=71, y=4, w=26, h=10,
-            description=(
-                "The step that makes streaming possible. The finished "
-                "frame is captured and compressed by the GPU's hardware "
-                "video encoder. A 3840 x 2160 frame at 24 bits per pixel "
-                "is about 199 megabits; 120 of them a second is about "
-                "23,888 megabits per second, and the stream is 42. The "
-                "encoder removes all but one part in 569. NVIDIA's "
-                "Cinematic Quality Streaming mode on the Ultimate tier "
-                "uses AV1 encoding with 4:4:4 chroma sampling (colour "
-                "kept at full resolution, which keeps text sharp) and an "
-                "AI sharpening filter, and NVIDIA recommends a 100 megabit "
-                "connection for it. This twin charges 3 ms to encode a 4K "
-                "frame (illustrative)."
+            description=L(
+                standard=(
+                    "The step that makes streaming possible. The finished "
+                    "frame is captured and compressed by the GPU's hardware "
+                    "video encoder. A 3840 x 2160 frame at 24 bits per pixel "
+                    "is about 199 megabits; 120 of them a second is about "
+                    "23,888 megabits per second, and the stream is 42. The "
+                    "encoder removes all but one part in 569. NVIDIA's "
+                    "Cinematic Quality Streaming mode on the Ultimate tier "
+                    "uses AV1 encoding with 4:4:4 chroma sampling ("
+                    + term("4:4:4 chroma sampling", "colour kept at full resolution, which keeps text sharp")
+                    + ") and an AI sharpening filter, and NVIDIA recommends a "
+                      "100 megabit connection for it. This twin charges 3 ms "
+                      "to encode a 4K frame (illustrative)."
+                ),
+                novice=(
+                    "The step that makes sending a game over the internet "
+                    "possible at all. Each finished picture is compressed by a "
+                    "part of the graphics processor made for the job, called "
+                    "the video encoder. One very sharp 4K picture is about 199 "
+                    "megabits of data. At 120 pictures a second that is about "
+                    "23,888 megabits every second, and the stream that is "
+                    "actually sent is 42. The encoder removes all but one part "
+                    "in 569. This twin allows 3 thousandths of a second to "
+                    "compress one picture, an illustrative figure."
+                ),
+                expert=(
+                    "Capture and hardware encode: 3840 x 2160 at 24 bpp is "
+                    "about 199 Mbit a frame, 23,888 Mbit/s at 120 fps, "
+                    "streamed at 42 (569:1). Cinematic Quality Streaming: AV1, "
+                    "4:4:4, AI sharpening, 100 Mbit/s recommended (NVIDIA). "
+                    "Encode: 3 ms per 4K frame (illustrative)."
+                ),
             ),
         ),
         StackRegion(
             id="gpu", kind="gpu", label="RTX 5080-class GPU · render", zone="cloud",
             x=71, y=16, w=26, h=18,
-            description=(
-                "The graphics processor that renders the frame. NVIDIA "
-                "describes the Ultimate tier's servers as GeForce RTX "
-                "5080-class, with 62 teraflops of compute and a 48 GB "
-                "frame buffer, which is three times the memory of the "
-                "desktop GeForce RTX 5080 card; it is a server part with "
-                "that class of performance, not the retail card. "
-                "NVIDIA's membership terms say that when a plan's rig is "
-                "not available the member gets the next available rig "
-                "type; the Ultimate rig before this one was RTX "
-                "4080-class, so that is what this twin takes the "
-                "fallback to be. Rendering costs 7 ms in this twin, a little "
-                "under one frame at 120 frames per second (illustrative). "
-                "NVIDIA Reflex, which removes queueing between the game "
-                "and the GPU, and DLSS frame generation both act here."
+            description=L(
+                standard=(
+                    "The graphics processor that renders the frame. NVIDIA "
+                    "describes the Ultimate tier's servers as GeForce RTX "
+                    "5080-class, with 62 teraflops of compute and a 48 GB "
+                    "frame buffer, which is three times the memory of the "
+                    "desktop GeForce RTX 5080 card; it is a server part with "
+                    "that class of performance, not the retail card. "
+                    "NVIDIA's membership terms say that when a plan's rig is "
+                    "not available the member gets the next available rig "
+                    "type; the Ultimate rig before this one was RTX "
+                    "4080-class, so that is what this twin takes the "
+                    "fallback to be. Rendering costs 7 ms in this twin, a little "
+                    "under one frame at 120 frames per second (illustrative). "
+                    "NVIDIA Reflex, which removes queueing between the game "
+                    "and the GPU, and DLSS frame generation both act here."
+                ),
+                novice=(
+                    "The graphics processor in the data centre that draws each "
+                    "picture of the game. NVIDIA describes the machines for "
+                    "its top membership level as being in the class of its RTX "
+                    "5080 graphics card. They have three times the memory of "
+                    "the card sold in shops, so this is a part built for "
+                    "servers and not that card. NVIDIA's terms say that when "
+                    "this machine is not free a member gets the next type "
+                    "available. This twin assumes that means the machine the "
+                    "top level used before. Drawing a picture takes 7 "
+                    "thousandths of a second in this twin, a little less than "
+                    "the time one picture is on screen. That figure is "
+                    "illustrative."
+                ),
+                expert=(
+                    "RTX 5080-class: 62 teraflops, 48 GB frame buffer, three "
+                    "times the desktop RTX 5080's memory, so a server part. "
+                    "Fallback per NVIDIA's terms is the next available rig "
+                    "type, taken here to be 4080-class. Render: 7 ms, just "
+                    "under a frame at 120 fps (illustrative). Reflex and DLSS "
+                    "frame generation act here."
+                ),
             ),
         ),
         StackRegion(
             id="facility", kind="facility", label="Power and cooling", zone="cloud",
             x=71, y=36, w=26, h=7,
-            description=(
-                "The data center's power and cooling for the rig. Every "
-                "watt spent rendering the game is drawn here, not at the "
-                "device. NVIDIA publishes no power figure for a GeForce "
-                "NOW session, so the watts in this twin are illustrative: "
-                "300 W for the GPU's share, 90 W for the processor, and a "
-                "cooling overhead."
+            description=L(
+                standard=(
+                    "The data center's power and cooling for the rig. Every "
+                    "watt spent rendering the game is drawn here, not at the "
+                    "device. NVIDIA publishes no power figure for a GeForce "
+                    "NOW session, so the watts in this twin are illustrative: "
+                    "300 W for the GPU's share, 90 W for the processor, and a "
+                    "cooling overhead."
+                ),
+                novice=(
+                    "The data centre's electricity supply and cooling for the "
+                    "computer that runs the game. Every watt spent drawing the "
+                    "game is used here and not in the player's device. NVIDIA "
+                    "publishes no power figure for a game session, so the "
+                    "watts shown in this twin are illustrative."
+                ),
+                expert=(
+                    "Power and cooling for the rig; rendering watts are drawn "
+                    "here. NVIDIA publishes no per-session figure. "
+                    "Illustrative: 300 W GPU share, 90 W CPU, plus cooling "
+                    "overhead."
+                ),
             ),
         ),
         StackRegion(
             id="game-cpu", kind="game", label="Game · Zen 5 CPU", zone="cloud",
             x=71, y=45, w=12, h=9,
-            description=(
-                "The processor that runs the game itself: it takes the "
-                "player's input, advances the game's simulation and tells "
-                "the GPU what to draw. NVIDIA says the Blackwell-generation "
-                "rigs use AMD Zen 5 processors. The game is the player's "
-                "own copy from a store such as Steam, Epic Games Store or "
-                "Xbox; GeForce NOW rents the computer, not the game."
+            description=L(
+                standard=(
+                    "The processor that runs the game itself: it takes the "
+                    "player's input, advances the game's simulation and tells "
+                    "the GPU what to draw. NVIDIA says the Blackwell-generation "
+                    "rigs use AMD Zen 5 processors. The game is the player's "
+                    "own copy from a store such as Steam, Epic Games Store or "
+                    "Xbox; GeForce NOW rents the computer, not the game."
+                ),
+                novice=(
+                    "The processor in the data centre that runs the game "
+                    "itself. It takes in what the player did, works out what "
+                    "happens next in the game's world, and tells the graphics "
+                    "processor what to draw. The game is the player's own "
+                    "copy, bought from a game store. GeForce NOW rents out the "
+                    "computer and not the game."
+                ),
+                expert=(
+                    "Runs the game: input, simulation, draw calls. AMD Zen 5 "
+                    "on the Blackwell rigs (NVIDIA). The game is the player's "
+                    "own copy from Steam, Epic Games Store or Xbox."
+                ),
             ),
         ),
         StackRegion(
             id="game-storage", kind="storage", label="Cloud storage", zone="cloud",
             x=85, y=45, w=12, h=9,
-            description=(
-                "Where the game is installed: storage in the data center. "
-                "Most supported games are kept ready to play. With "
-                "Install-to-Play, added in 2025, paying members install "
-                "other games they own onto cloud storage, which NVIDIA "
-                "says is built on its NVMesh technology; 100 GB of "
-                "single-session storage is included and persistent "
-                "storage is a paid add-on. None of it is downloaded to "
-                "the device."
+            description=L(
+                standard=(
+                    "Where the game is installed: storage in the data center. "
+                    "Most supported games are kept ready to play. With "
+                    "Install-to-Play, added in 2025, paying members install "
+                    "other games they own onto cloud storage, which NVIDIA "
+                    "says is built on its NVMesh technology; 100 GB of "
+                    "single-session storage is included and persistent "
+                    "storage is a paid add-on. None of it is downloaded to "
+                    "the device."
+                ),
+                novice=(
+                    "Where the game is installed, which is on storage in the "
+                    "data centre. NVIDIA keeps most supported games there, "
+                    "ready to play. Since 2025, paying members can also "
+                    "install other games they own onto this storage. Some "
+                    "space is included for the length of a session, and space "
+                    "that is kept between sessions costs extra. None of the "
+                    "game is ever downloaded to the player's device."
+                ),
+                expert=(
+                    "Data-center storage. Most supported games are ready to "
+                    "play; Install-to-Play (2025) adds owned games on cloud "
+                    "storage built on NVMesh (NVIDIA). 100 GB single-session "
+                    "included, persistent storage a paid add-on. Nothing "
+                    "downloads to the device."
+                ),
             ),
         ),
     ],

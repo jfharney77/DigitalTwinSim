@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   FramesResponse,
+  RunResponse,
+  Scenario,
   ScenarioInfo,
   ChainAnatomy,
   UseCase,
@@ -61,5 +63,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// A reader's own scenario through the same three presentations (the labs).
+// Same endpoint as the trace, by POST; the GET above is unchanged.
+export async function runFrames(scenario: Scenario): Promise<RunResponse> {
+  const r = await apiFetch(url("/frames"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`frames ${r.status}`);
   return r.json();
 }

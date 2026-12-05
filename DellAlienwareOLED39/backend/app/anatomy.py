@@ -18,6 +18,8 @@ bottom-left zone, a corner, where a game puts one.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import MonitorAnatomy, PanelRegion, SourceLink, Stat
 
@@ -26,24 +28,63 @@ COLS = 4
 PANEL_X, PANEL_Y = 4.0, 4.0
 ZONE_W, ZONE_H = 23.0, 12.0
 
-_ZONE_DESC = (
-    "One twelfth of the pixel array: about 920,000 of the panel's 11,059,200 "
-    "pixels. Every pixel here is its own emitter, a stack of organic "
-    "light-emitting layers under red, green and blue stripes, driven by its "
-    "own transistors. The zone is lit in the trace exactly when its pixels "
-    "are emitting, its power is the light it makes and nothing else, and its "
-    "wear counter adds the luminance it delivered times the hours it held "
-    "it. Twelve zones is the twin's sampling; the real panel accounts for "
-    "itself pixel by pixel."
+_ZONE_DESC = L(
+    standard=(
+        "One twelfth of the pixel array: about 920,000 of the panel's 11,059,200 "
+        "pixels. Every pixel here is its own emitter, a stack of organic "
+        "light-emitting layers under red, green and blue stripes, driven by its "
+        "own transistors. The zone is lit in the trace exactly when its pixels "
+        "are emitting, its power is the light it makes and nothing else, and its "
+        "wear counter adds the luminance it delivered times the hours it held "
+        "it. Twelve zones is the twin's sampling; the real panel accounts for "
+        "itself pixel by pixel."
+    ),
+    novice=(
+        "One twelfth of the screen, holding about 920,000 of its "
+        "11,059,200 pixels. Each pixel here is a tiny lamp: a stack of "
+        "light-making layers under red, green and blue stripes, "
+        "switched by its own transistors. Three rules hold for this "
+        "zone all through the trace. It is shown lit exactly when its "
+        "pixels are making light. The power it uses is the power of "
+        "that light and nothing more. And its wear counter goes up by "
+        "the brightness it showed multiplied by the hours it showed "
+        "it. The twin divides the screen into twelve zones to keep the "
+        "picture simple. The real panel keeps track of itself one "
+        "pixel at a time."
+    ),
+    expert=(
+        "One of twelve sampled zones, about 920,000 of 11,059,200 "
+        "self-emissive RGB-stripe pixels. Lit only while emitting; "
+        "power is emission only; wear accrues as delivered luminance "
+        "times hours. Twelve zones is the twin's sampling."
+    ),
 )
 
-_HUD_ZONE_DESC = (
-    "The bottom-left twelfth of the pixel array, and the zone where the "
-    "session's static HUD (heads-up display: health bar, mini-map) sits. It "
-    "is built exactly like the other eleven. It differs only in what it is "
-    "asked to show: a bright picture that does not move. In the trace it "
-    "ends the session with roughly four times the wear of the least-worn "
-    "zone, which is the burn-in mechanism shown as arithmetic."
+_HUD_ZONE_DESC = L(
+    standard=(
+        "The bottom-left twelfth of the pixel array, and the zone where the "
+        "session's static HUD (heads-up display: health bar, mini-map) sits. It "
+        "is built exactly like the other eleven. It differs only in what it is "
+        "asked to show: a bright picture that does not move. In the trace it "
+        "ends the session with roughly four times the wear of the least-worn "
+        "zone, which is the burn-in mechanism shown as arithmetic."
+    ),
+    novice=(
+        "The bottom-left twelfth of the screen. This is where the game "
+        "in the trace keeps its HUD, the heads-up display that shows "
+        "things like the health bar and the mini-map. The zone is "
+        "built exactly like the other eleven. The only difference is "
+        "what it is asked to show: a bright picture that never moves. "
+        "By the end of the session in the trace it has about four "
+        "times the wear of the least-worn zone. That gap is what "
+        "burn-in is, shown here as plain arithmetic."
+    ),
+    expert=(
+        "Bottom-left zone, carrying the session's static HUD. "
+        "Identical construction; bright static content only. Ends the "
+        "session at roughly four times the wear of the least-worn "
+        "zone: burn-in as arithmetic."
+    ),
 )
 
 _ROW_NAME = {1: "top", 2: "middle", 3: "bottom"}
@@ -157,102 +198,249 @@ ANATOMY = MonitorAnatomy(
         PanelRegion(
             id="drivers", kind="drive", label="Row and column drivers",
             x=4, y=41, w=92, h=3,
-            description=(
-                "The driver chips bonded along the panel's edge. Row (gate) "
-                "drivers select one line of pixels at a time; column "
-                "(source) drivers set the current each pixel on that line "
-                "will hold until the next frame. Because every pixel is "
-                "driven individually, a dark pixel is given no current at "
-                "all, which is the electrical form of black costing "
-                "nothing. The strip is drawn spanning the full width of "
-                "the panel because every column needs a channel. The same "
-                "drivers carry the sensing during the compensation cycle."
+            description=L(
+                standard=(
+                    "The driver chips bonded along the panel's edge. Row (gate) "
+                    "drivers select one line of pixels at a time; column "
+                    "(source) drivers set the current each pixel on that line "
+                    "will hold until the next frame. Because every pixel is "
+                    "driven individually, a dark pixel is given no current at "
+                    "all, which is the electrical form of black costing "
+                    "nothing. The strip is drawn spanning the full width of "
+                    "the panel because every column needs a channel. The same "
+                    "drivers carry the sensing during the compensation cycle."
+                ),
+                novice=(
+                    "A strip of chips attached along the edge of the panel, which "
+                    "do the actual switching of the pixels. They work one line at "
+                    "a time. The row drivers pick a line of pixels, and the column "
+                    "drivers set how much electric current each pixel on that line "
+                    "will hold until the next picture arrives. Every pixel is set "
+                    "on its own, so a dark pixel is simply given no current. This "
+                    "is where the idea that black costs nothing becomes an "
+                    "electrical fact. The strip is drawn across the full width of "
+                    "the panel because every column of pixels needs its own "
+                    "connection. When the screen is dark and the monitor checks "
+                    "its pixels for wear, the same chips do the measuring."
+                ),
+                expert=(
+                    "Edge-bonded gate (row) and source (column) drivers: line "
+                    "select, then per-pixel current held for the frame. A dark "
+                    "pixel gets zero current. Full-width because every column "
+                    "needs a channel. The same drivers do the sensing during "
+                    "compensation."
+                ),
             ),
         ),
         PanelRegion(
             id="input", kind="input", label="Video inputs",
             x=4, y=49, w=14, h=12,
-            description=(
-                "One DisplayPort 2.1 input at UHBR20, the 80 Gbit/s link "
-                "rate, two HDMI 2.1 inputs (one with eARC), and a USB-C "
-                "port that carries DisplayPort video (as reported by "
-                "TFTCentral and Club386). 5120 x 2160 at 165 Hz with "
-                "10-bit colour is about 1.8 billion pixels a second, which "
-                "is why the DisplayPort link is the fast kind."
+            description=L(
+                standard=(
+                    "One DisplayPort 2.1 input at UHBR20, the 80 Gbit/s link "
+                    "rate, two HDMI 2.1 inputs (one with eARC), and a USB-C "
+                    "port that carries DisplayPort video (as reported by "
+                    "TFTCentral and Club386). 5120 x 2160 at 165 Hz with "
+                    "10-bit colour is about 1.8 billion pixels a second, which "
+                    "is why the DisplayPort link is the fast kind."
+                ),
+                novice=(
+                    "The sockets where the picture comes in. There is one "
+                    "DisplayPort 2.1 socket of the fastest kind (UHBR20, which "
+                    "carries 80 gigabits a second), two HDMI 2.1 sockets, one of "
+                    "which has eARC for sending sound on to a soundbar or "
+                    "receiver, and a USB-C socket that accepts DisplayPort video "
+                    "too, as TFTCentral and Club386 report. The fast DisplayPort "
+                    "is there for a reason. The full picture, 5120 x 2160 pixels "
+                    "sent 165 times a second in 10-bit colour, is about 1.8 "
+                    "billion pixels every second."
+                ),
+                expert=(
+                    "DisplayPort 2.1 UHBR20 (80 Gbit/s), 2x HDMI 2.1 (one eARC), "
+                    "USB-C with DisplayPort video (TFTCentral, Club386). 5120 x "
+                    "2160 at 165 Hz, 10-bit, is about 1.8 billion pixels a second."
+                ),
             ),
         ),
         PanelRegion(
             id="scaler", kind="scaler", label="Scaler",
             x=19.6, y=49, w=14, h=12,
-            description=(
-                "The scaler takes whatever the source sends and fits it to "
-                "the panel's fixed grid of 5120 x 2160 emitters. In the "
-                "dual mode the source sends 2560 x 1080 at up to 330 Hz. "
-                "Both dimensions divide by exactly two, so the twin reads "
-                "the mode as each incoming pixel being shown by a 2 x 2 "
-                "block of emitters. That is the twin's reading; Dell has "
-                "not published how the mode is implemented. The monitor "
-                "also offers emulated 24.5-inch and 27-inch esports sizes "
-                "(reported by TFTCentral), which light only part of the "
-                "panel."
+            description=L(
+                standard=(
+                    "The scaler takes whatever the source sends and fits it to "
+                    "the panel's fixed grid of 5120 x 2160 emitters. In the "
+                    "dual mode the source sends 2560 x 1080 at up to 330 Hz. "
+                    "Both dimensions divide by exactly two, so the twin reads "
+                    "the mode as each incoming pixel being shown by a 2 x 2 "
+                    "block of emitters. That is the twin's reading; Dell has "
+                    "not published how the mode is implemented. The monitor "
+                    "also offers emulated 24.5-inch and 27-inch esports sizes "
+                    "(reported by TFTCentral), which light only part of the "
+                    "panel."
+                ),
+                novice=(
+                    "The panel has a fixed grid of 5120 x 2160 lamps, and the "
+                    "computer does not always send a picture of that size. The "
+                    "scaler is the part that fits whatever arrives onto the grid. "
+                    "In the fast dual mode the computer sends 2560 x 1080 pixels, "
+                    "up to 330 times a second. That is exactly half the grid in "
+                    "each direction, so the twin reads the mode as each incoming "
+                    "pixel being shown by a square of four lamps. This is the "
+                    "twin's own reading. Dell has not published how the mode "
+                    "works. TFTCentral also reports modes that imitate a 24.5-inch "
+                    "or a 27-inch esports screen. Those light only part of the "
+                    "panel."
+                ),
+                expert=(
+                    "Maps the source onto the fixed 5120 x 2160 emitter grid. Dual "
+                    "mode is 2560 x 1080 at up to 330 Hz, an exact 2:1 in both "
+                    "axes; the 2 x 2 block mapping is the twin's reading, with no "
+                    "published implementation. Emulated 24.5-inch and 27-inch "
+                    "modes (TFTCentral) light part of the panel."
+                ),
             ),
         ),
         PanelRegion(
             id="tcon", kind="tcon", label="Timing controller",
             x=35.2, y=49, w=14, h=12,
-            description=(
-                "The timing controller turns each frame into per-pixel "
-                "drive values and clocks the drivers. In an OLED it also "
-                "carries the automatic brightness limiter: it adds up how "
-                "much light the frame would make and lowers the ceiling "
-                "for every pixel as that total rises, so panel power and "
-                "heat stay inside a budget. That is why 1,300 nits is "
-                "available to a small highlight and not to a full white "
-                "screen. Per-pixel compensation values are applied here "
-                "too."
+            description=L(
+                standard=(
+                    "The timing controller turns each frame into per-pixel "
+                    "drive values and clocks the drivers. In an OLED it also "
+                    "carries the automatic brightness limiter: it adds up how "
+                    "much light the frame would make and lowers the ceiling "
+                    "for every pixel as that total rises, so panel power and "
+                    "heat stay inside a budget. That is why 1,300 nits is "
+                    "available to a small highlight and not to a full white "
+                    "screen. Per-pixel compensation values are applied here "
+                    "too."
+                ),
+                novice=(
+                    "The part that runs the panel. For each picture it works out "
+                    "how hard to drive every pixel, and it keeps the driver chips "
+                    "in step. On an OLED it has a second job, the automatic "
+                    "brightness limiter. It adds up how much light the picture "
+                    "would make in total. The higher that total, the lower it sets "
+                    "the most any pixel may reach, so that the panel's power and "
+                    "heat stay within a budget. This is why a small highlight can "
+                    "have 1,300 nits and a full white screen cannot. The stored "
+                    "corrections that even out worn pixels are applied here as "
+                    "well."
+                ),
+                expert=(
+                    "Converts frames to per-pixel drive values and clocks the "
+                    "drivers. Hosts ABL: the per-pixel ceiling falls as summed "
+                    "frame luminance rises, bounding panel power and heat, so "
+                    "1,300 nits is a small-window figure. Per-pixel compensation "
+                    "is applied here."
+                ),
             ),
         ),
         PanelRegion(
             id="care", kind="care", label="Panel care",
             x=50.8, y=49, w=14, h=12,
-            description=(
-                "The panel-care logic, drawn beside the timing controller "
-                "it works through. Coverage of this monitor lists pixel "
-                "shift (nudging the whole image by a few pixels so static "
-                "edges do not sit on the same emitters), pixel refresh (a "
-                "compensation cycle that measures drift and stores "
-                "corrections), and an AI-based personalised algorithm that "
-                "predicts pixel usage. The twin models the first two and "
-                "a wear ledger; when the cycle triggers and how long it "
-                "takes are the twin's reading, and the algorithm is not "
-                "modelled. Whether this model has a fan, a graphite sheet "
-                "or another heat spreader was not found in anything Dell "
-                "has published, so no cooling part is drawn."
+            description=L(
+                standard=(
+                    "The panel-care logic, drawn beside the timing controller "
+                    "it works through. Coverage of this monitor lists pixel "
+                    "shift ("
+                    + term("pixel shift", "nudging the whole image by a few pixels so static edges do not sit on the same emitters")
+                    + "), pixel refresh ("
+                    + term("pixel refresh", "a compensation cycle that measures drift and stores corrections")
+                    + "), and an AI-based personalised algorithm that "
+                    "predicts pixel usage. The twin models the first two and "
+                    "a wear ledger; when the cycle triggers and how long it "
+                    "takes are the twin's reading, and the algorithm is not "
+                    "modelled. Whether this model has a fan, a graphite sheet "
+                    "or another heat spreader was not found in anything Dell "
+                    "has published, so no cooling part is drawn."
+                ),
+                novice=(
+                    "The part of the monitor that looks after the panel's wear. It "
+                    "is drawn next to the timing controller because it works "
+                    "through it. Reports on this monitor list three features. "
+                    "Pixel shift moves the whole picture by a few pixels now and "
+                    "then, so that fixed edges do not always sit on the same "
+                    "lamps. Pixel refresh is a check-up, also called a "
+                    "compensation cycle, that measures how far pixels have drifted "
+                    "and stores corrections. The third is described as an AI-based "
+                    "algorithm that predicts which pixels will be used. The twin "
+                    "models the first two, plus a ledger that counts wear. When "
+                    "the check-up starts and how long it takes are the twin's own "
+                    "reading, and the algorithm is left out. Nothing Dell has "
+                    "published says whether this model has a fan, a graphite sheet "
+                    "or some other part to spread heat, so the map draws no "
+                    "cooling part."
+                ),
+                expert=(
+                    "Panel-care logic, acting through the TCON. Reported: pixel "
+                    "shift, pixel refresh (compensation cycle) and an AI-based "
+                    "personalised algorithm predicting pixel usage. Modelled: the "
+                    "first two and a wear ledger; cycle trigger and duration are "
+                    "the twin's reading; the algorithm is not modelled. Cooling "
+                    "method unpublished, so none is drawn."
+                ),
             ),
         ),
         PanelRegion(
             id="hub", kind="hub", label="USB hub · KVM",
             x=66.4, y=49, w=14, h=12,
-            description=(
-                "The USB side of the monitor: a USB-C port with 90 W power "
-                "delivery for a laptop, a second USB-C port at 15 W, two "
-                "USB-A ports, and a built-in KVM switch (keyboard, video, "
-                "mouse) that shares connected devices between two "
-                "computers (as reported). Power passed through to a laptop "
-                "is not panel power, and the twin's watts leave it out."
+            description=L(
+                standard=(
+                    "The USB side of the monitor: a USB-C port with 90 W power "
+                    "delivery for a laptop, a second USB-C port at 15 W, two "
+                    "USB-A ports, and a built-in KVM switch (keyboard, video, "
+                    "mouse) that shares connected devices between two "
+                    "computers (as reported). Power passed through to a laptop "
+                    "is not panel power, and the twin's watts leave it out."
+                ),
+                novice=(
+                    "The monitor is also a hub for the desk. It has a USB-C socket "
+                    "that can charge a laptop with up to 90 W, a second USB-C "
+                    "socket at 15 W, and two USB-A sockets. It has a KVM switch "
+                    "built in. KVM stands for keyboard, video, mouse, and the "
+                    "switch lets two computers share the devices plugged into the "
+                    "monitor. All of this is as reported. Electricity passed on to "
+                    "a laptop is not used by the screen, so the twin's wattages "
+                    "leave it out."
+                ),
+                expert=(
+                    "USB-C with 90 W PD, USB-C at 15 W, 2x USB-A, built-in KVM "
+                    "across two hosts (as reported). Pass-through power is "
+                    "excluded from the twin's watts."
+                ),
             ),
         ),
         PanelRegion(
             id="psu", kind="power", label="Power supply",
             x=82, y=49, w=14, h=12,
-            description=(
-                "The internal AC power supply (PC Monitors reports an "
-                "internal converter and no external brick). It is the "
-                "only part awake in soft-off and standby, and it has to "
-                "stay plugged in for the compensation cycle to run after "
-                "the screen goes dark. Dell's power figures for this model "
-                "were not found; every wattage in the twin is "
-                "illustrative."
+            description=L(
+                standard=(
+                    "The internal AC power supply (PC Monitors reports an "
+                    "internal converter and no external brick). It is the "
+                    "only part awake in soft-off and standby, and it has to "
+                    "stay plugged in for the compensation cycle to run after "
+                    "the screen goes dark. Dell's power figures for this model "
+                    "were not found; every wattage in the twin is "
+                    "illustrative."
+                ),
+                novice=(
+                    "The power supply turns mains electricity from the wall into "
+                    "what the monitor's parts need. It sits inside the monitor: PC "
+                    "Monitors reports an internal converter, so there is no "
+                    "separate power brick on the cable. It is the only part that "
+                    "stays awake when the monitor is off or in standby. It has to "
+                    "stay plugged in, because the compensation cycle that evens "
+                    "out pixel wear runs after the screen goes dark. No power "
+                    "figures from Dell were found for this model, so every wattage "
+                    "in the twin is illustrative."
+                ),
+                expert=(
+                    "Internal AC supply, no external brick (PC Monitors). The only "
+                    "part awake in soft-off and standby; it must stay on mains for "
+                    "post-session compensation. No Dell power figures found; all "
+                    "watts illustrative."
+                ),
             ),
         ),
     ],

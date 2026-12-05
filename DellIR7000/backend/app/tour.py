@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -233,6 +235,93 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
             layer_reveal=_LOOP,
             trace_cursor=3,
             duration_ms=32_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The computers are about to be switched on, and in this "
+                        "run they will give off 60 kilowatts of heat (an "
+                        "illustrative figure). The cold plates carry heat into the "
+                        "liquid, and a door at the back catches heat from the air. "
+                        "Where do you think the 60 kilowatts will go?"
+                    ),
+                    standard=(
+                        "The payload is about to power on and dissipate 60 kW "
+                        "(illustrative). Where does that heat go?"
+                    ),
+                    expert=(
+                        "First 60 kW of IT load (illustrative): where does it "
+                        "leave?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "All of it goes into the liquid. Once cold plates are "
+                            "fitted, there is no heat left over for the air"
+                        ),
+                        standard=(
+                            "All 60 kW into the liquid: cold plates leave nothing for "
+                            "air"
+                        ),
+                        expert=(
+                            "60 kW liquid, 0 air"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Most of it goes into the liquid and the rest into the "
+                            "air, and the two amounts add up to exactly 60 kilowatts"
+                        ),
+                        standard=(
+                            "Most into the liquid and the rest into air, and the two "
+                            "sum to exactly 60 kW"
+                        ),
+                        expert=(
+                            "Liquid + air = 60 kW exactly"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Most goes into the liquid and some into the air, but a "
+                            "few percent is lost on the way, so the two add up to a "
+                            "little under 60 kilowatts"
+                        ),
+                        standard=(
+                            "Most into the liquid, some into air, and a few percent "
+                            "lost along the way, so the two sum to a little under 60 kW"
+                        ),
+                        expert=(
+                            "Liquid + air < 60 kW; some lost"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Nothing is lost on the way. "
+                        "Energy cannot vanish, so every one of the 60 kilowatts "
+                        "has to leave the rack. In this run 55 go into the liquid "
+                        "through the cold plates and 5 go into the air, where the "
+                        "rear door catches them. Add those two numbers and you get "
+                        "exactly 60. The twin checks that sum on every step of the "
+                        "run, and it allows no margin for error."
+                    ),
+                    standard=(
+                        "Energy conservation dictates that all 60 kW must leave "
+                        "the rack: 55 kW through the cold plates into the liquid "
+                        "loop and 5 kW through air into the rear door. Liquid plus "
+                        "air equals IT load exactly, on every step of the trace, "
+                        "with no tolerance. At least 85% leaves as liquid whenever "
+                        "there is load; here it is about 92%."
+                    ),
+                    expert=(
+                        "Conservation: 60 kW = 55 kW liquid + 5 kW air. liquid + "
+                        "air == load on every step, zero tolerance; liquid share "
+                        "about 92%."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

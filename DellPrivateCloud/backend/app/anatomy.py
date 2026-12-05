@@ -201,35 +201,94 @@ ANATOMY = CloudAnatomy(
             id="control", kind="controlplane", label="One control plane",
             x=2, y=2, w=96, h=8,
             description=(
-                "The single management plane over everything below, and "
-                "the component that makes the rest of this architecture "
-                "worth having. Disaggregation on its own is just the old "
-                "three-tier world — separate compute, separate storage, "
-                "separate teams, separate consoles — which the industry "
-                "left for hyperconverged infrastructure precisely because "
-                "operating it was tedious. What changed is that the "
-                "control plane now provides the unified operational "
-                "experience the fused node used to provide, so you get "
-                "HCI's simplicity without HCI's coupling. Note what stays "
-                "constant in the trace: one control plane, even once two "
-                "hypervisors are running. Multi-hypervisor is not worth "
-                "having if it also means multi-management, and that is the "
-                "trap most 'we support everything' claims fall into."
+                L(
+                    standard=(
+                        "The single management plane over everything below, and "
+                        "the component that makes the rest of this architecture "
+                        "worth having. Disaggregation on its own is just the old "
+                        "three-tier world — separate compute, separate storage, "
+                        "separate teams, separate consoles — which the industry "
+                        "left for hyperconverged infrastructure precisely because "
+                        "operating it was tedious. What changed is that the "
+                        "control plane now provides the unified operational "
+                        "experience the fused node used to provide, so you get "
+                        "HCI's simplicity without HCI's coupling. Note what stays "
+                        "constant in the trace: one control plane, even once two "
+                        "hypervisors are running. Multi-hypervisor is not worth "
+                        "having if it also means multi-management, and that is the "
+                        "trap most 'we support everything' claims fall into."
+                    ),
+                    novice=(
+                        "The one place from which everything below is managed, "
+                        "called the control plane. It is the part that makes the "
+                        "rest of this design worth having. Splitting computing, "
+                        "storage and networking into separate pools is, by "
+                        "itself, just the old way of doing things: separate "
+                        "equipment, separate teams and a separate management "
+                        "screen for each. The industry moved away from that to "
+                        "hyperconverged infrastructure (HCI), which puts "
+                        "everything in one kind of box, precisely because running "
+                        "the old way was tedious. What has changed is that the "
+                        "control plane now gives operators the single, joined-up "
+                        "experience that the all-in-one box used to give. You get "
+                        "the simplicity of HCI without having everything tied "
+                        "together. Notice what stays the same through the "
+                        "sequence: there is one control plane, even after a "
+                        "second hypervisor is running. Being able to use several "
+                        "hypervisors is not worth having if it also means several "
+                        "sets of management tools. Most claims of \"we support "
+                        "everything\" fall into that trap."
+                    ),
+                    expert=(
+                        "The single management plane, and what makes the rest "
+                        "worth having. Disaggregation alone is three-tier again; "
+                        "the control plane supplies the unified operations the "
+                        "fused node did: HCI's simplicity without its coupling. "
+                        "One control plane holds in the trace even with two "
+                        "hypervisors running; multi-hypervisor that means "
+                        "multi-management is the trap."
+                    ),
+                )
             ),
         ),
         CloudRegion(
             id="workloads", kind="workload", label="Workloads",
             x=2, y=13, w=96, h=9,
             description=(
-                "The virtual machines and containers — the only thing in "
-                "this diagram that anybody outside the infrastructure team "
-                "cares about. The test of every layer beneath is whether "
-                "changes down there are visible up here, and in this trace "
-                "they are not: storage doubles and a second hypervisor "
-                "arrives while the workload count and the downtime counter "
-                "both hold still. That invisibility is the product. An "
-                "architecture that offers flexibility the applications can "
-                "feel has not offered anything, because nobody will use it."
+                L(
+                    standard=(
+                        "The virtual machines and containers — the only thing in "
+                        "this diagram that anybody outside the infrastructure team "
+                        "cares about. The test of every layer beneath is whether "
+                        "changes down there are visible up here, and in this trace "
+                        "they are not: storage doubles and a second hypervisor "
+                        "arrives while the workload count and the downtime counter "
+                        "both hold still. That invisibility is the product. An "
+                        "architecture that offers flexibility the applications can "
+                        "feel has not offered anything, because nobody will use it."
+                    ),
+                    novice=(
+                        "The virtual machines and containers, which are the two "
+                        "ways of packaging the software an organization actually "
+                        "runs. This is the only part of the diagram that people "
+                        "outside the infrastructure team care about. Every layer "
+                        "underneath is judged by one test: when something changes "
+                        "down there, can it be seen up here? In this sequence it "
+                        "cannot. The storage doubles and a second hypervisor "
+                        "arrives, and the count of workloads and the downtime "
+                        "counter both stay still. Going unnoticed is exactly what "
+                        "is being sold. If applications could feel the "
+                        "flexibility, it would be worth nothing, because nobody "
+                        "would use it."
+                    ),
+                    expert=(
+                        "VMs and containers, the only thing anyone outside "
+                        "infrastructure cares about. The test of every layer "
+                        "beneath is invisibility here: storage doubles and a "
+                        "second hypervisor arrives while workload count and "
+                        "downtime hold still. That invisibility is the product."
+                    ),
+                )
             ),
         ),
         *[
@@ -243,66 +302,168 @@ ANATOMY = CloudAnatomy(
             id="compute", kind="compute", label="Compute pool",
             x=2, y=39, w=30, h=12,
             description=(
-                "Servers, pooled and scaled on their own. The contrast "
-                "with hyperconverged infrastructure is exact and worth "
-                "stating plainly: on a VxRail cluster, adding capacity "
-                "means adding a node, and a node brings processors, "
-                "memory, and drives together in whatever ratio the model "
-                "offers. Once the drive bays are full, if you need storage "
-                "you buy compute too, and estates commonly end up with a "
-                "surplus of one resource, paid for and racked and drawing "
-                "power. (VxRail Dynamic Nodes, which mount external "
-                "storage, are hyperconvergence's own partial answer.) "
-                "Here the pools are bought separately, and the trace shows "
-                "storage doubling with this number untouched."
+                L(
+                    standard=(
+                        "Servers, pooled and scaled on their own. The contrast "
+                        "with hyperconverged infrastructure is exact and worth "
+                        "stating plainly: on a VxRail cluster, adding capacity "
+                        "means adding a node, and a node brings processors, "
+                        "memory, and drives together in whatever ratio the model "
+                        "offers. Once the drive bays are full, if you need storage "
+                        "you buy compute too, and estates commonly end up with a "
+                        "surplus of one resource, paid for and racked and drawing "
+                        "power. (VxRail Dynamic Nodes, which mount external "
+                        "storage, are hyperconvergence's own partial answer.) "
+                        "Here the pools are bought separately, and the trace shows "
+                        "storage doubling with this number untouched."
+                    ),
+                    novice=(
+                        "The servers, kept as a pool that grows separately from "
+                        "everything else. The contrast with hyperconverged "
+                        "infrastructure is exact, so it is worth spelling out. On "
+                        "a VxRail cluster you add capacity by adding a node. A "
+                        "node is a box that brings processors, memory and drives "
+                        "together, in whatever proportions that model comes in. "
+                        "Once the drive slots are full, anyone who needs more "
+                        "storage has to buy more computing as well. Organizations "
+                        "often end up with too much of one of them: paid for, "
+                        "sitting in a rack and using electricity. (VxRail does "
+                        "have a partial answer of its own, called Dynamic Nodes, "
+                        "which use storage from outside the box.) Here the pools "
+                        "are bought separately. The sequence shows the storage "
+                        "doubling while this number stays exactly as it was."
+                    ),
+                    expert=(
+                        "Servers, pooled and scaled alone. On VxRail capacity "
+                        "arrives as nodes in a fixed ratio; with bays full, "
+                        "storage means buying compute too, and a surplus of one "
+                        "resource is common. (Dynamic Nodes are HCI's partial "
+                        "answer.) Here the trace doubles storage with this number "
+                        "untouched."
+                    ),
+                )
             ),
         ),
         CloudRegion(
             id="storage", kind="storage", label="Storage pool",
             x=35, y=39, w=30, h=12,
             description=(
-                "Storage, pooled and scaled on its own — Dell names "
-                "PowerStore, PowerFlex, and PowerMax as the platforms "
-                "behind Dell Private Cloud, all twinned separately in "
-                "this repo, and which of them a given hypervisor can use "
-                "varies (Nutanix launched on PowerFlex alone). The "
-                "interesting consequence of disaggregating storage is not "
-                "the purchasing flexibility but the lifecycle one: storage "
-                "and servers have genuinely different useful lives, and "
-                "fusing them forces the shorter one on both. Replacing "
-                "servers on a four-year cycle while keeping storage for "
-                "seven is impossible when they arrive in the same box."
+                L(
+                    standard=(
+                        "Storage, pooled and scaled on its own — Dell names "
+                        "PowerStore, PowerFlex, and PowerMax as the platforms "
+                        "behind Dell Private Cloud, all twinned separately in "
+                        "this repo, and which of them a given hypervisor can use "
+                        "varies (Nutanix launched on PowerFlex alone). The "
+                        "interesting consequence of disaggregating storage is not "
+                        "the purchasing flexibility but the lifecycle one: storage "
+                        "and servers have genuinely different useful lives, and "
+                        "fusing them forces the shorter one on both. Replacing "
+                        "servers on a four-year cycle while keeping storage for "
+                        "seven is impossible when they arrive in the same box."
+                    ),
+                    novice=(
+                        "The storage, kept as a pool that grows separately. Dell "
+                        "names three of its products as the storage behind Dell "
+                        "Private Cloud: PowerStore, PowerFlex and PowerMax. Each "
+                        "has its own twin in this repo. Not every hypervisor can "
+                        "use every one of them. Nutanix, for example, started "
+                        "with PowerFlex alone. The most interesting result of "
+                        "separating storage is not the freedom in what to buy. It "
+                        "is the freedom in when to replace. Storage and servers "
+                        "really do last for different lengths of time, and "
+                        "putting them in one box means both are replaced when the "
+                        "shorter-lived one is due. Replacing servers every four "
+                        "years while keeping storage for seven cannot be done "
+                        "when the two arrive in the same box."
+                    ),
+                    expert=(
+                        "Storage, pooled and scaled alone: PowerStore, PowerFlex "
+                        "and PowerMax, with hypervisor support varying (Nutanix "
+                        "launched on PowerFlex alone). The real consequence is "
+                        "lifecycle: different useful lives, and fusing forces the "
+                        "shorter on both."
+                    ),
+                )
             ),
         ),
         CloudRegion(
             id="network", kind="network", label="Network pool",
             x=68, y=39, w=30, h=12,
             description=(
-                "Networking, pooled and scaled on its own. It is the "
-                "resource most often treated as plumbing and it is the one "
-                "disaggregation leans on hardest — once compute and "
-                "storage are no longer in the same chassis, every access "
-                "between them crosses the network, so the fabric's "
-                "capability is now part of the storage system's "
-                "performance envelope. This repo's PowerFlex twin makes "
-                "the same point from the storage side and the SN6000 twin "
-                "from the network side."
+                L(
+                    standard=(
+                        "Networking, pooled and scaled on its own. It is the "
+                        "resource most often treated as plumbing and it is the one "
+                        "disaggregation leans on hardest — once compute and "
+                        "storage are no longer in the same chassis, every access "
+                        "between them crosses the network, so the fabric's "
+                        "capability is now part of the storage system's "
+                        "performance envelope. This repo's PowerFlex twin makes "
+                        "the same point from the storage side and the SN6000 twin "
+                        "from the network side."
+                    ),
+                    novice=(
+                        "The networking, kept as a pool that grows separately. "
+                        "People tend to treat the network as plumbing, something "
+                        "that is simply there. Yet this design leans on it harder "
+                        "than on anything else. Once servers and storage are no "
+                        "longer in the same box, every single time a server reads "
+                        "or writes data, the request crosses the network. How "
+                        "good the network is has therefore become part of how "
+                        "fast the storage can be. This repo's PowerFlex twin "
+                        "makes the same point looking from the storage side, and "
+                        "the SN6000 twin makes it looking from the network side."
+                    ),
+                    expert=(
+                        "Networking, pooled and scaled alone, and the resource "
+                        "disaggregation leans on hardest: every "
+                        "compute-to-storage access crosses it, so the fabric is "
+                        "part of the storage performance envelope. See the "
+                        "PowerFlex and SN6000 twins."
+                    ),
+                )
             ),
         ),
         CloudRegion(
             id="fabric", kind="fabric", label="Fabric",
             x=2, y=54, w=96, h=8,
             description=(
-                "What joins the pools, and the reason this architecture is "
-                "practical now rather than in 2012. Disaggregation was "
-                "always the obvious idea; what made hyperconvergence win "
-                "for a decade was that crossing a network to reach storage "
-                "cost more than keeping the drives local. At current "
-                "fabric speeds and latencies that penalty has shrunk to "
-                "the point where the coupling is no longer worth what it "
-                "costs. The architecture did not become smarter — the "
-                "interconnect became fast enough that the compromise "
-                "stopped being necessary."
+                L(
+                    standard=(
+                        "What joins the pools, and the reason this architecture is "
+                        "practical now rather than in 2012. Disaggregation was "
+                        "always the obvious idea; what made hyperconvergence win "
+                        "for a decade was that crossing a network to reach storage "
+                        "cost more than keeping the drives local. At current "
+                        "fabric speeds and latencies that penalty has shrunk to "
+                        "the point where the coupling is no longer worth what it "
+                        "costs. The architecture did not become smarter — the "
+                        "interconnect became fast enough that the compromise "
+                        "stopped being necessary."
+                    ),
+                    novice=(
+                        "The connections that join the pools together. They are "
+                        "also the reason this design is practical today when it "
+                        "was not in 2012. Keeping servers, storage and networking "
+                        "separate was always the obvious idea. The opposite "
+                        "design, hyperconvergence, won for ten years because "
+                        "reaching storage across a network was slower than "
+                        "keeping the drives inside the server. Networks today are "
+                        "so fast, and add so little delay, that the penalty has "
+                        "shrunk until tying everything together is no longer "
+                        "worth what it costs. The design did not get cleverer. "
+                        "The connections got fast enough that the compromise was "
+                        "no longer needed."
+                    ),
+                    expert=(
+                        "What joins the pools, and why this is practical now and "
+                        "not in 2012. HCI won a decade because networked storage "
+                        "cost more than local drives; at current fabric speeds "
+                        "and latencies the coupling no longer pays. The "
+                        "interconnect got fast enough."
+                    ),
+                )
             ),
         ),
     ],

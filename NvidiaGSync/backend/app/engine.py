@@ -905,3 +905,319 @@ def build_trace(
         prev_elapsed = f_var.elapsed_ticks
         start = end
     return states
+
+
+# --- a reader's scenario (future_enhancements/27) -----------------------------
+#
+# Everything above plays one fixed panel and one fixed frame list. The
+# functions below run the same three presentations for a panel range, a
+# frame-rate cap and a frame list the reader chose (``models.Scenario``). The
+# prose is keyed to the phase, never to a number: every count the reader sees
+# is a field of the step. ``simulate()`` and ``build_trace`` are untouched.
+
+from .models import RunSummary, Scenario  # noqa: E402
+
+_RUN_LISTS: list[tuple[str, str, list[int]]] = [
+    ("matched", "matched_frames", MATCHED),
+    ("uneven", "uneven_frames", UNEVEN),
+    ("low", "low_frames", LOW),
+    ("ceiling", "fast_frames", CEILING),
+    ("pulsar", "pulsar_frames", PULSAR),
+]
+
+
+def scenario_scan_ticks(sc: Scenario) -> int:
+    """One scan at the scenario panel's maximum rate."""
+    return TICKS_PER_SECOND // sc.max_refresh_hz
+
+
+def scenario_hold_ticks(sc: Scenario) -> int:
+    """Longest the scenario's panel may go between scan starts."""
+    return TICKS_PER_SECOND // sc.min_refresh_hz
+
+
+def scenario_phase_frames(sc: Scenario) -> list[tuple[str, list[int]]]:
+    """The batches the scenario's GPU produces. A frame-rate cap makes a
+    frame that would finish sooner take exactly one cap period."""
+    floor = TICKS_PER_SECOND // sc.frame_cap_fps if sc.frame_cap_fps else 0
+    out: list[tuple[str, list[int]]] = [("idle", [])]
+    for phase, field, frames in _RUN_LISTS:
+        count = getattr(sc, field)
+        if count:
+            out.append((phase, [max(d, floor) for d in frames[:count]]))
+    return out
+
+
+def _scenario_band(render_ticks: int, repeating: bool, scan: int, hold: int) -> str:
+    if render_ticks < scan:
+        return "above"
+    if render_ticks > hold or repeating:
+        return "below"
+    return "in"
+
+
+def _scenario_variable(sc: Scenario, frames: list[int]) -> tuple[list[dict], list[int]]:
+    """``present_variable`` for the scenario's panel, with each frame's band
+    read against that panel's own range."""
+    scan, hold = scenario_scan_ticks(sc), scenario_hold_ticks(sc)
+    records, scans = present_variable(frames, scan, hold)
+    predicted = scan
+    for d, r in zip(frames, records):
+        r["band"] = _scenario_band(d, predicted > hold, scan, hold)
+        predicted = r["interval"]
+    return records, scans
+
+
+# One label and one description per phase. No numbers: the counters carry them.
+_RUN_STEPS: dict[str, tuple[str, str]] = {
+    "idle": (
+        "The desktop: no game frames yet",
+        L(
+            standard=(
+                "Nothing is being rendered. The panel has the refresh range "
+                "you gave it, and the frame list is the one you chose. The "
+                "same frames will be presented three ways: on a fixed "
+                "refresh with V-SYNC off, on a fixed refresh with V-SYNC "
+                "on, and with variable refresh. Every counter starts at "
+                "zero."
+            ),
+            novice=(
+                "No game is running yet. The monitor has the slowest and "
+                "fastest redraw rates you picked, and the game will produce "
+                "the frames you chose. The page shows those same frames "
+                "handled three ways: a monitor on a fixed beat that shows "
+                "each frame at once, a monitor on a fixed beat that makes "
+                "each frame wait for the next beat, and a monitor that "
+                "waits for the game. All the counters start at zero."
+            ),
+            expert="Idle. Your range, your cap, your frame list; three presentations of one list.",
+        ),
+    ),
+    "matched": (
+        "Evenly paced frames",
+        L(
+            standard=(
+                "These frames all take the same time. Read the in-range "
+                "count: if the frame time sits between one scan at the "
+                "panel's maximum and the panel's hold limit, the display "
+                "starts each scan when the frame arrives and nothing waits "
+                "or tears."
+            ),
+            novice=(
+                "The game is producing frames at a perfectly steady pace. "
+                "Look at how many of them count as in range. A frame is in "
+                "range when it takes longer than one redraw at the "
+                "monitor's fastest rate, and no longer than the monitor "
+                "can safely go without redrawing. For those frames the "
+                "monitor simply waits for the game, so nothing is cut in "
+                "two and nothing is kept waiting."
+            ),
+            expert="Even pacing. In range means scan time ≤ frame time ≤ hold limit: no wait, no tear.",
+        ),
+    ),
+    "uneven": (
+        "Uneven frames",
+        L(
+            standard=(
+                "The frame times now vary from one frame to the next. "
+                "Compare the three lanes: the fixed refresh tears these "
+                "frames or makes them wait, and variable refresh does "
+                "neither for every frame that is inside the range you set. "
+                "A frame faster than the panel's maximum is counted above "
+                "the range."
+            ),
+            novice=(
+                "Now each frame takes a different amount of time, as in a "
+                "real game. Compare the three rows of the picture. A "
+                "monitor on a fixed beat either shows a frame in two "
+                "pieces or holds it back until the next beat. The monitor "
+                "that waits for the game does neither, as long as the "
+                "frame is inside the range you chose. Frames that come "
+                "faster than the monitor can redraw are counted "
+                "separately."
+            ),
+            expert="Uneven pacing. Fixed refresh tears or waits; VRR does neither inside your range.",
+        ),
+    ),
+    "low": (
+        "Slow frames",
+        L(
+            standard=(
+                "These frames take a long time. A frame slower than the "
+                "panel's hold limit is below the range: the display cannot "
+                "wait for it, so it scans the previous frame again. Read "
+                "the repeated scans, and the collisions, where a new frame "
+                "arrived while a repeat was under way and had to wait."
+            ),
+            novice=(
+                "The game has slowed down. If a frame takes longer than "
+                "the monitor can go without redrawing, the monitor gives "
+                "up waiting and shows the previous frame again to keep the "
+                "picture alive. The telemetry counts those repeats. "
+                "Sometimes the new frame turns up in the middle of a "
+                "repeat and has to wait for it to finish. That is counted "
+                "as a collision."
+            ),
+            expert="Slow frames. Below the hold limit the panel re-scans; a frame landing mid-repeat waits.",
+        ),
+    ),
+    "ceiling": (
+        "Fast frames",
+        L(
+            standard=(
+                "These frames finish quickly. A frame faster than one scan "
+                "at the panel's maximum arrives while a scan is under way, "
+                "and must wait for it or tear. Read the wait outside the "
+                "range. A frame-rate cap at or under the maximum keeps the "
+                "GPU from finishing a frame the display cannot start."
+            ),
+            novice=(
+                "The game is now producing frames very quickly. If a frame "
+                "is ready before the monitor has finished drawing the last "
+                "one, it has to wait, or be shown in two pieces. The "
+                "telemetry adds up that waiting. A frame-rate cap tells "
+                "the game not to go faster than a set speed, so that no "
+                "frame is ready before the monitor is."
+            ),
+            expert="Fast frames. Above the ceiling a frame lands mid-scan: wait or tear. A cap removes it.",
+        ),
+    ),
+    "pulsar": (
+        "Frames with the backlight strobing",
+        L(
+            standard=(
+                "The backlight pulses once per frame for these frames, "
+                "when the frame rate is inside the strobing band. Read the "
+                "strobed scans against the frames in this step: a frame "
+                "outside that band is lit steadily instead."
+            ),
+            novice=(
+                "For these frames the light behind the screen flashes once "
+                "for each frame instead of staying on, which makes moving "
+                "things look sharper. It only does that while frames "
+                "arrive fast enough and no faster than the monitor can "
+                "redraw. The telemetry counts how many redraws were lit "
+                "with a flash."
+            ),
+            expert="Strobe per frame inside the strobing band; outside it the backlight is steady.",
+        ),
+    ),
+}
+
+
+def simulate_scenario(sc: Scenario) -> list[FramesState]:
+    """A reader's scenario: one state per batch of frames. Pure and
+    deterministic. The arithmetic is ``build_trace``'s, run for the
+    scenario's own panel."""
+    phase_frames = scenario_phase_frames(sc)
+    scan = scenario_scan_ticks(sc)
+    all_frames = [d for _, frames in phase_frames for d in frames]
+    tearing = present_tearing(all_frames, scan)
+    vsync = present_vsync(all_frames, scan)
+    variable, _scans = _scenario_variable(sc, all_frames)
+    phase_of = [p for p, frames in phase_frames for _ in frames]
+    strobed_flags = [
+        phase_of[i] in PULSAR_PHASES and scan <= r["interval"] <= PULSAR_MAX_TICKS
+        for i, r in enumerate(variable)
+    ]
+
+    states: list[FramesState] = []
+    start = 0
+    prev_elapsed = 0
+    for step, (phase, frames) in enumerate(phase_frames):
+        end = start + len(frames)
+        upto = variable[:end]
+        in_range = [r for r in upto if r["band"] == "in"]
+        outside = [r for r in upto if r["band"] != "in"]
+        strobed_ticks = sum(r["interval"] for r, s in zip(upto, strobed_flags) if s)
+        steady_ticks = sum(r["interval"] for r, s in zip(upto, strobed_flags) if not s)
+        f_var = _totals(variable, all_frames, start, end, with_scans=True)
+        label, description = _RUN_STEPS[phase]
+        states.append(FramesState(
+            step=step,
+            phase=phase,
+            label=label,
+            description=description,
+            active_regions=list(_ACTIVE[phase]),
+            frames_rendered=end,
+            step_frames=len(frames),
+            step_slowest_fps=fps(max(frames)) if frames else 0,
+            step_fastest_fps=fps(min(frames)) if frames else 0,
+            frames_in_range=len(in_range),
+            frames_below_range=sum(1 for r in upto if r["band"] == "below"),
+            frames_above_range=sum(1 for r in upto if r["band"] == "above"),
+            torn_frames=sum(1 for r in in_range if r["torn"]),
+            ms_waited_for_refresh=ms(sum(r["wait"] for r in in_range)),
+            fixed_tearing=_totals(tearing, all_frames, start, end, with_scans=False),
+            fixed_vsync=_totals(vsync, all_frames, start, end, with_scans=True),
+            variable=f_var,
+            repeated_scans=sum(r["repeats"] for r in upto),
+            repeat_collisions=sum(1 for r in upto if r["collided"]),
+            ms_waited_outside_range=ms(sum(r["wait"] for r in outside)),
+            torn_frames_if_ceiling_tears=sum(1 for r in upto if r["wait"] > 0),
+            pulsar_enabled=phase in PULSAR_PHASES,
+            strobed_scans=sum(1 for s in strobed_flags[:end] if s),
+            strobed_ticks=strobed_ticks,
+            backlight_on_ticks=steady_ticks + strobed_ticks // PULSE_DIVISOR,
+            frames=[
+                FrameRecord(
+                    index=i,
+                    render_ticks=all_frames[i],
+                    render_ms=ms(all_frames[i]),
+                    band=variable[i]["band"],
+                    tear_fraction=(
+                        round(tearing[i]["tear_fraction"], 4)
+                        if tearing[i]["tear_fraction"] is not None else None
+                    ),
+                    vsync_wait_ticks=vsync[i]["wait"],
+                    variable_wait_ticks=variable[i]["wait"],
+                    variable_repeats=variable[i]["repeats"],
+                    variable_interval_ticks=variable[i]["interval"],
+                    strobed=strobed_flags[i],
+                )
+                for i in range(start, end)
+            ],
+            elapsed_ms=f_var.elapsed_ms,
+            duration_ms=ms(f_var.elapsed_ticks - prev_elapsed),
+            cycle_cost=1,
+        ))
+        prev_elapsed = f_var.elapsed_ticks
+        start = end
+    return states
+
+
+def scenario_summary(sc: Scenario) -> RunSummary:
+    """The run's totals on the variable-refresh path, from the frame records."""
+    all_frames = [d for _, frames in scenario_phase_frames(sc) for d in frames]
+    scan = scenario_scan_ticks(sc)
+    variable, _scans = _scenario_variable(sc, all_frames)
+    tearing = present_tearing(all_frames, scan)
+    vsync = present_vsync(all_frames, scan)
+    trace = simulate_scenario(sc)
+    elapsed = variable[-1]["flip"] if variable else 0
+    return RunSummary(
+        frames=len(all_frames),
+        frames_in_range=sum(1 for r in variable if r["band"] == "in"),
+        frames_below_range=sum(1 for r in variable if r["band"] == "below"),
+        frames_above_range=sum(1 for r in variable if r["band"] == "above"),
+        repeated_scans=sum(r["repeats"] for r in variable),
+        repeat_collisions=sum(1 for r in variable if r["collided"]),
+        ms_waited_outside_range=ms(sum(r["wait"] for r in variable)),
+        worst_wait_ms=ms(max((r["wait"] for r in variable), default=0)),
+        strobed_frames=trace[-1].strobed_scans,
+        elapsed_ms=ms(elapsed),
+        frames_per_second=(
+            round(len(all_frames) * TICKS_PER_SECOND / elapsed, 1) if elapsed else 0.0
+        ),
+        fixed_torn_frames=sum(1 for r in tearing if r["torn"]),
+        fixed_ms_waited=ms(sum(r["wait"] for r in vsync)),
+        fastest_fps=fps(min(all_frames)) if all_frames else 0.0,
+        slowest_fps=fps(max(all_frames)) if all_frames else 0.0,
+    )
+
+
+def scenario_fixed_refresh_table(sc: Scenario) -> list[dict]:
+    """The scenario's frames on the fixed-refresh displays of the table. An
+    empty frame list has no rows."""
+    all_frames = [d for _, frames in scenario_phase_frames(sc) for d in frames]
+    return fixed_refresh_table(all_frames) if all_frames else []

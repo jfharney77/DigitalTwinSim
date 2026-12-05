@@ -53,83 +53,207 @@ def _unit(suffix: str, mirror: bool) -> list[UnitRegion]:
             id=f"memory-{suffix}", kind="memory",
             label="LPDDR5X · 128 GB · one pool",
             x=x(4, 40), y=4, w=40, h=12,
-            description=(
-                f"{name}: 128 GB of LPDDR5X (low-power DDR5X memory, soldered "
-                "to the board) at about 273 GB/s, NVIDIA's figure. NVIDIA "
-                "calls it coherent unified system memory: the CPU and the "
-                "GPU share this one pool, so inside a box there is no "
-                "separate graphics memory and nothing to copy between the "
-                "two processors. It is drawn spanning both of them for that "
-                "reason, and it stops at the box wall for an equally "
-                "important one: the other unit's memory is a different pool "
-                "with its own addresses. A program in this box cannot "
-                "dereference a byte in that one."
+            description=L(
+                standard=(
+                    f"{name}: 128 GB of LPDDR5X (low-power DDR5X memory, soldered "
+                    "to the board) at about 273 GB/s, NVIDIA's figure. NVIDIA "
+                    "calls it coherent unified system memory: the CPU and the "
+                    "GPU share this one pool, so inside a box there is no "
+                    "separate graphics memory and nothing to copy between the "
+                    "two processors. It is drawn spanning both of them for that "
+                    "reason, and it stops at the box wall for an equally "
+                    "important one: the other unit's memory is a different pool "
+                    "with its own addresses. A program in this box cannot "
+                    "dereference a byte in that one."
+                ),
+                novice=(
+                    f"{name}: 128 GB of LPDDR5X memory. This is a low-power kind of "
+                    "memory that is soldered to the board, so it cannot be added to "
+                    "later. It can deliver about 273 GB of data every second, by "
+                    "NVIDIA's figure. NVIDIA calls it coherent unified system "
+                    "memory. That means the main processor (CPU) and the graphics "
+                    "processor (GPU) share this one pool. Inside a box there is no "
+                    "separate memory for graphics, and nothing has to be copied "
+                    "from one processor to the other. That is why the memory is "
+                    "drawn stretching across both of them. It is also drawn "
+                    "stopping at the wall of the box, and that matters just as "
+                    "much. The other unit's memory is a separate pool with its own "
+                    "numbering. A program running in this box cannot simply reach "
+                    "out and read a byte that is in the other one."
+                ),
+                expert=(
+                    f"{name}: 128 GB soldered LPDDR5X at about 273 GB/s (NVIDIA). "
+                    "Coherent unified system memory: one pool for CPU and GPU, "
+                    "nothing copied between them. It stops at the box wall; the "
+                    "other unit's pool is a separate address space."
+                ),
             ),
         ),
         UnitRegion(
             id=f"cpu-{suffix}", kind="cpu", label="Arm CPU · 20 cores",
             x=x(4, 19), y=18, w=19, h=12,
-            description=(
-                f"{name}: the CPU half of the NVIDIA GB10, 20 Arm cores (ten "
-                "Cortex-X925 performance cores and ten Cortex-A725 "
-                "efficiency cores). It boots DGX OS, reads models off the "
-                "drive, and runs the networking stack that feeds the "
-                "ConnectX-7. While tokens are being generated it mostly "
-                "waits."
+            description=L(
+                standard=(
+                    f"{name}: the CPU half of the NVIDIA GB10, 20 Arm cores (ten "
+                    "Cortex-X925 performance cores and ten Cortex-A725 "
+                    "efficiency cores). It boots DGX OS, reads models off the "
+                    "drive, and runs the networking stack that feeds the "
+                    "ConnectX-7. While tokens are being generated it mostly "
+                    "waits."
+                ),
+                novice=(
+                    f"{name}: the main-processor (CPU) half of the NVIDIA GB10 chip. "
+                    "It has 20 cores of a design called Arm. Ten are Cortex-X925 "
+                    "cores, built for speed, and ten are Cortex-A725 cores, built "
+                    "to use little power. The CPU starts the operating system, DGX "
+                    "OS. It reads AI models from the storage drive, and it runs the "
+                    "networking software that passes data to the ConnectX-7 network "
+                    "adapter. While the model is writing out its answer, the CPU "
+                    "mostly has nothing to do."
+                ),
+                expert=(
+                    f"{name}: the GB10's CPU half, 20 Arm cores (ten Cortex-X925, "
+                    "ten Cortex-A725). Boots DGX OS, reads models off the drive, "
+                    "runs the network stack for the ConnectX-7. Mostly idle during "
+                    "decode."
+                ),
             ),
         ),
         UnitRegion(
             id=f"gpu-{suffix}", kind="gpu", label="Blackwell GPU",
             x=x(25, 19), y=18, w=19, h=12,
-            description=(
-                f"{name}: the GPU half of the GB10, a Blackwell-generation "
-                "GPU on the same chip as the CPU. NVIDIA quotes up to 1 "
-                "petaFLOP of 4-bit (FP4) AI compute, and footnotes it as a "
-                "theoretical figure using sparsity. It has no memory of its "
-                "own; it reads weights from the shared 128 GB pool, and for "
-                "a large model the speed of that pool, not the GPU's "
-                "arithmetic, sets the token rate."
+            description=L(
+                standard=(
+                    f"{name}: the GPU half of the GB10, a Blackwell-generation "
+                    "GPU on the same chip as the CPU. NVIDIA quotes up to 1 "
+                    "petaFLOP of 4-bit (FP4) AI compute, and footnotes it as a "
+                    "theoretical figure using sparsity. It has no memory of its "
+                    "own; it reads weights from the shared 128 GB pool, and for "
+                    "a large model the speed of that pool, not the GPU's "
+                    "arithmetic, sets the token rate."
+                ),
+                novice=(
+                    f"{name}: the graphics-processor (GPU) half of the GB10. It "
+                    "belongs to NVIDIA's Blackwell generation and is on the same "
+                    "chip as the main processor. NVIDIA says it can do up to 1 "
+                    "petaFLOP, a million billion calculations a second, of AI work "
+                    "on numbers stored in 4 bits (FP4). A footnote says the figure "
+                    "is theoretical and relies on skipping values that are zero. "
+                    "The GPU has no memory of its own. It reads the model's weights "
+                    "from the shared 128 GB pool. For a large model, how fast the "
+                    "model answers is set by how fast that memory can be read, not "
+                    "by how fast the GPU can calculate."
+                ),
+                expert=(
+                    f"{name}: the GB10's Blackwell-generation GPU, on the same die "
+                    "as the CPU. Up to 1 petaFLOP FP4 per NVIDIA, footnoted as "
+                    "theoretical with sparsity. No memory of its own; for large "
+                    "models pool bandwidth sets the token rate."
+                ),
             ),
         ),
         UnitRegion(
             id=f"nvme-{suffix}", kind="storage", label="NVMe SSD",
             x=x(4, 14), y=34, w=14, h=8,
-            description=(
-                f"{name}: one M.2 NVMe SSD on PCIe Gen4. Dell lists 1 TB, "
-                "2 TB and a 4 TB self-encrypting drive. Models live here at "
-                "rest. In the trace the model file sits on the first unit's "
-                "drive and the second unit's half is pushed to it over the "
-                "cable; that is this twin's reading of one common runtime, "
-                "not the only way to do it."
+            description=L(
+                standard=(
+                    f"{name}: one M.2 NVMe SSD on PCIe Gen4. Dell lists 1 TB, "
+                    "2 TB and a 4 TB self-encrypting drive. Models live here at "
+                    "rest. In the trace the model file sits on the first unit's "
+                    "drive and the second unit's half is pushed to it over the "
+                    "cable; that is this twin's reading of one common runtime, "
+                    "not the only way to do it."
+                ),
+                novice=(
+                    f"{name}: one solid-state storage drive. It is a small M.2 card "
+                    "that connects by NVMe over PCIe Gen4, a fast internal link. "
+                    "Dell lists drives of 1 TB and 2 TB, and a 4 TB drive that "
+                    "encrypts everything stored on it. AI models are kept here when "
+                    "they are not running. In the trace, the model's file is on the "
+                    "first unit's drive, and the second unit's half of the model is "
+                    "sent to it over the cable. That is how this twin understands "
+                    "one commonly used piece of software to work. It is not the "
+                    "only way to do it."
+                ),
+                expert=(
+                    f"{name}: one M.2 NVMe SSD on PCIe Gen4; Dell lists 1 TB, 2 TB "
+                    "and a 4 TB SED. In the trace the file sits on the first unit "
+                    "and the second unit's half is pushed over the cable, one "
+                    "runtime's behaviour as this twin reads it."
+                ),
             ),
         ),
         UnitRegion(
             id=f"nic-{suffix}", kind="nic", label="ConnectX-7",
             x=x(30, 14), y=34, w=14, h=8,
-            description=(
-                f"{name}: an NVIDIA ConnectX-7 network adapter with two QSFP "
-                "ports, each up to 200 Gb/s, Ethernet only (NVIDIA's "
-                "stacking guide). Dell's configuration page says one port is "
-                "required to connect to another unit. NVIDIA documents that "
-                "the adapter reaches the GB10 over two PCIe Gen5 x4 links, "
-                "which is why one community measurement found about 14 GB/s "
-                "per port, somewhat under the 25 GB/s the wire rate implies. "
-                "It supports RDMA (remote direct memory access: the adapter "
-                "writes into the other machine's memory without that "
-                "machine's operating system copying the data). The unit "
-                "also has a 10 GbE RJ-45 port and Wi-Fi 7 for ordinary "
-                "networking; they are not drawn."
+            description=L(
+                standard=(
+                    f"{name}: an NVIDIA ConnectX-7 network adapter with two QSFP "
+                    "ports, each up to 200 Gb/s, Ethernet only (NVIDIA's "
+                    "stacking guide). Dell's configuration page says one port is "
+                    "required to connect to another unit. NVIDIA documents that "
+                    "the adapter reaches the GB10 over two PCIe Gen5 x4 links, "
+                    "which is why one community measurement found about 14 GB/s "
+                    "per port, somewhat under the 25 GB/s the wire rate implies. "
+                    "It supports RDMA (remote direct memory access: the adapter "
+                    "writes into the other machine's memory without that "
+                    "machine's operating system copying the data). The unit "
+                    "also has a 10 GbE RJ-45 port and Wi-Fi 7 for ordinary "
+                    "networking; they are not drawn."
+                ),
+                novice=(
+                    f"{name}: an NVIDIA ConnectX-7 network adapter. It has two "
+                    "sockets of a type called QSFP. Each can carry up to 200 "
+                    "gigabits a second, and they carry Ethernet only, according to "
+                    "NVIDIA's guide to connecting units. Dell's configuration page "
+                    "says one of the ports is needed to connect to another unit. "
+                    "NVIDIA's documents say the adapter is joined to the GB10 chip "
+                    "by two PCIe Gen5 x4 links, the internal wiring between them. "
+                    "That explains why one measurement by a member of the user "
+                    "community found about 14 GB a second on each port, somewhat "
+                    "less than the 25 GB a second that the port's rated speed works "
+                    "out to. The adapter supports RDMA, remote direct memory "
+                    "access. With RDMA the adapter writes data straight into the "
+                    "other machine's memory, and that machine's operating system "
+                    "does not have to copy it. The unit also has an ordinary "
+                    "10-gigabit network socket and Wi-Fi 7 for everyday networking. "
+                    "They are not drawn."
+                ),
+                expert=(
+                    f"{name}: NVIDIA ConnectX-7, two QSFP ports at up to 200 Gb/s, "
+                    "Ethernet only; one is required for pairing (Dell). Two PCIe "
+                    "Gen5 x4 links to the GB10, hence a community-measured 14 GB/s "
+                    "per port against a nominal 25. RDMA capable. 10 GbE RJ-45 and "
+                    "Wi-Fi 7 are not drawn."
+                ),
             ),
         ),
         UnitRegion(
             id=f"power-{suffix}", kind="power", label="280 W USB-C adapter",
             x=x(4, 20), y=46, w=20, h=6,
-            description=(
-                f"{name}: Dell's 280 W USB-C power adapter (NVIDIA's own DGX "
-                "Spark ships with a 240 W one). NVIDIA gives the GB10's "
-                "thermal design power as 140 W for CPU and GPU together. "
-                "Each unit has its own adapter and its own wall socket; "
-                "power is not shared across the cable."
+            description=L(
+                standard=(
+                    f"{name}: Dell's 280 W USB-C power adapter (NVIDIA's own DGX "
+                    "Spark ships with a 240 W one). NVIDIA gives the GB10's "
+                    "thermal design power as 140 W for CPU and GPU together. "
+                    "Each unit has its own adapter and its own wall socket; "
+                    "power is not shared across the cable."
+                ),
+                novice=(
+                    f"{name}: Dell's 280 W power adapter, which plugs in through a "
+                    "USB-C connector like a large laptop charger. NVIDIA's own "
+                    "version of the machine, the DGX Spark, comes with a 240 W "
+                    "adapter. NVIDIA says the GB10 chip is designed to give off up "
+                    "to 140 W of heat, counting its main processor and its graphics "
+                    "processor together. Each unit has its own adapter and needs "
+                    "its own wall socket. The cable between the units carries data "
+                    "only, and no power."
+                ),
+                expert=(
+                    f"{name}: Dell's 280 W USB-C adapter (DGX Spark: 240 W). GB10 "
+                    "TDP is 140 W for CPU and GPU together (NVIDIA). One adapter "
+                    "and one socket per unit; no power crosses the cable."
+                ),
             ),
         ),
     ]
@@ -235,19 +359,45 @@ ANATOMY = PairAnatomy(
         UnitRegion(
             id="cable", kind="cable", label="QSFP cable · 200 Gb/s · direct",
             x=44, y=37.5, w=12, h=1,
-            description=(
-                "One passive direct-attach copper cable, QSFP to QSFP, from "
-                "a ConnectX-7 port on the first unit to the same port on "
-                "the second. NVIDIA's approved cables are 400 to 500 mm "
-                "long, and Dell sells a 50 cm one as an option. Each port "
-                "is capped at 200 Gb/s, so a faster cable buys nothing. "
-                "There is no switch, router or other device on this path: "
-                "the cable is the whole network between the two boxes. It "
-                "is drawn as the thinnest thing on the map on purpose. At "
-                "200 Gb/s it moves about 25 GB/s, less than a tenth of "
-                "what either memory pool delivers to its own GPU, and the "
-                "trace shows the pair works anyway because very little "
-                "has to cross per token."
+            description=L(
+                standard=(
+                    "One passive direct-attach copper cable, QSFP to QSFP, from "
+                    "a ConnectX-7 port on the first unit to the same port on "
+                    "the second. NVIDIA's approved cables are 400 to 500 mm "
+                    "long, and Dell sells a 50 cm one as an option. Each port "
+                    "is capped at 200 Gb/s, so a faster cable buys nothing. "
+                    "There is no switch, router or other device on this path: "
+                    "the cable is the whole network between the two boxes. It "
+                    "is drawn as the thinnest thing on the map on purpose. At "
+                    "200 Gb/s it moves about 25 GB/s, less than a tenth of "
+                    "what either memory pool delivers to its own GPU, and the "
+                    "trace shows the pair works anyway because very little "
+                    "has to cross per token."
+                ),
+                novice=(
+                    "One copper cable with a QSFP plug on each end. It runs from a "
+                    "port on the first unit's ConnectX-7 network adapter to the "
+                    "same port on the second unit's. It is passive, which means it "
+                    "has no electronics of its own to boost the signal. The cables "
+                    "NVIDIA approves are 400 to 500 mm long, and Dell sells one of "
+                    "50 cm as an option. Each port is limited to 200 gigabits a "
+                    "second, so a cable rated for more gains nothing. There is no "
+                    "switch, no router and no other device along the way. The cable "
+                    "is the entire network between the two boxes. It is drawn as "
+                    "the thinnest thing on the map on purpose. At 200 gigabits a "
+                    "second it moves about 25 GB a second. That is less than a "
+                    "tenth of what either unit's memory delivers to its own "
+                    "graphics processor. The trace shows that the pair works all "
+                    "the same, because very little data has to cross the cable for "
+                    "each token, each small piece of text the model writes."
+                ),
+                expert=(
+                    "One passive QSFP DAC, ConnectX-7 to ConnectX-7; NVIDIA "
+                    "approves 400-500 mm cables and Dell sells 50 cm. Ports cap at "
+                    "200 Gb/s. No switch or router: the cable is the network. About "
+                    "25 GB/s, under a tenth of either pool's bandwidth, and enough "
+                    "because little crosses per token."
+                ),
             ),
         ),
         *_unit("b", mirror=True),

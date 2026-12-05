@@ -1,0 +1,37 @@
+{
+  "property": "availability-floor",
+  "reason": "two 45 C heatwaves on day 0 charge 2 x 30 sites x 76 h of outage against 100 sites x 24 h elapsed: availability_pct is -90 at t_d=0",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "telecomblocks",
+      "sites": 100,
+      "deployMode": "blocks",
+      "extendedTemp": false,
+      "spareCapacity": true,
+      "remoteRemediation": true,
+      "subscribersPerSiteK": 20,
+      "batteryReplaceable": true,
+      "ramSocketed": true,
+      "chassisRecycled": true,
+      "portsModular": true,
+      "grid": "average",
+      "firstOwnerYears": 4,
+      "annualKwh": 60
+    },
+    "durationD": 30,
+    "events": [
+      {
+        "atD": 0,
+        "action": "heatwave",
+        "value": 45.0
+      },
+      {
+        "atD": 0,
+        "action": "heatwave",
+        "value": 45.0
+      }
+    ]
+  }
+}

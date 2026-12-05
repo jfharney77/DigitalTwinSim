@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -217,6 +219,98 @@ def build_tour(anatomy: SafeIdAnatomy) -> Tour:
             layer_reveal=_WAY_IN,
             trace_cursor=4,
             duration_ms=24_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The user is about to touch the fingerprint reader to sign "
+                        "in. The fresh touch has to be compared with the stored "
+                        "description of their fingerprint, the template. Where do "
+                        "you think the template will be at the moment the two are "
+                        "compared?"
+                    ),
+                    standard=(
+                        "The user touches the reader to sign in, and the fresh "
+                        "capture has to be compared with the enrolled template. "
+                        "Where is the template at the moment of the match?"
+                    ),
+                    expert=(
+                        "Sign-in match: where is the enrolled template when "
+                        "compared?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "In the PC's main memory. The chip hands the template to "
+                            "Windows, and Windows does the comparing"
+                        ),
+                        standard=(
+                            "In host memory: the chip releases it to Windows for the "
+                            "comparison"
+                        ),
+                        expert=(
+                            "Host RAM; OS matches"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "In the TPM chip. It already holds the sign-in key, so it "
+                            "does the comparing as well"
+                        ),
+                        standard=(
+                            "In the TPM, which holds the key and does the matching too"
+                        ),
+                        expert=(
+                            "TPM matches"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "In the security chip's own credential store. The chip's "
+                            "processor reads it and does the comparing there"
+                        ),
+                        standard=(
+                            "In the chip's credential store: the secure processor "
+                            "reads it and compares on the chip"
+                        ),
+                        expert=(
+                            "ControlVault store; on-chip match"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The chip does the whole job itself. Its processor works "
+                        "out the features of the fresh touch, reads the stored "
+                        "template from the chip's own store, and compares the two. "
+                        "All four parts that light up are on the chip's side of "
+                        "the link, and nothing crosses the link during this step. "
+                        "In a design where Windows does the comparing, the "
+                        "template would have to be in the PC's memory at this "
+                        "moment: 2,048 bytes of it, by the twin's count. Here the "
+                        "count is 0."
+                    ),
+                    standard=(
+                        "The template stays on the chip. "
+                        "The secure processor extracts features from the fresh "
+                        "capture, reads the enrolled template from the credential "
+                        "store and compares them under the ControlVault firmware. "
+                        "Four regions are lit and all four are right of the link; "
+                        "the step's crossing list is empty. A reader matched by "
+                        "the operating system needs the template in host memory at "
+                        "this moment, 2,048 bytes by the same counting function. "
+                        "Here it gives 0."
+                    ),
+                    expert=(
+                        "Template stays in the vault: "
+                        "on-chip extract and compare; link idle, no crossings. "
+                        "Host credential bytes 0 against 2,048 for a host-matched "
+                        "reader."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

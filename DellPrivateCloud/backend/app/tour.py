@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -291,6 +293,93 @@ def build_tour(anatomy: CloudAnatomy) -> Tour:
             layer_reveal=_INFRA,
             trace_cursor=6,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Next, part of this setup will move from one maker's "
+                        "virtual machine software to another's, from VMware to "
+                        "Nutanix. What do you think happens to each virtual machine "
+                        "as it moves?"
+                    ),
+                    standard=(
+                        "Part of the estate is about to move from VMware to "
+                        "Nutanix. What happens to each virtual machine as it moves?"
+                    ),
+                    expert=(
+                        "VMware to Nutanix. Per-VM migration behaviour?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It moves across while still running and never restarts"
+                        ),
+                        standard=(
+                            "It is live migrated and never restarts"
+                        ),
+                        expert=(
+                            "Live migration, no restart"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It is copied across first, then restarted once at a "
+                            "planned time, one machine after another"
+                        ),
+                        standard=(
+                            "It is replicated, then takes a brief scheduled cutover "
+                            "restart, rolled one at a time"
+                        ),
+                        expert=(
+                            "Replicate, then a rolled cutover restart"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Everything is switched off together for one long planned "
+                            "outage while it is all converted"
+                        ),
+                        standard=(
+                            "The whole estate is taken down together for a conversion "
+                            "outage"
+                        ),
+                        expert=(
+                            "Estate-wide conversion outage"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "A running virtual machine cannot be moved between "
+                        "different makers' software without stopping. So each one "
+                        "is copied across first, then restarted once, briefly, at a "
+                        "planned time. They go one at a time, and services that run "
+                        "on several machines stay up throughout. That is why the "
+                        "service downtime counter stays at zero, an illustrative "
+                        "target, while individual machines do restart. All 120 "
+                        "workloads are still there at the end and there is still "
+                        "one control plane."
+                    ),
+                    standard=(
+                        "Each machine restarts once, and no service goes down. "
+                        "There is no live migration across hypervisors: each "
+                        "virtual machine is replicated, then takes a brief "
+                        "scheduled cutover restart, rolled one at a time through "
+                        "redundant instances. So the service downtime counter holds "
+                        "at zero (an illustrative target, not a Dell figure) while "
+                        "individual machines do restart. The workload count stays "
+                        "at 120 and the control-plane count stays at one."
+                    ),
+                    expert=(
+                        "No cross-hypervisor live migration: replicate, brief "
+                        "scheduled cutover restart, rolled through redundant "
+                        "instances. Service downtime holds at zero (illustrative); "
+                        "120 workloads, one control plane."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -30,6 +30,8 @@ from twinkit.tour import (
     CameraTarget,
     Tour,
     TourPhoto,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -294,6 +296,35 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
             region_ids=mesh,
             layer_reveal=_PLANT,
             trace_cursor=5,
+            question=TourQuestion(
+                prompt=L(
+                    novice="Next comes the hard moment. Too much traffic heads for one rack by the same route, and one link fills to 98% with data piling up behind it. What do you think this network does with the data that does not fit?",
+                    standard="Next, many-to-one traffic drives one spine-to-leaf link to 98% with buffers filling behind it. What does the fabric do with what does not fit?",
+                    expert="One spine-to-leaf link at 98%, buffers filling. What happens to the excess?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="It throws the extra data away, and the senders notice the gap and send it again, as ordinary networks do",
+                        standard="It discards the excess frames and the senders retransmit, as ordinary Ethernet does",
+                        expert="Tail drop and retransmit, as on ordinary Ethernet",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="It warns the senders to slow down, and tells that kind of traffic to pause for a moment, so none is dropped",
+                        standard="It marks packets so senders slow and pauses the traffic class, so none is dropped",
+                        expert="ECN marks, PFC pauses; none is dropped",
+                    )),
+                    TourChoice(text=L(
+                        novice="It quietly holds on to all the extra data in the switch for as long as it takes, so the senders never need to change speed",
+                        standard="It buffers the excess in the switch for as long as needed, with no signal to the senders",
+                        expert="Unbounded buffering, no signal to senders",
+                    )),
+                ],
+                explanation=L(
+                    novice="The network is designed not to throw data away. Explicit congestion notification, or ECN, marks data so that senders slow down before the waiting area overflows. Priority flow control, or PFC, pauses one kind of traffic where an ordinary network would drop it. A pause is not free. It holds up everything of that kind on the link behind it, and pauses can spread backwards. Even so, the counter of dropped data stays at zero. That one number is the product's claim, because sending anything a second time would stall every GPU in the job.",
+                    standard="The SN6000 is designed not to discard frames. Explicit congestion notification (ECN) marks packets so senders slow before buffers overflow, and priority flow control (PFC) pauses one traffic class instead of dropping it. A pause has a cost: it blocks every flow of that class on the link behind it, and pauses can spread upstream. The dropped-packet counter stays at zero, and that number is the product claim, because one retransmission would stall every GPU in the job.",
+                    expert="ECN marks before buffers overflow; PFC (priority flow control) pauses the class and does not drop. Pauses block the class on the link behind and can spread upstream. Drops stay at zero: the product claim, since one retransmission stalls every GPU in the job.",
+                ),
+            ),
             duration_ms=28_000,
         ),
         TourStep(

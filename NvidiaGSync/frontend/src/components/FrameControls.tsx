@@ -13,6 +13,7 @@ export function FrameControls({
   onPause,
   onStep,
   onReset,
+  labRun = false,
 }: {
   scenarios: ScenarioInfo[];
   scenarioId: string;
@@ -26,6 +27,8 @@ export function FrameControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // True while the trace is a reader's lab scenario.
+  labRun?: boolean;
 }) {
   const current = scenarios.find((sc) => sc.id === scenarioId);
   const failure = current && scenarios.length > 0 && current.id !== scenarios[0].id;
@@ -85,7 +88,15 @@ export function FrameControls({
           ))}
         </div>
       )}
-      <div className="mini" style={{ marginTop: 8 }}>
+      {labRun && (
+        <div className="mini" style={{ marginTop: 8 }}>
+          This trace is your lab scenario, computed by the backend from the
+          inputs above. Run plays it back and Step walks one batch of frames
+          at a time. The telemetry totals are for the run up to the step
+          shown.
+        </div>
+      )}
+      <div className="mini" style={{ marginTop: 8 }} hidden={labRun}>
         The frames are a fixed trace computed by the backend; Run only plays
         it back. Step walks one batch of frames at a time. The batch below
         the panel&apos;s minimum refresh stays on screen longest, because it

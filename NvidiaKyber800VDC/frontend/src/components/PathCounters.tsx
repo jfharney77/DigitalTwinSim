@@ -14,6 +14,13 @@ const PHASE_LABEL: Record<PowerPathPhase, string> = {
   steady: "steady full load",
 };
 
+// A lab run's voltage and load are the reader's, so its phase names carry
+// neither.
+const RUN_PHASE_LABEL: Record<string, string> = {
+  rectify: "rectifying to DC",
+  load: "your full load",
+};
+
 const nf = new Intl.NumberFormat("en-US");
 
 function fmtWatts(w: number): string {
@@ -30,12 +37,15 @@ export function PathCounters({
   viz,
   trace,
   stepCount,
+  labRun = false,
 }: {
   state: PowerPathState | null;
   stepIndex: number;
   viz?: Viz | null;
   trace?: readonly object[];
   stepCount: number;
+  // True while the trace is a reader's lab scenario, not the fixed one.
+  labRun?: boolean;
 }) {
   const s = state;
   return (
@@ -45,7 +55,8 @@ export function PathCounters({
       <div className="stat">
         <span>phase</span>
         <span>{s
-            ? ((PHASE_LABEL as Record<string, string>)[s.phase] ??
+            ? ((labRun ? RUN_PHASE_LABEL[s.phase] : undefined) ??
+              (PHASE_LABEL as Record<string, string>)[s.phase] ??
               // A failure scenario's phases are its own; show the id.
               String(s.phase).replace(/-/g, " "))
             : "—"}</span>
@@ -75,7 +86,7 @@ export function PathCounters({
         <thead>
           <tr>
             <th>same busbar power</th>
-            <th>800 V DC</th>
+            <th>{labRun ? "your path" : "800 V DC"}</th>
             <th>54 V today</th>
           </tr>
         </thead>

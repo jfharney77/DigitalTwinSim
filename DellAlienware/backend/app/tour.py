@@ -36,7 +36,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -186,6 +188,92 @@ def build_tour(anatomy: Anatomy) -> Tour:
             trace_cursor=1,
             duration_ms=28_000,
             photo_id=interior_photo,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The adapter is working and is about to be plugged in. "
+                        "Inside it is a tiny chip that says what kind of adapter it "
+                        "is. Suppose the laptop cannot read that chip, because a "
+                        "pin is bent or the adapter is a copy with no chip. What do "
+                        "you think the laptop does?"
+                    ),
+                    standard=(
+                        "The brick is making 19.5 V and holds a PSID chip. If the "
+                        "laptop cannot read that chip, from a bent pin or a brick "
+                        "without one, what does it do?"
+                    ),
+                    expert=(
+                        "PSID read fails. Platform response?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It carries on as normal, because the adapter is still "
+                            "supplying the right voltage"
+                        ),
+                        standard=(
+                            "Runs normally, since the rail still carries 19.5 V"
+                        ),
+                        expert=(
+                            "Nothing; 19.5 V is present"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It takes power from the adapter but stops charging the "
+                            "battery and holds the two main chips to about 35 W between "
+                            "them"
+                        ),
+                        standard=(
+                            "Draws from the rail but disables charging and caps CPU and "
+                            "GPU near 35 W combined"
+                        ),
+                        expert=(
+                            "No charging; CPU+GPU capped near 35 W"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It refuses the adapter completely and runs from its "
+                            "battery alone"
+                        ),
+                        standard=(
+                            "Rejects the adapter and runs on battery only"
+                        ),
+                        expert=(
+                            "Rejects it; battery only"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "A thin pin in the centre of the plug carries a data wire. "
+                        "Over it, the laptop's always-on controller reads the "
+                        "adapter's identity chip, which records its wattage, "
+                        "voltage and current. If the read fails, the setup screen "
+                        "lists the adapter as Unknown. The controller still takes "
+                        "power from it, but it switches charging off and holds the "
+                        "processor and the graphics chip to about 35 W between "
+                        "them. The laptop will not plan on watts it cannot check."
+                    ),
+                    standard=(
+                        "Over the center pin the EC reads the PSID, which encodes "
+                        "the adapter's family, wattage, voltage and current. If the "
+                        "read fails, BIOS reports the adapter as Unknown: the EC "
+                        "still draws from the rail but disables charging and caps "
+                        "CPU and GPU near 35 W combined. Wattage the platform "
+                        "cannot verify is wattage it will not budget for."
+                    ),
+                    expert=(
+                        "Failed 1-Wire PSID read: BIOS reports Unknown, the EC "
+                        "still draws from the rail, charging off, CPU+GPU near 35 "
+                        "W. Unverified wattage is not budgeted."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

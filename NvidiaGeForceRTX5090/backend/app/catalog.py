@@ -11,6 +11,8 @@ sums, not separate prose. Categories map to anatomy regions via
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .engine import (
     CARD_TGP_W,
     PIN_RATING_A,
@@ -121,31 +123,75 @@ CATALOG: list[CatalogCategory] = [
                 id="12v-2x6",
                 name="12V-2x6",
                 summary="The current connector: sense pins shortened so they mate last.",
-                details=(
-                    "The 2023 revision, defined with PCI Express CEM 5.1 "
-                    "and ATX 3.1. Compared with 12VHPWR the power pins are "
-                    "0.25 mm longer (4.45 mm) and the sense pins 1.25 mm "
-                    "shorter (2.75 mm), as HWBusters reports (Intel's guide "
-                    "confirms the direction, not the lengths), so a plug "
-                    "that is not fully inserted loses its sense contacts "
-                    "first and reads open/open, which now means zero "
-                    "watts. The RTX 5090's card-side connector is this "
-                    "one. The change guards against partial insertion. It "
-                    "does not measure how current is shared between pins."
+                details=L(
+                    standard=(
+                        "The 2023 revision, defined with PCI Express CEM 5.1 "
+                        "and ATX 3.1. Compared with 12VHPWR the power pins are "
+                        "0.25 mm longer (4.45 mm) and the sense pins 1.25 mm "
+                        "shorter (2.75 mm), as HWBusters reports (Intel's guide "
+                        "confirms the direction, not the lengths), so a plug "
+                        "that is not fully inserted loses its sense contacts "
+                        "first and reads open/open, which now means zero "
+                        "watts. The RTX 5090's card-side connector is this "
+                        "one. The change guards against partial insertion. It "
+                        "does not measure how current is shared between pins."
+                    ),
+                    novice=(
+                        "This is the current version of the 16-pin power plug, revised in "
+                        "2023 and defined alongside the standards called PCI Express CEM "
+                        "5.1 and ATX 3.1. The plug has big pins that carry power and "
+                        "small 'sense' pins that tell the card how much power it may "
+                        "take. Compared with the earlier plug, called 12VHPWR, the power "
+                        "pins are 0.25 mm longer (4.45 mm) and the sense pins 1.25 mm "
+                        "shorter (2.75 mm). Those lengths are as the site HWBusters "
+                        "reports them; Intel's guide confirms which way they changed but "
+                        "not the exact figures. The effect is that if the plug is not "
+                        "pushed all the way in, the sense pins are the first to lose "
+                        "contact. The card then reads both as unconnected, which now "
+                        "means zero watts allowed. The socket on the RTX 5090 is this "
+                        "type. The change protects against a plug that is only partly in. "
+                        "It does not measure how the current is divided among the power "
+                        "pins."
+                    ),
+                    expert=(
+                        "2023 revision (PCIe CEM 5.1, ATX 3.1). Power pins 0.25 mm longer "
+                        "(4.45 mm), sense pins 1.25 mm shorter (2.75 mm) than 12VHPWR per "
+                        "HWBusters; Intel confirms the direction only. A partly inserted "
+                        "plug reads open/open, now zero watts. Guards insertion, not "
+                        "per-pin current sharing."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="12vhpwr",
                 name="12VHPWR",
                 summary="The 2022 original: same housing, longer sense pins.",
-                details=(
-                    "The first 16-pin connector, used on the RTX 40 "
-                    "Series. Cables made for it fit a 12V-2x6 socket and "
-                    "the sense coding is compatible for the 600, 450 and "
-                    "300 W states. On the original, open/open meant a "
-                    "low limit rather than zero, and the longer sense "
-                    "pins could make contact on a plug that was not "
-                    "fully home."
+                details=L(
+                    standard=(
+                        term("12VHPWR", "The first 16-pin connector, used on the RTX 40 Series.")
+                        + " Cables made for it fit a 12V-2x6 socket and "
+                        "the sense coding is compatible for the 600, 450 and "
+                        "300 W states. On the original, open/open meant a "
+                        "low limit rather than zero, and the longer sense "
+                        "pins could make contact on a plug that was not "
+                        "fully home."
+                    ),
+                    novice=(
+                        "This was the first 16-pin power plug, from 2022, used on the RTX "
+                        "40 Series cards. Cables made for it fit the newer 12V-2x6 "
+                        "socket, and the way the small sense pins signal 600, 450 and 300 "
+                        "watts works the same on both. Two things were different on the "
+                        "original. If both sense pins read as unconnected, that meant a "
+                        "low power limit, not zero. And the sense pins were longer, so "
+                        "they could touch and give a reading even when the plug was not "
+                        "pushed fully home."
+                    ),
+                    expert=(
+                        "The 2022 original (RTX 40 Series). Cables fit 12V-2x6 and the "
+                        "600, 450 and 300 W sense codes are compatible. Open/open meant a "
+                        "low limit, not zero, and the longer sense pins could mate on a "
+                        "partly seated plug."
+                    ),
                 ),
             ),
         ],
@@ -164,29 +210,68 @@ CATALOG: list[CatalogCategory] = [
                 id="native-cable",
                 name="1× 600 W PCIe Gen 5 cable",
                 summary="One cable from a supply with a native 16-pin output.",
-                details=(
-                    "NVIDIA's wording for a native 12V-2x6 cable from a "
-                    "supply built to ATX 3.x. The sense pins are strapped "
-                    "to state 600 W: inside the supply if the cable is "
-                    "detachable, which is what Intel's guide requires, or "
-                    "in the plug if it is fixed. NVIDIA "
-                    "recommends a supply compliant with PCIe CEM 5.1."
+                details=L(
+                    standard=(
+                        "NVIDIA's wording for a native 12V-2x6 cable from a "
+                        "supply built to ATX 3.x. The sense pins are strapped "
+                        "to state 600 W: inside the supply if the cable is "
+                        "detachable, which is what Intel's guide requires, or "
+                        "in the plug if it is fixed. NVIDIA "
+                        "recommends a supply compliant with PCIe CEM 5.1."
+                    ),
+                    novice=(
+                        "This is NVIDIA's name for a single cable with the 16-pin plug, "
+                        "coming from a power supply built to the newer ATX 3.x standard. "
+                        "The two small sense pins have to be wired to signal 600 watts. "
+                        "If the cable unplugs from the power supply, that wiring is done "
+                        "inside the supply, which is what Intel's guide requires. If the "
+                        "cable is fixed to the supply, it is done in the plug. NVIDIA "
+                        "recommends a power supply that meets the PCIe CEM 5.1 standard."
+                    ),
+                    expert=(
+                        "A native 12V-2x6 cable from an ATX 3.x supply. Sense pins "
+                        "strapped for 600 W: in the supply for a detachable cable "
+                        "(Intel's requirement), in the plug for a fixed one. NVIDIA "
+                        "recommends PCIe CEM 5.1 compliance."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="adapter-4x8",
                 name="Adapter from 4× PCIe 8-pin (in the box)",
                 summary="Four older 8-pin leads joined into one 16-pin plug.",
-                details=(
-                    "The adapter NVIDIA ships with the card. Each 8-pin "
-                    "lead is rated 150 W, so four make 600 W. ComputerBase "
-                    "ran two partner RTX 5090 cards (Asus ROG Astral, "
-                    "Zotac Solid) with only three leads connected and "
-                    "found them capped at 450 W, because, in its words, "
-                    "the adapter with three leads reports exactly that. "
-                    "That is the sense code doing its job. How NVIDIA's own adapter "
-                    "sets the code with a lead missing was not found in a "
-                    "source."
+                details=L(
+                    standard=(
+                        "The adapter NVIDIA ships with the card. Each 8-pin "
+                        "lead is rated 150 W, so four make 600 W. ComputerBase "
+                        "ran two partner RTX 5090 cards (Asus ROG Astral, "
+                        "Zotac Solid) with only three leads connected and "
+                        "found them capped at 450 W, because, in its words, "
+                        "the adapter with three leads reports exactly that. "
+                        "That is the sense code doing its job. How NVIDIA's own adapter "
+                        "sets the code with a lead missing was not found in a "
+                        "source."
+                    ),
+                    novice=(
+                        "This adapter comes in the box with the card. It joins four of "
+                        "the older 8-pin power leads into one 16-pin plug. Each 8-pin "
+                        "lead is rated for 150 watts, so four make 600. The German site "
+                        "ComputerBase tried two RTX 5090 cards from other makers (an Asus "
+                        "ROG Astral and a Zotac Solid) with only three leads plugged in. "
+                        "The cards held themselves to 450 watts because, in "
+                        "ComputerBase's words, the adapter with three leads reports "
+                        "exactly that. That is the sense pins doing their job: the cable "
+                        "tells the card its limit, and the card obeys. How NVIDIA's own "
+                        "adapter sets that signal when a lead is missing was not found in "
+                        "any source."
+                    ),
+                    expert=(
+                        "The boxed adapter: four 150 W 8-pin leads to one 16-pin plug. "
+                        "ComputerBase ran two partner cards (Asus ROG Astral, Zotac "
+                        "Solid) on three leads and found a 450 W cap, as the adapter "
+                        "reports it. How NVIDIA's own adapter codes a missing lead was "
+                        "not found."
+                    ),
                 ),
             ),
         ],
@@ -210,26 +295,61 @@ CATALOG: list[CatalogCategory] = [
                 id="psu-1000",
                 name="1,000 W supply",
                 summary="NVIDIA's stated system power for the RTX 5090.",
-                details=(
-                    "NVIDIA's figure, with the note that requirements "
-                    "differ by system. The card's 575 W is one term in "
-                    "the supply's budget; the processor and the rest of "
-                    "the PC are the others. The DellProMaxTowerT2 twin "
-                    "keeps that sum for a workstation with a 600 W card."
+                details=L(
+                    standard=(
+                        "NVIDIA's figure, with the note that requirements "
+                        "differ by system. The card's 575 W is one term in "
+                        "the supply's budget; the processor and the rest of "
+                        "the PC are the others. The DellProMaxTowerT2 twin "
+                        "keeps that sum for a workstation with a 600 W card."
+                    ),
+                    novice=(
+                        "NVIDIA says a PC with an RTX 5090 needs a 1,000-watt power "
+                        "supply, and adds that the need varies from one system to "
+                        "another. The card's 575 watts is only one part of what the "
+                        "supply must provide. The processor and the rest of the PC are "
+                        "the other parts. This repo's DellProMaxTowerT2 twin works "
+                        "through that same sum for a workstation with a 600-watt card."
+                    ),
+                    expert=(
+                        "NVIDIA's stated system power, varying by system. The card's 575 "
+                        "W is one term beside the processor and the rest. The "
+                        "DellProMaxTowerT2 twin keeps that sum for a 600 W card."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="psu-larger",
                 name="A larger supply",
                 summary="More headroom for a high-power processor or brief excursions.",
-                details=(
-                    "Representative, not an NVIDIA requirement. Reviewers "
-                    "have recorded the card exceeding its 575 W for "
-                    "milliseconds at a time (Igor's Lab measured peaks of "
-                    "about 900 W on a Founders Edition, lasting under a "
-                    "millisecond), which modern supplies are specified to "
-                    "ride through. A larger supply does not change the "
-                    "connector's 600 W limit or the pins' rating."
+                details=L(
+                    standard=(
+                        "Representative, not an NVIDIA requirement. Reviewers "
+                        "have recorded the card exceeding its 575 W for "
+                        "milliseconds at a time (Igor's Lab measured peaks of "
+                        "about 900 W on a Founders Edition, lasting under a "
+                        "millisecond), which modern supplies are specified to "
+                        "ride through. A larger supply does not change the "
+                        "connector's 600 W limit or the pins' rating."
+                    ),
+                    novice=(
+                        "This option is a representative example, not something NVIDIA "
+                        "requires. Reviewers have recorded the card going above its 575 "
+                        "watts for thousandths of a second at a time. Igor's Lab measured "
+                        "peaks of about 900 watts on a Founders Edition, each lasting "
+                        "less than a thousandth of a second. Modern power supplies are "
+                        "designed to cope with such brief peaks. A bigger supply gives "
+                        "more room for a power-hungry processor or for those peaks. It "
+                        "does not change the plug's 600-watt limit or what each pin is "
+                        "rated to carry."
+                    ),
+                    expert=(
+                        "Representative. Sub-millisecond excursions above 575 W are "
+                        "recorded (about 900 W peaks on a Founders Edition, Igor's Lab), "
+                        "which modern supplies are specified to ride through. A larger "
+                        "supply changes neither the connector's 600 W limit nor the pin "
+                        "rating."
+                    ),
                 ),
             ),
         ],
@@ -245,15 +365,34 @@ CATALOG: list[CatalogCategory] = [
                 id="pcie-x16",
                 name="PCIe x16 slot",
                 summary="Up to 75 W; the RTX 5090 takes about a sixth of that.",
-                details=(
-                    "The trace shows 12 W from the slot at full load. That "
-                    "figure is illustrative: no slot-only measurement of "
-                    "the Founders Edition was found. KitGuru measured 13 W "
-                    "on a Palit partner card, whose cable carried about "
-                    "607 W at the time, which is over the 600 W figure "
-                    "this twin's 575 W card stays under. The point "
-                    "it supports is robust to the exact number: the slot "
-                    "carries a few percent and the connector the rest."
+                details=L(
+                    standard=(
+                        "The trace shows 12 W from the slot at full load. That "
+                        "figure is illustrative: no slot-only measurement of "
+                        "the Founders Edition was found. KitGuru measured 13 W "
+                        "on a Palit partner card, whose cable carried about "
+                        "607 W at the time, which is over the 600 W figure "
+                        "this twin's 575 W card stays under. The point "
+                        "it supports is robust to the exact number: the slot "
+                        "carries a few percent and the connector the rest."
+                    ),
+                    novice=(
+                        "The slot the card plugs into can supply up to 75 watts. The "
+                        "trace shows the card taking 12 watts from it at full load. That "
+                        "figure is illustrative, because no measurement of the slot alone "
+                        "was found for the Founders Edition. KitGuru measured 13 watts on "
+                        "a card made by Palit. That card's cable was carrying about 607 "
+                        "watts at the time, which is over the 600-watt figure that this "
+                        "twin's 575-watt card stays under. The exact number does not "
+                        "change the point. The slot carries a few percent of the power, "
+                        "and the cable carries the rest."
+                    ),
+                    expert=(
+                        "12 W from the slot at full load in the trace, illustrative: no "
+                        "Founders Edition slot-only measurement was found. KitGuru "
+                        "measured 13 W on a Palit card whose cable carried about 607 W. "
+                        "The slot carries a few percent; the connector carries the rest."
+                    ),
                 ),
             ),
         ],
@@ -293,28 +432,63 @@ CATALOG: list[CatalogCategory] = [
                 id="partner-per-pin",
                 name="Partner card with per-pin shunts",
                 summary="Measures each 12 V pin and reports it; does not rebalance.",
-                details=(
-                    "Some partner RTX 5090 cards fit a current-sense "
-                    "resistor on each 12 V pin. The ASUS ROG Astral is "
-                    "the example the sources name. Software can then warn "
-                    "when one pin is carrying too much. As reported, the "
-                    "card does not redistribute the current or throttle "
-                    "by itself, so this is detection, not protection."
+                details=L(
+                    standard=(
+                        "Some partner RTX 5090 cards fit a current-sense "
+                        "resistor on each 12 V pin. The ASUS ROG Astral is "
+                        "the example the sources name. Software can then warn "
+                        "when one pin is carrying too much. As reported, the "
+                        "card does not redistribute the current or throttle "
+                        "by itself, so this is detection, not protection."
+                    ),
+                    novice=(
+                        "Some RTX 5090 cards made by other companies add a small "
+                        "measuring part, a current-sense resistor, on each of the six "
+                        "power pins. The ASUS ROG Astral is the example the sources name. "
+                        "Software can then warn you when one pin is carrying too much "
+                        "current. As reported, the card does not move the current to "
+                        "other pins or slow itself down when that happens. So this spots "
+                        "the problem. It does not protect against it."
+                    ),
+                    expert=(
+                        "A shunt per 12 V pin (the ASUS ROG Astral is the named example), "
+                        "so software can warn on an overloaded pin. No redistribution or "
+                        "self-throttling as reported: detection, not protection."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="grouped-balanced",
                 name="Grouped and balanced input (RTX 3090 Ti, for contrast)",
                 summary="Three measured pin groups, each feeding its own regulator phases.",
-                details=(
-                    "Not an RTX 5090 option. The 2022 RTX 3090 Ti, an "
-                    "early card with the 16-pin connector, split its six "
-                    "pins into three groups, each with a shunt and its "
-                    "own set of regulator phases, and its controller "
-                    "balanced load between the groups (as Hackaday "
-                    "describes an EVGA board). A badly unbalanced cable "
-                    "would have shown up. The arrangement was dropped "
-                    "from the RTX 4090 onward."
+                details=L(
+                    standard=(
+                        "Not an RTX 5090 option. The 2022 RTX 3090 Ti, an "
+                        "early card with the 16-pin connector, split its six "
+                        "pins into three groups, each with a shunt and its "
+                        "own set of regulator phases, and its controller "
+                        "balanced load between the groups (as Hackaday "
+                        "describes an EVGA board). A badly unbalanced cable "
+                        "would have shown up. The arrangement was dropped "
+                        "from the RTX 4090 onward."
+                    ),
+                    novice=(
+                        "This is not something you can choose on an RTX 5090. It is here "
+                        "for comparison. The RTX 3090 Ti of 2022 was an early card with "
+                        "the 16-pin plug. It divided its six power pins into three "
+                        "groups. Each group had its own measuring part and fed its own "
+                        "set of the card's power converters, and the card's controller "
+                        "kept the load balanced between the groups. That is how Hackaday "
+                        "describes a board made by EVGA. A cable sharing current badly "
+                        "would have been noticed. This arrangement was dropped from the "
+                        "RTX 4090 onward."
+                    ),
+                    expert=(
+                        "Not an RTX 5090 option. The 2022 RTX 3090 Ti split six pins into "
+                        "three shunted groups, each feeding its own regulator phases, "
+                        "with load balanced between groups (Hackaday, on an EVGA board). "
+                        "Dropped from the RTX 4090 onward."
+                    ),
                 ),
             ),
         ],
@@ -329,16 +503,37 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="multiphase-vrm",
                 name="Multiphase regulator",
-                summary="Many small converters in parallel, sharing the current by design.",
-                details=(
-                    "Launch coverage of the Founders Edition describes a "
-                    "30-phase design, up from 23 on the RTX 4090 (Tom's "
-                    "Hardware). The "
-                    "phases measure and balance their own currents, which "
-                    "is sometimes mistaken for input balancing. It is "
-                    "not: every phase draws from the same merged 12 V "
-                    "plane, so the regulators cannot steer current "
-                    "between connector pins."
+                summary=term("multiphase regulator", "Many small converters in parallel, sharing the current by design."),
+                details=L(
+                    standard=(
+                        "Launch coverage of the Founders Edition describes a "
+                        "30-phase design, up from 23 on the RTX 4090 (Tom's "
+                        "Hardware). The "
+                        "phases measure and balance their own currents, which "
+                        "is sometimes mistaken for input balancing. It is "
+                        "not: every phase draws from the same merged 12 V "
+                        "plane, so the regulators cannot steer current "
+                        "between connector pins."
+                    ),
+                    novice=(
+                        "The card's regulator turns the 12 volts coming in into the much "
+                        "lower voltage the chip needs. It is built from many small "
+                        "converters working side by side, called phases. Coverage of the "
+                        "Founders Edition at launch describes 30 of them, up from 23 on "
+                        "the RTX 4090 (Tom's Hardware). The phases measure their own "
+                        "currents and keep them balanced among themselves. People "
+                        "sometimes take that to mean the card balances the current coming "
+                        "in through the plug. It does not. Every phase draws from the "
+                        "same single sheet of copper that all six pins feed, so the "
+                        "regulators have no way to steer current from one plug pin to "
+                        "another."
+                    ),
+                    expert=(
+                        "A 30-phase design per launch coverage, up from 23 on the RTX "
+                        "4090 (Tom's Hardware). Phase current balancing is not input "
+                        "balancing: all phases draw from the merged 12 V plane and cannot "
+                        "steer current between connector pins."
+                    ),
                 ),
             ),
         ],
@@ -354,12 +549,28 @@ CATALOG: list[CatalogCategory] = [
                 id="gb202-32gb",
                 name="GB202 · 32 GB GDDR7",
                 summary="21,760 CUDA cores and a 512-bit memory interface (NVIDIA).",
-                details=(
-                    "The GPU twin in this repo carries the GB202 die's "
-                    "floorplan and an RTX 5090 profile for its roofline "
-                    "model. Here the chip is a load: about 420 W of the "
-                    "575 W at full power in this trace, with 45 W for "
-                    "memory, both illustrative."
+                details=L(
+                    standard=(
+                        "The GPU twin in this repo carries the GB202 die's "
+                        "floorplan and an RTX 5090 profile for its roofline "
+                        "model. Here the chip is a load: about 420 W of the "
+                        "575 W at full power in this trace, with 45 W for "
+                        "memory, both illustrative."
+                    ),
+                    novice=(
+                        "GB202 is the name of the graphics chip at the heart of the card, "
+                        "and it comes with 32 GB of GDDR7 memory. This repo's GPU twin "
+                        "holds a map of this chip's layout and a profile of the RTX 5090 "
+                        "for its own performance model. In this twin the chip is simply "
+                        "something that uses power. In the trace it takes about 420 of "
+                        "the card's 575 watts at full power, and the memory takes 45. "
+                        "Both of those figures are illustrative."
+                    ),
+                    expert=(
+                        "The GPU twin carries the GB202 floorplan and an RTX 5090 "
+                        "roofline profile. Here the chip is a load: about 420 W of 575 W "
+                        "at full power, 45 W for memory, both illustrative."
+                    ),
                 ),
             ),
         ],

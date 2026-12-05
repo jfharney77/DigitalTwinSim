@@ -40,28 +40,93 @@ FABRIC_ILLO = Photo(
 )
 
 _SPINE_DESC = (
-    "One spine switch, standing for 256 of them at full build. A spine has no "
-    "endpoints of its own: all 512 of its 200 Gb/s ports face down, one to "
-    "each leaf, which is why the fabric can have up to 512 leaves. That is "
-    "the radix doing its work. With a 256-port chip, a spine reaches only "
-    "256 leaves, and a fabric that needs more leaves than that needs "
-    "another tier above the spines."
+    L(
+        standard=(
+            "One spine switch, standing for 256 of them at full build. A spine has no "
+            "endpoints of its own: all 512 of its 200 Gb/s ports face down, one to "
+            "each leaf, which is why the fabric can have up to 512 leaves. That is "
+            "the radix doing its work. With a 256-port chip, a spine reaches only "
+            "256 leaves, and a fabric that needs more leaves than that needs "
+            "another tier above the spines."
+        ),
+        novice=(
+            "This is one spine switch. It stands for 256 of them when the "
+            "network is built to its full size. A spine is a switch at the "
+            "top layer, and no GPUs or other devices plug into it. All 512 "
+            "of its ports, each 200 gigabits per second, point downward, "
+            "one to each leaf, the switches in the layer below. That is why "
+            "the network can have as many as 512 leaves. It is the large "
+            "number of ports, the radix, doing its work. With a chip that "
+            "has 256 ports, a spine can reach only 256 leaves. A network "
+            "that needs more leaves than that needs another layer above the "
+            "spines."
+        ),
+        expert=(
+            "One spine, standing for 256 at full build. No endpoints: all "
+            "512 x 200 Gb/s ports face down, one per leaf, hence up to 512 "
+            "leaves. A 256-port spine reaches 256 leaves, and more leaves "
+            "need another tier."
+        ),
+    )
 )
 
 _LEAF_DESC = (
-    "One leaf switch, standing for 512 of them at full build. A leaf in a "
-    "non-blocking fabric spends half its ports on endpoints and half on "
-    "spines: 256 GPU NIC ports down at 200 Gb/s, 256 uplinks, one to every "
-    "spine. Any two endpoints on different leaves are three switch hops "
-    "apart (leaf, spine, leaf), at every scale this fabric reaches."
+    L(
+        standard=(
+            "One leaf switch, standing for 512 of them at full build. A leaf in a "
+            "non-blocking fabric spends half its ports on endpoints and half on "
+            "spines: 256 GPU NIC ports down at 200 Gb/s, 256 uplinks, one to every "
+            "spine. Any two endpoints on different leaves are three switch hops "
+            "apart (leaf, spine, leaf), at every scale this fabric reaches."
+        ),
+        novice=(
+            "This is one leaf switch. It stands for 512 of them when the "
+            "network is built to its full size. A leaf is the switch that "
+            "devices plug into. In a network where no traffic ever has to "
+            "wait for a free path, a leaf uses half its ports for devices "
+            "and half for spines, the switches in the layer above. That is "
+            "256 ports going down to the network cards of GPUs, at 200 "
+            "gigabits per second, and 256 links going up, one to every "
+            "spine. Any two devices on different leaves are three switches "
+            "apart: a leaf, a spine, and another leaf. That stays true at "
+            "every size this network can reach."
+        ),
+        expert=(
+            "One leaf, standing for 512 at full build. Non-blocking: 256 "
+            "GPU NIC ports down at 200 Gb/s and 256 uplinks, one per spine. "
+            "Endpoints on different leaves are three hops apart (leaf, "
+            "spine, leaf) at every scale."
+        ),
+    )
 )
 
 _POD_DESC = (
-    "A pod of GPU servers under one leaf: 256 endpoint ports at 200 Gb/s. An "
-    "endpoint here is a NIC port, not a GPU. An 800 Gb/s NIC can run as four "
-    "200 Gb/s ports, one into each of four separate fabric planes, which is "
-    "how Dell and Broadcom describe two-tier fabrics past 100,000 "
-    "accelerators: each plane is a fabric like this one."
+    L(
+        standard=(
+            "A pod of GPU servers under one leaf: 256 endpoint ports at 200 Gb/s. An "
+            "endpoint here is a NIC port, not a GPU. An 800 Gb/s NIC can run as four "
+            "200 Gb/s ports, one into each of four separate fabric planes, which is "
+            "how Dell and Broadcom describe two-tier fabrics past 100,000 "
+            "accelerators: each plane is a fabric like this one."
+        ),
+        novice=(
+            "This is a group of GPU servers, called a pod, connected to one "
+            "leaf switch. It has 256 ports for devices, at 200 gigabits "
+            "per second each. What counts as a device here, an endpoint, is "
+            "one port on a network card, and not a whole GPU. A network "
+            "card of 800 gigabits per second can work as four ports of 200. "
+            "Each of the four goes into a separate copy of the network, "
+            "called a plane. That is how Dell and Broadcom describe "
+            "two-layer networks for more than 100,000 accelerators. Each "
+            "plane is a network like this one."
+        ),
+        expert=(
+            "A pod under one leaf: 256 endpoint ports at 200 Gb/s. An "
+            "endpoint is a NIC port, not a GPU. An 800 Gb/s NIC runs as "
+            "four 200 Gb/s ports into four planes, which is how Dell and "
+            "Broadcom describe two-tier fabrics past 100,000 accelerators."
+        ),
+    )
 )
 
 
@@ -167,14 +232,40 @@ ANATOMY = FabricAnatomy(
             label="Third tier a 51.2T chip needs past 32,768 — never built here",
             x=4, y=1, w=75.5, h=7,
             description=(
-                "The tier that is not there. A radix-256 switch (51.2 Tb/s "
-                "at 200 Gb/s) reaches 32,768 endpoints in two tiers; past "
-                "that, the spines run out of ports for new leaves and the "
-                "fabric needs a super-spine row here, with 512 more switches "
-                "below it turned into aggregation. The Z9964F-ON fabric never "
-                "populates this row up to 131,072 endpoints. It lights during "
-                "playback only when the counterfactual fabric in the trace "
-                "would need it."
+                L(
+                    standard=(
+                        "The tier that is not there. A radix-256 switch (51.2 Tb/s "
+                        "at 200 Gb/s) reaches 32,768 endpoints in two tiers; past "
+                        "that, the spines run out of ports for new leaves and the "
+                        "fabric needs a super-spine row here, with 512 more switches "
+                        "below it turned into aggregation. The Z9964F-ON fabric never "
+                        "populates this row up to 131,072 endpoints. It lights during "
+                        "playback only when the counterfactual fabric in the trace "
+                        "would need it."
+                    ),
+                    novice=(
+                        "This is the layer of switches that is not there. Take a switch "
+                        "with 256 ports, which is what the previous generation at 51.2 "
+                        "terabits per second offers when each port runs at 200 "
+                        "gigabits per second. Two layers of those reach 32,768 devices. "
+                        "Beyond that, the top-level switches, called spines, have no "
+                        "ports left for more of the lower switches, called leaves. The "
+                        "network then needs a row of super-spine switches here, and 512 "
+                        "more of the switches below would become a middle layer that "
+                        "only gathers traffic upward. A network of Z9964F-ON switches "
+                        "never fills this row, all the way up to 131,072 devices. "
+                        "During playback it lights up only when the comparison network "
+                        "in the trace would need it."
+                    ),
+                    expert=(
+                        "The absent tier. A radix-256 switch (51.2 Tb/s at 200 Gb/s) "
+                        "reaches 32,768 endpoints in two tiers; past that it needs a "
+                        "super-spine row here, with 512 more switches below turned into "
+                        "aggregation. The Z9964F-ON fabric never populates it up to "
+                        "131,072. It lights only when the trace's counterfactual fabric "
+                        "would need it."
+                    ),
+                )
             ),
         ),
         *[_spine(i) for i in range(1, 5)],
@@ -182,25 +273,73 @@ ANATOMY = FabricAnatomy(
             id="manager", kind="manager", label="Fabric Mgr",
             x=85, y=12, w=10, h=6,
             description=(
-                "SmartFabric Manager for SONiC, Dell's fabric controller. At "
-                "SC25 Dell added AI factory blueprints to it: it assigns "
-                "leaf and spine roles, pushes the configuration, validates "
-                "cabling, and handles lifecycle and monitoring, with "
-                "OpenManage Enterprise integration for the servers. It is "
-                "drawn small and beside the fabric on purpose: it builds the "
-                "fabric and watches it, and no packet ever passes through it."
+                L(
+                    standard=(
+                        "SmartFabric Manager for SONiC, Dell's fabric controller. At "
+                        "SC25 Dell added AI factory blueprints to it: it assigns "
+                        "leaf and spine roles, pushes the configuration, validates "
+                        "cabling, and handles lifecycle and monitoring, with "
+                        "OpenManage Enterprise integration for the servers. It is "
+                        "drawn small and beside the fabric on purpose: it builds the "
+                        "fabric and watches it, and no packet ever passes through it."
+                    ),
+                    novice=(
+                        "This is SmartFabric Manager for SONiC, the Dell software that "
+                        "sets up and oversees the whole network of switches. At the "
+                        "SC25 conference Dell added ready-made plans for AI factories, "
+                        "which it calls blueprints. The software decides which switches "
+                        "are leaves and which are spines, sends each one its settings, "
+                        "and checks that the cables are plugged in correctly. It also "
+                        "looks after software updates and monitoring, and it links to "
+                        "OpenManage Enterprise, Dell's console for managing the "
+                        "servers. It is drawn small and off to the side of the network "
+                        "on purpose. It builds the network and watches it, but no "
+                        "packet of data ever travels through it."
+                    ),
+                    expert=(
+                        "SmartFabric Manager for SONiC. AI factory blueprints were "
+                        "added at SC25: it assigns leaf and spine roles, pushes "
+                        "configuration, validates cabling, and handles lifecycle and "
+                        "monitoring, with OpenManage Enterprise integration. Drawn "
+                        "beside the fabric because no packet passes through it."
+                    ),
+                )
             ),
         ),
         FabricRegion(
             id="optics-band", kind="optics", label="Leaf-to-spine links · 200 Gb/s",
             x=4, y=21, w=75.5, h=4,
             description=(
-                "The leaf-to-spine links: in a non-blocking fabric, one "
-                "200 Gb/s link from every leaf to every spine, as many links "
-                "as there are endpoints. Most run on optics, eight links "
-                "sharing one 1.6T OSFP module. Every tier boundary costs "
-                "another full set of these, which is why a third tier adds "
-                "50% to the fabric's links, not a rounding error."
+                L(
+                    standard=(
+                        "The leaf-to-spine links: in a non-blocking fabric, one "
+                        "200 Gb/s link from every leaf to every spine, as many links "
+                        "as there are endpoints. Most run on optics, eight links "
+                        "sharing one 1.6T OSFP module. Every tier boundary costs "
+                        "another full set of these, which is why a third tier adds "
+                        "50% to the fabric's links, not a rounding error."
+                    ),
+                    novice=(
+                        "These are the links between the leaves, the switches that "
+                        "devices plug into, and the spines, the switches that join the "
+                        "leaves together. In a network where no traffic ever has to "
+                        "wait for a free path, every leaf has one link of 200 gigabits "
+                        "per second to every spine. That comes to as many links as "
+                        "there are devices attached. Most of them run over optical "
+                        "fibre, with eight links sharing one plug-in module of 1.6 "
+                        "terabits per second, of a type called OSFP. Every extra layer "
+                        "of switches costs another complete set of these links. That is "
+                        "why a third layer adds 50% to the links in the network. It is "
+                        "far from a rounding error."
+                    ),
+                    expert=(
+                        "Leaf-to-spine links: in a non-blocking fabric one 200 Gb/s "
+                        "link per leaf-spine pair, as many as there are endpoints, "
+                        "mostly optical with eight per 1.6T OSFP module. Each tier "
+                        "boundary costs another full set, so a third tier adds 50% to "
+                        "the links."
+                    ),
+                )
             ),
         ),
         *[_leaf(i) for i in range(1, 9)],
@@ -209,49 +348,138 @@ ANATOMY = FabricAnatomy(
             id="chassis", kind="chassis", label="Power + cooling",
             x=4, y=57, w=16, h=14,
             description=(
-                "Power and cooling for one switch. The Z9964F-ON is 3U, "
-                "air-cooled, with 1+1 redundant supplies on AC or DC, and a "
-                "listed maximum of 4,987 W. The Z9964FL-ON is 2U for ORv3 "
-                "racks, fed from a DC busbar, with 100% direct liquid "
-                "cooling and a 4,207 W maximum (Dell quick reference guide)."
+                L(
+                    standard=(
+                        "Power and cooling for one switch. The Z9964F-ON is 3U, "
+                        "air-cooled, with 1+1 redundant supplies on AC or DC, and a "
+                        "listed maximum of 4,987 W. The Z9964FL-ON is 2U for ORv3 "
+                        "racks, fed from a DC busbar, with 100% direct liquid "
+                        "cooling and a 4,207 W maximum (Dell quick reference guide)."
+                    ),
+                    novice=(
+                        "This is the power and cooling for one switch. There are two "
+                        "versions. The Z9964F-ON is 3U tall, meaning it takes three "
+                        "standard slots in a rack. It is cooled by air and has two "
+                        "power supplies, either of which can run it alone, on AC or DC "
+                        "power. Its listed maximum is 4,987 watts. The Z9964FL-ON is 2U "
+                        "tall and made for ORv3 racks, a rack design in which a shared "
+                        "bar (busbar) delivers DC power. It is cooled entirely by "
+                        "liquid flowing directly over its hot parts, and its maximum is "
+                        "4,207 watts. The figures are from Dell's quick reference "
+                        "guide."
+                    ),
+                    expert=(
+                        "Z9964F-ON: 3U, air, 1+1 AC or DC supplies, 4,987 W maximum. "
+                        "Z9964FL-ON: 2U, ORv3 DC busbar, 100% direct liquid cooling, "
+                        "4,207 W maximum (Dell quick reference guide)."
+                    ),
+                )
             ),
         ),
         FabricRegion(
             id="asic", kind="asic", label="Tomahawk 6",
             x=22, y=57, w=20, h=14,
             description=(
-                "Broadcom Tomahawk 6: 102.4 Tb/s of switching on one chip, "
-                "twice the Tomahawk 5 it succeeds. Broadcom offers it with "
-                "512 SerDes lanes at 200G-class (212.5G PAM4) or 1,024 at "
-                "100G-class. Dell lists 267 MB of packet buffer and 850 ns "
-                "latency for the switch, and its blog calls the chip Ultra "
-                "Ethernet compliant. Broadcom says it supports 100,000+ XPUs in a two-tier "
-                "network at 200 Gb/s per link."
+                L(
+                    standard=(
+                        "Broadcom Tomahawk 6: 102.4 Tb/s of switching on one chip, "
+                        "twice the Tomahawk 5 it succeeds. Broadcom offers it with "
+                        "512 SerDes lanes at 200G-class (212.5G PAM4) or 1,024 at "
+                        "100G-class. Dell lists 267 MB of packet buffer and 850 ns "
+                        "latency for the switch, and its blog calls the chip Ultra "
+                        "Ethernet compliant. Broadcom says it supports 100,000+ XPUs in a two-tier "
+                        "network at 200 Gb/s per link."
+                    ),
+                    novice=(
+                        "This is the Broadcom Tomahawk 6, the chip that does the "
+                        "switching. One chip moves 102.4 terabits per second, twice as "
+                        "much as the Tomahawk 5 that came before it. Broadcom offers it "
+                        "in two forms: with 512 fast lanes of the 200-gigabit class "
+                        "(212.5 gigabits per second each, using a signalling method "
+                        "called PAM4), or with 1,024 lanes of the 100-gigabit class. A "
+                        "lane is one stream of data in or out of the chip. For the "
+                        "switch, Dell lists 267 megabytes of memory for packets that "
+                        "are waiting their turn, and a delay of 850 nanoseconds. Dell's "
+                        "blog says the chip complies with Ultra Ethernet, a newer "
+                        "standard for AI networks. Broadcom says it supports more than "
+                        "100,000 XPUs, its word for AI accelerators, in a network of "
+                        "two layers with 200 gigabits per second on each link."
+                    ),
+                    expert=(
+                        "Tomahawk 6: 102.4 Tb/s, twice Tomahawk 5, with 512 SerDes at "
+                        "200G-class (212.5G PAM4) or 1,024 at 100G-class. Dell lists "
+                        "267 MB of buffer and 850 ns latency and calls the chip Ultra "
+                        "Ethernet compliant. Broadcom: 100,000+ XPUs in two tiers at "
+                        "200 Gb/s per link."
+                    ),
+                )
             ),
         ),
         FabricRegion(
             id="ports", kind="ports", label="64 × OSFP224 → 512 × 200G",
             x=44, y=57, w=36, h=14,
             description=(
-                "The front panel: 64 OSFP224 cages, each 1.6 Tb/s over eight "
-                "200G-class lanes. Breakout turns each cage into two 800 Gb/s, "
-                "four 400 Gb/s or eight 200 Gb/s ports. At 512 x 200 Gb/s the "
-                "switch's radix doubles that of a 51.2 Tb/s switch at the "
-                "same link speed, and the fabric's reach in two tiers "
-                "quadruples, because the ceiling goes with the square of the "
-                "radix."
+                L(
+                    standard=(
+                        "The front panel: 64 OSFP224 cages, each 1.6 Tb/s over eight "
+                        "200G-class lanes. Breakout turns each cage into two 800 Gb/s, "
+                        "four 400 Gb/s or eight 200 Gb/s ports. At 512 x 200 Gb/s the "
+                        "switch's radix doubles that of a 51.2 Tb/s switch at the "
+                        "same link speed, and the fabric's reach in two tiers "
+                        "quadruples, because the ceiling goes with the square of the "
+                        "radix."
+                    ),
+                    novice=(
+                        "This is the front of the switch. It has 64 sockets, called "
+                        "cages, of a type named OSFP224. Each carries 1.6 terabits per "
+                        "second over eight lanes of the 200-gigabit class. A cage can "
+                        "be divided, which is called breakout, into two ports of 800 "
+                        "gigabits per second, four of 400, or eight of 200. With 512 "
+                        "ports of 200 gigabits per second, the switch has twice as many "
+                        "ports as a 51.2 terabit switch running at the same speed per "
+                        "port. The number of ports is called the radix. Doubling it "
+                        "makes a two-layer network reach four times as many devices, "
+                        "because the limit grows with the square of the radix."
+                    ),
+                    expert=(
+                        "64 OSFP224 cages at 1.6 Tb/s over eight 200G-class lanes, "
+                        "breaking out to 2 x 800, 4 x 400 or 8 x 200 Gb/s. At 512 x 200 "
+                        "Gb/s the radix doubles a 51.2 Tb/s switch's and two-tier "
+                        "reach quadruples, since the ceiling goes with radix squared."
+                    ),
+                )
             ),
         ),
         FabricRegion(
             id="nos", kind="nos", label="SONiC",
             x=84, y=57, w=12, h=14,
             description=(
-                "Enterprise SONiC Distribution by Dell Technologies, the "
-                "switch's network operating system. SONiC is open source "
-                "and began in Microsoft's Azure; it drives the ASIC through "
-                "the Switch Abstraction Interface, so the same NOS runs on "
-                "silicon from several vendors. It is the only operating "
-                "system Dell lists for the Z9964 series."
+                L(
+                    standard=(
+                        "Enterprise SONiC Distribution by Dell Technologies, the "
+                        "switch's network operating system. SONiC is open source "
+                        "and began in Microsoft's Azure; it drives the ASIC through "
+                        "the Switch Abstraction Interface, so the same NOS runs on "
+                        "silicon from several vendors. It is the only operating "
+                        "system Dell lists for the Z9964 series."
+                    ),
+                    novice=(
+                        "This is Enterprise SONiC Distribution by Dell Technologies, "
+                        "the operating system that runs the switch. SONiC is open "
+                        "source, meaning its code is public, and it began in "
+                        "Microsoft's Azure cloud. It controls the switching chip "
+                        "through the Switch Abstraction Interface, a standard set of "
+                        "commands. Because of that, the same operating system can run "
+                        "on chips from several manufacturers. It is the only operating "
+                        "system Dell lists for the Z9964 series."
+                    ),
+                    expert=(
+                        "Enterprise SONiC Distribution by Dell Technologies: open "
+                        "source, from Microsoft's Azure, driving the ASIC through SAI "
+                        "across multi-vendor silicon. The only NOS Dell lists for the "
+                        "Z9964 series."
+                    ),
+                )
             ),
         ),
     ],

@@ -25,6 +25,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -172,6 +174,93 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
             layer_reveal=_PLANT,
             trace_cursor=3,
             duration_ms=28_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Every route is now in place and data is about to flow. "
+                        "Think about one cable. The machine at the receiving end "
+                        "has run out of room for incoming data. What do you think "
+                        "the sending end does on this kind of network?"
+                    ),
+                    standard=(
+                        "The routes are installed and traffic is about to start. On "
+                        "one InfiniBand link, the receiver's buffer is full. What "
+                        "does the sender do?"
+                    ),
+                    expert=(
+                        "Receiver buffer full on an IB link. Sender behaviour?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It sends anyway, the data is thrown away, and it sends the "
+                            "data again later"
+                        ),
+                        standard=(
+                            "It sends anyway; the packet is dropped and retransmitted"
+                        ),
+                        expert=(
+                            "Sends; drop and retransmit"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It sends anyway, and the network tells it to slow down "
+                            "just in time"
+                        ),
+                        standard=(
+                            "It keeps sending until the fabric signals congestion and "
+                            "it backs off in time"
+                        ),
+                        expert=(
+                            "Sends until signalled to back off"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It waits, because it may only send when the receiver has "
+                            "told it there is room"
+                        ),
+                        standard=(
+                            "It waits: it may transmit only against credits the "
+                            "receiver has granted"
+                        ),
+                        expert=(
+                            "Waits for credits"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "On every cable, the receiving end tells the sending end "
+                        "how much free room it has. That allowance is counted in "
+                        "credits. The sender may send only against credits it "
+                        "holds, and gets them back as the receiver clears space. So "
+                        "the counter of data sent without a credit reads zero from "
+                        "here to the end. That is not because the network reacts in "
+                        "time. It is because a link has no way of sending into a "
+                        "full receiver. The cost is that senders wait."
+                    ),
+                    standard=(
+                        "The sender waits until the receiver grants it room. "
+                        "On every link, the receiver advertises its free buffer "
+                        "space as credits, and the sender may transmit only against "
+                        "credits it holds. This is credit-based flow control: "
+                        "permission precedes transmission. The sent-without-credit "
+                        "counter reads zero from here to the end, not because the "
+                        "fabric reacts in time but because the link layer cannot "
+                        "express a send into a full buffer. The cost: senders wait."
+                    ),
+                    expert=(
+                        "Credit-based flow control: transmit only against "
+                        "advertised receiver credits. Sent-without-credit stays "
+                        "zero by construction, not reaction. Cost: senders wait."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -224,6 +226,108 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
             layer_reveal=_NODE,
             trace_cursor=4,
             duration_ms=26_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Up to now all four servers have done exactly the "
+                        "same things at exactly the same time, and they "
+                        "have just found one another on the network. "
+                        "Something has to build them into one cluster. "
+                        "What do you think happens next?"
+                    ),
+                    standard=(
+                        "Every node has done exactly what the others did, "
+                        "and they have just discovered each other. What "
+                        "happens next?"
+                    ),
+                    expert=(
+                        "Four nodes, discovered, still in lockstep. Next?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "Each of the four servers starts its own "
+                                "copy of the management software, and the "
+                                "four copies build the cluster together."
+                            ),
+                            standard=(
+                                "Every node powers up its own VxRail "
+                                "Manager and the four build the cluster "
+                                "jointly."
+                            ),
+                            expert=(
+                                "All four start VxRail Manager."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "The servers hold a vote. The one with the "
+                                "lowest serial number wins, and only that "
+                                "one starts the management software."
+                            ),
+                            standard=(
+                                "They hold an election; the node with the "
+                                "lowest serial number wins and alone "
+                                "powers up VxRail Manager."
+                            ),
+                            expert=(
+                                "Election: lowest serial number wins."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The pair of network switches above the "
+                                "servers picks one of them and tells it to "
+                                "take charge of the others."
+                            ),
+                            standard=(
+                                "The top-of-rack switches pick a node and "
+                                "tell it to lead."
+                            ),
+                            expert=(
+                                "The ToR switches appoint a leader."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "The servers hold an election, and unless it is "
+                        "set up otherwise the one with the lowest serial "
+                        "number wins. The first-run screen marks it with a "
+                        "blue house icon. Only that server starts VxRail "
+                        "Manager, the program that builds the cluster and "
+                        "then looks after it for the rest of its life, "
+                        "updates included. For the first time exactly one "
+                        "server is lit and the others are not. From here "
+                        "one server leads and the others wait to be set "
+                        "up."
+                    ),
+                    standard=(
+                        "The nodes hold an election, and by default the "
+                        "node with the lowest serial number wins; the "
+                        "first-run UI marks it with a blue house icon. "
+                        "Only that node powers up the VxRail Manager VM, "
+                        "the appliance that orchestrates the build and "
+                        "then the cluster's whole life. Lockstep is broken "
+                        "on purpose: one node leads while the others wait "
+                        "to be configured."
+                    ),
+                    expert=(
+                        "By default the lowest serial number wins the "
+                        "election, and only that node powers up the VxRail "
+                        "Manager VM. Lockstep breaks on purpose: one "
+                        "leads, the rest wait."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -2,7 +2,7 @@
 
 - **Category:** Platform and tooling
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-05 — `scripts/new_twin.py <Name> --template <Twin>`, tested by `twinkit/tests/test_new_twin.py` and against a scratch copy with 18 templates. It writes no engine or prose. Open: a new twin adds a row to the root `CLAUDE.md` table, which is at its tested 300-line limit. The consolidation into `twinkit` is not started.
 
 ## Problem
 

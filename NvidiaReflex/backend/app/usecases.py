@@ -6,6 +6,7 @@ situations are representative, not reported deployments."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -18,27 +19,68 @@ USE_CASES: list[UseCase] = [
             "click's time goes. The trace this twin plays."
         ),
         narrative=[
-            (
-                "At high resolution with heavy settings the GPU needs longer "
-                "per frame than the CPU. Left alone, the CPU runs ahead: it "
-                "samples the mouse, finishes its work, and then waits "
-                "behind a full render queue. In the twin's model that is "
-                "15 ms of a 40 ms click-to-photon chain in which nothing is "
-                "computed. Turning Reflex on moves the CPU's 5 ms of spare "
-                "time in front of the input sample and leaves the queue "
-                "empty, for 25 ms. A gaming PC such as the one in the "
-                "DellAlienwareArea51 twin, or a laptop like the "
-                "DellAlienware twin's, is in this state whenever its "
-                "settings ask more of the GPU than of the CPU."
+            L(
+                standard=(
+                    "At high resolution with heavy settings the GPU needs longer "
+                    "per frame than the CPU. Left alone, the CPU runs ahead: it "
+                    "samples the mouse, finishes its work, and then waits "
+                    "behind a full render queue. In the twin's model that is "
+                    "15 ms of a 40 ms click-to-photon chain in which nothing is "
+                    "computed. Turning Reflex on moves the CPU's 5 ms of spare "
+                    "time in front of the input sample and leaves the queue "
+                    "empty, for 25 ms. A gaming PC such as the one in the "
+                    "DellAlienwareArea51 twin, or a laptop like the "
+                    "DellAlienware twin's, is in this state whenever its "
+                    "settings ask more of the GPU than of the CPU."
+                ),
+                novice=(
+                    "At a high screen resolution with heavy picture settings, the "
+                    "graphics processor (GPU) needs longer for each frame than the "
+                    "main processor (CPU) does. Left alone, the CPU gets ahead. It "
+                    "reads the mouse, finishes its work, and then waits behind a full "
+                    "line of frames, the render queue. In the twin's model that "
+                    "waiting is 15 milliseconds out of the 40 between click and "
+                    "light, and nothing is being worked out during it. Turning Reflex "
+                    "on moves the CPU's 5 spare milliseconds to before it reads the "
+                    "mouse and leaves the line empty, for 25 milliseconds in all. A "
+                    "gaming PC like the one in the DellAlienwareArea51 twin, or a "
+                    "laptop like the DellAlienware twin's, is in this state whenever "
+                    "its settings ask more of the GPU than of the CPU."
+                ),
+                expert=(
+                    "GPU slower than CPU: unpaced, the CPU samples, finishes and "
+                    "waits behind a full render queue, 15 ms of a 40 ms chain with "
+                    "nothing computed. Reflex moves the CPU's 5 ms of slack ahead of "
+                    "the input sample and empties the queue: 25 ms. Any gaming PC "
+                    "whose settings load the GPU more than the CPU is in this state."
+                ),
             ),
-            (
-                "The frame rate does not change: 100 per second before and "
-                "after. For a vendor's measurement of the same mechanism, "
-                "NVIDIA reports THE FINALS at 4K and maximum settings on a "
-                "GeForce RTX 5070 at 56 ms of PC latency without Reflex and "
-                "27 ms with Reflex Low Latency. Those are NVIDIA's figures "
-                "for its own test; the twin's numbers are illustrative and "
-                "were not fitted to them."
+            L(
+                standard=(
+                    "The frame rate does not change: 100 per second before and "
+                    "after. For a vendor's measurement of the same mechanism, "
+                    "NVIDIA reports THE FINALS at 4K and maximum settings on a "
+                    "GeForce RTX 5070 at 56 ms of PC latency without Reflex and "
+                    "27 ms with Reflex Low Latency. Those are NVIDIA's figures "
+                    "for its own test; the twin's numbers are illustrative and "
+                    "were not fitted to them."
+                ),
+                novice=(
+                    "The frame rate does not change. It is 100 frames a second before "
+                    "and after. For a real measurement of the same effect, there is "
+                    "NVIDIA's own test of the game THE FINALS at 4K resolution and "
+                    "maximum settings on a GeForce RTX 5070. NVIDIA reports 56 "
+                    "milliseconds of delay inside the PC without Reflex and 27 "
+                    "milliseconds with Reflex Low Latency. Those are NVIDIA's figures "
+                    "for its own test. The twin's numbers are illustrative and were "
+                    "not adjusted to match them."
+                ),
+                expert=(
+                    "Frame rate unchanged at 100 fps. NVIDIA's measurement of the "
+                    "mechanism: THE FINALS, 4K maximum settings, RTX 5070, 56 ms PC "
+                    "latency without Reflex and 27 ms with. The twin's numbers are "
+                    "illustrative and unfitted."
+                ),
             ),
         ],
         config=[
@@ -72,26 +114,66 @@ USE_CASES: list[UseCase] = [
             "nothing to remove."
         ),
         narrative=[
-            (
-                "Competitive players often lower the settings until the GPU "
-                "has time to spare. The game is then CPU-bound: every frame "
-                "is taken by the GPU the moment it is ready. The twin's "
-                "contrast rows model this with 8 ms of CPU work and 4 ms of "
-                "GPU work. The render queue line is 0 ms with Reflex off, "
-                "and turning Reflex on gives the same ledger, to the "
-                "half-millisecond. NVIDIA says as much: Low Latency mode is "
-                "most effective when a PC is GPU bottlenecked."
+            L(
+                standard=(
+                    "Competitive players often lower the settings until the GPU "
+                    "has time to spare. The game is then CPU-bound: every frame "
+                    "is taken by the GPU the moment it is ready. The twin's "
+                    "contrast rows model this with 8 ms of CPU work and 4 ms of "
+                    "GPU work. The render queue line is 0 ms with Reflex off, "
+                    "and turning Reflex on gives the same ledger, to the "
+                    "half-millisecond. NVIDIA says as much: Low Latency mode is "
+                    "most effective when a PC is GPU bottlenecked."
+                ),
+                novice=(
+                    "Competitive players often turn the picture settings down until "
+                    "the graphics processor (GPU) has time to spare. The game is then "
+                    "limited by the main processor (CPU), and the GPU takes every "
+                    "frame the moment it is ready. The twin's comparison rows model "
+                    "this with 8 milliseconds of CPU work and 4 of GPU work. The line "
+                    "of waiting frames is 0 milliseconds long with Reflex off, and "
+                    "turning Reflex on gives the same result, to within half a "
+                    "millisecond. NVIDIA says as much: its Low Latency mode is most "
+                    "effective when the GPU is what holds the PC back."
+                ),
+                expert=(
+                    "Settings lowered until the GPU has slack: CPU-bound, every frame "
+                    "taken at once. Contrast rows: 8 ms CPU, 4 ms GPU, render queue 0 "
+                    "ms with Reflex off, identical ledger with it on. NVIDIA: most "
+                    "effective when GPU bottlenecked."
+                ),
             ),
-            (
-                "Two things are aimed at this case. Low Latency Boost keeps "
-                "the GPU's clocks high when the game is CPU-bound, which "
-                "NVIDIA says can slightly reduce latency at a significant "
-                "cost in power. And NVIDIA claims Reflex 2's Frame Warp "
-                "helps in CPU-bottlenecked scenarios too, quoting under "
-                "3 ms in VALORANT on a GeForce RTX 5090; Frame Warp had not "
-                "been released when NVIDIA's pages were last read "
-                "(November 27, 2026: still coming soon), so that figure "
-                "has not been open to public test."
+            L(
+                standard=(
+                    "Two things are aimed at this case. Low Latency Boost keeps "
+                    "the GPU's clocks high when the game is CPU-bound, which "
+                    "NVIDIA says can slightly reduce latency at a significant "
+                    "cost in power. And NVIDIA claims Reflex 2's Frame Warp "
+                    "helps in CPU-bottlenecked scenarios too, quoting under "
+                    "3 ms in VALORANT on a GeForce RTX 5090; Frame Warp had not "
+                    "been released when NVIDIA's pages were last read "
+                    "(November 27, 2026: still coming soon), so that figure "
+                    "has not been open to public test."
+                ),
+                novice=(
+                    "Two things are aimed at this case. The first is Low Latency "
+                    "Boost. It keeps the graphics processor's internal clocks running "
+                    "fast when the main processor is the limit. NVIDIA says this can "
+                    "slightly reduce the delay and costs significantly more power. "
+                    "The second is Frame Warp, part of Reflex 2. NVIDIA claims it "
+                    "helps when the main processor is the limit too, and quotes under "
+                    "3 milliseconds in VALORANT on a GeForce RTX 5090. But Frame Warp "
+                    "had not been released when NVIDIA's pages were last read, on "
+                    "November 27, 2026; they still said coming soon. So nobody "
+                    "outside NVIDIA has been able to test that figure."
+                ),
+                expert=(
+                    "Aimed at this case: Low Latency Boost (clocks held high when "
+                    "CPU-bound; slight gain, significant power per NVIDIA) and Reflex "
+                    "2's Frame Warp, claimed to help CPU-bottlenecked play at under 3 "
+                    "ms in VALORANT on an RTX 5090. Unreleased as of November 27, "
+                    "2026, so untested publicly."
+                ),
             ),
         ],
         config=[
@@ -121,24 +203,63 @@ USE_CASES: list[UseCase] = [
             "of the ledger is the large one. The tools come first."
         ),
         narrative=[
-            (
-                "The ledger in this twin is the point of the exercise: "
-                "latency is a sum, and only its largest lines are worth "
-                "attacking. A game with the Reflex SDK can report its PC "
-                "stages from latency markers, which shows at once whether "
-                "the render queue line is large (GPU-bound, turn Reflex on) "
-                "or already zero (CPU-bound, look elsewhere). NVIDIA's "
-                "Reflex Analyzer, in compatible monitors with a compatible "
-                "mouse, measures the whole chain from click to pixels."
+            L(
+                standard=(
+                    "The ledger in this twin is the point of the exercise: "
+                    "latency is a sum, and only its largest lines are worth "
+                    "attacking. A game with the Reflex SDK can report its PC "
+                    "stages from latency markers, which shows at once whether "
+                    "the render queue line is large (GPU-bound, turn Reflex on) "
+                    "or already zero (CPU-bound, look elsewhere). NVIDIA's "
+                    "Reflex Analyzer, in compatible monitors with a compatible "
+                    "mouse, measures the whole chain from click to pixels."
+                ),
+                novice=(
+                    "The ledger in this twin, its list of where each millisecond "
+                    "goes, is the point of the exercise. The delay is a sum, and only "
+                    "its biggest lines are worth attacking. A game that includes "
+                    "NVIDIA's Reflex software kit can report how long each step "
+                    "inside the PC takes. That shows at once whether the line for "
+                    "waiting frames is large or already zero. If it is large, the "
+                    "graphics processor is the limit, and Reflex should be turned on. "
+                    "If it is zero, the main processor is the limit, and the answer "
+                    "lies elsewhere. NVIDIA's Reflex Analyzer, found in compatible "
+                    "monitors and used with a compatible mouse, measures the whole "
+                    "journey from click to pixels."
+                ),
+                expert=(
+                    "Latency is a sum; attack the largest lines. SDK latency markers "
+                    "show whether the render queue line is large (GPU-bound: enable "
+                    "Reflex) or zero (CPU-bound: look elsewhere). Reflex Analyzer "
+                    "measures click to pixels end to end."
+                ),
             ),
-            (
-                "For a game without Reflex, the driver's Ultra Low Latency "
-                "setting is the fallback. In the twin's model it removes "
-                "the 10 ms queue wait and leaves the 5 ms of back pressure, "
-                "30 ms end to end, which is NVIDIA's own account of it: the "
-                "driver can reduce the queue but cannot remove the back "
-                "pressure, because it cannot tell the game when to sample "
-                "its input."
+            L(
+                standard=(
+                    "For a game without Reflex, the driver's Ultra Low Latency "
+                    "setting is the fallback. In the twin's model it removes "
+                    "the 10 ms queue wait and leaves the 5 ms of back pressure, "
+                    "30 ms end to end, which is NVIDIA's own account of it: the "
+                    "driver can reduce the queue but cannot remove the back "
+                    "pressure, because it cannot tell the game when to sample "
+                    "its input."
+                ),
+                novice=(
+                    "For a game without Reflex, the fallback is the Ultra Low Latency "
+                    "setting in NVIDIA's driver, the software that runs the graphics "
+                    "card. In the twin's model it removes the 10-millisecond wait in "
+                    "the line of frames but leaves 5 milliseconds in which the game "
+                    "is held up, for 30 milliseconds from click to light. That "
+                    "matches NVIDIA's own account. The driver can shorten the line, "
+                    "but it cannot remove the hold-up, because it has no way to tell "
+                    "the game when to read the mouse."
+                ),
+                expert=(
+                    "Without Reflex, fall back to the driver's Ultra Low Latency: in "
+                    "the model the 10 ms queue wait goes, 5 ms of back pressure "
+                    "stays, 30 ms end to end. As NVIDIA says, the driver cannot tell "
+                    "the game when to sample input."
+                ),
             ),
         ],
         config=[

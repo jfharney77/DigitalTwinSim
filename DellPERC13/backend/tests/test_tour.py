@@ -221,3 +221,57 @@ def test_a_step_shows_a_photo_only_of_something_it_lights():
             f"{PHOTO_REGIONS[step.photo_id]}"
         )
     assert shown == photos
+
+
+# --- the question (spec 29) -------------------------------------------------
+
+
+def _asking():
+    asking = [s for s in TOUR.steps if s.question is not None]
+    assert len(asking) == 1, [s.id for s in asking]
+    return asking[0]
+
+
+def test_the_question_sits_on_the_beat_before_the_signature_step():
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index(_asking().id) == ids.index(SIGNATURE_STEP_ID) - 1
+
+
+def test_the_question_is_authored_at_one_three_and_five():
+    reg = registry()
+    q = _asking().question
+    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+        variants = reg.get(text)
+        assert variants is not None, f"not wrapped in L(): {text!r}"
+        assert {1, 3, 5} <= set(variants), (text, sorted(variants))
+        assert len(variants[1]) > len(variants[5]), text
+
+
+def test_the_endpoint_serves_the_question_at_every_level():
+    client = TestClient(api)
+    step_id = _asking().id
+    seen = {}
+    for level in LEVELS:
+        steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
+        asking = [s for s in steps if s["question"] is not None]
+        assert [s["id"] for s in asking] == [step_id]
+        q = asking[0]["question"]
+        assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
+        seen[level] = q
+    assert seen[3]["prompt"] == _asking().question.prompt
+    assert seen[1] != seen[3] != seen[5]
+
+
+def test_the_answer_is_the_claim_the_signature_step_makes():
+    """The correct choice sends the acknowledged writes to flash, which is
+    where the trace step the signature beat pins has put every one of them."""
+    q = _asking().question
+    right = next(c for c in q.choices if c.correct)
+    assert "flash" in right.text
+    trace = simulate()
+    s = trace[STEPS[SIGNATURE_STEP_ID].trace_cursor]
+    asked = trace[_asking().trace_cursor]
+    assert asked.writes_in_cache == s.writes_in_flash == 20_480
+    assert s.writes_in_cache == 0 and s.acknowledged_writes_lost == 0
+    assert not s.server_power and s.controller_source == "pack"
+    assert "20,480" in q.prompt and "20,480 in flash" in q.explanation

@@ -23,6 +23,8 @@ exactly one module, because the machine has exactly one slot.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import BoardRegion, LaptopAnatomy, Photo, SourceLink, Stat
 
@@ -148,131 +150,354 @@ ANATOMY = LaptopAnatomy(
             id="thermal", kind="cooling", label="Fans and heat pipes",
             x=4, y=3, w=92, h=10, attach="separate",
             description=(
-                "The cooling assembly: fans and heat pipes that carry heat "
-                "from the processor and the graphics chip to the rear vents. "
-                "Dell's document offers selectable thermal modes that trade "
-                "fan noise against performance. It matters to this story "
-                "for one reason: the memory module is not under it. The "
-                "module can be reached with only the base cover off (the "
-                "twin's reading of the layout; Dell's service manual was "
-                "not opened)."
+                L(
+                    standard=(
+                        "The cooling assembly: fans and heat pipes that carry heat "
+                        "from the processor and the graphics chip to the rear vents. "
+                        "Dell's document offers selectable thermal modes that trade "
+                        "fan noise against performance. It matters to this story "
+                        "for one reason: the memory module is not under it. The "
+                        "module can be reached with only the base cover off (the "
+                        "twin's reading of the layout; Dell's service manual was "
+                        "not opened)."
+                    ),
+                    novice=(
+                        "This is the cooling system. It is made of fans and heat pipes, "
+                        "which are sealed metal tubes that carry heat from one place to "
+                        "another. They take heat from the processor and the graphics "
+                        "chip to the vents at the back of the laptop. Dell's document "
+                        "offers a choice of thermal modes, which trade a quieter fan "
+                        "against more performance. The cooling system matters to this "
+                        "story for one reason only. The memory module is not underneath "
+                        "it. The module can be reached once the bottom cover alone is "
+                        "off. That is this twin's reading of the layout, because Dell's "
+                        "service manual was not opened."
+                    ),
+                    expert=(
+                        "Fans and heat pipes from CPU and GPU to the rear vents; "
+                        "selectable thermal modes. Relevant because the memory module "
+                        "is not under it and is reachable with only the base cover off "
+                        "(twin's reading; service manual not opened)."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="dgpu", kind="gpu", label="RTX PRO Blackwell GPU",
             x=8, y=18, w=16, h=13, attach="soldered",
             description=(
-                "The optional discrete graphics chip: Dell lists the NVIDIA "
-                "RTX PRO 500, 1000 or 2000 Blackwell. Without it the "
-                "processor's integrated graphics drive the display. In a "
-                "laptop of this class the graphics chip is soldered to the "
-                "mainboard (the twin's reading; Dell does not say otherwise "
-                "in the documents opened), so it is one of the parts that "
-                "would leave with the board if the board had to be replaced."
+                L(
+                    standard=(
+                        "The optional discrete graphics chip: Dell lists the NVIDIA "
+                        "RTX PRO 500, 1000 or 2000 Blackwell. Without it the "
+                        "processor's integrated graphics drive the display. In a "
+                        "laptop of this class the graphics chip is soldered to the "
+                        "mainboard (the twin's reading; Dell does not say otherwise "
+                        "in the documents opened), so it is one of the parts that "
+                        "would leave with the board if the board had to be replaced."
+                    ),
+                    novice=(
+                        "This is a separate graphics chip, and it is optional. Dell "
+                        "lists three choices from NVIDIA's Blackwell generation: the "
+                        "RTX PRO 500, 1000 or 2000. A laptop ordered without one uses "
+                        "the graphics built into the processor to drive the screen. In "
+                        "a laptop of this kind the graphics chip is soldered to the "
+                        "main circuit board, which means it is permanently attached "
+                        "with melted metal. That is this twin's reading, and Dell does "
+                        "not say otherwise in the documents that were opened. So the "
+                        "graphics chip is one of the parts that would be thrown out "
+                        "along with the board if the board ever had to be replaced."
+                    ),
+                    expert=(
+                        "Optional discrete GPU: RTX PRO 500, 1000 or 2000 Blackwell; "
+                        "otherwise integrated graphics. Soldered to the mainboard "
+                        "(twin's reading), so it leaves with the board in a board "
+                        "replacement."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="vram", kind="gpumemory", label="GDDR7 · 6 or 8 GB",
             x=8, y=33, w=16, h=5, attach="soldered",
             description=(
-                "The graphics chip's own memory: 6 GB of GDDR7 with the RTX "
-                "PRO 500, 8 GB with the 1000 or 2000 (Dell's table). It is "
-                "soldered beside the graphics chip and is not replaceable. "
-                "That is worth saying plainly, because it limits the claim "
-                "this twin makes: the main memory comes out, the graphics "
-                "memory does not."
+                L(
+                    standard=(
+                        "The graphics chip's own memory: 6 GB of GDDR7 with the RTX "
+                        "PRO 500, 8 GB with the 1000 or 2000 (Dell's table). It is "
+                        "soldered beside the graphics chip and is not replaceable. "
+                        "That is worth saying plainly, because it limits the claim "
+                        "this twin makes: the main memory comes out, the graphics "
+                        "memory does not."
+                    ),
+                    novice=(
+                        "The graphics chip has memory of its own, separate from the "
+                        "laptop's main memory. It is a type called GDDR7. There is 6 GB "
+                        "of it with the RTX PRO 500, and 8 GB with the 1000 or the "
+                        "2000, according to Dell's table. It is soldered next to the "
+                        "graphics chip and cannot be replaced. That is worth saying "
+                        "plainly, because it limits the claim this twin makes. The main "
+                        "memory can come out. The graphics memory cannot."
+                    ),
+                    expert=(
+                        "GDDR7 VRAM: 6 GB with the RTX PRO 500, 8 GB with the 1000 or "
+                        "2000 (Dell's table). Soldered, not replaceable. The limit on "
+                        "this twin's claim: main memory comes out, graphics memory does "
+                        "not."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="soc", kind="cpu", label="Core Ultra Series 3",
             x=30, y=18, w=18, h=13, attach="soldered",
             description=(
-                "The processor: an Intel Core Ultra 5 336H (12 cores), "
-                "Core Ultra 7 366H or Core Ultra 9 386H (16 cores each), "
-                "codenamed Panther Lake. Dell's document notes the chipset "
-                "is integrated with the processor. It is a soldered "
-                "ball-grid-array part, like every recent laptop processor, "
-                "and it contains the memory controller, which is why the "
-                "memory has to sit next to it."
+                L(
+                    standard=(
+                        "The processor: an Intel Core Ultra 5 336H (12 cores), "
+                        "Core Ultra 7 366H or Core Ultra 9 386H (16 cores each), "
+                        "codenamed Panther Lake. Dell's document notes the chipset "
+                        "is integrated with the processor. It is a soldered "
+                        "ball-grid-array part, like every recent laptop processor, "
+                        "and it contains the memory controller, which is why the "
+                        "memory has to sit next to it."
+                    ),
+                    novice=(
+                        "This is the processor, the chip that runs the laptop's "
+                        "programs. Dell offers three: the Intel Core Ultra 5 336H with "
+                        "12 cores, and the Core Ultra 7 366H and Core Ultra 9 386H with "
+                        "16 cores each. Intel's working name for this family is Panther "
+                        "Lake. Dell's document notes that the chipset, a set of "
+                        "supporting circuits that used to be a separate chip, is built "
+                        "into the processor. Like every recent laptop processor it is "
+                        "soldered to the board, through a grid of tiny metal balls on "
+                        "its underside. It also contains the memory controller, the "
+                        "circuit that talks to the memory. That is why the memory has "
+                        "to sit right next to it."
+                    ),
+                    expert=(
+                        "Core Ultra 5 336H (12 cores), Ultra 7 366H or Ultra 9 386H (16 "
+                        "cores each), Panther Lake, chipset integrated. Soldered BGA. "
+                        "Contains the memory controller, hence the memory's position "
+                        "beside it."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="connector", kind="connector", label="Compression connector",
             x=49, y=18, w=3, h=13, attach="soldered",
             description=(
-                "The interface that makes the module possible. An ordinary "
-                "memory socket grips an edge of the module with spring "
-                "contacts, which adds length and electrical discontinuity; "
-                "LPDDR5X signals at 8533 MT/s do not tolerate that. Here a "
-                "thin array of contacts is squeezed between pads on the "
-                "underside of the module and matching pads on the mainboard "
-                "(the connector actually lies beneath the module; the "
-                "drawing shows it at the module's processor-facing edge so "
-                "it can be seen). The screws supply the pressure. The pads "
-                "belong to the mainboard and stay with it."
+                L(
+                    standard=(
+                        (
+                            "The interface that makes the module possible. An ordinary "
+                            "memory socket grips an edge of the module with spring "
+                            "contacts, which adds length and electrical discontinuity; "
+                            "LPDDR5X signals at 8533 MT/s do not tolerate that. Here "
+                            + term("compression connector", "a thin array of contacts is squeezed between pads on the underside of the module and matching pads on the mainboard")
+                            + " (the connector actually lies beneath the module; the drawing "
+                            "shows it at the module's processor-facing edge so it can be "
+                            "seen). The screws supply the pressure. The pads belong to the "
+                            "mainboard and stay with it."
+                        )
+                    ),
+                    novice=(
+                        "This is the connection that makes a removable memory module "
+                        "possible at these speeds. An ordinary memory socket grips one "
+                        "edge of the module with small springs. That adds length to the "
+                        "electrical path and makes it uneven. This laptop's memory, "
+                        "called LPDDR5X, sends signals at a rate of 8533 MT/s, and "
+                        "signals that fast cannot cope with such a path. So the "
+                        "connection here works differently. A thin sheet of tiny "
+                        "contacts is squeezed between metal pads on the underside of "
+                        "the module and matching pads on the main board. The screws "
+                        "that hold the module down provide the pressure. The connector "
+                        "really lies underneath the module. The drawing shows it at the "
+                        "edge of the module that faces the processor only so that it "
+                        "can be seen. The pads are part of the main board and stay with "
+                        "it when the module comes out."
+                    ),
+                    expert=(
+                        "Compression connector: a thin contact array clamped between "
+                        "pads under the module and pads on the mainboard, with the "
+                        "screws supplying the pressure. An edge socket's length and "
+                        "discontinuity would not pass LPDDR5X at 8533 MT/s. Lies "
+                        "beneath the module (drawn at its processor-facing edge for "
+                        "visibility). The pads stay with the board."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="lpcamm2", photo=PHOTO_LPCAMM2_MODULE, kind="memory", label="LPCAMM2 · LPDDR5X-8533",
             x=52, y=18, w=20, h=13, attach="module",
             description=(
-                "The memory module: LPDDR5X chips soldered to a small board "
-                "of their own, held to the mainboard by screws. Dell lists "
-                "one slot, taking a 16, 32 or 64 GB module at 8533 MT/s, "
-                "dual-channel from the single module (an SO-DIMM design "
-                "needs two sticks for that). The chips are still soldered; "
-                "what changed is what they are soldered to. Replace the "
-                "module and the mainboard, the processor and the graphics "
-                "chip all stay where they are. The number of screws on "
-                "Dell's module was not confirmed (iFixit counted three on "
-                "the first LPCAMM2 laptop, a Lenovo)."
+                L(
+                    standard=(
+                        "The memory module: LPDDR5X chips soldered to a small board "
+                        "of their own, held to the mainboard by screws. Dell lists "
+                        "one slot, taking a 16, 32 or 64 GB module at 8533 MT/s, "
+                        "dual-channel from the single module (an SO-DIMM design "
+                        "needs two sticks for that). The chips are still soldered; "
+                        "what changed is what they are soldered to. Replace the "
+                        "module and the mainboard, the processor and the graphics "
+                        "chip all stay where they are. The number of screws on "
+                        "Dell's module was not confirmed (iFixit counted three on "
+                        "the first LPCAMM2 laptop, a Lenovo)."
+                    ),
+                    novice=(
+                        "This is the memory module, the part this twin is about. The "
+                        "memory chips are a low-power type called LPDDR5X. They are "
+                        "soldered to a small circuit board of their own, and screws "
+                        "hold that small board to the main board. Dell lists one slot. "
+                        "It takes a module of 16, 32 or 64 GB that runs at 8533 MT/s, a "
+                        "measure of how fast memory moves data. The single module gives "
+                        "the processor two separate paths to memory, called "
+                        "dual-channel. The older laptop memory stick, the SO-DIMM, "
+                        "needs two sticks to do that. The chips are still soldered. "
+                        "What has changed is the thing they are soldered to. Replace "
+                        "the module, and the main board, the processor and the graphics "
+                        "chip all stay where they are. The number of screws on Dell's "
+                        "module was not confirmed. The repair site iFixit counted three "
+                        "on the first laptop with this kind of module, which was a "
+                        "Lenovo."
+                    ),
+                    expert=(
+                        "LPCAMM2: LPDDR5X soldered to its own board, screwed to the "
+                        "mainboard. One slot; 16, 32 or 64 GB at 8533 MT/s; "
+                        "dual-channel from the single module. Swap it and the "
+                        "mainboard, CPU and GPU stay. Screw count on Dell's module "
+                        "unconfirmed (iFixit counted three on the first LPCAMM2 laptop, "
+                        "a Lenovo)."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="ssd", kind="storage", label="M.2 NVMe SSD",
             x=76, y=18, w=18, h=6, attach="module",
             description=(
-                "One M.2 solid-state drive: a 2230-size PCIe Gen 4 drive "
-                "(256 GB to 1 TB) or a 2280-size self-encrypting PCIe Gen 5 "
-                "drive (1 or 2 TB), per Dell's table. Like the memory it is "
-                "a module held by a screw, which has been normal for "
-                "storage for years. A memory swap does not touch it: the "
-                "data on it is exactly as it was."
+                L(
+                    standard=(
+                        "One M.2 solid-state drive: a 2230-size PCIe Gen 4 drive "
+                        "(256 GB to 1 TB) or a 2280-size self-encrypting PCIe Gen 5 "
+                        "drive (1 or 2 TB), per Dell's table. Like the memory it is "
+                        "a module held by a screw, which has been normal for "
+                        "storage for years. A memory swap does not touch it: the "
+                        "data on it is exactly as it was."
+                    ),
+                    novice=(
+                        "This is the laptop's storage drive, where files and programs "
+                        "are kept. It is a solid-state drive in a small shape called "
+                        "M.2. Dell's table offers two kinds. One is a short drive, size "
+                        "2230, holding from 256 GB to 1 TB. The other is a longer and "
+                        "faster drive, size 2280, holding 1 or 2 TB, which scrambles "
+                        "its own contents for security. Like the memory, the drive is a "
+                        "separate module held down by a screw. That has been normal for "
+                        "storage for years. Swapping the memory does not touch the "
+                        "drive. The data on it is exactly as it was."
+                    ),
+                    expert=(
+                        "One M.2 SSD: 2230 PCIe Gen 4 (256 GB to 1 TB) or 2280 "
+                        "self-encrypting PCIe Gen 5 (1 or 2 TB), per Dell's table. A "
+                        "screwed-down module, as storage long has been. Untouched by a "
+                        "memory swap."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="charger", kind="power", label="USB-C power and charging",
             x=76, y=25, w=18, h=6, attach="soldered",
             description=(
-                "The circuitry that takes power from a 100 W or 130 W USB-C "
-                "adapter on a Thunderbolt 4 port, runs the machine and "
-                "charges the battery. Drawn as part of the mainboard (the "
-                "twin's reading). Dell says it is bringing modular USB-C "
-                "ports and mainboards to select Pro Precision mobile "
-                "workstations and does not name the models in the release."
+                L(
+                    standard=(
+                        "The circuitry that takes power from a 100 W or 130 W USB-C "
+                        "adapter on a Thunderbolt 4 port, runs the machine and "
+                        "charges the battery. Drawn as part of the mainboard (the "
+                        "twin's reading). Dell says it is bringing modular USB-C "
+                        "ports and mainboards to select Pro Precision mobile "
+                        "workstations and does not name the models in the release."
+                    ),
+                    novice=(
+                        "These are the circuits that handle incoming power. The laptop "
+                        "is powered by a 100 watt or 130 watt adapter with a USB-C "
+                        "plug, which goes into one of the Thunderbolt 4 ports. These "
+                        "circuits take that power, run the machine with it and charge "
+                        "the battery. The map draws them as part of the main board, "
+                        "which is this twin's reading. Dell says it is bringing USB-C "
+                        "ports and main boards that come apart in pieces to some Pro "
+                        "Precision mobile workstations. Its announcement does not name "
+                        "which models."
+                    ),
+                    expert=(
+                        "Charging and power-path circuitry for a 100 W or 130 W USB-C "
+                        "adapter on a Thunderbolt 4 port, drawn as part of the "
+                        "mainboard (twin's reading). Dell says modular USB-C ports and "
+                        "mainboards are coming to select Pro Precision models, unnamed."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="battery", kind="battery", label="Battery · 64 or 96 Wh",
             x=8, y=41, w=86, h=11, attach="separate",
             description=(
-                "A 4-cell 64 Wh or 6-cell 96 Wh lithium-ion polymer pack. "
-                "It matters to a memory swap because the board must be "
-                "unpowered while the module is out: shutting down is not "
-                "enough while a battery is connected. How Dell's procedure "
-                "isolates the pack on this model was not confirmed; the "
-                "trace treats it as one step."
+                L(
+                    standard=(
+                        "A 4-cell 64 Wh or 6-cell 96 Wh lithium-ion polymer pack. "
+                        "It matters to a memory swap because the board must be "
+                        "unpowered while the module is out: shutting down is not "
+                        "enough while a battery is connected. How Dell's procedure "
+                        "isolates the pack on this model was not confirmed; the "
+                        "trace treats it as one step."
+                    ),
+                    novice=(
+                        "This is the battery. It is a lithium-ion polymer pack that "
+                        "comes in two sizes: four cells storing 64 watt-hours, or six "
+                        "cells storing 96. The battery matters when the memory is being "
+                        "swapped, because the main board must have no power at all "
+                        "while the module is out. Shutting the laptop down is not "
+                        "enough for that while a battery is still connected. How Dell's "
+                        "procedure disconnects the battery on this model was not "
+                        "confirmed. The playback treats it as a single step."
+                    ),
+                    expert=(
+                        "4-cell 64 Wh or 6-cell 96 Wh Li-ion polymer. The board must be "
+                        "unpowered while the module is out, and shutdown alone does not "
+                        "achieve that with a pack connected. Dell's isolation method on "
+                        "this model is unconfirmed; the trace treats it as one step."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="base-cover", kind="cover", label="Base cover (shown removed)",
             x=4, y=54, w=92, h=4, attach="separate",
             description=(
-                "The bottom panel of the laptop, drawn as a strip because "
-                "it is off for the whole of this view. It is the only "
-                "thing that has to be removed to reach the memory module "
-                "(the twin's reading; the screw count is not published in "
-                "the documents opened)."
+                L(
+                    standard=(
+                        "The bottom panel of the laptop, drawn as a strip because "
+                        "it is off for the whole of this view. It is the only "
+                        "thing that has to be removed to reach the memory module "
+                        "(the twin's reading; the screw count is not published in "
+                        "the documents opened)."
+                    ),
+                    novice=(
+                        "This is the bottom panel of the laptop. The map draws it as a "
+                        "thin strip because it is off for the whole of this view. It is "
+                        "the only thing that has to be taken off to reach the memory "
+                        "module. That is this twin's reading, and the number of screws "
+                        "that hold it is not published in the documents that were "
+                        "opened."
+                    ),
+                    expert=(
+                        "The base cover, drawn as a strip because it is off throughout. "
+                        "The only part removed to reach the module (twin's reading; "
+                        "screw count unpublished)."
+                    ),
+                )
             ),
         ),
     ],

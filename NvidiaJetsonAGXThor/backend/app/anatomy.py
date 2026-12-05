@@ -21,6 +21,7 @@ and nothing on the right of it. ``tests/test_anatomy.py`` pins the gap and
 
 from __future__ import annotations
 
+from twinkit.glossary import term
 from .leveling import L
 from .models import Photo, BoardRegion, RobotAnatomy, SourceLink, Stat
 
@@ -141,53 +142,142 @@ ANATOMY = RobotAnatomy(
             id="cameras", kind="sensor", label="Cameras", tile="robot",
             x=2, y=4, w=16, h=12,
             description=(
-                "The robot's cameras. In this twin they are Ethernet "
-                "cameras that reach the module through Holoscan Sensor "
-                "Bridge (HSB), NVIDIA's scheme for carrying sensor data "
-                "over Ethernet; NVIDIA says the module supports up to 20 "
-                "cameras over HSB, or up to 6 over 16 lanes of MIPI CSI-2 "
-                "(the short-reach camera interface found in phones). The "
-                "camera count, resolution and frame rate of the robot drawn "
-                "here are illustrative."
+                L(
+                    standard=(
+                        "The robot's cameras. In this twin they are Ethernet "
+                        "cameras that reach the module through Holoscan Sensor "
+                        "Bridge (HSB), NVIDIA's scheme for carrying sensor data "
+                        "over Ethernet; NVIDIA says the module supports up to 20 "
+                        "cameras over HSB, or up to 6 over 16 lanes of MIPI CSI-2 "
+                        "(the short-reach camera interface found in phones). The "
+                        "camera count, resolution and frame rate of the robot drawn "
+                        "here are illustrative."
+                    ),
+                    novice=(
+                        "These are the robot's cameras. In this twin they are cameras "
+                        "that send their pictures over Ethernet, ordinary network "
+                        "cabling. They reach the module through Holoscan Sensor Bridge, "
+                        "or HSB, which is NVIDIA's method for carrying sensor data "
+                        "over Ethernet. NVIDIA says the module supports up to 20 "
+                        "cameras connected that way. The other way to connect cameras "
+                        "is MIPI CSI-2, the short-distance camera connection found in "
+                        "phones, and the module supports up to 6 cameras over 16 lanes "
+                        "of it. How many cameras the robot drawn here has, how sharp "
+                        "their pictures are, and how many pictures they take each "
+                        "second are all illustrative."
+                    ),
+                    expert=(
+                        "The cameras: Ethernet cameras over HSB here. NVIDIA says the "
+                        "module supports up to 20 over HSB or up to 6 over 16 MIPI "
+                        "CSI-2 lanes. Camera count, resolution and frame rate are "
+                        "illustrative."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="proprio", kind="sensor", label="Joint sensors · IMU",
             tile="robot", x=2, y=18, w=16, h=10,
             description=(
-                "Proprioception: the robot's sense of its own body. Each "
-                "joint reports its angle, speed and motor current, and an "
-                "inertial measurement unit (IMU) reports which way is down "
-                "and how the body is turning. The model needs this "
-                "alongside the camera images, because the same picture "
-                "calls for a different move depending on where the arm "
-                "already is. The readings arrive on the CAN bus."
+                L(
+                    standard=(
+                        (
+                            "Proprioception: "
+                            + term("proprioception", "the robot's sense of its own body.")
+                            + " Each joint reports its angle, speed and motor current, and "
+                            "an inertial measurement unit (IMU) reports which way is down "
+                            "and how the body is turning. The model needs this alongside "
+                            "the camera images, because the same picture calls for a "
+                            "different move depending on where the arm already is. The "
+                            "readings arrive on the CAN bus."
+                        )
+                    ),
+                    novice=(
+                        "Proprioception is the robot's sense of its own body, as "
+                        "opposed to its view of the world. Every joint reports three "
+                        "things: its angle, how fast it is turning, and how much "
+                        "electric current its motor is using. A sensor called an "
+                        "inertial measurement unit, or IMU, reports which way is down "
+                        "and how the body is turning. The AI model needs these readings "
+                        "as well as the camera pictures. The same picture calls for a "
+                        "different movement depending on where the arm already is. The "
+                        "readings arrive over the CAN bus, a two-wire connection used "
+                        "to talk to motor controllers."
+                    ),
+                    expert=(
+                        "Proprioception: per-joint angle, speed and motor current, plus "
+                        "IMU attitude and rotation. The model needs it with the "
+                        "images, since the right move depends on where the arm already "
+                        "is. It arrives on the CAN bus."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="actuators", kind="actuator", label="Joint drives",
             tile="robot", x=2, y=30, w=16, h=14,
             description=(
-                "The joint drives: a motor, a gearbox and a small "
-                "controller at each joint. Each drive runs its own fast "
-                "inner loop, typically thousands of times a second, holding "
-                "the joint at the target it was last given. That inner "
-                "loop is in the drive, not on the Jetson module; the module "
-                "sends targets, and the drives track them. This split is "
-                "general robotics practice and the twin's reading, not an "
-                "NVIDIA specification."
+                L(
+                    standard=(
+                        "The joint drives: a motor, a gearbox and a small "
+                        "controller at each joint. Each drive runs its own fast "
+                        "inner loop, typically thousands of times a second, holding "
+                        "the joint at the target it was last given. That inner "
+                        "loop is in the drive, not on the Jetson module; the module "
+                        "sends targets, and the drives track them. This split is "
+                        "general robotics practice and the twin's reading, not an "
+                        "NVIDIA specification."
+                    ),
+                    novice=(
+                        "These are the joint drives. At each joint there is a motor, a "
+                        "gearbox and a small controller. Each drive runs a fast control "
+                        "cycle of its own, typically thousands of times a second, "
+                        "which holds the joint at whatever position it was last told to "
+                        "reach. That fast cycle happens inside the drive. It does not "
+                        "happen on the Jetson module. The module sends the positions to "
+                        "aim for, and the drives follow them. This division of work is "
+                        "general practice in robotics, and it is this twin's reading. "
+                        "It is not an NVIDIA specification."
+                    ),
+                    expert=(
+                        "The joint drives: motor, gearbox and controller per joint, "
+                        "each running its own inner loop at typically thousands of "
+                        "hertz to hold the last target. The module sends targets; the "
+                        "drives track them. General robotics practice and the twin's "
+                        "reading, not an NVIDIA specification."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="battery", kind="power", label="Robot battery", tile="robot",
             x=2, y=48, w=16, h=12,
             description=(
-                "The robot's battery pack. It feeds the motors and the "
-                "computer from the same store, so every watt the module "
-                "draws is a watt the legs do not get. No capacity is given "
-                "here because none is published for a generic robot; the "
-                "twin counts the energy the module draws in one cycle and "
-                "leaves the pack size out."
+                L(
+                    standard=(
+                        "The robot's battery pack. It feeds the motors and the "
+                        "computer from the same store, so every watt the module "
+                        "draws is a watt the legs do not get. No capacity is given "
+                        "here because none is published for a generic robot; the "
+                        "twin counts the energy the module draws in one cycle and "
+                        "leaves the pack size out."
+                    ),
+                    novice=(
+                        "This is the robot's battery pack. The motors and the computer "
+                        "both run from this one store of energy. So every watt the "
+                        "module uses is a watt that is not available to the legs. No "
+                        "size is given for the battery here, because no such figure is "
+                        "published for a robot in general. The twin counts the energy "
+                        "the module uses in one cycle and leaves the size of the pack "
+                        "out."
+                    ),
+                    expert=(
+                        "The battery, shared by motors and computer: every module watt "
+                        "is a watt the legs do not get. No capacity is published for a "
+                        "generic robot, so the twin counts module energy per cycle and "
+                        "omits pack size."
+                    ),
+                )
             ),
         ),
         # --- the carrier board -----------------------------------------
@@ -195,51 +285,139 @@ ANATOMY = RobotAnatomy(
             id="sensor-bridge", kind="sensorlink", label="QSFP28 · 4× 25 GbE",
             tile="carrier", x=22, y=4, w=16, h=12,
             description=(
-                "The developer kit's QSFP28 cage, which carries four 25 "
-                "gigabit Ethernet lanes (NVIDIA). This is a wired link "
-                "inside the robot, a few centimetres to a metre of cable "
-                "from each camera, and it is how Holoscan Sensor Bridge "
-                "cameras reach the module. NVIDIA describes camera over "
-                "Ethernet as streaming sensor data directly into GPU "
-                "memory. It is Ethernet, but it is not a network hop in the "
-                "sense this twin counts: nothing on it leaves the robot."
+                L(
+                    standard=(
+                        "The developer kit's QSFP28 cage, which carries four 25 "
+                        "gigabit Ethernet lanes (NVIDIA). This is a wired link "
+                        "inside the robot, a few centimetres to a metre of cable "
+                        "from each camera, and it is how Holoscan Sensor Bridge "
+                        "cameras reach the module. NVIDIA describes camera over "
+                        "Ethernet as streaming sensor data directly into GPU "
+                        "memory. It is Ethernet, but it is not a network hop in the "
+                        "sense this twin counts: nothing on it leaves the robot."
+                    ),
+                    novice=(
+                        "This is a socket on the developer kit, of a type called "
+                        "QSFP28. According to NVIDIA it carries four Ethernet lanes of "
+                        "25 gigabits per second each. It is a wired connection inside "
+                        "the robot, with somewhere between a few centimetres and a "
+                        "metre of cable from each camera. It is how cameras that use "
+                        "Holoscan Sensor Bridge, NVIDIA's camera link over Ethernet, "
+                        "reach the module. NVIDIA describes this as streaming sensor "
+                        "data straight into the graphics processor's memory. It is "
+                        "Ethernet, the same technology used for networks. But it does "
+                        "not count as a trip across a network in the sense this twin "
+                        "counts them, because nothing on it leaves the robot."
+                    ),
+                    expert=(
+                        "The kit's QSFP28 cage: four 25 GbE lanes (NVIDIA). A wired "
+                        "in-robot link, centimetres to a metre per camera, carrying HSB "
+                        "cameras; NVIDIA describes it as streaming directly into GPU "
+                        "memory. Ethernet, but not a network hop as this twin counts "
+                        "them: nothing leaves the robot."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="can", kind="fieldbus", label="CAN bus", tile="carrier",
             x=22, y=18, w=16, h=26,
             description=(
-                "CAN (Controller Area Network), the two-wire bus that cars "
-                "and robots use to talk to motor controllers. The "
-                "developer kit has two CAN headers (NVIDIA). It is drawn "
-                "spanning both the joint sensors and the joint drives "
-                "because it carries traffic both ways: joint state in at "
-                "the start of the cycle, joint targets out at the end. "
-                "Many robots use EtherCAT, an Ethernet-based fieldbus, for "
-                "the same job; the twin draws CAN because the kit has it."
+                L(
+                    standard=(
+                        "CAN (Controller Area Network), the two-wire bus that cars "
+                        "and robots use to talk to motor controllers. The "
+                        "developer kit has two CAN headers (NVIDIA). It is drawn "
+                        "spanning both the joint sensors and the joint drives "
+                        "because it carries traffic both ways: joint state in at "
+                        "the start of the cycle, joint targets out at the end. "
+                        "Many robots use EtherCAT, an Ethernet-based fieldbus, for "
+                        "the same job; the twin draws CAN because the kit has it."
+                    ),
+                    novice=(
+                        "CAN stands for Controller Area Network. It is the two-wire "
+                        "connection that cars and robots use to talk to the controllers "
+                        "of their motors. The developer kit has two connectors for it, "
+                        "according to NVIDIA. On the map it stretches across both the "
+                        "joint sensors and the joint drives, because it carries "
+                        "messages in both directions. The readings from the joints come "
+                        "in at the start of the cycle, and the positions for the "
+                        "joints go out at the end. Many robots use a different "
+                        "connection for this job, called EtherCAT, which runs over "
+                        "Ethernet cabling. The twin draws CAN because the kit has it."
+                    ),
+                    expert=(
+                        "CAN, the two-wire bus to motor controllers; two headers on the "
+                        "kit (NVIDIA). It spans joint sensors and drives because it "
+                        "runs both ways: state in at the start of the cycle, targets "
+                        "out at the end. Many robots use EtherCAT; the twin draws CAN "
+                        "because the kit has it."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="nvme", kind="storage", label="NVMe", tile="carrier",
             x=22, y=48, w=7, h=12,
             description=(
-                "A 1 TB NVMe solid-state drive in an M.2 slot, included "
-                "with the developer kit (NVIDIA). The model's weights live "
-                "here when the robot is off and are read into memory once, "
-                "at start-up. The drive is not lit in any stage of the "
-                "cycle: a control loop that touched storage would inherit "
-                "storage's worst-case latency."
+                L(
+                    standard=(
+                        "A 1 TB NVMe solid-state drive in an M.2 slot, included "
+                        "with the developer kit (NVIDIA). The model's weights live "
+                        "here when the robot is off and are read into memory once, "
+                        "at start-up. The drive is not lit in any stage of the "
+                        "cycle: a control loop that touched storage would inherit "
+                        "storage's worst-case latency."
+                    ),
+                    novice=(
+                        "This is a solid-state drive of 1 terabyte, of the fast NVMe "
+                        "type, in a slot called M.2. It comes with the developer kit, "
+                        "according to NVIDIA. The AI model's weights, the numbers that "
+                        "hold what it has learned, are kept here while the robot is "
+                        "switched off. They are read into memory once, when the robot "
+                        "starts up. The drive does not light up in any stage of the "
+                        "control cycle. Reading from a drive is usually quick but "
+                        "occasionally slow, and a control cycle that used the drive "
+                        "would have to allow for its slowest case."
+                    ),
+                    expert=(
+                        "A 1 TB NVMe SSD in an M.2 slot, included with the kit "
+                        "(NVIDIA). Weights live here when off and load into memory once "
+                        "at start-up. Never lit in the cycle: a loop touching storage "
+                        "inherits its worst-case latency."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="fan", kind="cooling", label="Fan", tile="carrier",
             x=31, y=48, w=7, h=12,
             description=(
-                "The developer kit's fan and heatsink. In this twin the "
-                "fan is lit during the two inference stages, when the "
-                "module draws over 100 W (illustrative). Heat is the "
-                "practical ceiling on the power mode a robot can run: "
-                "130 W of heat has to leave a sealed torso somehow."
+                L(
+                    standard=(
+                        "The developer kit's fan and heatsink. In this twin the "
+                        "fan is lit during the two inference stages, when the "
+                        "module draws over 100 W (illustrative). Heat is the "
+                        "practical ceiling on the power mode a robot can run: "
+                        "130 W of heat has to leave a sealed torso somehow."
+                    ),
+                    novice=(
+                        "This is the developer kit's fan, with its heatsink, the finned "
+                        "metal block that carries heat away from the chips. In this "
+                        "twin the fan lights up during the two stages when the AI model "
+                        "is running. In those stages the module uses more than 100 "
+                        "watts, an illustrative figure. In practice, heat is what "
+                        "limits the power setting a robot can use. At the top setting, "
+                        "130 watts of heat has to find some way out of a robot body "
+                        "that is sealed."
+                    ),
+                    expert=(
+                        "The kit's fan and heatsink, lit during the two inference "
+                        "stages when the module draws over 100 W (illustrative). Heat "
+                        "is the practical ceiling on power mode: 130 W has to leave a "
+                        "sealed torso."
+                    ),
+                )
             ),
         ),
         # --- the Jetson T5000 module -----------------------------------
@@ -270,42 +448,119 @@ ANATOMY = RobotAnatomy(
             id="pva", kind="vision", label="Vision engines", tile="module",
             x=42, y=26, w=12, h=8,
             description=(
-                "The fixed-function vision hardware: the Programmable "
-                "Vision Accelerator (PVA v3.0), an optical flow "
-                "accelerator, and video encoders and decoders (NVIDIA). "
-                "They debayer, resize and normalize camera frames into the "
-                "form the model expects without spending GPU time on it. "
-                "Fixed-function means the block does one job in a known "
-                "time, which is what a loop with a deadline wants."
+                L(
+                    standard=(
+                        "The fixed-function vision hardware: the Programmable "
+                        "Vision Accelerator (PVA v3.0), an optical flow "
+                        "accelerator, and video encoders and decoders (NVIDIA). "
+                        "They debayer, resize and normalize camera frames into the "
+                        "form the model expects without spending GPU time on it. "
+                        "Fixed-function means the block does one job in a known "
+                        "time, which is what a loop with a deadline wants."
+                    ),
+                    novice=(
+                        "This is the vision hardware that is built for particular jobs. "
+                        "According to NVIDIA it includes the Programmable Vision "
+                        "Accelerator, version 3.0, a part that tracks how things move "
+                        "between one picture and the next (optical flow), and parts "
+                        "that pack and unpack video. Together they get the camera "
+                        "pictures ready for the AI model. They turn the raw signal from "
+                        "the camera sensor into a colour picture, which is called "
+                        "debayering. They change its size. And they adjust its values "
+                        "to the range the model expects. None of that uses up time on "
+                        "the graphics processor. Hardware of this kind does one job and "
+                        "always takes the same known time to do it. That is exactly "
+                        "what a cycle with a deadline needs."
+                    ),
+                    expert=(
+                        "Fixed-function vision hardware: PVA v3.0, an optical flow "
+                        "accelerator, and video codecs (NVIDIA). They debayer, resize "
+                        "and normalize frames without spending GPU time, in a known "
+                        "time, which suits a loop with a deadline."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="cpu", kind="cpu", label="14 Arm cores · real-time",
             tile="module", x=56, y=26, w=18, h=8,
             description=(
-                "Fourteen Arm Neoverse-V3AE cores at up to 2.6 GHz "
-                "(NVIDIA); the AE suffix is Arm's automotive-enhanced "
-                "line. JetPack 7 offers a preemptible real-time kernel, "
-                "which bounds how late a scheduled task can start. In this "
-                "twin the cores start the cycle on a timer, read the CAN "
-                "bus, check the model's output against joint limits, and "
-                "write the commands. They do the parts of the loop that "
-                "must be predictable; the GPU does the part that is large. "
-                "The DellPowerEdgeXR8720t twin is another edge machine "
-                "ruled by a clock."
+                L(
+                    standard=(
+                        "Fourteen Arm Neoverse-V3AE cores at up to 2.6 GHz "
+                        "(NVIDIA); the AE suffix is Arm's automotive-enhanced "
+                        "line. JetPack 7 offers a preemptible real-time kernel, "
+                        "which bounds how late a scheduled task can start. In this "
+                        "twin the cores start the cycle on a timer, read the CAN "
+                        "bus, check the model's output against joint limits, and "
+                        "write the commands. They do the parts of the loop that "
+                        "must be predictable; the GPU does the part that is large. "
+                        "The DellPowerEdgeXR8720t twin is another edge machine "
+                        "ruled by a clock."
+                    ),
+                    novice=(
+                        "This is the main processor. It has fourteen cores of an Arm "
+                        "design called Neoverse-V3AE, running at up to 2.6 GHz, "
+                        "according to NVIDIA. The letters AE mark Arm's range of "
+                        "designs enhanced for use in cars. JetPack 7, the module's "
+                        "software, offers a real-time version of the operating system's "
+                        "core. It puts a limit on how late a task that is due to run "
+                        "can start. In this twin the cores start each cycle when a "
+                        "timer goes off. They read the CAN bus, which brings the "
+                        "readings from the joints. They check what the AI model "
+                        "produced against the limits of each joint. And they send out "
+                        "the commands. The cores do the parts of the cycle that have to "
+                        "be predictable. The graphics processor does the part that is "
+                        "large. The DellPowerEdgeXR8720t twin shows another machine at "
+                        "the edge of a network that is ruled by a clock."
+                    ),
+                    expert=(
+                        "Fourteen Neoverse-V3AE cores to 2.6 GHz (NVIDIA; AE is Arm's "
+                        "automotive-enhanced line). JetPack 7's preemptible real-time "
+                        "kernel bounds start latency. Here the cores start the cycle on "
+                        "a timer, read CAN, check the output against joint limits and "
+                        "write the commands: the predictable parts, where the GPU does "
+                        "the large part. See the DellPowerEdgeXR8720t twin for another "
+                        "clock-ruled edge machine."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="lpddr5x", kind="memory", label="128 GB LPDDR5X · shared",
             tile="module", x=42, y=36, w=32, h=8,
             description=(
-                "128 GB of LPDDR5X memory with 273 GB/s of bandwidth "
-                "(NVIDIA), shared by the CPU and the GPU. It is drawn "
-                "spanning both because there is one pool: a camera frame "
-                "placed in memory by the vision engines is read by the GPU "
-                "where it lies, with no copy across a bus. The capacity is "
-                "what lets a multi-billion-parameter model, its camera "
-                "buffers and a second model stay resident together."
+                L(
+                    standard=(
+                        "128 GB of LPDDR5X memory with 273 GB/s of bandwidth "
+                        "(NVIDIA), shared by the CPU and the GPU. It is drawn "
+                        "spanning both because there is one pool: a camera frame "
+                        "placed in memory by the vision engines is read by the GPU "
+                        "where it lies, with no copy across a bus. The capacity is "
+                        "what lets a multi-billion-parameter model, its camera "
+                        "buffers and a second model stay resident together."
+                    ),
+                    novice=(
+                        "This is the memory: 128 gigabytes of a low-power type called "
+                        "LPDDR5X, which can move 273 gigabytes of data per second, "
+                        "according to NVIDIA. The main processor and the graphics "
+                        "processor share it. On the map it stretches across both of "
+                        "them because there is only one pool of memory. When the vision "
+                        "hardware puts a camera picture into memory, the graphics "
+                        "processor reads it right where it is. Nothing has to be copied "
+                        "from one part of the machine to another. The large amount of "
+                        "memory is what allows an AI model with billions of parameters "
+                        "(the numbers that hold what it has learned), its stored camera "
+                        "pictures, and a second model all to stay loaded at once."
+                    ),
+                    expert=(
+                        "128 GB LPDDR5X at 273 GB/s (NVIDIA), one pool shared by CPU "
+                        "and GPU: a frame placed by the vision engines is read by the "
+                        "GPU in place. The capacity keeps a multi-billion-parameter "
+                        "model, its camera buffers and a second model resident "
+                        "together."
+                    ),
+                )
             ),
         ),
         BoardRegion(
@@ -334,13 +589,35 @@ ANATOMY = RobotAnatomy(
             id="wifi", kind="radio", label="Wi-Fi 6E", tile="radio",
             x=78, y=4, w=5, h=40,
             description=(
-                "The developer kit's Wi-Fi 6E and Bluetooth card in an M.2 "
-                "Key E slot (NVIDIA). A robot uses it for instructions, "
-                "logs, software updates and fleet management, all of which "
-                "can wait. It is drawn as the last thing before the gap, "
-                "and no stage of the control cycle lights it. Managing a "
-                "fleet of machines like this one over that link is the "
-                "subject of the DellNativeEdge twin."
+                L(
+                    standard=(
+                        "The developer kit's Wi-Fi 6E and Bluetooth card in an M.2 "
+                        "Key E slot (NVIDIA). A robot uses it for instructions, "
+                        "logs, software updates and fleet management, all of which "
+                        "can wait. It is drawn as the last thing before the gap, "
+                        "and no stage of the control cycle lights it. Managing a "
+                        "fleet of machines like this one over that link is the "
+                        "subject of the DellNativeEdge twin."
+                    ),
+                    novice=(
+                        "This is the developer kit's card for Wi-Fi 6E and Bluetooth, "
+                        "fitted in a slot called M.2 Key E, according to NVIDIA. A "
+                        "robot uses it to receive instructions, to send back records of "
+                        "what it did, to take software updates, and to be managed as "
+                        "one of a group of robots. All of those can wait. It is drawn "
+                        "as the last thing before the gap on the map, and no stage of "
+                        "the control cycle lights it up. Managing a whole group of "
+                        "machines like this one over such a connection is the subject "
+                        "of the DellNativeEdge twin."
+                    ),
+                    expert=(
+                        "The kit's Wi-Fi 6E and Bluetooth card in an M.2 Key E slot "
+                        "(NVIDIA): instructions, logs, updates and fleet management, "
+                        "all of which can wait. The last thing before the gap; no cycle "
+                        "stage lights it. Fleet management over that link is the "
+                        "DellNativeEdge twin's subject."
+                    ),
+                )
             ),
         ),
         # --- off the robot -----------------------------------------------
@@ -348,14 +625,38 @@ ANATOMY = RobotAnatomy(
             id="round-trip", kind="network", label="Wireless round trip",
             tile="offboard", x=88, y=4, w=10, h=18,
             description=(
-                "The path a request would take to a computer that is not "
-                "on the robot: radio, access point, switch, server, and "
-                "back. The twin's counterfactual uses a 30 ms round trip, "
-                "an illustrative figure for a good wireless link, plus 4 ms "
-                "to compress and decompress the images. Real links also "
-                "vary from one packet to the next and sometimes drop out; "
-                "the counterfactual is generous and uses a fixed figure. "
-                "This region is never lit by the real trace."
+                L(
+                    standard=(
+                        "The path a request would take to a computer that is not "
+                        "on the robot: radio, access point, switch, server, and "
+                        "back. The twin's counterfactual uses a 30 ms round trip, "
+                        "an illustrative figure for a good wireless link, plus 4 ms "
+                        "to compress and decompress the images. Real links also "
+                        "vary from one packet to the next and sometimes drop out; "
+                        "the counterfactual is generous and uses a fixed figure. "
+                        "This region is never lit by the real trace."
+                    ),
+                    novice=(
+                        "This is the route a request would follow to reach a computer "
+                        "that is not on the robot: across the radio, through a wireless "
+                        "access point, through a network switch, to a server, and all "
+                        "the way back. The twin's what-if comparison allows 30 "
+                        "milliseconds for the round trip, an illustrative figure for a "
+                        "good wireless connection. It adds 4 milliseconds for "
+                        "compressing the camera pictures and unpacking them again. Real "
+                        "connections also vary from one moment to the next, and "
+                        "sometimes they drop out altogether. The comparison is "
+                        "generous, because it uses one fixed figure. The real trace "
+                        "never lights this region."
+                    ),
+                    expert=(
+                        "The off-robot path: radio, access point, switch, server and "
+                        "back. The counterfactual uses an illustrative 30 ms round trip "
+                        "plus 4 ms of codec. Real links jitter and drop; the "
+                        "counterfactual is generous with a fixed figure. Never lit by "
+                        "the real trace."
+                    ),
+                )
             ),
         ),
         BoardRegion(

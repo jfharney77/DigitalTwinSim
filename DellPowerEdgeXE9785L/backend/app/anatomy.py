@@ -178,60 +178,190 @@ ANATOMY = NodeAnatomy(
             id="nvme-bay", kind="storage", label="NVMe bay",
             x=0, y=0, w=8, h=60,
             description=(
-                "The front drive bay: up to sixteen E1.S or eight U.2 NVMe SSDs "
-                "(Dell's spec sheet), plus an embedded BOSS module with two M.2 "
-                "drives for the operating system. Model weights and checkpoints "
-                "stage here on their way into HBM. With 2.3 TB of GPU memory "
-                "behind it, loading a large model from local flash is a real "
-                "part of start-up time; in a cluster, the bulk of the data "
-                "lives on external storage reached over the four storage "
-                "networking slots."
+                L(
+                    standard=(
+                        "The front drive bay: up to sixteen E1.S or eight U.2 NVMe SSDs "
+                        "(Dell's spec sheet), plus an embedded BOSS module with two M.2 "
+                        "drives for the operating system. Model weights and checkpoints "
+                        "stage here on their way into HBM. With 2.3 TB of GPU memory "
+                        "behind it, loading a large model from local flash is a real "
+                        "part of start-up time; in a cluster, the bulk of the data "
+                        "lives on external storage reached over the four storage "
+                        "networking slots."
+                    ),
+                    novice=(
+                        "The front of the server holds its storage "
+                        "drives. Dell's spec sheet allows up to sixteen "
+                        "drives of a small shape called E1.S, or eight of "
+                        "the larger U.2 shape. Both are NVMe solid-state "
+                        "drives, the fast kind with no moving parts. "
+                        "There is also a built-in BOSS module with two "
+                        "small M.2 drives that hold the operating system. "
+                        "An AI model is a very large file of numbers, "
+                        "called weights, and it is kept here until it is "
+                        "copied into the GPUs' own memory, which is "
+                        "called HBM. Checkpoints, the saved copies of "
+                        "work in progress, land here as well. The GPUs in "
+                        "this server have 2.3 TB of memory between them, "
+                        "so copying a big model in from these drives "
+                        "takes a noticeable part of the time the server "
+                        "needs to get going. When many servers work "
+                        "together, most of the data is not kept here at "
+                        "all. It sits on separate storage systems, and "
+                        "the server reaches them through four slots set "
+                        "aside for storage network cards."
+                    ),
+                    expert=(
+                        "Front bay: up to sixteen E1.S or eight U.2 NVMe "
+                        "(Dell's spec sheet) plus an embedded BOSS with "
+                        "two M.2 boot drives. Weights and checkpoints "
+                        "stage here on the way into 2.3 TB of HBM, so "
+                        "local load time is real; in a cluster the bulk "
+                        "sits on external storage behind the four storage "
+                        "NIC slots."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="fans-a", kind="airflow", label="Fans A",
             x=9, y=0, w=6, h=29,
             description=(
-                "Half of the residual fan set. Cold plates take the heat from "
-                "the GPUs and CPUs, but not from everything: voltage "
-                "regulators, the PCIe interfaces, the drives and the NICs "
-                "still shed heat into air. Dell lists four fans on the GPU "
-                "baseboard and eight on the host board even in this "
-                "liquid-cooled node."
+                L(
+                    standard=(
+                        "Half of the residual fan set. Cold plates take the heat from "
+                        "the GPUs and CPUs, but not from everything: voltage "
+                        "regulators, the PCIe interfaces, the drives and the NICs "
+                        "still shed heat into air. Dell lists four fans on the GPU "
+                        "baseboard and eight on the host board even in this "
+                        "liquid-cooled node."
+                    ),
+                    novice=(
+                        "Half of the server's fans. This server is cooled "
+                        "mainly by liquid. Metal blocks with liquid "
+                        "running through them, called cold plates, sit on "
+                        "the GPUs and the processors and carry their heat "
+                        "away. But liquid does not reach every part. The "
+                        "voltage regulators that feed the chips, the PCIe "
+                        "connections, the drives and the network cards "
+                        "all still give off heat into the air, and "
+                        "something has to move that air. Dell lists four "
+                        "fans on the board that holds the GPUs and eight "
+                        "on the main board, even in this liquid-cooled "
+                        "server."
+                    ),
+                    expert=(
+                        "Half the residual fans. Cold plates cover GPUs "
+                        "and CPUs; VRs, PCIe interfaces, drives and NICs "
+                        "still reject to air. Dell lists four fans on the "
+                        "GPU baseboard and eight on the host board."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="fans-b", kind="airflow", label="Fans B",
             x=9, y=31, w=6, h=29,
             description=(
-                "The other half of the residual fans. Watch them in playback: "
-                "they run on every step where the node draws power, because "
-                "even a liquid-cooled server has parts the liquid does not "
-                "reach."
+                L(
+                    standard=(
+                        "The other half of the residual fans. Watch them in playback: "
+                        "they run on every step where the node draws power, because "
+                        "even a liquid-cooled server has parts the liquid does not "
+                        "reach."
+                    ),
+                    novice=(
+                        "The other half of the fans. Keep an eye on them "
+                        "while the trace plays. They are running at every "
+                        "step where the server is drawing power. The "
+                        "reason is simple: even a server cooled by liquid "
+                        "has parts that the liquid never touches, and "
+                        "those parts need moving air."
+                    ),
+                    expert=(
+                        "The other half. Running on every powered step: "
+                        "the liquid does not reach everything."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="coolant-supply", kind="coolant", label="Coolant supply",
             x=17, y=0, w=50, h=4,
             description=(
-                "The supply side of the direct-liquid loop: treated coolant "
-                "(AMD specifies PG25, a 25% propylene-glycol mix, at up to "
-                "43 °C inlet) arrives from the rack manifold through "
-                "blind-mate quick disconnects and feeds a cold plate on each "
-                "GPU and each CPU. AMD recommends 2.1 litres per minute per "
-                "GPU module. The IR7000 twin tells this loop's story from "
-                "the rack's side."
+                L(
+                    standard=(
+                        "The supply side of the direct-liquid loop: treated coolant "
+                        "(AMD specifies PG25, a 25% propylene-glycol mix, at up to "
+                        "43 °C inlet) arrives from the rack manifold through "
+                        "blind-mate quick disconnects and feeds a cold plate on each "
+                        "GPU and each CPU. AMD recommends 2.1 litres per minute per "
+                        "GPU module. The IR7000 twin tells this loop's story from "
+                        "the rack's side."
+                    ),
+                    novice=(
+                        "This is where cool liquid comes into the server. "
+                        "Cooling chips by running liquid right over them "
+                        "is called direct liquid cooling. The liquid is "
+                        "coolant, not plain water. AMD, which makes the "
+                        "GPUs, specifies a mix called PG25, which is "
+                        "water with 25% propylene glycol, and allows it "
+                        "to arrive as warm as 43 °C. It comes from the "
+                        "rack's manifold, the pipe that shares coolant "
+                        "out among the servers. It enters through "
+                        "blind-mate quick disconnects, which are "
+                        "couplings that join themselves when the server "
+                        "is pushed into place and seal themselves when it "
+                        "is pulled out. Inside, the coolant goes to a "
+                        "cold plate on every GPU and every processor. AMD "
+                        "recommends a flow of 2.1 litres per minute for "
+                        "each GPU. The IR7000 twin tells the story of "
+                        "this same loop as the rack sees it."
+                    ),
+                    expert=(
+                        "DLC supply: PG25 at up to 43 °C inlet (AMD) from "
+                        "the rack manifold through blind-mate quick "
+                        "disconnects to a cold plate per GPU and CPU. AMD "
+                        "recommends 2.1 L/min per GPU module. The IR7000 "
+                        "twin covers the rack side."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="coolant-return", kind="coolant", label="Coolant return",
             x=17, y=56, w=50, h=4,
             description=(
-                "The return side: warmed coolant carries roughly 11 kW of GPU "
-                "heat (eight modules at up to 1,400 W) back to the rack "
-                "manifold and the CDU (coolant distribution unit). Flow is "
-                "verified here before any silicon powers on, the same "
-                "'liquid before silicon' order as the XE9712 twin."
+                L(
+                    standard=(
+                        "The return side: warmed coolant carries roughly 11 kW of GPU "
+                        "heat (eight modules at up to 1,400 W) back to the rack "
+                        "manifold and the CDU (coolant distribution unit). Flow is "
+                        "verified here before any silicon powers on, the same "
+                        "'liquid before silicon' order as the XE9712 twin."
+                    ),
+                    novice=(
+                        "This is where the warmed liquid leaves the "
+                        "server. It carries away roughly 11 kW of heat "
+                        "from the GPUs, which is eight GPU modules at up "
+                        "to 1,400 W each. It flows back to the rack's "
+                        "manifold and on to the CDU, the coolant "
+                        "distribution unit, which is the machine that "
+                        "pumps the coolant round and passes its heat on "
+                        "to the building's water. The server checks here "
+                        "that coolant is really flowing before it gives "
+                        "power to any chip. A chip that is powered with "
+                        "no coolant moving would overheat very quickly. "
+                        "The XE9712 twin follows the same order and calls "
+                        "it liquid before silicon."
+                    ),
+                    expert=(
+                        "Return: roughly 11 kW of GPU heat (eight modules "
+                        "at up to 1,400 W) back to the manifold and CDU. "
+                        "Flow is verified here before any silicon powers, "
+                        "the XE9712 twin's liquid-before-silicon order."
+                    ),
+                )
             ),
         ),
         *[_gpu(i) for i in range(1, 9)],
@@ -239,35 +369,111 @@ ANATOMY = NodeAnatomy(
             id="host-cpus", kind="compute", label="2× EPYC + 24 DIMM",
             x=69, y=1, w=15, h=30,
             description=(
-                "The x86 host: two 5th-generation AMD EPYC 9005 processors "
-                "(up to 192 cores each) and 24 DDR5 RDIMM slots, up to 6 TB. "
-                "The host boots the operating system, stages data into GPU "
-                "memory and launches work. Each GPU reaches it over its own "
-                "PCIe Gen5 x16 link. GPU-to-GPU traffic does not pass through "
-                "here; it stays on the Infinity Fabric mesh."
+                L(
+                    standard=(
+                        "The x86 host: two 5th-generation AMD EPYC 9005 processors "
+                        "(up to 192 cores each) and 24 DDR5 RDIMM slots, up to 6 TB. "
+                        "The host boots the operating system, stages data into GPU "
+                        "memory and launches work. Each GPU reaches it over its own "
+                        "PCIe Gen5 x16 link. GPU-to-GPU traffic does not pass through "
+                        "here; it stays on the Infinity Fabric mesh."
+                    ),
+                    novice=(
+                        "This is the ordinary computer inside the server, "
+                        "the host. It has two AMD EPYC 9005 processors of "
+                        "the fifth generation, each with up to 192 cores, "
+                        "and 24 slots for DDR5 memory modules that can "
+                        "hold up to 6 TB. The host is not where the AI "
+                        "work is done. Its job is to start the operating "
+                        "system, copy data into the GPUs' memory and set "
+                        "the work going. Each GPU has its own connection "
+                        "to the host, a PCIe Gen5 link sixteen lanes "
+                        "wide. When one GPU sends data to another GPU, "
+                        "that data does not come through the host at all. "
+                        "It travels on the GPUs' own direct wiring, which "
+                        "AMD calls the Infinity Fabric mesh."
+                    ),
+                    expert=(
+                        "Host: two EPYC 9005 (up to 192 cores each), 24 "
+                        "DDR5 RDIMM slots, up to 6 TB. Boots, stages data "
+                        "into HBM, launches work. One PCIe Gen5 x16 per "
+                        "GPU; GPU-to-GPU traffic stays on the Infinity "
+                        "Fabric mesh."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="idrac", kind="management", label="iDRAC10",
             x=69, y=33, w=15, h=9,
             description=(
-                "The iDRAC10, the node's BMC (baseboard management controller): "
-                "a small always-on computer with its own network ports that "
-                "wakes on standby power, sequences the power-on, watches every "
-                "temperature and leak sensor, and is the fleet's handle on the "
-                "node. This repo has a whole twin about its iDRAC9 predecessor."
+                L(
+                    standard=(
+                        "The iDRAC10, the node's BMC (baseboard management controller): "
+                        "a small always-on computer with its own network ports that "
+                        "wakes on standby power, sequences the power-on, watches every "
+                        "temperature and leak sensor, and is the fleet's handle on the "
+                        "node. This repo has a whole twin about its iDRAC9 predecessor."
+                    ),
+                    novice=(
+                        "iDRAC10 is the server's BMC, which stands for "
+                        "baseboard management controller. It is a small "
+                        "computer inside the server that is always on, "
+                        "with network ports of its own. It wakes up on "
+                        "standby power, the trickle of power that is "
+                        "there whenever the server is connected, before "
+                        "anything else is running. It switches the "
+                        "server's parts on in the right order. It watches "
+                        "every temperature sensor and every sensor that "
+                        "looks for leaking coolant. And it is how the "
+                        "people running hundreds of servers reach and "
+                        "control this one. There is a whole twin in this "
+                        "repo about the version before it, iDRAC9."
+                    ),
+                    expert=(
+                        "iDRAC10, the BMC: always on, own network ports, "
+                        "wakes on standby, sequences power-on, watches "
+                        "temperature and leak sensors, the fleet's handle "
+                        "on the node. See the iDRAC twin for iDRAC9."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="busbar", kind="power", label="Busbar clip",
             x=69, y=44, w=15, h=15,
             description=(
-                "Where power comes in. Unlike a conventional server, this node "
-                "carries no power supplies of its own: it clips onto the "
-                "IR7000's DC busbar, which is fed by shared power shelves "
-                "(Dell's spec: six 5,500 W supplies per 33 kW shelf). The node "
-                "draws on the order of 14 kW at full load (illustrative), most "
-                "of it for the eight GPUs."
+                L(
+                    standard=(
+                        "Where power comes in. Unlike a conventional server, this node "
+                        "carries no power supplies of its own: it clips onto the "
+                        "IR7000's DC busbar, which is fed by shared power shelves "
+                        "(Dell's spec: six 5,500 W supplies per 33 kW shelf). The node "
+                        "draws on the order of 14 kW at full load (illustrative), most "
+                        "of it for the eight GPUs."
+                    ),
+                    novice=(
+                        "This is where electrical power comes in. An "
+                        "ordinary server has its own power supplies "
+                        "inside it. This one has none. It clips onto a "
+                        "busbar, a thick metal bar that runs up the back "
+                        "of Dell's IR7000 rack and carries DC power. The "
+                        "busbar is fed by power shelves that all the "
+                        "servers in the rack share. Dell's specification "
+                        "gives each shelf six supplies of 5,500 W, 33 kW "
+                        "in all. When the server is working at full load "
+                        "it draws something like 14 kW, and most of that "
+                        "goes to the eight GPUs. The 14 kW figure is the "
+                        "twin's example, not a number from Dell."
+                    ),
+                    expert=(
+                        "Power in. No PSUs in the node: it clips onto the "
+                        "IR7000's DC busbar, fed by shared shelves (six "
+                        "5,500 W supplies per 33 kW shelf, per Dell). On "
+                        "the order of 14 kW at full load (illustrative), "
+                        "mostly the eight GPUs."
+                    ),
+                )
             ),
         ),
         *[_nic(i) for i in range(1, 9)],

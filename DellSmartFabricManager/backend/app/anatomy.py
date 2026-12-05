@@ -31,6 +31,8 @@ Coordinates are a stylized 100 x 70 map. A real SFM instance manages up to
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import BlueprintLink, FabricAnatomy, FabricRegion, SourceLink, Stat
 
@@ -124,131 +126,330 @@ ANATOMY = FabricAnatomy(
         FabricRegion(
             id="blueprint-builtin", kind="blueprint", label="Built-in blueprints",
             x=3, y=4, w=14, h=8,
-            description=(
-                "The blueprints Dell ships with the manager. Dell's guide "
-                "defines a blueprint as a set of predefined networking "
-                "elements and their corresponding network configurations. "
-                "There are three kinds: the out-of-band management network, "
-                "the front-end or converged fabric, and the back-end GPU "
-                "fabric. The guide lists GPU blueprints for a single "
-                "switch, for a pure-rail design, and six rail-optimized "
-                "leaf-and-spine designs from 512 to 8,192 GPUs. It warns "
-                "that a deleted original cannot be recovered."
+            description=L(
+                standard=(
+                    "The blueprints Dell ships with the manager. Dell's guide "
+                    "defines a blueprint as a set of predefined networking "
+                    "elements and their corresponding network configurations. "
+                    "There are three kinds: the out-of-band management network, "
+                    "the front-end or converged fabric, and the back-end GPU "
+                    "fabric. The guide lists GPU blueprints for a single "
+                    "switch, for a pure-rail design, and six rail-optimized "
+                    "leaf-and-spine designs from 512 to 8,192 GPUs. It warns "
+                    "that a deleted original cannot be recovered."
+                ),
+                novice=(
+                    "The ready-made designs that come with the manager. Dell's "
+                    "guide defines a blueprint as a set of predefined networking "
+                    "elements and their corresponding network configurations. In "
+                    "plainer words, it is a network design with its settings "
+                    "already worked out. There are three kinds, one for each "
+                    "network in an AI installation: the separate network used for "
+                    "managing equipment, the general-purpose network, and the "
+                    "network that joins the GPU servers to each other. For that "
+                    "last kind the guide lists a design with a single switch, a "
+                    "design of the type called pure-rail, and six larger designs "
+                    "built from leaf and spine switches, for 512 to 8,192 GPUs. "
+                    "It warns that an original design, once deleted, cannot be "
+                    "got back."
+                ),
+                expert=(
+                    "Built-in blueprints: predefined networking elements and "
+                    "their configurations, per Dell's guide. Three kinds: OOB "
+                    "management, front-end or converged, back-end GPU. GPU "
+                    "blueprints: standalone, pure-rail, and six rail-optimized "
+                    "leaf-and-spine designs from 512 to 8,192 GPUs. Deleted "
+                    "originals are unrecoverable."
+                ),
             ),
         ),
         FabricRegion(
             id="blueprint-user", kind="blueprint", label="Your blueprint",
             x=19, y=4, w=14, h=8,
-            description=(
-                "A user-defined blueprint: a built-in one, edited. Dell's "
-                "guide says each modified blueprint becomes a user-defined "
-                "blueprint and the original is kept untouched. GPU "
-                "blueprints are edited by exporting a workbook, changing "
-                "its sheets (nodes, breakouts, fabrics, networks, "
-                "downlinks, the inventory of devices and their network "
-                "ports) and importing it again. The wiring plan lives "
-                "here: which port on which switch meets which port on "
-                "which other device."
+            description=L(
+                standard=(
+                    "A user-defined blueprint: a built-in one, edited. Dell's "
+                    "guide says each modified blueprint becomes a user-defined "
+                    "blueprint and the original is kept untouched. GPU "
+                    "blueprints are edited by exporting a workbook, changing "
+                    "its sheets (nodes, breakouts, fabrics, networks, "
+                    "downlinks, the inventory of devices and their network "
+                    "ports) and importing it again. The wiring plan lives "
+                    "here: which port on which switch meets which port on "
+                    "which other device."
+                ),
+                novice=(
+                    "A design of your own, made by changing one of Dell's. Dell's "
+                    "guide says each design that is changed is saved as a "
+                    "user-defined blueprint, and the original is left untouched. "
+                    "Designs for the GPU network are changed by saving them out "
+                    "as a spreadsheet workbook, editing its sheets, and loading "
+                    "it back in. The sheets list the switches, how their ports "
+                    "are split, the networks, the connections down to the "
+                    "servers, and the servers with their network ports. The "
+                    "cabling plan is kept here. It says which port on which "
+                    "switch connects to which port on which other device."
+                ),
+                expert=(
+                    "A built-in blueprint, edited; the original is kept. GPU "
+                    "blueprints round-trip through a workbook (nodes, breakouts, "
+                    "fabrics, networks, downlinks, inventory). The wiring plan "
+                    "lives here: which port meets which."
+                ),
             ),
         ),
         FabricRegion(
             id="intent", kind="intent", label="Intent · the declared fabric",
             x=3, y=15, w=30, h=7,
-            description=(
-                "What Dell's interface calls creating an infrastructure: a "
-                "blueprint plus the handful of values it leaves open, such "
-                "as the fabric's name, its routing numbers, its address "
-                "pools and its time and name servers. This twin calls the "
-                "result the intent. It is the only thing an operator types "
-                "in the whole trace, and it says what the fabric should "
-                "be, not what any one switch should run."
+            description=L(
+                standard=(
+                    "What Dell's interface calls creating an infrastructure: a "
+                    "blueprint plus the handful of values it leaves open, such "
+                    "as the fabric's name, its routing numbers, its address "
+                    "pools and its time and name servers. This twin calls the "
+                    "result the intent. It is the only thing an operator types "
+                    "in the whole trace, and it says what the fabric should "
+                    "be, not what any one switch should run."
+                ),
+                novice=(
+                    "Dell's screens call this step creating an infrastructure. "
+                    "You take a design and supply the few details it leaves open, "
+                    "such as the network's name, the numbers its switches use to "
+                    "identify themselves when exchanging routes, the ranges of "
+                    "addresses it may use, and the servers that provide the time "
+                    "and look up names. This twin calls the result the intent. It "
+                    "is the only thing a person types in the whole trace. It says "
+                    "what the network as a whole should be, not what any single "
+                    "switch should run."
+                ),
+                expert=(
+                    "Create Infrastructure: a blueprint plus the values it leaves "
+                    "open (fabric name, routing numbers, address pools, NTP and "
+                    "DNS). The twin's 'intent': the only thing typed in the "
+                    "trace, stated per fabric and not per switch."
+                ),
             ),
         ),
         FabricRegion(
             id="derive", kind="derive", label="Derived configuration",
             x=3, y=25, w=30, h=7,
-            description=(
-                "The step that makes the fabric declared and not typed. "
-                "From the intent and the blueprint's wiring plan the "
-                "manager computes each switch's configuration: hostname, "
-                "addresses, routing identity, one stanza per cabled port, "
-                "and for a GPU fabric the lossless-Ethernet settings. The "
-                "lines served by this twin are illustrative "
-                "pseudo-configuration; Dell does not publish what SFM "
-                "generates line by line."
+            description=L(
+                standard=(
+                    "The step that makes the fabric declared and not typed. "
+                    "From the intent and the blueprint's wiring plan the "
+                    "manager computes each switch's configuration: hostname, "
+                    "addresses, routing identity, one stanza per cabled port, "
+                    "and for a GPU fabric the lossless-Ethernet settings. The "
+                    "lines served by this twin are illustrative "
+                    "pseudo-configuration; Dell does not publish what SFM "
+                    "generates line by line."
+                ),
+                novice=(
+                    "This is the step that means the network is described, not "
+                    "typed out switch by switch. The manager takes the intent and "
+                    "the cabling plan from the blueprint, and works out the "
+                    "settings for each switch: its name, its addresses, the "
+                    "number it identifies itself by when exchanging routes, a "
+                    "block of settings for each port with a cable in it, and, for "
+                    "a GPU network, the settings that stop data being dropped on "
+                    "the way. The lines this twin shows are made up for "
+                    "illustration. Dell does not publish, line by line, what the "
+                    "manager really generates."
+                ),
+                expert=(
+                    "From intent and wiring plan the manager computes each "
+                    "switch's hostname, addresses, routing identity, a stanza per "
+                    "cabled port and, for a GPU fabric, the lossless-Ethernet "
+                    "settings. The twin's lines are illustrative "
+                    "pseudo-configuration; Dell does not publish SFM's output."
+                ),
             ),
         ),
         FabricRegion(
             id="validate", kind="validate", label="Discovery + cabling validation",
             x=3, y=35, w=30, h=8,
-            description=(
-                "Dell's spec sheet lists switch discovery, zero-touch "
-                "provisioning (a new switch fetching its software and "
-                "first settings from the network), fabric discovery and "
-                "connectivity validation based on blueprints, and network "
-                "cabling validation. This block finds the switches, reads "
-                "which neighbour each port actually sees, and compares "
-                "that with the blueprint link by link. Reading neighbours "
-                "over LLDP (Link Layer Discovery Protocol) and refusing "
-                "to deploy on a mismatch are this twin's reading of how "
-                "that works; Dell's public pages name the feature and not "
-                "its mechanism."
+            description=L(
+                standard=(
+                    "Dell's spec sheet lists switch discovery, zero-touch "
+                    "provisioning (a new switch fetching its software and "
+                    "first settings from the network), fabric discovery and "
+                    "connectivity validation based on blueprints, and network "
+                    "cabling validation. This block finds the switches, reads "
+                    "which neighbour each port actually sees, and compares "
+                    "that with the blueprint link by link. Reading neighbours "
+                    "over LLDP (Link Layer Discovery Protocol) and refusing "
+                    "to deploy on a mismatch are this twin's reading of how "
+                    "that works; Dell's public pages name the feature and not "
+                    "its mechanism."
+                ),
+                novice=(
+                    "This block finds the switches and checks the cables. Dell's "
+                    "spec sheet lists four features here. The first is finding "
+                    "switches. The second is zero-touch provisioning, in which a "
+                    "new switch fetches its software and first settings from the "
+                    "network on its own. The third is finding out how a network "
+                    "is connected and checking it against the blueprint. The "
+                    "fourth is checking the cabling. In this twin, the block "
+                    "finds the switches, reads what each port is really connected "
+                    "to, and compares that with the blueprint one cable at a "
+                    "time. Two details here are this twin's own interpretation. "
+                    "One is that the neighbours are read using LLDP, a method in "
+                    "which each switch announces its name and port on every "
+                    "cable. The other is that deployment is refused when "
+                    "something does not match. Dell's public pages name the "
+                    "feature and do not describe how it works."
+                ),
+                expert=(
+                    "Per the spec sheet: switch discovery, ZTP, blueprint-based "
+                    "fabric discovery and connectivity validation, cabling "
+                    "validation. Here: find the switches, read each port's actual "
+                    "neighbour, compare link by link. LLDP and the refusal to "
+                    "deploy on mismatch are this twin's reading; Dell names the "
+                    "feature, not the mechanism."
+                ),
             ),
         ),
         FabricRegion(
             id="deploy", kind="deploy", label="Deployment",
             x=3, y=46, w=30, h=7,
-            description=(
-                "The push. Dell's guide puts a Validate button before "
-                "Edit & Deploy, and says the window then shows progress "
-                "and status. The manager sends each switch the "
-                "configuration derived for it, over the management "
-                "network. It is drawn below validation on purpose: in "
-                "this twin the gate opens only when every link has been "
-                "read, every link matches, and that reading is still "
-                "current."
+            description=L(
+                standard=(
+                    "The push. Dell's guide puts a Validate button before "
+                    "Edit & Deploy, and says the window then shows progress "
+                    "and status. The manager sends each switch the "
+                    "configuration derived for it, over the management "
+                    "network. It is drawn below validation on purpose: in "
+                    "this twin the gate opens only when every link has been "
+                    "read, every link matches, and that reading is still "
+                    "current."
+                ),
+                novice=(
+                    "This is where the settings are sent out. Dell's guide puts a "
+                    "Validate button before Edit & Deploy, and says the window "
+                    "then shows progress and status. The manager sends each "
+                    "switch the settings that were worked out for it, over the "
+                    "management network. The block is drawn below the checking "
+                    "block on purpose. In this twin the gate opens only when "
+                    "three things are true: every cable has been read, every "
+                    "cable matches the blueprint, and that reading is still up to "
+                    "date."
+                ),
+                expert=(
+                    "The push: each switch receives its derived configuration "
+                    "over the management network, with progress shown in the same "
+                    "window. Drawn below validation deliberately: the gate opens "
+                    "only when every link is read, every link matches and the "
+                    "reading is current."
+                ),
             ),
         ),
         FabricRegion(
             id="monitor", kind="monitor", label="Lifecycle + watch",
             x=3, y=56, w=14, h=8,
-            description=(
-                "What the manager does for a running fabric. Dell's spec "
-                "sheet lists keeping one SONiC version across the fabric, "
-                "upgrades of one switch, a batch or the whole fabric with "
-                "automatic rollback on failure, a maintenance mode that "
-                "routes around a switch being worked on, replacing a "
-                "faulty switch by restoring its configuration onto the "
-                "new unit, and one-click backup and restore of a whole "
-                "fabric. It watches; it does not forward."
+            description=L(
+                standard=(
+                    "What the manager does for a running fabric. Dell's spec "
+                    "sheet lists keeping one SONiC version across the fabric, "
+                    "upgrades of one switch, a batch or the whole fabric with "
+                    "automatic rollback on failure, a maintenance mode that "
+                    "routes around a switch being worked on, replacing a "
+                    "faulty switch by restoring its configuration onto the "
+                    "new unit, and one-click backup and restore of a whole "
+                    "fabric. It watches; it does not forward."
+                ),
+                novice=(
+                    "What the manager does for a network once it is running. "
+                    "Dell's spec sheet lists several jobs. It keeps one version "
+                    "of the SONiC operating system on every switch. It updates "
+                    "one switch, a group, or the whole network, and goes back to "
+                    "the earlier version by itself if an update fails. It has a "
+                    "maintenance mode that steers traffic around a switch being "
+                    "worked on. It replaces a faulty switch by putting its "
+                    "settings onto the new unit. And it saves and restores the "
+                    "settings of a whole network with one click. It watches the "
+                    "network. It does not carry any of the network's traffic."
+                ),
+                expert=(
+                    "Day two, per the spec sheet: one SONiC version fabric-wide, "
+                    "upgrades per switch, batch or fabric with automatic "
+                    "rollback, maintenance mode, faulty-switch replacement by "
+                    "configuration restore, one-click fabric backup and restore. "
+                    "It watches; it does not forward."
+                ),
             ),
         ),
         FabricRegion(
             id="integrations", kind="integration", label="REST API + OME link",
             x=19, y=56, w=14, h=8,
-            description=(
-                "The manager's outward face. Dell's spec sheet says every "
-                "function has a REST API, including blueprint management. "
-                "At SC25 in November 2025 Dell announced rack-scale "
-                "integration with OpenManage Enterprise, the server-fleet "
-                "console, for one view from GPU servers to fabric, and "
-                "automated deployment support for PowerScale storage. "
-                "Dell has not published how that integration is wired, "
-                "so this block is drawn and never lit as a mechanism."
+            description=L(
+                standard=(
+                    "The manager's outward face. Dell's spec sheet says every "
+                    "function has a REST API, including blueprint management. "
+                    "At SC25 in November 2025 Dell announced rack-scale "
+                    "integration with OpenManage Enterprise, the server-fleet "
+                    "console, for one view from GPU servers to fabric, and "
+                    "automated deployment support for PowerScale storage. "
+                    "Dell has not published how that integration is wired, "
+                    "so this block is drawn and never lit as a mechanism."
+                ),
+                novice=(
+                    "How the manager connects to other software. Dell's spec "
+                    "sheet says every function it has can also be requested by "
+                    "another program through a REST API, including managing "
+                    "blueprints. At the SC25 conference in November 2025, Dell "
+                    "announced two further connections. One is to OpenManage "
+                    "Enterprise, its program for managing fleets of servers, to "
+                    "give a single view from the GPU servers through to the "
+                    "network. The other is automated help with deploying "
+                    "PowerScale storage. Dell has not published how that "
+                    "connection is made. So this block is drawn on the map and is "
+                    "never lit to show a mechanism."
+                ),
+                expert=(
+                    "Outward face: REST API for every function, blueprint "
+                    "management included. SC25 (November 2025): rack-scale "
+                    "OpenManage Enterprise integration and automated PowerScale "
+                    "deployment support. Wiring unpublished, so drawn and never "
+                    "lit as a mechanism."
+                ),
             ),
         ),
         FabricRegion(
             id="oob", kind="mgmtnet", label="OOB",
             x=38, y=10, w=5, h=42,
-            description=(
-                "The out-of-band (OOB) management network: a separate "
-                "network that reaches each switch's management port and "
-                "carries no production traffic. Everything the manager "
-                "does to a switch travels here: discovery, reading "
-                "neighbours, pushing configuration, collecting telemetry. "
-                "Dell's spec sheet requires OOB connectivity for managing "
-                "fabrics across sites. The strip spans both switch tiers "
-                "and stops above the racks."
+            description=L(
+                standard=(
+                    "The out-of-band (OOB) management network: "
+                    + term(
+                        "out-of-band management network",
+                        "a separate network that reaches each switch's management "
+                        "port and carries no production traffic"
+                    )
+                    + ". Everything the manager does to a switch travels here: "
+                    "discovery, reading neighbours, pushing configuration, "
+                    "collecting telemetry. Dell's spec sheet requires OOB "
+                    "connectivity for managing fabrics across sites. The strip "
+                    "spans both switch tiers and stops above the racks."
+                ),
+                novice=(
+                    "The out-of-band management network, OOB for short. It is a "
+                    "separate network that connects to a dedicated management "
+                    "socket on each switch. None of the traffic the switches "
+                    "carry for their users travels on it. Everything the manager "
+                    "does to a switch goes this way: finding it, reading what its "
+                    "ports are connected to, sending its settings, and collecting "
+                    "readings about its health. Dell's spec sheet says the "
+                    "manager needs this kind of connection to manage networks at "
+                    "more than one site. On the map, the strip runs alongside "
+                    "both layers of switches and stops above the racks."
+                ),
+                expert=(
+                    "OOB management network: reaches each switch's management "
+                    "port and carries no production traffic. Discovery, neighbour "
+                    "reads, configuration push and telemetry all travel here. "
+                    "Required for cross-site management per the spec sheet. Spans "
+                    "both switch tiers, stops above the racks."
+                ),
             ),
         ),
         _spine(1, 55),

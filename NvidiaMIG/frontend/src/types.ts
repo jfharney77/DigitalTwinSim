@@ -168,3 +168,59 @@ export interface ScenarioInfo {
   basis: string;
   sources: SourceLink[];
 }
+
+// --- the lab inputs (future_enhancements/27) --------------------------------
+
+// What a reader sets in a lab: a profile per lane ("" leaves it empty), and
+// what each tenant asks for. Mirrors backend/app/models.py `Scenario`.
+export interface Scenario {
+  profiles: string[];
+  demandUnits: number[];
+  memoryGb: number[];
+}
+
+// One step of a reader's run: SliceState plus the partition it ran on.
+export interface RunState extends SliceState {
+  instanceProfiles: string[];
+  instanceUnits: number[];
+  instanceStarts: number[];
+  memoryNeedGb: number[];
+  outOfMemory: boolean[];
+  placementErrors: number;
+  unmetUnits: number;
+  actor: number;
+}
+
+export interface RunSummary {
+  instancesCreated: number;
+  placementErrors: number;
+  smSlicesAllocated: number;
+  memorySlicesAllocated: number;
+  tenantsAsking: number;
+  tenantsServed: number;
+  tenantsOutOfMemory: number;
+  demandUnits: number;
+  deliveredUnits: number;
+  unmetUnits: number;
+  idleUnits: number;
+  strandedPercent: number;
+  cfDeliveredUnits: number;
+  neighboursDisturbed: number;
+  cfNeighboursDisturbed: number;
+}
+
+// POST /api/slice: the default trace's shape, plus the inputs, the totals
+// and the map relabelled for the chosen partition.
+export interface RunResponse extends SliceResponse {
+  trace: RunState[];
+  inputs: Scenario;
+  summary: RunSummary;
+  anatomy: GpuAnatomy;
+}
+
+export interface Explain {
+  id: string;
+  title: string;
+  equation: string;
+  explanation: string;
+}

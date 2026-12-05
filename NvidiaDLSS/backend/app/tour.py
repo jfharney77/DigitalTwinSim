@@ -20,10 +20,13 @@ model, so ``PipelineAnatomy`` is unchanged. The peel goes from the outside in:
 
 from __future__ import annotations
 
+from twinkit.glossary import term
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -151,9 +154,9 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "axis and a quarter of the pixels, and reaches 60 "
                     "frames a second in 750 ms of the GPU's second "
                     "(illustrative). Three buffers leave it with each "
-                    "frame: colour, depth, and motion vectors, the "
-                    "per-pixel record of where each surface was in the "
-                    "previous frame. The camera is also jittered by a "
+                    "frame: colour, depth, and motion vectors, "
+                    + term("motion vector", "the per-pixel record of where each surface was in the previous frame")
+                    + ". The camera is also jittered by a "
                     "sub-pixel offset each frame. So far the ledger has "
                     "one column: 124,416,000 rendered pixels, in frames "
                     "too small for the panel."
@@ -213,6 +216,96 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             layer_reveal=_INSIDE,
             trace_cursor=2,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "So far the game draws one pixel in every four that reach "
+                        "the screen, and a network fills in the other three. Now "
+                        "frame generation at 4X is switched on, which adds three "
+                        "whole made-up frames after every frame the game draws. "
+                        "What share of the pixels on the screen do you think the "
+                        "game itself draws now?"
+                    ),
+                    standard=(
+                        "With Performance upscaling the rendered share is 1/4. "
+                        "Multi Frame Generation at 4X now adds three generated "
+                        "frames for each rendered one. What share of the displayed "
+                        "pixels did the game render?"
+                    ),
+                    expert=(
+                        "Performance SR (1/4) plus MFG 4X: rendered share of "
+                        "displayed pixels?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Still one in four. Frame generation adds frames, so it "
+                            "changes how smooth the picture is and not the share"
+                        ),
+                        standard=(
+                            "Still 1/4: frame generation changes the frame rate, not "
+                            "the share"
+                        ),
+                        expert=(
+                            "1/4, unchanged"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One in seven. There is one drawn quarter, next to three "
+                            "filled-in quarters and three made-up frames"
+                        ),
+                        standard=(
+                            "1/7: one rendered quarter beside three upscaled quarters "
+                            "and three generated frames"
+                        ),
+                        expert=(
+                            "1/7, counting pieces"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "One in sixteen. The game draws a quarter of the pixels, "
+                            "and only in a quarter of the frames"
+                        ),
+                        standard=(
+                            "1/16: a quarter of the pixels in a quarter of the frames"
+                        ),
+                        expert=(
+                            "1/16 = 1/4 x 1/4"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The game draws a quarter of each of its own frames, and "
+                        "with three made-up frames after each one, its frames are "
+                        "only a quarter of what is shown. A quarter of a quarter "
+                        "is one sixteenth. The twin's count for one second agrees "
+                        "to the pixel: 124,416,000 drawn, 373,248,000 filled in "
+                        "and 1,492,992,000 in made-up frames, which add up to the "
+                        "1,990,656,000 the screen shows. NVIDIA says the same "
+                        "thing the other way round for DLSS 4: 15 of every 16 "
+                        "pixels are generated."
+                    ),
+                    standard=(
+                        "At 4X the second holds 60 rendered frames and 180 "
+                        "generated ones, and the ledger closes: 124,416,000 "
+                        "rendered + 373,248,000 upscaled + 1,492,992,000 generated "
+                        "= 1,990,656,000 displayed. The rendered share is exactly "
+                        "1/16. NVIDIA states it for DLSS 4 as 15 of every 16 "
+                        "pixels generated; a quarter of the pixels in a quarter of "
+                        "the frames is the arithmetic that gives it."
+                    ),
+                    expert=(
+                        "124.4 + 373.2 + 1,493.0 = 1,990.7 Mpx: rendered share "
+                        "1/16 (NVIDIA: 15 of 16 generated)."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -26,6 +26,8 @@ path. This map is that block opened.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Flow, GatewayMap, MapRegion, SourceLink, Stat
 
@@ -97,8 +99,9 @@ ANATOMY = GatewayMap(
             "listener, a collection manager, a communications manager, a "
             "remote-access proxy, a policy cache and an audit log. To its "
             "right is Dell: the enterprise servers that receive alerts and "
-            "telemetry, the MQTT (a publish-and-subscribe messaging "
-            "protocol) broker the gateway stays subscribed to, a Global "
+            "telemetry, the MQTT ("
+            + term("MQTT", "a publish-and-subscribe messaging protocol")
+            + ") broker the gateway stays subscribed to, a Global "
             "Access Server (GAS) that relays remote sessions, case "
             "creation, parts dispatch, the support portal and an engineer. "
             "Dell's security paper states that all communication is "
@@ -145,271 +148,680 @@ ANATOMY = GatewayMap(
         MapRegion(
             id="admin", kind="admin", label="Customer administrator", zone="site",
             x=3, y=3, w=19, h=8,
-            description=(
-                "The person at the customer who owns the decision. With an "
-                "ask-for-approval rule, Policy Manager emails this person "
-                "for each remote-access request, and they accept or deny it "
-                "in Policy Manager's web interface (Dell). They can also "
-                "read the audit trail in the gateway's own interface. "
-                "Dell's FAQ notes that Policy Manager's APIs let a customer "
-                "approve or deny from their own tools instead."
+            description=L(
+                standard=(
+                    "The person at the customer who owns the decision. With an "
+                    "ask-for-approval rule, Policy Manager emails this person "
+                    "for each remote-access request, and they accept or deny it "
+                    "in Policy Manager's web interface (Dell). They can also "
+                    "read the audit trail in the gateway's own interface. "
+                    "Dell's FAQ notes that Policy Manager's APIs let a customer "
+                    "approve or deny from their own tools instead."
+                ),
+                novice=(
+                    "This is the person at the customer who makes the decision. If "
+                    "the rule is set to ask for approval, Policy Manager sends this "
+                    "person an email each time a Dell engineer asks for remote "
+                    "access. According to Dell, they accept or refuse the request "
+                    "on Policy Manager's web page. They can also read the record of "
+                    "what has happened, on the gateway's own web page. Dell's list "
+                    "of questions and answers notes that other programs can drive "
+                    "Policy Manager, so a customer can approve or refuse from tools "
+                    "it already uses."
+                ),
+                expert=(
+                    "Owns the decision. Under ask for approval, Policy Manager "
+                    "emails them per request and they accept or deny in its web "
+                    "interface (Dell); they also read the gateway's audit trail. "
+                    "Policy Manager's APIs allow approval from the customer's own "
+                    "tools."
+                ),
             ),
         ),
         MapRegion(
             id="policy-manager", kind="policy", label="Policy Manager", zone="site",
             x=3, y=14, w=19, h=10,
-            description=(
-                "Policy Manager for Secure Connect Gateway: separate, "
-                "optional software the customer installs and runs. It holds "
-                "the rules for remote access, file transfer and remote "
-                "actions, which can be set per device type or model, and it "
-                "keeps an audit log that Dell says cannot be edited and can "
-                "be streamed to a syslog server. It is an HTTPS listener, "
-                "by default on port 8443, and the gateway polls it; it does "
-                "not call the gateway. It works with the Virtual and "
-                "Container editions of the gateway only, not the "
-                "Application edition. Deny file transfers here and, Dell "
-                "warns, the gateway cannot receive alert files from "
-                "devices, so a rule can switch off the monitoring too."
+            description=L(
+                standard=(
+                    "Policy Manager for Secure Connect Gateway: "
+                    + term(
+                        "Policy Manager",
+                        "separate, optional software the customer installs and "
+                        "runs",
+                    )
+                    + ". It holds "
+                    "the rules for remote access, file transfer and remote "
+                    "actions, which can be set per device type or model, and it "
+                    "keeps an audit log that Dell says cannot be edited and can "
+                    "be streamed to a syslog server. It is an HTTPS listener, "
+                    "by default on port 8443, and the gateway polls it; it does "
+                    "not call the gateway. It works with the Virtual and "
+                    "Container editions of the gateway only, not the "
+                    "Application edition. Deny file transfers here and, Dell "
+                    "warns, the gateway cannot receive alert files from "
+                    "devices, so a rule can switch off the monitoring too."
+                ),
+                novice=(
+                    "Policy Manager for Secure Connect Gateway is a separate piece "
+                    "of software. It is optional, and the customer installs and "
+                    "runs it. It holds the rules about three things: remote access, "
+                    "the transfer of files, and actions carried out from a "
+                    "distance. The rules can be different for each type or model of "
+                    "device. It keeps a record of events that Dell says cannot be "
+                    "edited, and it can send that record on to a log server. Policy "
+                    "Manager waits for connections, by default on port 8443, and "
+                    "the gateway comes to it regularly to ask. Policy Manager never "
+                    "contacts the gateway. It works only with the Virtual and "
+                    "Container editions of the gateway, and not with the "
+                    "Application edition. Dell gives one warning. The gateway "
+                    "receives alert files from devices as file transfers, so if "
+                    "file transfers are refused here, a rule can switch off the "
+                    "monitoring too."
+                ),
+                expert=(
+                    "Separate, optional, customer-run software holding rules for "
+                    "remote access, file transfer and remote actions, per device "
+                    "type or model, with an uneditable audit log that can stream to "
+                    "syslog. An HTTPS listener, default 8443, polled by the "
+                    "gateway. Virtual and Container editions only. Denying file "
+                    "transfers stops alert files reaching the gateway."
+                ),
             ),
         ),
         MapRegion(
             id="idrac", kind="bmc", label="iDRAC", zone="site",
             x=3, y=28, w=19, h=7,
-            description=(
-                "The integrated Dell Remote Access Controller, the "
-                "always-on management processor in a PowerEdge server. It "
-                "is the thing that notices the failed drive and raises the "
-                "alert, and it is what the gateway collects system state "
-                "from, using credentials the gateway holds. The DellIDRAC "
-                "twin in this repo is this block opened. Recent PowerEdge "
-                "models can also carry a Dell Connectivity Client that "
-                "connects the iDRAC straight to Dell; Dell tells customers "
-                "who want a single gateway connection to disable it."
+            description=L(
+                standard=(
+                    "The integrated Dell Remote Access Controller, the "
+                    "always-on management processor in a PowerEdge server. It "
+                    "is the thing that notices the failed drive and raises the "
+                    "alert, and it is what the gateway collects system state "
+                    "from, using credentials the gateway holds. The DellIDRAC "
+                    "twin in this repo is this block opened. Recent PowerEdge "
+                    "models can also carry a Dell Connectivity Client that "
+                    "connects the iDRAC straight to Dell; Dell tells customers "
+                    "who want a single gateway connection to disable it."
+                ),
+                novice=(
+                    "iDRAC stands for integrated Dell Remote Access Controller. It "
+                    "is a small management computer inside a PowerEdge server, and "
+                    "it is always on. It is the part that notices the failed drive "
+                    "and sends the alert. It is also what the gateway signs in to, "
+                    "with a user name and password the gateway keeps, to collect "
+                    "information about the state of the server. The DellIDRAC twin "
+                    "in this collection shows what is inside this block. Recent "
+                    "PowerEdge models can also carry software called the Dell "
+                    "Connectivity Client, which connects the iDRAC straight to "
+                    "Dell. Dell tells customers who want everything to go through a "
+                    "single gateway to turn it off."
+                ),
+                expert=(
+                    "The always-on BMC in a PowerEdge: it raises the alert and is "
+                    "what the gateway collects from, with credentials the gateway "
+                    "holds. See the DellIDRAC twin. Recent models carry a Dell "
+                    "Connectivity Client that connects directly; Dell advises "
+                    "disabling it for a single gateway connection."
+                ),
             ),
         ),
         MapRegion(
             id="server", kind="device", label="PowerEdge server", zone="site",
             x=3, y=36, w=19, h=10,
-            description=(
-                "The monitored server, with a drive that is about to fail. "
-                "It has no connection of its own to Dell on this map: "
-                "everything it reports goes to the gateway, inside the "
-                "site. Dell's FAQ says remote support for PowerEdge and "
-                "PowerSwitch products has to be enabled per device in the "
-                "gateway's interface; storage, data-protection and "
-                "hyperconverged products have it by design."
+            description=L(
+                standard=(
+                    "The monitored server, with a drive that is about to fail. "
+                    "It has no connection of its own to Dell on this map: "
+                    "everything it reports goes to the gateway, inside the "
+                    "site. Dell's FAQ says remote support for PowerEdge and "
+                    "PowerSwitch products has to be enabled per device in the "
+                    "gateway's interface; storage, data-protection and "
+                    "hyperconverged products have it by design."
+                ),
+                novice=(
+                    "This is the server being watched, and one of its drives is "
+                    "about to fail. On this map the server has no connection of its "
+                    "own to Dell. Everything it reports goes to the gateway, and "
+                    "stays inside the customer's site. Dell's list of questions and "
+                    "answers says that remote support for PowerEdge servers and "
+                    "PowerSwitch network switches has to be switched on for each "
+                    "device, in the gateway's screens. Dell's storage, backup and "
+                    "hyperconverged products have it from the start."
+                ),
+                expert=(
+                    "The monitored server, with a drive about to fail. No "
+                    "connection of its own to Dell; it reports to the gateway "
+                    "inside the site. Remote support for PowerEdge and PowerSwitch "
+                    "is enabled per device; storage, data-protection and HCI "
+                    "products have it by design."
+                ),
             ),
         ),
         MapRegion(
             id="array", kind="device", label="Storage array", zone="site",
             x=3, y=49, w=19, h=8,
-            description=(
-                "A second monitored system, drawn to show that the gateway "
-                "is an aggregation point: Dell's FAQ describes it as the "
-                "only thing connecting outbound over the internet, with "
-                "every device's changes kept to internal ports. Most "
-                "storage products register with the gateway and send alert "
-                "and heartbeat data to it over HTTPS on port 9443 (Dell's "
-                "support matrix). It plays no part in this trace's fault."
+            description=L(
+                standard=(
+                    "A second monitored system, drawn to show that the gateway "
+                    "is an aggregation point: Dell's FAQ describes it as the "
+                    "only thing connecting outbound over the internet, with "
+                    "every device's changes kept to internal ports. Most "
+                    "storage products register with the gateway and send alert "
+                    "and heartbeat data to it over HTTPS on port 9443 (Dell's "
+                    "support matrix). It plays no part in this trace's fault."
+                ),
+                novice=(
+                    "This is a second system being watched, a storage system. It is "
+                    "drawn to show that the gateway gathers many devices behind one "
+                    "connection. Dell's list of questions and answers describes the "
+                    "gateway as the only thing that connects out across the "
+                    "internet, while each device needs changes only to its "
+                    "connections inside the customer's network. According to Dell's "
+                    "list of supported products, most storage products register "
+                    "with the gateway and send it their alerts and regular 'still "
+                    "here' messages over HTTPS on port 9443. This system has "
+                    "nothing to do with the fault in this trace."
+                ),
+                expert=(
+                    "A second monitored system, showing the gateway as the "
+                    "aggregation point: the only outbound internet connection, with "
+                    "device changes kept to internal ports. Most storage products "
+                    "register and send alerts and heartbeats over HTTPS on 9443 "
+                    "(support matrix). No part in this fault."
+                ),
             ),
         ),
         # ---- Inside the gateway ----------------------------------------
         MapRegion(
             id="gw-policy", kind="policycache", label="Policy cache", zone="gateway",
             x=27, y=5, w=13, h=8,
-            description=(
-                "The gateway's local copy of Policy Manager's rules. Dell "
-                "documents that the gateway polls Policy Manager regularly "
-                "and caches the permissions, and that it enforces the "
-                "cached policy even when Policy Manager is unavailable. So "
-                "the decision is made here, inside the customer's network, "
-                "by the customer's rule. With no Policy Manager deployed "
-                "this cache is empty and nothing is asked. The polling "
-                "interval is not published."
+            description=L(
+                standard=(
+                    "The gateway's local copy of Policy Manager's rules. Dell "
+                    "documents that the gateway polls Policy Manager regularly "
+                    "and caches the permissions, and that it enforces the "
+                    "cached policy even when Policy Manager is unavailable. So "
+                    "the decision is made here, inside the customer's network, "
+                    "by the customer's rule. With no Policy Manager deployed "
+                    "this cache is empty and nothing is asked. The polling "
+                    "interval is not published."
+                ),
+                novice=(
+                    "This is the gateway's own copy of the rules held in Policy "
+                    "Manager. Dell's documents say that the gateway asks Policy "
+                    "Manager for the rules regularly and keeps a copy of what is "
+                    "allowed. They also say that the gateway goes on applying its "
+                    "copy when Policy Manager cannot be reached. So the decision "
+                    "about a session is made here, inside the customer's network, "
+                    "by the customer's rule. If the customer has not installed "
+                    "Policy Manager, this copy is empty and nobody is asked "
+                    "anything. Dell does not publish how often the gateway asks."
+                ),
+                expert=(
+                    "Local copy of Policy Manager's rules. The gateway polls "
+                    "regularly, caches the permissions and enforces the cache when "
+                    "Policy Manager is unavailable (Dell), so the decision is made "
+                    "inside the customer's network. Empty with no Policy Manager. "
+                    "Polling interval unpublished."
+                ),
             ),
         ),
         MapRegion(
             id="gw-audit", kind="audit", label="Audit log", zone="gateway",
             x=42, y=5, w=11, h=8,
-            description=(
-                "The gateway's record of what crossed: Dell's FAQ says "
-                "every remote support session and every event and "
-                "telemetry transfer can be viewed in the gateway's "
-                "interface, under Audit. The web interface listens on port "
-                "5700 inside the site. Customers who must keep the record "
-                "for auditors are pointed to Policy Manager for longer "
-                "retention."
+            description=L(
+                standard=(
+                    "The gateway's record of what crossed: Dell's FAQ says "
+                    "every remote support session and every event and "
+                    "telemetry transfer can be viewed in the gateway's "
+                    "interface, under Audit. The web interface listens on port "
+                    "5700 inside the site. Customers who must keep the record "
+                    "for auditors are pointed to Policy Manager for longer "
+                    "retention."
+                ),
+                novice=(
+                    "This is the gateway's record of everything that crossed "
+                    "between the customer and Dell. Dell's list of questions and "
+                    "answers says every remote support session, and every transfer "
+                    "of alerts and system information, can be looked at on the "
+                    "gateway's web page, under Audit. That web page is reached on "
+                    "port 5700, from inside the site. Customers who have to keep "
+                    "the record for auditors are directed to Policy Manager, which "
+                    "keeps it for longer."
+                ),
+                expert=(
+                    "The gateway's record of what crossed: every remote session and "
+                    "every event and telemetry transfer, under Audit (Dell's FAQ). "
+                    "Web interface on port 5700 inside the site. Longer retention "
+                    "is Policy Manager's job."
+                ),
             ),
         ),
         MapRegion(
             id="gw-listener", kind="listener", label="Alert listener", zone="gateway",
             x=27, y=17, w=13, h=12,
-            description=(
-                "Where alerts from devices arrive, inside the site. This is "
-                "the gateway's inbound side, and it is worth being exact "
-                "about: the gateway does accept connections, from the "
-                "customer's own devices on the customer's own network. "
-                "Dell's security paper describes HTTPS listener services, "
-                "and FTP and SMTP listeners for legacy products. The "
-                "gateway checks an alert against Dell's alert policy before "
-                "anything is sent on, and stops processing a device that "
-                "raises an event storm."
+            description=L(
+                standard=(
+                    "Where alerts from devices arrive, inside the site. This is "
+                    "the gateway's inbound side, and it is worth being exact "
+                    "about: the gateway does accept connections, from the "
+                    "customer's own devices on the customer's own network. "
+                    "Dell's security paper describes HTTPS listener services, "
+                    "and FTP and SMTP listeners for legacy products. The "
+                    "gateway checks an alert against Dell's alert policy before "
+                    "anything is sent on, and stops processing a device that "
+                    "raises an event storm."
+                ),
+                novice=(
+                    "This is where alerts from the customer's devices arrive, "
+                    "inside the site. It is the side of the gateway that receives "
+                    "connections, and it is worth being exact about that. The "
+                    "gateway does accept connections, but only from the customer's "
+                    "own devices on the customer's own network. Dell's security "
+                    "paper describes services that listen for HTTPS, the encrypted "
+                    "connection web browsers use, and others that listen for the "
+                    "older FTP and SMTP methods used by older products. Before "
+                    "anything is sent on, the gateway checks each alert against "
+                    "Dell's list of alerts that matter. If one device sends a flood "
+                    "of alerts, the gateway stops handling that device."
+                ),
+                expert=(
+                    "The gateway's inbound side, from the customer's own devices "
+                    "only. Dell's security paper describes HTTPS listeners plus FTP "
+                    "and SMTP for legacy products. Alerts are checked against "
+                    "Dell's alert policy before forwarding; an event storm stops "
+                    "processing for that device."
+                ),
             ),
         ),
         MapRegion(
             id="gw-collector", kind="collector", label="Collection manager", zone="gateway",
             x=27, y=32, w=13, h=12,
-            description=(
-                "Gathers system state from a device after an alert and on a "
-                "schedule: configuration, logs and health data, listed "
-                "device by device in Dell's Reportable Items documents. It "
-                "connects to the device, inside the site, with credentials "
-                "from the gateway's own store or from a credential vault "
-                "(Dell lists CyberArk, Azure Key Vault and HashiCorp). "
-                "Dell states that the system identifier is the only "
-                "information about the company collected from devices."
+            description=L(
+                standard=(
+                    "Gathers system state from a device after an alert and on a "
+                    "schedule: configuration, logs and health data, listed "
+                    "device by device in Dell's Reportable Items documents. It "
+                    "connects to the device, inside the site, with credentials "
+                    "from the gateway's own store or from a credential vault "
+                    "(Dell lists CyberArk, Azure Key Vault and HashiCorp). "
+                    "Dell states that the system identifier is the only "
+                    "information about the company collected from devices."
+                ),
+                novice=(
+                    "This part gathers information about the state of a device, "
+                    "both after an alert and at regular set times. It collects "
+                    "settings, logs and health readings. Dell lists exactly what is "
+                    "collected from each kind of device, in documents called "
+                    "Reportable Items. To collect, it connects to the device inside "
+                    "the site and signs in. The user name and password come from "
+                    "the gateway's own store or from a vault, a separate product "
+                    "that keeps passwords safe. Dell lists CyberArk, Azure Key "
+                    "Vault and HashiCorp. Dell states that the system's identifier "
+                    "is the only information about the company that is collected "
+                    "from devices."
+                ),
+                expert=(
+                    "Gathers configuration, logs and health data after an alert and "
+                    "on a schedule, per Dell's Reportable Items documents, using "
+                    "credentials from the gateway's store or a vault (CyberArk, "
+                    "Azure Key Vault, HashiCorp). Dell states the system identifier "
+                    "is the only company information collected."
+                ),
             ),
         ),
         MapRegion(
             id="gw-comms", kind="comms", label="Communications manager", zone="gateway",
             x=42, y=17, w=11, h=27,
-            description=(
-                "The outbound client, named as in Dell's security "
-                "architecture diagram. It opens two kinds of connection to "
-                "Dell and holds them from the inside: HTTPS on port 443 to "
-                "Dell's enterprise servers for alerts, collections and "
-                "heartbeats, and MQTT over TLS on port 8443 for messages "
-                "coming back, including remote-session requests. Both are "
-                "mutually authenticated with a certificate Dell's "
-                "certificate authority issued to this gateway at "
-                "registration. Dell's FAQ gives TLS 1.3 for telemetry; the "
-                "security paper lists TLS 1.2 cipher suites. A proxy that "
-                "decrypts this traffic breaks it, and the gateway treats "
-                "that as a possible man-in-the-middle attack."
+            description=L(
+                standard=(
+                    "The outbound client, named as in Dell's security "
+                    "architecture diagram. It opens two kinds of connection to "
+                    "Dell and holds them from the inside: HTTPS on port 443 to "
+                    "Dell's enterprise servers for alerts, collections and "
+                    "heartbeats, and MQTT over TLS on port 8443 for messages "
+                    "coming back, including remote-session requests. Both are "
+                    "mutually authenticated with a certificate Dell's "
+                    "certificate authority issued to this gateway at "
+                    "registration. Dell's FAQ gives TLS 1.3 for telemetry; the "
+                    "security paper lists TLS 1.2 cipher suites. A proxy that "
+                    "decrypts this traffic breaks it, and the gateway treats "
+                    "that as a possible man-in-the-middle attack."
+                ),
+                novice=(
+                    "This is the part of the gateway that makes the connections "
+                    "going out to Dell. Its name comes from the diagram in Dell's "
+                    "security paper. It opens two kinds of connection, and keeps "
+                    "them open, always starting from inside the customer's network. "
+                    "The first is HTTPS on port 443 to Dell's main servers. It "
+                    "carries alerts, collected system information and regular "
+                    "'still here' messages. The second is MQTT, a way of passing "
+                    "messages, encrypted with TLS on port 8443. It carries messages "
+                    "coming back from Dell, including requests for remote sessions. "
+                    "On both connections each end proves its identity to the other, "
+                    "using a certificate that Dell's certificate authority gave to "
+                    "this gateway when it was registered. Dell's list of questions "
+                    "and answers gives TLS version 1.3 for the information sent, "
+                    "and the security paper lists encryption methods for TLS 1.2. "
+                    "If a proxy server opens up this encrypted traffic, the "
+                    "connection breaks, and the gateway treats it as a possible "
+                    "attack by someone in the middle."
+                ),
+                expert=(
+                    "The outbound client, named as in Dell's architecture diagram: "
+                    "HTTPS on 443 to the enterprise servers for alerts, collections "
+                    "and heartbeats, and MQTT over TLS on 8443 for return messages "
+                    "including session requests. Both mutually authenticated with "
+                    "the certificate issued at registration. TLS 1.3 per the FAQ, "
+                    "TLS 1.2 suites per the security paper. A decrypting proxy "
+                    "breaks it."
+                ),
             ),
         ),
         MapRegion(
             id="gw-remote", kind="remote", label="Remote access proxy", zone="gateway",
             x=27, y=47, w=26, h=9,
-            description=(
-                "The part that carries a remote support session. When a "
-                "session is permitted it opens a mutually authenticated "
-                "WebSocket connection out to the Global Access Server Dell "
-                "named, on port 443, quoting the session ID. It then "
-                "unwraps what arrives and forwards it to one address and "
-                "port: the device in the request. The engineer never has a "
-                "route into the site, only into this proxy's end of one "
-                "tunnel. The session lasts until it is ended or times out "
-                "from inactivity; Dell does not publish the timeout. "
-                "Available in the Virtual and Container editions only."
+            description=L(
+                standard=(
+                    "The part that carries a remote support session. When a "
+                    "session is permitted it opens a mutually authenticated "
+                    "WebSocket connection out to the Global Access Server Dell "
+                    "named, on port 443, quoting the session ID. It then "
+                    "unwraps what arrives and forwards it to one address and "
+                    "port: the device in the request. The engineer never has a "
+                    "route into the site, only into this proxy's end of one "
+                    "tunnel. The session lasts until it is ended or times out "
+                    "from inactivity; Dell does not publish the timeout. "
+                    "Available in the Virtual and Container editions only."
+                ),
+                novice=(
+                    "This is the part that carries a remote support session. When a "
+                    "session has been allowed, it opens a connection going out, on "
+                    "port 443, to the Global Access Server that Dell named. The "
+                    "connection is a WebSocket, which stays open in both "
+                    "directions, and each end proves its identity to the other. The "
+                    "gateway quotes the session's ID number when it connects. It "
+                    "then unpacks whatever arrives and passes it on to one address "
+                    "and one port only: the device named in the request. The "
+                    "engineer never has a route into the customer's site. The "
+                    "engineer only reaches this part's end of one tunnel. The "
+                    "session lasts until someone ends it or until nothing has "
+                    "happened for a set time. Dell does not publish how long that "
+                    "time is. This part exists only in the Virtual and Container "
+                    "editions."
+                ),
+                expert=(
+                    "Carries the session: a mutually authenticated WebSocket out to "
+                    "the named Global Access Server on 443, quoting the session ID, "
+                    "then forwarding to one address and port, the requested device. "
+                    "The engineer reaches only this end of one tunnel. Ends on "
+                    "close or an unpublished inactivity timeout. Virtual and "
+                    "Container editions only."
+                ),
             ),
         ),
         # ---- The boundary ----------------------------------------------
         MapRegion(
             id="firewall", kind="firewall", label="Customer firewall", zone="boundary",
             x=57, y=2, w=4, h=56,
-            description=(
-                "The customer's internet firewall, and the line this twin "
-                "is about. The rule a network team has to add is outbound "
-                "only: from the gateway to Dell's enterprise servers and "
-                "Global Access Servers on ports 443 and 8443. No inbound "
-                "rule is needed, because Dell's side never opens a "
-                "connection. Dell also asks that these destinations be "
-                "exempt from TLS inspection. Dell's own FAQ is candid "
-                "that getting this agreed is the slow part of a first "
-                "deployment: days to potentially months."
+            description=L(
+                standard=(
+                    "The customer's internet firewall, and the line this twin "
+                    "is about. The rule a network team has to add is outbound "
+                    "only: from the gateway to Dell's enterprise servers and "
+                    "Global Access Servers on ports 443 and 8443. No inbound "
+                    "rule is needed, because Dell's side never opens a "
+                    "connection. Dell also asks that these destinations be "
+                    "exempt from TLS inspection. Dell's own FAQ is candid "
+                    "that getting this agreed is the slow part of a first "
+                    "deployment: days to potentially months."
+                ),
+                novice=(
+                    "This is the customer's internet firewall, the barrier between "
+                    "its own network and the internet, and it is the line this twin "
+                    "is about. The rule that the network team has to add covers "
+                    "outgoing connections only. It allows the gateway to reach "
+                    "Dell's main servers and Dell's Global Access Servers on ports "
+                    "443 and 8443. No rule for incoming connections is needed, "
+                    "because Dell's side never starts a connection. Dell also asks "
+                    "that the firewall does not open up the encrypted traffic to "
+                    "these servers to inspect it. Dell's own list of questions and "
+                    "answers admits that getting this agreed is the slow part of a "
+                    "first installation, taking from days to, possibly, months."
+                ),
+                expert=(
+                    "The line this twin is about. One outbound-only rule: gateway "
+                    "to Dell's enterprise servers and Global Access Servers on 443 "
+                    "and 8443. No inbound rule, because Dell never opens a "
+                    "connection. Destinations exempt from TLS inspection. Agreement "
+                    "takes days to potentially months (Dell's FAQ)."
+                ),
             ),
         ),
         # ---- Dell's support backend ------------------------------------
         MapRegion(
             id="enterprise", kind="ingest", label="Enterprise servers", zone="dell",
             x=66, y=5, w=14, h=12,
-            description=(
-                "Where the gateway's HTTPS connections land: Dell's "
-                "documents name production and disaster-recovery hosts "
-                "(esrs3-core.emc.com and esrs3-coredr.emc.com) on port "
-                "443. Alerts, collections and heartbeats arrive here "
-                "compressed and are unpacked for analysis. Dell says most "
-                "of this data is hosted in a data centre in the United "
-                "States."
+            description=L(
+                standard=(
+                    "Where the gateway's HTTPS connections land: Dell's "
+                    "documents name production and disaster-recovery hosts "
+                    "(esrs3-core.emc.com and esrs3-coredr.emc.com) on port "
+                    "443. Alerts, collections and heartbeats arrive here "
+                    "compressed and are unpacked for analysis. Dell says most "
+                    "of this data is hosted in a data centre in the United "
+                    "States."
+                ),
+                novice=(
+                    "This is where the gateway's HTTPS connections arrive at Dell. "
+                    "Dell's documents name the servers: a main one and a standby "
+                    "for emergencies (esrs3-core.emc.com and esrs3-coredr.emc.com), "
+                    "both on port 443. Alerts, collected system information and "
+                    "regular 'still here' messages arrive here in compressed form "
+                    "and are unpacked so they can be analysed. Dell says most of "
+                    "this information is kept in a data centre in the United "
+                    "States."
+                ),
+                expert=(
+                    "Where the gateway's HTTPS lands: production and DR hosts "
+                    "(esrs3-core.emc.com, esrs3-coredr.emc.com) on 443. Alerts, "
+                    "collections and heartbeats arrive compressed. Mostly hosted in "
+                    "a US data centre (Dell)."
+                ),
             ),
         ),
         MapRegion(
             id="analysis", kind="casework", label="Case creation", zone="dell",
             x=83, y=5, w=14, h=12,
-            description=(
-                "Dell's backend compares the alert and the collected state "
-                "with its own incident and engineering history, decides "
-                "whether this is something to act on, and opens a support "
-                "case when it is. That is what a support contract plus "
-                "connectivity buys. Dell's FAQ limits predictive cases, "
-                "opened before a part has failed, to server hard drives, "
-                "backplanes and expanders on systems with ProSupport Plus."
+            description=L(
+                standard=(
+                    "Dell's backend compares the alert and the collected state "
+                    "with its own incident and engineering history, decides "
+                    "whether this is something to act on, and opens a support "
+                    "case when it is. That is what a support contract plus "
+                    "connectivity buys. Dell's FAQ limits predictive cases, "
+                    "opened before a part has failed, to server hard drives, "
+                    "backplanes and expanders on systems with ProSupport Plus."
+                ),
+                novice=(
+                    "Dell's systems compare the alert, and the information "
+                    "collected about the system, with Dell's own history of past "
+                    "problems and engineering knowledge. They decide whether this "
+                    "is something that needs action. If it is, they open a support "
+                    "case. This is what a customer gets from having a support "
+                    "contract together with a connection to Dell. Dell's list of "
+                    "questions and answers says that predictive cases, which are "
+                    "opened before a part has actually failed, are limited to hard "
+                    "drives, backplanes and expanders in servers that are covered "
+                    "by the ProSupport Plus contract."
+                ),
+                expert=(
+                    "The backend compares alert and collected state with incident "
+                    "and engineering history and opens a case when it is "
+                    "actionable. Predictive cases are limited to server hard "
+                    "drives, backplanes and expanders under ProSupport Plus (Dell's "
+                    "FAQ)."
+                ),
             ),
         ),
         MapRegion(
             id="broker", kind="broker", label="MQTT broker", zone="dell",
             x=66, y=21, w=14, h=10,
-            description=(
-                "MQTT is a publish-and-subscribe messaging protocol: a "
-                "client connects out to a broker and subscribes, and the "
-                "broker delivers messages down that connection. The "
-                "gateway is the client, on port 8443. This is how Dell "
-                "gets a message to a gateway it is not allowed to call: it "
-                "publishes, and the gateway, already connected, receives. "
-                "Dell's older security paper describes the same idea as a "
-                "request queued until the gateway's next heartbeat "
-                "collects it."
+            description=L(
+                standard=(
+                    "MQTT is a publish-and-subscribe messaging protocol: a "
+                    "client connects out to a broker and subscribes, and the "
+                    "broker delivers messages down that connection. The "
+                    "gateway is the client, on port 8443. This is how Dell "
+                    "gets a message to a gateway it is not allowed to call: it "
+                    "publishes, and the gateway, already connected, receives. "
+                    "Dell's older security paper describes the same idea as a "
+                    "request queued until the gateway's next heartbeat "
+                    "collects it."
+                ),
+                novice=(
+                    "MQTT is a way of passing messages that works by publishing and "
+                    "subscribing. A program connects out to a central service, "
+                    "called a broker, and says which messages it wants. The broker "
+                    "then sends those messages down the connection the program "
+                    "opened. Here the gateway is the program, and it connects on "
+                    "port 8443. This is how Dell gets a message to a gateway that "
+                    "it is not allowed to call. Dell publishes the message, and the "
+                    "gateway, which is already connected, receives it. An older "
+                    "security paper from Dell describes the same idea in another "
+                    "way: a request waits in a queue until the gateway's next "
+                    "regular check-in collects it."
+                ),
+                expert=(
+                    "MQTT pub/sub: the gateway is the client on 8443, already "
+                    "connected, so Dell reaches a gateway it cannot call by "
+                    "publishing. Dell's older security paper describes the same "
+                    "idea as a request queued until the next heartbeat."
+                ),
             ),
         ),
         MapRegion(
             id="dispatch", kind="logistics", label="Parts dispatch", zone="dell",
             x=83, y=21, w=14, h=10,
-            description=(
-                "For some alert types the case triggers an automatic parts "
-                "dispatch (Dell: depending on the type of issue). Dell uses "
-                "contact details it already holds for the customer, not "
-                "anything collected from the device. The replacement drive "
-                "is the one thing in this story that enters the building, "
-                "and it comes through the loading dock."
+            description=L(
+                standard=(
+                    "For some alert types the case triggers an automatic parts "
+                    "dispatch (Dell: depending on the type of issue). Dell uses "
+                    "contact details it already holds for the customer, not "
+                    "anything collected from the device. The replacement drive "
+                    "is the one thing in this story that enters the building, "
+                    "and it comes through the loading dock."
+                ),
+                novice=(
+                    "For some kinds of alert, the support case causes a replacement "
+                    "part to be sent out automatically. Dell says this depends on "
+                    "the type of problem. To send it, Dell uses the contact details "
+                    "it already holds for the customer, and nothing that was "
+                    "collected from the device. The replacement drive is the one "
+                    "thing in this whole story that comes into the customer's "
+                    "building, and it arrives at the loading dock."
+                ),
+                expert=(
+                    "Some alert types trigger automatic parts dispatch (Dell: "
+                    "depending on the issue), using contact details Dell already "
+                    "holds. The replacement drive is the only thing that enters the "
+                    "building."
+                ),
             ),
         ),
         MapRegion(
             id="gas", kind="relay", label="Global Access Server", zone="dell",
             x=66, y=36, w=14, h=11,
-            description=(
-                "A relay on Dell's side where the two halves of a remote "
-                "session meet. The gateway connects out to it on port 443 "
-                "with a session ID; the engineer's machine connects to the "
-                "same server with the same ID; the server joins them. "
-                "Neither end accepts a connection from the other. Dell "
-                "runs several of these and tells the gateway which one to "
-                "use in the session request."
+            description=L(
+                standard=(
+                    ""
+                    + term(
+                        "Global Access Server",
+                        "A relay on Dell's side where the two halves of a remote "
+                        "session meet",
+                    )
+                    + ". The gateway connects out to it on port 443 "
+                    "with a session ID; the engineer's machine connects to the "
+                    "same server with the same ID; the server joins them. "
+                    "Neither end accepts a connection from the other. Dell "
+                    "runs several of these and tells the gateway which one to "
+                    "use in the session request."
+                ),
+                novice=(
+                    "A Global Access Server is a relay on Dell's side where the two "
+                    "halves of a remote session meet. The gateway connects out to "
+                    "it on port 443 and gives a session ID number. The engineer's "
+                    "computer connects to the same server and gives the same ID. "
+                    "The server joins the two together. Neither end ever accepts a "
+                    "connection from the other. Dell runs several of these servers, "
+                    "and the request for a session tells the gateway which one to "
+                    "use."
+                ),
+                expert=(
+                    "A relay where the two halves of a session meet: gateway and "
+                    "engineer each connect out with the same session ID and the "
+                    "server joins them. Neither end accepts a connection. Dell runs "
+                    "several and names one in the session request."
+                ),
             ),
         ),
         MapRegion(
             id="portal", kind="portal", label="Remote support portal", zone="dell",
             x=83, y=36, w=14, h=11,
-            description=(
-                "Where a Dell engineer asks for a session. Dell states "
-                "that engineers sign in with multi-factor authentication, "
-                "are trained, and need management sign-off for access. The "
-                "request names the engineer, the device's product type and "
-                "serial number, the remote application wanted, and, "
-                "optionally, the service request number."
+            description=L(
+                standard=(
+                    "Where a Dell engineer asks for a session. Dell states "
+                    "that engineers sign in with multi-factor authentication, "
+                    "are trained, and need management sign-off for access. The "
+                    "request names the engineer, the device's product type and "
+                    "serial number, the remote application wanted, and, "
+                    "optionally, the service request number."
+                ),
+                novice=(
+                    "This is where a Dell engineer asks for a session. Dell states "
+                    "that engineers sign in with multi-factor authentication, which "
+                    "means they need more than a password. Dell also states that "
+                    "they are trained, and that a manager has to approve their "
+                    "access. A request gives the engineer's name, the type of "
+                    "product and the serial number of the device, and the remote "
+                    "application the engineer wants to use. It can also give the "
+                    "number of the support case."
+                ),
+                expert=(
+                    "Where an engineer requests a session, behind MFA, training and "
+                    "management sign-off (Dell). The request names the engineer, "
+                    "product type and serial number, the remote application and "
+                    "optionally the service request number."
+                ),
             ),
         ),
         MapRegion(
             id="engineer", kind="agent", label="Dell support engineer", zone="dell",
             x=72, y=50, w=25, h=7,
-            description=(
-                "The person who works the case. Their reach is the far end "
-                "of one tunnel to one device for as long as the session "
-                "lasts, and what they do is in the customer's audit log. "
-                "Whether a single failed drive needs a remote session at "
-                "all is a judgement; this twin includes one because it is "
-                "the part of the product a security review asks about."
+            description=L(
+                standard=(
+                    "The person who works the case. Their reach is the far end "
+                    "of one tunnel to one device for as long as the session "
+                    "lasts, and what they do is in the customer's audit log. "
+                    "Whether a single failed drive needs a remote session at "
+                    "all is a judgement; this twin includes one because it is "
+                    "the part of the product a security review asks about."
+                ),
+                novice=(
+                    "This is the person at Dell who works on the support case. All "
+                    "they can reach is the far end of one tunnel, leading to one "
+                    "device, for as long as the session lasts. What they do is "
+                    "written in the customer's record of events. Whether one failed "
+                    "drive needs a remote session at all is a matter of judgement. "
+                    "This twin includes a session because it is the part of the "
+                    "product that a security review asks about."
+                ),
+                expert=(
+                    "Works the case. Reach: the far end of one tunnel to one device "
+                    "for the session's duration, recorded in the customer's audit "
+                    "log. The session is included because it is what a security "
+                    "review asks about."
+                ),
             ),
         ),
     ],

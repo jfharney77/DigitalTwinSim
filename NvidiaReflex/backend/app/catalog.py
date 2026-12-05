@@ -10,6 +10,7 @@ cited; every millisecond is the twin's illustrative model."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import CatalogCategory, CatalogOption
 
 CATALOG: list[CatalogCategory] = [
@@ -28,43 +29,106 @@ CATALOG: list[CatalogCategory] = [
                 id="reflex-off",
                 name="Off",
                 summary="The CPU starts every frame as soon as it can.",
-                details=(
-                    "With the GPU as the slower side, the CPU runs ahead and "
-                    "finished frames wait in the render queue. In the twin's "
-                    "model the click's frame is blocked for 5 ms and queued "
-                    "for 10 ms, and click to photons is 40 ms. This is the "
-                    "counterfactual ledger in the trace."
+                details=L(
+                    standard=(
+                        "With the GPU as the slower side, the CPU runs ahead and "
+                        "finished frames wait in the render queue. In the twin's "
+                        "model the click's frame is blocked for 5 ms and queued "
+                        "for 10 ms, and click to photons is 40 ms. This is the "
+                        "counterfactual ledger in the trace."
+                    ),
+                    novice=(
+                        "A game's picture is made in two steps. The main processor (CPU) "
+                        "works out what has happened, and the graphics processor (GPU) "
+                        "draws it. When the GPU is the slower of the two, the CPU gets "
+                        "ahead. Frames it has finished have to wait in a line, called the "
+                        "render queue, until the GPU is free. Your click is inside one of "
+                        "those waiting frames. In the twin's model the click's frame is "
+                        "held up for 5 milliseconds trying to get into the line and then "
+                        "waits 10 milliseconds in it, and the time from click to light on "
+                        "the screen is 40 milliseconds. This is the 'what if Reflex were "
+                        "off' column in the trace."
+                    ),
+                    expert=(
+                        "GPU-bound and unpaced, the CPU runs ahead and frames wait in the "
+                        "render queue: 5 ms blocked, 10 ms queued, 40 ms click to photons "
+                        "in the model. The trace's counterfactual ledger."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="reflex-on",
                 name="On",
                 summary="The CPU sleeps before sampling input, and finishes just in time.",
-                details=(
-                    "NVIDIA: Reflex paces the CPU so it does not run ahead, "
-                    "submitting work to the GPU just in time and effectively "
-                    "eliminating the render queue; starting the CPU work "
-                    "later also lets input be sampled closer to submission. "
-                    "In the twin's model the queue line is 0 ms and click to "
-                    "photons is 25 ms, at the same 100 frames per second. "
-                    "NVIDIA's own figure is an average 50% lower PC latency "
-                    "in top competitive games. NVIDIA's SDK guide puts the "
-                    "sleep at the start of the frame loop, before input is "
-                    "gathered, and its checklist allows Reflex to cost up "
-                    "to 4% of the frame rate; the model costs none."
+                details=L(
+                    standard=(
+                        "NVIDIA: Reflex paces the CPU so it does not run ahead, "
+                        "submitting work to the GPU just in time and effectively "
+                        "eliminating the render queue; starting the CPU work "
+                        "later also lets input be sampled closer to submission. "
+                        "In the twin's model the queue line is 0 ms and click to "
+                        "photons is 25 ms, at the same 100 frames per second. "
+                        "NVIDIA's own figure is an average 50% lower PC latency "
+                        "in top competitive games. NVIDIA's SDK guide puts the "
+                        "sleep at the start of the frame loop, before input is "
+                        "gathered, and its checklist allows Reflex to cost up "
+                        "to 4% of the frame rate; the model costs none."
+                    ),
+                    novice=(
+                        "With Reflex on, the main processor (CPU) is made to wait a "
+                        "moment before it starts each frame, so that it finishes just as "
+                        "the graphics processor (GPU) is ready for more. NVIDIA says this "
+                        "stops the CPU running ahead and effectively removes the line of "
+                        "waiting frames, the render queue. Because the CPU starts later, "
+                        "it also reads the mouse later, closer to the moment the frame is "
+                        "handed over, so your click is fresher. In the twin's model the "
+                        "queue line is 0 milliseconds and click to light is 25 "
+                        "milliseconds, at the same 100 frames a second. NVIDIA's own "
+                        "figure is 50% lower PC latency on average in top competitive "
+                        "games. NVIDIA's guide for game developers puts the wait at the "
+                        "very start of each frame, before the game reads any input. Its "
+                        "checklist lets Reflex cost up to 4% of the frame rate. The "
+                        "twin's model costs none."
+                    ),
+                    expert=(
+                        "NVIDIA: paces the CPU to submit just in time, effectively "
+                        "eliminating the render queue, and samples input closer to "
+                        "submission. Model: queue 0 ms, 25 ms click to photons at the "
+                        "same 100 fps. NVIDIA's figure: average 50% lower PC latency. The "
+                        "SDK sleeps at frame start before input; its checklist allows up "
+                        "to 4% frame-rate cost, the model none."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="reflex-boost",
                 name="On + Boost",
                 summary="Also keeps GPU clocks high when the CPU is the bottleneck.",
-                details=(
-                    "NVIDIA: Low Latency Boost overrides the GPU's power "
-                    "saving so its clocks stay high when the game is heavily "
-                    "CPU-bound, which can slightly reduce latency and can "
-                    "significantly increase power consumption. The twin does "
-                    "not model Boost; its CPU-bound rows show plain Reflex "
-                    "saving nothing."
+                details=L(
+                    standard=(
+                        "NVIDIA: Low Latency Boost overrides the GPU's power "
+                        "saving so its clocks stay high when the game is heavily "
+                        "CPU-bound, which can slightly reduce latency and can "
+                        "significantly increase power consumption. The twin does "
+                        "not model Boost; its CPU-bound rows show plain Reflex "
+                        "saving nothing."
+                    ),
+                    novice=(
+                        "Boost is an extra setting on top of Reflex. Normally a graphics "
+                        "processor (GPU) slows its internal clocks to save power when it "
+                        "has little to do. NVIDIA says Boost overrides that power saving "
+                        "and keeps the clocks high when the game is held back mainly by "
+                        "the main processor (CPU). NVIDIA says this can slightly reduce "
+                        "the delay and can significantly increase how much power is used. "
+                        "The twin does not model Boost. Its rows for a CPU-limited game "
+                        "show plain Reflex saving nothing."
+                    ),
+                    expert=(
+                        "NVIDIA: overrides GPU power saving to hold clocks high when "
+                        "heavily CPU-bound; slight latency gain, possibly significant "
+                        "power cost. Not modelled; the CPU-bound rows show plain Reflex "
+                        "saving nothing."
+                    ),
                 ),
             ),
         ],
@@ -96,18 +160,42 @@ CATALOG: list[CatalogCategory] = [
                 id="driver-llm-ultra",
                 name="Ultra",
                 summary="The driver hands frames over just in time; the game still samples early.",
-                details=(
-                    "NVIDIA: Ultra Low Latency gives partial improvements "
-                    "for games without Reflex; it can reduce the render "
-                    "queue but cannot remove the increased CPU back "
-                    "pressure, so the SDK's results are generally much "
-                    "better. NVIDIA's SDK guide describes the mechanism: "
-                    "the Ultra setting is Present-block based, minimizes "
-                    "the queueing of command buffers, and still exerts "
-                    "backpressure on the application's threads. The twin "
-                    "models it as a queue of depth 0: the "
-                    "10 ms queue wait goes, the 5 ms blocked in the driver "
-                    "stays, and click to photons is 30 ms."
+                details=L(
+                    standard=(
+                        "NVIDIA: Ultra Low Latency gives partial improvements "
+                        "for games without Reflex; it can reduce the render "
+                        "queue but cannot remove the increased CPU back "
+                        "pressure, so the SDK's results are generally much "
+                        "better. NVIDIA's SDK guide describes the mechanism: "
+                        "the Ultra setting is Present-block based, minimizes "
+                        "the queueing of command buffers, and still exerts "
+                        "backpressure on the application's threads. The twin "
+                        "models it as a queue of depth 0: the "
+                        "10 ms queue wait goes, the 5 ms blocked in the driver "
+                        "stays, and click to photons is 30 ms."
+                    ),
+                    novice=(
+                        "The driver is NVIDIA's software that sits between a game and the "
+                        "graphics card. Its Ultra Low Latency setting is for games that "
+                        "do not have Reflex built in. NVIDIA says it gives part of the "
+                        "benefit. It can shorten the line of waiting frames, but it "
+                        "cannot stop the game's main processor work from being held up "
+                        "behind the graphics card, which NVIDIA calls back pressure. So "
+                        "Reflex, built into the game, generally does much better. "
+                        "NVIDIA's guide for developers explains that the Ultra setting "
+                        "works by blocking the game at the moment it hands over a frame. "
+                        "The twin models it as a line with no frames waiting. The "
+                        "10-millisecond wait in the line goes, the 5 milliseconds spent "
+                        "blocked in the driver stays, and click to light is 30 "
+                        "milliseconds."
+                    ),
+                    expert=(
+                        "NVIDIA: partial gains for non-Reflex games; reduces the render "
+                        "queue but not CPU back pressure. The SDK guide: Present-block "
+                        "based, minimizes command-buffer queueing, still exerts "
+                        "backpressure. Modelled as queue depth 0: the 10 ms queue wait "
+                        "goes, 5 ms blocked stays, 30 ms click to photons."
+                    ),
                 ),
             ),
         ],
@@ -127,24 +215,60 @@ CATALOG: list[CatalogCategory] = [
                 id="gpu-bound",
                 name="GPU-bound",
                 summary="The CPU finishes early; a queue can form.",
-                details=(
-                    "The trace: 5 ms of CPU work against 10 ms of GPU work. "
-                    "High resolutions and heavy graphics settings push a "
-                    "game this way. This is where Reflex Low Latency has "
-                    "something to remove: 15 ms in the model."
+                details=L(
+                    standard=(
+                        "The trace: 5 ms of CPU work against 10 ms of GPU work. "
+                        "High resolutions and heavy graphics settings push a "
+                        "game this way. This is where Reflex Low Latency has "
+                        "something to remove: 15 ms in the model."
+                    ),
+                    novice=(
+                        "'GPU-bound' means the graphics processor is the slower of the "
+                        "PC's two processors, so it sets the pace. In the trace, the main "
+                        "processor needs 5 milliseconds for each frame and the graphics "
+                        "processor needs 10. A high screen resolution and heavy picture "
+                        "settings push a game this way. The main processor finishes "
+                        "early, so finished frames can pile up waiting. This is the case "
+                        "where Reflex has something to take away: 15 milliseconds in the "
+                        "model."
+                    ),
+                    expert=(
+                        "The trace: 5 ms CPU against 10 ms GPU, as high resolution and "
+                        "heavy settings produce. Here Reflex Low Latency has something to "
+                        "remove: 15 ms in the model."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="cpu-bound",
                 name="CPU-bound",
                 summary="The GPU waits for the CPU; no queue forms.",
-                details=(
-                    "The contrast rows: 8 ms of CPU work against 4 ms of GPU "
-                    "work. Every frame is taken by the GPU the moment it is "
-                    "ready, so the queue line is 0 ms with Reflex off, and "
-                    "turning it on changes nothing in the model. NVIDIA says "
-                    "Low Latency mode is most effective when the PC is GPU "
-                    "bottlenecked."
+                details=L(
+                    standard=(
+                        "The contrast rows: 8 ms of CPU work against 4 ms of GPU "
+                        "work. Every frame is taken by the GPU the moment it is "
+                        "ready, so the queue line is 0 ms with Reflex off, and "
+                        "turning it on changes nothing in the model. NVIDIA says "
+                        "Low Latency mode is most effective when the PC is GPU "
+                        "bottlenecked."
+                    ),
+                    novice=(
+                        "'CPU-bound' means the main processor is the slower of the PC's "
+                        "two processors. In the comparison rows it needs 8 milliseconds "
+                        "for each frame and the graphics processor needs only 4. The "
+                        "graphics processor is always waiting, so it takes every frame "
+                        "the moment the frame is ready. No line of waiting frames ever "
+                        "forms. The queue line reads 0 milliseconds with Reflex off, and "
+                        "switching Reflex on changes nothing in the model. NVIDIA says "
+                        "its Low Latency mode works best when the graphics processor is "
+                        "what holds the PC back."
+                    ),
+                    expert=(
+                        "Contrast rows: 8 ms CPU against 4 ms GPU. Frames are taken as "
+                        "soon as they are ready, so the queue is 0 ms with Reflex off and "
+                        "on changes nothing in the model. NVIDIA: most effective when GPU "
+                        "bottlenecked."
+                    ),
                 ),
             ),
         ],
@@ -173,19 +297,45 @@ CATALOG: list[CatalogCategory] = [
                 id="capped-below-gpu",
                 name="Capped below the GPU's limit",
                 summary="The GPU always has spare time, so nothing queues.",
-                details=(
-                    "If frames are released more slowly than the GPU can "
-                    "draw them, the GPU is idle when each one arrives. In "
-                    "the twin's terms the cap makes the CPU side the pacing "
-                    "side, which is the CPU-bound row. NVIDIA's launch "
-                    "post draws the same comparison: Reflex is like a good "
-                    "in-game framerate limiter that stalls the game in the "
-                    "right spots, except that the frame rate is not locked, "
-                    "a dynamic framerate limiter in NVIDIA's words. Its SDK "
-                    "guide says the lowest latency used to need a fixed "
-                    "framerate cap. The price of a cap is a lower frame "
-                    "rate; Reflex keeps the rate the GPU can manage. No "
-                    "figure here is NVIDIA's."
+                details=L(
+                    standard=(
+                        "If frames are released more slowly than the GPU can "
+                        "draw them, the GPU is idle when each one arrives. In "
+                        "the twin's terms the cap makes the CPU side the pacing "
+                        "side, which is the CPU-bound row. NVIDIA's launch "
+                        "post draws the same comparison: Reflex is like a good "
+                        "in-game framerate limiter that stalls the game in the "
+                        "right spots, except that the frame rate is not locked, "
+                        "a dynamic framerate limiter in NVIDIA's words. Its SDK "
+                        "guide says the lowest latency used to need a fixed "
+                        "framerate cap. The price of a cap is a lower frame "
+                        "rate; Reflex keeps the rate the GPU can manage. No "
+                        "figure here is NVIDIA's."
+                    ),
+                    novice=(
+                        "A frame-rate cap is a setting that stops a game from producing "
+                        "more than a chosen number of frames a second. If the cap is set "
+                        "below what the graphics processor can draw, the graphics "
+                        "processor is always free when a new frame arrives, so nothing "
+                        "waits in line. In the twin's terms, the cap makes the main "
+                        "processor's side the one that sets the pace, which is the "
+                        "CPU-bound row. NVIDIA's launch post makes the same comparison. "
+                        "It says Reflex is like a good limiter inside the game that "
+                        "pauses the game at the right moments, except that the frame rate "
+                        "is not fixed: a dynamic framerate limiter, in NVIDIA's words. "
+                        "Its guide for developers says the lowest delay used to need a "
+                        "fixed cap. The price of a cap is a lower frame rate, while "
+                        "Reflex keeps the rate the graphics processor can manage. None of "
+                        "the figures here is NVIDIA's."
+                    ),
+                    expert=(
+                        "A cap below the GPU's rate leaves the GPU idle at each arrival, "
+                        "making the CPU side the pacer: the CPU-bound row. NVIDIA calls "
+                        "Reflex a dynamic framerate limiter that stalls the game in the "
+                        "right spots without locking the rate; lowest latency used to "
+                        "need a fixed cap. A cap costs frame rate. No figure here is "
+                        "NVIDIA's."
+                    ),
                 ),
             ),
         ],
@@ -238,25 +388,60 @@ CATALOG: list[CatalogCategory] = [
                 id="vrr-240",
                 name="240 Hz variable refresh",
                 summary="The scan starts when the frame is ready.",
-                details=(
-                    "The trace's monitor. Variable refresh rate, NVIDIA's "
-                    "G-SYNC being one form, lets the display begin a "
-                    "refresh when a frame arrives; reaching mid-screen takes "
-                    "about 2 ms and the panel 1.5 ms, both illustrative. "
-                    "The NvidiaGSync twin covers the mechanism; an OLED "
-                    "panel such as the DellAlienwareOLED39 twin's shortens "
-                    "the panel line."
+                details=L(
+                    standard=(
+                        "The trace's monitor. Variable refresh rate, NVIDIA's "
+                        "G-SYNC being one form, lets the display begin a "
+                        "refresh when a frame arrives; reaching mid-screen takes "
+                        "about 2 ms and the panel 1.5 ms, both illustrative. "
+                        "The NvidiaGSync twin covers the mechanism; an OLED "
+                        "panel such as the DellAlienwareOLED39 twin's shortens "
+                        "the panel line."
+                    ),
+                    novice=(
+                        "This is the monitor in the trace. An ordinary monitor redraws "
+                        "its picture on a fixed beat. One with variable refresh rate "
+                        "starts a redraw whenever a new frame arrives; NVIDIA's G-SYNC is "
+                        "one form of this. The monitor draws from the top line down, so "
+                        "reaching the middle of the screen takes about 2 milliseconds, "
+                        "and the panel itself takes 1.5 milliseconds to change its "
+                        "pixels. Both figures are illustrative. This repo's NvidiaGSync "
+                        "twin explains how variable refresh works. A monitor with an OLED "
+                        "panel, like the one in the DellAlienwareOLED39 twin, changes its "
+                        "pixels faster and so shortens the panel line."
+                    ),
+                    expert=(
+                        "The trace's monitor. VRR (G-SYNC being one form) starts the scan "
+                        "when the frame arrives; about 2 ms to mid-screen and 1.5 ms of "
+                        "panel, both illustrative. See the NvidiaGSync twin; an OLED such "
+                        "as the DellAlienwareOLED39's shortens the panel line."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="fixed-vsync",
                 name="Fixed refresh with V-Sync",
                 summary="A finished frame may wait for the next refresh.",
-                details=(
-                    "With a fixed refresh rate and V-Sync on, a frame that "
-                    "misses a refresh waits for the next one, which adds a "
-                    "wait at scanout that the trace does not have. Not "
-                    "modelled here."
+                details=L(
+                    standard=(
+                        "With a fixed refresh rate and V-Sync on, a frame that "
+                        "misses a refresh waits for the next one, which adds a "
+                        "wait at scanout that the trace does not have. Not "
+                        "modelled here."
+                    ),
+                    novice=(
+                        "A monitor with a fixed refresh rate redraws on a steady beat. "
+                        "V-Sync is a setting that makes the PC send a new frame only on "
+                        "that beat, so the picture never shows parts of two frames at "
+                        "once. The cost is that a frame which just misses a beat has to "
+                        "wait for the next one. That adds a wait at the last step, when "
+                        "the frame is sent to the screen, which the trace does not have. "
+                        "It is not modelled here."
+                    ),
+                    expert=(
+                        "A frame that misses a refresh waits for the next, adding a "
+                        "scanout wait the trace does not have. Not modelled."
+                    ),
                 ),
             ),
         ],
@@ -275,25 +460,57 @@ CATALOG: list[CatalogCategory] = [
                 id="frame-warp-announced",
                 name="Frame Warp (announced)",
                 summary="Re-reads the mouse after rendering and warps the frame before display.",
-                details=(
-                    "NVIDIA's description: the CPU computes the next "
-                    "camera position from the latest input while the GPU "
-                    "renders, the frame is warped to it as late as "
-                    "possible, and the holes are filled by predictive "
-                    "rendering from prior frames' colour and depth. "
-                    "NVIDIA's claims: up to 75% lower latency; THE FINALS "
-                    "at 4K on an RTX 5070 at 56 ms without Reflex, 27 ms "
-                    "with it and 14 ms with Frame Warp; under 3 ms in "
-                    "VALORANT on an RTX 5090. It was announced for those "
-                    "two games, with other RTX GPUs to follow at an "
-                    "unstated date. A July 2026 report found no public "
-                    "release, no driver toggle and no shipping game. When "
-                    "NVIDIA's pages were re-read on November 27, 2026 the "
-                    "Reflex page still said coming soon and the developer "
-                    "page still offered a sign-up to be notified when "
-                    "Frame Warp is available for general integration. The "
-                    "twin's 6 ms aim "
-                    "age is its own arithmetic on a stand-in warp cost."
+                details=L(
+                    standard=(
+                        "NVIDIA's description: the CPU computes the next "
+                        "camera position from the latest input while the GPU "
+                        "renders, the frame is warped to it as late as "
+                        "possible, and the holes are filled by predictive "
+                        "rendering from prior frames' colour and depth. "
+                        "NVIDIA's claims: up to 75% lower latency; THE FINALS "
+                        "at 4K on an RTX 5070 at 56 ms without Reflex, 27 ms "
+                        "with it and 14 ms with Frame Warp; under 3 ms in "
+                        "VALORANT on an RTX 5090. It was announced for those "
+                        "two games, with other RTX GPUs to follow at an "
+                        "unstated date. A July 2026 report found no public "
+                        "release, no driver toggle and no shipping game. When "
+                        "NVIDIA's pages were re-read on November 27, 2026 the "
+                        "Reflex page still said coming soon and the developer "
+                        "page still offered a sign-up to be notified when "
+                        "Frame Warp is available for general integration. The "
+                        "twin's 6 ms aim "
+                        "age is its own arithmetic on a stand-in warp cost."
+                    ),
+                    novice=(
+                        "Frame Warp is a feature NVIDIA has announced but not released. "
+                        "Here is NVIDIA's description. While the graphics processor is "
+                        "drawing a frame, the main processor reads the mouse again and "
+                        "works out where the camera should now be pointing. Just before "
+                        "the frame goes to the screen, the finished picture is shifted to "
+                        "match. The shift leaves gaps at the edges, and those are filled "
+                        "in using colour and depth information from earlier frames. "
+                        "NVIDIA claims up to 75% lower delay. Its examples are THE FINALS "
+                        "at 4K on an RTX 5070, at 56 milliseconds without Reflex, 27 with "
+                        "it and 14 with Frame Warp, and under 3 milliseconds in VALORANT "
+                        "on an RTX 5090. It was announced for those two games, with other "
+                        "RTX cards to follow at a date NVIDIA did not give. A report in "
+                        "July 2026 found no public release, no setting in the driver and "
+                        "no game shipping it. When NVIDIA's pages were read again on "
+                        "November 27, 2026, the Reflex page still said coming soon, and "
+                        "the developer page still offered a sign-up to be told when Frame "
+                        "Warp is available for general integration. The 6 milliseconds "
+                        "the twin shows for the age of your aim is its own arithmetic, "
+                        "using a stand-in figure for what the shift costs."
+                    ),
+                    expert=(
+                        "NVIDIA: camera pose recomputed from the latest input during "
+                        "rendering, late warp, holes inpainted from prior colour and "
+                        "depth. Claims: up to 75% lower latency; THE FINALS 4K on RTX "
+                        "5070 at 56, 27 and 14 ms; under 3 ms in VALORANT on RTX 5090. "
+                        "Unreleased: no public build per a July 2026 report, and still "
+                        "coming soon on NVIDIA's pages on November 27, 2026. The twin's 6 "
+                        "ms aim age is its own arithmetic on a stand-in warp cost."
+                    ),
                 ),
             ),
         ],
@@ -312,28 +529,64 @@ CATALOG: list[CatalogCategory] = [
                 id="latency-markers",
                 name="SDK latency markers",
                 summary="Per-stage PC latency reported by the game.",
-                details=(
-                    "NVIDIA: the SDK provides latency metrics broken down "
-                    "by pipeline stage, input, simulation, render "
-                    "submission, graphics driver, render queue and GPU "
-                    "render. They cover neither the mouse nor the display. "
-                    "The SDK guide warns that the marked regions overlap, "
-                    "so their sum is not an accurate total; the twin's "
-                    "ledger has no overlap, which is a simplification. The "
-                    "SDK's PC Latency Stats work on any vendor's GPU; the "
-                    "low-latency mode is NVIDIA-only."
+                details=L(
+                    standard=(
+                        "NVIDIA: the SDK provides latency metrics broken down "
+                        "by pipeline stage, input, simulation, render "
+                        "submission, graphics driver, render queue and GPU "
+                        "render. They cover neither the mouse nor the display. "
+                        "The SDK guide warns that the marked regions overlap, "
+                        "so their sum is not an accurate total; the twin's "
+                        "ledger has no overlap, which is a simplification. The "
+                        "SDK's PC Latency Stats work on any vendor's GPU; the "
+                        "low-latency mode is NVIDIA-only."
+                    ),
+                    novice=(
+                        "A game that includes NVIDIA's Reflex software kit (the SDK) can "
+                        "report how long each step inside the PC took. NVIDIA lists the "
+                        "steps: input, simulation, render submission, graphics driver, "
+                        "render queue and GPU render. These figures cover neither the "
+                        "mouse nor the monitor, because software in the game cannot see "
+                        "those. The guide warns that the measured steps overlap in time, "
+                        "so adding them up does not give an accurate total. The twin's "
+                        "ledger has no overlap, which is a simplification. The latency "
+                        "statistics work on a graphics card from any maker. The "
+                        "low-latency mode itself works only on NVIDIA cards."
+                    ),
+                    expert=(
+                        "Per-stage PC latency from the SDK: input, simulation, render "
+                        "submission, driver, render queue, GPU render; neither mouse nor "
+                        "display. Marked regions overlap, so their sum is not an accurate "
+                        "total; the twin's ledger has no overlap. PC Latency Stats are "
+                        "vendor-neutral; the low-latency mode is NVIDIA-only."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="reflex-analyzer",
                 name="Reflex Analyzer",
                 summary="A monitor that times the click against the pixels.",
-                details=(
-                    "NVIDIA: built into compatible G-SYNC displays, it "
-                    "detects clicks from Reflex-compatible mice and "
-                    "measures the time for the resulting pixels to change "
-                    "on screen. This is the end-to-end figure the trace's "
-                    "ledger sums to."
+                details=L(
+                    standard=(
+                        "NVIDIA: built into compatible G-SYNC displays, it "
+                        "detects clicks from Reflex-compatible mice and "
+                        "measures the time for the resulting pixels to change "
+                        "on screen. This is the end-to-end figure the trace's "
+                        "ledger sums to."
+                    ),
+                    novice=(
+                        "Reflex Analyzer is a measuring tool built into some monitors. "
+                        "NVIDIA says it is found in compatible G-SYNC displays. It "
+                        "notices a click from a mouse that supports Reflex and measures "
+                        "how long it takes for the pixels on screen to change as a "
+                        "result. That is the whole journey from click to light, the same "
+                        "end-to-end figure that the trace's ledger adds up to."
+                    ),
+                    expert=(
+                        "NVIDIA: built into compatible G-SYNC displays, timing clicks "
+                        "from Reflex-compatible mice against the resulting pixel change. "
+                        "The end-to-end figure the ledger sums to."
+                    ),
                 ),
             ),
         ],
@@ -383,21 +636,47 @@ CATALOG: list[CatalogCategory] = [
                 id="with-upscaling",
                 name="Rendering fewer pixels",
                 summary="Shortens the GPU line itself.",
-                details=(
-                    "The 10 ms GPU line is the one Reflex cannot touch. "
-                    "Rendering at a lower resolution and upscaling, the "
-                    "subject of the NvidiaDLSS twin, shortens it and "
-                    "raises the frame rate, which also shortens the wait "
-                    "to be sampled. Generated frames are a different "
-                    "matter: they raise the displayed frame rate without "
-                    "sampling new input. NVIDIA's Streamline guide for "
-                    "DLSS Frame Generation says a Reflex integration is "
-                    "required, and the Reflex guide's table of supported "
-                    "configurations lists a latency reduction when "
-                    "GPU-bound with frame generation on or off, and none "
-                    "when CPU-bound. How much latency frame generation "
-                    "itself adds is the NvidiaDLSS twin's subject and was "
-                    "not researched for this one."
+                details=L(
+                    standard=(
+                        "The 10 ms GPU line is the one Reflex cannot touch. "
+                        "Rendering at a lower resolution and upscaling, the "
+                        "subject of the NvidiaDLSS twin, shortens it and "
+                        "raises the frame rate, which also shortens the wait "
+                        "to be sampled. Generated frames are a different "
+                        "matter: they raise the displayed frame rate without "
+                        "sampling new input. NVIDIA's Streamline guide for "
+                        "DLSS Frame Generation says a Reflex integration is "
+                        "required, and the Reflex guide's table of supported "
+                        "configurations lists a latency reduction when "
+                        "GPU-bound with frame generation on or off, and none "
+                        "when CPU-bound. How much latency frame generation "
+                        "itself adds is the NvidiaDLSS twin's subject and was "
+                        "not researched for this one."
+                    ),
+                    novice=(
+                        "The 10 milliseconds the graphics processor spends drawing is the "
+                        "one line Reflex cannot touch. Drawing the picture with fewer "
+                        "pixels and then enlarging it, called upscaling and covered in "
+                        "the NvidiaDLSS twin, does shorten that line. It raises the frame "
+                        "rate, which also shortens the wait before your click is read. "
+                        "Generated frames are a different matter. They are extra frames "
+                        "made up between real ones. They raise the frame rate you see, "
+                        "but no new input is read for them. NVIDIA's guide for DLSS Frame "
+                        "Generation says a game must include Reflex to use it. The Reflex "
+                        "guide's table lists a reduction in delay when the graphics "
+                        "processor is the limit, with frame generation on or off, and "
+                        "none when the main processor is the limit. How much delay frame "
+                        "generation itself adds is the NvidiaDLSS twin's subject and was "
+                        "not researched for this one."
+                    ),
+                    expert=(
+                        "The 10 ms GPU line is beyond Reflex; upscaling (the NvidiaDLSS "
+                        "twin) shortens it and the sampling wait. Generated frames raise "
+                        "displayed rate without sampling input. Streamline requires "
+                        "Reflex for DLSS Frame Generation; the Reflex guide lists a "
+                        "reduction when GPU-bound with FG on or off, none when CPU-bound. "
+                        "FG's own latency cost was not researched here."
+                    ),
                 ),
             ),
             CatalogOption(

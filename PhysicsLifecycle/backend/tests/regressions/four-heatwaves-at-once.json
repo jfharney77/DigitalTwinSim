@@ -1,0 +1,47 @@
+{
+  "property": "site-counts",
+  "reason": "four 45 C heatwaves on day 0 of a 100-site standard-temperature fleet each take int(sites x 0.3) sites dark (engine.py, sites_down += lost): sites_up is -20, coverage -20%, region_load['coverage'] 120",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "telecomblocks",
+      "sites": 100,
+      "deployMode": "blocks",
+      "extendedTemp": false,
+      "spareCapacity": true,
+      "remoteRemediation": true,
+      "subscribersPerSiteK": 20,
+      "batteryReplaceable": true,
+      "ramSocketed": true,
+      "chassisRecycled": true,
+      "portsModular": true,
+      "grid": "average",
+      "firstOwnerYears": 4,
+      "annualKwh": 60
+    },
+    "durationD": 30,
+    "events": [
+      {
+        "atD": 0,
+        "action": "heatwave",
+        "value": 45.0
+      },
+      {
+        "atD": 0,
+        "action": "heatwave",
+        "value": 45.0
+      },
+      {
+        "atD": 0,
+        "action": "heatwave",
+        "value": 45.0
+      },
+      {
+        "atD": 0,
+        "action": "heatwave",
+        "value": 45.0
+      }
+    ]
+  }
+}

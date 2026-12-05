@@ -25,6 +25,8 @@ lesson and are pinned in ``tests/test_anatomy.py``:
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, SourceLink, StageAnatomy, StageRegion, Stat
 
@@ -151,215 +153,519 @@ ANATOMY = StageAnatomy(
             id="runtime", kind="runtime",
             label="Omniverse runtime — Kit app or libraries reading the stage",
             x=2, y=2, w=96, h=7,
-            description=(
-                "What consumes the composed stage. Until 2025 this meant an "
-                "application built on Omniverse Kit, the SDK for full OpenUSD "
-                "applications with a viewport and a user interface, and Kit "
-                "remains NVIDIA's recommendation for building a new "
-                "application of that kind. In 2026 NVIDIA also publishes the "
-                "pieces separately as Omniverse libraries with C and Python "
-                "interfaces that run without a user interface: ovrtx (RTX "
-                "rendering and sensor simulation), ovphysx (PhysX-based "
-                "physics that reads USD directly), ovstage (a shared scene "
-                "data layer at run time), and others. NVIDIA's April 2026 "
-                "post describes ovrtx, ovphysx and ovstorage as early "
-                "access, with a production release planned for later in "
-                "2026. On 27 November 2026 that release had not appeared: "
-                "the newest GitHub releases were ovrtx 0.7.0, ovphysx 0.8.0 "
-                "and ovstorage 0.4.0, each still labelled pre-release or "
-                "preview. Either way the runtime reads the stage and has no "
-                "idea which file a value came from. That is the point of "
-                "drawing it above everything, connected only to the result."
+            description=L(
+                standard=(
+                    "What consumes the composed stage. Until 2025 this meant an "
+                    "application built on Omniverse Kit, the SDK for full OpenUSD "
+                    "applications with a viewport and a user interface, and Kit "
+                    "remains NVIDIA's recommendation for building a new "
+                    "application of that kind. In 2026 NVIDIA also publishes the "
+                    "pieces separately as Omniverse libraries with C and Python "
+                    "interfaces that run without a user interface: ovrtx (RTX "
+                    "rendering and sensor simulation), ovphysx (PhysX-based "
+                    "physics that reads USD directly), ovstage (a shared scene "
+                    "data layer at run time), and others. NVIDIA's April 2026 "
+                    "post describes ovrtx, ovphysx and ovstorage as early "
+                    "access, with a production release planned for later in "
+                    "2026. On 27 November 2026 that release had not appeared: "
+                    "the newest GitHub releases were ovrtx 0.7.0, ovphysx 0.8.0 "
+                    "and ovstorage 0.4.0, each still labelled pre-release or "
+                    "preview. Either way the runtime reads the stage and has no "
+                    "idea which file a value came from. That is the point of "
+                    "drawing it above everything, connected only to the result."
+                ),
+                novice=(
+                    "This is the software that uses the finished scene. Until "
+                    "2025 that meant a program built on Omniverse Kit, NVIDIA's "
+                    "toolkit for complete OpenUSD programs with a 3D view and "
+                    "windows and buttons. Kit is still what NVIDIA recommends for "
+                    "building a new program of that sort. In 2026 NVIDIA also "
+                    "offers the parts separately, as Omniverse libraries that "
+                    "other programs can call from the C and Python languages and "
+                    "that run with no screen at all. There is ovrtx, for "
+                    "realistic images and imitation sensors. There is ovphysx, "
+                    "for physics read straight from OpenUSD. There is ovstage, a "
+                    "shared copy of the scene held while programs are running. "
+                    "And there are others. NVIDIA's April 2026 post describes "
+                    "ovrtx, ovphysx and ovstorage as early access, with a "
+                    "finished release planned for later in 2026. On 27 November "
+                    "2026 that release had not appeared. The newest versions on "
+                    "GitHub were ovrtx 0.7.0, ovphysx 0.8.0 and ovstorage 0.4.0, "
+                    "each still labelled pre-release or preview. Whichever is "
+                    "used, this software reads the finished scene and has no idea "
+                    "which file any value came from. That is why it is drawn "
+                    "above everything else and joined only to the result."
+                ),
+                expert=(
+                    "The consumer of the composed stage. Kit remains NVIDIA's "
+                    "recommendation for a new full application; in 2026 the "
+                    "pieces are also published as headless libraries with C and "
+                    "Python interfaces: ovrtx, ovphysx, ovstage and others. Early "
+                    "access per NVIDIA's April 2026 post, production planned for "
+                    "later in 2026; on 27 November 2026 still pre-release or "
+                    "preview (ovrtx 0.7.0, ovphysx 0.8.0, ovstorage 0.4.0). The "
+                    "runtime reads the stage and cannot tell which file a value "
+                    "came from."
+                ),
             ),
         ),
         StageRegion(
             id="tool-review", kind="tool", label="Reviewer",
             x=TOOL_X, y=ROW_Y["review"], w=TOOL_W, h=ROW_H,
-            description=(
-                "A person checking the cell in a review application. The "
-                "reviewer owns one file, review.usda, and writes nothing "
-                "else. In a pipeline built on a shared scene file a reviewer "
-                "either sends comments for someone else to apply or edits "
-                "the file directly. Here the reviewer's change is a file of "
-                "its own, which can be read, compared, switched off or "
-                "deleted without touching the work it comments on."
+            description=L(
+                standard=(
+                    "A person checking the cell in a review application. The "
+                    "reviewer owns one file, review.usda, and writes nothing "
+                    "else. In a pipeline built on a shared scene file a reviewer "
+                    "either sends comments for someone else to apply or edits "
+                    "the file directly. Here the reviewer's change is a file of "
+                    "its own, which can be read, compared, switched off or "
+                    "deleted without touching the work it comments on."
+                ),
+                novice=(
+                    "A person checking the robot cell in a program made for "
+                    "reviewing. The reviewer owns one file, review.usda, and "
+                    "writes to nothing else. Where a whole scene is kept in one "
+                    "shared file, a reviewer has two choices: send notes for "
+                    "someone else to act on, or change the shared file directly. "
+                    "Here the reviewer's change is a separate file. It can be "
+                    "read, compared with other versions, switched off, or "
+                    "deleted, all without touching the work it comments on."
+                ),
+                expert=(
+                    "The reviewer owns review.usda and writes nothing else. The "
+                    "change is a file of its own: readable, comparable, mutable "
+                    "or deletable without touching the work it comments on."
+                ),
             ),
         ),
         StageRegion(
             id="tool-sim", kind="tool", label="Simulation tool",
             x=TOOL_X, y=ROW_Y["sim"], w=TOOL_W, h=ROW_H,
-            description=(
-                "The tool that sets the scene up for physics: which bodies "
-                "are rigid, how fast things may move, how finely time is "
-                "stepped. It owns sim.usda. It reads the robot and the "
-                "layout through the composed stage and writes only its own "
-                "layer, so a simulation engineer never needs write access to "
-                "the CAD export or the layout."
+            description=L(
+                standard=(
+                    "The tool that sets the scene up for physics: which bodies "
+                    "are rigid, how fast things may move, how finely time is "
+                    "stepped. It owns sim.usda. It reads the robot and the "
+                    "layout through the composed stage and writes only its own "
+                    "layer, so a simulation engineer never needs write access to "
+                    "the CAD export or the layout."
+                ),
+                novice=(
+                    "The program that prepares the scene for physics. It decides "
+                    "which objects are solid bodies, how fast things are allowed "
+                    "to move, and how small the steps of time are in the "
+                    "calculation. It owns the file sim.usda. It sees the robot "
+                    "and the layout by reading the finished scene, and it writes "
+                    "only to its own file. So a simulation engineer never needs "
+                    "permission to change the robot's design file or the layout "
+                    "file."
+                ),
+                expert=(
+                    "The simulation tool: rigid bodies, speed limits, time step. "
+                    "Owns sim.usda, reads robot and layout through the composed "
+                    "stage and writes only its own layer, so it needs no write "
+                    "access to the CAD export or layout."
+                ),
             ),
         ),
         StageRegion(
             id="tool-layout", kind="tool", label="Layout tool",
             x=TOOL_X, y=ROW_Y["layout"], w=TOOL_W, h=ROW_H,
-            description=(
-                "The tool that arranges the cell: where the robot stands, "
-                "how long the conveyor is. It owns layout.usda and, in this "
-                "twin's telling, the root layer cell.usda as well. The root "
-                "layer's sublayer list is the one piece of shared structure "
-                "on the stage, and whoever owns it decides which files have "
-                "a say and in what order. That assignment is this twin's "
-                "reading of a sensible workflow, not something OpenUSD "
-                "requires."
+            description=L(
+                standard=(
+                    "The tool that arranges the cell: where the robot stands, "
+                    "how long the conveyor is. It owns layout.usda and, in this "
+                    "twin's telling, the root layer cell.usda as well. The root "
+                    "layer's sublayer list is the one piece of shared structure "
+                    "on the stage, and whoever owns it decides which files have "
+                    "a say and in what order. That assignment is this twin's "
+                    "reading of a sensible workflow, not something OpenUSD "
+                    "requires."
+                ),
+                novice=(
+                    "The program that arranges the cell: where the robot stands, "
+                    "how long the conveyor belt is. It owns the file layout.usda. "
+                    "In this twin's telling it also owns the root file, "
+                    "cell.usda. The root file holds the list of the other files, "
+                    "and that list is the one thing in the scene that everyone "
+                    "shares. Whoever owns it decides which files get a say, and "
+                    "in what order. Giving it to the layout tool is this twin's "
+                    "idea of a sensible way to work. OpenUSD does not require it."
+                ),
+                expert=(
+                    "The layout tool: owns layout.usda and, in this twin's "
+                    "telling, the root layer cell.usda, whose sublayer list is "
+                    "the one shared structure and decides which files have a say "
+                    "and in what order. The assignment is the twin's reading, not "
+                    "an OpenUSD requirement."
+                ),
             ),
         ),
         StageRegion(
             id="tool-cad", kind="tool", label="CAD tool",
             x=TOOL_X, y=ROW_Y["asset"], w=TOOL_W, h=ROW_H,
-            description=(
-                "Computer-aided design software holding the robot's "
-                "engineering model. It exports the robot to USD, and that "
-                "export is a conversion out of the tool's native format. The "
-                "twin counts it as an export and does not pretend it is "
-                "free: geometry is tessellated and not every CAD feature "
-                "has a USD equivalent. What OpenUSD removes is the "
-                "conversions after that point, between the tools that "
-                "consume the scene. NVIDIA says many of its own "
-                "connectors are now in maintenance mode, and recommends "
-                "the native USD support that application publishers ship."
+            description=L(
+                standard=(
+                    "Computer-aided design software holding the robot's "
+                    "engineering model. It exports the robot to USD, and that "
+                    "export is a conversion out of the tool's native format. The "
+                    "twin counts it as an export and does not pretend it is "
+                    "free: geometry is tessellated and not every CAD feature "
+                    "has a USD equivalent. What OpenUSD removes is the "
+                    "conversions after that point, between the tools that "
+                    "consume the scene. NVIDIA says many of its own "
+                    "connectors are now in maintenance mode, and recommends "
+                    "the native USD support that application publishers ship."
+                ),
+                novice=(
+                    "Computer-aided design software, CAD for short, which holds "
+                    "the robot's engineering model. It saves the robot out as an "
+                    "OpenUSD file. That is a conversion from the program's own "
+                    "way of storing things. The twin counts it as one export and "
+                    "does not pretend it costs nothing. Smooth surfaces are "
+                    "turned into small flat pieces, and not every feature of an "
+                    "engineering model has an equivalent in OpenUSD. What OpenUSD "
+                    "takes away is the conversions that would come after this, "
+                    "between the programs that use the scene. NVIDIA says many of "
+                    "the add-ons it wrote for other companies' programs are now "
+                    "only being maintained. It recommends the OpenUSD support "
+                    "that the makers of those programs provide themselves."
+                ),
+                expert=(
+                    "CAD holding the robot's engineering model. Its USD export is "
+                    "a conversion and is counted: geometry is tessellated and not "
+                    "every CAD feature has a USD equivalent. What OpenUSD removes "
+                    "is the conversions downstream. NVIDIA says many of its "
+                    "connectors are in maintenance mode and recommends "
+                    "publishers' native USD support."
+                ),
             ),
         ),
         StageRegion(
             id="layer-root", kind="rootlayer", label="cell.usda — root layer",
             x=ROOT_X, y=ROW_Y["review"], w=ROOT_W,
             h=ROW_Y["layout"] + ROW_H - ROW_Y["review"],
-            description=(
-                "The file a tool opens to get the stage. It defines the cell "
-                "and carries the sublayer list: the ordered names of the "
-                "files stacked beneath it, earlier meaning stronger. The "
-                "root layer and its sublayers together form one layer stack, "
-                "and every opinion in that stack counts as local, the "
-                "strongest class. Opinions written in the root layer itself "
-                "would beat every sublayer; this one holds none, which is "
-                "common practice. It is drawn as a strip spanning exactly "
-                "the three sublayers and stopping short of the asset, "
-                "because the asset is not on its list, and it sits between "
-                "the sublayers and the composition step because it is the "
-                "file composition opens first."
+            description=L(
+                standard=(
+                    "The file a tool opens to get the stage. It defines the cell "
+                    "and carries the sublayer list: the ordered names of the "
+                    "files stacked beneath it, earlier meaning stronger. The "
+                    "root layer and its sublayers together form one layer stack, "
+                    "and every opinion in that stack counts as local, the "
+                    "strongest class. Opinions written in the root layer itself "
+                    "would beat every sublayer; this one holds none, which is "
+                    "common practice. It is drawn as a strip spanning exactly "
+                    "the three sublayers and stopping short of the asset, "
+                    "because the asset is not on its list, and it sits between "
+                    "the sublayers and the composition step because it is the "
+                    "file composition opens first."
+                ),
+                novice=(
+                    "The file a program opens to get the whole scene. It says "
+                    "that the cell exists, and it holds the list of the files "
+                    "stacked beneath it. The earlier a file is in that list, the "
+                    "stronger it is. The root file and the files on its list "
+                    "together make up one stack. Every value stated anywhere in "
+                    "that stack counts as local, which is the strongest class. A "
+                    "value written in the root file itself would beat every file "
+                    "below it. This root file holds no such values, which is the "
+                    "usual practice. On the map it is drawn as a strip that spans "
+                    "exactly the three files on its list and stops short of the "
+                    "robot's file, because the robot's file is not on the list. "
+                    "It sits between those files and the combining step because "
+                    "it is the file that step opens first."
+                ),
+                expert=(
+                    "The root layer: defines the cell and carries the sublayer "
+                    "list, earlier being stronger. Root and sublayers form one "
+                    "layer stack whose opinions are all local. It holds no "
+                    "opinions of its own, as is common. Drawn spanning the three "
+                    "sublayers and stopping short of the asset, which is not on "
+                    "its list; composition opens it first."
+                ),
             ),
         ),
         StageRegion(
             id="layer-review", kind="sublayer", label="review.usda — override",
             x=LAYER_X, y=ROW_Y["review"], w=LAYER_W, h=ROW_H,
-            description=(
-                "The reviewer's layer: one opinion, the robot's speed limit "
-                "at 0.5 metres per second, written as an 'over', a spec "
-                "that defines nothing new and only overrides. Listed first, "
-                "it is the strongest sublayer. It can be muted, which leaves "
-                "it on disk and listed while the stage composes as if it "
-                "were absent. OpenUSD's documentation says muted layers "
-                "'do not participate in value resolution or composition'. "
-                "In OpenUSD the mute is not saved in any file. Omniverse "
-                "Kit can be set to save it in the root layer's custom data "
-                "(its 'global' muteness scope), which would make muting an "
-                "edit to cell.usda; the trace models the unsaved kind."
+            description=L(
+                standard=(
+                    "The reviewer's layer: one opinion, the robot's speed limit "
+                    "at 0.5 metres per second, written as an 'over', a spec "
+                    "that defines nothing new and only overrides. Listed first, "
+                    "it is the strongest sublayer. It can be muted, which leaves "
+                    "it on disk and listed while the stage composes as if it "
+                    "were absent. OpenUSD's documentation says muted layers "
+                    "'do not participate in value resolution or composition'. "
+                    "In OpenUSD the mute is not saved in any file. Omniverse "
+                    "Kit can be set to save it in the root layer's custom data "
+                    "(its 'global' muteness scope), which would make muting an "
+                    "edit to cell.usda; the trace models the unsaved kind."
+                ),
+                novice=(
+                    "The reviewer's file. It holds a single value: the robot's "
+                    "speed limit, set at 0.5 metres per second. It is written as "
+                    "an 'over', a kind of entry that creates nothing new and only "
+                    "overrides something that already exists. Because it is first "
+                    "in the list, it is the strongest of the stacked files. It "
+                    "can be muted. Muting leaves the file where it is and still "
+                    "on the list, while the scene is put together as if the file "
+                    "were absent. OpenUSD's documentation says muted layers 'do "
+                    "not participate in value resolution or composition'. In "
+                    "OpenUSD itself, the fact that a file is muted is not saved "
+                    "in any file. Omniverse Kit can be set to save it inside the "
+                    "root file, in what it calls its 'global' scope, and that "
+                    "would make muting a change to cell.usda. The trace models "
+                    "the kind that is not saved."
+                ),
+                expert=(
+                    "The review layer: one opinion, the speed limit at 0.5 m/s, "
+                    "authored as an 'over'. Listed first, so the strongest "
+                    "sublayer. Mutable: muted layers 'do not participate in value "
+                    "resolution or composition'. OpenUSD saves the mute nowhere; "
+                    "Kit's 'global' muteness scope saves it in the root layer's "
+                    "custom data, which would edit cell.usda. The trace models "
+                    "the unsaved kind."
+                ),
             ),
         ),
         StageRegion(
             id="layer-sim", kind="sublayer", label="sim.usda — simulation set-up",
             x=LAYER_X, y=ROW_Y["sim"], w=LAYER_W, h=ROW_H,
-            description=(
-                "The simulation tool's layer: a speed limit of 1.5 metres "
-                "per second on the robot, a slower belt on the conveyor, and "
-                "a physics scene. It is stronger than the layout layer and "
-                "weaker than the review layer, by position in the list and "
-                "for no other reason. While the review layer is on the "
-                "stage, this layer's speed limit is shadowed: still in the "
-                "file, not the value anyone reads."
+            description=L(
+                standard=(
+                    "The simulation tool's layer: a speed limit of 1.5 metres "
+                    "per second on the robot, a slower belt on the conveyor, and "
+                    "a physics scene. It is stronger than the layout layer and "
+                    "weaker than the review layer, by position in the list and "
+                    "for no other reason. While the review layer is on the "
+                    "stage, this layer's speed limit is shadowed: still in the "
+                    "file, not the value anyone reads."
+                ),
+                novice=(
+                    "The simulation program's file. It holds a speed limit of 1.5 "
+                    "metres per second for the robot, a slower setting for the "
+                    "conveyor belt, and the set-up for the physics. It is "
+                    "stronger than the layout file and weaker than the reviewer's "
+                    "file. The only reason is its place in the list. While the "
+                    "reviewer's file is part of the scene, this file's speed "
+                    "limit is hidden behind it. It is still in the file. It is "
+                    "just not the value anyone reads."
+                ),
+                expert=(
+                    "The simulation layer: 1.5 m/s on the robot, a slower belt, a "
+                    "physics scene. Stronger than layout and weaker than review "
+                    "by list position alone. While the review layer is present "
+                    "its speed limit is shadowed: in the file, not read."
+                ),
             ),
         ),
         StageRegion(
             id="layer-layout", kind="sublayer", label="layout.usda — layout",
             x=LAYER_X, y=ROW_Y["layout"], w=LAYER_W, h=ROW_H,
-            description=(
-                "The layout tool's layer and the weakest sublayer. It "
-                "places the robot by reference, a pointer to the robot prim "
-                "in robot.usd, and gives it a position in the cell. It also "
-                "defines the conveyor. The reference is the dashed line "
-                "running down to the asset: the robot is composed in from "
-                "that file each time the stage is read, never copied into "
-                "this one."
+            description=L(
+                standard=(
+                    "The layout tool's layer and the weakest sublayer. It "
+                    "places the robot by reference, a pointer to the robot prim "
+                    "in robot.usd, and gives it a position in the cell. It also "
+                    "defines the conveyor. The reference is the dashed line "
+                    "running down to the asset: the robot is composed in from "
+                    "that file each time the stage is read, never copied into "
+                    "this one."
+                ),
+                novice=(
+                    "The layout program's file, and the weakest of the stacked "
+                    "files. It puts the robot into the cell by reference. That "
+                    "means it holds a pointer to the robot in the file robot.usd, "
+                    "together with the robot's position in the cell. It also "
+                    "defines the conveyor belt. The reference is the dashed line "
+                    "that runs down to the robot's file. Each time the scene is "
+                    "read, the robot is brought in from that file. It is never "
+                    "copied into this one."
+                ),
+                expert=(
+                    "The layout layer, the weakest sublayer: places the robot by "
+                    "reference to the robot prim in robot.usd with a position, "
+                    "and defines the conveyor. The dashed line is the reference: "
+                    "composed in on each read, never copied."
+                ),
             ),
         ),
         StageRegion(
             id="layer-asset", kind="asset", label="robot.usd — referenced asset",
             x=LAYER_X, y=ROW_Y["asset"], w=LAYER_W, h=ROW_H,
-            description=(
-                "The CAD export: the robot, its rated speed, its mass, and "
-                "its gripper. It is not a sublayer. The layout layer "
-                "references it, and opinions that arrive across a reference "
-                "are weaker than every local opinion, which is why any "
-                "sublayer can override the asset and the asset cannot "
-                "override them. Its own paths are translated on the way in: "
-                "the gripper it calls /Robot/Gripper appears on the stage "
-                "as /Cell/Robot/Gripper. The same file could be referenced "
-                "by a hundred cells and would still be one file."
+            description=L(
+                standard=(
+                    "The CAD export: the robot, its rated speed, its mass, and "
+                    "its gripper. It is not a sublayer. The layout layer "
+                    "references it, and opinions that arrive across a reference "
+                    "are weaker than every local opinion, which is why any "
+                    "sublayer can override the asset and the asset cannot "
+                    "override them. Its own paths are translated on the way in: "
+                    "the gripper it calls /Robot/Gripper appears on the stage "
+                    "as /Cell/Robot/Gripper. The same file could be referenced "
+                    "by a hundred cells and would still be one file."
+                ),
+                novice=(
+                    "The file saved out of the engineering design program. It "
+                    "holds the robot, the speed it is rated for, its mass, and "
+                    "its gripper. It is not one of the stacked files. The layout "
+                    "file points to it with a reference. Values that arrive "
+                    "through a reference are weaker than every value stated in "
+                    "the stack. That is why any stacked file can override this "
+                    "one, and this one cannot override them. Its addresses are "
+                    "changed on the way in. The gripper that this file calls "
+                    "/Robot/Gripper appears in the scene as /Cell/Robot/Gripper. "
+                    "A hundred cells could all point to this same file, and it "
+                    "would still be one file."
+                ),
+                expert=(
+                    "The CAD export: robot, rated speed, mass, gripper. Not a "
+                    "sublayer; referenced by the layout layer, so its opinions "
+                    "are weaker than every local one. Paths translate on the way "
+                    "in (/Robot/Gripper becomes /Cell/Robot/Gripper). Referenced "
+                    "by a hundred cells it is still one file."
+                ),
             ),
         ),
         StageRegion(
             id="resolver", kind="resolver", label="Composition",
             x=RESOLVER_X, y=BODY_Y, w=RESOLVER_W, h=BODY_H,
-            description=(
-                "The step that turns files into a scene. For each prim it "
-                "builds the ordered list of places an opinion could live, "
-                "strongest first, and for each attribute it takes the first "
-                "opinion it finds. OpenUSD's ordering rule is known as "
-                "LIVERPS: Local, Inherits, Variant sets, rElocates, "
-                "References, Payloads, Specializes. That is the spelling "
-                "in the OpenUSD glossary and the AOUSD Core Specification; "
-                "material written before relocates existed says LIVRPS. "
-                "This twin's engine implements "
-                "the L and the R, which is all this stage uses, and names "
-                "what it leaves out. Composition is where the cost of the "
-                "idea is paid: no file holds the answer, so every read "
-                "goes through here."
+            description=L(
+                standard=(
+                    "The step that turns files into a scene. For each prim it "
+                    "builds the ordered list of places an opinion could live, "
+                    "strongest first, and for each attribute it takes the first "
+                    "opinion it finds. OpenUSD's ordering rule is known as "
+                    "LIVERPS: Local, Inherits, Variant sets, rElocates, "
+                    "References, Payloads, Specializes. That is the spelling "
+                    "in the OpenUSD glossary and the AOUSD Core Specification; "
+                    "material written before relocates existed says LIVRPS. "
+                    "This twin's engine implements "
+                    "the L and the R, which is all this stage uses, and names "
+                    "what it leaves out. Composition is where the cost of the "
+                    "idea is paid: no file holds the answer, so every read "
+                    "goes through here."
+                ),
+                novice=(
+                    "The step that turns files into a scene. For each object, it "
+                    "makes a list of every place a value for it might be stated, "
+                    "strongest first. For each property of that object, it takes "
+                    "the first value it finds. OpenUSD's rule for the order is "
+                    "remembered by the word LIVERPS, which stands for Local, "
+                    "Inherits, Variant sets, rElocates, References, Payloads, "
+                    "Specializes. That is how the OpenUSD glossary and the "
+                    "written AOUSD standard spell it. Material written before "
+                    "relocates existed says LIVRPS. This twin's engine carries "
+                    "out the L and the R, which is all this scene uses, and it "
+                    "names what it leaves out. This step is also where the price "
+                    "of the whole idea is paid. No file holds the answer, so "
+                    "every question about the scene has to go through here."
+                ),
+                expert=(
+                    "Composition: per prim, the ordered list of opinion sites, "
+                    "strongest first; per attribute, the first opinion found. "
+                    "Order is LIVERPS (Local, Inherits, Variant sets, rElocates, "
+                    "References, Payloads, Specializes) per the OpenUSD glossary "
+                    "and the AOUSD Core Specification; older material says "
+                    "LIVRPS. The engine implements L and R, all this stage uses. "
+                    "No file holds the answer, so every read goes through here."
+                ),
             ),
         ),
         StageRegion(
             id="stage", kind="stage", label="The composed stage",
             x=STAGE_X, y=BODY_Y, w=STAGE_W, h=BODY_H,
-            description=(
-                "The scene as every tool and every runtime sees it: one "
-                "robot at one position with one speed limit. It is computed "
-                "from the layers and stored in none of them. It is drawn "
-                "spanning every layer because it is the only thing here "
-                "that belongs to all of them and to no one author. A stage "
-                "can be written out as a single flattened file, and doing "
-                "so throws away exactly what this twin is about: which "
-                "author said what, and the ability to take one author's "
-                "say away. DellPowerScale and DellPowerScaleAzure in this "
-                "repository draw one namespace over many nodes; this is "
-                "one scene over many files, by the same kind of "
-                "indirection."
+            description=L(
+                standard=(
+                    "The scene as every tool and every runtime sees it: one "
+                    "robot at one position with one speed limit. It is computed "
+                    "from the layers and stored in none of them. It is drawn "
+                    "spanning every layer because it is the only thing here "
+                    "that belongs to all of them and to no one author. A stage "
+                    "can be written out as a single flattened file, and doing "
+                    "so throws away exactly what this twin is about: which "
+                    "author said what, and the ability to take one author's "
+                    "say away. DellPowerScale and DellPowerScaleAzure in this "
+                    "repository draw one namespace over many nodes; this is "
+                    "one scene over many files, by the same kind of "
+                    "indirection."
+                ),
+                novice=(
+                    "The scene as every program sees it: one robot, in one "
+                    "position, with one speed limit. It is worked out from the "
+                    "files and is not stored in any of them. It is drawn "
+                    "stretching across every file because it is the only thing "
+                    "here that belongs to all of them and to no single author. A "
+                    "scene can be saved out as one merged file, which is called "
+                    "flattening. Doing that throws away exactly what this twin is "
+                    "about: the record of which author said what, and the ability "
+                    "to take one author's say away again. DellPowerScale and "
+                    "DellPowerScaleAzure in this repository draw one set of "
+                    "folders spread over many machines. This is one scene spread "
+                    "over many files, made by the same kind of indirection."
+                ),
+                expert=(
+                    "The composed stage: one robot, one position, one speed "
+                    "limit, computed from the layers and stored in none. "
+                    "Flattening to a single file discards authorship and the "
+                    "ability to remove one author's say. Compare DellPowerScale "
+                    "and DellPowerScaleAzure: one namespace over many nodes, by "
+                    "the same kind of indirection."
+                ),
             ),
         ),
         StageRegion(
             id="storage", kind="storage",
             label="Storage — the layer files, wherever they already live",
             x=2, y=58, w=96, h=6,
-            description=(
-                "Layers are ordinary files and composition does not care "
-                "where they are kept. Omniverse's original answer was "
-                "Nucleus, a server that stores USD files and tells "
-                "connected applications when one changes. Nucleus "
-                "Workstation, the single-user edition, was deprecated with "
-                "the Omniverse Launcher on October 1, 2025; Enterprise "
-                "Nucleus Server remains available from NVIDIA's NGC "
-                "catalog, and live synchronization between applications "
-                "still runs through it. In 2026 NVIDIA added ovstorage, a "
-                "library (still a pre-1.0 preview in November 2026) that "
-                "reads and writes layers in existing stores such as S3 or "
-                "Azure object storage and, by NVIDIA's description, "
-                "connects product-data systems, so the files need not be "
-                "moved to be composed."
+            description=L(
+                standard=(
+                    "Layers are ordinary files and composition does not care where "
+                    "they are kept. Omniverse's original answer was Nucleus, "
+                    + term(
+                        "Nucleus",
+                        "a server that stores USD files and tells connected "
+                        "applications when one changes"
+                    )
+                    + ". Nucleus Workstation, the single-user edition, was "
+                    "deprecated with the Omniverse Launcher on October 1, 2025; "
+                    "Enterprise Nucleus Server remains available from NVIDIA's NGC "
+                    "catalog, and live synchronization between applications still "
+                    "runs through it. In 2026 NVIDIA added ovstorage, a library "
+                    "(still a pre-1.0 preview in November 2026) that reads and "
+                    "writes layers in existing stores such as S3 or Azure object "
+                    "storage and, by NVIDIA's description, connects product-data "
+                    "systems, so the files need not be moved to be composed."
+                ),
+                novice=(
+                    "Layers are ordinary files, and it makes no difference to "
+                    "combining them where they are kept. Omniverse's first answer "
+                    "to where was Nucleus, a server that stores OpenUSD files and "
+                    "tells connected programs when one of them changes. The "
+                    "single-user edition, Nucleus Workstation, was retired along "
+                    "with the Omniverse Launcher on October 1, 2025. Enterprise "
+                    "Nucleus Server is still available from NVIDIA's NGC "
+                    "catalogue, and live sharing of changes between programs "
+                    "still runs through it. In 2026 NVIDIA added ovstorage. It is "
+                    "a library, still a preview short of version 1.0 in November "
+                    "2026, that reads and writes layers in storage a company "
+                    "already has, such as S3 or Azure object storage. By NVIDIA's "
+                    "description it also connects to the systems companies use to "
+                    "manage product data. So the files do not have to be moved "
+                    "before they can be combined."
+                ),
+                expert=(
+                    "Layers are ordinary files and composition is indifferent to "
+                    "where they live. Nucleus stores USD and notifies on change; "
+                    "Nucleus Workstation was deprecated with the Launcher on "
+                    "October 1, 2025, while Enterprise Nucleus Server remains on "
+                    "NGC and carries live sync. ovstorage (2026, pre-1.0 preview "
+                    "in November 2026) reads and writes layers in existing stores "
+                    "such as S3 or Azure and, per NVIDIA, connects product-data "
+                    "systems, so files need not move."
+                ),
             ),
         ),
     ],

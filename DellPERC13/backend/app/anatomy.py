@@ -39,16 +39,38 @@ def _drive(n: int, y: float) -> ControllerRegion:
     return ControllerRegion(
         id=f"drive-{n}", kind="drive", label=f"NVMe drive {n}", zone="drives",
         x=78, y=y, w=20, h=10,
-        description=(
-            "One of the array's NVMe solid-state drives. The map draws four "
-            "of the sixteen NVMe drives Dell lists per H975i, enough for the "
-            "RAID 5 group in the trace. The H975i is NVMe-only in Dell's "
-            "guide (PCIe Gen 3, 4 and 5 drives, at most two lanes each); "
-            "SAS and SATA drives belong to other PERC models. A write "
-            "counts as on the drives in the twin's ledger only when its "
-            "whole stripe, data and parity, has been written. The drives "
-            "take their power from the server, so in a power cut they stop "
-            "with it, wherever the flush had got to."
+        description=L(
+            standard=(
+                "One of the array's NVMe solid-state drives. The map draws four "
+                "of the sixteen NVMe drives Dell lists per H975i, enough for the "
+                "RAID 5 group in the trace. The H975i is NVMe-only in Dell's "
+                "guide (PCIe Gen 3, 4 and 5 drives, at most two lanes each); "
+                "SAS and SATA drives belong to other PERC models. A write "
+                "counts as on the drives in the twin's ledger only when its "
+                "whole stripe, data and parity, has been written. The drives "
+                "take their power from the server, so in a power cut they stop "
+                "with it, wherever the flush had got to."
+            ),
+            novice=(
+                "One of the solid-state drives where the data finally lives. NVMe "
+                "is the fast, modern way such a drive connects. Dell lists up to "
+                "sixteen NVMe drives for each H975i; the map draws four, which is "
+                "enough for the RAID 5 group in the story. In Dell's guide the "
+                "H975i works only with NVMe drives (PCIe generations 3, 4 and 5, "
+                "at most two lanes each). Older SAS and SATA drives belong to "
+                "other PERC models. The twin only counts a write as 'on the "
+                "drives' when its whole row has been written: the data and the "
+                "check information, called parity, that goes with it. The drives "
+                "get their electricity from the server. So in a power cut they "
+                "stop when the server stops, however far the writing had got."
+            ),
+            expert=(
+                "Four of the sixteen NVMe drives Dell lists per H975i, enough for "
+                "the trace's RAID 5 group. NVMe only (Gen 3 to 5, two lanes "
+                "maximum). The ledger counts a write as on the drives only when "
+                "the full stripe, data and parity, is written. Server-powered, so "
+                "they stop at the cut."
+            ),
         ),
     )
 
@@ -159,153 +181,351 @@ ANATOMY = ControllerAnatomy(
         ControllerRegion(
             id="idrac", kind="management", label="iDRAC", zone="server",
             x=2, y=4, w=14, h=9,
-            description=(
-                "The server's management controller (iDRAC, the integrated "
-                "Dell Remote Access Controller). It does not sit in the "
-                "data path; it watches. Dell's guide says the energy pack's "
-                "status is reported in iDRAC as charging, degraded or "
-                "ready, with alerts such as energy pack failed and write "
-                "policy changed to write-through, and advises waiting for "
-                "ready before production load. It is drawn outside the "
-                "controller's outline because it shares the server's fate "
-                "in a power cut: the report of the pack's health is not "
-                "part of what keeps the promise. This repo's DellIDRAC "
-                "twin follows its own bring-up."
+            description=L(
+                standard=(
+                    "The server's management controller (iDRAC, the integrated "
+                    "Dell Remote Access Controller). It does not sit in the "
+                    "data path; it watches. Dell's guide says the energy pack's "
+                    "status is reported in iDRAC as charging, degraded or "
+                    "ready, with alerts such as energy pack failed and write "
+                    "policy changed to write-through, and advises waiting for "
+                    "ready before production load. It is drawn outside the "
+                    "controller's outline because it shares the server's fate "
+                    "in a power cut: the report of the pack's health is not "
+                    "part of what keeps the promise. This repo's DellIDRAC "
+                    "twin follows its own bring-up."
+                ),
+                novice=(
+                    "iDRAC (the integrated Dell Remote Access Controller) is a small "
+                    "management computer built into the server. Data does not pass "
+                    "through it. Its job is to watch. Dell's guide says it reports "
+                    "the energy pack's condition as charging, degraded or ready. It "
+                    "raises warnings such as energy pack failed and write policy "
+                    "changed to write-through, and Dell advises waiting for ready "
+                    "before putting real work on the server. It is drawn outside the "
+                    "controller's outline because it loses power along with the rest "
+                    "of the server in a power cut. Reporting on the pack's health is "
+                    "useful, but it is not part of what keeps the data safe. This "
+                    "repo's DellIDRAC twin follows how iDRAC itself starts up."
+                ),
+                expert=(
+                    "The management controller: out of the data path. Reports pack "
+                    "status (charging, degraded, ready) and alerts such as energy "
+                    "pack failed and write policy changed to write-through. Drawn "
+                    "outside the outline because it shares the server's fate in a "
+                    "cut. See the DellIDRAC twin."
+                ),
             ),
         ),
         ControllerRegion(
             id="host", kind="host", label="Host server", zone="server",
             x=2, y=17, w=14, h=22,
-            description=(
-                "The server's processors and operating system, where "
-                "writes come from: a PowerEdge R770 in the trace, one of "
-                "the 17th-generation servers Dell lists for this "
-                "controller (this repo's DellPowerEdgeR770 twin follows "
-                "its power-on). The host sees a virtual disk, not drives. "
-                "What it relies on is the acknowledgement: once the "
-                "controller says a write is complete, a database above it "
-                "may tell a customer the transaction is done. A write "
-                "that was never acknowledged is different. The host knows "
-                "it did not finish and will retry it or report an error, "
-                "so losing one breaks no promise."
+            description=L(
+                standard=(
+                    "The server's processors and operating system, where "
+                    "writes come from: a PowerEdge R770 in the trace, one of "
+                    "the 17th-generation servers Dell lists for this "
+                    "controller (this repo's DellPowerEdgeR770 twin follows "
+                    "its power-on). The host sees a virtual disk, not drives. "
+                    "What it relies on is the acknowledgement: once the "
+                    "controller says a write is complete, a database above it "
+                    "may tell a customer the transaction is done. A write "
+                    "that was never acknowledged is different. The host knows "
+                    "it did not finish and will retry it or report an error, "
+                    "so losing one breaks no promise."
+                ),
+                novice=(
+                    "This is the server itself: its processors and its operating "
+                    "system, where the data to be saved comes from. In the story it "
+                    "is a PowerEdge R770, one of the 17th-generation servers Dell "
+                    "lists for this controller (this repo's DellPowerEdgeR770 twin "
+                    "follows how it powers on). The server does not see the "
+                    "individual drives. It sees one virtual disk that the controller "
+                    "presents. What it depends on is the controller's answer. Once "
+                    "the controller says a write is complete, a database running on "
+                    "the server may tell a customer their transaction is done. A "
+                    "write that never got that answer is a different matter. The "
+                    "server knows it did not finish, and will try again or report an "
+                    "error. Losing one of those breaks no promise."
+                ),
+                expert=(
+                    "Processors and OS, the source of writes: an R770 in the trace "
+                    "(see the DellPowerEdgeR770 twin). It sees a virtual disk and "
+                    "relies on the acknowledgement. An unacknowledged write is "
+                    "retried or errored, so losing one breaks no promise."
+                ),
             ),
         ),
         ControllerRegion(
             id="server-power", kind="power", label="Server power", zone="server",
             x=2, y=43, w=14, h=9,
-            description=(
-                "The server's power supplies and the rail that feeds the "
-                "controller, the backplane and the drives. In normal "
-                "running it powers everything on the map and charges the "
-                "energy pack. It is drawn outside the controller's "
-                "outline, at the far side from the drives, because the "
-                "trace takes it away: when it fails, the host, the "
-                "drives and iDRAC stop together, and the controller has "
-                "only what is inside its own outline."
+            description=L(
+                standard=(
+                    "The server's power supplies and the rail that feeds the "
+                    "controller, the backplane and the drives. In normal "
+                    "running it powers everything on the map and charges the "
+                    "energy pack. It is drawn outside the controller's "
+                    "outline, at the far side from the drives, because the "
+                    "trace takes it away: when it fails, the host, the "
+                    "drives and iDRAC stop together, and the controller has "
+                    "only what is inside its own outline."
+                ),
+                novice=(
+                    "These are the server's power supplies and the wiring that "
+                    "carries electricity to the controller, to the backplane (the "
+                    "board the drives plug into) and to the drives. In normal running "
+                    "this powers everything on the map and also charges the "
+                    "controller's energy pack. It is drawn outside the controller's "
+                    "outline, on the far side from the drives, because the story "
+                    "takes it away. When it fails, the server, the drives and iDRAC "
+                    "all stop together. The controller is left with only what is "
+                    "inside its own outline."
+                ),
+                expert=(
+                    "The supplies and rail feeding controller, backplane and drives; "
+                    "also charges the energy pack. Drawn outside the outline because "
+                    "the trace removes it: host, drives and iDRAC stop together and "
+                    "the controller keeps only what is inside its outline."
+                ),
             ),
         ),
         ControllerRegion(
             id="host-link", kind="link", label="PCIe x16 Gen 5", zone="link",
             x=18, y=26.5, w=10, h=3,
-            description=(
-                "The link between the host and the controller: 16 lanes of "
-                "PCIe Gen 5, per Dell's guide. The H975i is a front "
-                "controller, mounted on the drive backplane at the front "
-                "of the server instead of in a rear card slot. Writes "
-                "arrive across this link and acknowledgements go back "
-                "across it. The twin's promise is about what has crossed "
-                "it in the return direction: an acknowledgement, once "
-                "sent, is never taken back."
+            description=L(
+                standard=(
+                    "The link between the host and the controller: 16 lanes of "
+                    "PCIe Gen 5, per Dell's guide. The H975i is a front "
+                    "controller, mounted on the drive backplane at the front "
+                    "of the server instead of in a rear card slot. Writes "
+                    "arrive across this link and acknowledgements go back "
+                    "across it. The twin's promise is about what has crossed "
+                    "it in the return direction: an acknowledgement, once "
+                    "sent, is never taken back."
+                ),
+                novice=(
+                    "This is the connection between the server and the controller. "
+                    "PCIe is the standard high-speed link inside a computer. This one "
+                    "has 16 lanes and is the fifth generation, according to Dell's "
+                    "guide. The H975i is a front controller: it is mounted on the "
+                    "board the drives plug into, at the front of the server, and not "
+                    "in a card slot at the back. Data to be saved arrives over this "
+                    "link, and the controller's 'saved' answers go back over it. The "
+                    "twin's promise is about those answers. Once one has been sent, "
+                    "it is never taken back."
+                ),
+                expert=(
+                    "PCIe Gen 5 x16 per Dell's guide. The H975i mounts on the front "
+                    "backplane, not in a rear slot. Writes arrive and "
+                    "acknowledgements return here; an acknowledgement, once sent, is "
+                    "never taken back."
+                ),
             ),
         ),
         ControllerRegion(
             id="cache", kind="cache", label="Cache memory", zone="controller",
             x=30, y=5, w=15, h=13,
-            description=(
-                "The controller's cache: fast, volatile memory. In "
-                "write-back mode a write is acknowledged as soon as it is "
-                "here. Dell's guide describes the H975i's cache only as an "
-                "integrated RAID cache and gives no size; Broadcom says "
-                "the chip's cache is fully integrated and needs no "
-                "separate memory devices on the board. The 8 GB DDR4 "
-                "figure in some listings is the PERC 12 H965i's. The twin "
-                "assumes 8 GB for its energy sum, as a worst case, and "
-                "says so wherever the number appears. Volatile means "
-                "exactly this: with no power, the contents are gone, "
-                "which is why the two blocks beside and below it exist."
+            description=L(
+                standard=(
+                    "The controller's cache: fast, volatile memory. In "
+                    "write-back mode a write is acknowledged as soon as it is "
+                    "here. Dell's guide describes the H975i's cache only as an "
+                    "integrated RAID cache and gives no size; Broadcom says "
+                    "the chip's cache is fully integrated and needs no "
+                    "separate memory devices on the board. The 8 GB DDR4 "
+                    "figure in some listings is the PERC 12 H965i's. The twin "
+                    "assumes 8 GB for its energy sum, as a worst case, and "
+                    "says so wherever the number appears. Volatile means "
+                    "exactly this: with no power, the contents are gone, "
+                    "which is why the two blocks beside and below it exist."
+                ),
+                novice=(
+                    "The cache is the controller's fast working memory. It is "
+                    "volatile, which means it forgets everything the moment the power "
+                    "goes. In the fast mode, write-back, the controller says a write "
+                    "is saved as soon as the data is here. Dell's guide describes the "
+                    "H975i's cache only as an 'integrated RAID cache' and gives no "
+                    "size. Broadcom, the chip's maker, says the cache is built into "
+                    "the chip and needs no separate memory on the board. The 8 GB "
+                    "DDR4 figure in some listings belongs to the older PERC 12 H965i. "
+                    "The twin assumes 8 GB as a worst case for its energy sum, and "
+                    "says so wherever the number appears. Because this memory forgets "
+                    "without power, the two blocks beside and below it exist: one to "
+                    "hold a rescued copy and one to power the rescue."
+                ),
+                expert=(
+                    "Fast volatile memory; in write-back the ack is given once data "
+                    "is here. Dell gives no size ('integrated RAID cache'); Broadcom "
+                    "says fully integrated. The 8 GB DDR4 figure is the H965i's; the "
+                    "twin assumes 8 GB as a labelled worst case. Volatility is why "
+                    "the flash and the pack exist."
+                ),
             ),
         ),
         ControllerRegion(
             id="flash", kind="flash", label="Backup flash", zone="controller",
             x=49, y=5, w=17, h=13,
-            description=(
-                "Non-volatile NAND flash on the controller, the "
-                "destination of the save. Dell's guide calls the result "
-                "the non-volatile cache: in a power outage the cache data "
-                "is transferred to flash storage, where it remains until "
-                "power is restored and the system is started, and data "
-                "written there is stored indefinitely. Flash is too slow "
-                "to stand in for the cache in normal running, and it "
-                "wears, so it is written only in an emergency. It is "
-                "drawn at least as large as the cache because it has to "
-                "hold all of it, and directly beside the cache because "
-                "the save is a short copy that never leaves the "
-                "controller. Its size and write rate in the twin are "
-                "illustrative."
+            description=L(
+                standard=(
+                    "Non-volatile NAND flash on the controller, the "
+                    "destination of the save. Dell's guide calls the result "
+                    "the non-volatile cache: in a power outage the cache data "
+                    "is transferred to flash storage, where it remains until "
+                    "power is restored and the system is started, and data "
+                    "written there is stored indefinitely. Flash is too slow "
+                    "to stand in for the cache in normal running, and it "
+                    "wears, so it is written only in an emergency. It is "
+                    "drawn at least as large as the cache because it has to "
+                    "hold all of it, and directly beside the cache because "
+                    "the save is a short copy that never leaves the "
+                    "controller. Its size and write rate in the twin are "
+                    "illustrative."
+                ),
+                novice=(
+                    "Flash is memory that keeps its contents with no power, like the "
+                    "storage in a phone. This flash sits on the controller and is "
+                    "where the rescued data goes. Dell's guide calls the result the "
+                    "non-volatile cache. In a power cut the contents of the cache are "
+                    "copied to flash, where they stay until power is back and the "
+                    "server is started, and data written there is kept indefinitely. "
+                    "Flash is too slow to do the cache's everyday job, and it wears "
+                    "out a little each time it is written, so it is used only in an "
+                    "emergency. It is drawn at least as large as the cache because it "
+                    "has to hold all of it. It is drawn right beside the cache "
+                    "because the rescue is a short copy that never leaves the "
+                    "controller. Its size and speed in the twin are illustrative."
+                ),
+                expert=(
+                    "On-controller NAND, the save's destination: Dell's non-volatile "
+                    "cache, retained indefinitely. Too slow and wear-limited for "
+                    "normal use, so written only in an emergency. Drawn no smaller "
+                    "than the cache and adjacent to it; size and write rate are "
+                    "illustrative."
+                ),
             ),
         ),
         ControllerRegion(
             id="roc", kind="roc", label="RAID-on-chip · SAS5132W", zone="controller",
             x=30, y=22, w=36, h=12,
-            description=(
-                "The controller's processor: a Broadcom SAS5132W "
-                "RAID-on-chip, per Dell's guide (the H965 used the "
-                "SAS4116W). It terminates the host link, decides where "
-                "each write goes, computes parity, drives the NVMe "
-                "drives, and applies the cache policy. It is drawn across "
-                "the whole width of the controller on the row a write "
-                "travels, with the link on its left and the backplane on "
-                "its right. It is also the one block that works in both "
-                "lives of the controller: on server power it moves writes "
-                "to the drives, and on the energy pack it does one job "
-                "only, copying the cache to flash."
+            description=L(
+                standard=(
+                    "The controller's processor: a Broadcom SAS5132W "
+                    "RAID-on-chip, per Dell's guide (the H965 used the "
+                    "SAS4116W). It terminates the host link, decides where "
+                    "each write goes, computes parity, drives the NVMe "
+                    "drives, and applies the cache policy. It is drawn across "
+                    "the whole width of the controller on the row a write "
+                    "travels, with the link on its left and the backplane on "
+                    "its right. It is also the one block that works in both "
+                    "lives of the controller: on server power it moves writes "
+                    "to the drives, and on the energy pack it does one job "
+                    "only, copying the cache to flash."
+                ),
+                novice=(
+                    "This is the controller's own processor, a chip from Broadcom "
+                    "called the SAS5132W, according to Dell's guide (the older H965 "
+                    "used the SAS4116W). A 'RAID-on-chip' is a single chip that does "
+                    "everything a RAID controller needs. It receives writes from the "
+                    "server, decides where each one goes, works out the check "
+                    "information called parity, runs the drives and applies the rule "
+                    "for when to say 'saved'. It is drawn across the whole width of "
+                    "the controller, on the row a write travels along, with the link "
+                    "to the server on its left and the backplane on its right. It is "
+                    "also the one block that works in both situations. On the "
+                    "server's power it moves writes to the drives. On the energy pack "
+                    "it does one job only: copying the cache to flash."
+                ),
+                expert=(
+                    "Broadcom SAS5132W per Dell (H965: SAS4116W). Terminates the host "
+                    "link, places writes, computes parity, drives NVMe, applies cache "
+                    "policy. The one block active in both lives: moving writes on "
+                    "server power, copying cache to flash on the pack."
+                ),
             ),
         ),
         ControllerRegion(
             id="energy-pack", photo=PHOTO_PERC_4E_DC_BBU, kind="energy", label="Energy pack",
             zone="controller",
             x=38, y=40, w=20, h=11,
-            description=(
-                "The energy pack. On the H975i it is a supercapacitor, "
-                "where the PERC 12 H965i used a lithium-ion battery "
-                "(Dell's guide). Its purpose, in Dell's words, is only to "
-                "transfer cached data to flash during a sudden power "
-                "loss, which takes seconds, so it needs to deliver a "
-                "little energy quickly and not to store much. Dell says "
-                "it typically recharges within a few minutes and "
-                "discharges within hours to days when the server is off, "
-                "which is harmless once the data is in flash. A learn "
-                "cycle that measures it runs after every cold boot and "
-                "every 24 hours and takes 5 to 10 minutes. The controller "
-                "uses write-back only while the pack is present, healthy "
-                "and above its charge threshold. Dell publishes no "
-                "capacity; the twin's 800 J is illustrative. On Dell's "
-                "card the pack sits in a holder in the server and is "
-                "cabled to the controller; the map draws it inside the "
-                "outline because it belongs to the controller's side of "
-                "a power cut."
+            description=L(
+                standard=(
+                    "The energy pack. On the H975i it is a supercapacitor, "
+                    "where the PERC 12 H965i used a lithium-ion battery "
+                    "(Dell's guide). Its purpose, in Dell's words, is only to "
+                    "transfer cached data to flash during a sudden power "
+                    "loss, which takes seconds, so it needs to deliver a "
+                    "little energy quickly and not to store much. Dell says "
+                    "it typically recharges within a few minutes and "
+                    "discharges within hours to days when the server is off, "
+                    "which is harmless once the data is in flash. A learn "
+                    "cycle that measures it runs after every cold boot and "
+                    "every 24 hours and takes 5 to 10 minutes. The controller "
+                    "uses write-back only while the pack is present, healthy "
+                    "and above its charge threshold. Dell publishes no "
+                    "capacity; the twin's 800 J is illustrative. On Dell's "
+                    "card the pack sits in a holder in the server and is "
+                    "cabled to the controller; the map draws it inside the "
+                    "outline because it belongs to the controller's side of "
+                    "a power cut."
+                ),
+                novice=(
+                    "The energy pack is the controller's own small store of "
+                    "electricity. On the H975i it is a supercapacitor, a part that "
+                    "charges and gives up its energy very quickly; the older PERC 12 "
+                    "H965i used a lithium-ion battery (Dell's guide). Dell says its "
+                    "only purpose is to copy the cached data to flash during a sudden "
+                    "loss of power. That takes seconds, so the pack needs to deliver "
+                    "a little energy fast and does not need to hold much. Dell says "
+                    "it usually recharges within a few minutes and drains within "
+                    "hours to days when the server is off, which does no harm once "
+                    "the data is in flash. The controller tests the pack after every "
+                    "start from cold and every 24 hours, and the test takes 5 to 10 "
+                    "minutes. The fast mode, write-back, is used only while the pack "
+                    "is fitted, healthy and charged above a set level. Dell does not "
+                    "publish how much it holds; the twin's 800 joules is "
+                    "illustrative. On Dell's card the pack sits in a holder in the "
+                    "server with a cable to the controller. The map draws it inside "
+                    "the outline because, in a power cut, it is on the controller's "
+                    "side."
+                ),
+                expert=(
+                    "A supercapacitor on the H975i (H965i: lithium-ion). Sole purpose "
+                    "per Dell: power the cache-to-flash transfer, seconds long. "
+                    "Recharges in minutes, discharges in hours to days when off; "
+                    "learn cycle at every cold boot and every 24 hours, 5 to 10 "
+                    "minutes. Write-back only while present, healthy and above "
+                    "threshold. No published capacity; 800 J is illustrative. "
+                    "Physically in a holder and cabled; drawn inside the outline."
+                ),
             ),
         ),
         ControllerRegion(
             id="backplane", kind="backplane", label="Backplane", zone="drives",
             x=70, y=5, w=4, h=46,
-            description=(
-                "The drive backplane: the board the drives plug into, and "
-                "on this generation the board the controller mounts on. "
-                "It carries PCIe to each NVMe drive and the server's "
-                "power to all of them. Everything to the right of it is "
-                "outside the controller's protection in a power cut. The "
-                "save never crosses it."
+            description=L(
+                standard=(
+                    "The drive backplane: the board the drives plug into, and "
+                    "on this generation the board the controller mounts on. "
+                    "It carries PCIe to each NVMe drive and the server's "
+                    "power to all of them. Everything to the right of it is "
+                    "outside the controller's protection in a power cut. The "
+                    "save never crosses it."
+                ),
+                novice=(
+                    "The backplane is the board that the drives plug into. On this "
+                    "generation of servers it is also the board the controller is "
+                    "mounted on. It carries a PCIe data link to each NVMe drive and "
+                    "the server's electricity to all of them. In a power cut, "
+                    "everything to the right of it is beyond the controller's "
+                    "protection. The rescue copy from cache to flash never crosses "
+                    "it."
+                ),
+                expert=(
+                    "The board the drives plug into and, on this generation, the "
+                    "controller's mount. Carries PCIe and server power to each NVMe "
+                    "drive. Everything to its right is outside the controller's "
+                    "protection; the save never crosses it."
+                ),
             ),
         ),
         _drive(1, 5),

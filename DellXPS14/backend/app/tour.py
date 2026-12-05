@@ -26,6 +26,8 @@ model, so ``LaptopAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -112,6 +114,91 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
         ),
         TourStep(
             id="boot-wakes-everything",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Starting up is over. The laptop now sits on its desktop "
+                        "while someone reads a page. The processor has four big, fast "
+                        "cores, called P-cores. How many of those four do you think "
+                        "stay awake to keep the idle desktop going?"
+                    ),
+                    standard=(
+                        "Boot is over and the desktop is idle. How many of the four "
+                        "P-cores stay awake to carry it?"
+                    ),
+                    expert=(
+                        "Idle desktop after boot: P-cores awake?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "All four stay awake. They just run slowly so that they use "
+                            "less power"
+                        ),
+                        standard=(
+                            "All four stay awake, clocked down to save power"
+                        ),
+                        expert=(
+                            "Four, at reduced clocks"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One stays awake to look after the desktop, and the other "
+                            "three are switched off"
+                        ),
+                        standard=(
+                            "One stays awake to run the desktop while the other three are "
+                            "gated"
+                        ),
+                        expert=(
+                            "One; three gated"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None of them. Four small low-power cores do all the work, "
+                            "and the big cores are switched off completely"
+                        ),
+                        standard=(
+                            "None: the four LP E-cores of the low-power island carry "
+                            "everything and the P-cores are power-gated"
+                        ),
+                        expert=(
+                            "Zero; LP E-core island only, P-cores gated"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The four big P-cores and the eight middle-sized E-cores "
+                        "share a connection called the ring bus, along with 18 "
+                        "megabytes of shared fast memory, the L3 cache. The four "
+                        "small cores of the low-power island sit apart from them. "
+                        "They are on the same chip but not on the ring, and they "
+                        "reach memory another way, through the memory-side cache. So "
+                        "on the idle desktop the island does everything. The P-cores, "
+                        "the E-cores, the ring and the L3 have their power switched "
+                        "off, which is called power gating. The count of P-cores "
+                        "awake reads zero, and the processor chip falls to about 0.7 "
+                        "watts, an illustrative figure."
+                    ),
+                    standard=(
+                        "The low-power island's four LP E-cores sit on the same die "
+                        "but off the ring, reaching memory through the memory-side "
+                        "cache. So on the idle desktop the island carries everything "
+                        "while the P-cores, the E-cores, the ring and the L3 are "
+                        "power-gated, their rails switched off. P-cores awake reads "
+                        "zero and the package falls to about 0.7 W (illustrative)."
+                    ),
+                    expert=(
+                        "The island is off the ring, so P-cores, E-cores, ring and L3 "
+                        "are power-gated at idle. P-cores awake: 0; package about "
+                        "0.7 W (illustrative)."
+                    ),
+                ),
+            ),
             title="Boot is a burst",
             script=L(
                 novice=(

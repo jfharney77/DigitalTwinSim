@@ -32,6 +32,8 @@ it; and the ghost warehouse sits on the engine's side of the boundary.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import LakehouseAnatomy, LakehouseRegion, Photo, SourceLink, Stat
 
@@ -47,14 +49,40 @@ PATH_ILLO = Photo(
 )
 
 _WORKER_DESC = (
-    "One worker node of the Dell Data Analytics Engine, standing for as many "
-    "as the cluster has. Workers do the reading and the computing: each "
-    "takes splits (sections of a table to scan) from the coordinator, "
-    "fetches the data from the source, and runs filters, joins and "
-    "aggregates in memory, passing rows to other workers between stages. "
-    "Dell's compute node for this role is the DDAE660, built on the 1U "
-    "PowerEdge R660. A worker keeps no table data between queries, apart "
-    "from the optional Warp Speed index and cache on its local SSDs."
+    L(
+        standard=(
+            "One worker node of the Dell Data Analytics Engine, standing for as many "
+            "as the cluster has. Workers do the reading and the computing: each "
+            "takes splits (sections of a table to scan) from the coordinator, "
+            "fetches the data from the source, and runs filters, joins and "
+            "aggregates in memory, passing rows to other workers between stages. "
+            "Dell's compute node for this role is the DDAE660, built on the 1U "
+            "PowerEdge R660. A worker keeps no table data between queries, apart "
+            "from the optional Warp Speed index and cache on its local SSDs."
+        ),
+        novice=(
+            "One of the engine's worker computers. The map draws four, and "
+            "a real system has as many as it needs. Workers are the hands "
+            "of the engine. The coordinator gives each one a section of a "
+            "table to read, called a split. The worker fetches that data "
+            "from wherever it lives, throws away the rows that do not "
+            "match, and combines what is left with data from the other "
+            "workers, all in its own memory. Dell's server for this job is "
+            "the DDAE660, a slim one-rack-unit machine built on the "
+            "PowerEdge R660. A worker does not keep any table data once a "
+            "query is finished. The one exception is an optional feature "
+            "called Warp Speed, which keeps an index and a cache on the "
+            "worker's own solid-state drives to speed up repeated "
+            "questions."
+        ),
+        expert=(
+            "One of N workers (DDAE660, 1U PowerEdge R660). Takes splits "
+            "from the coordinator, scans the source, runs filter, join and "
+            "aggregate stages in memory, exchanges rows between stages. "
+            "Stateless apart from the optional Warp Speed index and cache "
+            "on local SSD."
+        ),
+    )
 )
 
 
@@ -166,48 +194,126 @@ ANATOMY = LakehouseAnatomy(
             id="client", kind="client", label="SQL client",
             x=2, y=20, w=11, h=14,
             description=(
-                "Whatever asks the question: a business-intelligence tool, a "
-                "notebook, an application, or a person at a SQL prompt, "
-                "connected over JDBC, ODBC or the engine's client protocol. "
-                "The client sees one SQL endpoint with many catalogs in it "
-                "and does not need to know that each catalog is a different "
-                "system. In October 2025 Dell announced an MCP (Model Context "
-                "Protocol) server for the engine, with a first release "
-                "slated for February 2026, so that an AI agent can be the "
-                "client."
+                L(
+                    standard=(
+                        "Whatever asks the question: a business-intelligence tool, a "
+                        "notebook, an application, or a person at a SQL prompt, "
+                        "connected over JDBC, ODBC or the engine's client protocol. "
+                        "The client sees one SQL endpoint with many catalogs in it "
+                        "and does not need to know that each catalog is a different "
+                        "system. In October 2025 Dell announced an MCP (Model Context "
+                        "Protocol) server for the engine, with a first release "
+                        "slated for February 2026, so that an AI agent can be the "
+                        "client."
+                    ),
+                    novice=(
+                        "This is whoever, or whatever, asks the question. It might be a "
+                        "charting tool that builds dashboards, a data scientist's "
+                        "notebook, a program, or a person typing SQL, the standard "
+                        "language for questioning databases. They connect using "
+                        "standard database plugs called JDBC and ODBC, or the engine's "
+                        "own client protocol. To the client the whole system looks like "
+                        "a single database with several sections, called catalogs. The "
+                        "client does not need to know that each catalog is really a "
+                        "separate system somewhere else. In October 2025 Dell announced "
+                        "a way for an AI agent to be the client too, through something "
+                        "called an MCP (Model Context Protocol) server, with a first "
+                        "release slated for February 2026."
+                    ),
+                    expert=(
+                        "Any JDBC, ODBC or Trino-protocol client: BI tool, notebook, "
+                        "application, SQL prompt. One endpoint, many catalogs. Dell "
+                        "announced an MCP server for agent clients in October 2025, "
+                        "first release slated for February 2026."
+                    ),
+                )
             ),
         ),
         LakehouseRegion(
             id="coordinator", kind="coordinator", label="Coordinator",
             x=17, y=10, w=15, h=16,
             description=(
-                "The engine's single entry point. In Trino's own words the "
-                "coordinator is responsible for parsing statements, planning "
-                "queries and managing workers. It turns SQL into a "
-                "distributed plan, asks each connector what it can push "
-                "down, cuts the scans into splits and hands them to "
-                "workers. It reads metadata, not table data: during a scan "
-                "the bytes go from source to worker without passing through "
-                "it, which is why it is drawn to the left of the workers and "
-                "not between them and the sources. It does carry the final "
-                "result back to the client. Dell's spec sheet says that if "
-                "the coordinator fails, its service moves temporarily to a "
-                "worker node."
+                L(
+                    standard=(
+                        "The engine's single entry point. In Trino's own words the "
+                        "coordinator is responsible for parsing statements, planning "
+                        "queries and managing workers. It turns SQL into a "
+                        "distributed plan, asks each connector what it can push "
+                        "down, cuts the scans into splits and hands them to "
+                        "workers. It reads metadata, not table data: during a scan "
+                        "the bytes go from source to worker without passing through "
+                        "it, which is why it is drawn to the left of the workers and "
+                        "not between them and the sources. It does carry the final "
+                        "result back to the client. Dell's spec sheet says that if "
+                        "the coordinator fails, its service moves temporarily to a "
+                        "worker node."
+                    ),
+                    novice=(
+                        "The coordinator is the engine's front desk and its planner. "
+                        "Every question arrives here. It reads the SQL, works out which "
+                        "systems hold the tables named in it, and asks each system's "
+                        "connector how much of the filtering that system can do for "
+                        "itself. That offer is called pushdown. Then it cuts the "
+                        "reading work into sections called splits and hands them to the "
+                        "workers. The coordinator reads only information about the "
+                        "tables, never the tables themselves. While the workers read, "
+                        "the data flows straight from each source to a worker and does "
+                        "not pass through the coordinator. That is why the map draws it "
+                        "to the left of the workers and not between them and the data. "
+                        "Its last job is to carry the finished answer back to the "
+                        "client. Dell's spec sheet says that if the coordinator fails, "
+                        "a worker node takes over its job for a while."
+                    ),
+                    expert=(
+                        "Single entry point: parses, plans, schedules. Negotiates "
+                        "pushdown with each connector, generates splits, assigns them "
+                        "to workers. Reads metadata and statistics only; scan bytes go "
+                        "source to worker, so it sits off that line. Returns the final "
+                        "result. On failure its service moves temporarily to a worker "
+                        "node (Dell spec sheet)."
+                    ),
+                )
             ),
         ),
         LakehouseRegion(
             id="catalog", kind="catalog", label="Catalog + metastore",
             x=17, y=30, w=15, h=10,
             description=(
-                "Where the engine learns what tables exist and where they "
-                "are. Each catalog is a configured connection to one source "
-                "through one connector. For lake tables the engine also "
-                "needs a metastore, the service that maps a table name to "
-                "its files; Dell's system includes an internal Hive "
-                "metastore, and its spec sheet also names AWS Glue and "
-                "PostgreSQL as metadata stores. Access control lives here "
-                "too: built-in role-based access control, with Apache "
-                "Ranger integration listed by Dell."
+                L(
+                    standard=(
+                        (
+                            "Where the engine learns what tables exist and where they are. "
+                            "Each catalog is a configured connection to one source through "
+                            "one connector. For lake tables the engine also needs a "
+                            "metastore, "
+                            + term("metastore", "the service that maps a table name to its files")
+                            + "; Dell's system includes an internal Hive metastore, and its "
+                            "spec sheet also names AWS Glue and PostgreSQL as metadata "
+                            "stores. Access control lives here too: built-in role-based "
+                            "access control, with Apache Ranger integration listed by Dell."
+                        )
+                    ),
+                    novice=(
+                        "This is the engine's address book. A catalog is one configured "
+                        "connection to one outside system, made through a piece of "
+                        "software called a connector that knows how to talk to that "
+                        "kind of system. For tables kept as files in the lake, the "
+                        "engine needs one more thing: a metastore, a service that "
+                        "remembers which files make up which table. Dell's system comes "
+                        "with one built in, called a Hive metastore, and its spec sheet "
+                        "also names AWS Glue and PostgreSQL as places that information "
+                        "can be kept. The rules about who may see what live here as "
+                        "well. Dell lists built-in role-based access control, which "
+                        "grants permissions by job role, and integration with Apache "
+                        "Ranger, a separate tool for managing such rules."
+                    ),
+                    expert=(
+                        "Catalogs: one connector-backed connection per source. Internal "
+                        "Hive metastore maps lake tables to files; AWS Glue and "
+                        "PostgreSQL also named as metadata stores. Built-in RBAC, "
+                        "Apache Ranger integration."
+                    ),
+                )
             ),
         ),
         *[_worker(i) for i in range(1, 5)],
@@ -216,46 +322,120 @@ ANATOMY = LakehouseAnatomy(
             label="Warehouse copy: never loaded",
             x=17, y=52, w=35, h=9,
             description=(
-                "The copy that is not made. An extract-and-load design "
-                "would pull every table out of every source, all 4,910 GB "
-                "in this twin's example, and load it into one warehouse on "
-                "this side of the network before the first question could "
-                "be asked, then run pipelines to keep it current. A "
-                "federated engine skips that step and pays at query time "
-                "instead. The box is drawn dashed and no step of the trace "
-                "lights it; the counter for it reads 0 throughout. It is "
-                "not a claim that warehouses are wrong: a question asked "
-                "a thousand times a day against slow sources is exactly "
-                "what one is for."
+                L(
+                    standard=(
+                        "The copy that is not made. An extract-and-load design "
+                        "would pull every table out of every source, all 4,910 GB "
+                        "in this twin's example, and load it into one warehouse on "
+                        "this side of the network before the first question could "
+                        "be asked, then run pipelines to keep it current. A "
+                        "federated engine skips that step and pays at query time "
+                        "instead. The box is drawn dashed and no step of the trace "
+                        "lights it; the counter for it reads 0 throughout. It is "
+                        "not a claim that warehouses are wrong: a question asked "
+                        "a thousand times a day against slow sources is exactly "
+                        "what one is for."
+                    ),
+                    novice=(
+                        "This box shows something that does not exist in this design, "
+                        "which is why it is drawn with a dashed outline. The older way "
+                        "to ask one question across several systems is to copy every "
+                        "table out of every system into a single large database, called "
+                        "a data warehouse, before anyone can ask anything. In this "
+                        "twin's example that would be 4,910 GB, and jobs called "
+                        "pipelines would then have to run again and again to keep the "
+                        "copy up to date. The engine here skips all of that and does "
+                        "the work when the question is asked. No step of the playback "
+                        "ever lights this box, and its counter stays at 0 the whole way "
+                        "through. This is not a claim that warehouses are a mistake. A "
+                        "question asked a thousand times a day against slow systems is "
+                        "exactly what a warehouse is for."
+                    ),
+                    expert=(
+                        "The ETL-first warehouse load that federation avoids: all 4,910 "
+                        "GB of this example copied engine-side before the first query, "
+                        "then kept current by pipelines. Dashed; never lit; counter 0 "
+                        "on every step. Not an argument against warehouses for hot "
+                        "queries on slow sources."
+                    ),
+                )
             ),
         ),
         LakehouseRegion(
             id="network", kind="network", label="Network: what crosses",
             x=56, y=4, w=4, h=57,
             description=(
-                "The one boundary in the picture. To the right, data where "
-                "it already lives; to the left, an engine that stores none. "
-                "Every row the engine works on has to cross here, so the "
-                "twin's ledger is kept at this line: rows left at the "
-                "source on one side, rows moved to the engine on the other. "
-                "In Dell's reference design the cluster network is "
-                "PowerSwitch S5248F-ON leaves under Z9432F-ON spines."
+                L(
+                    standard=(
+                        "The one boundary in the picture. To the right, data where "
+                        "it already lives; to the left, an engine that stores none. "
+                        "Every row the engine works on has to cross here, so the "
+                        "twin's ledger is kept at this line: rows left at the "
+                        "source on one side, rows moved to the engine on the other. "
+                        "In Dell's reference design the cluster network is "
+                        "PowerSwitch S5248F-ON leaves under Z9432F-ON spines."
+                    ),
+                    novice=(
+                        "This thin strip is the only border on the map. Everything to "
+                        "its right is data sitting where it already lives. Everything "
+                        "to its left is the engine, which stores no data of its own. "
+                        "Any row the engine wants to work on has to travel across this "
+                        "strip, and travelling costs time. So this is where the twin "
+                        "keeps score, with two running totals: the rows that stayed "
+                        "behind at their source, and the rows that had to move to the "
+                        "engine. In Dell's reference design the real network is built "
+                        "from PowerSwitch S5248F-ON switches in the racks, connected "
+                        "upward to Z9432F-ON switches that tie the racks together."
+                    ),
+                    expert=(
+                        "The source/engine boundary and the line the ledger is kept at: "
+                        "rows left at source versus rows moved. Reference network: "
+                        "PowerSwitch S5248F-ON leaves, Z9432F-ON spines."
+                    ),
+                )
             ),
         ),
         LakehouseRegion(
             id="src-lake", kind="lake", label="Iceberg table · orders",
             x=64, y=4, w=32, h=14,
             description=(
-                "A lakehouse table in Apache Iceberg, an open table format. "
-                "The data is ordinary Parquet files, stored column by "
-                "column; Iceberg adds metadata files that list every data "
-                "file with its partition and the lowest and highest value "
-                "of each column inside it. That list is what makes pruning "
-                "possible: the engine reads the metadata, sees which files "
-                "cannot contain matching rows, and never requests them. "
-                "The Dell engine also reads and writes Delta Lake and Hudi "
-                "tables. In the trace this is the orders table: 24 billion "
-                "rows, 36 monthly partitions (illustrative)."
+                L(
+                    standard=(
+                        "A lakehouse table in Apache Iceberg, an open table format. "
+                        "The data is ordinary Parquet files, stored column by "
+                        "column; Iceberg adds metadata files that list every data "
+                        "file with its partition and the lowest and highest value "
+                        "of each column inside it. That list is what makes pruning "
+                        "possible: the engine reads the metadata, sees which files "
+                        "cannot contain matching rows, and never requests them. "
+                        "The Dell engine also reads and writes Delta Lake and Hudi "
+                        "tables. In the trace this is the orders table: 24 billion "
+                        "rows, 36 monthly partitions (illustrative)."
+                    ),
+                    novice=(
+                        "This is a very large table kept as ordinary files, organised "
+                        "by an open standard called Apache Iceberg. The data files are "
+                        "in a format called Parquet, which stores each column "
+                        "separately. Beside them Iceberg keeps a set of small index "
+                        "files, called metadata. They list every data file, which slice "
+                        "of the table it belongs to (its partition), and the lowest and "
+                        "highest value of each column inside it. That list is what lets "
+                        "the engine skip work. It reads the metadata first, sees which "
+                        "files could not possibly hold a matching row, and never asks "
+                        "for them. This skipping is called pruning. The Dell engine can "
+                        "also read and write two similar formats, Delta Lake and Hudi. "
+                        "In the playback this is the orders table, with 24 billion rows "
+                        "split into 36 monthly partitions. Those figures are "
+                        "illustrative."
+                    ),
+                    expert=(
+                        "Iceberg table: Parquet data plus manifests carrying per-file "
+                        "partition and column min/max, which is what enables partition "
+                        "and file pruning from metadata. Delta Lake and Hudi also "
+                        "supported. Trace: orders, 24 billion rows, 36 monthly "
+                        "partitions (illustrative)."
+                    ),
+                )
             ),
         ),
         LakehouseRegion(
@@ -263,47 +443,125 @@ ANATOMY = LakehouseAnatomy(
             label="Dell object storage · ECS / ObjectScale (S3)",
             x=64, y=19, w=32, h=9,
             description=(
-                "The storage under the lakehouse tables: Dell ECS (EX500, "
-                "EXF900) or ObjectScale (XF960), reached over the S3 "
-                "protocol; Dell's spec sheet lists PowerScale as well. It "
-                "holds the Parquet and metadata files and serves the byte "
-                "ranges workers ask for. It runs no part of the query. "
-                "Compute and storage are separate purchases that scale "
-                "separately, which is the lakehouse's other argument "
-                "beside open formats."
+                L(
+                    standard=(
+                        "The storage under the lakehouse tables: Dell ECS (EX500, "
+                        "EXF900) or ObjectScale (XF960), reached over the S3 "
+                        "protocol; Dell's spec sheet lists PowerScale as well. It "
+                        "holds the Parquet and metadata files and serves the byte "
+                        "ranges workers ask for. It runs no part of the query. "
+                        "Compute and storage are separate purchases that scale "
+                        "separately, which is the lakehouse's other argument "
+                        "beside open formats."
+                    ),
+                    novice=(
+                        "This is where the lake table's files are actually kept. Object "
+                        "storage holds each file as a whole object that is fetched by "
+                        "name over the network, using a widely adopted protocol called "
+                        "S3. Dell's products for it are ECS (models EX500 and EXF900) "
+                        "and ObjectScale (model XF960), and the spec sheet lists "
+                        "PowerScale as well. Its job is simple. It holds the data files "
+                        "and the metadata files, and hands the workers whichever "
+                        "stretches of bytes they ask for. It does none of the thinking "
+                        "in a query. Because storage and computing are bought "
+                        "separately here, a company can add more of one without buying "
+                        "more of the other. That is the second argument for a "
+                        "lakehouse, alongside open file formats."
+                    ),
+                    expert=(
+                        "S3 object storage under the tables: ECS (EX500, EXF900), "
+                        "ObjectScale (XF960), or PowerScale. Serves byte ranges of "
+                        "Parquet and metadata files; executes nothing. Compute and "
+                        "storage scale independently."
+                    ),
+                )
             ),
         ),
         LakehouseRegion(
             id="src-db", kind="database", label="PostgreSQL · customers",
             x=64, y=32, w=32, h=12,
             description=(
-                "An operational database outside the lake, reached through "
-                "a connector over JDBC. A database can run a filter itself, "
-                "so the connector rewrites the pushed-down part of the "
-                "query into SQL the database executes with its own indexes. "
-                "What can be pushed is specific to each connector. For "
-                "PostgreSQL, Trino documents that equality and IN "
-                "predicates on text columns are pushed down while range "
-                "predicates on them are not, and that a join is pushed only "
-                "when both tables are in the same catalog. Dell names "
-                "MySQL, PostgreSQL, Oracle, SQL Server, MongoDB and "
-                "Cassandra among the sources. In the trace: 40 million "
-                "customers (illustrative)."
+                L(
+                    standard=(
+                        "An operational database outside the lake, reached through "
+                        "a connector over JDBC. A database can run a filter itself, "
+                        "so the connector rewrites the pushed-down part of the "
+                        "query into SQL the database executes with its own indexes. "
+                        "What can be pushed is specific to each connector. For "
+                        "PostgreSQL, Trino documents that equality and IN "
+                        "predicates on text columns are pushed down while range "
+                        "predicates on them are not, and that a join is pushed only "
+                        "when both tables are in the same catalog. Dell names "
+                        "MySQL, PostgreSQL, Oracle, SQL Server, MongoDB and "
+                        "Cassandra among the sources. In the trace: 40 million "
+                        "customers (illustrative)."
+                    ),
+                    novice=(
+                        "This is a working database outside the lake, the kind that "
+                        "sits behind a business application. The engine reaches it "
+                        "through a connector, using a standard database plug called "
+                        "JDBC. A database is good at filtering its own rows. So the "
+                        "connector takes the part of the question the database can "
+                        "handle, rewrites it as SQL, and lets the database run it using "
+                        "its own indexes. Only the matching rows come back. Exactly how "
+                        "much can be handed over depends on the connector. For "
+                        "PostgreSQL, the Trino documentation says that a test for an "
+                        "exact text value, or for membership of a list (IN), is handed "
+                        "over, but a test for a range of text values is not. It also "
+                        "says a join is handed over only when both tables are in the "
+                        "same catalog. Dell names MySQL, PostgreSQL, Oracle, SQL "
+                        "Server, MongoDB and Cassandra among the systems it can reach. "
+                        "In the playback this is 40 million customers, an illustrative "
+                        "figure."
+                    ),
+                    expert=(
+                        "External RDBMS over a JDBC connector; pushed predicates are "
+                        "rewritten to remote SQL and use the source's indexes. "
+                        "Connector-specific: PostgreSQL pushes equality and IN on text "
+                        "columns, not ranges; join pushdown only within one catalog. "
+                        "Dell also names MySQL, Oracle, SQL Server, MongoDB, Cassandra. "
+                        "Trace: 40 million customers (illustrative)."
+                    ),
+                )
             ),
         ),
         LakehouseRegion(
             id="src-files", kind="files", label="CSV files · returns",
             x=64, y=48, w=32, h=13,
             description=(
-                "Raw text files in a data lake, exposed as a table through "
-                "the Hive connector. This is the source with nothing to "
-                "push a predicate to. CSV carries no statistics and no "
-                "columnar layout, and this table is not partitioned by the "
-                "column the query filters on, so the only way to find "
-                "matching rows is to read every row. The engine still "
-                "queries it in place, with no copy made first, and pays for "
-                "that by moving all of it. In the trace: 600 million "
-                "returns, 90 GB (illustrative)."
+                L(
+                    standard=(
+                        "Raw text files in a data lake, exposed as a table through "
+                        "the Hive connector. This is the source with nothing to "
+                        "push a predicate to. CSV carries no statistics and no "
+                        "columnar layout, and this table is not partitioned by the "
+                        "column the query filters on, so the only way to find "
+                        "matching rows is to read every row. The engine still "
+                        "queries it in place, with no copy made first, and pays for "
+                        "that by moving all of it. In the trace: 600 million "
+                        "returns, 90 GB (illustrative)."
+                    ),
+                    novice=(
+                        "This is a folder of plain text files, the kind an old "
+                        "application exports, with one row per line and commas between "
+                        "the values (CSV). A connector called Hive lets the engine "
+                        "treat the folder as a table. But there is nothing here that "
+                        "can do any filtering. A CSV file carries no summary of what is "
+                        "inside it and is not stored column by column. This table is "
+                        "also not divided up by the column the question filters on. So "
+                        "the only way to find the matching rows is to read every single "
+                        "row. The engine can still question the files where they sit, "
+                        "with no copy made beforehand. The price is that all of it has "
+                        "to travel across the network. In the playback this is 600 "
+                        "million returns, 90 GB, both illustrative."
+                    ),
+                    expert=(
+                        "CSV via the Hive connector: no statistics, no columnar layout, "
+                        "not partitioned on the filter column, so nothing to push a "
+                        "predicate to. Queried in place by full scan. Trace: 600 "
+                        "million returns, 90 GB (illustrative)."
+                    ),
+                )
             ),
         ),
     ],

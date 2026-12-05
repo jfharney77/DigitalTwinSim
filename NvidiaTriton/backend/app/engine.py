@@ -1141,3 +1141,413 @@ def simulate() -> list[BatchState]:
         ["clients", "metrics"],
     )
     return states
+
+
+# --- a learner's scenario (future_enhancements/27) ---------------------------
+#
+# Everything above plays one fixed configuration. The functions below run the
+# same scheduler on a configuration and an arrival sequence the reader chose
+# (``models.Scenario``), and read the result at one instant per phase. The
+# prose is keyed to the phase, never to a number: every count the reader sees
+# is a field of the step, so the words stay true whatever was configured.
+# ``simulate()`` and its trace are untouched.
+
+from .models import RunState, RunSummary, Scenario  # noqa: E402
+
+#: How long after the stream's last arrival the burst is sent, and when the
+#: step between them is read. With the default scenario these give the happy
+#: path's own instants (300 ms and 220 ms).
+BURST_GAP_US = 152_000
+BACKLOG_GAP_US = 72_000
+
+
+def scenario_arrivals(sc: Scenario) -> list[int]:
+    """Arrival time of every request in the scenario, in order: the lone
+    requests, the stream, then the burst."""
+    lone = [LONE_START_US + i * LONE_SPACING_US for i in range(sc.lone_requests)]
+    stream = [
+        STREAM_START_US + i * sc.stream_spacing_us
+        for i in range(sc.stream_requests)
+    ]
+    return lone + stream + [scenario_burst_at(sc)] * sc.burst_requests
+
+
+def scenario_stream_end(sc: Scenario) -> int:
+    return STREAM_START_US + sc.stream_requests * sc.stream_spacing_us
+
+
+def scenario_burst_at(sc: Scenario) -> int:
+    return scenario_stream_end(sc) + BURST_GAP_US
+
+
+def scenario_runs(sc: Scenario) -> tuple[Schedule, Schedule]:
+    """The configured model and the same model with batching off, behind the
+    same queue limit and sent the same arrivals."""
+    times = scenario_arrivals(sc)
+    return (
+        run_schedule(times, sc.max_batch_size, sc.max_queue_delay_us, sc.max_queue_size),
+        run_schedule(times, 1, 0, sc.max_queue_size),
+    )
+
+
+def _end(s: Schedule) -> int:
+    return max((b.complete_us for b in s.batches), default=0)
+
+
+def _part_latency(s: Schedule, ids: range) -> int:
+    return max(
+        (r.latency_us for r in s.requests if r.id in ids and not r.dropped),
+        default=0,
+    )
+
+
+def scenario_summary(sc: Scenario) -> RunSummary:
+    """The configured run's totals, from the per-request records."""
+    dyn, one = scenario_runs(sc)
+    lone = range(0, sc.lone_requests)
+    stream = range(sc.lone_requests, sc.lone_requests + sc.stream_requests)
+    burst = range(stream.stop, stream.stop + sc.burst_requests)
+    answered = [r for r in dyn.requests if r.id in stream and not r.dropped]
+    throughput = 0.0
+    if answered:
+        span = max(r.complete_us for r in answered) - STREAM_START_US
+        throughput = round(len(answered) * 1_000_000 / span, 1)
+    return RunSummary(
+        arrived=len(dyn.requests),
+        served=sum(1 for r in dyn.requests if not r.dropped),
+        rejected=sum(1 for r in dyn.requests if r.dropped),
+        executions=len(dyn.batches),
+        gpu_busy_us=sum(b.complete_us - b.dispatch_us for b in dyn.batches),
+        lone_latency_us=_part_latency(dyn, lone),
+        stream_max_latency_us=_part_latency(dyn, stream),
+        burst_max_latency_us=_part_latency(dyn, burst),
+        max_latency_us=_part_latency(dyn, range(len(dyn.requests))),
+        max_batcher_hold_us=max(
+            (r.hold_us for r in dyn.requests if not r.dropped), default=0
+        ),
+        held_past_delay=held_past_delay(dyn, dyn.delay_us),
+        stream_arrival_per_s=(
+            round(1_000_000 / sc.stream_spacing_us, 1) if sc.stream_requests else 0.0
+        ),
+        stream_throughput_per_s=throughput,
+        end_us=_end(dyn),
+    )
+
+
+def scenario_settings(sc: Scenario) -> ModelSettings:
+    return ModelSettings(
+        max_batch_size=sc.max_batch_size,
+        max_queue_delay_us=sc.max_queue_delay_us,
+        instance_count=INSTANCE_COUNT,
+        exec_base_us=EXEC_BASE_US,
+        exec_per_item_us=EXEC_PER_ITEM_US,
+        lone_requests=sc.lone_requests,
+        stream_requests=sc.stream_requests,
+        stream_spacing_us=sc.stream_spacing_us,
+        burst_requests=sc.burst_requests,
+        total_requests=sc.lone_requests + sc.stream_requests + sc.burst_requests,
+    )
+
+
+def scenario_config_text(sc: Scenario) -> str:
+    """The model configuration the scenario describes, as Triton reads it."""
+    lines = ['name: "classifier"', f"max_batch_size: {sc.max_batch_size}"]
+    lines.append("instance_group [ { count: 1, kind: KIND_GPU } ]")
+    if sc.max_batch_size > 1:
+        lines.append("dynamic_batching {")
+        lines.append(f"  max_queue_delay_microseconds: {sc.max_queue_delay_us}")
+        if sc.max_queue_size:
+            lines.append("  default_queue_policy {")
+            lines.append(f"    max_queue_size: {sc.max_queue_size}")
+            lines.append("  }")
+        lines.append("}")
+    return "\n".join(lines)
+
+
+# One label and one description per phase. No numbers: the counters carry them.
+_RUN_STEPS: dict[str, tuple[str, str, list[str]]] = {
+    "idle": (
+        "Server up, nothing sent",
+        L(
+            standard=(
+                "The server is running and idle. Your configuration will be "
+                "run in the top lane and the same model with batching off in "
+                "the dashed lane below, both sent the same requests at the "
+                "same instants. Every counter starts at zero."
+            ),
+            novice=(
+                "Nothing has happened yet. The server is waiting for "
+                "requests. The top lane will use the settings you chose, "
+                "and the dashed lane underneath will handle requests "
+                "strictly one at a time. Both lanes are sent exactly the "
+                "same requests at exactly the same moments, so any "
+                "difference between their counters comes from your "
+                "settings. Every counter starts at zero."
+            ),
+            expert="Idle. Your configuration above, batch-1 baseline below, identical arrivals.",
+        ),
+        ["clients", "frontend"],
+    ),
+    "load": (
+        "The model loads with your configuration",
+        L(
+            standard=(
+                "The model is loaded from the repository with the batch "
+                "limit, the queue delay and the queue limit you set. Open "
+                "the model configuration under the map to read it as "
+                "Triton would. Nothing has been sent."
+            ),
+            novice=(
+                "The server reads the model and its settings file. That "
+                "file holds your choices: how many requests may share one "
+                "run of the model, how long a request may be held back to "
+                "wait for others, and how many requests may wait in line "
+                "at once. You can read the file under the map. No request "
+                "has been sent yet."
+            ),
+            expert="Model loaded with your max_batch_size, delay and queue policy. No traffic.",
+        ),
+        ["model-repo", "instance", "single-instance"],
+    ),
+    "lone": (
+        "The lone requests have been answered",
+        L(
+            standard=(
+                "The requests that arrived far apart are answered in both "
+                "lanes. Compare the slowest answer so far in the two "
+                "columns: a lone request has nobody to share an execution "
+                "with, so any time the batcher held it was pure cost. The "
+                "longest batcher hold shows how much that was."
+            ),
+            novice=(
+                "A few requests arrived one at a time, with long gaps "
+                "between them, and both lanes have answered them. Look at "
+                "the row for the slowest answer so far. If the top lane is "
+                "slower, that is the batcher at work: it held each request "
+                "back in case others turned up to share the run, and none "
+                "did. On a quiet road, waiting for company only costs time."
+            ),
+            expert="Lone requests done. Batched latency minus baseline is the batcher's hold.",
+        ),
+        ["clients", "frontend", "queue", "batcher", "instance", "gpu", *SINGLE_PATH],
+    ),
+    "stream": (
+        "The stream is arriving",
+        L(
+            standard=(
+                "Requests are arriving at a steady rate. Read the queued "
+                "row in both columns. A lane whose queue keeps growing is "
+                "being sent more than it can serve, and every request "
+                "behind it waits longer than the one before. The batch on "
+                "the GPU shows how many requests are sharing the execution "
+                "in progress."
+            ),
+            novice=(
+                "Now requests come in steadily, one after another with no "
+                "gaps. Watch the row that counts requests waiting in line. "
+                "If that number keeps climbing in a lane, the lane cannot "
+                "keep up, and each new request waits longer than the last. "
+                "The telemetry also shows how many requests are sharing "
+                "the run of the model that is on the graphics processor "
+                "right now."
+            ),
+            expert="Mid-stream. A growing queue means arrivals exceed the ceiling at this batch size.",
+        ),
+        ["clients", "frontend", "queue", "batcher", "instance", "gpu", "metrics", *SINGLE_PATH],
+    ),
+    "backlog": (
+        "After the stream: what is still queued",
+        L(
+            standard=(
+                "The stream has stopped arriving. Whatever a lane still "
+                "has queued is its backlog, and the slowest answer so far "
+                "is the price of it. If a queue limit is set, requests "
+                "that found the queue full were rejected at the door and "
+                "are counted in the rejected row."
+            ),
+            novice=(
+                "No more requests are arriving for the moment. Any lane "
+                "that fell behind is still working through its line, and "
+                "the slowest answer so far shows how long the unluckiest "
+                "request had to wait. If you set a limit on the length of "
+                "the line, requests that arrived when it was full were "
+                "turned away at once, and the rejected row counts them."
+            ),
+            expert="Stream over. Remaining queue is backlog; rejections, if any, are a ledger row.",
+        ),
+        ["queue", "instance", "gpu", "metrics", *SINGLE_PATH],
+    ),
+    "burst": (
+        "The burst arrives at one instant",
+        L(
+            standard=(
+                "A group of requests arrives at the same instant. As many "
+                "as the batch limit allows leave together at once, with no "
+                "hold, and the rest wait for the instance. That wait is "
+                "for the GPU, not for the batcher, and the queue delay "
+                "does not bound it."
+            ),
+            novice=(
+                "A crowd of requests arrives all at the same moment. The "
+                "top lane sends off as many as your batch limit allows in "
+                "one run, straight away. The others wait until that run "
+                "has finished. They are waiting for the graphics processor "
+                "to be free, which is a different thing from the batcher "
+                "holding them on purpose, and the delay setting does not "
+                "limit it."
+            ),
+            expert="Burst. A full batch leaves with no hold; the remainder waits on the instance.",
+        ),
+        ["clients", "frontend", "queue", "batcher", "instance", "gpu", "metrics", *SINGLE_PATH],
+    ),
+    "drain": (
+        "Your configuration has finished",
+        L(
+            standard=(
+                "The configured lane has answered or rejected everything "
+                "it was sent. Compare executions started and GPU time "
+                "used with the lane below, which may still be working: "
+                "every request sharing an execution saved the fixed cost "
+                "of running the model once more."
+            ),
+            novice=(
+                "The top lane is finished: every request it was sent has "
+                "been answered or turned away. The lane below may still be "
+                "busy. Compare how many times each lane ran the model and "
+                "how long the graphics processor was kept busy. Each time "
+                "requests shared a run, the fixed cost of starting the "
+                "model was paid once for all of them."
+            ),
+            expert="Configured lane closed. Executions and GPU time against the baseline are the gain.",
+        ),
+        ["metrics", *SINGLE_PATH, "gpu"],
+    ),
+    "done": (
+        "Ledgers closed",
+        L(
+            standard=(
+                "Both ledgers are closed. In each column, answered plus "
+                "rejected equals arrived, so nothing is unaccounted for. "
+                "The whole-sequence table gives the totals for your "
+                "configuration, for the same batch limit with no delay, "
+                "and for batching off. Every timing is illustrative."
+            ),
+            novice=(
+                "Both lanes are finished. In each one, the requests that "
+                "were answered and the requests that were turned away add "
+                "up exactly to the requests that arrived, so none went "
+                "missing. The table at the bottom compares your settings "
+                "with two others: the same batch limit with no waiting, "
+                "and one request at a time. All the timings are made up "
+                "to show the shape of the trade."
+            ),
+            expert="Closed: answered + rejected = arrived in both lanes. Illustrative timings.",
+        ),
+        ["clients", "metrics"],
+    ),
+}
+
+
+def _run_state(
+    dyn: Schedule, one: Schedule, sc: Scenario, step: int, t: int, phase: str,
+) -> RunState:
+    label, description, active = _RUN_STEPS[phase]
+    return RunState(
+        step=step,
+        phase=phase,
+        label=label,
+        description=description,
+        active_regions=active,
+        arrived=arrived_by(dyn, t),
+        served=served_by(dyn, t),
+        executing=executing_at(dyn, t),
+        queued=queued_at(dyn, t),
+        requests_dropped=unaccounted_at(dyn, t),
+        max_queue_delay_exceeded=held_past_delay(dyn, dyn.delay_us, t),
+        batches_run=batches_started_by(dyn, t),
+        batch_on_gpu=current_batch_size(dyn, t),
+        gpu_busy_us=gpu_busy_us_by(dyn, t),
+        max_latency_us=max_latency_us_by(dyn, t),
+        max_queue_wait_us=max_queue_wait_us_by(dyn, t),
+        max_batcher_hold_us=max_hold_us_by(dyn, t),
+        single_served=served_by(one, t),
+        single_executing=executing_at(one, t),
+        single_queued=queued_at(one, t),
+        single_requests_dropped=unaccounted_at(one, t),
+        single_gpu_busy_us=gpu_busy_us_by(one, t),
+        single_max_latency_us=max_latency_us_by(one, t),
+        queue_limit=sc.max_queue_size or None,
+        elapsed_us=t,
+        elapsed_ms=t / 1000,
+        cycle_cost=1,
+    )
+
+
+def simulate_scenario(sc: Scenario) -> list[RunState]:
+    """A learner's scenario, read once per phase. Pure and deterministic."""
+    dyn, one = scenario_runs(sc)
+    stream_end = scenario_stream_end(sc)
+    burst_at = scenario_burst_at(sc)
+    instants: list[tuple[int, str]] = [(0, "idle"), (5_000, "load")]
+    if sc.lone_requests:
+        instants.append((STREAM_START_US - 20_000, "lone"))
+    if sc.stream_requests:
+        instants.append((STREAM_START_US + (stream_end - STREAM_START_US) // 2, "stream"))
+        instants.append((stream_end + BACKLOG_GAP_US, "backlog"))
+    if sc.burst_requests:
+        instants.append((burst_at, "burst"))
+    last = instants[-1][0]
+    drain = max(_end(dyn), last + 1_000)
+    instants.append((drain, "drain"))
+    instants.append((max(_end(dyn), _end(one), drain) + 10_000, "done"))
+    return [
+        _run_state(dyn, one, sc, i, t, phase)
+        for i, (t, phase) in enumerate(instants)
+    ]
+
+
+def scenario_comparison(sc: Scenario) -> list[ComparisonRow]:
+    """The same arrivals under three configurations: batching off, the
+    reader's batch limit with no delay, and the reader's configuration."""
+    lone = range(0, sc.lone_requests)
+    stream = range(sc.lone_requests, sc.lone_requests + sc.stream_requests)
+    burst = range(stream.stop, stream.stop + sc.burst_requests)
+    times = scenario_arrivals(sc)
+
+    def row(id: str, name: str, setting: str, s: Schedule) -> ComparisonRow:
+        answered = [r for r in s.requests if r.id in stream and not r.dropped]
+        throughput = 0.0
+        if answered:
+            span = max(r.complete_us for r in answered) - STREAM_START_US
+            throughput = round(len(answered) * 1_000_000 / span, 1)
+        return ComparisonRow(
+            id=id,
+            name=name,
+            setting=setting,
+            served=sum(1 for r in s.requests if not r.dropped),
+            dropped=sum(1 for r in s.requests if r.dropped),
+            executions=len(s.batches),
+            gpu_busy_us=sum(b.complete_us - b.dispatch_us for b in s.batches),
+            lone_latency_us=_part_latency(s, lone),
+            stream_max_latency_us=_part_latency(s, stream),
+            burst_max_latency_us=_part_latency(s, burst),
+            stream_throughput_per_s=throughput,
+            max_batcher_hold_us=max(
+                (r.hold_us for r in s.requests if not r.dropped), default=0
+            ),
+            max_queue_wait_us=max(
+                (r.queue_wait_us for r in s.requests if not r.dropped), default=0
+            ),
+        )
+
+    limit = sc.max_queue_size
+    return [
+        row("single", "Batching off", "one request per execution",
+            run_schedule(times, 1, 0, limit)),
+        row("no-delay", "Your batch limit, no delay",
+            "max_queue_delay_microseconds: 0",
+            run_schedule(times, sc.max_batch_size, 0, limit)),
+        row("dynamic", "Your configuration",
+            f"max_queue_delay_microseconds: {sc.max_queue_delay_us}",
+            run_schedule(times, sc.max_batch_size, sc.max_queue_delay_us, limit)),
+    ]

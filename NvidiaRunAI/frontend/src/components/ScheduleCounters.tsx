@@ -13,6 +13,13 @@ const PHASE_LABEL: Record<SchedulePhase, string> = {
   waits: "waiting beside idle GPUs",
   unhurt: "owner starts, no eviction",
   admitted: "admitted inside quota",
+  open: "the day opens",
+  morning: "morning submissions",
+  midday: "demand passes the quotas",
+  request: "afternoon request",
+  settled: "one minute later",
+  evening: "capacity comes back",
+  close: "end of day",
 };
 
 const hours = (gpuMinutes: number) => (gpuMinutes / 60).toFixed(1);
@@ -23,12 +30,15 @@ export function ScheduleCounters({
   viz,
   trace,
   stepCount,
+  labRun = false,
 }: {
   state: ScheduleState | null;
   stepIndex: number;
   viz?: Viz | null;
   trace?: readonly object[];
   stepCount: number;
+  // True while the trace is a reader's lab scenario, not a fixed one.
+  labRun?: boolean;
 }) {
   // The failure scenario is the run in which the first counter leaves 0.
   const leavesZero = (trace ?? []).some(
@@ -92,12 +102,15 @@ export function ScheduleCounters({
       <div className="mini" style={{ marginTop: 8 }}>
         Every number here is computed from the tables the trace carries: one
         row per GPU, per workload and per project.{" "}
-        {leavesZero
+        {labRun
+          ? "This run follows the policy and quotas you set in the lab, so the first two counters may leave 0: a fence strands GPUs, and borrowing without reclaim breaks a guarantee."
+          : leavesZero
           ? "In this scenario the first counter leaves 0 while a job that cannot be interrupted waits over quota. The second still cannot be anything but 0: the data model refuses another value."
           : "The first two cannot be anything but 0 in this run: the data model refuses another value."}{" "}
-        The table under the map runs the same day under a static partition
-        and under borrowing with no reclaim, where they are not 0. The pool,
-        the workloads and the times are illustrative.
+        {labRun
+          ? "The table under the map runs the same day under the other two policies."
+          : "The table under the map runs the same day under a static partition and under borrowing with no reclaim, where they are not 0."}{" "}
+        The pool, the workloads and the times are illustrative.
       </div>
     </div>
   );

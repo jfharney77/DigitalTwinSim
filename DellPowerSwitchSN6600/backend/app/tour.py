@@ -24,6 +24,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -327,6 +329,106 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
             layer_reveal=_INSIDE,
             trace_cursor=6,
             duration_ms=26_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Every connection is up and the rack of eight "
+                        "switches is about to carry data at full speed. "
+                        "All the electricity it uses turns into heat. How "
+                        "much of that heat do you think ends up in the air "
+                        "of the room?"
+                    ),
+                    standard=(
+                        "The rack is about to run at line rate. How much "
+                        "of its heat goes into the room's air?"
+                    ),
+                    expert=(
+                        "At line rate, how much heat goes to air?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "A modest share, perhaps a third. "
+                                "Liquid-cooled equipment still has parts "
+                                "with no cold plate, and their heat leaves "
+                                "in air."
+                            ),
+                            standard=(
+                                "A modest share: some parts always sit off "
+                                "the cold plate and reject to air."
+                            ),
+                            expert=(
+                                "Some: unplated parts reject to air."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "None of it. Every part that gets hot sits "
+                                "on the cold plate, so all 26,400 watts "
+                                "leave in the liquid."
+                            ),
+                            standard=(
+                                "None: every heat source sits on the "
+                                "plate, so all 26,400 W leaves in coolant."
+                            ),
+                            expert=(
+                                "None: 0 W to air."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "Most of it. The liquid cools only the "
+                                "switching chip, and the cable modules on "
+                                "the front are cooled by the room."
+                            ),
+                            standard=(
+                                "Most of it: only the ASIC is "
+                                "liquid-cooled and the optics shed heat to "
+                                "the room."
+                            ),
+                            expert=(
+                                "Most: only the ASIC is plated."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "At full speed the rack uses 8 times 3.3 "
+                        "kilowatts, the typical figure NVIDIA gives for "
+                        "the most power-hungry cable modules. Every part "
+                        "that gets hot, the cable sockets included, sits "
+                        "on the cold plate. So the count closes exactly: "
+                        "26,400 W electrical, 26,400 W to liquid, 0 W to "
+                        "air, from a rack with 0 fans. The liquid leaves "
+                        "8.7 degrees C warmer than it arrived. The price "
+                        "is that the switch now depends on the liquid as a "
+                        "GPU tray does: no flow, no switch."
+                    ),
+                    standard=(
+                        "At line rate the rack draws 8 x 3.3 kW, NVIDIA's "
+                        "typical figure with fully retimed optics. Every "
+                        "heat source sits on the plate, so the ledger "
+                        "closes exactly: 26,400 W electrical, 26,400 W to "
+                        "liquid, 0 W to air, from a rack with 0 fans. At "
+                        "45.6 litres a minute the coolant rises 8.7 "
+                        "degrees C. The switch inherits a GPU tray's "
+                        "dependency: no flow, no switch."
+                    ),
+                    expert=(
+                        "8 x 3.3 kW, every source plated: 26,400 W "
+                        "electrical, 26,400 W to liquid, 0 W to air, 0 "
+                        "fans, 8.7 degrees C rise. No flow, no switch."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

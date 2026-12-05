@@ -14,6 +14,7 @@ import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
+import { AskPanel } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
@@ -571,6 +572,21 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {/* Renders nothing unless the backend has an API key (spec 31). */}
+            {!failure && state && (
+              <AskPanel
+                step={state.step}
+                stepLabel={state.label}
+                level={level}
+                onGoToStep={(id) => {
+                  const i = trace.findIndex((s) => s.step === id);
+                  if (i >= 0) {
+                    stop();
+                    setCursor(i);
+                  }
+                }}
+              />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

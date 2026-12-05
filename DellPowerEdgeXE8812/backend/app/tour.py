@@ -29,6 +29,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -288,6 +290,95 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
             layer_reveal=_SILICON,
             trace_cursor=7,
             duration_ms=26_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The rack is about to run at full load, about 300 kilowatts in "
+                        "this illustrative trace. Every watt of that becomes heat. The "
+                        "pumps have been pushing coolant round at a steady rate since "
+                        "before anything was switched on. What do you think happens at "
+                        "full load?"
+                    ),
+                    standard=(
+                        "The rack is about to reach full load, about 300 kW in this "
+                        "illustrative trace. The pumps have run at design flow since "
+                        "before the first watt. What does the loop do with the heat?"
+                    ),
+                    expert=(
+                        "Full load, about 300 kW (illustrative), pumps at design flow "
+                        "since before power: outcome?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The pumps push the coolant round faster and faster as the load "
+                            "climbs, so the coolant stays at the same temperature"
+                        ),
+                        standard=(
+                            "The pumps speed up with the load, so the coolant's temperature "
+                            "rise stays near zero"
+                        ),
+                        expert=(
+                            "Flow scales with load; rise held near zero"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "The pumps carry on at the same rate. The coolant simply comes "
+                            "back about 10 degrees warmer, and none of the heat goes into "
+                            "the room's air"
+                        ),
+                        standard=(
+                            "The flow stays the same and the coolant returns about 10 "
+                            "degrees warmer, with no heat to air"
+                        ),
+                        expert=(
+                            "Same flow, about 10 degrees rise, zero to air"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Most of the heat goes into the coolant, but a small share "
+                            "leaks into the room's air from the parts that have no cold "
+                            "plate on them"
+                        ),
+                        standard=(
+                            "Most of it goes to liquid, and a few percent reaches room air "
+                            "from parts without cold plates"
+                        ),
+                        expert=(
+                            "Mostly liquid; a few percent to air"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "At full load the heat going into the coolant equals the "
+                        "electrical load exactly, and the heat going into air is zero, "
+                        "because nothing in the trays can move air. The pumps are still "
+                        "running at the same rate as before the first watt. The coolant "
+                        "just warms up more on its way through: it now rises about 10 "
+                        "degrees across the rack. All of that heat leaves through one "
+                        "return pipe to the building's water."
+                    ),
+                    standard=(
+                        "At full load the heat into the coolant equals the electrical "
+                        "load exactly, with no tolerance, and the heat into air is "
+                        "zero, because nothing in the trays can move air. The pump flow "
+                        "is the same as before the first watt, so the coolant now rises "
+                        "about 10 degrees across the rack, and all of it leaves through "
+                        "one return manifold to facility water."
+                    ),
+                    expert=(
+                        "Liquid heat equals IT load exactly; air term zero. Flow "
+                        "unchanged since before the first watt, so about 10 degrees "
+                        "rise, all out through one return manifold."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

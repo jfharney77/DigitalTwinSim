@@ -7,6 +7,7 @@ are illustrative unless labelled as NVIDIA's."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -20,22 +21,66 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "The lab has twenty Jetson Orin Nano Developer Kits from "
-                "before the Super announcement. NVIDIA says those kits get "
-                "the same gain from the software update, so the lab "
-                "flashes JetPack 6.2 with the Super configuration onto "
-                "each kit. The table nvpmodel reads now has a 25 W row "
-                "and MAXN SUPER, and the default mode is 25 W."
+                L(
+                    standard=(
+                        "The lab has twenty Jetson Orin Nano Developer Kits from "
+                        "before the Super announcement. NVIDIA says those kits get "
+                        "the same gain from the software update, so the lab "
+                        "flashes JetPack 6.2 with the Super configuration onto "
+                        "each kit. The table nvpmodel reads now has a 25 W row "
+                        "and MAXN SUPER, and the default mode is 25 W."
+                    ),
+                    novice=(
+                        "The lab owns twenty Jetson Orin Nano Developer Kits, all "
+                        "bought before NVIDIA announced the Super version. NVIDIA "
+                        "says those older kits get the same improvement from a "
+                        "software update. So the lab installs JetPack 6.2, "
+                        "NVIDIA's package of system software, on each kit, "
+                        "choosing the Super setup. The board has a tool called "
+                        "nvpmodel that reads a table of power modes. That table "
+                        "now has a 25 watt row and a row called MAXN SUPER, and "
+                        "the board starts in the 25 watt mode by default."
+                    ),
+                    expert=(
+                        "Twenty pre-Super kits. NVIDIA says they get the same "
+                        "gain from the software update, so the lab flashes "
+                        "JetPack 6.2 with the Super configuration. nvpmodel's "
+                        "table now has a 25 W row and MAXN SUPER, with 25 W the "
+                        "default."
+                    ),
+                )
             ),
             (
-                "This is the trace's claim lived twenty times. The parts "
-                "list of each kit is the one it had in 2023, and the "
-                "hardware changed counter is zero. What the lab does "
-                "check is heat: the kits sit in student-built enclosures, "
-                "and NVIDIA's own guidance is to confirm a thermal design "
-                "before relying on the new modes. Two enclosures with "
-                "blocked vents are the only things that need a "
-                "screwdriver."
+                L(
+                    standard=(
+                        "This is the trace's claim lived twenty times. The parts "
+                        "list of each kit is the one it had in 2023, and the "
+                        "hardware changed counter is zero. What the lab does "
+                        "check is heat: the kits sit in student-built enclosures, "
+                        "and NVIDIA's own guidance is to confirm a thermal design "
+                        "before relying on the new modes. Two enclosures with "
+                        "blocked vents are the only things that need a "
+                        "screwdriver."
+                    ),
+                    novice=(
+                        "This is the claim made by the twin's sequence, happening "
+                        "twenty times over. Each kit has exactly the parts it had "
+                        "in 2023, and the counter of hardware changes reads zero. "
+                        "The one thing the lab does check is heat. The kits are "
+                        "in cases that students built, and NVIDIA's own advice is "
+                        "to confirm that the cooling is good enough before "
+                        "depending on the new modes. Two of the cases turn out to "
+                        "have blocked air vents. They are the only things in the "
+                        "whole upgrade that need a screwdriver."
+                    ),
+                    expert=(
+                        "The trace's claim, twenty times: 2023 parts lists, "
+                        "hardware changed at zero. The lab checks heat, since the "
+                        "kits sit in student-built enclosures and NVIDIA advises "
+                        "confirming thermal design. Two blocked vents are the "
+                        "only screwdriver work."
+                    ),
+                )
             ),
         ],
         config=[
@@ -69,23 +114,71 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "A small warehouse robot carries the kit's module and a "
-                "battery. Most of the time it navigates, and its language "
-                "model is idle or answering short status questions. The "
-                "integrator leaves it in the 15 W row, where the trace "
-                "shows about 1.9 tokens per joule, and has the "
-                "application call nvpmodel to select the 25 W row when a "
-                "person starts a conversation and waiting matters."
+                L(
+                    standard=(
+                        "A small warehouse robot carries the kit's module and a "
+                        "battery. Most of the time it navigates, and its language "
+                        "model is idle or answering short status questions. The "
+                        "integrator leaves it in the 15 W row, where the trace "
+                        "shows about 1.9 tokens per joule, and has the "
+                        "application call nvpmodel to select the 25 W row when a "
+                        "person starts a conversation and waiting matters."
+                    ),
+                    novice=(
+                        "A small robot that works in a warehouse carries the same "
+                        "module as the kit, and a battery. Most of the time it is "
+                        "finding its way around. Its language model is doing "
+                        "nothing, or answering short questions about its status. "
+                        "The company that built the robot leaves the board in the "
+                        "15 watt mode. The sequence in this twin shows that mode "
+                        "produces about 1.9 tokens, or pieces of words, for each "
+                        "joule of energy. When a person starts a conversation, "
+                        "and waiting for answers begins to matter, the robot's "
+                        "software runs the nvpmodel tool to change to the 25 watt "
+                        "mode."
+                    ),
+                    expert=(
+                        "A warehouse robot on the kit's module and a battery, "
+                        "mostly navigating. It stays in the 15 W row, about 1.9 "
+                        "tokens per joule in the trace, and the application calls "
+                        "nvpmodel for the 25 W row when a person starts a "
+                        "conversation."
+                    ),
+                )
             ),
             (
-                "The switch takes one command and, by NVIDIA's reboot "
-                "rule and its shipped mode file, needs no restart, so "
-                "nothing in memory is lost. The cost is the one the trace dwells "
-                "on: at 25 W the same model returns about 1.6 tokens per "
-                "joule and the heatsink runs some 18 C warmer "
-                "(illustrative figures). The robot switches back when the "
-                "conversation ends. Its hardware is the same in both "
-                "states, so one unit is qualified, not two."
+                L(
+                    standard=(
+                        "The switch takes one command and, by NVIDIA's reboot "
+                        "rule and its shipped mode file, needs no restart, so "
+                        "nothing in memory is lost. The cost is the one the trace dwells "
+                        "on: at 25 W the same model returns about 1.6 tokens per "
+                        "joule and the heatsink runs some 18 C warmer "
+                        "(illustrative figures). The robot switches back when the "
+                        "conversation ends. Its hardware is the same in both "
+                        "states, so one unit is qualified, not two."
+                    ),
+                    novice=(
+                        "Changing mode takes one command. Going by NVIDIA's rule "
+                        "about when a restart is needed, and by the mode file "
+                        "NVIDIA supplies, this change needs no restart, so "
+                        "nothing held in memory is lost. The price is the one the "
+                        "sequence spends time on. At 25 watts the same model "
+                        "gives about 1.6 tokens for each joule of energy, and the "
+                        "block of metal that cools the chip runs about 18 degrees "
+                        "C hotter. Both figures are illustrative. When the "
+                        "conversation ends, the robot changes back. Its hardware "
+                        "is identical in both states. So only one version of the "
+                        "robot has to be tested and approved, not two."
+                    ),
+                    expert=(
+                        "One command and, by NVIDIA's reboot rule and shipped "
+                        "mode file, no restart, so memory is kept. The cost: "
+                        "about 1.6 tokens per joule at 25 W and a heatsink some "
+                        "18 C warmer (illustrative). It switches back afterwards. "
+                        "Same hardware in both states, so one unit is qualified."
+                    ),
+                )
             ),
         ],
         config=[
@@ -121,25 +214,76 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "The team wants the largest model the kit will run with "
-                "no network. The 8 GB is shared by the system, the "
-                "speech components and the language model, so the "
-                "arithmetic comes first: weights at four bits each, plus "
-                "working space, beside everything else. An 8-billion-"
-                "parameter model fits, and NVIDIA benchmarks one on this "
-                "module at 14.0 tokens per second before the update and "
-                "19.1 after. A model whose weights need 7 GB does not "
-                "fit, and no power mode changes that."
+                L(
+                    standard=(
+                        "The team wants the largest model the kit will run with "
+                        "no network. The 8 GB is shared by the system, the "
+                        "speech components and the language model, so the "
+                        "arithmetic comes first: weights at four bits each, plus "
+                        "working space, beside everything else. An 8-billion-"
+                        "parameter model fits, and NVIDIA benchmarks one on this "
+                        "module at 14.0 tokens per second before the update and "
+                        "19.1 after. A model whose weights need 7 GB does not "
+                        "fit, and no power mode changes that."
+                    ),
+                    novice=(
+                        "The team wants the biggest language model the kit can "
+                        "run with no network connection. The board's 8 GB of "
+                        "memory has to be shared between the system, the parts "
+                        "that handle speech, and the language model. So the sums "
+                        "come first. Count the model's stored values, called "
+                        "weights, at four bits each. Add working space. Then set "
+                        "that beside everything else that needs memory. A model "
+                        "with 8 billion of those values fits. NVIDIA has measured "
+                        "one on this module at 14.0 tokens per second before the "
+                        "update and 19.1 after, where a token is a piece of a "
+                        "word. A model whose weights need 7 GB does not fit. No "
+                        "power mode changes that."
+                    ),
+                    expert=(
+                        "The largest offline model: the 8 GB is shared by system, "
+                        "speech components and LLM, so arithmetic comes first "
+                        "(four-bit weights plus working space). An 8B model fits; "
+                        "NVIDIA benchmarks 14.0 tokens per second before the "
+                        "update and 19.1 after. 7 GB of weights does not fit in "
+                        "any mode."
+                    ),
+                )
             ),
             (
-                "Only then does the mode matter. In MAXN SUPER the 8B "
-                "model reaches NVIDIA's 19.1 tokens per second if the "
-                "enclosure can shed the heat; in the 25 W row it is "
-                "slower and predictable. The team ships a 3B model for "
-                "speed and keeps the 8B as an option. The DellProMaxPlus "
-                "and DellProMaxGB10 twins tell the same story with 64 GB "
-                "and 128 GB: capacity decides which models run, and "
-                "everything else decides how fast."
+                L(
+                    standard=(
+                        "Only then does the mode matter. In MAXN SUPER the 8B "
+                        "model reaches NVIDIA's 19.1 tokens per second if the "
+                        "enclosure can shed the heat; in the 25 W row it is "
+                        "slower and predictable. The team ships a 3B model for "
+                        "speed and keeps the 8B as an option. The DellProMaxPlus "
+                        "and DellProMaxGB10 twins tell the same story with 64 GB "
+                        "and 128 GB: capacity decides which models run, and "
+                        "everything else decides how fast."
+                    ),
+                    novice=(
+                        "Only once the model fits does the power mode matter. In "
+                        "the mode with no power limit, MAXN SUPER, the 8-billion "
+                        "model reaches NVIDIA's figure of 19.1 tokens per second, "
+                        "provided the case can get rid of the heat. In the 25 "
+                        "watt mode it is slower, and its speed can be relied on. "
+                        "The team ships a 3-billion model because it is quick, "
+                        "and keeps the 8-billion one as a choice. Two other twins "
+                        "in this repo, DellProMaxPlus and DellProMaxGB10, tell "
+                        "the same story with 64 GB and 128 GB of memory. The "
+                        "amount of memory decides which models can run. "
+                        "Everything else decides how fast they run."
+                    ),
+                    expert=(
+                        "Then the mode matters: MAXN SUPER reaches NVIDIA's 19.1 "
+                        "tokens per second if the enclosure sheds the heat; 25 W "
+                        "is slower and predictable. Ship 3B, keep 8B optional. "
+                        "The DellProMaxPlus and DellProMaxGB10 twins say the same "
+                        "at 64 and 128 GB: capacity decides what runs, the rest "
+                        "decides speed."
+                    ),
+                )
             ),
         ],
         config=[

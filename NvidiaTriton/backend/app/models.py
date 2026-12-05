@@ -264,6 +264,79 @@ class OverflowResponse(BatchResponse):
     scenario: ScenarioInfo
 
 
+# --- the lab inputs (future_enhancements/27) ---------------------------------
+
+
+class Scenario(CamelModel):
+    """What a learner sets: the model configuration and the arrivals.
+
+    The defaults are the happy path's own values, so ``Scenario()`` is the
+    configuration and the arrival sequence ``GET /api/batch`` plays. A
+    ``max_queue_size`` of 0 means no limit, which is Triton's default.
+    """
+
+    max_batch_size: int = Field(8, ge=1, le=32)
+    max_queue_delay_us: int = Field(2_000, ge=0, le=20_000)
+    max_queue_size: int = Field(0, ge=0, le=256)
+    lone_requests: int = Field(4, ge=0, le=4)
+    stream_requests: int = Field(48, ge=0, le=256)
+    stream_spacing_us: int = Field(1_000, ge=250, le=20_000)
+    burst_requests: int = Field(16, ge=0, le=64)
+
+
+class RunState(BatchState):
+    """One step of a learner's run. The same ledger as ``BatchState``; a
+    queue limit can reject, so the two counters that exist to be 0 on the
+    happy path are allowed to count here."""
+
+    requests_dropped: int = Field(ge=0)
+    max_queue_delay_exceeded: int = Field(ge=0)
+    single_requests_dropped: int = Field(ge=0)
+    # ``ModelQueuePolicy.max_queue_size`` when the scenario sets one.
+    queue_limit: int | None = None
+
+
+class RunSummary(CamelModel):
+    """The configured (batched) run's totals, read off the request records.
+    The labs grade these and the trace's last step, nothing else."""
+
+    arrived: int
+    served: int
+    rejected: int
+    executions: int
+    gpu_busy_us: int
+    # Slowest answer per part of the arrival sequence; 0 if the part is empty.
+    lone_latency_us: int
+    stream_max_latency_us: int
+    burst_max_latency_us: int
+    max_latency_us: int
+    max_batcher_hold_us: int
+    held_past_delay: int
+    # Requests a second the stream was sent at, and was answered at.
+    stream_arrival_per_s: float
+    stream_throughput_per_s: float
+    # When the configured copy sent its last answer, in microseconds.
+    end_us: int
+
+
+class RunResponse(BatchResponse):
+    """``POST /api/batch``: a learner's scenario run through the same
+    scheduler, in the same shape as the default trace."""
+
+    trace: list[RunState]  # type: ignore[assignment]
+    inputs: Scenario
+    summary: RunSummary
+
+
+class Explain(CamelModel):
+    """One equation the labs test, with the prose that explains it."""
+
+    id: str
+    title: str
+    equation: str
+    explanation: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -296,6 +298,112 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
             layer_reveal=_PAYLOAD,
             trace_cursor=7,
             duration_ms=24_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The racks have been delivered, and the site's "
+                        "electricity, cooling water and network cables "
+                        "have all been connected at the edge of each rack. "
+                        "Racks put together on site can take days or weeks "
+                        "of assembly and wiring. How long after delivery "
+                        "does Dell claim these racks can be running real "
+                        "work?"
+                    ),
+                    standard=(
+                        "The last landings are made at the docks of all "
+                        "three racks. How long after delivery does Dell "
+                        "claim a PowerRack is in production?"
+                    ),
+                    expert=(
+                        "Dell's claimed time from delivery to production?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "Several days. Even with the wiring inside "
+                                "each rack already done, connecting and "
+                                "checking three racks takes about a "
+                                "working week."
+                            ),
+                            standard=(
+                                "Several days: landing and checking three "
+                                "racks still takes most of a week."
+                            ),
+                            expert=(
+                                "Several days."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "A few weeks. Building at the factory "
+                                "removes some of the work, but most of the "
+                                "time on site is still needed."
+                            ),
+                            standard=(
+                                "A few weeks: the factory build trims the "
+                                "schedule but not by much."
+                            ),
+                            expert=(
+                                "A few weeks."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "About six and a half hours. Only eight "
+                                "connections are made on site, and each "
+                                "one joins a site service to the edge of a "
+                                "rack."
+                            ),
+                            standard=(
+                                "About six and a half hours: only eight "
+                                "connections are made on site, each at a "
+                                "dock."
+                            ),
+                            expert=(
+                                "Six and a half hours."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "Dell claims the racks are in production six and a "
+                        "half hours after delivery. The count of "
+                        "connections shows why that is possible. Seventy "
+                        "were made at the factory and only 8 on site: "
+                        "three for power, two for cooling water and three "
+                        "for data, each one between a site service and the "
+                        "edge of a rack. The number of connections made "
+                        "inside a rack on site is zero, and it has been "
+                        "zero on every step. The days of assembly and "
+                        "testing did not disappear. They were done at the "
+                        "factory."
+                    ),
+                    standard=(
+                        "Six and a half hours after delivery is Dell's "
+                        "claim. The ledger reads 70 connections made at "
+                        "the factory and 8 made on site: three power, two "
+                        "coolant, three data, each one between a site "
+                        "service and a dock. In-rack connections made on "
+                        "site is zero, counted from the ledger, on every "
+                        "step. The days of integration and test did not "
+                        "vanish; they moved to the factory."
+                    ),
+                    expert=(
+                        "Dell's claim: six and a half hours. Ledger: 70 "
+                        "factory, 8 site (three power, two coolant, three "
+                        "data), zero in-rack on site. Integration and test "
+                        "moved to the factory."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

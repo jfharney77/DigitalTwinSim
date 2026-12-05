@@ -129,3 +129,70 @@ from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
 @app.get("/api/counterfactual", response_model=CounterfactualResponse)
 def get_counterfactual(level: int = Level) -> CounterfactualResponse:
     return leveled(COUNTERFACTUAL, level)
+
+
+# --- A reader's own scenario, and the graded labs (docs/LAB_PATTERN.md) ------
+# ``GET /api/batch`` above is unchanged. ``POST /api/batch`` runs the same
+# scheduler on the configuration and arrivals in the body. app/labs.py is
+# pure; this is its HTTP edge, and the only place lab prose is resolved to a
+# reading level. Reference solutions are never served.
+from twinkit.labs import Lab, LabResult  # noqa: E402
+from twinkit.viz import Viz  # noqa: E402
+
+from .engine import (  # noqa: E402
+    scenario_comparison,
+    scenario_config_text,
+    scenario_runs,
+    scenario_settings,
+    scenario_summary,
+    simulate_scenario,
+)
+from .labs import LABS, LABS_BY_ID, grade_scenario  # noqa: E402
+from .models import Explain, RunResponse, Scenario  # noqa: E402
+from .presets import EXPLAINS  # noqa: E402
+from .viz import HERO_COUNTERS  # noqa: E402
+
+# The same two counters as the default trace. No timeline note: which step
+# is longest depends on what the reader configured.
+RUN_VIZ = Viz(hero_counters=HERO_COUNTERS)
+
+
+def run_response(scenario: Scenario) -> RunResponse:
+    return RunResponse(
+        trace=simulate_scenario(scenario),
+        viz=RUN_VIZ,
+        settings=scenario_settings(scenario),
+        batches=batch_records(scenario_runs(scenario)[0]),
+        comparison=scenario_comparison(scenario),
+        config_text=scenario_config_text(scenario),
+        intro_title=BATCH_INTRO_TITLE,
+        intro=BATCH_INTRO,
+        inputs=scenario,
+        summary=scenario_summary(scenario),
+    )
+
+
+@app.post("/api/batch", response_model=RunResponse)
+def post_batch(scenario: Scenario, level: int = Level) -> RunResponse:
+    """The reader's scenario through the engine's scheduler."""
+    return leveled(run_response(scenario), level)
+
+
+@app.get("/api/explain", response_model=list[Explain])
+def get_explain(level: int = Level) -> list[Explain]:
+    """The equations the labs test."""
+    return leveled_all(EXPLAINS, level)
+
+
+@app.get("/api/labs", response_model=list[Lab])
+def get_labs(level: int = Level) -> list[Lab]:
+    """The graded labs: goal, criteria, hints and start scenario."""
+    return leveled_all(LABS, level)
+
+
+@app.post("/api/labs/{lab_id}/grade", response_model=LabResult)
+def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabResult:
+    """Run the reader's scenario through the engine and grade the trace."""
+    if lab_id not in LABS_BY_ID:
+        raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
+    return leveled(grade_scenario(lab_id, scenario), level)

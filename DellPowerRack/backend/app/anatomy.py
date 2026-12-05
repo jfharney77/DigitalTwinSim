@@ -26,6 +26,8 @@ the connection counts are the drawing's, and the copy says so.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import SITE_KINDS, Connection, RackAnatomy, RackRegion, SourceLink, Stat
 
@@ -97,73 +99,219 @@ _DEVICE_DESC = {
     ),
 }
 
-_IRC_DESC = (
-    "The Dell Integrated Rack Controller (IRC), one per rack: the "
-    "controller that makes the rack answer as one system. It talks to "
-    "every device's own management controller, to the power shelves and "
-    "to the coolant plant, and Dell's May 2026 release of it adds remote "
-    "device connectivity and orchestration across the whole rack. It is "
-    "why a rack can be tested as a unit at the factory and rechecked "
-    "against that test on site: the same controller holds the record in "
-    "both places. The PhysicsCDU twin models the IRC as the policy plane "
-    "that decides what gives when cooling runs short; here it is the "
-    "witness to how the rack was built."
+_IRC_DESC = L(
+    standard=(
+        "The Dell Integrated Rack Controller (IRC), one per rack: "
+        + term(
+            "Integrated Rack Controller",
+            "the controller that makes the rack answer as one system",
+        )
+        + ". It talks to every device's own management controller, to the "
+        "power shelves and to the coolant plant, and Dell's May 2026 "
+        "release of it adds remote device connectivity and orchestration "
+        "across the whole rack. It is why a rack can be tested as a unit "
+        "at the factory and rechecked against that test on site: the same "
+        "controller holds the record in both places. The PhysicsCDU twin "
+        "models the IRC as the policy plane that decides what gives when "
+        "cooling runs short; here it is the witness to how the rack was "
+        "built."
+    ),
+    novice=(
+        "The rack's own controller, which Dell calls the Integrated Rack "
+        "Controller, or IRC. There is one in every rack. Its job is to "
+        "make a whole rack of separate machines behave like a single "
+        "system. It talks to the small management computer inside every "
+        "device, to the shelves that supply power and to the equipment "
+        "that pumps the cooling liquid. The version Dell released in May "
+        "2026 adds the ability to reach every device from somewhere else "
+        "and to coordinate work across the whole rack. This is why a rack "
+        "can be tested as one unit at the factory and then checked against "
+        "that same test when it arrives: the same controller keeps the "
+        "record in both places. Another twin in this repo, PhysicsCDU, "
+        "shows this controller deciding what to cut back when cooling runs "
+        "short. In this twin its role is that of a witness to how the rack "
+        "was built."
+    ),
+    expert=(
+        "The Integrated Rack Controller, one per rack: it talks to every "
+        "device BMC, the power shelves and the coolant plant, and the May "
+        "2026 release adds remote device connectivity and rack-wide "
+        "orchestration. It holds the factory test record the rack is "
+        "rechecked against on site. PhysicsCDU models it as the policy "
+        "plane; here it is the witness to the build."
+    ),
 )
 
-_SHELF_DESC = (
-    "The rack's power shelves and busbar: the shelves convert the site's "
-    "AC feeds to DC, and the busbar, a metal bar running the height of the "
-    "rack, carries it to every device. The devices clip onto the busbar "
-    "at the factory, so the only power work on site is landing the feeds "
-    "at the dock above. Dell has not published a power figure for any "
-    "PowerRack; the related PowerCool CDU C7000 is rated for more than "
-    "220 kW, which gives the scale."
+_SHELF_DESC = L(
+    standard=(
+        "The rack's power shelves and busbar: the shelves convert the site's "
+        "AC feeds to DC, and the busbar, a metal bar running the height of the "
+        "rack, carries it to every device. The devices clip onto the busbar "
+        "at the factory, so the only power work on site is landing the feeds "
+        "at the dock above. Dell has not published a power figure for any "
+        "PowerRack; the related PowerCool CDU C7000 is rated for more than "
+        "220 kW, which gives the scale."
+    ),
+    novice=(
+        "How electricity gets around inside the rack. The building "
+        "supplies alternating current. Shelves in the rack convert it to "
+        "direct current, the kind the equipment uses. A busbar, a thick "
+        "metal bar that runs the full height of the rack, then carries "
+        "that current to every device. The devices are clipped onto the "
+        "bar at the factory. So the only electrical work left to do on "
+        "site is to connect the building's supply at the power dock above. "
+        "Dell has not published how much power any PowerRack uses. A "
+        "related product, the PowerCool CDU C7000 cooling unit, is rated "
+        "to remove more than 220 kW of heat, which gives an idea of the "
+        "scale."
+    ),
+    expert=(
+        "Power shelves and busbar: shelves rectify the site's AC feeds and "
+        "the full-height busbar distributes DC. Devices are clipped on at "
+        "the factory, so site power work is landing feeds at the dock. No "
+        "PowerRack power figure is published; the related PowerCool CDU "
+        "C7000 is rated above 220 kW."
+    ),
 )
 
-_CABLING_DESC = (
-    "The cabling inside the rack: power drops, data cables from each "
-    "device to the rack's patch field, and the management wiring to the "
-    "Integrated Rack Controller. In a rack assembled on site this is the "
-    "slow, error-prone part, and Dell's blog names it as the 'days or "
-    "weeks' a factory-integrated rack removes. Here every one of these "
-    "runs is made, labelled and tested at the factory. The strip stands "
-    "for a real rack's hundreds or thousands of cables, a count Dell has "
-    "not published."
+_CABLING_DESC = L(
+    standard=(
+        "The cabling inside the rack: power drops, data cables from each "
+        "device to the rack's patch field, and the management wiring to the "
+        "Integrated Rack Controller. In a rack assembled on site this is the "
+        "slow, error-prone part, and Dell's blog names it as the 'days or "
+        "weeks' a factory-integrated rack removes. Here every one of these "
+        "runs is made, labelled and tested at the factory. The strip stands "
+        "for a real rack's hundreds or thousands of cables, a count Dell has "
+        "not published."
+    ),
+    novice=(
+        "All the wires inside the rack. There are power leads, data cables "
+        "that run from each device to a panel of sockets called the patch "
+        "field, and the wiring that connects each device to the rack's "
+        "controller. When a rack is put together in the data centre, this "
+        "is the slow part and the part where mistakes get made. Dell's "
+        "blog says a rack built at the factory saves 'days or weeks' of "
+        "exactly this work. Here every one of these cables is fitted, "
+        "labelled and tested at the factory. The single strip in the "
+        "drawing stands for the hundreds or thousands of cables in a real "
+        "rack. Dell has not published the real count."
+    ),
+    expert=(
+        "In-rack cabling: power drops, device-to-patch-field data runs and "
+        "management wiring to the IRC. This is the 'days or weeks' Dell's "
+        "blog says factory integration removes; every run is made, "
+        "labelled and tested there. The strip stands for hundreds or "
+        "thousands of cables, a count Dell has not published."
+    ),
 )
 
-_CDU_DESC = (
-    "In-rack coolant distribution: pumps and a liquid-to-liquid heat "
-    "exchanger that carry the devices' heat to facility water without the "
-    "two liquids mixing. Dell announced the 4U PowerCool CDU C7000 with "
-    "PowerRack: more than 220 kW of cooling, facility water as warm as "
-    "40 °C (Dell's internal testing), available in the third quarter of "
-    "2026 according to Dell. Whether every PowerRack carries one is not "
-    "published. The rack's internal loop is filled and pressure-tested at "
-    "the factory; the site connects only the facility side, at the dock "
-    "below. The PhysicsCDU twin is this box's physics."
+_CDU_DESC = L(
+    standard=(
+        "In-rack coolant distribution: pumps and a liquid-to-liquid heat "
+        "exchanger that carry the devices' heat to facility water without the "
+        "two liquids mixing. Dell announced the 4U PowerCool CDU C7000 with "
+        "PowerRack: more than 220 kW of cooling, facility water as warm as "
+        "40 °C (Dell's internal testing), available in the third quarter of "
+        "2026 according to Dell. Whether every PowerRack carries one is not "
+        "published. The rack's internal loop is filled and pressure-tested at "
+        "the factory; the site connects only the facility side, at the dock "
+        "below. The PhysicsCDU twin is this box's physics."
+    ),
+    novice=(
+        "The cooling equipment inside the rack. It has pumps, and a heat "
+        "exchanger in which the rack's warm liquid passes its heat to the "
+        "building's water without the two liquids ever mixing. Dell "
+        "announced a unit of this kind, the PowerCool CDU C7000, at the "
+        "same time as PowerRack. It is four rack units tall and can remove "
+        "more than 220 kW of heat. By Dell's own internal testing it works "
+        "with building water as warm as 40 °C. Dell says it will be "
+        "available in the third quarter of 2026. Dell has not said whether "
+        "every PowerRack contains one. The pipes inside the rack are "
+        "filled with liquid and tested under pressure at the factory. On "
+        "site, only the building's side is connected, at the dock below. "
+        "The PhysicsCDU twin in this repo covers the physics of this box."
+    ),
+    expert=(
+        "In-rack CDU: pumps and a liquid-to-liquid heat exchanger to "
+        "facility water. Dell announced the 4U PowerCool CDU C7000 with "
+        "PowerRack: above 220 kW, facility water to 40 °C (Dell's internal "
+        "testing), availability stated for Q3 2026. Whether every "
+        "PowerRack carries one is unpublished. The internal loop is filled "
+        "and pressure-tested at the factory; the site connects the "
+        "facility side only. See PhysicsCDU."
+    ),
 )
 
-_POWER_DOCK_DESC = (
-    "Where the site's power feeds land on the rack. This is one of the "
-    "few connections made on site, and it is made at the rack's edge: "
-    "an electrician terminates the feeds here and goes no further in. "
-    "Everything downstream of this point was wired at the factory."
+_POWER_DOCK_DESC = L(
+    standard=(
+        "Where the site's power feeds land on the rack. This is one of the "
+        "few connections made on site, and it is made at the rack's edge: "
+        "an electrician terminates the feeds here and goes no further in. "
+        "Everything downstream of this point was wired at the factory."
+    ),
+    novice=(
+        "The place where the building's electricity is connected to the "
+        "rack. It is one of the very few connections made after the rack "
+        "arrives. It is made at the edge of the rack. An electrician "
+        "fastens the supply cables here and goes no further inside. "
+        "Everything beyond this point was wired at the factory."
+    ),
+    expert=(
+        "The site feeds' landing point, at the rack's edge. One of the few "
+        "site-made connections; everything downstream is factory wiring."
+    ),
 )
 
-_UPLINK_DOCK_DESC = (
-    "Where cables that leave the rack are landed: uplinks to the site's "
-    "network and trunks to neighbouring racks. Inside the rack, every "
-    "device was already cabled to this patch field at the factory, so "
-    "the site plugs trunks in here and never reaches behind a device. "
-    "The number of trunks a real rack lands is not published; the drawing "
-    "counts one landing per rack."
+_UPLINK_DOCK_DESC = L(
+    standard=(
+        "Where cables that leave the rack are landed: uplinks to the site's "
+        "network and trunks to neighbouring racks. Inside the rack, every "
+        "device was already cabled to this patch field at the factory, so "
+        "the site plugs trunks in here and never reaches behind a device. "
+        "The number of trunks a real rack lands is not published; the drawing "
+        "counts one landing per rack."
+    ),
+    novice=(
+        "The place where cables that leave the rack are plugged in. Some, "
+        "called uplinks, go to the rest of the building's network. Others, "
+        "called trunks, are bundles that go to the racks next door. Inside "
+        "the rack, every device was already connected to this panel of "
+        "sockets at the factory. So the people on site plug the trunks in "
+        "here and never have to reach behind a device. How many trunks a "
+        "real rack needs has not been published. The drawing counts one "
+        "connection for each rack."
+    ),
+    expert=(
+        "The landing for uplinks and inter-rack trunks. Every device was "
+        "factory-cabled to this patch field, so the site never reaches "
+        "behind a device. The trunk count is unpublished; one landing per "
+        "rack is drawn."
+    ),
 )
 
-_COOLANT_DOCK_DESC = (
-    "Where facility water joins the rack: a supply and a return line, "
-    "drawn as one landing. The loop inside the rack, from the coolant "
-    "plant to every cold plate, was filled and leak-tested at the "
-    "factory. The site joins the building's side and nothing else."
+_COOLANT_DOCK_DESC = L(
+    standard=(
+        "Where facility water joins the rack: a supply and a return line, "
+        "drawn as one landing. The loop inside the rack, from the coolant "
+        "plant to every cold plate, was filled and leak-tested at the "
+        "factory. The site joins the building's side and nothing else."
+    ),
+    novice=(
+        "The place where the building's cooling water is connected to the "
+        "rack. There are two pipes, one bringing water in and one taking "
+        "it away, and the drawing shows them as a single connection. The "
+        "pipework inside the rack, from the cooling equipment to the metal "
+        "cooling block on every chip, was filled and tested for leaks at "
+        "the factory. The people on site connect the building's side and "
+        "nothing else."
+    ),
+    expert=(
+        "Facility water supply and return, drawn as one landing. The "
+        "internal loop from plant to cold plates was filled and "
+        "leak-tested at the factory; the site joins only the building's "
+        "side."
+    ),
 )
 
 
@@ -256,40 +404,100 @@ _REGIONS: list[RackRegion] = [
     RackRegion(
         id="site-power", kind="sitepower", label="Site power feeds",
         x=2, y=1, w=96, h=3.6,
-        description=(
-            "The building's power: the feeds an electrician brings to each "
-            "rack position before the racks arrive. It belongs to the "
-            "site, not to any rack, and it is drawn outside all three. "
-            "Landing a feed on each rack's power dock is one of the three "
-            "kinds of work left for the site."
+        description=L(
+            standard=(
+                "The building's power: the feeds an electrician brings to each "
+                "rack position before the racks arrive. It belongs to the "
+                "site, not to any rack, and it is drawn outside all three. "
+                "Landing a feed on each rack's power dock is one of the three "
+                "kinds of work left for the site."
+            ),
+            novice=(
+                "The building's electricity. An electrician runs supply "
+                "cables to the spot where each rack will stand, before the "
+                "racks are delivered. This supply belongs to the building "
+                "and not to any rack, so it is drawn outside all three "
+                "racks. Connecting a supply cable at each rack's power "
+                "dock is one of the three kinds of work left for the site "
+                "to do."
+            ),
+            expert=(
+                "Site power: feeds run to each position ahead of delivery, "
+                "owned by the site and drawn outside the racks. Landing "
+                "them at each power dock is one of three kinds of site "
+                "work."
+            ),
         ),
     ),
     RackRegion(
         id="site-network", kind="sitenetwork", label="Site network: uplinks and rack-to-rack trunks",
         x=2, y=5.4, w=96, h=3.6,
-        description=(
-            "The site's network: the uplinks to the rest of the data "
-            "centre and the trunks that run between racks. Racks do not "
-            "cable to each other device by device. A compute rack reaches "
-            "the networking rack through trunks landed at each rack's "
-            "uplink dock, which is why the drawing routes every "
-            "rack-to-rack connection through this band. How many trunks a "
-            "given design needs is a fabric question (the SN6000 twin) "
-            "and is not published for PowerRack."
+        description=L(
+            standard=(
+                "The site's network: the uplinks to the rest of the data "
+                "centre and the trunks that run between racks. Racks do not "
+                "cable to each other device by device. A compute rack reaches "
+                "the networking rack through trunks landed at each rack's "
+                "uplink dock, which is why the drawing routes every "
+                "rack-to-rack connection through this band. How many trunks a "
+                "given design needs is a fabric question (the SN6000 twin) "
+                "and is not published for PowerRack."
+            ),
+            novice=(
+                "The building's network. It includes the connections to "
+                "the rest of the data centre, called uplinks, and the "
+                "bundles of cable that run from rack to rack, called "
+                "trunks. Racks are not wired to each other one device at a "
+                "time. A rack of servers reaches the rack of network "
+                "switches through trunks, and each trunk is plugged in at "
+                "a rack's uplink dock. That is why every rack-to-rack "
+                "connection in the drawing passes through this band. How "
+                "many trunks a particular design needs depends on the "
+                "design of the network, which the SN6000 twin in this repo "
+                "covers. Dell has not published a number for PowerRack."
+            ),
+            expert=(
+                "Site network: uplinks and inter-rack trunks. Racks "
+                "connect trunk to uplink dock, never device to device, so "
+                "every rack-to-rack path is drawn through this band. Trunk "
+                "count is a fabric design question (see the SN6000 twin) "
+                "and unpublished for PowerRack."
+            ),
         ),
     ),
     *[r for rack in RACKS for r in _rack(rack)],
     RackRegion(
         id="facility-water", kind="facility", label="Facility water",
         x=2, y=65, w=96, h=4,
-        description=(
-            "The building's water loop, where the liquid-cooled racks' "
-            "heat finally leaves. Dell says the PowerCool CDU C7000 "
-            "accepts facility water up to 40 °C in its own testing, "
-            "warm enough that many sites can reject the heat without "
-            "chillers. The site joins this loop to each liquid-cooled "
-            "rack's coolant dock; the IR7000 twin is the loop being "
-            "commissioned."
+        description=L(
+            standard=(
+                "The building's water loop, where the liquid-cooled racks' "
+                "heat finally leaves. Dell says the PowerCool CDU C7000 "
+                "accepts facility water up to 40 °C in its own testing, "
+                "warm enough that many sites can reject the heat without "
+                "chillers. The site joins this loop to each liquid-cooled "
+                "rack's coolant dock; the IR7000 twin is the loop being "
+                "commissioned."
+            ),
+            novice=(
+                "The building's water pipes. This is where the heat from "
+                "the liquid-cooled racks finally goes. Dell says its "
+                "PowerCool CDU C7000 cooling unit can work with building "
+                "water as warm as 40 °C, according to Dell's own testing. "
+                "Water that warm can often be cooled again without "
+                "chillers, the large refrigeration machines many data "
+                "centres rely on. The people on site connect these pipes "
+                "to the coolant dock of each liquid-cooled rack. The "
+                "IR7000 twin in this repo shows a loop like this being "
+                "started up and checked."
+            ),
+            expert=(
+                "Facility water, the final heat sink for the liquid-cooled "
+                "racks. Dell says the PowerCool CDU C7000 accepts water up "
+                "to 40 °C in its own testing, which often allows "
+                "chiller-free rejection. Joined at each coolant dock; see "
+                "the IR7000 twin for commissioning."
+            ),
         ),
     ),
 ]

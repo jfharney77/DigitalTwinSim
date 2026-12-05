@@ -26,6 +26,8 @@ model, so ``ClusterAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -127,6 +129,89 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
             trace_cursor=0,
             duration_ms=26_000,
             photo_id="pool",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "These six servers are about to join up and choose one "
+                        "coordinator, which keeps the map of where everything is "
+                        "stored. How much of the data that computers read and write "
+                        "do you think will travel through that coordinator?"
+                    ),
+                    standard=(
+                        "The nodes are about to form a cluster and elect a metadata "
+                        "manager to hold the map of what lives where. How much "
+                        "client data will pass through it?"
+                    ),
+                    expert=(
+                        "MDM about to be elected. Client data through it?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "All of it, in the way every piece of data crosses the "
+                            "controller in an ordinary storage system"
+                        ),
+                        standard=(
+                            "All of it, as every byte crosses the controller in a "
+                            "controller array"
+                        ),
+                        expert=(
+                            "All, as through a controller"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Only data being saved, so the coordinator can update "
+                            "its map, while data being read goes straight to the "
+                            "servers"
+                        ),
+                        standard=(
+                            "Writes only, so the map stays current, while reads go "
+                            "direct"
+                        ),
+                        expert=(
+                            "Writes only; reads direct"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None of it. Not one byte of client data ever goes "
+                            "through the coordinator"
+                        ),
+                        standard=(
+                            "None: no byte of client data ever passes through it"
+                        ),
+                        expert=(
+                            "None; no byte of client data"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The coordinator is a manager and not a controller. It "
+                        "decides where data should go and settles what to do when a "
+                        "server fails. But no byte of client data ever passes "
+                        "through it. In a storage system built around a controller, "
+                        "a row of controllers sits between the network and the "
+                        "drives and every byte crosses it. Here that row is empty, "
+                        "which is why the manager is drawn smaller than any server "
+                        "and off in a corner."
+                    ),
+                    standard=(
+                        "Manager, not controller: it decides placement and referees "
+                        "failures, and no byte of client data ever passes through "
+                        "it. In a controller array a controller row sits between "
+                        "fabric and drives and every byte crosses it. Here the row "
+                        "is empty, which is why the manager is drawn small and off "
+                        "to one side."
+                    ),
+                    expert=(
+                        "Manager, not controller: placement and failure refereeing "
+                        "only; no byte of client data crosses it."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

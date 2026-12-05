@@ -26,7 +26,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -225,6 +227,97 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
             layer_reveal=_CARD,
             trace_cursor=2,
             duration_ms=26_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The card's power logic is awake. In a moment it will read the "
+                        "two small sense pins in the plug, and on this cable both are "
+                        "wired to ground, which is the code for a 600-watt cable. The "
+                        "PC's software has not set the card up yet. How much power do "
+                        "you think the card will be allowed to take through the plug "
+                        "straight away?"
+                    ),
+                    standard=(
+                        "The power logic is about to sample the sense pins, and on this "
+                        "cable both are grounded: the 600 W code. Software has not "
+                        "configured the card yet. What limit is in force straight away?"
+                    ),
+                    expert=(
+                        "Sense reads ground/ground, card not yet configured: limit in "
+                        "force?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The full 600 watts at once, because the pins say that is what "
+                            "the cable can deliver"
+                        ),
+                        standard=(
+                            "600 W at once: the sense code is the limit from the moment it "
+                            "is read"
+                        ),
+                        expert=(
+                            "600 W immediately"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "375 watts for now. That is the lower figure allowed at "
+                            "start-up, and the 600 watts applies only after the PC's "
+                            "software has set the card up"
+                        ),
+                        standard=(
+                            "375 W for now: the power-up figure, with 600 W sustained once "
+                            "software configures the card"
+                        ),
+                        expert=(
+                            "375 W power-up; 600 W after configuration"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Nothing through the plug yet. The card has to live on the 75 "
+                            "watts from the slot until the PC's software has set it up"
+                        ),
+                        standard=(
+                            "Nothing through the connector: the card is held to the slot's "
+                            "75 W until software configures it"
+                        ),
+                        expert=(
+                            "Zero on the connector; slot 75 W only"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The power logic reads the two sense pins and finds both wired "
+                        "to ground. In the table for this plug, that means 600 watts "
+                        "for steady running and 375 watts at start-up, until software "
+                        "sets the card up. So the limit in force is now 375 watts, "
+                        "while the current through the plug is still zero. The ceiling "
+                        "exists before the load does. The pins carry a statement and no "
+                        "current, and that statement was fixed when the power supply "
+                        "and its cable were made."
+                    ),
+                    standard=(
+                        "The power logic samples SENSE0 and SENSE1: both grounded. In "
+                        "the 12V-2x6 table that is 600 W sustained and 375 W at "
+                        "power-up, until software configures the card. The limit in "
+                        "force is now 375 W and the connector current is still zero: "
+                        "the ceiling exists before the load. The sense pins carry a "
+                        "statement, not current, and the statement was fixed when the "
+                        "supply and its cable were made."
+                    ),
+                    expert=(
+                        "Ground/ground: 600 W sustained, 375 W at power-up until "
+                        "configured. Active limit 375 W with zero connector current; "
+                        "the ceiling precedes the load."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

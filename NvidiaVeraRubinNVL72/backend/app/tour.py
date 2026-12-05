@@ -26,6 +26,8 @@ model:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -344,6 +346,94 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
         ),
         TourStep(
             id="cables-on-the-outside",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Inside this tray, fourteen modules are joined by a circuit "
+                        "board, with no cables at all. Now picture the same fourteen "
+                        "modules joined the older way, with separate cables that "
+                        "people plug in by hand. How many cables do you think the "
+                        "twin counts inside the tray then?"
+                    ),
+                    standard=(
+                        "The engine can sum the same fourteen modules' joins under "
+                        "the older, cabled design. How many internal cables does that "
+                        "sum give?"
+                    ),
+                    expert=(
+                        "Same fourteen modules, cabled design: internal cable count "
+                        "from the engine?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "14 cables, because each of the fourteen modules would need "
+                            "one cable to connect it"
+                        ),
+                        standard=(
+                            "14: one cable for each of the fourteen modules"
+                        ),
+                        expert=(
+                            "14; one per module"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "38 cables, because one module needs several separate cables, "
+                            "along with 4 hoses for the cooling liquid"
+                        ),
+                        standard=(
+                            "38 cables, and 4 hoses, because a module needs more than one "
+                            "cable"
+                        ),
+                        expert=(
+                            "38 cables + 4 hoses"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "43 cables, because that is the number NVIDIA gives for the "
+                            "tray it built before this one"
+                        ),
+                        standard=(
+                            "43: the same as NVIDIA's count for the Blackwell tray"
+                        ),
+                        expert=(
+                            "43; NVIDIA's Blackwell figure"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The tray has sixteen connections inside it: fourteen to the "
+                        "circuit board in the middle, the midplane, and two to the "
+                        "coolant rail. The number of cables among them is zero. That "
+                        "zero is counted, not assumed. The engine adds up the cables "
+                        "each connection needs under the midplane design, and the "
+                        "same sum under the design with cables gives 38 cables and 4 "
+                        "hoses for these modules. The 43 is NVIDIA's own count for "
+                        "its earlier Blackwell tray, which is a different tray. "
+                        "Around this tray there are still four connections to the "
+                        "rack, nine cables on its front face, and a spine of about "
+                        "5,000 cables."
+                    ),
+                    standard=(
+                        "Sixteen internal mates are in place, fourteen to the "
+                        "midplane and two to the coolant rail, and the number of "
+                        "cables among them is zero. The zero is counted: the engine "
+                        "sums the cables each join needs under the midplane design, "
+                        "and the same sum under the cabled design gives 38 cables and "
+                        "4 hoses for these modules. NVIDIA's own count for the "
+                        "Blackwell tray is 43."
+                    ),
+                    expert=(
+                        "Sixteen internal mates, zero cables, derived per join; the "
+                        "cabled sum for the same modules is 38 cables and 4 hoses. 43 "
+                        "is NVIDIA's Blackwell count."
+                    ),
+                ),
+            ),
             title="Nine cables, on the outside",
             script=L(
                 novice=(

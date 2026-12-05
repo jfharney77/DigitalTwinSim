@@ -25,6 +25,8 @@ model, so ``RobotAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -228,6 +230,92 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
         ),
         TourStep(
             id="a-chunk-of-actions",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The robot has 50,000 microseconds for each cycle. So far the "
+                        "stages add up to 45,000, the safety check on the processor "
+                        "cores takes 2,000 more, and the commands still have to be "
+                        "sent out to the joints. Where do you think the total ends up "
+                        "when the cycle is finished?"
+                    ),
+                    standard=(
+                        "The running total is 45,000 µs, the limit check takes 2,000 "
+                        "µs, and the write to the joints is still to come. Against a "
+                        "50,000 µs period, where does the on-robot ledger end?"
+                    ),
+                    expert=(
+                        "45,000 µs cumulative, 2,000 µs check, CAN write pending. "
+                        "Final ledger versus the 50,000 µs period?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "At 48,000 microseconds. The cycle finishes inside its time, "
+                            "and no deadline is missed"
+                        ),
+                        standard=(
+                            "48,000 µs: inside the period, with no deadline missed"
+                        ),
+                        expert=(
+                            "48,000 µs; fits, zero misses"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "At exactly 50,000 microseconds. The work fills the cycle "
+                            "completely, with nothing left over"
+                        ),
+                        standard=(
+                            "Exactly 50,000 µs: the stages fill the period with nothing "
+                            "left over"
+                        ),
+                        expert=(
+                            "50,000 µs; no slack"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "At 54,000 microseconds. The cycle runs past its time, and "
+                            "one deadline is missed"
+                        ),
+                        standard=(
+                            "54,000 µs: past the period, one deadline missed"
+                        ),
+                        expert=(
+                            "54,000 µs; one miss"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "One of the processor cores sends the first commands out over "
+                        "the CAN bus, the two-wire connection to the joints, and the "
+                        "motor controllers at the joints take them. The twin allows "
+                        "1,000 microseconds for that, an illustrative figure. The "
+                        "total for the cycle done on the robot comes to 48,000 "
+                        "microseconds, and the cycle has 50,000. Both of the main "
+                        "counters read zero. No stage ran past the deadline, and no "
+                        "stage used anything on the far side of the gap in the "
+                        "drawing. The 54,000 belongs to the other ledger, the one "
+                        "where the model runs on a computer off the robot."
+                    ),
+                    standard=(
+                        "A CPU core writes the first targets to the CAN bus and the "
+                        "joint drives take them; the twin charges 1,000 µs "
+                        "(illustrative). The on-robot ledger stands at 48,000 µs of a "
+                        "50,000 µs period, and both hero counters read zero: no "
+                        "stage ran past the deadline and none lit a region on the far "
+                        "side of the gap. The offloaded ledger stands at 54,000 µs."
+                    ),
+                    expert=(
+                        "CAN write, 1,000 µs (illustrative): on-robot ledger 48,000 "
+                        "of 50,000 µs, both hero counters zero. 54,000 µs is the "
+                        "offloaded ledger."
+                    ),
+                ),
+            ),
             title="The longest stage: a chunk of sixteen actions",
             script=L(
                 novice=(

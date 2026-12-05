@@ -11,6 +11,8 @@ regions via ``region_ids``.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .engine import CPUS, GPUS, PSUS, REST_ALLOWANCE_W, fit
 from .leveling import L
 from .models import CatalogCategory, CatalogOption
@@ -152,27 +154,65 @@ CATALOG: list[CatalogCategory] = [
                 id="ultra9-285",
                 name=CPUS["ultra9-285"].name,
                 summary="24 cores (8 performance, 16 efficient); 65 W base, 182 W maximum turbo.",
-                details=(
-                    "The same core count as the 285K with a lower power "
-                    "limit (Intel's figures): 68 W less at full turbo, which "
-                    "on a 360 W or 500 W supply is the difference between a "
-                    "card fitting and not."
+                details=L(
+                    standard=(
+                        "The same core count as the 285K with a lower power "
+                        "limit (Intel's figures): 68 W less at full turbo, which "
+                        "on a 360 W or 500 W supply is the difference between a "
+                        "card fitting and not."
+                    ),
+                    novice=(
+                        "This processor has the same number of cores, the separate "
+                        "working units inside a processor, as the 285K: 24 of them. The "
+                        "difference is that it is allowed to draw less power. By Intel's "
+                        "figures it uses 68 watts less when running flat out. On a 360 W "
+                        "or 500 W power supply, those 68 watts decide whether a given "
+                        "graphics card fits within the supply's limit or not."
+                    ),
+                    expert=(
+                        "285K core count at a lower limit (Intel): 68 W less at full "
+                        "turbo, which on a 360 W or 500 W supply decides whether a card "
+                        "fits."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="ultra9-285k",
                 name=CPUS["ultra9-285k"].name,
                 summary="24 cores; 125 W base, 250 W maximum turbo, held indefinitely on this tower per Dell.",
-                details=(
-                    "The processor in the trace. Intel rates it at 125 W "
-                    "Processor Base Power and 250 W Maximum Turbo Power. "
-                    "Many systems drop a processor back to base power after "
-                    "a turbo window; Dell's spec sheet says this tower runs "
-                    "a 125 W processor at 250 W with unlimited turbo "
-                    "duration, so the budget counts 250 W as continuous. "
-                    "Dell also claims the world's fastest single-threaded "
-                    "performance for the tower; that is Dell's claim, shown "
-                    "without substantiation on the product page."
+                details=L(
+                    standard=(
+                        "The processor in the trace. Intel rates it at 125 W "
+                        "Processor Base Power and 250 W Maximum Turbo Power. "
+                        "Many systems drop a processor back to base power after "
+                        "a turbo window; Dell's spec sheet says this tower runs "
+                        "a 125 W processor at 250 W with unlimited turbo "
+                        "duration, so the budget counts 250 W as continuous. "
+                        "Dell also claims the world's fastest single-threaded "
+                        "performance for the tower; that is Dell's claim, shown "
+                        "without substantiation on the product page."
+                    ),
+                    novice=(
+                        "This is the processor used in the trace. Intel gives it two "
+                        "power figures. Processor Base Power, 125 watts, is what it draws "
+                        "in steady work. Maximum Turbo Power, 250 watts, is what it may "
+                        "draw when it speeds itself up for a heavy job; that speed-up is "
+                        "called turbo. Many computers let a processor run at turbo power "
+                        "only for a short time and then drop it back to base power. "
+                        "Dell's spec sheet says this tower lets a 125 W processor run at "
+                        "250 W for as long as it likes. So the power budget has to count "
+                        "250 W as a constant load and not a brief peak. Dell also claims "
+                        "the tower has the world's fastest performance on tasks that use "
+                        "a single core. That is Dell's claim, and its product page shows "
+                        "no evidence for it."
+                    ),
+                    expert=(
+                        "The trace's processor: 125 W PBP, 250 W MTP (Intel). Dell's spec "
+                        "sheet gives this tower unlimited turbo duration at 250 W, so the "
+                        "budget treats 250 W as continuous. The world's-fastest "
+                        "single-thread claim is Dell's, unsubstantiated on the product "
+                        "page."
+                    ),
                 ),
             ),
         ],
@@ -269,13 +309,30 @@ CATALOG: list[CatalogCategory] = [
                 id="ddr5-128",
                 name="128 GB DDR5 (4 × 32 GB)",
                 summary="The maximum, at 4400 MT/s.",
-                details=(
-                    "All four slots filled. Dell lists 4400 MT/s for this "
-                    "population: capacity is bought with speed. For "
-                    "comparison, the Pro Max with GB300 twin's machine has "
-                    "748 GB of memory shared by CPU and GPU; this tower's "
-                    "graphics card has its own memory, separate from these "
-                    "modules."
+                details=L(
+                    standard=(
+                        "All four slots filled. Dell lists 4400 MT/s for this "
+                        "population: capacity is bought with speed. For "
+                        "comparison, the Pro Max with GB300 twin's machine has "
+                        "748 GB of memory shared by CPU and GPU; this tower's "
+                        "graphics card has its own memory, separate from these "
+                        "modules."
+                    ),
+                    novice=(
+                        "This is the most memory the tower takes: all four memory slots "
+                        "filled with 32 GB modules. Dell lists a lower speed for this "
+                        "arrangement, 4400 MT/s, against 5600 with one or two modules. So "
+                        "you get more memory by giving up some memory speed. For "
+                        "comparison, the machine in this repo's Pro Max with GB300 twin "
+                        "has 748 GB of memory that its processor and its graphics chip "
+                        "share. In this tower the graphics card has its own memory, which "
+                        "is separate from these modules."
+                    ),
+                    expert=(
+                        "All four slots, 4400 MT/s per Dell: capacity bought with speed. "
+                        "Contrast the GB300 twin's 748 GB unified pool; here the graphics "
+                        "card's memory is separate from these DIMMs."
+                    ),
                 ),
             ),
         ],
@@ -320,14 +377,32 @@ CATALOG: list[CatalogCategory] = [
                 id="tower-fct2250",
                 name="Pro Max Tower T2 (FCT2250)",
                 summary="One Gen5 x16 slot for graphics, one Gen4 x4 and two Gen3 x4 slots.",
-                details=(
-                    "The line was Dell Precision until the January 2025 "
-                    "rebrand to Dell Pro Max. In March 2026 Dell announced "
-                    "Dell Pro Precision for new workstations; the Dell Pro "
-                    "Precision 9 T2 is a different, Intel Xeon 6 machine, "
-                    "and this Core Ultra tower is still sold as the Pro Max "
-                    "Tower T2. PhysicsClient's brand map covers the "
-                    "renames."
+                details=L(
+                    standard=(
+                        "The line was Dell Precision until the January 2025 "
+                        "rebrand to Dell Pro Max. In March 2026 Dell announced "
+                        "Dell Pro Precision for new workstations; the Dell Pro "
+                        "Precision 9 T2 is a different, Intel Xeon 6 machine, "
+                        "and this Core Ultra tower is still sold as the Pro Max "
+                        "Tower T2. PhysicsClient's brand map covers the "
+                        "renames."
+                    ),
+                    novice=(
+                        "The name of this product line has changed more than once. It was "
+                        "called Dell Precision until January 2025, when Dell renamed it "
+                        "Dell Pro Max. In March 2026 Dell announced the name Dell Pro "
+                        "Precision for new workstations. The Dell Pro Precision 9 T2 is a "
+                        "different machine, built on Intel's Xeon 6 processors. This "
+                        "tower, with a Core Ultra processor, is still sold as the Pro Max "
+                        "Tower T2. The brand map in this repo's PhysicsClient app lays "
+                        "out the renames."
+                    ),
+                    expert=(
+                        "Dell Precision until the January 2025 rebrand to Dell Pro Max; "
+                        "Dell Pro Precision announced March 2026. The Pro Precision 9 T2 "
+                        "is a different Xeon 6 machine; this Core Ultra tower remains the "
+                        "Pro Max Tower T2. See PhysicsClient's brand map."
+                    ),
                 ),
             ),
         ],
@@ -343,10 +418,24 @@ CATALOG: list[CatalogCategory] = [
                 id="windows-11",
                 name="Windows 11 Pro",
                 summary="The common choice for design and engineering applications.",
-                details=(
-                    "ISV (independent software vendor) certification means "
-                    "a named application has been tested on this hardware "
-                    "with specific drivers."
+                details=L(
+                    standard=(
+                        "ISV (independent software vendor) certification means "
+                        + term("ISV certification", "a named application has been tested on this hardware with specific drivers")
+                        + "."
+                    ),
+                    novice=(
+                        "Makers of professional design and engineering software test "
+                        "their programs on particular computers. ISV stands for "
+                        "independent software vendor, meaning the company that makes the "
+                        "program. ISV certification means a named program has been tested "
+                        "on this hardware with specific versions of the driver software "
+                        "that runs the graphics card."
+                    ),
+                    expert=(
+                        "ISV certification: a named application tested on this hardware "
+                        "with specific drivers."
+                    ),
                 ),
             ),
             CatalogOption(

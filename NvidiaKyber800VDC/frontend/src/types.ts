@@ -214,3 +214,48 @@ export interface Counterfactual {
   anatomy: PathAnatomy;
   litWith: Record<string, string[]>;
 }
+
+// --- the lab inputs (future_enhancements/27) --------------------------------
+
+// What a reader sets in a lab: the distribution voltage, the four stage
+// efficiencies (parts per thousand) and the power entering the rack busbar.
+// Mirrors backend/app/models.py `Scenario`; the bounds are enforced there.
+export interface Scenario {
+  busVolts: number;
+  busbarWatts: number;
+  rectifierPermille: number;
+  buswayPermille: number;
+  dcdcPermille: number;
+  vrmPermille: number;
+}
+
+// The run's steady state, read off its ledger.
+export interface RunSummary {
+  busVolts: number;
+  busbarWatts: number;
+  gridWatts: number;
+  deliveredWatts: number;
+  lossWatts: number;
+  busbarLossWatts: number;
+  ledgerGapWatts: number;
+  busbarAmps: number;
+  conductorMm2: number;
+  busbarCopperKg: number;
+  endToEndPercent: number;
+  pointsSpent: number;
+  upstreamPoints: number;
+  downstreamPoints: number;
+}
+
+// POST /api/powerpath: the default trace's shape, plus the inputs and totals.
+export interface RunResponse extends PowerPathResponse {
+  inputs: Scenario;
+  summary: RunSummary;
+}
+
+export interface Explain {
+  id: string;
+  title: string;
+  equation: string;
+  explanation: string;
+}

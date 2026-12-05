@@ -8,6 +8,7 @@ export function PathControls({
   onPause,
   onStep,
   onReset,
+  labRun = false,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,8 @@ export function PathControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // True while the trace is a reader's lab scenario.
+  labRun?: boolean;
 }) {
   return (
     <div className="an-panel">
@@ -49,12 +52,20 @@ export function PathControls({
         {done ? "✓ " : ""}
         {phaseLabel}
       </div>
+      {labRun ? (
+        <div className="mini" style={{ marginTop: 8 }}>
+          This trace is your lab scenario, computed by the backend from the
+          inputs above on the same energisation sequence. Run plays it back
+          and Step walks one event at a time.
+        </div>
+      ) : (
       <div className="mini" style={{ marginTop: 8 }}>
         The energisation sequence is a fixed trace computed by the backend;
         Run only plays it back. Step walks one event at a time. The longest
         real-world stage, the insulation check and precharge of the 800 V
         bus, stays on screen longer.
       </div>
+      )}
     </div>
   );
 }

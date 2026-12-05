@@ -4,6 +4,7 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 from __future__ import annotations
 
 from twinkit.api import Level, make_app
+from twinkit.ask import mount_ask
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
@@ -18,6 +19,18 @@ from .viz import VIZ
 app = make_app(
     title="PowerEdge R760 Inside",
     frontend_port=5174,
+)
+
+# Ask the twin a question (future_enhancements/31): off unless
+# ANTHROPIC_API_KEY is set. The engine is untouched; twinkit.ask does the work.
+mount_ask(
+    app,
+    twin="DellPowerEdgeR760",
+    content=lambda level: {
+        "trace": leveled_all(simulate(), level),
+        "anatomy": leveled(ANATOMY, level),
+        "catalog": leveled_all(CATALOG, level),
+    },
 )
 
 

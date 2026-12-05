@@ -24,6 +24,15 @@ const PHASE_LABEL: Record<BatchPhase, string> = {
   closed: "closed: rejections counted",
 };
 
+// A lab run's arrivals are the reader's, so its phase names carry no count.
+const RUN_PHASE_LABEL: Partial<Record<BatchPhase, string>> = {
+  lone: "lone requests answered",
+  stream: "stream arriving",
+  backlog: "after the stream",
+  burst: "burst arriving",
+  drain: "your configuration finished",
+};
+
 const n = (x: number) => x.toLocaleString("en-US");
 // Microseconds shown as milliseconds, exactly.
 const ms = (us: number) =>
@@ -37,6 +46,7 @@ export function BatchCounters({
   viz,
   trace,
   stepCount,
+  labRun = false,
 }: {
   state: BatchState | null;
   settings: ModelSettings | null;
@@ -45,6 +55,8 @@ export function BatchCounters({
   viz?: Viz | null;
   trace?: readonly object[];
   stepCount: number;
+  // True while the trace is a reader's lab scenario, not the fixed one.
+  labRun?: boolean;
 }) {
   return (
     <div className="an-panel">
@@ -52,7 +64,11 @@ export function BatchCounters({
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? ((labRun ? RUN_PHASE_LABEL[state.phase] : undefined) ?? PHASE_LABEL[state.phase])
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -112,7 +128,7 @@ export function BatchCounters({
         {state?.queueLimit ? "rejected" : "dropped"} = arrived, exactly, on
         every step.
       </div>
-      {state?.queueLimit !== undefined && (
+      {state?.queueLimit != null && (
         <div className="stat" style={{ marginTop: 10 }}>
           <span>queue limit (max_queue_size)</span>
           <span>

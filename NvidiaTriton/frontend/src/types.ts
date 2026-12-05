@@ -75,8 +75,9 @@ export type BatchPhase =
   | "closed";
 
 export interface BatchState {
-  // Failure scenario only: ModelQueuePolicy.max_queue_size for the trace.
-  queueLimit?: number;
+  // ModelQueuePolicy.max_queue_size for the trace: the failure scenario,
+  // or a lab run that sets one. Absent or null when there is no limit.
+  queueLimit?: number | null;
   step: number;
   phase: BatchPhase;
   label: string;
@@ -213,4 +214,49 @@ export interface Counterfactual {
   anatomy: PipelineAnatomy;
   litWith: Record<string, string[]>;
   ghostKind: string;
+}
+
+// --- the lab inputs (future_enhancements/27) --------------------------------
+
+// What a reader sets in a lab: the model configuration and the arrivals.
+// Mirrors backend/app/models.py `Scenario`; the bounds are enforced there.
+export interface Scenario {
+  maxBatchSize: number;
+  maxQueueDelayUs: number;
+  maxQueueSize: number; // 0 = no limit
+  loneRequests: number;
+  streamRequests: number;
+  streamSpacingUs: number;
+  burstRequests: number;
+}
+
+// The configured run's totals, read off the scheduler's request records.
+export interface RunSummary {
+  arrived: number;
+  served: number;
+  rejected: number;
+  executions: number;
+  gpuBusyUs: number;
+  loneLatencyUs: number;
+  streamMaxLatencyUs: number;
+  burstMaxLatencyUs: number;
+  maxLatencyUs: number;
+  maxBatcherHoldUs: number;
+  heldPastDelay: number;
+  streamArrivalPerS: number;
+  streamThroughputPerS: number;
+  endUs: number;
+}
+
+// POST /api/batch: the default trace's shape, plus the inputs and totals.
+export interface RunResponse extends BatchResponse {
+  inputs: Scenario;
+  summary: RunSummary;
+}
+
+export interface Explain {
+  id: string;
+  title: string;
+  equation: string;
+  explanation: string;
 }

@@ -29,7 +29,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -135,6 +137,94 @@ def build_tour(anatomy: MonitorAnatomy) -> Tour:
             layer_reveal=_BACK,
             trace_cursor=0,
             duration_ms=28_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The first picture will be a night scene in a game: black "
+                        "sky across the top four zones of the screen, dim rock "
+                        "below, and one small bright torch. How much power do you "
+                        "think the four black zones will use to make their part of "
+                        "the picture?"
+                    ),
+                    standard=(
+                        "A night scene comes next: the top row of zones pure "
+                        "black, dim rock below, one small torch. How much "
+                        "light-making power do the four black zones draw?"
+                    ),
+                    expert=(
+                        "Dark scene, top row black: emission power of the four "
+                        "black zones?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "A little. Black parts of a picture are turned down low, "
+                            "but the zones still need some power to stay ready"
+                        ),
+                        standard=(
+                            "A reduced share: black is dimmed, but the zones stay "
+                            "powered"
+                        ),
+                        expert=(
+                            "Reduced but non-zero"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None at all. A black pixel on this screen is a lamp that "
+                            "is switched off, and it uses nothing"
+                        ),
+                        standard=(
+                            "Exactly nothing: black pixels are switched off"
+                        ),
+                        expert=(
+                            "Zero: off pixels"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "The same as every other zone. A screen uses the same "
+                            "power whatever picture is on it"
+                        ),
+                        standard=(
+                            "The same as the lit zones, because a panel draws the same "
+                            "whatever it shows"
+                        ),
+                        expert=(
+                            "Same as lit zones; picture-independent"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Every pixel on this screen is its own lamp, and the "
+                        "pixels in the four black zones are switched off. So those "
+                        "zones use no power, and they are not wearing out either. "
+                        "Only the lit zones cost anything: about twelve watts of "
+                        "light-making power for the whole scene, an illustrative "
+                        "figure. A screen with a backlight is different. It would "
+                        "run its backlight for this dark scene just as hard as for "
+                        "a white page."
+                    ),
+                    standard=(
+                        "Black costs nothing here. "
+                        "Emission is summed zone by zone, so the four black zones "
+                        "contribute exactly nothing: no power and no wear. The "
+                        "whole scene needs about 12 W of light-making power "
+                        "(illustrative), and backlight watts reads zero. An "
+                        "edge-lit LCD showing this scene would run its backlight "
+                        "at the same power as for a white page."
+                    ),
+                    expert=(
+                        "Emission sums over zones: black zones 0 W, 0 wear. About "
+                        "12 W for the scene (illustr.), backlightWatts = 0. An "
+                        "edge-lit LCD saves nothing here."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

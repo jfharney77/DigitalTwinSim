@@ -29,6 +29,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -287,6 +289,35 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
             region_ids=[*_FANS, "cpu-s3"],
             layer_reveal=_SLED,
             trace_cursor=5,
+            question=TourQuestion(
+                prompt=L(
+                    novice="In a moment sled 3, the server working hardest, is going to stop dead because of a hardware fault. The other three servers share its box, its fans and its power supplies. What do you think happens to those three?",
+                    standard="Sled 3, the hottest of the four, is about to halt on a fatal hardware fault. What changes for sleds 1, 2 and 4?",
+                    expert="Sled 3 halts on a fatal fault. Effect on sleds 1, 2 and 4?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="They slow down for a while, because the box has to rebuild whatever sled 3 was holding for the group",
+                        standard="They slow down while the enclosure rebuilds what sled 3 was holding for the group",
+                        expert="Degraded during an enclosure-level rebuild",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="Nothing changes for them. They stay in the same state, at the same watts as before, and only the shared fans slow down",
+                        standard="Nothing: the three stay in the same state, at the same watts, and only the shared fans slow",
+                        expert="None: same state, at the same watts; shared fans slow",
+                    )),
+                    TourChoice(text=L(
+                        novice="The box raises an alarm for the whole chassis and holds all four servers until someone clears it",
+                        standard="A chassis-wide alarm is raised and all four sleds are held until it is cleared",
+                        expert="Chassis-wide alarm; all four held",
+                    )),
+                ],
+                explanation=L(
+                    novice="The three neighbours are in the same state, using the same watts and lighting the same parts of the map as one step before, and the count of neighbours disturbed is zero. Sled 3 held nothing that belonged to them: no piece of a shared store of data, no vote in a cluster, no network path through its ports. The box has no alarm for the whole chassis to raise. Sled 3's own management controller records the fault. The shared fans slow down, because the hottest sled has left.",
+                    standard="Sleds 1, 2 and 4 are in the same state, at the same watts, lighting the same regions as one step ago, and neighbours disturbed is zero. Nothing of theirs was inside sled 3: no stripe of a shared datastore, no cluster vote, no path through its ports. No chassis-wide alarm exists; sled 3's own iDRAC logs the fault. The shared fans slow, because the hottest sled left.",
+                    expert="Neighbours disturbed is zero: same state, watts and regions as one step ago. No shared datastore stripe, cluster vote or path through sled 3. No chassis-wide alarm; its own iDRAC logs the fault. Fans slow.",
+                ),
+            ),
             duration_ms=28_000,
         ),
         TourStep(

@@ -5,6 +5,7 @@ sizes are arithmetic (parameters x bytes per parameter), not benchmarks."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -17,23 +18,78 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "The arithmetic is the argument. A 405-billion-parameter model "
-                "at 16-bit precision is about 810 GB of weights, before any "
-                "KV cache (the per-conversation working memory a model keeps "
-                "while it generates). An eight-GPU box of 80 GB parts holds "
-                "640 GB, so the model has to be split across two nodes and "
-                "every generated token pays a trip over the scale-out network. "
-                "Eight MI355X hold 2,304 GB, so the same model fits in one node "
-                "with well over a terabyte left for KV cache and batching."
+                L(
+                    standard=(
+                        "The arithmetic is the argument. A 405-billion-parameter model "
+                        "at 16-bit precision is about 810 GB of weights, before any "
+                        "KV cache (the per-conversation working memory a model keeps "
+                        "while it generates). An eight-GPU box of 80 GB parts holds "
+                        "640 GB, so the model has to be split across two nodes and "
+                        "every generated token pays a trip over the scale-out network. "
+                        "Eight MI355X hold 2,304 GB, so the same model fits in one node "
+                        "with well over a terabyte left for KV cache and batching."
+                    ),
+                    novice=(
+                        "The case for this server is a sum. An AI model "
+                        "is made of numbers called parameters. A model "
+                        "with 405 billion of them, each stored in 16 "
+                        "bits, takes about 810 GB of memory just to hold. "
+                        "On top of that comes the KV cache, the working "
+                        "memory the model keeps for each conversation "
+                        "while it writes its answer. Now take a server "
+                        "with eight GPUs that have 80 GB of memory each. "
+                        "It holds 640 GB, which is not enough. The model "
+                        "has to be split across two servers, and every "
+                        "single word it produces has to wait for data to "
+                        "cross the network between them. Eight MI355X "
+                        "GPUs hold 2,304 GB. The same model fits in one "
+                        "server, with well over a terabyte left for the "
+                        "KV cache and for answering several requests at "
+                        "once."
+                    ),
+                    expert=(
+                        "405 billion parameters at 16 bits is about 810 "
+                        "GB before KV cache. Eight 80 GB GPUs hold 640 "
+                        "GB: two nodes, and every token pays a scale-out "
+                        "hop. Eight MI355X hold 2,304 GB: one node, with "
+                        "over a terabyte left for KV cache and batching."
+                    ),
+                )
             ),
             (
-                "Inside the node, splitting a model across eight GPUs "
-                "(tensor parallelism) means an all-reduce after every layer, "
-                "every GPU exchanging partial results with every other. That "
-                "is the traffic pattern a full mesh is built for: all 28 "
-                "links busy at once, each GPU using its full 1,075 GB/s. The "
-                "mesh's weak case, one pair talking alone, barely appears. "
-                "These figures are sizing arithmetic, not a benchmark."
+                L(
+                    standard=(
+                        "Inside the node, splitting a model across eight GPUs "
+                        "(tensor parallelism) means an all-reduce after every layer, "
+                        "every GPU exchanging partial results with every other. That "
+                        "is the traffic pattern a full mesh is built for: all 28 "
+                        "links busy at once, each GPU using its full 1,075 GB/s. The "
+                        "mesh's weak case, one pair talking alone, barely appears. "
+                        "These figures are sizing arithmetic, not a benchmark."
+                    ),
+                    novice=(
+                        "Inside the server the model is spread across all "
+                        "eight GPUs, which is called tensor parallelism. "
+                        "After every layer of the model, each GPU has to "
+                        "swap its part of the result with all the others. "
+                        "That exchange is called an all-reduce. A full "
+                        "mesh, with every GPU wired to every other, is "
+                        "built for exactly this pattern. All 28 links are "
+                        "busy at the same moment, and each GPU uses its "
+                        "whole 1,075 GB per second. The mesh's weak case, "
+                        "where just one pair of GPUs talks, hardly comes "
+                        "up. These figures are sums done to size the "
+                        "machine. They are not the result of a speed "
+                        "test."
+                    ),
+                    expert=(
+                        "Tensor parallelism across eight GPUs means an "
+                        "all-reduce after every layer: all 28 links busy, "
+                        "each GPU at its full 1,075 GB/s. The lone-pair "
+                        "weak case barely appears. Sizing arithmetic, not "
+                        "a benchmark."
+                    ),
+                )
             ),
         ],
         config=[
@@ -73,21 +129,73 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "Most inference fleets are replicas: the same model served by "
-                "many independent copies, each sized to fit one node. With "
-                "2.3 TB per node, a replica of a very large model needs no "
-                "cross-node traffic at all, so the scale-out network carries "
-                "requests and results rather than the model's own internal "
-                "chatter. Twelve nodes make 96 GPUs, the per-rack figure in "
-                "Dell's blog (trade coverage of the SC25 launch reports 128)."
+                L(
+                    standard=(
+                        "Most inference fleets are replicas: the same model served by "
+                        "many independent copies, each sized to fit one node. With "
+                        "2.3 TB per node, a replica of a very large model needs no "
+                        "cross-node traffic at all, so the scale-out network carries "
+                        "requests and results rather than the model's own internal "
+                        "chatter. Twelve nodes make 96 GPUs, the per-rack figure in "
+                        "Dell's blog (trade coverage of the SC25 launch reports 128)."
+                    ),
+                    novice=(
+                        "Inference means using a finished model to answer "
+                        "requests. Most places that do it at scale run "
+                        "replicas: many separate copies of the same "
+                        "model, each one sized to fit in a single server. "
+                        "With 2.3 TB of GPU memory in each server, even a "
+                        "very large model fits in one. No part of the "
+                        "model's own inner traffic then has to cross "
+                        "between servers. The network between servers "
+                        "carries only the requests coming in and the "
+                        "answers going out. Twelve servers hold 96 GPUs, "
+                        "which is the figure Dell's blog gives for one "
+                        "rack. Trade press reports from the SC25 launch "
+                        "give 128."
+                    ),
+                    expert=(
+                        "Inference fleets are replicas sized to a node. "
+                        "At 2.3 TB per node even a very large replica "
+                        "needs no cross-node traffic, so the scale-out "
+                        "network carries requests and results only. "
+                        "Twelve nodes is 96 GPUs, Dell's per-rack figure "
+                        "(SC25 trade coverage reports 128)."
+                    ),
+                )
             ),
             (
-                "The facility has to be ready for it. Every watt the GPUs draw "
-                "goes into the coolant, AMD allows inlet water up to 43 °C, and "
-                "the rack's power shelves feed a busbar rather than per-node "
-                "supplies. The IR7000 and PhysicsCDU twins model that side; "
-                "this twin's power-on refuses to power silicon until the "
-                "loop reports flow."
+                L(
+                    standard=(
+                        "The facility has to be ready for it. Every watt the GPUs draw "
+                        "goes into the coolant, AMD allows inlet water up to 43 °C, and "
+                        "the rack's power shelves feed a busbar rather than per-node "
+                        "supplies. The IR7000 and PhysicsCDU twins model that side; "
+                        "this twin's power-on refuses to power silicon until the "
+                        "loop reports flow."
+                    ),
+                    novice=(
+                        "The building has to be ready for a rack like "
+                        "this. All the power the GPUs draw ends up as "
+                        "heat in the coolant, so the site needs a liquid "
+                        "loop that can take it away. AMD allows the "
+                        "coolant to arrive as warm as 43 °C. Power comes "
+                        "from shelves in the rack that feed a shared "
+                        "metal bar, called a busbar, and not from "
+                        "supplies inside each server. The IR7000 and "
+                        "PhysicsCDU twins model that side of things. In "
+                        "this twin, the power-on sequence will not give "
+                        "power to any chip until the loop reports that "
+                        "coolant is flowing."
+                    ),
+                    expert=(
+                        "Facility requirements: GPU power goes to "
+                        "coolant, inlet up to 43 °C (AMD), power shelves "
+                        "on a busbar. See the IR7000 and PhysicsCDU "
+                        "twins. This twin's power-on refuses to power "
+                        "silicon until the loop reports flow."
+                    ),
+                )
             ),
         ],
         config=[
@@ -127,22 +235,80 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "Training a model too big for any single node means two kinds "
-                "of traffic. Inside a node, tensor-parallel all-reduces run "
-                "over the 28-link mesh at up to 1,075 GB/s per GPU. Across "
-                "nodes, data-parallel and pipeline traffic runs over the "
-                "scale-out fabric, each GPU through its own Pollara 400 NIC at "
-                "about 100 GB/s both ways. Training frameworks place the "
-                "chattiest parallelism inside the node for exactly this "
-                "reason."
+                L(
+                    standard=(
+                        "Training a model too big for any single node means two kinds "
+                        "of traffic. Inside a node, tensor-parallel all-reduces run "
+                        "over the 28-link mesh at up to 1,075 GB/s per GPU. Across "
+                        "nodes, data-parallel and pipeline traffic runs over the "
+                        "scale-out fabric, each GPU through its own Pollara 400 NIC at "
+                        "about 100 GB/s both ways. Training frameworks place the "
+                        "chattiest parallelism inside the node for exactly this "
+                        "reason."
+                    ),
+                    novice=(
+                        "Training means teaching a model from data. When "
+                        "the model is too big for any one server, two "
+                        "kinds of traffic appear. The first stays inside "
+                        "a server. The model's layers are spread across "
+                        "the eight GPUs, and they swap results over the "
+                        "28 direct links at up to 1,075 GB per second for "
+                        "each GPU. The second kind crosses between "
+                        "servers. Different servers work on different "
+                        "batches of data or on different stages of the "
+                        "model, and they exchange results over the "
+                        "network, each GPU through its own Pollara 400 "
+                        "network card at about 100 GB per second counting "
+                        "both directions. That is far slower than the "
+                        "links inside. So the software that runs the "
+                        "training puts the parts that talk the most "
+                        "inside one server, and leaves the quieter "
+                        "exchanges to the network."
+                    ),
+                    expert=(
+                        "Two traffic classes. In-node: tensor-parallel "
+                        "all-reduces on the 28-link mesh, up to 1,075 "
+                        "GB/s per GPU. Cross-node: data-parallel and "
+                        "pipeline traffic on the scale-out fabric, one "
+                        "Pollara 400 per GPU at about 100 GB/s both ways. "
+                        "Frameworks therefore place the chattiest "
+                        "parallelism in-node."
+                    ),
+                )
             ),
             (
-                "The mesh ends at eight GPUs, as the XE9680's NVSwitch domain "
-                "does; past that, scale is the fabric's job. What the "
-                "switchless node changes is inside: no switch silicon to power "
-                "or cool, every pair one hop apart, and enough HBM that fewer "
-                "nodes are needed per model replica. The SN6000 twin is one "
-                "picture of the fabric on the far side of the NICs."
+                L(
+                    standard=(
+                        "The mesh ends at eight GPUs, as the XE9680's NVSwitch domain "
+                        "does; past that, scale is the fabric's job. What the "
+                        "switchless node changes is inside: no switch silicon to power "
+                        "or cool, every pair one hop apart, and enough HBM that fewer "
+                        "nodes are needed per model replica. The SN6000 twin is one "
+                        "picture of the fabric on the far side of the NICs."
+                    ),
+                    novice=(
+                        "The direct wiring ends at eight GPUs. The same "
+                        "is true of the XE9680, whose GPUs are joined "
+                        "through a switch chip called NVSwitch: its group "
+                        "stops at the edge of the box too. Beyond eight, "
+                        "growing bigger is the network's job. What this "
+                        "server changes is on the inside. There is no "
+                        "switch chip to power or to cool. Every pair of "
+                        "GPUs is one step apart. And there is enough GPU "
+                        "memory that fewer servers are needed for each "
+                        "copy of a model. The SN6000 twin shows one "
+                        "version of the network that sits on the far side "
+                        "of the network cards."
+                    ),
+                    expert=(
+                        "The mesh ends at eight, as the XE9680's NVSwitch "
+                        "domain does; beyond that it is the fabric's job. "
+                        "The in-node difference: no switch silicon, every "
+                        "pair one hop, and enough HBM to need fewer nodes "
+                        "per replica. The SN6000 twin shows the far-side "
+                        "fabric."
+                    ),
+                )
             ),
         ],
         config=[

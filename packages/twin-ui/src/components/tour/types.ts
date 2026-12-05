@@ -9,6 +9,24 @@ export interface CameraBox {
   h: number;
 }
 
+/** One answer a reader may pick; exactly one per question is correct. */
+export interface TourChoice {
+  text: string;
+  correct: boolean;
+}
+
+/**
+ * A question a step may carry (twinkit.tour.TourQuestion). The player asks it
+ * when the step's narration ends and holds there until the reader answers or
+ * skips. It has no duration: thinking time is never part of the tour's length.
+ */
+export interface TourQuestion {
+  prompt: string;
+  choices: TourChoice[];
+  /** Shown and spoken only after the reader commits to a choice. */
+  explanation: string;
+}
+
 export interface TourStep {
   id: string;
   title: string;
@@ -20,6 +38,8 @@ export interface TourStep {
   durationMs: number;
   photoId: string | null;
   audioUrl: string | null;
+  /** Absent or null on a step that asks nothing (every tour before spec 29). */
+  question?: TourQuestion | null;
 }
 
 export interface TourPhoto {

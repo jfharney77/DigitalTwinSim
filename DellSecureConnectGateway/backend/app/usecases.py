@@ -6,6 +6,7 @@ outcomes are illustrative unless labelled as Dell's statement."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -19,25 +20,67 @@ USE_CASES: list[UseCase] = [
             "session."
         ),
         narrative=[
-            (
-                "The bank runs servers, block storage and backup "
-                "appliances from Dell, all under support contracts. Its "
-                "change board will approve an outbound rule to named "
-                "hosts and will not approve an inbound one. That is this "
-                "twin's map exactly: one gateway, one outbound rule on "
-                "ports 443 and 8443, and no entry in the inbound table. "
-                "The request to the board is short because the rule is."
+            L(
+                standard=(
+                    "The bank runs servers, block storage and backup "
+                    "appliances from Dell, all under support contracts. Its "
+                    "change board will approve an outbound rule to named "
+                    "hosts and will not approve an inbound one. That is this "
+                    "twin's map exactly: one gateway, one outbound rule on "
+                    "ports 443 and 8443, and no entry in the inbound table. "
+                    "The request to the board is short because the rule is."
+                ),
+                novice=(
+                    "The bank runs servers, storage systems and backup systems from "
+                    "Dell, and all of them are covered by support contracts. A "
+                    "firewall is the barrier between the bank's network and the "
+                    "internet, and every change to it has to be agreed by a "
+                    "committee called the change board. The board will agree to a "
+                    "rule that lets a connection go out to named servers. It will "
+                    "not agree to a rule that lets a connection come in. That is "
+                    "exactly what this twin's map shows: one gateway, one rule for "
+                    "outgoing connections on ports 443 and 8443, and nothing at all "
+                    "in the list of incoming rules. The request to the board is "
+                    "short, because the rule is short."
+                ),
+                expert=(
+                    "Servers, block storage and backup appliances under contract. "
+                    "The change board approves outbound rules to named hosts and no "
+                    "inbound ones. That is the map: one gateway, one outbound rule "
+                    "on 443 and 8443, an empty inbound table."
+                ),
             ),
-            (
-                "Remote sessions are where the bank spends its caution. "
-                "Policy Manager is deployed with ask for approval on "
-                "production systems, and its audit log streams to the "
-                "bank's syslog collector, so the security operations "
-                "team sees each request, each decision and each session "
-                "as it happens. The cost is the trace's longest stage: a "
-                "Dell engineer waits for a named person. The bank "
-                "shortens it by having the on-call rota, not one "
-                "administrator, receive the email."
+            L(
+                standard=(
+                    "Remote sessions are where the bank spends its caution. "
+                    "Policy Manager is deployed with ask for approval on "
+                    "production systems, and its audit log streams to the "
+                    "bank's syslog collector, so the security operations "
+                    "team sees each request, each decision and each session "
+                    "as it happens. The cost is the trace's longest stage: a "
+                    "Dell engineer waits for a named person. The bank "
+                    "shortens it by having the on-call rota, not one "
+                    "administrator, receive the email."
+                ),
+                novice=(
+                    "The bank is most careful about remote sessions, in which a "
+                    "Dell engineer works on a system from a distance. It installs "
+                    "Policy Manager and sets the rule for its live business systems "
+                    "to ask for approval. Policy Manager's record of events is sent "
+                    "on, as it is written, to the bank's own log collector. So the "
+                    "bank's security team sees every request, every decision and "
+                    "every session as it happens. The price is the longest stage in "
+                    "the trace: a Dell engineer waits for a particular person to "
+                    "answer. The bank shortens the wait by sending the email to "
+                    "whoever is on call, not to one administrator."
+                ),
+                expert=(
+                    "Policy Manager with ask for approval on production, audit log "
+                    "streamed to the bank's syslog collector so the SOC sees each "
+                    "request, decision and session live. The cost is the trace's "
+                    "longest stage; the on-call rota, not one administrator, "
+                    "receives the email."
+                ),
             ),
         ],
         config=[
@@ -74,25 +117,64 @@ USE_CASES: list[UseCase] = [
             "they do not want to be woken to approve a routine session."
         ),
         narrative=[
-            (
-                "The first half of the trace is the reason the hospital "
-                "connects at all. A drive fails at two in the morning; "
-                "the alert, the collection, the case and the dispatch "
-                "happen with nobody awake. By the time the day shift "
-                "reads its email there is a case number and a courier "
-                "tracking number."
+            L(
+                standard=(
+                    "The first half of the trace is the reason the hospital "
+                    "connects at all. A drive fails at two in the morning; "
+                    "the alert, the collection, the case and the dispatch "
+                    "happen with nobody awake. By the time the day shift "
+                    "reads its email there is a case number and a courier "
+                    "tracking number."
+                ),
+                novice=(
+                    "The first half of the trace is the reason the hospital "
+                    "connects to Dell at all. A drive fails at two in the morning. "
+                    "The alert is sent, information about the system is collected, "
+                    "a support case is opened and a replacement part is sent out, "
+                    "all while nobody at the hospital is awake. When the day staff "
+                    "read their email, they find a case number and a tracking "
+                    "number from the courier."
+                ),
+                expert=(
+                    "The first half of the trace is why the hospital connects: a "
+                    "drive fails at two in the morning and alert, collection, case "
+                    "and dispatch happen unattended. The day shift finds a case "
+                    "number and a courier tracking number."
+                ),
             ),
-            (
-                "For the second half the hospital makes the opposite "
-                "choice to the bank's, and it is a defensible one. "
-                "Policy Manager is deployed with always allow on the "
-                "storage arrays, because a Dell engineer waiting until "
-                "morning for approval is a worse risk to the hospital "
-                "than a session nobody pre-approved. The decision was "
-                "still the hospital's, taken once in the rule rather "
-                "than each time, and every session is in the audit log. "
-                "The patient-records database server is on a stricter "
-                "rule."
+            L(
+                standard=(
+                    "For the second half the hospital makes the opposite "
+                    "choice to the bank's, and it is a defensible one. "
+                    "Policy Manager is deployed with always allow on the "
+                    "storage arrays, because a Dell engineer waiting until "
+                    "morning for approval is a worse risk to the hospital "
+                    "than a session nobody pre-approved. The decision was "
+                    "still the hospital's, taken once in the rule rather "
+                    "than each time, and every session is in the audit log. "
+                    "The patient-records database server is on a stricter "
+                    "rule."
+                ),
+                novice=(
+                    "For the second half of the trace, the hospital makes the "
+                    "opposite choice from the bank, and it can be defended. It "
+                    "installs Policy Manager and sets the rule for its storage "
+                    "systems to always allow. For the hospital, a Dell engineer "
+                    "waiting until morning for someone to approve a session is a "
+                    "bigger risk than a session that nobody approved beforehand. "
+                    "The decision still belonged to the hospital. It was made once, "
+                    "when the rule was written, and not each time a session was "
+                    "requested. Every session is still in the record. The server "
+                    "that holds the database of patient records has a stricter "
+                    "rule."
+                ),
+                expert=(
+                    "The opposite choice to the bank's: always allow on the storage "
+                    "arrays, because an engineer waiting until morning is the worse "
+                    "risk. The decision is still the hospital's, taken once in the "
+                    "rule, and every session is audited. The patient-records "
+                    "database server has a stricter rule."
+                ),
             ),
         ],
         config=[
@@ -131,27 +213,71 @@ USE_CASES: list[UseCase] = [
             "connection paths to use, and what the choice costs."
         ),
         narrative=[
-            (
-                "Dell's own advice is direct: for a compute-centric "
-                "estate use the Services plugin inside OpenManage "
-                "Enterprise, and for a mix of products use the gateway. "
-                "Either gives alerting, automatic case creation, "
-                "automatic dispatch and collection for servers under "
-                "contract, and either is a single outbound connection. "
-                "This team already runs the console, so the plugin means "
-                "no new appliance."
+            L(
+                standard=(
+                    "Dell's own advice is direct: for a compute-centric "
+                    "estate use the Services plugin inside OpenManage "
+                    "Enterprise, and for a mix of products use the gateway. "
+                    "Either gives alerting, automatic case creation, "
+                    "automatic dispatch and collection for servers under "
+                    "contract, and either is a single outbound connection. "
+                    "This team already runs the console, so the plugin means "
+                    "no new appliance."
+                ),
+                novice=(
+                    "Dell's own advice is plain. A customer that has mostly servers "
+                    "should use the Services plugin, an add-on inside the "
+                    "OpenManage Enterprise management console. A customer with a "
+                    "mixture of products should use the gateway. For servers "
+                    "covered by a support contract, either choice sends alerts, "
+                    "opens support cases automatically, sends replacement parts "
+                    "automatically and collects system information. Either choice "
+                    "is a single connection going out to Dell. This team already "
+                    "runs the console, so choosing the plugin would mean it has no "
+                    "new system to install."
+                ),
+                expert=(
+                    "Dell's advice: the Services plugin in OpenManage Enterprise "
+                    "for compute-centric estates, the gateway for mixed ones. "
+                    "Either gives alerting, automatic cases, dispatch and "
+                    "collection over a single outbound connection. The team already "
+                    "runs the console, so the plugin means no new appliance."
+                ),
             ),
-            (
-                "What tips it the other way is the half of this twin's "
-                "trace the plugin does not have. Dell's FAQ lists the "
-                "plugin's capabilities as alerting, dispatch and "
-                "collection. Remote support sessions governed by Policy "
-                "Manager belong to the Virtual and Container gateways. "
-                "The team expects to add storage next year and wants one "
-                "audit trail for all of it, so it deploys the gateway "
-                "now and disables the Dell Connectivity Client on its "
-                "newer servers, as Dell recommends for a customer that "
-                "wants a single connection."
+            L(
+                standard=(
+                    "What tips it the other way is the half of this twin's "
+                    "trace the plugin does not have. Dell's FAQ lists the "
+                    "plugin's capabilities as alerting, dispatch and "
+                    "collection. Remote support sessions governed by Policy "
+                    "Manager belong to the Virtual and Container gateways. "
+                    "The team expects to add storage next year and wants one "
+                    "audit trail for all of it, so it deploys the gateway "
+                    "now and disables the Dell Connectivity Client on its "
+                    "newer servers, as Dell recommends for a customer that "
+                    "wants a single connection."
+                ),
+                novice=(
+                    "What decides it the other way is the half of this twin's trace "
+                    "that the plugin does not have. Dell's list of questions and "
+                    "answers gives the plugin's abilities as alerts, sending parts "
+                    "and collecting information. Remote support sessions that are "
+                    "controlled by Policy Manager belong only to the Virtual and "
+                    "Container editions of the gateway. The team expects to add "
+                    "storage systems next year, and it wants one record covering "
+                    "everything. So it installs the gateway now. On its newer "
+                    "servers it turns off the Dell Connectivity Client, the "
+                    "built-in software that can contact Dell directly. That is what "
+                    "Dell recommends for a customer that wants a single connection."
+                ),
+                expert=(
+                    "The plugin lacks the session half of the trace: its FAQ "
+                    "capabilities are alerting, dispatch and collection, and Policy "
+                    "Manager-governed sessions belong to the Virtual and Container "
+                    "gateways. Expecting storage next year and wanting one audit "
+                    "trail, the team deploys the gateway and disables the Dell "
+                    "Connectivity Client, as Dell recommends."
+                ),
             ),
         ],
         config=[

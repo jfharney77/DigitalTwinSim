@@ -48,55 +48,160 @@ PATH_ILLO = Photo(
     credit="Schematic illustration by this project — not a Dell product image",
 )
 
-_FS_DESC = (
-    "The part of one cluster's file system that MetadataIQ indexes: a single "
-    "path under /ifs, the root of every OneFS file system. Dell's paper says "
-    "only one path may be configured in the initial version, and that it "
-    "defaults to /ifs, the whole cluster. This is where the files are and "
-    "where users keep changing them. Nothing in MetadataIQ reads file "
-    "contents; what leaves is metadata, the description of each file and "
-    "directory: path, size, timestamps, numeric owner and group, and which "
-    "node pool holds the data. The cluster drawn here stands for one of "
-    "three in different cities (illustrative). The DellPowerScale twin in "
-    "this repo is about what this box is inside one cluster: a single "
-    "namespace with no volumes. Each cluster is still its own namespace; "
-    "MetadataIQ does not merge them, it catalogs them side by side."
+_FS_DESC = L(
+    standard=(
+        "The part of one cluster's file system that MetadataIQ indexes: a single "
+        "path under /ifs, the root of every OneFS file system. Dell's paper says "
+        "only one path may be configured in the initial version, and that it "
+        "defaults to /ifs, the whole cluster. This is where the files are and "
+        "where users keep changing them. Nothing in MetadataIQ reads file "
+        "contents; what leaves is metadata, the description of each file and "
+        "directory: path, size, timestamps, numeric owner and group, and which "
+        "node pool holds the data. The cluster drawn here stands for one of "
+        "three in different cities (illustrative). The DellPowerScale twin in "
+        "this repo is about what this box is inside one cluster: a single "
+        "namespace with no volumes. Each cluster is still its own namespace; "
+        "MetadataIQ does not merge them, it catalogs them side by side."
+    ),
+    novice=(
+        "The part of one cluster's file system that MetadataIQ "
+        "indexes. It is a single path under /ifs, the top folder of "
+        "every OneFS file system. Dell's paper says the initial "
+        "version allows only one path, and that if none is set it is "
+        "/ifs, the whole cluster. This is where the files are, and "
+        "where users keep changing them. MetadataIQ never reads what "
+        "is inside a file. What leaves the cluster is metadata, the "
+        "description of each file and directory: its path, its size, "
+        "its timestamps, numbers identifying its owner and group, and "
+        "which node pool, or group of similar nodes, holds the data. "
+        "The cluster drawn here stands for one of three in different "
+        "cities, which is illustrative. The DellPowerScale twin in "
+        "this repo explains what this box is inside one cluster: a "
+        "single namespace, one tree of folders, with no separate "
+        "volumes. Each cluster is still its own namespace. MetadataIQ "
+        "does not merge them. It catalogs them side by side."
+    ),
+    expert=(
+        "The indexed path: one per cluster in the initial version, "
+        "under /ifs and defaulting to it. Contents are never read; "
+        "what leaves is metadata (path, size, timestamps, numeric uid "
+        "and gid, node pool). One of three clusters in different "
+        "cities (illustrative). Each cluster stays its own namespace, "
+        "as in the DellPowerScale twin; MetadataIQ catalogs them side "
+        "by side without merging."
+    ),
 )
 
-_SNAP_DESC = (
-    "The snapshots that bracket one cycle. A snapshot is a frozen, "
-    "point-in-time view of a directory tree, made by OneFS's SnapshotIQ "
-    "feature, which must be licensed for MetadataIQ to run. On each cycle "
-    "the producer service takes a new snapshot of the configured path, "
-    "named MetadataIQ_ plus a timestamp, and the previous one becomes the "
-    "thing to compare against. Once the changelist exists the old snapshot "
-    "is released; deletion is done later by the SnapshotDelete job, so it "
-    "can linger. The index always describes the cluster as of the newest "
-    "snapshot that has finished transferring, never as of now."
+_SNAP_DESC = L(
+    standard=(
+        "The snapshots that bracket one cycle. A snapshot is a frozen, "
+        "point-in-time view of a directory tree, made by OneFS's SnapshotIQ "
+        "feature, which must be licensed for MetadataIQ to run. On each cycle "
+        "the producer service takes a new snapshot of the configured path, "
+        "named MetadataIQ_ plus a timestamp, and the previous one becomes the "
+        "thing to compare against. Once the changelist exists the old snapshot "
+        "is released; deletion is done later by the SnapshotDelete job, so it "
+        "can linger. The index always describes the cluster as of the newest "
+        "snapshot that has finished transferring, never as of now."
+    ),
+    novice=(
+        "The two snapshots that one cycle works between. A snapshot is "
+        "a frozen view of a directory tree at one moment. OneFS makes "
+        "snapshots with a feature called SnapshotIQ, and MetadataIQ "
+        "will not run unless SnapshotIQ is licensed. At the start of "
+        "each cycle the producer service takes a new snapshot of the "
+        "configured path and names it MetadataIQ_ followed by a "
+        "timestamp. The snapshot from the cycle before becomes the one "
+        "to compare against. Once the list of changes has been made, "
+        "the old snapshot is released. It is actually deleted later, "
+        "by a job called SnapshotDelete, so it can linger for a while. "
+        "One consequence matters to anyone using the index. The index "
+        "always describes the cluster as it was at the newest snapshot "
+        "that has finished transferring. It never describes the "
+        "cluster as it is now."
+    ),
+    expert=(
+        "The cycle's two snapshots. SnapshotIQ, which must be "
+        "licensed, takes a MetadataIQ_ timestamped snapshot of the "
+        "path each cycle; the previous one is the comparison base and "
+        "is released once the changelist exists, with SnapshotDelete "
+        "removing it later. The index is as of the newest fully "
+        "transferred snapshot, never as of now."
+    ),
 )
 
-_CL_DESC = (
-    "ChangelistCreate is a OneFS Job Engine job that compares two snapshots "
-    "and writes the difference, the changelist: one entry per file or "
-    "directory that was created, changed, moved or deleted between them. "
-    "This is where the cluster does the work so that no question has to. On "
-    "a normal cycle the changelist is small. On the first cycle there is no "
-    "earlier snapshot, so the list covers everything under the path; Dell's "
-    "paper says that when a prior cycle has not completed the old snapshot "
-    "is set to HEAD, snapshot ID 0. The same job is used by SyncIQ "
-    "replication and by FSAnalyze."
+_CL_DESC = L(
+    standard=(
+        "ChangelistCreate is a OneFS Job Engine job that compares two snapshots "
+        "and writes the difference, the changelist: one entry per file or "
+        "directory that was created, changed, moved or deleted between them. "
+        "This is where the cluster does the work so that no question has to. On "
+        "a normal cycle the changelist is small. On the first cycle there is no "
+        "earlier snapshot, so the list covers everything under the path; Dell's "
+        "paper says that when a prior cycle has not completed the old snapshot "
+        "is set to HEAD, snapshot ID 0. The same job is used by SyncIQ "
+        "replication and by FSAnalyze."
+    ),
+    novice=(
+        "ChangelistCreate is a background job run by the OneFS Job "
+        "Engine, the cluster's scheduler for such work. It compares "
+        "two snapshots and writes down the difference. The result is "
+        "called the changelist: one entry for each file or directory "
+        "that was created, changed, moved or deleted between the two. "
+        "This is where the cluster does the work, so that no question "
+        "has to. On a normal cycle the changelist is small. On the "
+        "first cycle there is no earlier snapshot, so the list covers "
+        "everything under the path. Dell's paper says that when a "
+        "prior cycle has not completed, the old snapshot is set to "
+        "HEAD, snapshot ID 0. Two other OneFS features use the same "
+        "job: SyncIQ replication and FSAnalyze."
+    ),
+    expert=(
+        "ChangelistCreate, a Job Engine job: diffs two snapshots into "
+        "a changelist, one entry per created, changed, moved or "
+        "deleted file or directory. Small on a normal cycle; on the "
+        "first, with the old snapshot set to HEAD (ID 0), it covers "
+        "the whole path. Shared with SyncIQ and FSAnalyze."
+    ),
 )
 
-_XFER_DESC = (
-    "Three small programs on the cluster. The producer service runs on the "
-    "schedule: it takes the snapshot, starts the changelist job, and writes "
-    "a checkpoint file. The consumer service watches for checkpoint files, "
-    "oldest first. For each one it starts the transfer agent, a short-lived "
-    "program that reads the changelist in batches of up to 2,048 entries, "
-    "hands them to a pool of worker threads, and sends them over HTTPS to "
-    "Elasticsearch, authenticating with an API key. If it fails, the "
-    "checkpoint lets it resume. Nodes can be excluded from running the "
-    "consumer; it needs a node with front-end network access."
+_XFER_DESC = L(
+    standard=(
+        "Three small programs on the cluster. The producer service runs on the "
+        "schedule: it takes the snapshot, starts the changelist job, and writes "
+        "a checkpoint file. The consumer service watches for checkpoint files, "
+        "oldest first. For each one it starts the transfer agent, a short-lived "
+        "program that reads the changelist in batches of up to 2,048 entries, "
+        "hands them to a pool of worker threads, and sends them over HTTPS to "
+        "Elasticsearch, authenticating with an API key. If it fails, the "
+        "checkpoint lets it resume. Nodes can be excluded from running the "
+        "consumer; it needs a node with front-end network access."
+    ),
+    novice=(
+        "Three small programs on the cluster carry out each cycle. The "
+        "producer service runs when the schedule says. It takes the "
+        "snapshot, starts the changelist job, and writes a checkpoint "
+        "file, a note saying that a changelist is ready. The consumer "
+        "service watches for checkpoint files and takes the oldest "
+        "first. For each one it starts the transfer agent, a program "
+        "that runs only for as long as the job takes. The transfer "
+        "agent reads the changelist in batches of up to 2,048 entries, "
+        "hands them to a pool of worker threads that work in parallel, "
+        "and sends them to Elasticsearch over HTTPS, an encrypted "
+        "connection. It proves who it is with an API key. If it fails "
+        "part-way, the checkpoint lets it carry on from where it "
+        "stopped. Nodes can be excluded from running the consumer, "
+        "which needs a node with front-end network access."
+    ),
+    expert=(
+        "Producer (on schedule: snapshot, changelist job, checkpoint), "
+        "consumer (checkpoints oldest first), and a short-lived "
+        "transfer agent that reads batches of up to 2,048 entries into "
+        "a worker-thread pool and sends them over HTTPS to "
+        "Elasticsearch with an API key. Checkpointed, so it resumes. "
+        "Nodes can be excluded; the consumer needs front-end network "
+        "access."
+    ),
 )
 
 
@@ -242,94 +347,226 @@ ANATOMY = IndexAnatomy(
         IndexRegion(
             id="wan", kind="boundary", label="Network: metadata only",
             x=62, y=3, w=4, h=47,
-            description=(
-                "The one boundary in the picture. To the left, PowerScale "
-                "clusters, which may be in different cities. To the right, "
-                "a host that is not a cluster. What crosses is metadata "
-                "records in batches, sent by each cluster over HTTPS to the "
-                "Elasticsearch port (9200 by default). The cluster is "
-                "given the index host's name, an API key and the "
-                "certificate authority to trust. Traffic is one-way in the "
-                "sense that matters here: clusters push to the index, and "
-                "the index never calls back into a cluster. File contents "
-                "do not cross at all. The DellExascale twin also says "
-                "that metadata leaves the data path, in a different sense: "
-                "there a metadata server steps out of the way of file "
-                "reads. Here a copy of the metadata leaves the cluster "
-                "altogether."
+            description=L(
+                standard=(
+                    "The one boundary in the picture. To the left, PowerScale "
+                    "clusters, which may be in different cities. To the right, "
+                    "a host that is not a cluster. What crosses is metadata "
+                    "records in batches, sent by each cluster over HTTPS to the "
+                    "Elasticsearch port (9200 by default). The cluster is "
+                    "given the index host's name, an API key and the "
+                    "certificate authority to trust. Traffic is one-way in the "
+                    "sense that matters here: clusters push to the index, and "
+                    "the index never calls back into a cluster. File contents "
+                    "do not cross at all. The DellExascale twin also says "
+                    "that metadata leaves the data path, in a different sense: "
+                    "there a metadata server steps out of the way of file "
+                    "reads. Here a copy of the metadata leaves the cluster "
+                    "altogether."
+                ),
+                novice=(
+                    "The one boundary in the picture. On the left are the "
+                    "PowerScale clusters, which may be in different cities. On the "
+                    "right is a machine that is not a cluster. What crosses is "
+                    "metadata records, sent in batches by each cluster over HTTPS, "
+                    "an encrypted connection, to the port Elasticsearch listens on "
+                    "(9200 by default). Each cluster is told the name of the index "
+                    "host, given an API key to identify itself, and told which "
+                    "certificate authority to trust. The traffic goes one way in "
+                    "the sense that matters here. Clusters push to the index, and "
+                    "the index never calls back into a cluster. The contents of "
+                    "files do not cross at all. The DellExascale twin also says "
+                    "that metadata leaves the data path, but it means something "
+                    "different. There, a metadata server steps out of the way when "
+                    "files are read. Here, a copy of the metadata leaves the "
+                    "cluster altogether."
+                ),
+                expert=(
+                    "The one boundary: clusters, possibly in different cities, on "
+                    "the left; a non-cluster host on the right. Metadata batches "
+                    "cross over HTTPS to the Elasticsearch port (9200 by default), "
+                    "authenticated by API key against a trusted CA. Push only; the "
+                    "index never calls into a cluster, and no file contents cross. "
+                    "Unlike the DellExascale twin, where a metadata server steps "
+                    "out of the read path, here a copy of the metadata leaves the "
+                    "cluster."
+                ),
             ),
         ),
         IndexRegion(
             id="index", kind="index", label="Elasticsearch index",
             x=68, y=8, w=15, h=37,
-            description=(
-                "The metadata catalog: an Elasticsearch database holding "
-                "one document for each file and directory under the "
-                "configured path of every participating cluster. "
-                "Elasticsearch is a search engine that stores JSON "
-                "documents and answers filters and aggregations over their "
-                "fields from its own indexes. Dell's paper runs it in a "
-                "Docker container on a physical or virtual Linux host and "
-                "names it the only supported store. A directory's document "
-                "carries totals for everything beneath it (size, file "
-                "count, directory count), so the size of a whole tree is "
-                "one lookup. Owners are numeric: the schema has uid and "
-                "gid, not names. Dell publishes no capacity or throughput "
-                "figure for the index. Compare the DellDataLakehouse twin, "
-                "where the query travels to the data at the moment it is "
-                "asked and nothing is copied first. Here the opposite "
-                "choice is made for metadata: it is copied first, on a "
-                "schedule, so that the question need not travel. The "
-                "lakehouse answer is current and costs the sources at "
-                "query time; this one is minutes old and costs the "
-                "clusters nothing at query time."
+            description=L(
+                standard=(
+                    "The metadata catalog: an Elasticsearch database holding "
+                    "one document for each file and directory under the "
+                    "configured path of every participating cluster. "
+                    "Elasticsearch is a search engine that stores JSON "
+                    "documents and answers filters and aggregations over their "
+                    "fields from its own indexes. Dell's paper runs it in a "
+                    "Docker container on a physical or virtual Linux host and "
+                    "names it the only supported store. A directory's document "
+                    "carries totals for everything beneath it (size, file "
+                    "count, directory count), so the size of a whole tree is "
+                    "one lookup. Owners are numeric: the schema has uid and "
+                    "gid, not names. Dell publishes no capacity or throughput "
+                    "figure for the index. Compare the DellDataLakehouse twin, "
+                    "where the query travels to the data at the moment it is "
+                    "asked and nothing is copied first. Here the opposite "
+                    "choice is made for metadata: it is copied first, on a "
+                    "schedule, so that the question need not travel. The "
+                    "lakehouse answer is current and costs the sources at "
+                    "query time; this one is minutes old and costs the "
+                    "clusters nothing at query time."
+                ),
+                novice=(
+                    "The metadata catalog. It is an Elasticsearch database holding "
+                    "one document, or record, for every file and directory under "
+                    "the configured path of every cluster that takes part. "
+                    "Elasticsearch is a search engine. It stores documents in JSON "
+                    "format and answers filters and aggregations (requests to add "
+                    "things up) over their fields from its own indexes. Dell's "
+                    "paper runs it in a Docker container on a Linux machine, "
+                    "physical or virtual, and names it as the only supported "
+                    "store. A directory's document carries totals for everything "
+                    "beneath it: size, file count and directory count. So the size "
+                    "of a whole tree is one lookup. Owners are numbers: the schema "
+                    "has uid and gid, not names. Dell publishes no capacity or "
+                    "throughput figure for the index. It is worth comparing the "
+                    "DellDataLakehouse twin, where a query travels to the data at "
+                    "the moment it is asked and nothing is copied first. Here the "
+                    "opposite choice is made for metadata. It is copied first, on "
+                    "a schedule, so that the question does not have to travel. The "
+                    "lakehouse answer is current, and the sources pay for it each "
+                    "time a question is asked. This answer is minutes old, and "
+                    "costs the clusters nothing when the question is asked."
+                ),
+                expert=(
+                    "The catalog: one Elasticsearch document per file and "
+                    "directory under every participating cluster's path. Run in "
+                    "Docker on a physical or virtual Linux host; the only "
+                    "supported store. Directory documents carry subtree totals, so "
+                    "tree size is one lookup. Owners are numeric uid and gid. No "
+                    "published capacity or throughput. The inverse of the "
+                    "DellDataLakehouse twin: metadata is copied first, on a "
+                    "schedule, so the question need not travel; minutes old, and "
+                    "free to the clusters at query time."
+                ),
             ),
         ),
         IndexRegion(
             id="kibana", kind="dashboard", label="Kibana",
             x=86, y=8, w=11, h=15,
-            description=(
-                "Kibana is the web front end for Elasticsearch: a search "
-                "page called Discover, plus charts and dashboards built "
-                "from index queries. Dell's paper shows bar charts of file "
-                "size distribution and pie charts of file types and of "
-                "which cluster documents came from. It describes building "
-                "these yourself; it does not list any dashboards shipped "
-                "ready-made. Kibana talks only to the index. It has no "
-                "connection to a cluster."
+            description=L(
+                standard=(
+                    "Kibana is the web front end for Elasticsearch: a search "
+                    "page called Discover, plus charts and dashboards built "
+                    "from index queries. Dell's paper shows bar charts of file "
+                    "size distribution and pie charts of file types and of "
+                    "which cluster documents came from. It describes building "
+                    "these yourself; it does not list any dashboards shipped "
+                    "ready-made. Kibana talks only to the index. It has no "
+                    "connection to a cluster."
+                ),
+                novice=(
+                    "Kibana is the web page people use to look at what is in "
+                    "Elasticsearch. It has a search page called Discover, and it "
+                    "can build charts and dashboards from searches of the index. "
+                    "Dell's paper shows bar charts of how file sizes are "
+                    "distributed, and pie charts of file types and of which "
+                    "cluster the documents came from. The paper describes building "
+                    "these yourself. It does not list any dashboards that come "
+                    "ready-made. Kibana talks only to the index. It has no "
+                    "connection to any cluster."
+                ),
+                expert=(
+                    "Kibana: Discover plus charts and dashboards over index "
+                    "queries. Dell's paper shows size-distribution bar charts and "
+                    "file-type and source-cluster pie charts, built by hand; no "
+                    "shipped dashboards are listed. It talks only to the index, "
+                    "never to a cluster."
+                ),
             ),
         ),
         IndexRegion(
             id="client", kind="client", label="Whoever asks",
             x=86, y=30, w=11, h=15,
-            description=(
-                "A storage administrator in a browser, or a script or "
-                "workflow tool calling the Elasticsearch API directly. "
-                "Dell lists queries, visualization and data lifecycle "
-                "management as the uses. The client is drawn on the far "
-                "side of the index from the clusters because that is the "
-                "point: it does not mount any cluster and needs no access "
-                "to one. It needs access to the index, which is a separate "
-                "thing to secure, since the index reveals every path name."
+            description=L(
+                standard=(
+                    "A storage administrator in a browser, or a script or "
+                    "workflow tool calling the Elasticsearch API directly. "
+                    "Dell lists queries, visualization and data lifecycle "
+                    "management as the uses. The client is drawn on the far "
+                    "side of the index from the clusters because that is the "
+                    "point: it does not mount any cluster and needs no access "
+                    "to one. It needs access to the index, which is a separate "
+                    "thing to secure, since the index reveals every path name."
+                ),
+                novice=(
+                    "The person or program asking the question. It might be a "
+                    "storage administrator using a browser, or a script or "
+                    "workflow tool calling the Elasticsearch API directly. Dell "
+                    "lists queries, visualization and data lifecycle management as "
+                    "the uses. The client is drawn on the far side of the index "
+                    "from the clusters, and that is the point of the whole design. "
+                    "It does not connect to any cluster's file system and needs no "
+                    "access to one. It does need access to the index. That is a "
+                    "separate thing to secure, because the index reveals the path "
+                    "name of every file."
+                ),
+                expert=(
+                    "An administrator in a browser, or a script or workflow tool "
+                    "on the Elasticsearch API. Dell's listed uses: queries, "
+                    "visualization, data lifecycle management. Drawn beyond the "
+                    "index: it mounts no cluster and needs no cluster access, only "
+                    "index access, which must be secured separately since the "
+                    "index reveals every path name."
+                ),
             ),
         ),
         IndexRegion(
             id="tree-walk", kind="ghost",
             label="Tree walk across every cluster: never made",
             x=3, y=54, w=94, h=7,
-            description=(
-                "The walk that is not made. Without an index, a question "
-                "such as which files over 1 GB have not been modified in "
-                "three years is answered by mounting each cluster and "
-                "opening every directory to read every entry, as the find "
-                "and du commands do. In this twin's example that is 60 "
-                "million directories on three clusters in three cities "
-                "(illustrative), read over the same network links users "
-                "depend on, and repeated for the next question. The bar is "
-                "drawn dashed, crossing the boundary from the client to "
-                "the clusters, and no step of the trace lights it. It is "
-                "not a claim that walks are obsolete: a walk sees the file "
-                "system as it is now, and the index does not."
+            description=L(
+                standard=(
+                    "The walk that is not made. Without an index, a question "
+                    "such as which files over 1 GB have not been modified in "
+                    "three years is answered by mounting each cluster and "
+                    "opening every directory to read every entry, as the find "
+                    "and du commands do. In this twin's example that is 60 "
+                    "million directories on three clusters in three cities "
+                    "(illustrative), read over the same network links users "
+                    "depend on, and repeated for the next question. The bar is "
+                    "drawn dashed, crossing the boundary from the client to "
+                    "the clusters, and no step of the trace lights it. It is "
+                    "not a claim that walks are obsolete: a walk sees the file "
+                    "system as it is now, and the index does not."
+                ),
+                novice=(
+                    "The walk that is not made. Suppose there were no index, and "
+                    "someone asked which files over 1 GB have not been modified in "
+                    "three years. The answer would come from connecting to each "
+                    "cluster and opening every directory to read every entry, the "
+                    "way the find and du commands do. In this twin's example that "
+                    "means 60 million directories on three clusters in three "
+                    "cities (illustrative figures). They would be read over the "
+                    "same network links that users depend on, and read all over "
+                    "again for the next question. The bar is drawn dashed. It "
+                    "crosses the boundary from the client to the clusters, and no "
+                    "step of the trace ever lights it. This is not a claim that "
+                    "walks are obsolete. A walk sees the file system as it is now, "
+                    "and the index does not."
+                ),
+                expert=(
+                    "The walk not made. Without an index, such a question means "
+                    "mounting each cluster and reading every directory entry, as "
+                    "find and du do: 60 million directories on three clusters in "
+                    "three cities (illustrative), over the users' links, repeated "
+                    "per question. Drawn dashed from client to clusters and never "
+                    "lit. Not a claim that walks are obsolete: a walk is current "
+                    "and the index is not."
+                ),
             ),
         ),
     ],

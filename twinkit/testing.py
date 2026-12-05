@@ -567,13 +567,45 @@ def assert_tour_invariants(
     for a, b in zip(cursors, cursors[1:]):
         assert a <= b, f"trace_cursor runs backwards ({a} -> {b})"
 
-    # Duration: every step positive, the whole tour 2-6 minutes.
+    # Duration: every step positive, the whole tour 2-6 minutes. The total is
+    # narration time only: a question adds nothing to it (checked below).
     for s in steps:
         assert s.duration_ms > 0, f"step {s.id}: non-positive duration"
     total = sum(s.duration_ms for s in steps)
     assert TOUR_MIN_MS <= total <= TOUR_MAX_MS, (
         f"tour runs {total / 1000:.0f} s; it must land in 120-360 s"
     )
+
+    # Questions (spec 29): two to four distinct choices, exactly one correct,
+    # never on the last step, and no time of their own.
+    assert getattr(steps[-1], "question", None) is None, (
+        f"step {steps[-1].id}: the last step carries a question, and no step "
+        "follows to answer it"
+    )
+    for s in steps:
+        q = getattr(s, "question", None)
+        if q is None:
+            continue
+        assert q.prompt.strip(), f"step {s.id}: question has an empty prompt"
+        assert q.explanation.strip(), f"step {s.id}: question has an empty explanation"
+        count = len(q.choices)
+        assert 2 <= count <= 4, (
+            f"step {s.id}: question has {count} choices; it needs two to four"
+        )
+        for c in q.choices:
+            assert c.text.strip(), f"step {s.id}: question has an empty choice"
+        texts = [c.text.strip() for c in q.choices]
+        assert len(set(texts)) == count, f"step {s.id}: question repeats a choice"
+        right = sum(1 for c in q.choices if c.correct)
+        assert right == 1, (
+            f"step {s.id}: question has {right} correct choices; exactly one is correct"
+        )
+        extra = sorted(set(vars(q)) - {"prompt", "choices", "explanation"})
+        assert not extra, (
+            f"step {s.id}: question carries {extra}; a question is a prompt, "
+            "choices and an explanation, and thinking time is never part of a "
+            "tour's duration"
+        )
 
     # Photos resolve, are local, and are credited.
     photos = {p.id: p for p in getattr(tour, "photos", [])}

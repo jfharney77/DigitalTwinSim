@@ -19,6 +19,8 @@ to the card, with the cable drawn wider than the slot.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .engine import CPU_PEAK_W, GPU_PEAK_W, REST_ALLOWANCE_W
 from .leveling import L
 from .models import Photo, SourceLink, Stat, TowerAnatomy, TowerRegion
@@ -138,150 +140,366 @@ ANATOMY = TowerAnatomy(
         TowerRegion(
             id="cpu-cooler", kind="cooling", label="CPU cooler",
             x=4, y=4, w=20, h=8,
-            description=(
-                "The processor's heat sink and fan. Every watt the processor "
-                "draws ends up as heat here, so a processor allowed to hold "
-                "250 W needs a cooler sized for 250 W, not for the 125 W on "
-                "its label. Dell does not publish the cooler's rated "
-                "capacity for this model. The fan's own draw is counted in "
-                "the allowance for the rest of the machine."
+            description=L(
+                standard=(
+                    "The processor's heat sink and fan. Every watt the processor "
+                    "draws ends up as heat here, so a processor allowed to hold "
+                    "250 W needs a cooler sized for 250 W, not for the 125 W on "
+                    "its label. Dell does not publish the cooler's rated "
+                    "capacity for this model. The fan's own draw is counted in "
+                    "the allowance for the rest of the machine."
+                ),
+                novice=(
+                    "This is the metal heat sink and fan that sit on the processor. "
+                    "Every watt of electricity the processor uses turns into heat, "
+                    "and all of that heat has to leave through here. So a processor "
+                    "that is allowed to stay at 250 watts needs a cooler built for "
+                    "250 watts, not for the 125 watts printed on its label. Dell does "
+                    "not publish how much heat this model's cooler is rated for. The "
+                    "small amount of power the fan itself uses is counted in the "
+                    "twin's allowance for the rest of the machine."
+                ),
+                expert=(
+                    "Heat sink and fan. A processor that holds 250 W needs a 250 W "
+                    "cooler, not a 125 W one; Dell publishes no rated capacity. Fan "
+                    "draw sits in the rest-of-machine allowance."
+                ),
             ),
         ),
         TowerRegion(
             id="cpu", kind="cpu", label="Core Ultra 9 285K · up to 250 W",
             x=4, y=14, w=20, h=25,
-            description=(
-                "One Intel Core Ultra 200S desktop processor. The drawn "
-                "build has the Core Ultra 9 285K: 24 cores (8 performance, "
-                "16 efficient), a Processor Base Power of 125 W and a "
-                "Maximum Turbo Power of 250 W (Intel's figures). Dell's "
-                "spec sheet says the tower supports a 125 W processor "
-                "running at 250 W with unlimited turbo duration, so the "
-                "budget has to treat 250 W as a level the processor can "
-                "hold, not a spike. The non-K parts are 65 W base with a "
-                "182 W (Core Ultra 7 and 9) or 121 W (Core Ultra 5) turbo "
-                "limit."
+            description=L(
+                standard=(
+                    "One Intel Core Ultra 200S desktop processor. The drawn "
+                    "build has the Core Ultra 9 285K: 24 cores (8 performance, "
+                    "16 efficient), a Processor Base Power of 125 W and a "
+                    "Maximum Turbo Power of 250 W (Intel's figures). Dell's "
+                    "spec sheet says the tower supports a 125 W processor "
+                    "running at 250 W with unlimited turbo duration, so the "
+                    "budget has to treat 250 W as a level the processor can "
+                    "hold, not a spike. The non-K parts are 65 W base with a "
+                    "182 W (Core Ultra 7 and 9) or 121 W (Core Ultra 5) turbo "
+                    "limit."
+                ),
+                novice=(
+                    "The processor is the chip that runs the programs. This tower "
+                    "takes one Intel Core Ultra 200S desktop processor. The machine "
+                    "drawn here has the Core Ultra 9 285K. It has 24 cores, which are "
+                    "separate working units: 8 fast ones for heavy work and 16 "
+                    "smaller ones that use less power. Intel gives it a base power of "
+                    "125 watts and a maximum turbo power of 250 watts, turbo being "
+                    "the short name for running faster and hotter than the base "
+                    "level. Dell's spec sheet says this tower lets a 125 W processor "
+                    "run at 250 W for an unlimited time. So the power budget must "
+                    "treat 250 watts as a level the processor can stay at, not a "
+                    "brief spike. The versions without a K in the name have a base "
+                    "power of 65 watts, and a turbo limit of 182 watts (Core Ultra 7 "
+                    "and 9) or 121 watts (Core Ultra 5)."
+                ),
+                expert=(
+                    "One Core Ultra 200S. Drawn: Core Ultra 9 285K, 24 cores (8P + "
+                    "16E), 125 W PBP, 250 W MTP (Intel). Dell allows 250 W with "
+                    "unlimited turbo duration, so 250 W is a sustained level. Non-K "
+                    "parts: 65 W base, 182 W (Ultra 7 and 9) or 121 W (Ultra 5) "
+                    "turbo."
+                ),
             ),
         ),
         TowerRegion(
             id="ddr5", kind="memory", label="DDR5",
             x=26, y=14, w=9, h=11,
-            description=(
-                "Four DDR5 slots, up to 128 GB, with or without error "
-                "correction (ECC). Dell lists 5600 MT/s with one or two "
-                "modules, falling to 4400 MT/s with four 32 GB modules. "
-                "Memory is a small term in the power budget: a few watts "
-                "per module."
+            description=L(
+                standard=(
+                    "Four DDR5 slots, up to 128 GB, with or without error "
+                    "correction (ECC). Dell lists 5600 MT/s with one or two "
+                    "modules, falling to 4400 MT/s with four 32 GB modules. "
+                    "Memory is a small term in the power budget: a few watts "
+                    "per module."
+                ),
+                novice=(
+                    "Memory is where the computer holds the work it is doing right "
+                    "now. The tower has four slots for DDR5 memory modules and takes "
+                    "up to 128 GB. The modules come with or without error correction "
+                    "(ECC), which catches and repairs small memory mistakes. Dell "
+                    "lists a speed of 5600 MT/s with one or two modules, and a lower "
+                    "speed, 4400 MT/s, with four 32 GB modules. Memory hardly matters "
+                    "to the power budget. Each module uses only a few watts."
+                ),
+                expert=(
+                    "Four DDR5 slots, up to 128 GB, ECC or non-ECC. 5600 MT/s with "
+                    "one or two modules, 4400 MT/s with four 32 GB. A few watts per "
+                    "module."
+                ),
             ),
         ),
         TowerRegion(
             id="nvme", kind="storage", label="M.2 NVMe",
             x=37, y=14, w=9, h=11,
-            description=(
-                "Three M.2 slots for NVMe solid-state drives (one PCIe "
-                "Gen5, two Gen4), up to 4 TB each, plus bays for 3.5-inch "
-                "SATA drives. A drive draws a few watts when busy, so "
-                "storage barely moves the budget; it is in the drawing "
-                "because the job starts by reading from it."
+            description=L(
+                standard=(
+                    "Three M.2 slots for NVMe solid-state drives (one PCIe "
+                    "Gen5, two Gen4), up to 4 TB each, plus bays for 3.5-inch "
+                    "SATA drives. A drive draws a few watts when busy, so "
+                    "storage barely moves the budget; it is in the drawing "
+                    "because the job starts by reading from it."
+                ),
+                novice=(
+                    "This is the storage, where files are kept when the power is off. "
+                    "There are three M.2 slots for NVMe solid-state drives, which are "
+                    "small, fast drives with no moving parts. One slot is the newest "
+                    "and fastest kind (PCIe Gen5) and two are the kind before (Gen4). "
+                    "Each takes a drive of up to 4 TB. There are also bays for larger "
+                    "3.5-inch SATA drives. A drive uses only a few watts when it is "
+                    "busy, so storage hardly changes the power budget. It is in the "
+                    "drawing because the job in the trace starts by reading from it."
+                ),
+                expert=(
+                    "Three M.2 NVMe slots (one Gen5, two Gen4), up to 4 TB each, plus "
+                    "3.5-inch SATA bays. A few watts busy; drawn because the job "
+                    "starts with a read from here."
+                ),
             ),
         ),
         TowerRegion(
             id="board", kind="board", label="Board · fans · ports",
             x=26, y=27, w=20, h=12,
-            description=(
-                "Everything that is neither the processor nor the graphics "
-                "card: the motherboard and its W880 chipset, voltage "
-                "regulators, chassis fans, network and USB ports and "
-                "whatever is plugged into them. With memory and storage, "
-                "this is the third term of the ledger, the rest. The twin "
-                "allows 90 W for it at full load, an illustrative figure "
-                "used identically for every build so that comparisons "
-                "between supplies are like for like."
+            description=L(
+                standard=(
+                    "Everything that is neither the processor nor the graphics "
+                    "card: the motherboard and its W880 chipset, voltage "
+                    "regulators, chassis fans, network and USB ports and "
+                    "whatever is plugged into them. With memory and storage, "
+                    "this is the third term of the ledger, the rest. The twin "
+                    "allows 90 W for it at full load, an illustrative figure "
+                    "used identically for every build so that comparisons "
+                    "between supplies are like for like."
+                ),
+                novice=(
+                    "This block stands for everything that is not the processor or "
+                    "the graphics card. It includes the motherboard, the main circuit "
+                    "board, with its W880 chipset, the circuits that step the voltage "
+                    "down for each part, the case fans, the network and USB ports, "
+                    "and anything plugged into them. Together with memory and "
+                    "storage, this is the third item in the power sum, called 'the "
+                    "rest'. The twin allows 90 watts for it when the machine is "
+                    "working flat out. That figure is illustrative. It is used "
+                    "unchanged for every build, so that comparing one power supply "
+                    "with another is a fair comparison."
+                ),
+                expert=(
+                    "Motherboard and W880 chipset, voltage regulators, chassis fans, "
+                    "ports and peripherals. With memory and storage, the ledger's "
+                    "third term. 90 W at full load, illustrative and identical across "
+                    "builds for like-for-like comparison."
+                ),
             ),
         ),
         TowerRegion(
             id="gpu", kind="gpu", label="RTX PRO 6000 Blackwell · up to 600 W",
             x=48, y=14, w=48, h=25,
-            description=(
-                "The graphics card, in the one PCIe Gen5 x16 slot. The "
-                "drawn build has the largest card Dell lists for this "
-                "tower, NVIDIA's RTX PRO 6000 Blackwell Workstation "
-                "Edition, with a maximum power consumption of 600 W "
-                "(NVIDIA's figure). It is drawn 2.4 times the area of the "
-                "processor because it can draw 2.4 times the power. Dell's "
-                "other options run from 50 W (RTX A1000) through 70 W, "
-                "145 W, 200 W and 300 W cards, which is why the supply "
-                "choice and the card choice are really one decision."
+            description=L(
+                standard=(
+                    "The graphics card, in the one PCIe Gen5 x16 slot. The "
+                    "drawn build has the largest card Dell lists for this "
+                    "tower, NVIDIA's RTX PRO 6000 Blackwell Workstation "
+                    "Edition, with a maximum power consumption of 600 W "
+                    "(NVIDIA's figure). It is drawn 2.4 times the area of the "
+                    "processor because it can draw 2.4 times the power. Dell's "
+                    "other options run from 50 W (RTX A1000) through 70 W, "
+                    "145 W, 200 W and 300 W cards, which is why the supply "
+                    "choice and the card choice are really one decision."
+                ),
+                novice=(
+                    "The graphics card is a separate board that does heavy "
+                    "calculation for images and AI. It sits in the tower's one large "
+                    "slot, a PCIe Gen5 x16 slot. The machine drawn here has the "
+                    "biggest card Dell lists for this tower, NVIDIA's RTX PRO 6000 "
+                    "Blackwell Workstation Edition. NVIDIA says it can use up to 600 "
+                    "watts. It is drawn 2.4 times the size of the processor because "
+                    "it can use 2.4 times the power. Dell's other choices are cards "
+                    "of 50 watts (the RTX A1000), 70, 145, 200 and 300 watts. That "
+                    "wide spread is why choosing the power supply and choosing the "
+                    "graphics card are really a single decision."
+                ),
+                expert=(
+                    "In the one PCIe Gen5 x16 slot. Drawn: RTX PRO 6000 Blackwell "
+                    "Workstation Edition, 600 W maximum (NVIDIA), at 2.4 times the "
+                    "processor's area for 2.4 times the power. Other options: 50, 70, "
+                    "145, 200 and 300 W. Supply and card are one decision."
+                ),
             ),
         ),
         TowerRegion(
             id="pcie-slot", kind="slot", label="Slot · 75 W",
             x=48, y=39.6, w=16, h=3.8,
-            description=(
-                "The PCIe x16 slot the card sits in. Besides data, the "
-                "slot's contacts carry power, up to 75 W. Cards at or under "
-                "that (the 50 W and 70 W options) need nothing else. A "
-                "bigger card takes what the slot offers and the rest from "
-                "its own cables."
+            description=L(
+                standard=(
+                    "The PCIe x16 slot the card sits in. Besides data, the "
+                    "slot's contacts carry power, up to 75 W. Cards at or under "
+                    "that (the 50 W and 70 W options) need nothing else. A "
+                    "bigger card takes what the slot offers and the rest from "
+                    "its own cables."
+                ),
+                novice=(
+                    "This is the long slot on the motherboard that the graphics card "
+                    "plugs into, called a PCIe x16 slot. Its metal contacts carry "
+                    "data, and they also carry electricity, up to 75 watts. A card "
+                    "that needs 75 watts or less, like the 50-watt and 70-watt "
+                    "options, gets all its power from the slot and needs no other "
+                    "cable. A bigger card takes what the slot can give and draws the "
+                    "rest through its own cables from the power supply."
+                ),
+                expert=(
+                    "The x16 slot supplies up to 75 W besides data. The 50 W and 70 W "
+                    "cards need nothing more; larger cards take the remainder from "
+                    "auxiliary cables."
+                ),
             ),
         ),
         TowerRegion(
             id="gpu-cables", kind="aux", label="Auxiliary graphics cables",
             x=66, y=39.6, w=30, h=3.8,
-            description=(
-                "Cables that run from the power supply straight to the "
-                "graphics card, bypassing the motherboard. Dell's owner's "
-                "manual lists one 8-pin graphics connector on the 360 W and "
-                "500 W supplies and two 6-pin plus two 8-pin on the 1,500 W "
-                "(a 6-pin is rated 75 W, an 8-pin 150 W). The RTX PRO 6000 "
-                "takes its power through a 16-pin 12V-2x6 input rated up "
-                "to 600 W; how Dell cables that input from this supply is "
-                "not published, and the twin does not guess. Connector "
-                "count is a second limit on which card a supply can feed, "
-                "beside the wattage sum the twin computes."
+            description=L(
+                standard=(
+                    term("auxiliary graphics cable", "Cables that run from the power supply straight to the graphics card, bypassing the motherboard.")
+                    + " Dell's owner's "
+                    "manual lists one 8-pin graphics connector on the 360 W and "
+                    "500 W supplies and two 6-pin plus two 8-pin on the 1,500 W "
+                    "(a 6-pin is rated 75 W, an 8-pin 150 W). The RTX PRO 6000 "
+                    "takes its power through a 16-pin 12V-2x6 input rated up "
+                    "to 600 W; how Dell cables that input from this supply is "
+                    "not published, and the twin does not guess. Connector "
+                    "count is a second limit on which card a supply can feed, "
+                    "beside the wattage sum the twin computes."
+                ),
+                novice=(
+                    "These cables run from the power supply straight to the graphics "
+                    "card, without going through the motherboard. They exist because "
+                    "the slot can only give a card 75 watts. Dell's owner's manual "
+                    "lists what each supply has. The 360 W and 500 W supplies have "
+                    "one 8-pin graphics plug. The 1,500 W supply has two 6-pin and "
+                    "two 8-pin plugs. A 6-pin plug is rated for 75 watts and an 8-pin "
+                    "for 150. The RTX PRO 6000 takes its power through a newer 16-pin "
+                    "socket, called 12V-2x6, rated for up to 600 watts. Dell has not "
+                    "published how it wires that socket from this supply, and the "
+                    "twin does not guess. So the number of plugs is a second limit on "
+                    "which card a supply can feed, alongside the sum of watts that "
+                    "the twin works out."
+                ),
+                expert=(
+                    "Supply-to-card cables bypassing the board. Per Dell's manual: "
+                    "one 8-pin on the 360 W and 500 W supplies, two 6-pin plus two "
+                    "8-pin on the 1,500 W (75 W and 150 W each). The RTX PRO 6000 "
+                    "uses a 16-pin 12V-2x6 input rated to 600 W; Dell's cabling of it "
+                    "is unpublished. Connector count is a second limit beside the "
+                    "wattage sum."
+                ),
             ),
         ),
         TowerRegion(
             id="rail-12v", kind="rail", label="12 V distribution · one budget",
             x=4, y=44, w=92, h=4,
-            description=(
-                "The supply's 12 V outputs, from which every part is fed. "
-                "It is drawn as one band under all of them because the "
-                "budget is one number: the processor, the card and the rest "
-                "draw on the same rating, and a watt spent by one is a watt "
-                "the others cannot have. In the real supply the 12 V output "
-                "is split into several rails with their own current limits "
-                "(Dell's manual lists three per supply); the twin models "
-                "the total only."
+            description=L(
+                standard=(
+                    "The supply's 12 V outputs, from which every part is fed. "
+                    "It is drawn as one band under all of them because the "
+                    "budget is one number: the processor, the card and the rest "
+                    "draw on the same rating, and a watt spent by one is a watt "
+                    "the others cannot have. In the real supply the 12 V output "
+                    "is split into several rails with their own current limits "
+                    "(Dell's manual lists three per supply); the twin models "
+                    "the total only."
+                ),
+                novice=(
+                    "The power supply sends out electricity at 12 volts, and every "
+                    "part in the machine is fed from that. It is drawn as a single "
+                    "band underneath all the parts because the budget is a single "
+                    "number. The processor, the graphics card and everything else all "
+                    "draw from the same limit, so a watt used by one is a watt the "
+                    "others cannot have. Inside a real supply, the 12-volt output is "
+                    "divided into several separate lines called rails, each with its "
+                    "own limit; Dell's manual lists three for each supply. The twin "
+                    "only models the total."
+                ),
+                expert=(
+                    "One band because the budget is one number: processor, card and "
+                    "rest share the rating. The real 12 V output is split into rails "
+                    "with their own current limits (three per supply per Dell's "
+                    "manual); the twin models the total only."
+                ),
             ),
         ),
         TowerRegion(
             id="ac-inlet", kind="wall", label="AC inlet",
             x=4, y=50, w=14, h=8,
-            description=(
-                "Where the wall's alternating current comes in (90 to "
-                "264 V). The wall always supplies more than the parts "
-                "receive, because the supply loses part of it as heat: "
-                "wall power is DC load divided by efficiency. Dell's manual "
-                "gives the 1,500 W supply a maximum input current of "
-                "13.5 A, which is why a fully loaded one wants a circuit to "
-                "itself; the drawn build at its 940 W peak takes a little "
-                "over 1 kW from the wall."
+            description=L(
+                standard=(
+                    "Where the wall's alternating current comes in (90 to "
+                    "264 V). The wall always supplies more than the parts "
+                    "receive, because the supply loses part of it as heat: "
+                    "wall power is DC load divided by efficiency. Dell's manual "
+                    "gives the 1,500 W supply a maximum input current of "
+                    "13.5 A, which is why a fully loaded one wants a circuit to "
+                    "itself; the drawn build at its 940 W peak takes a little "
+                    "over 1 kW from the wall."
+                ),
+                novice=(
+                    "This is where the mains electricity from the wall socket comes "
+                    "in. It accepts anything from 90 to 264 volts. The wall always "
+                    "has to supply more power than the parts receive, because the "
+                    "power supply loses some as heat while converting it. To find the "
+                    "power taken from the wall, divide the power the parts use by the "
+                    "supply's efficiency. Dell's manual says the 1,500 W supply can "
+                    "draw up to 13.5 amps from the wall. That is why one running at "
+                    "full load wants a wall circuit to itself. The machine drawn "
+                    "here, at its 940-watt peak, takes a little over 1 kilowatt from "
+                    "the wall."
+                ),
+                expert=(
+                    "AC in, 90 to 264 V. Wall power is DC load divided by efficiency. "
+                    "The 1,500 W supply's maximum input is 13.5 A (Dell), hence a "
+                    "dedicated circuit at full load; the drawn build's 940 W peak is "
+                    "a little over 1 kW at the wall."
+                ),
             ),
         ),
         TowerRegion(
             id="psu", kind="supply", label="Power supply · 1,500 W rated",
             x=20, y=50, w=76, h=8,
-            description=(
-                "The power supply unit: it converts AC from the wall into "
-                "the DC the parts use, and its rating is the most DC power "
-                "it can deliver continuously. Dell's spec sheet lists "
-                "360 W, 500 W and 1,500 W options for this tower, all 80 "
-                "PLUS Platinum (at least 90%, 92% and 89% efficient at "
-                "20%, 50% and 100% load on 115 V); Dell's US configurator "
-                "also lists a 750 W unit. It is chosen when the machine is "
-                "ordered. The bar inside it during playback is the budget: "
-                "the lit share is the DC load, the dark share is headroom."
+            description=L(
+                standard=(
+                    "The power supply unit: it converts AC from the wall into "
+                    "the DC the parts use, and its rating is "
+                    + term("rating (power supply)", "the most DC power it can deliver continuously")
+                    + ". Dell's spec sheet lists "
+                    "360 W, 500 W and 1,500 W options for this tower, all 80 "
+                    "PLUS Platinum (at least 90%, 92% and 89% efficient at "
+                    "20%, 50% and 100% load on 115 V); Dell's US configurator "
+                    "also lists a 750 W unit. It is chosen when the machine is "
+                    "ordered. The bar inside it during playback is the budget: "
+                    "the lit share is the DC load, the dark share is headroom."
+                ),
+                novice=(
+                    "The power supply unit turns the mains electricity from the wall "
+                    "(AC) into the steady low-voltage kind (DC) that the parts use. "
+                    "Its rating is the most DC power it can deliver without a break. "
+                    "Dell's spec sheet lists three choices for this tower: 360 W, 500 "
+                    "W and 1,500 W. All carry the 80 PLUS Platinum efficiency "
+                    "certificate, which means they waste little: they are at least "
+                    "90%, 92% and 89% efficient at 20%, 50% and 100% load on 115-volt "
+                    "mains. Dell's US ordering page also lists a 750 W unit. The "
+                    "supply is chosen when the machine is ordered. During playback, "
+                    "the bar inside it is the budget. The lit part is the power the "
+                    "parts are using, and the dark part is what is left over."
+                ),
+                expert=(
+                    "AC to DC; the rating is maximum continuous DC output. Dell's "
+                    "spec sheet: 360 W, 500 W and 1,500 W, all 80 PLUS Platinum (90%, "
+                    "92%, 89% at 20%, 50%, 100% load on 115 V); the US configurator "
+                    "adds 750 W. Chosen at order. The bar is the budget: lit is DC "
+                    "load, dark is headroom."
+                ),
             ),
         ),
     ],

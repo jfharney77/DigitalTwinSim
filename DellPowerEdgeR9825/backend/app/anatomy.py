@@ -40,72 +40,195 @@ NODE_ILLO = Photo(
 UNITS_PER_RU = 2.0
 OLD_SERVER_COUNT = 13
 
-_LEGACY_DESC = (
-    "One of thirteen older two-socket 2U servers the R9825 replaces in this "
-    "twin. Thirteen is Dell's number: it says an 18th-generation PowerEdge "
-    "can consolidate servers 13 to 1, and trade coverage attributes the "
-    "baseline to Dell's 14th generation (2017 to 2019). Dell has not "
-    "published which old model or build it counted, so the build here is "
-    "the twin's own and illustrative: two 16-core Intel Xeon processors, 32 "
-    "cores per server, carrying eight workloads of four cores each and "
-    "drawing about 400 W under load. The row is 416 cores in 26 rack units. "
-    "The R760 twin opens up a later server of the same 2U two-socket "
-    "shape. The map keeps drawing the old servers after they are retired, "
-    "unlit."
+_LEGACY_DESC = L(
+    standard=(
+        "One of thirteen older two-socket 2U servers the R9825 replaces in this "
+        "twin. Thirteen is Dell's number: it says an 18th-generation PowerEdge "
+        "can consolidate servers 13 to 1, and trade coverage attributes the "
+        "baseline to Dell's 14th generation (2017 to 2019). Dell has not "
+        "published which old model or build it counted, so the build here is "
+        "the twin's own and illustrative: two 16-core Intel Xeon processors, 32 "
+        "cores per server, carrying eight workloads of four cores each and "
+        "drawing about 400 W under load. The row is 416 cores in 26 rack units. "
+        "The R760 twin opens up a later server of the same 2U two-socket "
+        "shape. The map keeps drawing the old servers after they are retired, "
+        "unlit."
+    ),
+    novice=(
+        "One of the thirteen older servers that the R9825 replaces in this twin. "
+        "Each is two rack units high and has two processors. The number thirteen "
+        "comes from Dell, which says a server of its 18th generation can take "
+        "over from thirteen older ones. Press coverage says the comparison is "
+        "with Dell's 14th generation, sold from 2017 to 2019. Dell has not said "
+        "which old model it counted or how it was fitted out, so this twin made "
+        "up its own example. Each old server has two 16-core Intel Xeon "
+        "processors, 32 cores in all. It runs eight workloads that use four cores "
+        "each, and it draws about 400 W when busy. The whole row is 416 cores in "
+        "26 units of rack height. The R760 twin opens up a later server of the "
+        "same shape. After the old servers are switched off, the map keeps "
+        "drawing them, unlit."
+    ),
+    expert=(
+        "One of thirteen two-socket 2U servers being retired. Thirteen is Dell's "
+        "ratio; trade coverage puts the baseline at the 14th generation (2017 to "
+        "2019), and the counted build is unpublished. The twin's illustrative "
+        "build: two 16-core Xeons, eight four-core workloads, about 400 W loaded; "
+        "416 cores in 26U for the row. Still drawn, unlit, after retirement."
+    ),
 )
 
-_FAN_DESC = (
-    "One of five hot-swap fans behind the drive bay; Dell lists up to five. "
-    "They pull air front to rear across the drives, the memory, the "
-    "processors and out past the power supplies. The R9825 is sold as an "
-    "air-cooled server, with direct liquid cooling (cold plates on the "
-    "processors, fed by a coolant loop) as an option. That is the reason "
-    "the chassis is 3U and not 2U: two processors of this class need a "
-    "larger heatsink and more air than a 2U box moves quietly. Dell's "
-    "announcement makes the point that no liquid cooling or data-centre "
-    "retrofit is required."
+_FAN_DESC = L(
+    standard=(
+        "One of five hot-swap fans behind the drive bay; Dell lists up to five. "
+        "They pull air front to rear across the drives, the memory, the "
+        "processors and out past the power supplies. The R9825 is sold as an "
+        "air-cooled server, with direct liquid cooling (cold plates on the "
+        "processors, fed by a coolant loop) as an option. That is the reason "
+        "the chassis is 3U and not 2U: two processors of this class need a "
+        "larger heatsink and more air than a 2U box moves quietly. Dell's "
+        "announcement makes the point that no liquid cooling or data-centre "
+        "retrofit is required."
+    ),
+    novice=(
+        "One of five fans that sit behind the drives. Dell lists up to five. "
+        "Hot-swap means a fan can be pulled out and replaced while the server "
+        "keeps running. The fans pull air in at the front, across the drives, the "
+        "memory and the processors, and out past the power supplies at the back. "
+        "The R9825 is sold as a server cooled by air. Cooling the processors with "
+        "liquid, using plates fed from a loop of coolant, is offered as an "
+        "option. Air cooling is the reason the case is 3U high and not 2U. Two "
+        "processors of this size need bigger heatsinks and more air than a 2U "
+        "case can move without a great deal of noise. Dell's announcement makes a "
+        "point of saying that no liquid cooling and no changes to the data centre "
+        "are needed."
+    ),
+    expert=(
+        "One of up to five hot-swap fans, front to rear across drives, memory, "
+        "processors and supplies. Air-cooled, DLC optional. The third rack unit "
+        "buys the heatsink volume and airflow; Dell states no liquid cooling or "
+        "retrofit is required."
+    ),
 )
 
-_DIMM_DESC = (
-    "One of four banks of eight DDR5 slots, 32 in all, 16 per processor. "
-    "Dell lists up to 8 TB of registered memory (RDIMM) at up to 8,000 MT/s "
-    "(megatransfers per second), or up to 4 TB of MRDIMM at up to 12,800 "
-    "MT/s. An MRDIMM (multiplexed-rank DIMM) runs two ranks of memory at "
-    "once behind a multiplexer to raise bandwidth. In a consolidation the "
-    "memory is usually the limit before the cores are: thirteen old servers "
-    "with 384 GB each hold about 5 TB between them, which fits in 8 TB, but "
-    "only with large modules in every slot."
+_DIMM_DESC = L(
+    standard=(
+        "One of four banks of eight DDR5 slots, 32 in all, 16 per processor. "
+        "Dell lists up to 8 TB of registered memory (RDIMM) at up to 8,000 MT/s "
+        "(megatransfers per second), or up to 4 TB of MRDIMM at up to 12,800 "
+        "MT/s. An MRDIMM (multiplexed-rank DIMM) runs two ranks of memory at "
+        "once behind a multiplexer to raise bandwidth. In a consolidation the "
+        "memory is usually the limit before the cores are: thirteen old servers "
+        "with 384 GB each hold about 5 TB between them, which fits in 8 TB, but "
+        "only with large modules in every slot."
+    ),
+    novice=(
+        "One of four groups of eight memory slots. There are 32 slots in all, 16 "
+        "for each processor. Memory is the working space the server uses while "
+        "programs run, and it plugs in as modules. Dell lists two kinds. With the "
+        "ordinary kind, RDIMM, the server can hold up to 8 TB, working at up to "
+        "8,000 MT/s, a measure of how fast data moves in and out. With the faster "
+        "kind, MRDIMM, it holds up to 4 TB at up to 12,800 MT/s. An MRDIMM gets "
+        "its speed by reading two groups of memory chips at the same time. When "
+        "many old servers are replaced by one, memory usually runs short before "
+        "cores do. Thirteen old servers with 384 GB each hold about 5 TB between "
+        "them. That fits inside 8 TB, but only with a large module in every slot."
+    ),
+    expert=(
+        "One of four banks of eight DDR5 slots: 32 total, 16 per socket. Up to 8 "
+        "TB RDIMM at 8,000 MT/s or 4 TB MRDIMM at 12,800 MT/s. Memory binds "
+        "before cores: the old row's roughly 5 TB (13 x 384 GB) needs large "
+        "modules in every slot."
+    ),
 )
 
-_CPU_DESC = (
-    "One of two AMD EPYC processors of the 6th generation, code-named "
-    "Venice and numbered in the 9006 series, in AMD's SP7 socket. Dell "
-    "lists up to 256 cores per processor, so 512 cores and 1,024 threads "
-    "in the server. One of these processors has as many cores as eight of "
-    "the old row's servers. Dell lists no model numbers or power ratings "
-    "(TDP, thermal design power) on its product page, so the twin's "
-    "wattages are illustrative. The twin counts a new core as worth "
-    "exactly one old core. That is conservative on purpose: the argument "
-    "then rests on counting, not on a benchmark."
+_CPU_DESC = L(
+    standard=(
+        "One of two AMD EPYC processors of the 6th generation, code-named "
+        "Venice and numbered in the 9006 series, in AMD's SP7 socket. Dell "
+        "lists up to 256 cores per processor, so 512 cores and 1,024 threads "
+        "in the server. One of these processors has as many cores as eight of "
+        "the old row's servers. Dell lists no model numbers or power ratings "
+        "(TDP, thermal design power) on its product page, so the twin's "
+        "wattages are illustrative. The twin counts a new core as worth "
+        "exactly one old core. That is conservative on purpose: the argument "
+        "then rests on counting, not on a benchmark."
+    ),
+    novice=(
+        "One of the server's two processors, the chips that do its computing. "
+        "They are AMD EPYC chips of the 6th generation. AMD's working name for "
+        "them is Venice, their model numbers are in the 9006 series, and the "
+        "socket they sit in is called SP7. Dell lists up to 256 cores in each "
+        "one. A core is one independent worker, so the server has 512, and it can "
+        "keep 1,024 streams of work going at once. One of these chips has as many "
+        "cores as eight of the old servers put together. Dell's product page "
+        "gives no model numbers and no figures for how much heat the chips are "
+        "designed to produce, so the wattages in this twin are examples. The twin "
+        "counts one new core as worth exactly one old core. That is cautious on "
+        "purpose. It means the argument rests on counting, and not on a speed "
+        "test."
+    ),
+    expert=(
+        "One of two 6th-generation EPYC (Venice, 9006 series, SP7): up to 256 "
+        "cores each, 512 cores and 1,024 threads in the box, eight old servers' "
+        "worth of cores per socket. No models or TDP published, so wattages are "
+        "illustrative. One new core counts as one old core, by design."
+    ),
 )
 
-_PSU_DESC = (
-    "One of two hot-swap, redundant power supplies. Dell lists Titanium "
-    "units from 1,500 W to 3,200 W, including high-voltage DC inputs, and a "
-    "1,400 W unit for -48 V DC. Redundant means either supply can carry the "
-    "server alone, so the loaded draw has to fit inside one of them. The "
-    "twin's illustrative full-load figure, about 1,850 W, needs the 2,400 W "
-    "or 3,200 W units for that to hold."
+_PSU_DESC = L(
+    standard=(
+        "One of two hot-swap, redundant power supplies. Dell lists Titanium "
+        "units from 1,500 W to 3,200 W, including high-voltage DC inputs, and a "
+        "1,400 W unit for -48 V DC. Redundant means either supply can carry the "
+        "server alone, so the loaded draw has to fit inside one of them. The "
+        "twin's illustrative full-load figure, about 1,850 W, needs the 2,400 W "
+        "or 3,200 W units for that to hold."
+    ),
+    novice=(
+        "One of the server's two power supplies, which turn electricity from the "
+        "building into the kind the parts inside use. Either can be replaced "
+        "while the server runs. Dell lists high-efficiency Titanium units from "
+        "1,500 W to 3,200 W, some of which take high-voltage direct current, and "
+        "a 1,400 W unit that runs on -48 V direct current. There "
+        "are two so that the server keeps running if one fails. That means one "
+        "supply on its own has to be able to carry the whole server. The twin's "
+        "example figure for a fully busy server is about 1,850 W, so the 2,400 W "
+        "or 3,200 W units are needed for the spare to be a real one."
+    ),
+    expert=(
+        "One of two hot-swap redundant supplies. Titanium, 1,500 W to 3,200 W "
+        "including HVDC inputs, plus 1,400 W at -48 V DC. Loaded draw must fit "
+        "one supply: the illustrative 1,850 W needs the 2,400 W or 3,200 W units."
+    ),
 )
 
-_RISER_DESC = (
-    "One of two riser assemblies carrying PCI Express (PCIe) expansion "
-    "cards. Dell lists up to eight Gen6 slots with x16 connectors, an OCP "
-    "(Open Compute Project) network-card slot, and room for up to two 675 W "
-    "double-wide accelerators in a single-processor configuration. In a "
-    "consolidation these slots carry the network cards: thirteen servers' "
-    "traffic now leaves through one box, so the links have to be sized for "
-    "the sum."
+_RISER_DESC = L(
+    standard=(
+        "One of two riser assemblies carrying PCI Express (PCIe) expansion "
+        "cards. Dell lists up to eight Gen6 slots with x16 connectors, an OCP "
+        "(Open Compute Project) network-card slot, and room for up to two 675 W "
+        "double-wide accelerators in a single-processor configuration. In a "
+        "consolidation these slots carry the network cards: thirteen servers' "
+        "traffic now leaves through one box, so the links have to be sized for "
+        "the sum."
+    ),
+    novice=(
+        "One of two frames that hold add-in cards. The cards plug in through a "
+        "standard connection called PCI Express, or PCIe. Dell lists up to eight "
+        "slots of generation 6, with full-width connectors. It also "
+        "lists a slot for a network card made to an open standard called OCP, and "
+        "room for up to two large 675 W accelerator cards if the server is built "
+        "with only one processor. When many servers are replaced by one, these "
+        "slots are where the network cards go. The traffic of thirteen servers "
+        "now leaves through a single machine, so its network links have to be big "
+        "enough for all of it added together."
+    ),
+    expert=(
+        "One of two PCIe risers: up to eight Gen6 x16 slots, an OCP NIC slot, and "
+        "up to two 675 W double-wide accelerators in a single-processor build. In "
+        "a consolidation they carry NICs sized for thirteen servers' summed "
+        "traffic."
+    ),
 )
 
 
@@ -132,17 +255,40 @@ REGIONS: list[NodeRegion] = [
         y=6,
         w=5,
         h=51.6,
-        description=(
-            "The network both sides are attached to. Every workload crosses "
-            "it once on its way from an old server to the new one: its "
-            "disk image and configuration are copied or re-pointed, it is "
-            "shut down on the old host and started on the new. It crosses "
-            "as a planned restart, not a live move. The old row here is "
-            "Intel and the R9825 is AMD, and mainstream hypervisors do not "
-            "move a running virtual machine between the two processor "
-            "families. After the move the network matters in a second way: "
-            "traffic that used to arrive at thirteen sets of ports now "
-            "arrives at one."
+        description=L(
+            standard=(
+                "The network both sides are attached to. Every workload crosses "
+                "it once on its way from an old server to the new one: its "
+                "disk image and configuration are copied or re-pointed, it is "
+                "shut down on the old host and started on the new. It crosses "
+                "as a planned restart, not a live move. The old row here is "
+                "Intel and the R9825 is AMD, and mainstream hypervisors do not "
+                "move a running virtual machine between the two processor "
+                "families. After the move the network matters in a second way: "
+                "traffic that used to arrive at thirteen sets of ports now "
+                "arrives at one."
+            ),
+            novice=(
+                "The network that both the old servers and the new one are "
+                "connected to. Every workload crosses it once on the way from an "
+                "old server to the new one. Its stored disk and its settings are "
+                "copied across or pointed at the new server. Then it is shut down "
+                "on the old machine and started on the new one. This is a planned "
+                "restart. The workload does not keep running during the move. The "
+                "reason is that the old servers here have Intel processors and "
+                "the R9825 has AMD ones, and the common systems for running "
+                "virtual machines will not move a running one between the two "
+                "makes. The network matters in a second way afterwards. Traffic "
+                "that used to arrive at thirteen sets of network ports now "
+                "arrives at one."
+            ),
+            expert=(
+                "The shared network. Each workload crosses once as a planned "
+                "restart: image and configuration copied or re-pointed, shut "
+                "down, started on the new host. No live move from Intel to AMD. "
+                "Afterwards thirteen servers' traffic arrives at one set of "
+                "ports."
+            ),
         ),
     ),
     NodeRegion(
@@ -153,17 +299,38 @@ REGIONS: list[NodeRegion] = [
         y=6,
         w=7,
         h=38,
-        description=(
-            "The front drive bay. Dell lists up to 16 or up to 32 E3.S NVMe "
-            "drives on PCIe Gen6, and 983.04 TB as the maximum for the "
-            "16-drive bay. E3.S is a drive shape from the EDSFF family "
-            "(Enterprise and Data Center Standard Form Factor) that "
-            "replaces the 2.5-inch drive in new servers. The operating "
-            "system does not live here: it boots from a separate BOSS "
-            "module (Boot Optimized Storage Solution), a mirrored pair of "
-            "M.2 drives. The PERC H975i and H965i RAID controllers are the "
-            "listed options. PERC is Dell's RAID controller line; see the "
-            "PERC 13 twin."
+        description=L(
+            standard=(
+                "The front drive bay. Dell lists up to 16 or up to 32 E3.S NVMe "
+                "drives on PCIe Gen6, and 983.04 TB as the maximum for the "
+                "16-drive bay. E3.S is a drive shape from the EDSFF family "
+                "(Enterprise and Data Center Standard Form Factor) that "
+                "replaces the 2.5-inch drive in new servers. The operating "
+                "system does not live here: it boots from a separate BOSS "
+                "module (Boot Optimized Storage Solution), a mirrored pair of "
+                "M.2 drives. The PERC H975i and H965i RAID controllers are the "
+                "listed options. PERC is Dell's RAID controller line; see the "
+                "PERC 13 twin."
+            ),
+            novice=(
+                "The space at the front of the server for drives. Dell lists "
+                "versions with up to 16 or up to 32 drives of a shape called "
+                "E3.S, connected over PCIe Gen6, and gives 983.04 TB as the most "
+                "the 16-drive version can hold. E3.S is a newer drive shape that "
+                "takes the place of the familiar 2.5-inch drive in new servers. "
+                "The software the server starts up from is not kept here. It is "
+                "on a separate small module called BOSS, which holds two matching "
+                "drives so that one can fail. The listed options for controlling "
+                "the drives are the PERC H975i and H965i. PERC is Dell's family "
+                "of controllers that combine drives for safety; the PERC 13 twin "
+                "covers them."
+            ),
+            expert=(
+                "Front bay: up to 16 or 32 E3.S NVMe on PCIe Gen6, 983.04 TB "
+                "maximum for the 16-drive bay. Boot is on a separate BOSS "
+                "mirrored M.2 pair. PERC H975i and H965i listed; see the PERC 13 "
+                "twin."
+            ),
         ),
     ),
     *[
@@ -195,18 +362,40 @@ REGIONS: list[NodeRegion] = [
         y=26,
         w=14,
         h=5,
-        description=(
-            "The management controller: iDRAC, the integrated Dell Remote "
-            "Access Controller, a small always-on computer with its own "
-            "network port that can power the server on and off, read its "
-            "sensors and update its firmware whether or not the main "
-            "system is running. Dell's page lists iDRAC, its Redfish API "
-            "and the RACADM command line but does not state the version "
-            "or say whether it sits on a separate card as it does in the "
-            "R770, so the twin draws one block and does not guess. In a "
-            "consolidation this is the block that changes least and "
-            "matters more: there are twelve fewer of them to patch, and "
-            "this one now watches everything."
+        description=L(
+            standard=(
+                "The management controller: iDRAC, the integrated Dell Remote "
+                "Access Controller, a small always-on computer with its own "
+                "network port that can power the server on and off, read its "
+                "sensors and update its firmware whether or not the main "
+                "system is running. Dell's page lists iDRAC, its Redfish API "
+                "and the RACADM command line but does not state the version "
+                "or say whether it sits on a separate card as it does in the "
+                "R770, so the twin draws one block and does not guess. In a "
+                "consolidation this is the block that changes least and "
+                "matters more: there are twelve fewer of them to patch, and "
+                "this one now watches everything."
+            ),
+            novice=(
+                "The management controller, called iDRAC. It is a small computer "
+                "inside the server that is always on and has its own network "
+                "connection. It can switch the server on and off, read its "
+                "sensors and update its built-in software, whether or not the "
+                "main system is running. Dell's page lists iDRAC and two ways to "
+                "give it instructions, called Redfish and RACADM. It does not say "
+                "which version is fitted, or whether the controller is on its own "
+                "separate card as it is in the R770. So the twin draws a single "
+                "block and does not guess. When many servers are replaced by one, "
+                "this part changes least and matters more. There are twelve fewer "
+                "of them to keep up to date, and this one now watches over "
+                "everything."
+            ),
+            expert=(
+                "iDRAC, the always-on BMC: power control, sensors, firmware, "
+                "independent of the host. Redfish and RACADM listed; version and "
+                "card placement unstated, so one block is drawn. Twelve fewer to "
+                "patch, and this one watches everything."
+            ),
         ),
     ),
     NodeRegion(id="psu-1", kind="power", label="PSU 1", x=83, y=32, w=14, h=5.5, description=_PSU_DESC),
@@ -219,14 +408,32 @@ REGIONS: list[NodeRegion] = [
         y=51.6,
         w=22,
         h=3 * UNITS_PER_RU,
-        description=(
-            "The R9825's place in the rack, drawn at the same scale as the "
-            "old row on the left: three rack units against twenty-six. Dell "
-            "gives the height as 131.3 mm, the depth as about 875 mm and "
-            "the weight as 42.64 kg. The opened-up view above is enlarged "
-            "so its parts can be read; this box is the honest size. The "
-            "difference between this box and the column on the left, 23 "
-            "rack units, is what the consolidation returns to the room."
+        description=L(
+            standard=(
+                "The R9825's place in the rack, drawn at the same scale as the "
+                "old row on the left: three rack units against twenty-six. Dell "
+                "gives the height as 131.3 mm, the depth as about 875 mm and "
+                "the weight as 42.64 kg. The opened-up view above is enlarged "
+                "so its parts can be read; this box is the honest size. The "
+                "difference between this box and the column on the left, 23 "
+                "rack units, is what the consolidation returns to the room."
+            ),
+            novice=(
+                "The space the R9825 takes up in a rack, drawn to the same scale "
+                "as the old row on the left. It is three rack units high against "
+                "the old row's twenty-six. Dell "
+                "gives the server's height as 131.3 mm, its depth as about 875 mm "
+                "and its weight as 42.64 kg. The opened-up picture above is drawn "
+                "larger so that its parts can be read. This box shows the true "
+                "size. The gap between this box and the column on the left is 23 "
+                "rack units, and that is the space the consolidation gives back "
+                "to the room."
+            ),
+            expert=(
+                "The R9825's footprint at the old row's scale: 3U against 26U. "
+                "131.3 mm high, about 875 mm deep, 42.64 kg. The 23U difference "
+                "is what the consolidation returns."
+            ),
         ),
     ),
 ]

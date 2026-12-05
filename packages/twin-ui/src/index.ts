@@ -83,3 +83,7 @@ export { TraceViz } from "./components/charts";
 // both. The right-hand anatomy is data (GET /api/counterfactual).
 export { CompareView, DiffOutline, diffRegions, counterfactualActive } from "./components/compare";
 export type { ComparePane, CompareRegion } from "./components/compare";
+// AskPanel (spec 31): an optional assistant that answers from the twin's own
+// data. Renders nothing unless the backend reports a configured key.
+export { AskPanel, fetchAskStatus, readAskStatus, postAsk } from "./components/ask";
+export type { AskPanelProps, AskStatus, AskAnswer, AskFlag } from "./components/ask";

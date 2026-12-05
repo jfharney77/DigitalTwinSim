@@ -155,163 +155,412 @@ ANATOMY = StackAnatomy(
         StackRegion(
             id="client", kind="client", label="Application", zone="client",
             x=3, y=4, w=12, h=52,
-            description=(
-                "The program that wants text generated. It holds three "
-                "things: a base URL, a model name and its own prompt. It "
-                "sends POST /v1/chat/completions to port 8000, in the "
-                "request format existing OpenAI client libraries produce. "
-                "It does not know which profile is running, what "
-                "precision the weights are in, or how many GPUs there "
-                "are, and no field in the request could say so."
+            description=L(
+                standard=(
+                    "The program that wants text generated. It holds three "
+                    "things: a base URL, a model name and its own prompt. It "
+                    "sends POST /v1/chat/completions to port 8000, in the "
+                    "request format existing OpenAI client libraries produce. "
+                    "It does not know which profile is running, what "
+                    "precision the weights are in, or how many GPUs there "
+                    "are, and no field in the request could say so."
+                ),
+                novice=(
+                    "This is the program that wants some text written by an AI "
+                    "model. It holds three things: the web address of the service, "
+                    "the name of the model, and its own prompt, the text it wants "
+                    "answered. It sends a request called POST /v1/chat/completions "
+                    "to port 8000 on the container. The request is in the same form "
+                    "that existing code libraries for OpenAI's services already "
+                    "produce. The program does not know which profile, which way of "
+                    "running the model, is in use. It does not know how many bits "
+                    "each of the model's numbers is stored in, or how many graphics "
+                    "processors there are. No field in the request could tell it."
+                ),
+                expert=(
+                    "Holds a base URL, a model name and a prompt; sends POST "
+                    "/v1/chat/completions to :8000 in the format OpenAI clients "
+                    "produce. Profile, precision and GPU count are invisible to it, "
+                    "and no request field could carry them."
+                ),
             ),
         ),
         StackRegion(
             id="proxy", kind="proxy", label="API proxy :8000", zone="api",
             x=19, y=4, w=5, h=52,
-            description=(
-                "A thin proxy on the external port, 8000 by default "
-                "(NIM_SERVER_PORT). It is the first process to start. It "
-                "serves /v1/health/live and /v1/health/ready, routes "
-                "/v1/chat/completions, /v1/completions and /v1/responses "
-                "to the backend, serves /v1/models and /v1/metrics, and "
-                "handles TLS and CORS. NVIDIA documents it as a thin "
-                "proxy; the map draws it as a full-height strip because "
-                "it is the only part of the container an application "
-                "touches."
+            description=L(
+                standard=(
+                    "A thin proxy on the external port, 8000 by default "
+                    "(NIM_SERVER_PORT). It is the first process to start. It "
+                    "serves /v1/health/live and /v1/health/ready, routes "
+                    "/v1/chat/completions, /v1/completions and /v1/responses "
+                    "to the backend, serves /v1/models and /v1/metrics, and "
+                    "handles TLS and CORS. NVIDIA documents it as a thin "
+                    "proxy; the map draws it as a full-height strip because "
+                    "it is the only part of the container an application "
+                    "touches."
+                ),
+                novice=(
+                    "The proxy is the container's front door. It is a small program "
+                    "that listens on the port the outside world uses, which is 8000 "
+                    "unless the setting NIM_SERVER_PORT changes it. It is the first "
+                    "thing in the container to start. It answers the two health "
+                    "checks, /v1/health/live and /v1/health/ready. It passes "
+                    "requests for generated text, at /v1/chat/completions, "
+                    "/v1/completions and /v1/responses, on to the engine that runs "
+                    "the model. It answers /v1/models, which lists the model, and "
+                    "/v1/metrics, which reports measurements. It also deals with "
+                    "encryption (TLS) and with the rules about which web pages may "
+                    "call it (CORS). NVIDIA's documents describe it as thin, "
+                    "meaning it does little work itself. The map draws it as a "
+                    "strip the full height of the container because it is the only "
+                    "part an application ever touches."
+                ),
+                expert=(
+                    "Thin proxy on the external port (8000, NIM_SERVER_PORT), first "
+                    "process up. Serves the live and ready probes, /v1/models and "
+                    "/v1/metrics, routes chat/completions, completions and "
+                    "responses to the backend, handles TLS and CORS. Drawn full "
+                    "height as the only part an application touches."
+                ),
             ),
         ),
         StackRegion(
             id="manifest", kind="manifest", label="Model manifest: the profiles", zone="container",
             x=28, y=4, w=40, h=8,
-            description=(
-                "A list, built into a model-specific image, of the "
-                "profiles this model can be run with. NVIDIA defines a "
-                "profile by backend, precision, tensor parallelism, "
-                "pipeline parallelism and LoRA support, gives each a "
-                "64-character ID, and documents bf16, fp8, mxfp4 and "
-                "nvfp4 as precisions. Running the image with "
-                "list-model-profiles prints them grouped by whether they "
-                "fit this machine. The four profiles in this twin "
-                "(vllm-bf16-tp1-pp1, vllm-bf16-tp2-pp1, vllm-fp8-tp1-pp1, "
-                "vllm-fp8-tp2-pp1) are illustrative. The manifest lists "
-                "files and checksums; the image does not contain the "
-                "weights."
+            description=L(
+                standard=(
+                    "A list, built into a model-specific image, of the "
+                    "profiles this model can be run with. NVIDIA defines a "
+                    "profile by backend, precision, tensor parallelism, "
+                    "pipeline parallelism and LoRA support, gives each a "
+                    "64-character ID, and documents bf16, fp8, mxfp4 and "
+                    "nvfp4 as precisions. Running the image with "
+                    "list-model-profiles prints them grouped by whether they "
+                    "fit this machine. The four profiles in this twin "
+                    "(vllm-bf16-tp1-pp1, vllm-bf16-tp2-pp1, vllm-fp8-tp1-pp1, "
+                    "vllm-fp8-tp2-pp1) are illustrative. The manifest lists "
+                    "files and checksums; the image does not contain the "
+                    "weights."
+                ),
+                novice=(
+                    "The manifest is a list that is built into a package made for "
+                    "one model. It lists the profiles, the tested ways this model "
+                    "can be run. NVIDIA defines a profile by five things: which "
+                    "engine runs it, how many bits each of the model's numbers is "
+                    "stored in (the precision), two settings for how the model is "
+                    "split over graphics processors, and whether it can load LoRA "
+                    "add-ons. Each profile has an ID 64 characters long. The "
+                    "precisions NVIDIA documents are bf16, fp8, mxfp4 and nvfp4. "
+                    "Running the package with the command list-model-profiles "
+                    "prints the profiles, grouped by whether they fit the machine. "
+                    "The four profiles in this twin (vllm-bf16-tp1-pp1, "
+                    "vllm-bf16-tp2-pp1, vllm-fp8-tp1-pp1 and vllm-fp8-tp2-pp1) are "
+                    "examples. The manifest names the files a profile needs and "
+                    "gives a checksum, a short fingerprint, for each. The package "
+                    "does not contain the model's weights themselves."
+                ),
+                expert=(
+                    "The profile list built into a model-specific image. A profile "
+                    "is backend, precision, tp, pp and LoRA support, with a "
+                    "64-character ID; precisions are bf16, fp8, mxfp4, nvfp4. "
+                    "list-model-profiles prints them by fit. The twin's four "
+                    "profiles are illustrative. Files and checksums, not weights."
+                ),
             ),
         ),
         StackRegion(
             id="selector", kind="selector", label="Profile selector", zone="container",
             x=28, y=15, w=18, h=9,
-            description=(
-                "Runs on every start, after the GPUs are detected. NVIDIA "
-                "documents a memory-aware selector that estimates each "
-                "profile's GPU memory from weights, KV cache, activations "
-                "and overhead, and sorts profiles into compatible, low "
-                "memory (the estimate fits only with a shorter context "
-                "length) and incompatible. Setting NIM_MODEL_PROFILE to a "
-                "profile ID or description overrides the automatic "
-                "choice. The 2.1.6 documentation says the selector "
-                "prefers profiles estimated to fit, ranks optimized "
-                "profiles ahead of generic ones within each memory "
-                "category, and prefers non-LoRA profiles unless LoRA is "
-                "enabled. It gives no rule between two generic profiles "
-                "that both fit, so taking the first in manifest order is "
-                "this twin's simplification. When no estimate fits, "
-                "2.1.6 does not refuse to start: it warns, falls back to "
-                "a profile the hardware and parallelism constraints "
-                "allow, and attempts to start it without shortening the "
-                "context, so the backend may then run out of memory. The "
-                "2.0.13 and 2.1.4 pages said profiles that do not fit "
-                "were excluded from selection."
+            description=L(
+                standard=(
+                    "Runs on every start, after the GPUs are detected. NVIDIA "
+                    "documents a memory-aware selector that estimates each "
+                    "profile's GPU memory from weights, KV cache, activations "
+                    "and overhead, and sorts profiles into compatible, low "
+                    "memory (the estimate fits only with a shorter context "
+                    "length) and incompatible. Setting NIM_MODEL_PROFILE to a "
+                    "profile ID or description overrides the automatic "
+                    "choice. The 2.1.6 documentation says the selector "
+                    "prefers profiles estimated to fit, ranks optimized "
+                    "profiles ahead of generic ones within each memory "
+                    "category, and prefers non-LoRA profiles unless LoRA is "
+                    "enabled. It gives no rule between two generic profiles "
+                    "that both fit, so taking the first in manifest order is "
+                    "this twin's simplification. When no estimate fits, "
+                    "2.1.6 does not refuse to start: it warns, falls back to "
+                    "a profile the hardware and parallelism constraints "
+                    "allow, and attempts to start it without shortening the "
+                    "context, so the backend may then run out of memory. The "
+                    "2.0.13 and 2.1.4 pages said profiles that do not fit "
+                    "were excluded from selection."
+                ),
+                novice=(
+                    "The selector runs every time the container starts, once it has "
+                    "found out which graphics processors (GPUs) the machine has. "
+                    "Its job is to choose a profile, a way of running the model. "
+                    "NVIDIA's documents describe it as memory-aware. For each "
+                    "profile it estimates how much GPU memory is needed, by adding "
+                    "up the model's weights, the working memory used while text is "
+                    "generated, and some overhead. It then sorts the profiles into "
+                    "three groups: compatible, low memory, and incompatible. Low "
+                    "memory means the profile fits only if the model is limited to "
+                    "handling less text at once. The person running the container "
+                    "can overrule the selector by putting a profile's ID or "
+                    "description in the setting NIM_MODEL_PROFILE. The documents "
+                    "for version 2.1.6 say the selector prefers profiles it "
+                    "estimates will fit. Within each memory group it ranks profiles "
+                    "tuned for a particular GPU ahead of general ones, and it "
+                    "prefers profiles without LoRA add-ons unless LoRA is switched "
+                    "on. The documents give no rule for choosing between two "
+                    "general profiles that both fit. Taking the first one in the "
+                    "list is a simplification made by this twin. When no profile is "
+                    "estimated to fit, 2.1.6 does not refuse to start. It prints a "
+                    "warning, falls back to a profile that the hardware and the "
+                    "splitting limits allow, and tries to start it without reducing "
+                    "the amount of text handled. The engine may then run out of "
+                    "memory. The pages for the earlier versions 2.0.13 and 2.1.4 "
+                    "said that profiles which did not fit were left out of the "
+                    "choice."
+                ),
+                expert=(
+                    "Runs every start after GPU detection. Memory-aware: estimates "
+                    "weights, KV cache, activations and overhead; sorts compatible, "
+                    "low memory (fits only at shorter context) and incompatible. "
+                    "NIM_MODEL_PROFILE overrides. 2.1.6 prefers fits, optimized "
+                    "over generic within a memory category, non-LoRA unless "
+                    "enabled; no rule between two fitting generic profiles "
+                    "(manifest order is the twin's simplification). No fit: warn, "
+                    "fall back, start without shortening context, possibly OOM. "
+                    "2.0.13 and 2.1.4 excluded non-fitting profiles."
+                ),
             ),
         ),
         StackRegion(
             id="downloader", kind="downloader", label="Model download", zone="container",
             x=50, y=15, w=18, h=9,
-            description=(
-                "Fetches the selected profile's files, and only those, "
-                "into the cache at container startup. NVIDIA documents "
-                "NGC, Hugging Face, Amazon S3, Google Cloud Storage, "
-                "ModelScope and local storage as sources, and checksum "
-                "verification against the manifest as on by default. If "
-                "the files are already in the cache, this stage is "
-                "skipped. The same code runs as the download-to-cache "
-                "command, which is how a cache is filled ahead of time "
-                "for a site with no network."
+            description=L(
+                standard=(
+                    "Fetches the selected profile's files, and only those, "
+                    "into the cache at container startup. NVIDIA documents "
+                    "NGC, Hugging Face, Amazon S3, Google Cloud Storage, "
+                    "ModelScope and local storage as sources, and checksum "
+                    "verification against the manifest as on by default. If "
+                    "the files are already in the cache, this stage is "
+                    "skipped. The same code runs as the download-to-cache "
+                    "command, which is how a cache is filled ahead of time "
+                    "for a site with no network."
+                ),
+                novice=(
+                    "This part fetches the files for the profile that was chosen, "
+                    "and no others, when the container starts. It puts them in the "
+                    "cache, the folder for downloaded files. NVIDIA's documents "
+                    "list the places it can fetch from: NVIDIA's NGC catalog, "
+                    "Hugging Face, Amazon S3, Google Cloud Storage, ModelScope and "
+                    "storage on the machine itself. Unless it is told otherwise, it "
+                    "checks each file against the checksum, a short fingerprint, in "
+                    "the manifest. If the files are already in the cache, this "
+                    "stage is skipped. The same code can be run alone as the "
+                    "command download-to-cache. That is how the folder is filled in "
+                    "advance for a site that has no network."
+                ),
+                expert=(
+                    "Fetches only the selected profile's files into the cache at "
+                    "startup, from NGC, Hugging Face, S3, GCS, ModelScope or local "
+                    "storage, with manifest checksum verification on by default. "
+                    "Skipped on a cache hit. The same code is download-to-cache, "
+                    "used to pre-fill for an air-gapped site."
+                ),
             ),
         ),
         StackRegion(
             id="backend", kind="backend", label="Inference backend (vLLM) on loopback :8001", zone="container",
             x=28, y=27, w=40, h=9,
-            description=(
-                "The process that loads the model and runs it on the "
-                "GPUs. In this twin's image it is vLLM, an open-source "
-                "inference engine; NVIDIA describes the 2.x design as "
-                "one container, one backend, and each image carries "
-                "either vLLM or SGLang. It "
-                "listens on port 8001, loopback only, and is launched "
-                "with arguments derived from the selected profile. NIM "
-                "1.x bundled several backends, including TensorRT-LLM "
-                "engines pre-built for particular GPUs; the 2.x "
-                "documentation lists that selection mechanism as removed."
+            description=L(
+                standard=(
+                    "The process that loads the model and runs it on the "
+                    "GPUs. In this twin's image it is vLLM, an open-source "
+                    "inference engine; NVIDIA describes the 2.x design as "
+                    "one container, one backend, and each image carries "
+                    "either vLLM or SGLang. It "
+                    "listens on port 8001, loopback only, and is launched "
+                    "with arguments derived from the selected profile. NIM "
+                    "1.x bundled several backends, including TensorRT-LLM "
+                    "engines pre-built for particular GPUs; the 2.x "
+                    "documentation lists that selection mechanism as removed."
+                ),
+                novice=(
+                    "The backend is the program that loads the model into memory "
+                    "and runs it on the graphics processors. It is the engine of "
+                    "the container. In this twin's package it is vLLM, an "
+                    "open-source engine for running AI models. NVIDIA describes the "
+                    "design of the 2.x versions as one container, one backend, and "
+                    "each package holds either vLLM or another engine called "
+                    "SGLang. The backend listens on port 8001, and only for "
+                    "connections from inside the same machine, which is what "
+                    "loopback means. It is started with settings worked out from "
+                    "the profile that was chosen. The earlier 1.x versions of NIM "
+                    "packed several engines together. They included TensorRT-LLM "
+                    "engines, versions of a model built in advance for particular "
+                    "graphics processors. The documents for 2.x list that way of "
+                    "choosing an engine as removed."
+                ),
+                expert=(
+                    "Loads the model and runs it on the GPUs: vLLM here. 2.x is one "
+                    "container, one backend, vLLM or SGLang per image. Listens on "
+                    "loopback :8001, launched with arguments derived from the "
+                    "selected profile. 1.x bundled several backends including "
+                    "pre-built TensorRT-LLM engines; 2.x lists that selector as "
+                    "removed."
+                ),
             ),
         ),
         StackRegion(
             id="gpu", kind="gpu", label="GPUs on the host", zone="host",
             photo=PHOTO_H100_CARD_SIDE,
             x=28, y=42, w=18, h=14,
-            description=(
-                "The hardware the container was started with. How many "
-                "GPUs and how much memory each has is the input the image "
-                "could not know when it was built. In the trace, host A "
-                "has one 80 GB GPU and host B has two 48 GB GPUs, and the "
-                "same image selects a different profile on each. The "
-                "figures are illustrative and no GPU model is named. "
-                "For a real NIM, NVIDIA's support matrix lists the "
-                "generic profiles by precision and tensor parallelism, "
-                "any optimized profiles by GPU model and tuning "
-                "objective, and the GPUs the model was verified on."
+            description=L(
+                standard=(
+                    "The hardware the container was started with. How many "
+                    "GPUs and how much memory each has is the input the image "
+                    "could not know when it was built. In the trace, host A "
+                    "has one 80 GB GPU and host B has two 48 GB GPUs, and the "
+                    "same image selects a different profile on each. The "
+                    "figures are illustrative and no GPU model is named. "
+                    "For a real NIM, NVIDIA's support matrix lists the "
+                    "generic profiles by precision and tensor parallelism, "
+                    "any optimized profiles by GPU model and tuning "
+                    "objective, and the GPUs the model was verified on."
+                ),
+                novice=(
+                    "These are the graphics processors (GPUs) in the machine the "
+                    "container was started on. They are the chips that do the "
+                    "calculations for an AI model. How many there are, and how much "
+                    "memory each one has, is the one thing the package could not "
+                    "know when it was built. In the trace, host A has one GPU with "
+                    "80 GB of memory and host B has two GPUs with 48 GB each. The "
+                    "same package chooses a different profile on each of them. "
+                    "These figures are examples, and no real GPU model is named. "
+                    "For a real NIM, NVIDIA publishes a table of supported "
+                    "hardware. It lists the general profiles by precision and by "
+                    "how many GPUs the model is split across. It lists any tuned "
+                    "profiles by GPU model and by what they were tuned for. It also "
+                    "lists the GPUs the model was checked on."
+                ),
+                expert=(
+                    "The input the image could not know at build time: GPU count "
+                    "and memory. Host A, one 80 GB GPU; host B, two 48 GB; a "
+                    "different profile on each. Illustrative, no GPU model named. "
+                    "NVIDIA's support matrix lists generic profiles by precision "
+                    "and tp, optimized profiles by GPU model and tuning objective, "
+                    "and verified GPUs."
+                ),
             ),
         ),
         StackRegion(
             id="cache", kind="cache", label="Model cache (host folder)", zone="host",
             x=50, y=42, w=18, h=14,
-            description=(
-                "The directory the container sees at /opt/nim/.cache "
-                "(NIM_CACHE_PATH). In NVIDIA's quickstart it is a host "
-                "directory mounted with -v, and the stated reason is to "
-                "avoid downloading the model again on later restarts. "
-                "It is drawn on the host, not in the container, because "
-                "that is where the bytes are. It is also the unit of "
-                "NVIDIA's offline-cache air-gap route: fill it on a "
-                "connected machine, copy it, mount it on the isolated "
-                "one, and set NIM_MODEL_PROFILE and no API key. If the "
-                "cache is left inside the container's own filesystem, "
-                "it is deleted with the container."
+            description=L(
+                standard=(
+                    "The directory the container sees at /opt/nim/.cache "
+                    "(NIM_CACHE_PATH). In NVIDIA's quickstart it is a host "
+                    "directory mounted with -v, and the stated reason is to "
+                    "avoid downloading the model again on later restarts. "
+                    "It is drawn on the host, not in the container, because "
+                    "that is where the bytes are. It is also the unit of "
+                    "NVIDIA's offline-cache air-gap route: fill it on a "
+                    "connected machine, copy it, mount it on the isolated "
+                    "one, and set NIM_MODEL_PROFILE and no API key. If the "
+                    "cache is left inside the container's own filesystem, "
+                    "it is deleted with the container."
+                ),
+                novice=(
+                    "The cache is the folder where downloaded model files are kept. "
+                    "Inside the container it appears at the path /opt/nim/.cache, "
+                    "which the setting NIM_CACHE_PATH can change. In NVIDIA's "
+                    "getting-started guide it is a folder on the host machine, "
+                    "connected to the container with the option -v. The reason "
+                    "NVIDIA gives is to avoid downloading the model again each time "
+                    "the container is restarted. The map draws the cache on the "
+                    "host and not inside the container, because the host is where "
+                    "the files really are. The cache is also what gets carried to a "
+                    "site that is cut off from outside networks, in the procedure "
+                    "NVIDIA calls the offline cache. It is filled on a machine with "
+                    "a connection, copied, and connected on the cut-off machine, "
+                    "where the setting NIM_MODEL_PROFILE is set and no access key "
+                    "is. If the cache is left inside the container's own storage, "
+                    "it is deleted when the container is."
+                ),
+                expert=(
+                    "/opt/nim/.cache (NIM_CACHE_PATH): in the quickstart a host "
+                    "directory mounted with -v to avoid re-downloading on restart. "
+                    "Drawn on the host, where the bytes are. Also the unit of the "
+                    "offline-cache air-gap route: fill, copy, mount, set "
+                    "NIM_MODEL_PROFILE and no API key. Unmounted, it dies with the "
+                    "container."
+                ),
             ),
         ),
         StackRegion(
             id="edge", kind="edge", label="Network edge", zone="edge",
             x=73, y=4, w=3, h=52,
-            description=(
-                "The edge of the host's network. Model files cross it "
-                "inward during a download and at no other time in this "
-                "trace. A start that finds its profile in the cache does "
-                "not need it, which is what makes an air-gapped "
-                "deployment possible."
+            description=L(
+                standard=(
+                    "The edge of the host's network. Model files cross it "
+                    "inward during a download and at no other time in this "
+                    "trace. A start that finds its profile in the cache does "
+                    "not need it, which is what makes an air-gapped "
+                    "deployment possible."
+                ),
+                novice=(
+                    "This is the boundary between the host machine's own network "
+                    "and everything outside it. Model files cross it, coming in, "
+                    "while a download is under way. They cross it at no other time "
+                    "in this trace. When a container starts and finds the files for "
+                    "its profile already in the cache, it does not need to cross "
+                    "this boundary at all. That is what makes it possible to run "
+                    "NIM at a site that is cut off from outside networks."
+                ),
+                expert=(
+                    "The host's network edge. Model files cross inward during a "
+                    "download and at no other time; a cache hit does not need it, "
+                    "which is what permits an air-gapped deployment."
+                ),
             ),
         ),
         StackRegion(
             id="registry", kind="registry", label="Model registry (NGC)", zone="outside",
             x=80, y=4, w=17, h=52,
-            description=(
-                "NVIDIA's NGC catalog, where the container image and the "
-                "model files are published. NVIDIA states that it signs "
-                "models published to NGC using the OpenSSF Model Signing "
-                "standard; checking that signature is a separate, manual "
-                "step from the checksum verification NIM does itself. "
-                "The registry is the only block outside the network "
-                "edge, and the trace lights it only on steps that "
-                "download bytes."
+            description=L(
+                standard=(
+                    "NVIDIA's NGC catalog, where the container image and the "
+                    "model files are published. NVIDIA states that it signs "
+                    "models published to NGC using the OpenSSF Model Signing "
+                    "standard; checking that signature is a separate, manual "
+                    "step from the checksum verification NIM does itself. "
+                    "The registry is the only block outside the network "
+                    "edge, and the trace lights it only on steps that "
+                    "download bytes."
+                ),
+                novice=(
+                    "This is NGC, NVIDIA's online catalog, where the container "
+                    "package and the model files are published. NVIDIA states that "
+                    "it signs the models it publishes there, using a standard "
+                    "called OpenSSF Model Signing. A signature proves who published "
+                    "a file. Checking that signature is a separate step that a "
+                    "person has to carry out. It is not the same as the checksum "
+                    "check, the comparison of file fingerprints that NIM does by "
+                    "itself. The registry is the only block on the map that lies "
+                    "outside the edge of the network. The trace lights it up only "
+                    "on the steps where files are downloaded."
+                ),
+                expert=(
+                    "NVIDIA's NGC catalog: container image and model files. Models "
+                    "are signed with OpenSSF Model Signing; verifying that is a "
+                    "manual step, separate from NIM's checksum verification. The "
+                    "only block outside the network edge, lit only on steps that "
+                    "download."
+                ),
             ),
         ),
     ],

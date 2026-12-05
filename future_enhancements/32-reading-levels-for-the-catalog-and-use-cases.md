@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** large (several weeks)
-- **Status:** proposed
+- **Status:** partly built 2026-12-05 — levels 1 and 5 authored for region descriptions, use-case narratives and the main catalog details on all 90 narrative twins (about 3,500 strings). Option summaries, sourcing notes, rationales, strings computed from engine numbers and the most caveat-dense NVIDIA entries still read at level 3, on purpose. Whether category blurbs were done varies by twin.
 
 ## Problem
 

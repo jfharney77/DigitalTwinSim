@@ -5,6 +5,7 @@ cluster counts and sizes are examples, since Dell publishes no sizing rule."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -17,31 +18,87 @@ USE_CASES: list[UseCase] = [
             "its three clusters nobody has touched in years."
         ),
         narrative=[
-            (
-                "The question is simple to state: which large files have "
-                "not been modified in three years, on which cluster, in "
-                "which project tree. Answering it by walking the file "
-                "systems means three walks, on three sites, over the same "
-                "links the editors use, and a spreadsheet to combine the "
-                "results. Nobody volunteers to run that on the production "
-                "cluster in the middle of a delivery."
+            L(
+                standard=(
+                    "The question is simple to state: which large files have "
+                    "not been modified in three years, on which cluster, in "
+                    "which project tree. Answering it by walking the file "
+                    "systems means three walks, on three sites, over the same "
+                    "links the editors use, and a spreadsheet to combine the "
+                    "results. Nobody volunteers to run that on the production "
+                    "cluster in the middle of a delivery."
+                ),
+                novice=(
+                    "The question is easy to put into words. Which large files "
+                    "have not been modified in three years, on which cluster, and "
+                    "in which project folder? The old way to answer it is to walk "
+                    "each file system, opening every directory in turn. That means "
+                    "three walks on three sites, running over the same network "
+                    "links the editors are working on, and then a spreadsheet to "
+                    "put the three sets of results together. Nobody wants to start "
+                    "that on the production cluster in the middle of a delivery."
+                ),
+                expert=(
+                    "Which large files are unmodified for three years, per cluster "
+                    "and project tree? By walking: three walks on three sites over "
+                    "the editors' links, merged by hand. Not something to run on "
+                    "production mid-delivery."
+                ),
             ),
-            (
-                "With MetadataIQ each cluster exports its metadata to one "
-                "index, and the question becomes a filter on size and "
-                "modification time grouped by cluster. This is the trace's "
-                "query step. Because a directory's document carries the "
-                "total size of everything beneath it, the follow-up "
-                "question (which top-level project folders hold the most "
-                "cold data) is another index query, not another walk."
+            L(
+                standard=(
+                    "With MetadataIQ each cluster exports its metadata to one "
+                    "index, and the question becomes a filter on size and "
+                    "modification time grouped by cluster. This is the trace's "
+                    "query step. Because a directory's document carries the "
+                    "total size of everything beneath it, the follow-up "
+                    "question (which top-level project folders hold the most "
+                    "cold data) is another index query, not another walk."
+                ),
+                novice=(
+                    "With MetadataIQ each cluster sends its metadata, the facts "
+                    "about its files, to one shared index. The question turns into "
+                    "a search of that index: filter on size and on the date of "
+                    "last modification, and group the results by cluster. This is "
+                    "the query step of the trace. There is a bonus. The index "
+                    "entry for a directory carries the total size of everything "
+                    "beneath it. So the natural next question, which top-level "
+                    "project folders hold the most untouched data, is one more "
+                    "search of the index. It is not another walk."
+                ),
+                expert=(
+                    "Each cluster exports to one index, so the question is a "
+                    "filter on size and mtime grouped by cluster: the trace's "
+                    "query step. Directory documents carry subtree totals, so "
+                    "ranking top-level project folders by cold data is another "
+                    "index query, not a walk."
+                ),
             ),
-            (
-                "The costs are the ones the trace shows. The first build "
-                "takes hours per cluster and should be started well before "
-                "the answer is wanted. The index then trails each cluster "
-                "by up to a schedule interval, which does not matter for a "
-                "question about three-year-old files. The archive cluster "
-                "can run a two-hour schedule and nobody will notice."
+            L(
+                standard=(
+                    "The costs are the ones the trace shows. The first build "
+                    "takes hours per cluster and should be started well before "
+                    "the answer is wanted. The index then trails each cluster "
+                    "by up to a schedule interval, which does not matter for a "
+                    "question about three-year-old files. The archive cluster "
+                    "can run a two-hour schedule and nobody will notice."
+                ),
+                novice=(
+                    "The costs are the ones the trace shows. Building the index "
+                    "for the first time takes hours for each cluster, so it should "
+                    "be started well before the answer is wanted. After that, the "
+                    "index lags behind each cluster by up to one schedule "
+                    "interval, the gap between cycles. For a question about files "
+                    "nobody has touched in three years, that lag does not matter. "
+                    "The archive cluster can run on a two-hour schedule and nobody "
+                    "will notice."
+                ),
+                expert=(
+                    "Costs as traced: the first build takes hours per cluster, so "
+                    "start early. Thereafter the index trails by up to a schedule "
+                    "interval, irrelevant for three-year-old files. The archive "
+                    "cluster can run a two-hour schedule."
+                ),
             ),
         ],
         config=[
@@ -90,31 +147,85 @@ USE_CASES: list[UseCase] = [
             "cluster."
         ),
         narrative=[
-            (
-                "The institute's two clusters hold data for forty research "
-                "groups. The monthly report has been a script that walks "
-                "both file systems over a weekend, adding up sizes by "
-                "group ID. It takes most of the weekend, and it has twice "
-                "been killed on Monday morning because it was still "
-                "running when the instruments started writing."
+            L(
+                standard=(
+                    "The institute's two clusters hold data for forty research "
+                    "groups. The monthly report has been a script that walks "
+                    "both file systems over a weekend, adding up sizes by "
+                    "group ID. It takes most of the weekend, and it has twice "
+                    "been killed on Monday morning because it was still "
+                    "running when the instruments started writing."
+                ),
+                novice=(
+                    "The institute's two clusters hold data for forty research "
+                    "groups. Until now the monthly report has come from a script "
+                    "that walks both file systems over a weekend, opening every "
+                    "directory and adding up file sizes for each group ID. It "
+                    "takes most of the weekend. Twice it has had to be killed on "
+                    "Monday morning, because it was still running when the lab "
+                    "instruments started writing their data."
+                ),
+                expert=(
+                    "Two clusters, forty groups. The monthly report is a "
+                    "weekend-long walk summing sizes by gid, twice killed on "
+                    "Monday morning when it collided with instrument writes."
+                ),
             ),
-            (
-                "With the metadata in an index, the report is an "
-                "aggregation: sum of physical size grouped by cluster and "
-                "gid. It runs in seconds, any day of the month, and puts "
-                "no load on either cluster. Physical size is a separate "
-                "field from logical size, so the report can bill for the "
-                "space the data occupies after protection overhead, "
-                "which is what the institute pays for."
+            L(
+                standard=(
+                    "With the metadata in an index, the report is an "
+                    "aggregation: sum of physical size grouped by cluster and "
+                    "gid. It runs in seconds, any day of the month, and puts "
+                    "no load on either cluster. Physical size is a separate "
+                    "field from logical size, so the report can bill for the "
+                    "space the data occupies after protection overhead, "
+                    "which is what the institute pays for."
+                ),
+                novice=(
+                    "Once the metadata is in an index, the report is a single "
+                    "request to add things up: the sum of physical size, grouped "
+                    "by cluster and by gid, the number that identifies a group. It "
+                    "runs in seconds on any day of the month, and it puts no load "
+                    "on either cluster. The index keeps two sizes for every file. "
+                    "Logical size is the size of the data itself. Physical size is "
+                    "the space it occupies after protection overhead, the extra "
+                    "data the cluster stores to guard against failures. The "
+                    "institute pays for physical space, so that is the field the "
+                    "report bills on."
+                ),
+                expert=(
+                    "The report becomes an aggregation, sum of physical size by "
+                    "cluster and gid: seconds, any day, no cluster load. Physical "
+                    "size is separate from logical, so billing reflects space "
+                    "after protection overhead, which is what the institute pays "
+                    "for."
+                ),
             ),
-            (
-                "Two caveats shape the build. The index holds numeric uid "
-                "and gid values, not names, so the report joins the "
-                "results against the institute's directory service to "
-                "print group names. And the figures are as of each "
-                "cluster's last cycle; the report prints that time on "
-                "its first line so that nobody disputes an invoice over "
-                "data deleted that morning."
+            L(
+                standard=(
+                    "Two caveats shape the build. The index holds numeric uid "
+                    "and gid values, not names, so the report joins the "
+                    "results against the institute's directory service to "
+                    "print group names. And the figures are as of each "
+                    "cluster's last cycle; the report prints that time on "
+                    "its first line so that nobody disputes an invoice over "
+                    "data deleted that morning."
+                ),
+                novice=(
+                    "Two limits shape how the report is built. First, the index "
+                    "holds owners as numbers, uid for a user and gid for a group, "
+                    "and not as names. To print group names, the report looks the "
+                    "numbers up in the institute's directory service. Second, the "
+                    "figures are only as current as each cluster's last cycle. The "
+                    "report prints that time on its first line, so that nobody "
+                    "disputes an invoice over data they deleted that morning."
+                ),
+                expert=(
+                    "Two caveats: uid and gid are numeric, so names come from a "
+                    "join against the directory service; and figures are as of "
+                    "each cluster's last cycle, a time the report prints on its "
+                    "first line to head off invoice disputes."
+                ),
             ),
         ],
         config=[
@@ -163,35 +274,92 @@ USE_CASES: list[UseCase] = [
             "before it moves or reads a single file."
         ),
         narrative=[
-            (
-                "Two projects want the same thing from the storage team. "
-                "One plans to stand up OneFS in a public cloud and "
-                "replicate some trees there. The other wants to index "
-                "documents by meaning for a retrieval system. Both are "
-                "expensive per file: one pays for transfer and cloud "
-                "capacity, the other for reading and embedding content. "
-                "Both start with the question of which files are worth "
-                "it."
+            L(
+                standard=(
+                    "Two projects want the same thing from the storage team. "
+                    "One plans to stand up OneFS in a public cloud and "
+                    "replicate some trees there. The other wants to index "
+                    "documents by meaning for a retrieval system. Both are "
+                    "expensive per file: one pays for transfer and cloud "
+                    "capacity, the other for reading and embedding content. "
+                    "Both start with the question of which files are worth "
+                    "it."
+                ),
+                novice=(
+                    "Two projects are asking the storage team for the same thing. "
+                    "One plans to set up OneFS in a public cloud and copy some "
+                    "folders there. The other wants to index documents by their "
+                    "meaning, for a system that retrieves them in answer to "
+                    "questions. Both are expensive for every file they handle. The "
+                    "first pays for the transfer and for cloud capacity. The "
+                    "second pays for reading each file's content and embedding it, "
+                    "turning it into a form a model can search. So both begin with "
+                    "the same question: which files are worth it?"
+                ),
+                expert=(
+                    "Two projects, one need: a OneFS-in-cloud replication and a "
+                    "retrieval-by-meaning index. Both are expensive per file "
+                    "(transfer and cloud capacity; reading and embedding), so both "
+                    "start by asking which files are worth it."
+                ),
             ),
-            (
-                "The metadata index answers that question cheaply. File "
-                "type, size, age and location are enough to rule out most "
-                "of an estate: scratch output, duplicate renders, trees "
-                "untouched for a decade. The team builds its candidate "
-                "lists as index queries, at no cost to the clusters, and "
-                "hands those lists to the tools that do the moving or the "
-                "reading."
+            L(
+                standard=(
+                    "The metadata index answers that question cheaply. File "
+                    "type, size, age and location are enough to rule out most "
+                    "of an estate: scratch output, duplicate renders, trees "
+                    "untouched for a decade. The team builds its candidate "
+                    "lists as index queries, at no cost to the clusters, and "
+                    "hands those lists to the tools that do the moving or the "
+                    "reading."
+                ),
+                novice=(
+                    "The metadata index answers that question cheaply. Knowing a "
+                    "file's type, size, age and location is enough to rule out "
+                    "most of what an organization stores: scratch output, "
+                    "duplicate renders, folders nobody has touched for a decade. "
+                    "The team builds its lists of candidate files as searches of "
+                    "the index, which cost the clusters nothing. It then hands "
+                    "those lists to the tools that do the moving or the reading."
+                ),
+                expert=(
+                    "Type, size, age and location rule out most of an estate "
+                    "(scratch output, duplicate renders, decade-old trees). "
+                    "Candidate lists are index queries at no cluster cost, handed "
+                    "to the moving or reading tools."
+                ),
             ),
-            (
-                "The limit is stated plainly in the catalog: this index "
-                "knows what a file is called and how big it is, not what "
-                "it says. Choosing by content is the next system's job. "
-                "And because a list is as old as the last cycle, the "
-                "migration tool checks each file on the cluster before "
-                "acting on it. The DellPowerScaleAzure twin covers OneFS "
-                "running on Azure virtual machines; whether MetadataIQ "
-                "itself runs there is something this twin found no Dell "
-                "statement on either way."
+            L(
+                standard=(
+                    "The limit is stated plainly in the catalog: this index "
+                    "knows what a file is called and how big it is, not what "
+                    "it says. Choosing by content is the next system's job. "
+                    "And because a list is as old as the last cycle, the "
+                    "migration tool checks each file on the cluster before "
+                    "acting on it. The DellPowerScaleAzure twin covers OneFS "
+                    "running on Azure virtual machines; whether MetadataIQ "
+                    "itself runs there is something this twin found no Dell "
+                    "statement on either way."
+                ),
+                novice=(
+                    "The catalog states the limit plainly. This index knows what a "
+                    "file is called and how big it is. It does not know what the "
+                    "file says. Choosing files by their content is a job for the "
+                    "next system. Also, any list from the index is as old as the "
+                    "last cycle, so the migration tool checks each file on the "
+                    "cluster before acting on it. The DellPowerScaleAzure twin "
+                    "covers OneFS running on Azure virtual machines. Whether "
+                    "MetadataIQ itself runs there, this twin found no statement "
+                    "from Dell either way."
+                ),
+                expert=(
+                    "The index knows names and sizes, not contents; choosing by "
+                    "content is the next system's job. Lists are as old as the "
+                    "last cycle, so the migration tool verifies each file on the "
+                    "cluster. The DellPowerScaleAzure twin covers OneFS on Azure "
+                    "VMs; no Dell statement was found on whether MetadataIQ runs "
+                    "there."
+                ),
             ),
         ],
         config=[

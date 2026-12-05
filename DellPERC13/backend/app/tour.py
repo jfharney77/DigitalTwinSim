@@ -27,7 +27,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -257,6 +259,94 @@ def build_tour(anatomy: ControllerAnatomy) -> Tour:
             layer_reveal=_CHIP,
             trace_cursor=7,
             duration_ms=26_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The server's power has gone. 20,480 writes that the controller "
+                        "already told the server were saved exist only in its fast "
+                        "memory, which forgets everything without power. The drives are "
+                        "dark too. All the controller has left is its small energy "
+                        "pack. What do you think it does with those writes?"
+                    ),
+                    standard=(
+                        "The host and the drives are dark, and 20,480 acknowledged "
+                        "writes are in volatile cache only. The controller has its "
+                        "energy pack and nothing else. Where do those writes go?"
+                    ),
+                    expert=(
+                        "Server and drives dark, 20,480 acked writes in cache, pack "
+                        "only: destination?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It uses the pack to keep the drives running just long enough "
+                            "to finish writing them there"
+                        ),
+                        standard=(
+                            "Onto the drives: the pack powers the drives long enough to "
+                            "finish the flush"
+                        ),
+                        expert=(
+                            "Drives; pack powers the flush"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It leaves them in the fast memory and uses the pack to keep "
+                            "that memory switched on until power comes back"
+                        ),
+                        standard=(
+                            "They stay in cache: the pack keeps the cache memory alive "
+                            "until power returns"
+                        ),
+                        expert=(
+                            "Cache, held up by the pack"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It copies them into flash, a memory inside the controller that "
+                            "keeps its contents with no power at all"
+                        ),
+                        standard=(
+                            "Into the controller's own flash: the chip copies the cache "
+                            "there on the pack alone"
+                        ),
+                        expert=(
+                            "Controller flash, on pack power"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Running only on its stored energy, with the server and the "
+                        "drives dark, the controller's chip copies its fast memory into "
+                        "flash. Dell's guide calls this cache preservation. The copy is "
+                        "a short hop that never leaves the controller, so it does not "
+                        "need the drives at all. Afterwards the sum is: 34,816 writes "
+                        "promised = 14,336 on the drives + 20,480 in flash, with "
+                        "nothing lost. The copy used 307 J of the pack's 800 J; those "
+                        "sizes are illustrative."
+                    ),
+                    standard=(
+                        "On stored energy alone, with the host and the drives dark, the "
+                        "RAID-on-chip copies the cache to flash; Dell's guide calls "
+                        "this cache preservation. The save path is the short hop from "
+                        "cache to flash and never leaves the controller. The ledger: "
+                        "34,816 acknowledged = 14,336 on drives + 20,480 in flash, "
+                        "nothing lost, for 307 J of the pack's 800 J (illustrative)."
+                    ),
+                    expert=(
+                        "Cache preservation: RoC copies cache to flash on the pack, "
+                        "entirely inside the controller. 34,816 acknowledged = 14,336 "
+                        "on drives + 20,480 in flash; 307 J of 800 J (illustrative)."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

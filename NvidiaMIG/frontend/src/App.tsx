@@ -8,7 +8,12 @@ import {
   fetchSlice,
   fetchScenarios,
   fetchTour,
+  runSlice,
 } from "./api";
+import { LabPanel } from "./components/LabPanel";
+import { LabControls } from "./components/LabControls";
+import { fetchExplain, fetchLabs, labFromHash } from "./labs";
+import type { Lab } from "./labs";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -20,7 +25,15 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ScenarioInfo, SliceState, GpuAnatomy, } from "./types";
+import type {
+  Explain,
+  GpuAnatomy,
+  RunResponse,
+  RunSummary,
+  Scenario,
+  ScenarioInfo,
+  SliceState,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -130,6 +143,19 @@ export function App() {
   // refetch must not yank the cursor back, but a new scenario is a new trace
   // and starts from its own first step (or the step its link names).
   const appliedFor = useRef<string | null>(null);
+  // Graded labs (#labs, #lab=<id>): held by id so a level refetch re-levels.
+  // While a lab is open the trace below is the reader's own partition, run
+  // by the backend's engine (POST /api/slice), not the fixed one.
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [explains, setExplains] = useState<Explain[]>([]);
+  const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
+  const [labScenario, setLabScenario] = useState<Scenario | null>(null);
+  const [runSummary, setRunSummary] = useState<RunSummary | null>(null);
+  const activeLab = labs.find((l) => l.id === activeLabId) ?? null;
+  const labRun = labsOpen && page !== "tour" ? labScenario : null;
+  const labKey = labRun ? JSON.stringify(labRun) : "";
+  const playedLabKey = useRef("");
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<SliceState[]>([]);
@@ -173,13 +199,35 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchSlice(liveScenario)])
+    Promise.all([
+      fetchAnatomy(),
+      labRun ? runSlice(labRun) : fetchSlice(liveScenario),
+    ])
       .then(([an, po]) => {
         if (stale) return;
-        setAnatomy(an);
+        const ran = "summary" in po ? (po as RunResponse) : null;
+        setRunSummary(ran ? ran.summary : null);
+        // A lab run redraws the map for its own partition.
+        setAnatomy(ran ? ran.anatomy : an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
+        if (labKey) {
+          // A new lab scenario is a new trace: show its serving step. A
+          // reading-level refetch of the same scenario leaves the cursor.
+          if (playedLabKey.current !== labKey) {
+            stop();
+            setCursor(po.trace.length - 1);
+          }
+          playedLabKey.current = labKey;
+          appliedFor.current = "";
+          return;
+        }
+        if (playedLabKey.current) {
+          // Back from a lab to the fixed trace: start it from the top.
+          playedLabKey.current = "";
+          stop();
+        }
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
           appliedFor.current = liveScenario;
@@ -194,7 +242,35 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, liveScenario]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario, labKey]);
+
+  useEffect(() => {
+    fetchLabs()
+      .then(setLabs)
+      .catch(() => setLabs([])); // no labs; the trace still plays
+    fetchExplain()
+      .then(setExplains)
+      .catch(() => setExplains([]));
+  }, [level]);
+
+  // Labs: a lab's start scenario becomes the scenario the inputs edit.
+  const loadLabStart = useCallback((lab: Lab) => {
+    setLabScenario(lab.start);
+  }, []);
+  const selectLab = useCallback((lab: Lab) => {
+    window.location.hash = `lab=${lab.id}`;
+  }, []);
+  // Apply a #lab=<id> deep link once the labs arrive.
+  const labHashApplied = useRef(false);
+  useEffect(() => {
+    if (labHashApplied.current || labs.length === 0) return;
+    labHashApplied.current = true;
+    const lab = labs.find((l) => l.id === labFromHash().id);
+    if (lab) loadLabStart(lab);
+  }, [labs, loadLabStart]);
+  const labsRef = useRef<Lab[]>([]);
+  labsRef.current = labs;
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -252,6 +328,17 @@ export function App() {
     const onHash = () => {
       const nextPage = pageFromHash();
       setPage(nextPage);
+      // #labs and #lab=<id> open the labs on the trace page; any other
+      // hash closes them and the fixed trace plays again.
+      const lh = labFromHash();
+      setLabsOpen(lh.open);
+      if (lh.open) {
+        setActiveLabId(lh.id);
+        const lab = labsRef.current.find((l) => l.id === lh.id);
+        if (lab) loadLabStart(lab);
+        else setLabScenario(null);
+        return;
+      }
       if (nextPage === "poweron") {
         const next = scenarioFromHash();
         if (next !== scenarioRef.current) {
@@ -269,7 +356,7 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [stop, loadLabStart]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -288,8 +375,11 @@ export function App() {
         <h1>NVIDIA Multi-Instance GPU</h1>
         <nav className="nav">
           <button
-            className={page === "poweron" ? "active" : ""}
-            onClick={() => setPage("poweron")}
+            className={page === "poweron" && !labsOpen ? "active" : ""}
+            onClick={() => {
+              if (labsOpen) window.location.hash = "";
+              setPage("poweron");
+            }}
           >
             Four instances
           </button>
@@ -316,6 +406,15 @@ export function App() {
             onClick={() => setPage("tour")}
           >
             Guided tour
+          </button>
+          <button
+            className={labsOpen && page === "poweron" ? "active nav-labs" : "nav-labs"}
+            onClick={() => {
+              const open = labsOpen && page === "poweron";
+              window.location.hash = open ? "" : activeLabId ? `lab=${activeLabId}` : "labs";
+            }}
+          >
+            Labs
           </button>
         </nav>
         {page === "poweron" && (
@@ -395,7 +494,30 @@ export function App() {
 
       {page === "poweron" && (
         <>
-          <div className="an-hero">
+          {labsOpen && (
+            <LabPanel
+              labs={labs}
+              lab={activeLab}
+              scenario={labScenario}
+              explains={explains}
+              idleNote="A GPU nobody asks anything of, or a tenant with no instance it fits in, passes nothing."
+              controls={
+                labScenario && (
+                  <LabControls
+                    scenario={labScenario}
+                    summary={runSummary}
+                    onChange={setLabScenario}
+                  />
+                )
+              }
+              onSelect={selectLab}
+              onLoadStart={loadLabStart}
+              onClose={() => {
+                window.location.hash = "";
+              }}
+            />
+          )}
+          <div className="an-hero" hidden={labsOpen}>
             <h2>{intro?.title ?? ""}</h2>
             <p>{intro?.body ?? ""}</p>
             <button
@@ -436,10 +558,11 @@ export function App() {
                 instance is a lane with its own state: its SM slices, cache
                 banks, memory slices and engines. The tall strips on the left
                 cross every lane and are what all four share: the host link,
-                the power delivery and the heat sink. When instance 2
-                saturates, its lane is tagged full and the others do not
-                change; when it faults, its lane is outlined in red and the
-                others still do not change. The telemetry shows the same
+                the power delivery and the heat sink.{" "}
+                {labRun
+                  ? "An instance asked for more than its size is tagged full, and when the busiest tenant faults its lane is outlined in red; the other lanes do not change either time."
+                  : "When instance 2 saturates, its lane is tagged full and the others do not change; when it faults, its lane is outlined in red and the others still do not change."}{" "}
+                The telemetry shows the same
                 demand under time-slicing beside each number. Click a block to
                 pin what it is; the full tour lives under Guided tour.
               </div>
@@ -448,7 +571,8 @@ export function App() {
 
           <aside className="controls">
             <SliceControls
-              scenarios={scenarios}
+              labRun={labRun !== null}
+              scenarios={labRun ? [] : scenarios}
               scenarioId={scenario}
               onScenario={chooseScenario}
               speed={speed}
@@ -467,6 +591,7 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              labRun={labRun !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

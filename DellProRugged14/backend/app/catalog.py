@@ -8,7 +8,9 @@ source; watts and hours are illustrative."""
 
 from __future__ import annotations
 
+from twinkit.glossary import term
 from .models import CatalogCategory, CatalogOption
+from .leveling import L
 
 _BAYS = ["bay-left", "bay-right"]
 
@@ -29,12 +31,36 @@ CATALOG: list[CatalogCategory] = [
                 name="Pro Rugged 14 RB14250 (2025)",
                 summary="The first Pro Rugged 14: Core Ultra Series 1, DDR5 SODIMM, 16:9 panel.",
                 details=(
-                    "Intel Core Ultra 5 125U or 135U, or Core Ultra 7 165U "
-                    "(15 W base power), two DDR5-5600 SODIMM slots up to "
-                    "64 GB, and a 14-inch 1920 x 1080 panel at 400 nits or "
-                    "1,100 nits with touch. From 2.04 kg and 33.6 mm thick "
-                    "(StorageReview). This is the machine reviewers tested "
-                    "and the one Dell's RB14250 configurator describes."
+                    L(
+                        standard=(
+                            "Intel Core Ultra 5 125U or 135U, or Core Ultra 7 165U "
+                            "(15 W base power), two DDR5-5600 SODIMM slots up to "
+                            "64 GB, and a 14-inch 1920 x 1080 panel at 400 nits or "
+                            "1,100 nits with touch. From 2.04 kg and 33.6 mm thick "
+                            "(StorageReview). This is the machine reviewers tested "
+                            "and the one Dell's RB14250 configurator describes."
+                        ),
+                        novice=(
+                            "This is the earlier of the two machines. Its processor is an "
+                            "Intel Core Ultra 5 125U or 135U, or a Core Ultra 7 165U. These "
+                            "are low-power chips with a base power of 15 watts. It has two "
+                            "slots for memory sticks of a type called DDR5-5600 SODIMM, "
+                            "taking up to 64 gigabytes. The screen is 14 inches with 1920 "
+                            "by 1080 dots, and it comes at one of two brightness levels: "
+                            "400 nits, or 1,100 nits with a touch screen. A nit is a unit "
+                            "of brightness. The laptop starts at 2.04 kilograms and is 33.6 "
+                            "millimetres thick, according to StorageReview. This is the "
+                            "machine that reviewers tested, and the one described by Dell's "
+                            "ordering page for the RB14250."
+                        ),
+                        expert=(
+                            "Core Ultra 5 125U/135U or Core Ultra 7 165U (15 W base), two "
+                            "DDR5-5600 SODIMM slots to 64 GB, 14-inch 1920 x 1080 at 400 "
+                            "nits or 1,100 nits with touch. From 2.04 kg, 33.6 mm "
+                            "(StorageReview). The reviewed machine and the one in Dell's "
+                            "RB14250 configurator."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -42,14 +68,42 @@ CATALOG: list[CatalogCategory] = [
                 name="Pro Rugged 14 PR514260 (October 2026 refresh)",
                 summary="The refresh: Core Ultra Series 3, replaceable LPCAMM2 memory, 16:10 panel.",
                 details=(
-                    "Intel Core Ultra 5 335 or 336H, or Core Ultra 7 366H, "
-                    "LPCAMM2 memory in 16, 32 or 64 GB at up to 8,533 MT/s, "
-                    "a 16:10 1920 x 1200 panel, Wi-Fi 7, an optional "
-                    "Snapdragon X72 5G modem and an optional NVIDIA RTX Pro "
-                    "500 with the 366H. From 2.13 kg. StorageReview "
-                    "reported it available on Dell.com from early October "
-                    "2026. The hot-swappable 53.5 Wh packs carry over "
-                    "unchanged, so this twin's trace applies to both."
+                    L(
+                        standard=(
+                            "Intel Core Ultra 5 335 or 336H, or Core Ultra 7 366H, "
+                            "LPCAMM2 memory in 16, 32 or 64 GB at up to 8,533 MT/s, "
+                            "a 16:10 1920 x 1200 panel, Wi-Fi 7, an optional "
+                            "Snapdragon X72 5G modem and an optional NVIDIA RTX Pro "
+                            "500 with the 366H. From 2.13 kg. StorageReview "
+                            "reported it available on Dell.com from early October "
+                            "2026. The hot-swappable 53.5 Wh packs carry over "
+                            "unchanged, so this twin's trace applies to both."
+                        ),
+                        novice=(
+                            "This is the newer of the two machines. Its processor is an "
+                            "Intel Core Ultra 5 335 or 336H, or a Core Ultra 7 366H. Its "
+                            "memory comes as an LPCAMM2 module, a flat replaceable piece, "
+                            "in 16, 32 or 64 gigabytes, running at up to 8,533 MT/s, a "
+                            "measure of memory speed. The screen is a slightly taller "
+                            "shape, 16:10, with 1920 by 1200 dots. It has Wi-Fi 7. A "
+                            "Snapdragon X72 modem for 5G mobile networks is optional, and "
+                            "so is an NVIDIA RTX Pro 500 graphics chip, which is offered "
+                            "only with the 366H processor. It starts at 2.13 kilograms. "
+                            "StorageReview reported that it would be on sale at Dell.com "
+                            "from early October 2026. The batteries are the same 53.5 "
+                            "watt-hour packs, and they can still be changed while the "
+                            "machine is running. So the trace in this twin applies to both "
+                            "machines."
+                        ),
+                        expert=(
+                            "Core Ultra 5 335/336H or Core Ultra 7 366H, LPCAMM2 at 16, 32 "
+                            "or 64 GB up to 8,533 MT/s, 16:10 1920 x 1200, Wi-Fi 7, "
+                            "optional Snapdragon X72 5G, optional RTX Pro 500 with the "
+                            "366H. From 2.13 kg; on Dell.com from early October 2026 per "
+                            "StorageReview. Same hot-swappable 53.5 Wh packs, so the trace "
+                            "applies to both."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -70,11 +124,28 @@ CATALOG: list[CatalogCategory] = [
                 name="One pack and a bay cover",
                 summary="The base configuration: 53.5 Wh, and a swap means a shutdown.",
                 details=(
-                    "With one pack seated there is nothing to carry the "
-                    "load while it is out, so replacing it means shutting "
-                    "down or plugging in first. On Dell's RB14250 "
-                    "configurator the second position defaults to a bay "
-                    "cover."
+                    L(
+                        standard=(
+                            "With one pack seated there is nothing to carry the "
+                            "load while it is out, so replacing it means shutting "
+                            "down or plugging in first. On Dell's RB14250 "
+                            "configurator the second position defaults to a bay "
+                            "cover."
+                        ),
+                        novice=(
+                            "With only one battery pack in the laptop, nothing else can "
+                            "power the machine while that pack is out. So changing it means "
+                            "shutting the laptop down first, or plugging it into a charger "
+                            "first. On Dell's ordering page for the RB14250, the second "
+                            "battery position comes with a cover fitted over it unless you "
+                            "choose otherwise."
+                        ),
+                        expert=(
+                            "One pack means no source during a swap: shut down or plug in "
+                            "first. The RB14250 configurator defaults the second position "
+                            "to a bay cover."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -82,11 +153,30 @@ CATALOG: list[CatalogCategory] = [
                 name="Two packs",
                 summary="Both bays filled: 107 Wh on board, and either pack can be swapped live.",
                 details=(
-                    "The configuration this twin models. Two 53.5 Wh packs "
-                    "are 107 Wh on board, and because both feed one power "
-                    "bus, either can be pulled while the other carries the "
-                    "load. Dell's RB14250 configurator lists the second "
-                    "pack as a low-cost option."
+                    L(
+                        standard=(
+                            "The configuration this twin models. Two 53.5 Wh packs "
+                            "are 107 Wh on board, and because both feed one power "
+                            "bus, either can be pulled while the other carries the "
+                            "load. Dell's RB14250 configurator lists the second "
+                            "pack as a low-cost option."
+                        ),
+                        novice=(
+                            "This is the setup this twin follows. Two packs of 53.5 "
+                            "watt-hours each give 107 watt-hours in the laptop. A watt-hour "
+                            "is a measure of stored energy: one watt for one hour. Both "
+                            "packs feed the same power line inside the machine, which "
+                            "engineers call the power bus. So either pack can be pulled out "
+                            "while the other keeps the laptop running. Dell's ordering "
+                            "page for the RB14250 lists the second pack as a low-cost "
+                            "option."
+                        ),
+                        expert=(
+                            "The modelled configuration: two 53.5 Wh packs, 107 Wh, on one "
+                            "power bus, so either can be pulled under load. A low-cost "
+                            "option on the RB14250 configurator."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -119,15 +209,41 @@ CATALOG: list[CatalogCategory] = [
                 name="Charged spare packs",
                 summary="The claim depends on them: no charged spare, no swap.",
                 details=(
-                    "A hot swap replaces a low pack with a charged one, so "
-                    "the laptop never stopping is a statement about "
-                    "logistics as much as electronics. In the twin's shift "
-                    "two spares are used over eleven hours. The count "
-                    "needed is arithmetic: the shift's watt-hours divided "
-                    "by what one pack usefully holds, less the two packs "
-                    "already seated. The PhysicsClient app in this repo "
-                    "runs the same battery arithmetic as an interactive "
-                    "simulator."
+                    L(
+                        standard=(
+                            "A hot swap replaces a low pack with a charged one, so "
+                            "the laptop never stopping is a statement about "
+                            "logistics as much as electronics. In the twin's shift "
+                            "two spares are used over eleven hours. The count "
+                            "needed is arithmetic: the shift's watt-hours divided "
+                            "by what one pack usefully holds, less the two packs "
+                            "already seated. The PhysicsClient app in this repo "
+                            "runs the same battery arithmetic as an interactive "
+                            "simulator."
+                        ),
+                        novice=(
+                            (
+                                "A hot swap means "
+                                + term("hot swap", "taking out a nearly empty battery pack and putting in a charged one while the laptop keeps running")
+                                + ". So the claim that the laptop never stops depends on having "
+                                "charged packs to hand as much as it depends on the "
+                                "electronics. In the working day this twin follows, two spare "
+                                "packs are used over eleven hours. How many you need is a "
+                                "sum. Take the energy the whole shift uses, in watt-hours. "
+                                "Divide it by the energy one pack usefully holds. Then "
+                                "subtract the two packs already in the laptop. The "
+                                "PhysicsClient app in this collection runs the same battery "
+                                "sums as a simulator you can adjust."
+                            )
+                        ),
+                        expert=(
+                            "A hot swap needs a charged pack, so never stopping is "
+                            "logistics as much as electronics. The twin's shift uses two "
+                            "spares over eleven hours. Count: shift watt-hours over usable "
+                            "watt-hours per pack, less the two seated. PhysicsClient runs "
+                            "the same arithmetic interactively."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -135,15 +251,39 @@ CATALOG: list[CatalogCategory] = [
                 name="Swap the low pack, one bay at a time",
                 summary="While a bay is open one pack carries everything, with nothing behind it.",
                 details=(
-                    "The honest cost of the feature. Between pulling a "
-                    "pack and seating its replacement the machine has one "
-                    "source. Pulling the pack that is supplying, when the "
-                    "other is empty or absent, ends the session at once. "
-                    "The packs carry charge-level lights so the low one "
-                    "can be identified first. How long the remaining pack "
-                    "can carry the load alone is its watt-hours divided by "
-                    "the watts being drawn, so a 1,100-nit screen and a "
-                    "transmitting 5G modem shorten the margin."
+                    L(
+                        standard=(
+                            "The honest cost of the feature. Between pulling a "
+                            "pack and seating its replacement the machine has one "
+                            "source. Pulling the pack that is supplying, when the "
+                            "other is empty or absent, ends the session at once. "
+                            "The packs carry charge-level lights so the low one "
+                            "can be identified first. How long the remaining pack "
+                            "can carry the load alone is its watt-hours divided by "
+                            "the watts being drawn, so a 1,100-nit screen and a "
+                            "transmitting 5G modem shorten the margin."
+                        ),
+                        novice=(
+                            "This is the real price of being able to swap batteries. From "
+                            "the moment one pack is pulled out until its replacement is "
+                            "pushed in, the laptop has only one source of power. If you "
+                            "pull the pack that is powering the laptop while the other is "
+                            "empty or missing, the laptop goes off at once and the work on "
+                            "screen is lost. The packs have lights that show how full they "
+                            "are, so you can find the low one before you pull anything. How "
+                            "long the pack that stays in can run the laptop alone is its "
+                            "stored energy in watt-hours divided by the watts being used. A "
+                            "screen at 1,100 nits and a 5G modem that is sending data both "
+                            "use a lot of power, so they shorten the time you have."
+                        ),
+                        expert=(
+                            "Between pull and reseat the machine has one source. Pulling "
+                            "the supplying pack with the other empty or absent ends the "
+                            "session. Charge lights identify the low pack. Solo runtime is "
+                            "watt-hours over watts, so a 1,100-nit panel and a transmitting "
+                            "5G modem cut the margin."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -151,16 +291,41 @@ CATALOG: list[CatalogCategory] = [
                 name="One pack supplies at a time (the twin's reading)",
                 summary="How the two packs share the load is not published; this is the twin's model.",
                 details=(
-                    "The sources this twin could open say the packs are hot "
-                    "swappable and do not describe how two seated packs "
-                    "share the load. The twin models sequential discharge: "
-                    "one pack feeds the bus, and at about 10% charge the "
-                    "embedded controller moves the load to the other, "
-                    "connecting it before releasing the first. If the real "
-                    "machine instead drains both packs together, the "
-                    "ledger's totals still hold, but both packs would run "
-                    "low at the same time and the advice on when to swap "
-                    "would change."
+                    L(
+                        standard=(
+                            "The sources this twin could open say the packs are hot "
+                            "swappable and do not describe how two seated packs "
+                            "share the load. The twin models sequential discharge: "
+                            "one pack feeds the bus, and at about 10% charge the "
+                            "embedded controller moves the load to the other, "
+                            "connecting it before releasing the first. If the real "
+                            "machine instead drains both packs together, the "
+                            "ledger's totals still hold, but both packs would run "
+                            "low at the same time and the advice on when to swap "
+                            "would change."
+                        ),
+                        novice=(
+                            "The sources this twin was able to read say that the packs can "
+                            "be changed while the laptop is running. They do not say how "
+                            "two packs in the laptop share the work. So this twin assumes "
+                            "they are used one after the other. One pack powers the "
+                            "machine. When it is down to about 10% of its charge, the "
+                            "embedded controller, a small chip that manages power, moves "
+                            "the laptop over to the other pack. It connects the second pack "
+                            "before it lets go of the first. The real machine might "
+                            "instead draw from both packs together. If it does, the energy "
+                            "totals in this twin's ledger are still right. But both packs "
+                            "would then run low at the same moment, and the advice about "
+                            "when to swap would be different."
+                        ),
+                        expert=(
+                            "The readable sources confirm hot swap but not load sharing. "
+                            "The twin models sequential discharge: one pack feeds the bus "
+                            "and the EC hands over at about 10%, make-before-break. If the "
+                            "real machine drains both together the ledger totals hold, but "
+                            "both packs run low at once and the swap advice changes."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -192,12 +357,31 @@ CATALOG: list[CatalogCategory] = [
                 name="Core Ultra 5 335 / 336H, Core Ultra 7 366H (2026 refresh)",
                 summary="Series 3 chips with 8, 12 or 16 cores.",
                 details=(
-                    "The refresh's processors: the 335 with 8 cores, the "
-                    "336H with 12 and the 366H with 16, each with a neural "
-                    "processing unit for on-device AI (StorageReview). The "
-                    "H-class chips can draw more under load, which shows "
-                    "up in the ledger as packs emptying sooner during "
-                    "heavy work."
+                    L(
+                        standard=(
+                            "The refresh's processors: the 335 with 8 cores, the "
+                            "336H with 12 and the 366H with 16, each with a neural "
+                            "processing unit for on-device AI (StorageReview). The "
+                            "H-class chips can draw more under load, which shows "
+                            "up in the ledger as packs emptying sooner during "
+                            "heavy work."
+                        ),
+                        novice=(
+                            "These are the processors in the newer machine. The 335 has 8 "
+                            "cores, the 336H has 12 and the 366H has 16. A core is one of "
+                            "the units inside a processor that does the computing. Each "
+                            "chip also has a neural processing unit, a part made for "
+                            "running AI tasks on the laptop itself, according to "
+                            "StorageReview. The chips with an H in their name can use more "
+                            "power when they are working hard. In the ledger, that shows up "
+                            "as battery packs emptying sooner during heavy work."
+                        ),
+                        expert=(
+                            "Series 3: the 335 (8 cores), 336H (12) and 366H (16), each "
+                            "with an NPU (StorageReview). H-class parts draw more under "
+                            "load, so packs empty sooner in heavy work."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -225,12 +409,32 @@ CATALOG: list[CatalogCategory] = [
                 name="LPCAMM2 (2026 refresh)",
                 summary="A flat, screwed-down module of low-power memory: 16, 32 or 64 GB.",
                 details=(
-                    "LPCAMM2 packages low-power (LPDDR5X-class) memory as a "
-                    "replaceable module that is screwed to the board "
-                    "instead of soldered, at up to 8,533 MT/s here. It "
-                    "gives the low idle power of soldered memory and "
-                    "keeps the part serviceable, which suits a machine "
-                    "kept in a fleet for years."
+                    L(
+                        standard=(
+                            "LPCAMM2 packages low-power (LPDDR5X-class) memory as a "
+                            "replaceable module that is screwed to the board "
+                            "instead of soldered, at up to 8,533 MT/s here. It "
+                            "gives the low idle power of soldered memory and "
+                            "keeps the part serviceable, which suits a machine "
+                            "kept in a fleet for years."
+                        ),
+                        novice=(
+                            "LPCAMM2 is a way of packaging memory. The memory itself is a "
+                            "low-power kind, of the class called LPDDR5X, which is normally "
+                            "soldered permanently onto a laptop's main board. Here it is "
+                            "on a module that is held to the board by screws, so it can be "
+                            "replaced. In this machine it runs at up to 8,533 MT/s, a "
+                            "measure of memory speed. The result is the low power use, when "
+                            "the laptop is doing little, of soldered memory, in a part "
+                            "that can still be serviced. That suits a machine that stays in "
+                            "a fleet of work laptops for years."
+                        ),
+                        expert=(
+                            "LPDDR5X-class memory on a screwed-down, replaceable module, up "
+                            "to 8,533 MT/s here: the idle power of soldered memory with a "
+                            "serviceable part, which suits a long-lived fleet machine."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -260,13 +464,34 @@ CATALOG: list[CatalogCategory] = [
                 name="1,100-nit sunlight-readable panel",
                 summary="Readable in direct sun, at a real cost in watts.",
                 details=(
-                    "On the RB14250 the 1,100-nit panel comes with touch; "
-                    "on the 2026 refresh it is offered with or without "
-                    "touch, and the touch layer works with gloves and when "
-                    "wet. In the twin's shift, full brightness and the 5G "
-                    "uplink together double the draw from 8.5 W to 17 W "
-                    "(illustrative), which halves how long one pack "
-                    "carries the machine alone."
+                    L(
+                        standard=(
+                            "On the RB14250 the 1,100-nit panel comes with touch; "
+                            "on the 2026 refresh it is offered with or without "
+                            "touch, and the touch layer works with gloves and when "
+                            "wet. In the twin's shift, full brightness and the 5G "
+                            "uplink together double the draw from 8.5 W to 17 W "
+                            "(illustrative), which halves how long one pack "
+                            "carries the machine alone."
+                        ),
+                        novice=(
+                            "This is the brighter screen, at 1,100 nits. On the RB14250 it "
+                            "always comes with a touch screen. On the 2026 machine you can "
+                            "have it with or without touch, and the touch surface works "
+                            "when you are wearing gloves and when it is wet. In the working "
+                            "day this twin follows, turning the screen to full brightness "
+                            "and sending data over 5G together double the power the laptop "
+                            "uses, from 8.5 watts to 17 watts. Those figures are "
+                            "illustrative. Doubling the power halves the time one pack can "
+                            "run the laptop alone."
+                        ),
+                        expert=(
+                            "1,100 nits: with touch on the RB14250, with or without on the "
+                            "2026 refresh (glove and wet capable). In the twin's shift, "
+                            "full brightness plus 5G uplink doubles draw from 8.5 W to 17 W "
+                            "(illustrative), halving solo runtime."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -299,10 +524,13 @@ CATALOG: list[CatalogCategory] = [
                 name="Dedicated GNSS receiver (optional)",
                 summary="Satellite positioning: u-blox NEO-M9N on the RB14250, a discrete receiver on the refresh.",
                 details=(
-                    "GNSS is the general term for GPS and the other "
-                    "satellite-positioning systems. A dedicated receiver "
-                    "holds a position fix more reliably than a modem's "
-                    "built-in one. It only receives, so its draw is small."
+                    (
+                        "GNSS is "
+                        + term("GNSS", "the general term for GPS and the other satellite-positioning systems")
+                        + ". A dedicated receiver holds a position fix more reliably "
+                        "than a modem's built-in one. It only receives, so its draw "
+                        "is small."
+                    )
                 ),
             ),
             CatalogOption(
@@ -332,13 +560,35 @@ CATALOG: list[CatalogCategory] = [
                 name="IP53 ingress rating",
                 summary="Dust-protected, and protected against spraying water.",
                 details=(
-                    "An IP rating has two digits. The 5 means dust may get "
-                    "in but not enough to interfere with operation; the 3 "
-                    "means water sprayed at up to 60 degrees from vertical "
-                    "does no harm. It is not a submersion rating. The "
-                    "battery bays are openings in the chassis, which is "
-                    "part of what any ingress rating on a hot-swap machine "
-                    "has to account for."
+                    L(
+                        standard=(
+                            "An IP rating has two digits. The 5 means dust may get "
+                            "in but not enough to interfere with operation; the 3 "
+                            "means water sprayed at up to 60 degrees from vertical "
+                            "does no harm. It is not a submersion rating. The "
+                            "battery bays are openings in the chassis, which is "
+                            "part of what any ingress rating on a hot-swap machine "
+                            "has to account for."
+                        ),
+                        novice=(
+                            "An IP rating says how well a device keeps out dust and water, "
+                            "and it has two digits. This laptop is rated IP53. The 5 is "
+                            "about dust. It means some dust may get in, but not enough to "
+                            "stop the machine working properly. The 3 is about water. It "
+                            "means water sprayed at the machine from above, at any angle up "
+                            "to 60 degrees from straight down, does no harm. It does not "
+                            "mean the laptop can be put under water. The battery bays are "
+                            "openings in the case. Any rating of this kind on a machine "
+                            "with swappable batteries has to take those openings into "
+                            "account."
+                        ),
+                        expert=(
+                            "IP53: dust may enter but not enough to interfere (5); spray up "
+                            "to 60 degrees from vertical is harmless (3). Not a submersion "
+                            "rating. The battery bays are chassis openings the rating has "
+                            "to account for."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -346,13 +596,37 @@ CATALOG: list[CatalogCategory] = [
                 name="MIL-STD-810H testing",
                 summary="Drops from 36 inches, vibration, dust, humidity, altitude, temperature extremes.",
                 details=(
-                    "MIL-STD-810H is a US military standard that defines "
-                    "test methods, not a single pass mark, so what matters "
-                    "is which tests were run. For this machine the "
-                    "reported set includes 36-inch (0.91 m) transit and "
-                    "operating drops, blowing dust, vibration, functional "
-                    "shock, humidity, altitude and thermal extremes, with "
-                    "an operating range of -29 to 63 C."
+                    L(
+                        standard=(
+                            (
+                                "MIL-STD-810H is "
+                                + term("MIL-STD-810H", "a US military standard that defines test methods, not a single pass mark")
+                                + ", so what matters is which tests were run. For this machine "
+                                "the reported set includes 36-inch (0.91 m) transit and "
+                                "operating drops, blowing dust, vibration, functional shock, "
+                                "humidity, altitude and thermal extremes, with an operating "
+                                "range of -29 to 63 C."
+                            )
+                        ),
+                        novice=(
+                            "MIL-STD-810H is a standard from the US military. It describes "
+                            "ways of testing equipment. It does not set a single mark that "
+                            "a product passes or fails. So what matters is which of its "
+                            "tests were actually carried out. For this laptop, the reported "
+                            "tests include being dropped from 36 inches (0.91 metres), "
+                            "both in transit and while running, blowing dust, vibration, "
+                            "shock while working, humidity, altitude, and extremes of heat "
+                            "and cold. The laptop is rated to work from -29 to 63 degrees "
+                            "Celsius."
+                        ),
+                        expert=(
+                            "MIL-STD-810H defines test methods, not a pass mark, so the "
+                            "tests run are what matter. Reported here: 36-inch (0.91 m) "
+                            "transit and operating drops, blowing dust, vibration, "
+                            "functional shock, humidity, altitude and thermal extremes; "
+                            "operating range -29 to 63 C."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -382,11 +656,28 @@ CATALOG: list[CatalogCategory] = [
                 name="Vehicle dock",
                 summary="Power and antennas in the cab; the refresh has a redesigned dock.",
                 details=(
-                    "A dock in the vehicle powers the laptop and charges "
-                    "its packs while driving. Where a dock exists, a shift "
-                    "needs fewer spares; this twin's trace deliberately "
-                    "leaves it out to show the swap carrying the whole "
-                    "day."
+                    L(
+                        standard=(
+                            "A dock in the vehicle powers the laptop and charges "
+                            "its packs while driving. Where a dock exists, a shift "
+                            "needs fewer spares; this twin's trace deliberately "
+                            "leaves it out to show the swap carrying the whole "
+                            "day."
+                        ),
+                        novice=(
+                            "A dock is a holder fitted in the vehicle that the laptop clips "
+                            "into. It powers the laptop and recharges its battery packs "
+                            "while the vehicle is being driven. A crew with a dock needs "
+                            "fewer spare packs for a shift. The trace in this twin leaves "
+                            "the dock out on purpose, to show battery swaps alone getting "
+                            "the laptop through the whole day."
+                        ),
+                        expert=(
+                            "A vehicle dock powers the laptop and charges its packs while "
+                            "driving, so fewer spares are needed. The trace omits it to "
+                            "show the swap carrying the day."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -416,11 +707,30 @@ CATALOG: list[CatalogCategory] = [
                 name="NVIDIA RTX Pro 500 (2026 refresh)",
                 summary="A discrete GPU with 6 GB of memory, for field visualization and AI work.",
                 details=(
-                    "Available only with the Core Ultra 7 366H. A discrete "
-                    "GPU under load can draw more than the rest of the "
-                    "machine combined, so a pack that lasts hours on forms "
-                    "lasts far less on rendering. The twin's shift does "
-                    "not include GPU work."
+                    L(
+                        standard=(
+                            "Available only with the Core Ultra 7 366H. A discrete "
+                            "GPU under load can draw more than the rest of the "
+                            "machine combined, so a pack that lasts hours on forms "
+                            "lasts far less on rendering. The twin's shift does "
+                            "not include GPU work."
+                        ),
+                        novice=(
+                            "This is a separate graphics chip, and it is offered only with "
+                            "the Core Ultra 7 366H processor. When a graphics chip like "
+                            "this is working hard, it can use more power than everything "
+                            "else in the laptop put together. So a battery pack that lasts "
+                            "for hours while someone fills in forms lasts far less time "
+                            "when the laptop is producing complex images. The working day "
+                            "this twin follows does not include any work for the graphics "
+                            "chip."
+                        ),
+                        expert=(
+                            "Only with the Core Ultra 7 366H. A discrete GPU under load can "
+                            "outdraw the rest of the machine, so a pack lasts far less on "
+                            "rendering than on forms. Not in the twin's shift."
+                        ),
+                    )
                 ),
             ),
         ],

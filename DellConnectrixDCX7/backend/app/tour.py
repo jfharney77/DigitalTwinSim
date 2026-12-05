@@ -30,13 +30,17 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
     camera_around,
     whole_map,
 )
+
+from twinkit.glossary import term
 
 from .leveling import L
 from .models import FabricAnatomy
@@ -233,14 +237,13 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                 standard=(
                     "Each port has registered with the name server, the "
                     "fabric's directory, and each host now asks it which "
-                    "targets exist. The answer is filtered by zone. A zone "
-                    "is a named group of ports that may talk to one "
-                    "another; three are in force, written beforehand in "
-                    "SANnav, each pairing one host with one array port. "
-                    "Every host learns of exactly one target. The same "
-                    "zone set is compiled into filters in the port-blade "
-                    "hardware, so the rule will hold for frames as well as "
-                    "for lookups."
+                    "targets exist. The answer is filtered by zone. A zone is "
+                    + term("zone", "a named group of ports that may talk to one another")
+                    + "; three are in force, written beforehand in SANnav, "
+                      "each pairing one host with one array port. Every host "
+                      "learns of exactly one target. The same zone set is "
+                      "compiled into filters in the port-blade hardware, so "
+                      "the rule will hold for frames as well as for lookups."
                 ),
                 expert=(
                     "NS registration, then zone-filtered queries: one "
@@ -324,6 +327,107 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
             layer_reveal=_DATA,
             trace_cursor=7,
             duration_ms=26_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The test server has joined the network properly and "
+                        "has permission to use the PowerStore storage port. "
+                        "Now it guesses the address of the PowerMax port, "
+                        "which it has no permission to use, and sends one "
+                        "login message straight to it. Two counters are on "
+                        "screen: messages delivered outside a zone, and "
+                        "messages thrown away by zoning. What do you expect "
+                        "them to read afterwards?"
+                    ),
+                    standard=(
+                        "The test host is logged in, registered and zoned to "
+                        "the PowerStore port. It guesses the PowerMax port's "
+                        "address and sends one port login to it, a port it "
+                        "shares no zone with. What do the two counters, frames "
+                        "delivered outside a zone and frames discarded by "
+                        "zoning, read afterwards?"
+                    ),
+                    expert=(
+                        "A logged-in host sends one PLOGI to a guessed FCID "
+                        "outside its zones. Delivered outside a zone, and "
+                        "discarded by zoning: what do they read?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Delivered outside a zone goes up to one. The "
+                            "directory only hid the PowerMax port from the "
+                            "test server, and a guessed address gets round a "
+                            "hidden listing."
+                        ),
+                        standard=(
+                            "Delivered outside a zone moves to 1: the name "
+                            "server only hid the address, and a guessed "
+                            "address still gets through."
+                        ),
+                        expert=(
+                            "Delivered 1: zoning only filters the name server."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Delivered outside a zone stays at zero, and "
+                            "thrown away by zoning goes up to one. The message "
+                            "is checked against the zones on its way and "
+                            "dropped."
+                        ),
+                        standard=(
+                            "Delivered outside a zone stays at 0 and discarded "
+                            "by zoning moves to 1."
+                        ),
+                        expert=(
+                            "Delivered 0, discarded by zoning 1."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Both stay at zero. The test server was never told "
+                            "the PowerMax port's address, so its message "
+                            "cannot even leave the server."
+                        ),
+                        standard=(
+                            "Both stay at 0: with no address from the name "
+                            "server, the frame never leaves the host."
+                        ),
+                        expert=(
+                            "Both 0: no name-server answer, no frame sent."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The directory never told the test server that "
+                        "address, but addresses can be guessed, so the "
+                        "directory keeping quiet is not what protects the "
+                        "PowerMax port. The list of zones is also built into "
+                        "filters in the port blades' chips. Port-blade "
+                        "hardware checks the frame against the zone set and "
+                        "discards it, so the message is counted as discarded "
+                        "by zoning and nothing is delivered outside a zone. "
+                        "The zero has now been tested."
+                    ),
+                    standard=(
+                        "Addresses can be guessed, so the directory's silence "
+                        "is not the control. Port-blade hardware checks the "
+                        "frame against the compiled zone set and discards it. "
+                        "Frames delivered outside a zone stays at 0 while "
+                        "frames discarded by zoning moves to 1, so the zero is "
+                        "a tested zero."
+                    ),
+                    expert=(
+                        "FCIDs can be guessed; name-server filtering is not "
+                        "the control. Port-blade hardware checks the frame "
+                        "against the zone set and discards it: 0 delivered, 1 "
+                        "discarded."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

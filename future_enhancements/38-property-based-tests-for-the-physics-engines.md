@@ -2,7 +2,7 @@
 
 - **Category:** Verification
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-05 — Hypothesis properties on every tick for the sixteen `Physics*` apps and `DellPowerEdgeR760Thermal` (`twinkit/proptest.py`, `tests/test_properties.py`, fixtures in `tests/regressions/`), 200 scenarios per property, derandomised. Thirteen engine findings are open as strict xfails: six crashes on input the model accepts and seven wrong values in range. No engine was changed.
 
 ## Problem
 

@@ -26,7 +26,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -322,6 +324,96 @@ def build_tour(anatomy: IndexAnatomy) -> Tour:
             layer_reveal=_CLUSTERS,
             trace_cursor=7,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Someone is about to ask a question that covers all three "
+                        "clusters: which files of a certain type and size have not "
+                        "been changed since a certain date, sorted by cluster and "
+                        "by owner. How many directories on the clusters do you "
+                        "think will be opened to answer it?"
+                    ),
+                    standard=(
+                        "A question covering all three clusters is about to be "
+                        "asked: file type, size and modification time, grouped by "
+                        "cluster and owner ID. How many directories on the "
+                        "clusters are opened to answer it?"
+                    ),
+                    expert=(
+                        "Attribute query across three clusters: directories walked "
+                        "on-cluster?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "All 60 million. The index says where to look, and then "
+                            "each cluster is checked to confirm what it found"
+                        ),
+                        standard=(
+                            "All 60 million: the index says where to look, and the "
+                            "clusters confirm each match"
+                        ),
+                        expert=(
+                            "60 M: index, then verify on-cluster"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None. The question goes to Kibana and the index, and "
+                            "nothing on the cluster side of the boundary takes part"
+                        ),
+                        standard=(
+                            "None: the question reaches Kibana and the index and "
+                            "nothing on the cluster side"
+                        ),
+                        expert=(
+                            "0: reach is Kibana and index only"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Only the ones that changed after the last cycle. The "
+                            "index answers the rest, and the clusters fill in what it "
+                            "has not seen yet"
+                        ),
+                        standard=(
+                            "Only those changed since the last cycle: the clusters "
+                            "fill in what the index has not seen"
+                        ),
+                        expert=(
+                            "Delta only: clusters fill the gap"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The twin follows the path the question takes on the map, "
+                        "starting from the person asking. It reaches Kibana and "
+                        "the index, and nothing on the cluster side of the "
+                        "boundary. So the question opens no directories at all, "
+                        "where walking the file systems would open 60 million. The "
+                        "facts about the files travelled to the index earlier, on "
+                        "the clusters' own schedule. That is why the question "
+                        "itself does not have to travel."
+                    ),
+                    standard=(
+                        "No directory is opened. "
+                        "Following the map's ask path from the client reaches "
+                        "Kibana and the index and nothing on the cluster side of "
+                        "the boundary. So the directories walked by the query "
+                        "number 0, against 60 million for a tree walk. The "
+                        "metadata travelled first, on the clusters' schedule, so "
+                        "the question does not travel at all."
+                    ),
+                    expert=(
+                        "Query reach = {Kibana, index}: 0 of 60 M directories "
+                        "walked. Metadata moved first, on schedule."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

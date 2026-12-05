@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -115,6 +117,89 @@ def build_tour(anatomy: PlatformMap) -> Tour:
             layer_reveal=_ESTATE,
             trace_cursor=0,
             duration_ms=28_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The four devices in the crate have to join the central software "
+                        "that will manage them, which is called the Orchestrator. Nobody "
+                        "at this site works in IT. Who do you think makes the first "
+                        "connection between a device and the Orchestrator?"
+                    ),
+                    standard=(
+                        "The four devices have to join the Orchestrator, at a site with "
+                        "no IT staff. Who starts the first connection?"
+                    ),
+                    expert=(
+                        "First connection, endpoint to Orchestrator: who initiates?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The Orchestrator finds each new device on the network and sends "
+                            "its settings to it"
+                        ),
+                        standard=(
+                            "The Orchestrator discovers each device and pushes its "
+                            "configuration to it"
+                        ),
+                        expert=(
+                            "Orchestrator discovers and pushes config"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "A visiting technician plugs a laptop into each device and signs "
+                            "it up by hand"
+                        ),
+                        standard=(
+                            "A technician attaches a laptop to each device and enrols it "
+                            "locally"
+                        ),
+                        expert=(
+                            "Technician enrols each locally by laptop"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Each device, once it has power and a network cable, calls out to "
+                            "the Orchestrator by itself"
+                        ),
+                        standard=(
+                            "Each device, once it has power and a network cable, reaches out "
+                            "to the Orchestrator itself"
+                        ),
+                        expert=(
+                            "The device dials out and asks to be claimed"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Someone at the site plugs each device into power and the "
+                        "network, and that is the only thing anyone does there. Each "
+                        "device starts the software Dell signed at the factory, finds the "
+                        "network and calls out to the Orchestrator. Nothing is sent to "
+                        "the device first, no laptop is plugged into it and nobody signs "
+                        "in to it. The device asks to be accepted, and does not wait to "
+                        "be set up."
+                    ),
+                    standard=(
+                        "Someone on site plugs the devices into power and the network: "
+                        "one on-site act, and onboarding never adds another. Each device "
+                        "boots the firmware Dell signed, finds the WAN and reaches out to "
+                        "the Orchestrator. Nothing is pushed at it, no laptop is attached "
+                        "and nobody logs in locally. The device asks to be claimed."
+                    ),
+                    expert=(
+                        "One on-site act: power and network. The device boots signed "
+                        "firmware and reaches out; nothing pushed, no laptop, no local "
+                        "login. It asks to be claimed."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

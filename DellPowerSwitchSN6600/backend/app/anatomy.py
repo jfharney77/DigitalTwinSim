@@ -28,6 +28,8 @@ plate reaches the couplers; power is on top and the plant is underneath.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, RackAnatomy, RackRegion, SourceLink, Stat
 
@@ -48,15 +50,41 @@ RACK_ILLO = Photo(
     credit="Schematic illustration by this project — not a Dell or NVIDIA product image",
 )
 
-_SWITCH_DESC = (
-    "One PowerSwitch SN6600-LD: 2RU, one NVIDIA Spectrum-6 at 102.4 Tb/s, 64 "
-    "OSFP cages carrying 128 ports of 800 Gb/s. It has no fan units and no "
-    "power supplies. It slides in until two UQD8 couplers at the back mate "
-    "with the rack manifolds, one cold and one hot, and a clip lands on the "
-    "48 V busbar. NVIDIA lists 5.7 litres per minute of coolant per switch "
-    "and a typical 3.3 kW draw with fully retimed optics. Eight of these is "
-    "819.2 Tb/s, the 'more than 800 Tb/s' Dell quotes for a PowerRack for "
-    "networking."
+_SWITCH_DESC = L(
+    standard=(
+        "One PowerSwitch SN6600-LD: 2RU, one NVIDIA Spectrum-6 at 102.4 Tb/s, 64 "
+        "OSFP cages carrying 128 ports of 800 Gb/s. It has no fan units and no "
+        "power supplies. It slides in until two UQD8 couplers at the back mate "
+        "with the rack manifolds, one cold and one hot, and a clip lands on the "
+        "48 V busbar. NVIDIA lists 5.7 litres per minute of coolant per switch "
+        "and a typical 3.3 kW draw with fully retimed optics. Eight of these is "
+        "819.2 Tb/s, the 'more than 800 Tb/s' Dell quotes for a PowerRack for "
+        "networking."
+    ),
+    novice=(
+        "One network switch, Dell's PowerSwitch SN6600-LD. A switch is the "
+        "machine that passes data between computers. This one is two rack "
+        "units tall. Inside is a single switching chip from NVIDIA called "
+        "Spectrum-6, which can move 102.4 terabits of data a second. On "
+        "the front are 64 sockets for cable modules, and they carry 128 "
+        "connections of 800 gigabits a second each. The switch has no fans "
+        "and no power supplies of its own. It slides into the rack until "
+        "two couplers at its back join the rack's coolant pipes, one for "
+        "cool liquid coming in and one for warm liquid going out, and "
+        "until a clip touches the metal bar that supplies 48 volts of "
+        "power. NVIDIA lists 5.7 litres of coolant a minute for each "
+        "switch, and a typical power use of 3.3 kW with the most "
+        "power-hungry kind of cable module. Eight of these switches "
+        "together move 819.2 terabits a second. That is the 'more than 800 "
+        "Tb/s' Dell quotes for its ready-built networking rack."
+    ),
+    expert=(
+        "One PowerSwitch SN6600-LD: 2RU, Spectrum-6 at 102.4 Tb/s, 64 OSFP "
+        "cages, 128 x 800 Gb/s, no fan units, no PSUs. Two blind-mate UQD8 "
+        "couplers and a 48 V busbar clip. 5.7 l/min and a typical 3.3 kW "
+        "with FRO optics per NVIDIA. Eight make 819.2 Tb/s, Dell's 'more "
+        "than 800 Tb/s' for a PowerRack for networking."
+    ),
 )
 
 
@@ -150,152 +178,417 @@ ANATOMY = RackAnatomy(
         RackRegion(
             id="busbar", kind="power", label="48 V DC busbar and power shelves",
             x=4, y=2, w=68, h=6,
-            description=(
-                "The rack's power. The SN6600-LD has no power supply units; "
-                "NVIDIA lists a 40 to 60 V DC busbar input, nominally 48 V. "
-                "Shelves in the rack convert the building's AC once and feed "
-                "a bar down the back, and each switch clips onto it as it is "
-                "seated. Moving the conversion out of the switch is half of "
-                "why the liquid-cooled body is 2RU where the air-cooled "
-                "SN6600, with four supplies and five fans in the chassis, is "
-                "3RU. Dell has not published the shelf count or rating for "
-                "the networking rack."
+            description=L(
+                standard=(
+                    "The rack's power. The SN6600-LD has no power supply units; "
+                    "NVIDIA lists a 40 to 60 V DC busbar input, nominally 48 V. "
+                    "Shelves in the rack convert the building's AC once and feed "
+                    "a bar down the back, and each switch clips onto it as it is "
+                    "seated. Moving the conversion out of the switch is half of "
+                    "why the liquid-cooled body is 2RU where the air-cooled "
+                    "SN6600, with four supplies and five fans in the chassis, is "
+                    "3RU. Dell has not published the shelf count or rating for "
+                    "the networking rack."
+                ),
+                novice=(
+                    "Where the rack's electricity comes from. This switch "
+                    "has no power supplies inside it. NVIDIA lists its "
+                    "power input as direct current at 40 to 60 volts, "
+                    "usually 48, taken from a busbar. A busbar is a metal "
+                    "bar that runs down the back of the rack. Shelves in "
+                    "the rack convert the building's alternating current "
+                    "once, for all the switches, and feed the bar. Each "
+                    "switch clips onto it as it is pushed into place. "
+                    "Taking the power conversion out of the switch is half "
+                    "the reason this liquid-cooled model is only two rack "
+                    "units tall. The air-cooled version of the same "
+                    "switch, with four power supplies and five fans inside "
+                    "it, is three. Dell has not published how many power "
+                    "shelves its networking rack has or how big they are."
+                ),
+                expert=(
+                    "No PSUs in the switch: NVIDIA lists a 40 to 60 V DC "
+                    "busbar input, nominally 48 V, fed by rack shelves. "
+                    "Externalising conversion is half of why the body is "
+                    "2RU against the 3RU air-cooled SN6600 with four "
+                    "supplies and five fans. Dell's shelf count and rating "
+                    "are unpublished."
+                ),
             ),
         ),
         RackRegion(
             id="rack-controller", kind="management", label="Rack controller",
             x=76, y=2, w=20, h=6,
-            description=(
-                "Rack-level management. Dell says its networking racks are "
-                "managed alongside compute racks through the Dell Integrated "
-                "Rack Controller. Each switch also has its own BMC "
-                "(baseboard management controller) on an RJ45 port. In this "
-                "twin the controller's job is the interlock: it is the place "
-                "where 'flow verified' is known before the busbar is "
-                "energized. Dell has not published how its controller "
-                "sequences a networking rack; the hold drawn here is the "
-                "twin's reading of NVIDIA's flood-before-power instruction."
+            description=L(
+                standard=(
+                    "Rack-level management. Dell says its networking racks are "
+                    "managed alongside compute racks through the Dell Integrated "
+                    "Rack Controller. Each switch also has its own BMC "
+                    "(baseboard management controller) on an RJ45 port. In this "
+                    "twin the controller's job is the interlock: it is the place "
+                    "where 'flow verified' is known before the busbar is "
+                    "energized. Dell has not published how its controller "
+                    "sequences a networking rack; the hold drawn here is the "
+                    "twin's reading of NVIDIA's flood-before-power instruction."
+                ),
+                novice=(
+                    "The part that manages the rack as a whole. Dell says "
+                    "its networking racks are managed in the same way as "
+                    "its racks of servers, through a product called the "
+                    "Dell Integrated Rack Controller. Each switch also has "
+                    "a small management computer of its own, called a BMC, "
+                    "with its own network socket. In this twin the rack "
+                    "controller has one job that matters most. It is the "
+                    "place that knows the coolant has been checked and is "
+                    "flowing before the power bar is switched on. Dell has "
+                    "not published how its controller actually orders "
+                    "these steps for a networking rack. The wait shown "
+                    "here is this twin's reading of NVIDIA's instruction "
+                    "to fill the switch with liquid before powering it."
+                ),
+                expert=(
+                    "Rack-level management: Dell's Integrated Rack "
+                    "Controller, alongside compute racks; each switch also "
+                    "has a BMC on an RJ45 port. Here it is the interlock, "
+                    "where 'flow verified' is known before the busbar is "
+                    "energized. Dell's sequencing is unpublished; the hold "
+                    "is the twin's reading of NVIDIA's flood-before-power "
+                    "instruction."
+                ),
             ),
         ),
         RackRegion(
             id="manifold-supply", kind="manifold", label="Supply manifold · cold",
             x=4, y=11, w=5, h=39,
-            description=(
-                "The cold side of the rack loop. Coolant from the CDU rises "
-                "in this manifold and one blind-mate UQD8 port per switch "
-                "position hands it to that switch. NVIDIA allows a supply "
-                "temperature from 17 to 45 degrees C, so the loop can run on "
-                "warm water without chillers. Blind-mate means there are no "
-                "hoses to attach: pushing the switch home makes the "
-                "connection."
+            description=L(
+                standard=(
+                    "The cold side of the rack loop. Coolant from the CDU "
+                    "rises in this manifold and one blind-mate UQD8 port "
+                    "per switch position hands it to that switch. NVIDIA "
+                    "allows a supply temperature from 17 to 45 degrees C, "
+                    "so the loop can run on warm water without chillers. "
+                    "Blind-mate means "
+                    + term(
+                        "blind-mate",
+                        "there are no hoses to attach: pushing the switch "
+                        "home makes the connection",
+                    )
+                    + "."
+                ),
+                novice=(
+                    "The pipe that brings cool liquid to the switches. "
+                    "Coolant comes up this pipe from the pumping unit at "
+                    "the bottom of the rack. At each switch position there "
+                    "is one port that passes the liquid to that switch. "
+                    "The port is a standard self-sealing coupler called "
+                    "UQD8. It is blind-mate, which means nobody attaches a "
+                    "hose: pushing the switch all the way in makes the "
+                    "connection. NVIDIA allows the liquid arriving at the "
+                    "switch to be anywhere from 17 to 45 degrees C. That "
+                    "is warm enough that the building does not need "
+                    "chillers, the big refrigeration machines, to cool the "
+                    "water."
+                ),
+                expert=(
+                    "Supply manifold: CDU coolant to one blind-mate UQD8 "
+                    "port per switch position. NVIDIA allows 17 to 45 "
+                    "degrees C supply, so the loop can run on warm water "
+                    "without chillers."
+                ),
             ),
         ),
         *[_switch(i) for i in range(1, SWITCHES_PER_RACK + 1)],
         RackRegion(
             id="manifold-return", kind="manifold", label="Return manifold · warm",
             x=91, y=11, w=5, h=39,
-            description=(
-                "The warm side. Each switch's hot coupler empties into this "
-                "manifold, which carries the rack's heat back to the CDU. At "
-                "the published flow and typical power the return runs about "
-                "9 degrees C warmer than the supply. The eight switches are "
-                "in parallel between the two manifolds, which is why "
-                "NVIDIA's flow figure multiplies by the number of switches "
-                "and its pressure drop does not."
+            description=L(
+                standard=(
+                    "The warm side. Each switch's hot coupler empties into this "
+                    "manifold, which carries the rack's heat back to the CDU. At "
+                    "the published flow and typical power the return runs about "
+                    "9 degrees C warmer than the supply. The eight switches are "
+                    "in parallel between the two manifolds, which is why "
+                    "NVIDIA's flow figure multiplies by the number of switches "
+                    "and its pressure drop does not."
+                ),
+                novice=(
+                    "The pipe that takes warm liquid away. Each switch's "
+                    "outlet coupler empties into this pipe, and the pipe "
+                    "carries the whole rack's heat back to the pumping "
+                    "unit. With the flow NVIDIA publishes and the switch's "
+                    "typical power, the liquid comes back about 9 degrees "
+                    "C warmer than it went in. The eight switches sit side "
+                    "by side between the two pipes, not one after another. "
+                    "That is why NVIDIA says the flow needed is the flow "
+                    "for one switch multiplied by the number of switches, "
+                    "while the pressure needed to push liquid through "
+                    "stays the same as for one."
+                ),
+                expert=(
+                    "Return manifold: each hot coupler empties here, back "
+                    "to the CDU. About 9 degrees C above supply at "
+                    "published flow and typical power. The eight switches "
+                    "are in parallel, so flow multiplies by switch count "
+                    "and pressure drop does not."
+                ),
             ),
         ),
         RackRegion(
             id="cdu", kind="cdu", label="Coolant distribution unit",
             x=4, y=53, w=40, h=7,
-            description=(
-                "The CDU (coolant distribution unit): pumps, a plate heat "
-                "exchanger and a gas-release valve. It circulates the rack's "
-                "PG25 and passes its heat to facility water without the two "
-                "liquids mixing. It also fills the loop. The switches ship "
-                "holding nitrogen, and the CDU's fill pushes coolant in "
-                "while the valve lets the gas out. Whether a networking "
-                "PowerRack carries its own CDU or shares a row unit is not "
-                "published; Dell's PowerCool CDU C7000 (4U, more than "
-                "220 kW) is the unit it announced alongside."
+            description=L(
+                standard=(
+                    "The CDU (coolant distribution unit): pumps, a plate heat "
+                    "exchanger and a gas-release valve. It circulates the rack's "
+                    "PG25 and passes its heat to facility water without the two "
+                    "liquids mixing. It also fills the loop. The switches ship "
+                    "holding nitrogen, and the CDU's fill pushes coolant in "
+                    "while the valve lets the gas out. Whether a networking "
+                    "PowerRack carries its own CDU or shares a row unit is not "
+                    "published; Dell's PowerCool CDU C7000 (4U, more than "
+                    "220 kW) is the unit it announced alongside."
+                ),
+                novice=(
+                    "The CDU, short for coolant distribution unit. It has "
+                    "pumps, a heat exchanger and a valve that lets gas "
+                    "escape. It pushes the rack's coolant around and "
+                    "passes the heat to the building's water, and the two "
+                    "liquids never mix. The coolant is called PG25. The "
+                    "CDU also fills the pipework in the first place. The "
+                    "switches arrive from the factory filled with nitrogen "
+                    "gas. When the CDU pumps coolant in, the valve lets "
+                    "the gas out. Dell has not said whether a networking "
+                    "rack has its own CDU or shares one that serves a "
+                    "whole row. The unit Dell announced at the same time "
+                    "is the PowerCool CDU C7000, which is four rack units "
+                    "tall and removes more than 220 kW of heat."
+                ),
+                expert=(
+                    "The CDU: pumps, a plate heat exchanger and a "
+                    "gas-release valve. It circulates PG25, rejects to "
+                    "facility water, and fills the loop, displacing the "
+                    "switches' shipping nitrogen through the valve. "
+                    "In-rack or shared row unit is unpublished; Dell "
+                    "announced the PowerCool CDU C7000 (4U, more than 220 "
+                    "kW) alongside."
+                ),
             ),
         ),
         RackRegion(
             id="facility", kind="facility", label="Facility water",
             x=48, y=53, w=48, h=7,
-            description=(
-                "The building's water loop, where the heat finally goes. A "
-                "rack of eight switches hands it about 26 kW, small beside "
-                "a GPU rack's 100 kW or more, but it is the same water and "
-                "the same plumbing, which is the point of a liquid-cooled "
-                "switch: the network row stops needing a separate air "
-                "system."
+            description=L(
+                standard=(
+                    "The building's water loop, where the heat finally goes. A "
+                    "rack of eight switches hands it about 26 kW, small beside "
+                    "a GPU rack's 100 kW or more, but it is the same water and "
+                    "the same plumbing, which is the point of a liquid-cooled "
+                    "switch: the network row stops needing a separate air "
+                    "system."
+                ),
+                novice=(
+                    "The building's own water pipes, where the heat ends "
+                    "up. A rack of eight switches gives this water about "
+                    "26 kW of heat. That is small next to a rack of GPU "
+                    "servers, which gives 100 kW or more. But it is the "
+                    "same water and the same pipes. That is the reason to "
+                    "cool a switch with liquid at all: the row of network "
+                    "equipment no longer needs a separate air-cooling "
+                    "system of its own."
+                ),
+                expert=(
+                    "Facility water. Eight switches reject about 26 kW, "
+                    "small beside a GPU rack's 100 kW or more, into the "
+                    "same plumbing, so the network row needs no separate "
+                    "air system."
+                ),
             ),
         ),
         RackRegion(
             id="cages", kind="optics", label="64 OSFP cages · 128 × 800G",
             x=4, y=64, w=32, h=8,
-            description=(
-                "The front panel: 64 OSFP cages, each two ports of 800 Gb/s "
-                "on 200G-class lanes. NVIDIA calls the liquid-cooled cages "
-                "RHS type (riding heat sink): the sink that presses on each "
-                "plugged module belongs to the cage, and here it is on the "
-                "coolant circuit. The air-cooled SN6600 uses IHS type, "
-                "where each module carries its own finned sink for the fans "
-                "to blow through. Optics are a large share of the heat: the "
-                "510 W gap between NVIDIA's two typical-power figures is "
-                "entirely the choice of module."
+            description=L(
+                standard=(
+                    "The front panel: 64 OSFP cages, each two ports of 800 Gb/s "
+                    "on 200G-class lanes. NVIDIA calls the liquid-cooled cages "
+                    "RHS type (riding heat sink): the sink that presses on each "
+                    "plugged module belongs to the cage, and here it is on the "
+                    "coolant circuit. The air-cooled SN6600 uses IHS type, "
+                    "where each module carries its own finned sink for the fans "
+                    "to blow through. Optics are a large share of the heat: the "
+                    "510 W gap between NVIDIA's two typical-power figures is "
+                    "entirely the choice of module."
+                ),
+                novice=(
+                    "The front of the switch. It has 64 sockets, called "
+                    "cages, of a type named OSFP. A cable module plugs "
+                    "into each one, and each carries two connections of "
+                    "800 gigabits a second. The modules get hot. In this "
+                    "liquid-cooled switch, the piece of metal that presses "
+                    "on each module to draw its heat away is part of the "
+                    "cage, and it is connected to the coolant. NVIDIA "
+                    "calls these RHS cages, for riding heat sink. The "
+                    "air-cooled version of the switch uses a different "
+                    "type, IHS, where each module has metal fins of its "
+                    "own for the fans to blow through. The modules account "
+                    "for a large part of the heat. NVIDIA gives two "
+                    "typical power figures for the switch, 510 watts "
+                    "apart, and the whole of that gap comes from which "
+                    "kind of module is plugged in."
+                ),
+                expert=(
+                    "64 OSFP cages, two 800 Gb/s ports each on 200G-class "
+                    "lanes. Liquid-cooled cages are RHS type: the riding "
+                    "heat sink belongs to the cage and is on the coolant "
+                    "circuit; the air-cooled SN6600 uses IHS modules. The "
+                    "510 W gap between NVIDIA's two typical-power figures "
+                    "is entirely module choice."
+                ),
             ),
         ),
         RackRegion(
             id="asic", kind="asic", label="Spectrum-6 · 102.4 Tb/s",
             x=38, y=64, w=22, h=8,
-            description=(
-                "NVIDIA Spectrum-6, the switching chip: 102.4 Tb/s on one "
-                "ASIC with 200G-class SerDes, twice the Spectrum-4 it "
-                "follows. It is the densest heat source in the box and sits "
-                "under the main cold plate. The same chip in the air-cooled "
-                "SN6600 needs a 3RU chassis and five fans."
+            description=L(
+                standard=(
+                    "NVIDIA Spectrum-6, the switching chip: 102.4 Tb/s on one "
+                    "ASIC with 200G-class SerDes, twice the Spectrum-4 it "
+                    "follows. It is the densest heat source in the box and sits "
+                    "under the main cold plate. The same chip in the air-cooled "
+                    "SN6600 needs a 3RU chassis and five fans."
+                ),
+                novice=(
+                    "The switching chip, NVIDIA's Spectrum-6. This one "
+                    "chip does the switch's main job. It moves 102.4 "
+                    "terabits of data a second, which is twice what the "
+                    "earlier Spectrum-4 chip could do. It gives off more "
+                    "heat in a small space than anything else in the box, "
+                    "and it sits under the main cold plate, a metal block "
+                    "with coolant running through it. In the air-cooled "
+                    "version of this switch, the same chip needs a case "
+                    "three rack units tall and five fans."
+                ),
+                expert=(
+                    "Spectrum-6: 102.4 Tb/s on one ASIC with 200G-class "
+                    "SerDes, twice Spectrum-4. The densest heat source, "
+                    "under the main cold plate; air-cooled it needs 3RU "
+                    "and five fans."
+                ),
             ),
         ),
         RackRegion(
             id="mgmt-board", kind="cpu", label="CPU + BMC",
             x=62, y=64, w=14, h=8,
-            description=(
-                "The management board: an 8-core x86 processor with 32 GB "
-                "of DDR5 and an 80 GB NVMe SSD that runs the network "
-                "operating system, plus the BMC. It is the first thing to "
-                "wake when the busbar goes live and the smallest heat "
-                "source in the switch. With no fan in the chassis it has to "
-                "be on the coolant circuit too, or have no path for its "
-                "heat at all; the twin draws it on the plate."
+            description=L(
+                standard=(
+                    "The management board: an 8-core x86 processor with 32 GB "
+                    "of DDR5 and an 80 GB NVMe SSD that runs the network "
+                    "operating system, plus the BMC. It is the first thing to "
+                    "wake when the busbar goes live and the smallest heat "
+                    "source in the switch. With no fan in the chassis it has to "
+                    "be on the coolant circuit too, or have no path for its "
+                    "heat at all; the twin draws it on the plate."
+                ),
+                novice=(
+                    "The switch's own small computer. It has an ordinary "
+                    "processor with eight cores, 32 GB of memory and an 80 "
+                    "GB solid-state drive, and it runs the software that "
+                    "controls the switch. The same board holds the BMC, a "
+                    "tiny management computer that stays on all the time. "
+                    "This board is the first thing to start when the power "
+                    "bar goes live, and it gives off less heat than any "
+                    "other part of the switch. But the switch has no fan. "
+                    "So even this board has to be connected to the "
+                    "coolant, or its heat would have nowhere to go. The "
+                    "twin draws it on the cold plate."
+                ),
+                expert=(
+                    "Management board: 8-core x86, 32 GB DDR5, 80 GB NVMe "
+                    "running the NOS, plus the BMC. First up when the "
+                    "busbar goes live and the smallest heat source. With "
+                    "no fan it must be on the coolant circuit; the twin "
+                    "draws it on the plate."
+                ),
             ),
         ),
         RackRegion(
             id="coldplate", kind="coldplate", label="Cold-plate circuit · PG25 · 340 ml",
             x=4, y=73, w=72, h=4,
-            description=(
-                "The coolant path inside one switch, drawn as a single "
-                "strip under every heat source. NVIDIA publishes its "
-                "outside: 340 ml of liquid, 5.7 litres per minute, a "
-                "16.5 psi pressure drop, 5 bar working pressure. It does "
-                "not publish the inside, so how the plates are arranged "
-                "and in what order the coolant meets them is the twin's "
-                "drawing. From the factory this circuit is full of "
-                "nitrogen at slight pressure, which is how a leak in "
-                "shipping shows up before any liquid is involved."
+            description=L(
+                standard=(
+                    "The coolant path inside one switch, drawn as a single "
+                    "strip under every heat source. NVIDIA publishes its "
+                    "outside: 340 ml of liquid, 5.7 litres per minute, a "
+                    "16.5 psi pressure drop, 5 bar working pressure. It does "
+                    "not publish the inside, so how the plates are arranged "
+                    "and in what order the coolant meets them is the twin's "
+                    "drawing. From the factory this circuit is full of "
+                    "nitrogen at slight pressure, which is how a leak in "
+                    "shipping shows up before any liquid is involved."
+                ),
+                novice=(
+                    "The route the coolant takes through one switch. The "
+                    "twin draws it as a single strip running under every "
+                    "part that gets hot. NVIDIA publishes what this "
+                    "circuit looks like from the outside: it holds 340 "
+                    "millilitres of liquid, needs 5.7 litres a minute "
+                    "flowing through it, loses 16.5 psi of pressure from "
+                    "one end to the other, and is built to work at up to 5 "
+                    "bar. NVIDIA does not publish the inside. How the cold "
+                    "plates are laid out, and which hot part the coolant "
+                    "reaches first, is this twin's own drawing. When the "
+                    "switch leaves the factory this circuit is filled with "
+                    "nitrogen gas at slight pressure. If it is damaged on "
+                    "the journey, the gas leaks out and the pressure "
+                    "drops, so the damage is found before any liquid goes "
+                    "in."
+                ),
+                expert=(
+                    "The in-switch coolant path, drawn as one strip. "
+                    "Published externals: 340 ml, 5.7 l/min, 16.5 psi "
+                    "drop, 5 bar working pressure. Plate layout and order "
+                    "are unpublished and are the twin's drawing. Ships "
+                    "under slight nitrogen pressure so transit leaks show "
+                    "before liquid."
+                ),
             ),
         ),
         RackRegion(
             id="uqd", kind="coupling", label="UQD8 pair",
             x=79, y=64, w=17, h=13,
-            description=(
-                "The two couplers at the back of the switch, one cold and "
-                "one hot. UQD (universal quick disconnect) is an Open "
-                "Compute Project coupling that seals itself when pulled "
-                "apart; 8 is the size, and NVIDIA specifies version 2. "
-                "They are blind-mate: there is no hose, and the switch "
-                "connects to the manifolds by being pushed into the rack. "
-                "This pair is the only way heat leaves the switch."
+            description=L(
+                standard=(
+                    "The two couplers at the back of the switch, one cold "
+                    "and one hot. UQD (universal quick disconnect) is "
+                    + term(
+                        "UQD",
+                        "an Open Compute Project coupling that seals "
+                        "itself when pulled apart",
+                    )
+                    + "; 8 is the size, and NVIDIA specifies version 2. They "
+                    "are blind-mate: there is no hose, and the switch "
+                    "connects to the manifolds by being pushed into the "
+                    "rack. This pair is the only way heat leaves the "
+                    "switch."
+                ),
+                novice=(
+                    "The two couplers at the back of the switch, one for "
+                    "cool liquid coming in and one for warm liquid going "
+                    "out. UQD stands for universal quick disconnect. It is "
+                    "a standard coupling from an industry group, the Open "
+                    "Compute Project, and it seals itself when it is "
+                    "pulled apart so that nothing spills. The 8 in UQD8 is "
+                    "its size, and NVIDIA calls for version 2 of the "
+                    "standard. The couplers are blind-mate. There is no "
+                    "hose, and the switch joins the rack's pipes simply by "
+                    "being pushed in. This pair of couplers is the only "
+                    "way heat can leave the switch."
+                ),
+                expert=(
+                    "Two blind-mate UQD8 couplers, cold and hot: OCP "
+                    "self-sealing quick disconnects, version 2 per NVIDIA, "
+                    "no hoses. The switch's only heat exit."
+                ),
             ),
         ),
     ],

@@ -25,6 +25,8 @@ model:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -287,6 +289,104 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
             layer_reveal=_STANDBY,
             trace_cursor=6,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The user is about to read out the code, and the "
+                        "technician's session will open. Windows on this "
+                        "laptop still will not start. What do you think "
+                        "the technician will be able to see?"
+                    ),
+                    standard=(
+                        "The code is about to be entered and the KVM "
+                        "session will open, with Windows still unable to "
+                        "boot. What does the technician see?"
+                    ),
+                    expert=(
+                        "KVM session opens, OS down. What is on the "
+                        "technician's screen?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Nothing they can use. Sharing a screen is "
+                            "done by a program inside Windows, so Windows "
+                            "has to be repaired some other way first"
+                        ),
+                        standard=(
+                            "Nothing usable: a remote screen needs "
+                            "Windows running, so the repair has to happen "
+                            "another way first"
+                        ),
+                        expert=(
+                            "Nothing; remote screen needs the OS"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "A plain text screen from the small "
+                            "management computer where commands can be "
+                            "typed, but not the laptop's own screen"
+                        ),
+                        standard=(
+                            "A text console served by the management "
+                            "engine, not the laptop's own screen"
+                        ),
+                        expert=(
+                            "An ME text console, not the panel"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "The laptop's real screen, showing the "
+                            "Windows repair menu. The small management "
+                            "computer copies the picture and passes on "
+                            "the typing, and Windows plays no part"
+                        ),
+                        standard=(
+                            "The laptop's real screen, showing the WinRE "
+                            "menu, taken from the integrated graphics "
+                            "below any operating system"
+                        ),
+                        expert=(
+                            "The real panel at WinRE, tapped below the OS"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The technician sees the Windows repair menu, "
+                        "called WinRE, on the laptop's real screen and "
+                        "can work it. The small management computer takes "
+                        "the picture from the laptop's built-in graphics "
+                        "and feeds in the keyboard and mouse underneath "
+                        "any operating system. The route on the map runs "
+                        "from the Wi-Fi radio to the management computer "
+                        "to the screen. The number of operating systems "
+                        "on that route is zero, while Windows itself "
+                        "still cannot be reached."
+                    ),
+                    standard=(
+                        "The technician sees the WinRE menu on the "
+                        "laptop's real screen and drives it, with the "
+                        "picture taken from the integrated graphics by "
+                        "the management engine and input injected below "
+                        "any operating system. The path runs radio, "
+                        "management engine, screen. Operating-system hops "
+                        "on it: zero, while in-band reachability is "
+                        "false."
+                    ),
+                    expert=(
+                        "WinRE on the real screen via hardware KVM: "
+                        "picture from integrated graphics, input injected "
+                        "below the OS. Path radio, engine, screen; zero "
+                        "OS hops."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

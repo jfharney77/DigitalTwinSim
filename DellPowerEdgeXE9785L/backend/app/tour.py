@@ -26,6 +26,8 @@ model:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -216,6 +218,104 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_GPU_FIELD,
             trace_cursor=4,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The eight GPUs are awake and now they need to "
+                        "pass data to one another. They are drawn in a "
+                        "ring, and the middle of the board is empty. How "
+                        "do you think the eight are wired together?"
+                    ),
+                    standard=(
+                        "The eight GPUs are up and the scale-up fabric "
+                        "trains next. How are the eight connected to each "
+                        "other?"
+                    ),
+                    expert=(
+                        "Scale-up topology for the eight MI355X?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Through switch chips that sit between them "
+                            "and pass the data along, the way the XE9680 "
+                            "does it with its NVSwitch chips"
+                        ),
+                        standard=(
+                            "Through switch chips between them, as the "
+                            "XE9680 does with NVSwitch"
+                        ),
+                        expert=(
+                            "Switched, as with NVSwitch"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "In a ring, each GPU wired only to the two "
+                            "beside it, so data for a GPU on the far side "
+                            "is handed along from one to the next"
+                        ),
+                        standard=(
+                            "In a ring, each GPU linked to its two "
+                            "neighbours, so distant pairs take several "
+                            "hops"
+                        ),
+                        expert=(
+                            "Ring, multi-hop for non-neighbours"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Each GPU has its own wire straight to each "
+                            "of the other seven. That makes 28 links, "
+                            "with no switch chip anywhere and never a GPU "
+                            "in between"
+                        ),
+                        standard=(
+                            "Each GPU is wired straight to each of the "
+                            "other seven: 28 links, every pair one hop "
+                            "apart, and no switch"
+                        ),
+                        expert=(
+                            "Full mesh: 28 direct links, one hop, zero "
+                            "switches"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The middle of the board is empty because there "
+                        "is nothing between the GPUs. Each one has seven "
+                        "Infinity Fabric links, one wired straight to "
+                        "each of the others, and all 28 come up together. "
+                        "So any two GPUs are one step apart and the count "
+                        "of switches passed through reads zero. There is "
+                        "a price. Two GPUs talking alone have just one "
+                        "link between them, 153.6 GB/s, which is a "
+                        "seventh of the 1,075.2 GB/s a GPU can move in "
+                        "total. The wiring reaches full speed when every "
+                        "GPU talks to every other at once."
+                    ),
+                    standard=(
+                        "Where the XE9680 has an NVSwitch complex, the "
+                        "XE9785L has nothing. Each MI355X has seven "
+                        "Infinity Fabric links, one wired straight to "
+                        "each peer, and all 28 train together, so every "
+                        "pair is one hop apart and switch hops reads "
+                        "zero. The trade: a pair talking alone gets one "
+                        "153.6 GB/s link, a seventh of the GPU's 1,075.2 "
+                        "GB/s."
+                    ),
+                    expert=(
+                        "Seven Infinity Fabric links per GPU, 28 in all, "
+                        "one hop, switch hops zero. A lone pair gets "
+                        "153.6 of 1,075.2 GB/s."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

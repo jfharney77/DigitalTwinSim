@@ -18,6 +18,7 @@ the fabric fusing them, not from any tray being special.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
 from .leveling import L
 from .models import Photo, RackAnatomy, RackRegion, SourceLink, Stat
 
@@ -38,32 +39,104 @@ RACK_ILLO = Photo(
 # --- Per-tray region descriptions (shared across all drawn trays) ------------
 
 _GPU_DESC = (
-    "The tray's four NVIDIA Blackwell GPUs — two per GB200 superchip, "
-    "mounted under cold plates instead of finned heatsinks (the tray keeps "
-    "only a few small fans for the parts that have no cold plate). Each GPU "
-    "carries HBM3e stacked memory and can draw on the order of a kilowatt, "
-    "which is why it is liquid-cooled and why the whole rack's power story "
-    "is really the GPU story. Until the NVLink fabric fuses, these four can "
-    "talk only to each other and their tray's Grace CPUs."
+    L(
+        standard=(
+            "The tray's four NVIDIA Blackwell GPUs — two per GB200 superchip, "
+            "mounted under cold plates instead of finned heatsinks (the tray keeps "
+            "only a few small fans for the parts that have no cold plate). Each GPU "
+            "carries HBM3e stacked memory and can draw on the order of a kilowatt, "
+            "which is why it is liquid-cooled and why the whole rack's power story "
+            "is really the GPU story. Until the NVLink fabric fuses, these four can "
+            "talk only to each other and their tray's Grace CPUs."
+        ),
+        novice=(
+            "These are the tray's four NVIDIA Blackwell GPUs, the graphics "
+            "processors that do the AI work. There are two on each GB200 "
+            "superchip board. They sit under cold plates, metal blocks with "
+            "liquid flowing through them, where an ordinary server would "
+            "have metal fins and fans. The tray keeps only a few small "
+            "fans, for the parts that have no cold plate. Each GPU has its "
+            "own fast memory, called HBM3e, stacked in layers beside it. "
+            "Each can draw something like a kilowatt of power. That is why "
+            "it is cooled by liquid, and why the story of the whole rack's "
+            "power is really the story of its GPUs. Until the NVLink "
+            "switches join everything together, these four can talk only to "
+            "one another and to the Grace processors in their own tray."
+        ),
+        expert=(
+            "Four Blackwell GPUs, two per GB200 superchip, under cold "
+            "plates (small fans only for parts without one). HBM3e on each "
+            "and about a kilowatt apiece, hence liquid. Until the NVLink "
+            "fabric fuses they reach only each other and their tray's Grace "
+            "CPUs."
+        ),
+    )
 )
 
 _CPU_DESC = (
-    "The tray's two NVIDIA Grace CPUs — 72-core Arm processors, one per "
-    "GB200 superchip. Grace is not the star here; it is the feeder. Each "
-    "Grace connects to its two Blackwell GPUs over NVLink-C2C (a "
-    "chip-to-chip link far faster than PCIe) and holds LPDDR5X memory the "
-    "GPUs can reach directly, so data staging never bottlenecks on a "
-    "traditional host bus. The tray boots like an ordinary Arm server "
-    "before its GPUs wake."
+    L(
+        standard=(
+            "The tray's two NVIDIA Grace CPUs — 72-core Arm processors, one per "
+            "GB200 superchip. Grace is not the star here; it is the feeder. Each "
+            "Grace connects to its two Blackwell GPUs over NVLink-C2C (a "
+            "chip-to-chip link far faster than PCIe) and holds LPDDR5X memory the "
+            "GPUs can reach directly, so data staging never bottlenecks on a "
+            "traditional host bus. The tray boots like an ordinary Arm server "
+            "before its GPUs wake."
+        ),
+        novice=(
+            "These are the tray's two NVIDIA Grace CPUs. A CPU is the "
+            "general-purpose processor of a computer. Each of these has 72 "
+            "cores and uses the Arm design, and there is one on each GB200 "
+            "superchip board. Grace is not the main attraction in this "
+            "rack. Its job is to keep the GPUs supplied. Each Grace is "
+            "joined to its two Blackwell GPUs by NVLink-C2C, a direct "
+            "chip-to-chip link that is far faster than PCIe, the usual "
+            "connection between a CPU and a GPU. Each also holds memory, "
+            "called LPDDR5X, that the GPUs can reach directly. So getting "
+            "data ready for the GPUs is never held up by a slow "
+            "conventional connection. The tray starts up like an ordinary "
+            "Arm server, and its GPUs wake afterwards."
+        ),
+        expert=(
+            "Two Grace CPUs, 72-core Arm, one per GB200 superchip: the "
+            "feeder. Each links to its two Blackwell GPUs over NVLink-C2C "
+            "and holds LPDDR5X the GPUs reach directly. The tray boots as "
+            "an ordinary Arm server before its GPUs wake."
+        ),
+    )
 )
 
 _NIC_DESC = (
-    "The tray's scale-out networking: NVIDIA ConnectX NICs and BlueField "
-    "DPUs (data processing units — NICs with their own Arm cores that "
-    "offload networking, storage, and security from the host). NVLink joins "
-    "the 72 GPUs inside the rack; these ports join the rack to other "
-    "racks and to storage over InfiniBand or Spectrum-X Ethernet at 400–800 "
-    "Gb/s. Training at AI-factory scale uses both fabrics at once."
+    L(
+        standard=(
+            "The tray's scale-out networking: NVIDIA ConnectX NICs and BlueField "
+            "DPUs (data processing units — NICs with their own Arm cores that "
+            "offload networking, storage, and security from the host). NVLink joins "
+            "the 72 GPUs inside the rack; these ports join the rack to other "
+            "racks and to storage over InfiniBand or Spectrum-X Ethernet at 400–800 "
+            "Gb/s. Training at AI-factory scale uses both fabrics at once."
+        ),
+        novice=(
+            "This is the tray's connection to the world outside the rack. "
+            "It is made of NVIDIA ConnectX network cards and BlueField "
+            "DPUs. A DPU, or data processing unit, is a network card with "
+            "its own Arm processors, and it takes networking, storage and "
+            "security work off the tray's main processor. NVLink joins the "
+            "72 GPUs inside the rack. These ports join the rack to other "
+            "racks and to storage. They use either InfiniBand or Spectrum-X "
+            "Ethernet, two kinds of network, at 400 to 800 gigabits per "
+            "second. Training at the scale of an AI factory uses both kinds "
+            "of connection, inside the rack and between racks, at the same "
+            "time."
+        ),
+        expert=(
+            "Scale-out networking: ConnectX NICs and BlueField DPUs. NVLink "
+            "joins the 72 GPUs in the rack; these ports join racks and "
+            "storage over InfiniBand or Spectrum-X at 400–800 Gb/s. "
+            "Training at factory scale uses both fabrics at once."
+        ),
+    )
 )
 
 
@@ -159,29 +232,77 @@ ANATOMY = RackAnatomy(
             id="power-shelf-a", kind="power", label="Power shelf A",
             x=2, y=1, w=70, h=6,
             description=(
-                "One of the rack's power shelves: banks of hot-swappable "
-                "rectifiers that convert facility AC into direct current "
-                "(Dell's spec sheet lists 33 kW shelves holding six 5,500 W "
-                "supplies each, delivering up to 54 V DC) and "
-                "feed the busbar — the copper spine running down the back of "
-                "the rack that every tray clips onto. Centralizing "
-                "rectification in shelves instead of giving each tray its "
-                "own power supplies is how a single rack distributes more "
-                "than 100 kW efficiently; lose one rectifier and the rest "
-                "carry the load."
+                L(
+                    standard=(
+                        "One of the rack's power shelves: banks of hot-swappable "
+                        "rectifiers that convert facility AC into direct current "
+                        "(Dell's spec sheet lists 33 kW shelves holding six 5,500 W "
+                        "supplies each, delivering up to 54 V DC) and "
+                        "feed the busbar — the copper spine running down the back of "
+                        "the rack that every tray clips onto. Centralizing "
+                        "rectification in shelves instead of giving each tray its "
+                        "own power supplies is how a single rack distributes more "
+                        "than 100 kW efficiently; lose one rectifier and the rest "
+                        "carry the load."
+                    ),
+                    novice=(
+                        "This is one of the rack's power shelves. A shelf is a drawer "
+                        "of power converters called rectifiers, each of which can be "
+                        "replaced while the rack is running. They turn the alternating "
+                        "current (AC) from the building into direct current (DC). "
+                        "Dell's spec sheet lists shelves rated at 33 kilowatts, each "
+                        "holding six supplies of 5,500 watts and delivering up to 54 "
+                        "volts DC. The shelves feed the busbar, a thick copper bar that "
+                        "runs down the back of the rack like a spine, and every tray "
+                        "clips onto it. Converting the power in shared shelves, where "
+                        "each tray might otherwise have had its own power supplies, is "
+                        "how one rack hands out more than 100 kilowatts without wasting "
+                        "much. If one rectifier is lost, the others carry the load."
+                    ),
+                    expert=(
+                        "A power shelf: hot-swap rectifiers converting facility AC to "
+                        "DC (33 kW shelves of six 5,500 W supplies, up to 54 V DC, per "
+                        "Dell's spec sheet) onto the busbar every tray clips to. "
+                        "Centralized rectification distributes 100+ kW efficiently; the "
+                        "rest carry a lost rectifier's load."
+                    ),
+                )
             ),
         ),
         RackRegion(
             id="mgmt", kind="management", label="Rack mgmt",
             x=74, y=1, w=20, h=6,
             description=(
-                "The rack management switch and the management plane behind "
-                "it. Every tray's BMC (baseboard management controller — the "
-                "role iDRAC plays in a PowerEdge server) reports here, and "
-                "Dell OpenManage or NVIDIA Mission Control uses this path to "
-                "sequence power-on, watch cold-plate temperatures and "
-                "coolant flow, and enforce the interlock that keeps GPUs off "
-                "until the liquid loop is proven."
+                L(
+                    standard=(
+                        "The rack management switch and the management plane behind "
+                        "it. Every tray's BMC (baseboard management controller — the "
+                        "role iDRAC plays in a PowerEdge server) reports here, and "
+                        "Dell OpenManage or NVIDIA Mission Control uses this path to "
+                        "sequence power-on, watch cold-plate temperatures and "
+                        "coolant flow, and enforce the interlock that keeps GPUs off "
+                        "until the liquid loop is proven."
+                    ),
+                    novice=(
+                        "This is the rack's management switch, with the management "
+                        "system that sits behind it. Every tray has a BMC, or baseboard "
+                        "management controller. That is a small computer that is "
+                        "always on and looks after the tray, the role that iDRAC plays "
+                        "in a PowerEdge server. Each BMC reports here. Dell OpenManage "
+                        "or NVIDIA Mission Control, the two management programs, use "
+                        "this route for three things. They power the rack on in the "
+                        "right order. They watch the temperatures of the cold plates "
+                        "and the flow of coolant. And they enforce the safety lock, "
+                        "called an interlock, that keeps the GPUs switched off until "
+                        "the liquid cooling has been shown to work."
+                    ),
+                    expert=(
+                        "The rack management switch and plane. Every tray BMC reports "
+                        "here; OpenManage or Mission Control sequences power-on, "
+                        "watches cold-plate temperature and coolant flow, and enforces "
+                        "the interlock that holds GPUs off until the loop is proven."
+                    ),
+                )
             ),
         ),
         *_tray(1, 9),
@@ -190,26 +311,72 @@ ANATOMY = RackAnatomy(
             id="nvswitch-a", kind="nvswitch", label="NVLink switch trays 1–5",
             x=2, y=38, w=45, h=8,
             description=(
-                "NVLink switch trays — the scale-up fabric. Each tray "
-                "carries NVSwitch ASICs that cross-connect every GPU in the "
-                "rack; through the rear cable cartridge, each of the 72 GPUs "
-                "gets 1.8 TB/s into the fabric. The switch trays sit at "
-                "mid-rack so the copper runs to the farthest compute tray "
-                "stay short enough to skip optics entirely — copper is "
-                "cheaper, cooler, and more reliable at this scale."
+                L(
+                    standard=(
+                        "NVLink switch trays — the scale-up fabric. Each tray "
+                        "carries NVSwitch ASICs that cross-connect every GPU in the "
+                        "rack; through the rear cable cartridge, each of the 72 GPUs "
+                        "gets 1.8 TB/s into the fabric. The switch trays sit at "
+                        "mid-rack so the copper runs to the farthest compute tray "
+                        "stay short enough to skip optics entirely — copper is "
+                        "cheaper, cooler, and more reliable at this scale."
+                    ),
+                    novice=(
+                        "These are the NVLink switch trays. NVLink is NVIDIA's very "
+                        "fast connection between GPUs, and these trays are what link "
+                        "the GPUs inside the rack into one larger machine. Each tray "
+                        "holds NVSwitch chips that connect every GPU in the rack to "
+                        "every other. The connections run through a cartridge of cables "
+                        "at the back, and each of the 72 GPUs can send and receive 1.8 "
+                        "terabytes per second. The switch trays sit in the middle of "
+                        "the rack. That keeps the copper cables to the farthest compute "
+                        "tray short enough that no optical links, with their lasers "
+                        "and glass fibre, are needed. With this many connections, "
+                        "copper costs less, runs cooler and fails less often."
+                    ),
+                    expert=(
+                        "NVLink switch trays, the scale-up fabric: NVSwitch ASICs "
+                        "cross-connect every GPU through the rear cartridge at 1.8 TB/s "
+                        "per GPU. Mid-rack placement keeps copper runs short enough to "
+                        "skip optics."
+                    ),
+                )
             ),
         ),
         RackRegion(
             id="nvswitch-b", kind="nvswitch", label="NVLink switch trays 6–9",
             x=49, y=38, w=45, h=8,
             description=(
-                "The rest of the NVLink switch complement (a real rack has "
-                "nine trays). Together they form one non-blocking all-to-all "
-                "fabric of roughly 130 TB/s — the thing that turns 72 "
-                "individual GPUs into a single NVL72 domain. It is the same "
-                "architectural move as PowerMax's InfiniBand Dynamic Fabric "
-                "between directors, but roughly an order of magnitude faster, "
-                "because model training moves tensors, not blocks."
+                L(
+                    standard=(
+                        "The rest of the NVLink switch complement (a real rack has "
+                        "nine trays). Together they form one non-blocking all-to-all "
+                        "fabric of roughly 130 TB/s — the thing that turns 72 "
+                        "individual GPUs into a single NVL72 domain. It is the same "
+                        "architectural move as PowerMax's InfiniBand Dynamic Fabric "
+                        "between directors, but roughly an order of magnitude faster, "
+                        "because model training moves tensors, not blocks."
+                    ),
+                    novice=(
+                        "These are the rest of the NVLink switch trays. A real rack has "
+                        "nine. Together they make one network in which every GPU can "
+                        "reach every other at full speed without waiting for a free "
+                        "path. It carries roughly 130 terabytes per second in total. "
+                        "This is what turns 72 separate GPUs into a single group, which "
+                        "NVIDIA calls an NVL72 domain. PowerMax, the storage system in "
+                        "another twin, does something similar when it links its "
+                        "controllers with an InfiniBand network. This one is roughly "
+                        "ten times faster, because training an AI model moves tensors, "
+                        "the large arrays of numbers a model is made of, where a storage "
+                        "system moves blocks of data."
+                    ),
+                    expert=(
+                        "The remaining switch trays (nine in a real rack): one "
+                        "non-blocking all-to-all fabric of roughly 130 TB/s that makes "
+                        "72 GPUs one NVL72 domain. The same move as PowerMax's "
+                        "InfiniBand Dynamic Fabric, about an order of magnitude faster."
+                    ),
+                )
             ),
         ),
         *_tray(3, 48),
@@ -218,38 +385,105 @@ ANATOMY = RackAnatomy(
             id="power-shelf-b", kind="power", label="Power shelf B",
             x=2, y=77, w=45, h=6,
             description=(
-                "The second power shelf group. Shelves are fed from separate "
-                "facility feeds so a single circuit failure derates the rack "
-                "instead of dropping it; the busbar simply draws more from "
-                "the surviving shelves. At around 120 kW per rack, power "
-                "engineering — feeds, shelves, busbar — is as much a part of "
-                "the product as the silicon."
+                L(
+                    standard=(
+                        "The second power shelf group. Shelves are fed from separate "
+                        "facility feeds so a single circuit failure derates the rack "
+                        "instead of dropping it; the busbar simply draws more from "
+                        "the surviving shelves. At around 120 kW per rack, power "
+                        "engineering — feeds, shelves, busbar — is as much a part of "
+                        "the product as the silicon."
+                    ),
+                    novice=(
+                        "This is the second group of power shelves. The shelves are "
+                        "supplied by separate power lines from the building. If one "
+                        "circuit fails, the rack runs at reduced power but does not "
+                        "shut down, and the busbar, the copper bar that feeds the "
+                        "trays, simply takes more from the shelves that are still "
+                        "working. A rack like this draws around 120 kilowatts. At that "
+                        "level the power engineering, meaning the incoming lines, the "
+                        "shelves and the busbar, is as much a part of the product as "
+                        "the chips."
+                    ),
+                    expert=(
+                        "The second shelf group, on separate facility feeds: a circuit "
+                        "failure derates the rack and the busbar draws more from the "
+                        "survivors. At around 120 kW, feeds, shelves and busbar are "
+                        "part of the product."
+                    ),
+                )
             ),
         ),
         RackRegion(
             id="cdu", kind="cooling", label="CDU (liquid cooling)",
             x=49, y=77, w=45, h=6,
             description=(
-                "The in-rack coolant distribution unit (CDU) — Dell's "
-                "PowerCool RCDU family. Pumps circulate treated coolant "
-                "through the manifolds and cold plates, and a heat exchanger "
-                "hands the heat to the facility water loop without ever "
-                "mixing the two. It primes and leak-checks the loop before "
-                "any GPU is allowed on, and at steady state it removes on "
-                "the order of 100+ kW — about ninety percent of the rack's "
-                "heat — through water rather than air."
+                L(
+                    standard=(
+                        "The in-rack coolant distribution unit (CDU) — Dell's "
+                        "PowerCool RCDU family. Pumps circulate treated coolant "
+                        "through the manifolds and cold plates, and a heat exchanger "
+                        "hands the heat to the facility water loop without ever "
+                        "mixing the two. It primes and leak-checks the loop before "
+                        "any GPU is allowed on, and at steady state it removes on "
+                        "the order of 100+ kW — about ninety percent of the rack's "
+                        "heat — through water rather than air."
+                    ),
+                    novice=(
+                        "This is the coolant distribution unit, or CDU, built into the "
+                        "rack. It belongs to Dell's PowerCool RCDU family. Its pumps "
+                        "push treated coolant through the manifolds, the pipes that run "
+                        "up the rack, and through the cold plates, the metal blocks "
+                        "that sit on the hot chips. A heat exchanger then passes the "
+                        "heat to the building's water system, and the two liquids never "
+                        "mix. Before any GPU is allowed to switch on, the CDU fills "
+                        "the pipes and checks them for leaks. Once the rack is running, "
+                        "it carries away something over 100 kilowatts. That is about "
+                        "ninety percent of the rack's heat, and it leaves in water and "
+                        "not in air."
+                    ),
+                    expert=(
+                        "The in-rack CDU (Dell PowerCool RCDU family). Pumps circulate "
+                        "coolant through manifolds and cold plates; a heat exchanger "
+                        "rejects to facility water. It primes and leak-checks before "
+                        "any GPU powers on and removes 100+ kW at steady state, about "
+                        "ninety percent of rack heat."
+                    ),
+                )
             ),
         ),
         RackRegion(
             id="manifold", kind="cooling", label="Manifolds",
             x=96, y=1, w=4, h=82,
             description=(
-                "The vertical supply and return manifolds: pipes running the "
-                "height of the rack that carry coolant from the CDU to every "
-                "tray and back. Each tray taps in through blind-mate "
-                "quick-disconnect fittings, so a tray can be pulled for "
-                "service without draining the loop — the liquid-cooling "
-                "equivalent of hot-swap."
+                L(
+                    standard=(
+                        (
+                            "The vertical supply and return manifolds: "
+                            + term("manifold", "pipes running the height of the rack that carry coolant from the CDU to every tray and back")
+                            + ". Each tray taps in through blind-mate quick-disconnect "
+                            "fittings, so a tray can be pulled for service without "
+                            "draining the loop — the liquid-cooling equivalent of "
+                            "hot-swap."
+                        )
+                    ),
+                    novice=(
+                        "These are the two upright manifolds, one for supply and one "
+                        "for return. They are pipes that run the full height of the "
+                        "rack. They carry coolant from the cooling unit (the CDU) to "
+                        "every tray and bring it back. Each tray connects to them "
+                        "through fittings that join when the tray is pushed in and seal "
+                        "themselves when it is pulled out. So a tray can be removed "
+                        "for repair without emptying the pipes. It is the "
+                        "liquid-cooling version of swapping a part while the machine "
+                        "keeps running."
+                    ),
+                    expert=(
+                        "Supply and return manifolds running the rack's height from the "
+                        "CDU to every tray. Blind-mate quick-disconnects let a tray be "
+                        "pulled without draining the loop."
+                    ),
+                )
             ),
         ),
     ],

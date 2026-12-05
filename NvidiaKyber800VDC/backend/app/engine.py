@@ -878,3 +878,348 @@ def simulate() -> list[PowerPathState]:
             bus_live=True,
         ),
     ]
+
+
+# --- a learner's scenario (future_enhancements/27) ---------------------------
+#
+# Everything above plays one fixed path. The functions below run the same
+# ``ledger`` on a voltage, a set of stage efficiencies and a busbar power the
+# reader chose (``models.Scenario``), on the default trace's own phases,
+# instants and lit regions. The prose is keyed to the phase, never to a
+# number: every figure the reader sees is a field of the step, so the words
+# stay true whatever was configured. ``simulate()`` and its trace are
+# untouched.
+
+from .models import RunState, RunSummary, Scenario  # noqa: E402
+
+#: The share of the scenario's busbar power applied at the ``stepdown``
+#: phase, in percent: the default trace's own light-load step.
+LIGHT_LOAD_PERCENT = 100 * IDLE_BUSBAR_WATTS // RATED_BUSBAR_WATTS
+
+_DEFAULT_PERMILLE = {s.id: s.eff_permille for s in STAGES_800}
+_UPSTREAM = ("mv-rectifier", "dc-busway")
+_DOWNSTREAM = ("dcdc-64", "vrm")
+
+
+def scenario_permille(sc: Scenario) -> dict[str, int]:
+    return {
+        "mv-rectifier": sc.rectifier_permille,
+        "dc-busway": sc.busway_permille,
+        "dcdc-64": sc.dcdc_permille,
+        "vrm": sc.vrm_permille,
+    }
+
+
+def scenario_stages(sc: Scenario) -> tuple[Stage, ...]:
+    """The 800 V path's stage table at the scenario's voltage and stage
+    efficiencies. Same stages, same order, same pinned busbar."""
+    eff = scenario_permille(sc)
+    bus = f"{sc.bus_volts} V DC"
+    labels = {
+        "mv-rectifier": ("13.8 kV AC", bus),
+        "dc-busway": (bus, bus),
+        "rack-busbar": (bus, bus),
+        "dcdc-64": (bus, "12 V DC"),
+    }
+    out = []
+    for s in STAGES_800:
+        frm, to = labels.get(s.id, (s.from_label, s.to_label))
+        out.append(s._replace(
+            label=(
+                "DC/DC at the load"
+                if s.id == "dcdc-64" and sc.bus_volts != BUS_VOLTS else s.label
+            ),
+            from_label=frm,
+            to_label=to,
+            eff_permille=eff.get(s.id, s.eff_permille),
+        ))
+    return tuple(out)
+
+
+def scenario_ledger(sc: Scenario, busbar_watts: int | None = None) -> list[LedgerRow]:
+    watts = sc.busbar_watts if busbar_watts is None else busbar_watts
+    return ledger(watts, scenario_stages(sc), sc.bus_volts)
+
+
+def points_spent(sc: Scenario, stage_ids: tuple[str, ...] | None = None) -> int:
+    """Parts per thousand added above the default path's efficiencies. A
+    stage set below its default earns nothing back."""
+    eff = scenario_permille(sc)
+    return sum(
+        max(0, eff[i] - _DEFAULT_PERMILLE[i])
+        for i in (stage_ids or tuple(eff))
+    )
+
+
+def scenario_summary(sc: Scenario) -> RunSummary:
+    rows = scenario_ledger(sc)
+    grid, delivered = rows[0].in_watts, rows[-1].out_watts
+    loss = sum(r.loss_watts for r in rows)
+    return RunSummary(
+        bus_volts=sc.bus_volts,
+        busbar_watts=sc.busbar_watts,
+        grid_watts=grid,
+        delivered_watts=delivered,
+        loss_watts=loss,
+        busbar_loss_watts=next(r.loss_watts for r in rows if r.id == "rack-busbar"),
+        ledger_gap_watts=grid - delivered - loss,
+        busbar_amps=round(busbar_amps(sc.busbar_watts, sc.bus_volts), 1),
+        conductor_mm2=round(conductor_mm2(sc.bus_volts), 1),
+        busbar_copper_kg=round(busbar_copper_kg(sc.bus_volts), 1),
+        end_to_end_percent=round(100 * delivered / grid, 2) if grid else 0.0,
+        points_spent=points_spent(sc),
+        upstream_points=points_spent(sc, _UPSTREAM),
+        downstream_points=points_spent(sc, _DOWNSTREAM),
+    )
+
+
+def scenario_arithmetic(sc: Scenario) -> Arithmetic:
+    """The run's totals beside the 54 V path's at the same busbar power."""
+    rows = scenario_ledger(sc)
+    cf = ledger(sc.busbar_watts, STAGES_54, CF_BUS_VOLTS)
+
+    def pct(r: list[LedgerRow]) -> float:
+        return round(100 * r[-1].out_watts / r[0].in_watts, 1) if r[0].in_watts else 0.0
+
+    return Arithmetic(
+        rated_busbar_watts=RATED_BUSBAR_WATTS,
+        bus_volts=sc.bus_volts,
+        cf_bus_volts=CF_BUS_VOLTS,
+        current_density_a_per_mm2=CURRENT_DENSITY_A_PER_MM2,
+        busbar_length_m=BUSBAR_LENGTH_M,
+        grid_watts=rows[0].in_watts,
+        cf_grid_watts=cf[0].in_watts,
+        delivered_watts=rows[-1].out_watts,
+        cf_delivered_watts=cf[-1].out_watts,
+        end_to_end_percent=pct(rows),
+        cf_end_to_end_percent=pct(cf),
+    )
+
+
+# One label and one description per phase. No numbers: the counters carry them.
+_RUN_STEPS: dict[str, tuple[str, str]] = {
+    "off": (
+        "De-energised: your path, no power yet",
+        L(
+            standard=(
+                "Nothing is energised. The path on the map is the one you "
+                "configured: your distribution voltage and your stage "
+                "efficiencies. The conductor figures in the telemetry are "
+                "already set, because the busbar is sized for the rack's "
+                "rated power at the voltage you chose."
+            ),
+            novice=(
+                "Nothing is switched on yet. The map shows the route the "
+                "electricity will take, from the grid on the left to the "
+                "chips on the right, using the voltage and the settings "
+                "you picked. One thing is already decided before any "
+                "power flows: how thick the copper bars in the rack must "
+                "be. That depends only on the voltage you chose and the "
+                "most power the rack is built for."
+            ),
+            expert="Off. Conductor sizing is already fixed by your voltage and the rated power.",
+        ),
+    ),
+    "grid": (
+        "Medium-voltage AC at the perimeter",
+        L(
+            standard=(
+                "Grid power is present at the edge of the facility as "
+                "medium-voltage alternating current. Nothing downstream "
+                "is live, and no stage has lost anything yet."
+            ),
+            novice=(
+                "Electricity from the grid has reached the edge of the "
+                "building. It is alternating current at a high voltage, "
+                "the kind the utility delivers. Nothing past that point "
+                "is live yet, so nothing has been lost along the way."
+            ),
+            expert="MV AC present at the perimeter. Downstream dead.",
+        ),
+    ),
+    "rectify": (
+        "The one AC-to-DC conversion, in the facility",
+        L(
+            standard=(
+                "The perimeter rectifier is running. It is the only "
+                "AC-to-DC conversion on this path, and its efficiency is "
+                "one of your inputs. It sits before the rack busbar, so "
+                "it decides how much the grid must supply, not how much "
+                "the chips receive."
+            ),
+            novice=(
+                "A machine at the edge of the building, the rectifier, "
+                "turns the grid's alternating current into direct "
+                "current. This is the only place on this route where "
+                "that happens. You set how efficient it is. Because it "
+                "comes before the rack, a better rectifier means less "
+                "power has to be bought from the grid. It does not change "
+                "what the chips get."
+            ),
+            expert="Rectifier up: the sole AC/DC stage. Upstream of the pin, so it moves grid draw only.",
+        ),
+    ),
+    "protect": (
+        "Insulation check and precharge",
+        L(
+            standard=(
+                "Before the bus is energised its insulation is checked "
+                "and it is brought up to voltage gently. This is the long "
+                "stage of the sequence, at any voltage. No load is "
+                "connected."
+            ),
+            novice=(
+                "Before the direct current is let onto the main line, "
+                "the system checks that nothing is leaking to ground and "
+                "then raises the voltage slowly instead of all at once. "
+                "This careful step takes longer than any other, whatever "
+                "voltage you chose. No chips are drawing power yet."
+            ),
+            expert="IMD check and precharge. Long stage, no load.",
+        ),
+    ),
+    "busway": (
+        "Your voltage on the row busway",
+        L(
+            standard=(
+                "The row busway is live at the distribution voltage you "
+                "set, with energy storage attached directly to the bus. "
+                "The bus voltage in the telemetry is your input."
+            ),
+            novice=(
+                "The line that runs along the row of racks is now live "
+                "at the voltage you chose, and the energy storage is "
+                "connected straight to it. The telemetry shows that "
+                "voltage. It is the number you typed in."
+            ),
+            expert="Busway live at your voltage, storage on the bus.",
+        ),
+    ),
+    "rack": (
+        "Two conductors into the rack",
+        L(
+            standard=(
+                "The rack feed and the rack busbar are live and carry no "
+                "load yet. Compare the conductor cross-section and the "
+                "copper with the dashed column for the lower-voltage "
+                "path: both scale with the current the busbar is sized "
+                "for."
+            ),
+            novice=(
+                "Power has reached the copper bars inside the rack, but "
+                "the chips are not drawing any yet. Look at how thick "
+                "those bars have to be and how much copper they hold, "
+                "and compare that with the second column, which is the "
+                "lower-voltage design. The lower the voltage, the more "
+                "current the same power needs, and the more copper it "
+                "takes to carry it."
+            ),
+            expert="Rack busbar live, unloaded. Area and copper scale with rated current.",
+        ),
+    ),
+    "stepdown": (
+        "Stepping down beside the load, at light load",
+        L(
+            standard=(
+                "The converters beside the load are running and the rack "
+                "draws a fraction of the power you set. The busbar's own "
+                "loss falls with the square of the current, so at light "
+                "load it is a much smaller share than it will be at full "
+                "load."
+            ),
+            novice=(
+                "The converters next to the chips are now working, and "
+                "the rack is drawing a part of the power you asked for. "
+                "The copper bars waste a little power as heat. That "
+                "waste grows much faster than the current does, so at "
+                "this light load it is tiny compared with what it will "
+                "be when the rack is working flat out."
+            ),
+            expert="Light load. Busbar I²R is down by the square of the load fraction.",
+        ),
+    ),
+    "load": (
+        "Your full load on the busbar",
+        L(
+            standard=(
+                "The busbar carries the full power you set. Read the "
+                "busbar current against the bus voltage: current is "
+                "power divided by voltage. The stages after the busbar "
+                "decide how much of that power reaches the silicon, and "
+                "the stages before it decide what the grid supplies."
+            ),
+            novice=(
+                "The rack is now drawing all the power you set. Look at "
+                "the current in the copper bars and at the voltage. The "
+                "current is the power divided by the voltage, so a "
+                "higher voltage means fewer amps for the same work. What "
+                "the chips finally receive depends on the converters "
+                "after the bars. What has to be bought from the grid "
+                "depends on the equipment before them."
+            ),
+            expert="Full load. I = P/V. Downstream stages set delivered; upstream set grid draw.",
+        ),
+    ),
+    "steady": (
+        "Steady state: the ledger closes",
+        L(
+            standard=(
+                "The path is in steady state. Grid power equals delivered "
+                "power plus the loss of every stage, exactly, and the "
+                "ledger table lists each stage's share. Every efficiency "
+                "is illustrative."
+            ),
+            novice=(
+                "Everything has settled. The power taken from the grid "
+                "equals the power that reaches the chips plus the power "
+                "each stage wasted as heat, with nothing left over. The "
+                "table under the map shows how much each stage took. "
+                "The efficiency figures are examples, not measurements."
+            ),
+            expert="Steady. grid = delivered + Σ loss, exact. Illustrative efficiencies.",
+        ),
+    ),
+}
+
+#: Busbar power per phase as a share of the scenario's, in percent.
+_RUN_LOAD_PERCENT = {"stepdown": LIGHT_LOAD_PERCENT, "load": 100, "steady": 100}
+
+
+def simulate_scenario(sc: Scenario) -> list[RunState]:
+    """A learner's scenario on the default trace's phases, instants and lit
+    regions. Pure and deterministic."""
+    stages = scenario_stages(sc)
+    states: list[RunState] = []
+    for base in simulate():
+        label, description = _RUN_STEPS[base.phase]
+        watts = sc.busbar_watts * _RUN_LOAD_PERCENT.get(base.phase, 0) // 100
+        rows = ledger(watts, stages, sc.bus_volts)
+        cf = ledger(watts, STAGES_54, CF_BUS_VOLTS)
+        states.append(RunState(
+            step=base.step,
+            phase=base.phase,
+            label=label,
+            description=description,
+            active_regions=base.active_regions,
+            bus_volts=sc.bus_volts if base.bus_volts else 0,
+            insulation_verified=base.insulation_verified,
+            busbar_watts=watts,
+            grid_watts=rows[0].in_watts,
+            delivered_watts=rows[-1].out_watts,
+            loss_watts=sum(r.loss_watts for r in rows),
+            busbar_amps=round(busbar_amps(watts, sc.bus_volts), 1),
+            conversion_stages=conversion_stages(stages),
+            in_rack_ac_dc_conversions=in_rack_ac_dc_conversions(stages),
+            conductor_mm2=round(conductor_mm2(sc.bus_volts), 1),
+            busbar_copper_kg=round(busbar_copper_kg(sc.bus_volts), 1),
+            cf_grid_watts=cf[0].in_watts,
+            cf_loss_watts=sum(r.loss_watts for r in cf),
+            cf_busbar_amps=round(busbar_amps(watts, CF_BUS_VOLTS), 1),
+            cf_conversion_stages=conversion_stages(STAGES_54),
+            cf_in_rack_ac_dc_conversions=in_rack_ac_dc_conversions(STAGES_54),
+            cf_conductor_mm2=round(conductor_mm2(CF_BUS_VOLTS), 1),
+            cf_busbar_copper_kg=round(busbar_copper_kg(CF_BUS_VOLTS), 1),
+            elapsed_seconds=base.elapsed_seconds,
+            cycle_cost=base.cycle_cost,
+        ))
+    return states

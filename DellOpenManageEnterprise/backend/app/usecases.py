@@ -5,6 +5,7 @@ customers, and their sizes and timings are illustrative."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -17,31 +18,89 @@ USE_CASES: list[UseCase] = [
             "behind."
         ),
         narrative=[
-            (
-                "The team runs about three hundred PowerEdge servers in "
-                "role-based clusters. Firmware is updated when someone "
-                "remembers, on whichever servers that person happens to "
-                "look after. Nobody can answer, without a day's work, how "
-                "many servers run a BIOS older than a given security fix. "
-                "The cost is not the updating. It is not knowing."
+            L(
+                standard=(
+                    "The team runs about three hundred PowerEdge servers in "
+                    "role-based clusters. Firmware is updated when someone "
+                    "remembers, on whichever servers that person happens to "
+                    "look after. Nobody can answer, without a day's work, how "
+                    "many servers run a BIOS older than a given security fix. "
+                    "The cost is not the updating. It is not knowing."
+                ),
+                novice=(
+                    "A small team looks after about three hundred Dell "
+                    "servers, arranged in clusters by the job they do. "
+                    "Firmware, the software built into a server's parts, gets "
+                    "updated when someone remembers, on whichever servers that "
+                    "person looks after. Suppose a security fix comes out for "
+                    "the BIOS, the firmware that starts a server. Nobody can "
+                    "say how many servers still run an older BIOS without a "
+                    "day of checking. The updating is not the expensive part. "
+                    "Not knowing is."
+                ),
+                expert=(
+                    "About 300 PowerEdge servers in role-based clusters, "
+                    "updated ad hoc per owner. No one can count the servers "
+                    "below a given BIOS fix without a day's work. The cost is "
+                    "not knowing."
+                ),
             ),
-            (
-                "With OpenManage Enterprise the servers are discovered "
-                "once and grouped by role. Each quarter the team builds a "
-                "repository of the versions it has tested, points a "
-                "baseline at it, and reads one compliance report. Updates "
-                "are staged during the day, which costs nothing, and "
-                "applied at reboots taken in the monthly window, one "
-                "member of each cluster at a time. This is the trace on "
-                "this twin's first page, repeated across more groups."
+            L(
+                standard=(
+                    "With OpenManage Enterprise the servers are discovered "
+                    "once and grouped by role. Each quarter the team builds a "
+                    "repository of the versions it has tested, points a "
+                    "baseline at it, and reads one compliance report. Updates "
+                    "are staged during the day, which costs nothing, and "
+                    "applied at reboots taken in the monthly window, one "
+                    "member of each cluster at a time. This is the trace on "
+                    "this twin's first page, repeated across more groups."
+                ),
+                novice=(
+                    "With OpenManage Enterprise the servers are found once and "
+                    "sorted into groups by job. Every three months the team "
+                    "gathers the versions it has tested into its own "
+                    "collection, points a baseline at it, and reads a single "
+                    "report of which servers differ. The updates are delivered "
+                    "during the working day, which disturbs nothing, because "
+                    "they do not take effect until a restart. The restarts "
+                    "happen in the monthly maintenance window, one server of "
+                    "each cluster at a time, so the cluster keeps working. "
+                    "This is the trace on this twin's first page, repeated "
+                    "over more groups."
+                ),
+                expert=(
+                    "Discover once, group by role. Each quarter: rebuild the "
+                    "tested repository, point a baseline at it, read one "
+                    "compliance report. Stage in working hours; reboot in the "
+                    "monthly window, one cluster member at a time. The "
+                    "first-page trace, across more groups."
+                ),
             ),
-            (
-                "What does not change is the downtime per server: every "
-                "drifted host still restarts once. The gain is that the "
-                "restart is planned, that servers already at the baseline "
-                "are left alone, and that the cycle ends with a fresh "
-                "inventory showing zero servers out of baseline, which "
-                "can be handed to an auditor."
+            L(
+                standard=(
+                    "What does not change is the downtime per server: every "
+                    "drifted host still restarts once. The gain is that the "
+                    "restart is planned, that servers already at the baseline "
+                    "are left alone, and that the cycle ends with a fresh "
+                    "inventory showing zero servers out of baseline, which "
+                    "can be handed to an auditor."
+                ),
+                novice=(
+                    "One thing stays the same. Every server that was behind "
+                    "still has to restart once. What improves is everything "
+                    "around the restart. It is planned. Servers that already "
+                    "match the baseline are not touched. And the cycle "
+                    "finishes with a fresh inventory that shows no server out "
+                    "of line, which is a record the team can hand to an "
+                    "auditor."
+                ),
+                expert=(
+                    "Downtime per drifted host is unchanged: one restart. The "
+                    "gain is a planned restart, compliant servers left alone, "
+                    "and a post-window inventory showing zero out of baseline "
+                    "as audit evidence."
+                ),
             ),
         ],
         config=[
@@ -93,33 +152,90 @@ USE_CASES: list[UseCase] = [
             "cannot all restart tonight."
         ),
         narrative=[
-            (
-                "A vulnerability is announced and the fix is a BIOS "
-                "update. The pressure is to push it everywhere at once. "
-                "The risk in doing so is exactly the one Dell's own "
-                "knowledge base records: in January 2026 an online "
-                "catalog carried a component that restarted servers "
-                "although it was marked as needing no reboot, and an "
-                "earlier console release applied components a filter was "
-                "supposed to exclude. Both were fixed. Both were found "
-                "by people who updated first."
+            L(
+                standard=(
+                    "A vulnerability is announced and the fix is a BIOS "
+                    "update. The pressure is to push it everywhere at once. "
+                    "The risk in doing so is exactly the one Dell's own "
+                    "knowledge base records: in January 2026 an online "
+                    "catalog carried a component that restarted servers "
+                    "although it was marked as needing no reboot, and an "
+                    "earlier console release applied components a filter was "
+                    "supposed to exclude. Both were fixed. Both were found "
+                    "by people who updated first."
+                ),
+                novice=(
+                    "A security hole is announced, and the fix is a new BIOS, "
+                    "the firmware that starts a server. Everyone wants it on "
+                    "every server at once. Dell's own knowledge base records "
+                    "why that is risky. In January 2026 one of Dell's online "
+                    "lists of updates carried a component that restarted "
+                    "servers although it was marked as needing no restart. An "
+                    "earlier version of the console installed components that "
+                    "a filter was supposed to leave out. Both problems were "
+                    "fixed. Both were discovered by the people who updated "
+                    "first."
+                ),
+                expert=(
+                    "A BIOS fix for an announced vulnerability, and pressure "
+                    "to push it everywhere. The recorded risks: a January 2026 "
+                    "online catalog component that rebooted servers despite "
+                    "being marked no-reboot, and a console release that "
+                    "ignored a filter. Both fixed, both found by early "
+                    "updaters."
+                ),
             ),
-            (
-                "The team adds the fixed BIOS to its repository, "
-                "re-checks compliance against the existing baseline, and "
-                "sees every server that needs it. A small canary group "
-                "is updated first with an immediate reboot, inside a "
-                "short window, and an inventory confirms the new version "
-                "and that nothing else moved. Only then is the update "
-                "staged on the remaining groups and applied at rolling "
-                "reboots over the following nights."
+            L(
+                standard=(
+                    "The team adds the fixed BIOS to its repository, "
+                    "re-checks compliance against the existing baseline, and "
+                    "sees every server that needs it. A small canary group "
+                    "is updated first with an immediate reboot, inside a "
+                    "short window, and an inventory confirms the new version "
+                    "and that nothing else moved. Only then is the update "
+                    "staged on the remaining groups and applied at rolling "
+                    "reboots over the following nights."
+                ),
+                novice=(
+                    "The team adds the fixed BIOS to its own collection of "
+                    "updates and runs the check again against the baseline it "
+                    "already has. The report lists every server that needs the "
+                    "fix. A small group of servers that nobody will miss for "
+                    "an hour, called a canary group, goes first, with an "
+                    "immediate restart inside a short window. A fresh "
+                    "inventory then confirms two things: the new version is "
+                    "there, and nothing else changed. Only after that is the "
+                    "update delivered to the other groups and installed at "
+                    "restarts spread over the following nights."
+                ),
+                expert=(
+                    "Add the BIOS to the repository, re-check the existing "
+                    "baseline. Canary group first, immediate reboot in a short "
+                    "window, then inventory to confirm the version and that "
+                    "nothing else moved. Then stage the rest and roll the "
+                    "reboots over following nights."
+                ),
             ),
-            (
-                "The canary costs a day. It buys the right to say, "
-                "before the fleet is touched, that the update does what "
-                "the report says it will. The console makes the pattern "
-                "cheap, because the same baseline and the same report "
-                "serve the canary and the fleet."
+            L(
+                standard=(
+                    "The canary costs a day. It buys the right to say, "
+                    "before the fleet is touched, that the update does what "
+                    "the report says it will. The console makes the pattern "
+                    "cheap, because the same baseline and the same report "
+                    "serve the canary and the fleet."
+                ),
+                novice=(
+                    "Going through a canary group first costs about a day. In "
+                    "return the team can say, before the rest of the fleet is "
+                    "touched, that the update does what the report said it "
+                    "would. The console makes this cheap to do, because the "
+                    "canary and the fleet use the same baseline and the same "
+                    "report."
+                ),
+                expert=(
+                    "The canary costs a day and proves the update before the "
+                    "fleet is touched. One baseline and one report serve both."
+                ),
             ),
         ],
         config=[
@@ -167,31 +283,84 @@ USE_CASES: list[UseCase] = [
             "an approved build in both firmware and BIOS settings."
         ),
         narrative=[
-            (
-                "The site is isolated from the internet by policy. "
-                "Servers are expected to match an approved build: "
-                "specific firmware versions and specific settings, such "
-                "as boot mode and which ports are enabled. Today the "
-                "build is a document, and conformance is checked by "
-                "hand before each audit."
+            L(
+                standard=(
+                    "The site is isolated from the internet by policy. "
+                    "Servers are expected to match an approved build: "
+                    "specific firmware versions and specific settings, such "
+                    "as boot mode and which ports are enabled. Today the "
+                    "build is a document, and conformance is checked by "
+                    "hand before each audit."
+                ),
+                novice=(
+                    "This site is kept off the internet as a matter of policy. "
+                    "Every server is supposed to match an approved build. That "
+                    "means particular firmware versions and particular "
+                    "settings, such as how the server starts up and which of "
+                    "its sockets are switched on. At present the approved "
+                    "build is a written document, and people check servers "
+                    "against it by hand before each audit."
+                ),
+                expert=(
+                    "An internet-isolated site with an approved build: "
+                    "firmware versions plus settings such as boot mode and "
+                    "enabled ports. Today the build is a document, checked by "
+                    "hand before audits."
+                ),
             ),
-            (
-                "The firmware half is a custom repository. It is built "
-                "with Dell Repository Manager on a connected machine, "
-                "carried across, placed on an internal share and added "
-                "to the console as a Network Path catalog. The settings "
-                "half is a compliance template captured from a reference "
-                "server that has been set up correctly. Two baselines "
-                "result, one for firmware and one for configuration, "
-                "aimed at the same groups."
+            L(
+                standard=(
+                    "The firmware half is a custom repository. It is built "
+                    "with Dell Repository Manager on a connected machine, "
+                    "carried across, placed on an internal share and added "
+                    "to the console as a Network Path catalog. The settings "
+                    "half is a compliance template captured from a reference "
+                    "server that has been set up correctly. Two baselines "
+                    "result, one for firmware and one for configuration, "
+                    "aimed at the same groups."
+                ),
+                novice=(
+                    "The firmware half is the team's own collection of "
+                    "updates. It is put together with Dell Repository Manager "
+                    "on a machine that does have an internet connection, "
+                    "carried across to the site, placed on a file server "
+                    "inside it and added to the console as a catalog. The "
+                    "settings half is a compliance template, a list of the "
+                    "right settings copied from one server that has been set "
+                    "up correctly. That gives two baselines, one for firmware "
+                    "and one for settings, and both are aimed at the same "
+                    "groups of servers."
+                ),
+                expert=(
+                    "Firmware: a Repository Manager repository built on a "
+                    "connected machine, carried in, added as a Network Path "
+                    "catalog. Settings: a compliance template captured from a "
+                    "reference server. Two baselines on the same groups."
+                ),
             ),
-            (
-                "Both kinds of remediation can be staged to the next "
-                "reboot, so one maintenance window closes both kinds of "
-                "drift. Configuration compliance needs licences on the "
-                "servers, which firmware baselines on the pages this "
-                "twin used do not appear to. The trace on the first page "
-                "covers the firmware half only."
+            L(
+                standard=(
+                    "Both kinds of remediation can be staged to the next "
+                    "reboot, so one maintenance window closes both kinds of "
+                    "drift. Configuration compliance needs licences on the "
+                    "servers, which firmware baselines on the pages this "
+                    "twin used do not appear to. The trace on the first page "
+                    "covers the firmware half only."
+                ),
+                novice=(
+                    "Both kinds of fix can be held until the server's next "
+                    "restart. One maintenance window then puts right both the "
+                    "firmware and the settings. The settings check needs a "
+                    "licence on each server. From the pages this twin used, "
+                    "firmware baselines do not seem to. The trace on the first "
+                    "page shows the firmware half only."
+                ),
+                expert=(
+                    "Both remediations stage to the next reboot: one window "
+                    "closes both drifts. Configuration compliance is licensed "
+                    "per server; firmware baselines do not appear to be, on "
+                    "the pages used. The trace covers firmware only."
+                ),
             ),
         ],
         config=[

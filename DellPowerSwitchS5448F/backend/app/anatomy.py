@@ -27,6 +27,8 @@ frontend.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import FabricAnatomy, FabricRegion, Photo, SourceLink, Stat
 
@@ -40,32 +42,88 @@ PAIR_ILLO = Photo(
     credit="Schematic illustration by this project — not a Dell product image",
 )
 
-_SPINE_DESC = (
-    "A spine switch: the layer above the leaves that joins this rack to "
-    "every other rack. Each leaf has its own routed 400 GbE uplinks to every "
-    "spine, so when one leaf is out the rack still reaches the fabric "
-    "through the other, at half the uplink capacity. The spines are not part "
-    "of the pair and need no special configuration for it; they see two "
-    "ordinary routers. A small fabric can use S5448F-ON switches here as "
-    "well, which Dell's spec sheet lists as an application."
+_SPINE_DESC = L(
+    standard=(
+        "A spine switch: the layer above the leaves that joins this rack to "
+        "every other rack. Each leaf has its own routed 400 GbE uplinks to every "
+        "spine, so when one leaf is out the rack still reaches the fabric "
+        "through the other, at half the uplink capacity. The spines are not part "
+        "of the pair and need no special configuration for it; they see two "
+        "ordinary routers. A small fabric can use S5448F-ON switches here as "
+        "well, which Dell's spec sheet lists as an application."
+    ),
+    novice=(
+        "A spine switch belongs to the layer above the leaf switches. It "
+        "joins this rack to every other rack. Each leaf has its own "
+        "400-gigabit uplinks to every spine. So when one leaf is out of "
+        "action, the rack still reaches the rest of the network through "
+        "the other leaf, with half the uplink capacity. The spines are "
+        "not part of the pair and need no special settings for it. To "
+        "them the two leaves are just two ordinary routers. A small "
+        "network can use S5448F-ON switches as its spines too; Dell's "
+        "spec sheet lists that as a use."
+    ),
+    expert=(
+        "The layer joining racks. Each leaf has its own routed 400 GbE "
+        "uplinks to every spine, so one leaf out leaves half the uplink "
+        "capacity. Spines see two ordinary routers and need no pairing "
+        "configuration. S5448F-ON can serve here too (Dell)."
+    ),
 )
 
-_SERVER_DESC = (
-    "A dual-homed server, standing for one of up to 48 under this pair. It "
-    "has two 100 GbE ports and runs one cable to each leaf. The server knows "
-    "nothing about the pair: it runs an ordinary LACP bond (Link Aggregation "
-    "Control Protocol, IEEE 802.3ad), which is designed for two cables to "
-    "one switch. A VxRail node, a PowerStore appliance port pair or any "
-    "host with a standard bond is cabled this way."
+_SERVER_DESC = L(
+    standard=(
+        "A dual-homed server, standing for one of up to 48 under this pair. It "
+        "has two 100 GbE ports and runs one cable to each leaf. The server knows "
+        "nothing about the pair: it runs an ordinary LACP bond (Link Aggregation "
+        "Control Protocol, IEEE 802.3ad), which is designed for two cables to "
+        "one switch. A VxRail node, a PowerStore appliance port pair or any "
+        "host with a standard bond is cabled this way."
+    ),
+    novice=(
+        "A server with two network connections, standing for one of up to "
+        "48 under this pair of switches. It has two 100-gigabit ports and "
+        "runs one cable to each switch. The server knows nothing about "
+        "there being a pair. It joins its two cables in the ordinary, "
+        "standard way, called an LACP bond (Link Aggregation Control "
+        "Protocol, IEEE 802.3ad). That method was designed for two cables "
+        "going to one switch. A VxRail node, a pair of ports on a "
+        "PowerStore appliance, or any computer with a standard bond is "
+        "cabled like this."
+    ),
+    expert=(
+        "One of up to 48 dual-homed servers: two 100 GbE ports, one cable "
+        "per leaf, an ordinary 802.3ad LACP bond with no knowledge of the "
+        "pair. A VxRail node or a PowerStore port pair is cabled this "
+        "way."
+    ),
 )
 
-_BOND_DESC = (
-    "The server's bond: two physical links presented to the operating "
-    "system as one interface. LACP will only bundle links whose far ends "
-    "report the same system identity, which is why the two leaves must "
-    "answer with one shared MAC address. While both links are up the bond "
-    "carries 200 Gb/s; with one link it carries 100 Gb/s and stays up. The "
-    "bond goes down only if both links do."
+_BOND_DESC = L(
+    standard=(
+        "The server's bond: two physical links presented to the operating "
+        "system as one interface. LACP will only bundle links whose far ends "
+        "report the same system identity, which is why the two leaves must "
+        "answer with one shared MAC address. While both links are up the bond "
+        "carries 200 Gb/s; with one link it carries 100 Gb/s and stays up. The "
+        "bond goes down only if both links do."
+    ),
+    novice=(
+        "The bond is the server's two network cables joined so that its "
+        "operating system sees them as a single connection. The standard "
+        "method for this, LACP, will only join cables whose far ends "
+        "report the same identity. That is why the two switches must "
+        "answer with one shared address. While both cables are working "
+        "the bond carries 200 gigabits a second. With one cable it "
+        "carries 100 gigabits a second and stays up. The bond goes down "
+        "only if both cables do."
+    ),
+    expert=(
+        "Two links presented as one interface. LACP bundles only links "
+        "reporting one system identity, hence the leaves' shared MAC. 200 "
+        "Gb/s with both members, 100 Gb/s with one; down only if both "
+        "are."
+    ),
 )
 
 
@@ -88,21 +146,54 @@ def _leaf(letter: str, x: float) -> FabricRegion:
     return FabricRegion(
         id=f"leaf-{letter}", kind="leaf", label=f"Leaf {letter.upper()} · S5448F-ON",
         x=x, y=20, w=34, h=14,
-        description=(
-            "One PowerSwitch S5448F-ON: 1RU, 48 ports of 100 GbE (SFP56-DD) "
-            "facing the servers and 8 ports of 400 GbE (QSFP56-DD) facing up, "
-            "plus two 10 GbE SFP+ ports. Dell's spec sheet gives a 16 Tb/s "
-            "full-duplex switch fabric, which is exactly every port at full "
-            "rate in both directions: (48 x 100 + 8 x 400) x 2. It has two "
-            "hot-swap power supplies and six fan trays, and boots through "
-            "ONIE into SmartFabric OS10 or Enterprise SONiC. Dell does not "
-            "name the switching chip; the sheet says only that its pipeline "
-            "is programmable in NPL, Broadcom's language. In this twin two "
-            "of the eight 400 GbE ports go to the interconnect and six to "
-            f"the spines (illustrative). Leaf {other} is its identical peer: "
-            "the pair has a primary and a secondary role, but the role "
-            "decides only who speaks for the pair in control protocols, "
-            "never who forwards traffic."
+        description=L(
+            standard=(
+                "One PowerSwitch S5448F-ON: 1RU, 48 ports of 100 GbE (SFP56-DD) "
+                "facing the servers and 8 ports of 400 GbE (QSFP56-DD) facing up, "
+                "plus two 10 GbE SFP+ ports. Dell's spec sheet gives a 16 Tb/s "
+                "full-duplex switch fabric, which is exactly every port at full "
+                "rate in both directions: (48 x 100 + 8 x 400) x 2. It has two "
+                "hot-swap power supplies and six fan trays, and boots through "
+                "ONIE into SmartFabric OS10 or Enterprise SONiC. Dell does not "
+                "name the switching chip; the sheet says only that its pipeline "
+                "is programmable in NPL, Broadcom's language. In this twin two "
+                "of the eight 400 GbE ports go to the interconnect and six to "
+                f"the spines (illustrative). Leaf {other} is its identical peer: "
+                "the pair has a primary and a secondary role, but the role "
+                "decides only who speaks for the pair in control protocols, "
+                "never who forwards traffic."
+            ),
+            novice=(
+                "One PowerSwitch S5448F-ON, a network switch one rack unit "
+                "high, the thinnest standard size. It has 48 ports at 100 "
+                "gigabits a second facing the servers, 8 ports at 400 gigabits "
+                "a second facing up towards the rest of the network, and two "
+                "10-gigabit ports. Dell's spec sheet says the switch can move "
+                "16 terabits a second. That is exactly every port running at "
+                "full speed in both directions: (48 x 100 + 8 x 400) x 2. It "
+                "has two power supplies and six fan trays that can be swapped "
+                "while it runs. It starts through a small installer called "
+                "ONIE into one of two operating systems, SmartFabric OS10 or "
+                "Enterprise SONiC. Dell does not name the chip that does the "
+                "switching; the sheet says only that its behaviour can be "
+                "programmed in NPL, a language from Broadcom. In this twin, "
+                "two of the eight 400-gigabit ports link the two switches "
+                "together and six go up to the spines, an illustrative split. "
+                f"Leaf {other} is its identical partner. One of the pair is "
+                "called the primary and the other the secondary. That role "
+                "only decides which one speaks for the pair when control "
+                "messages are exchanged. It never decides which one passes "
+                "traffic, because both always do."
+            ),
+            expert=(
+                "S5448F-ON, 1RU: 48 x 100 GbE SFP56-DD down, 8 x 400 GbE "
+                "QSFP56-DD up, 2 x 10 GbE SFP+. 16 Tb/s full duplex is every "
+                "port at line rate both ways. Dual hot-swap PSUs, six fan "
+                "trays, ONIE into OS10 or Enterprise SONiC. Chip unnamed; "
+                "NPL-programmable. Here two 400 GbE ports form the VLTi and "
+                f"six go to the spines (illustrative). Leaf {other} is the "
+                "peer; primary and secondary are control-plane roles only."
+            ),
         ),
     )
 
@@ -201,50 +292,119 @@ ANATOMY = FabricAnatomy(
         FabricRegion(
             id="uplinks", kind="uplink", label="Routed 400 GbE uplinks",
             x=6, y=13, w=88, h=4,
-            description=(
-                "The uplinks from the leaves to the spines. Each leaf has "
-                "eight 400 GbE QSFP56-DD ports. In this twin six per leaf "
-                "run to the spines and two form the interconnect, an "
-                "illustrative split: 2,400 Gb/s of uplink per leaf against "
-                "4,800 Gb/s of server ports, a 2:1 oversubscription. These "
-                "are ordinary routed links. The pairing below them is a "
-                "Layer 2 arrangement for the servers and does not reach "
-                "this far up; when a leaf reloads, the spines simply lose "
-                "a routing neighbour and send everything to the other."
+            description=L(
+                standard=(
+                    "The uplinks from the leaves to the spines. Each leaf has "
+                    "eight 400 GbE QSFP56-DD ports. In this twin six per leaf "
+                    "run to the spines and two form the interconnect, an "
+                    "illustrative split: 2,400 Gb/s of uplink per leaf against "
+                    "4,800 Gb/s of server ports, a 2:1 oversubscription. These "
+                    "are ordinary routed links. The pairing below them is a "
+                    "Layer 2 arrangement for the servers and does not reach "
+                    "this far up; when a leaf reloads, the spines simply lose "
+                    "a routing neighbour and send everything to the other."
+                ),
+                novice=(
+                    "These are the links from the leaf switches up to the spine "
+                    "switches. Each leaf has eight 400-gigabit ports. In this twin, "
+                    "six on each leaf run to the spines and two form the link between "
+                    "the pair; that split is an example. It gives each leaf 2,400 "
+                    "gigabits a second going up, against 4,800 gigabits a second of "
+                    "ports facing the servers. The servers could offer twice what the "
+                    "uplinks carry, a ratio called 2 to 1 oversubscription. These are "
+                    "ordinary routed links. The pairing beneath them is an "
+                    "arrangement made for the servers and does not reach this far up. "
+                    "When a leaf restarts, the spines simply lose one neighbour and "
+                    "send everything to the other leaf."
+                ),
+                expert=(
+                    "Six of eight 400 GbE QSFP56-DD ports per leaf to the spines, two "
+                    "to the interconnect (illustrative): 2,400 Gb/s against 4,800 "
+                    "Gb/s, 2:1. Ordinary routed links; the Layer 2 pairing stops "
+                    "below them, and a reloading leaf is just a lost routing "
+                    "neighbour."
+                ),
             ),
         ),
         _leaf("a", 6),
         FabricRegion(
             id="vlti", kind="interconnect", label="VLTi",
             x=42, y=21, w=16, h=5,
-            description=(
-                "The VLT interconnect (VLTi): the direct links between the "
-                "two leaves, here two 400 GbE ports per leaf (illustrative). "
-                "The leaves use it to keep their MAC and ARP tables "
-                "identical and to carry traffic that arrives at one leaf "
-                "for a server whose link to that leaf is down. Dell's "
-                "guidance is a static port channel on dedicated ports, "
-                "never 1 GbE. In Enterprise SONiC the equivalent is the "
-                "MC-LAG peer link. If the VLTi fails while both leaves are "
-                "alive, the secondary shuts its server-facing ports so the "
-                "two cannot disagree: half the capacity, and still no bond "
-                "down."
+            description=L(
+                standard=(
+                    "The VLT interconnect (VLTi): "
+                    + term("VLTi", "the direct links between the two leaves")
+                    + ", here two 400 GbE ports per leaf (illustrative). "
+                    "The leaves use it to keep their MAC and ARP tables "
+                    "identical and to carry traffic that arrives at one leaf "
+                    "for a server whose link to that leaf is down. Dell's "
+                    "guidance is a static port channel on dedicated ports, "
+                    "never 1 GbE. In Enterprise SONiC the equivalent is the "
+                    "MC-LAG peer link. If the VLTi fails while both leaves are "
+                    "alive, the secondary shuts its server-facing ports so the "
+                    "two cannot disagree: half the capacity, and still no bond "
+                    "down."
+                ),
+                novice=(
+                    "The VLT interconnect, or VLTi, is the direct link between the "
+                    "two switches of the pair. Here it is two 400-gigabit ports on "
+                    "each switch, an illustrative choice. The switches use it for two "
+                    "things. They keep their tables of where every computer is "
+                    "identical. And they pass along data that arrives at one switch "
+                    "for a server whose cable to that switch is down. Dell's guidance "
+                    "is to use dedicated ports joined in a fixed group, and never "
+                    "1-gigabit links. In Dell's SONiC software the same thing is "
+                    "called the MC-LAG peer link. If this link fails while both "
+                    "switches are alive, the secondary switch shuts its server-facing "
+                    "ports so the two cannot disagree. The rack then has half its "
+                    "capacity, and still no bond goes down."
+                ),
+                expert=(
+                    "The direct inter-leaf links, here two 400 GbE ports per leaf "
+                    "(illustrative). Synchronises MAC and ARP tables and carries "
+                    "traffic for servers whose link to the receiving leaf is down. A "
+                    "static port channel on dedicated ports, never 1 GbE; SONiC's "
+                    "MC-LAG peer link. On VLTi failure with both alive, the secondary "
+                    "shuts its server-facing ports."
+                ),
             ),
         ),
         FabricRegion(
             id="heartbeat", kind="backup", label="Heartbeat",
             x=44, y=29, w=12, h=4,
-            description=(
-                "The backup link: a heartbeat between the leaves that does "
-                "not use the VLTi. Dell recommends running it over the "
-                "out-of-band management network, and its default interval "
-                "in OS10 is 30 seconds. It carries no traffic and no table "
-                "state. Its one job is to answer a question the VLTi cannot "
-                "answer about itself: when the VLTi goes quiet, is the "
-                "other leaf dead, or only the link to it? The answer "
-                "decides whether the surviving leaf takes over alone or the "
-                "secondary steps back. Enterprise SONiC's MC-LAG calls its "
-                "counterpart the keepalive session."
+            description=L(
+                standard=(
+                    "The backup link: a heartbeat between the leaves that does "
+                    "not use the VLTi. Dell recommends running it over the "
+                    "out-of-band management network, and its default interval "
+                    "in OS10 is 30 seconds. It carries no traffic and no table "
+                    "state. Its one job is to answer a question the VLTi cannot "
+                    "answer about itself: when the VLTi goes quiet, is the "
+                    "other leaf dead, or only the link to it? The answer "
+                    "decides whether the surviving leaf takes over alone or the "
+                    "secondary steps back. Enterprise SONiC's MC-LAG calls its "
+                    "counterpart the keepalive session."
+                ),
+                novice=(
+                    "The heartbeat is a backup 'are you there' check between the two "
+                    "switches that does not use the VLTi, the direct link between "
+                    "them. Dell recommends running it over the separate network used "
+                    "for managing equipment. In OS10 it checks every 30 seconds "
+                    "unless changed. It carries no user data and none of the "
+                    "switches' tables. It has one job, which is to answer a question "
+                    "the VLTi cannot answer about itself. When the VLTi goes quiet, "
+                    "is the other switch dead, or is it only the link to it? The "
+                    "answer decides whether the surviving switch takes over alone or "
+                    "the secondary steps back. Dell's SONiC software calls its "
+                    "version the keepalive session."
+                ),
+                expert=(
+                    "Liveness check independent of the VLTi, recommended over "
+                    "out-of-band management; 30 s default in OS10. No traffic, no "
+                    "table state. Distinguishes a dead peer from a dead VLTi, which "
+                    "decides takeover versus the secondary stepping back. SONiC: the "
+                    "keepalive session."
+                ),
             ),
         ),
         _leaf("b", 60),
@@ -252,18 +412,41 @@ ANATOMY = FabricAnatomy(
             id="logical-switch", kind="logical",
             label="One logical switch · the LACP partner every server sees",
             x=6, y=37, w=88, h=5,
-            description=(
-                "This is not hardware. It is what the pair looks like from "
-                "below: one LACP partner with one system MAC address (the "
-                "vlt-mac in OS10, the MC-LAG system MAC in SONiC), reached "
-                "over two cables. Because both leaves answer with that one "
-                "identity, a server's standard bond accepts a link to each "
-                "of them as members of the same group. Dell's reference "
-                "architecture notes that the shared MAC is optional and "
-                "that without it the surviving leaf's port channels flap "
-                "when the primary fails, so this twin configures it. The "
-                "band spans both leaves on the map because it is made of "
-                "both, and it stays lit while either one is forwarding."
+            description=L(
+                standard=(
+                    "This is not hardware. It is what the pair looks like from "
+                    "below: one LACP partner with one system MAC address (the "
+                    "vlt-mac in OS10, the MC-LAG system MAC in SONiC), reached "
+                    "over two cables. Because both leaves answer with that one "
+                    "identity, a server's standard bond accepts a link to each "
+                    "of them as members of the same group. Dell's reference "
+                    "architecture notes that the shared MAC is optional and "
+                    "that without it the surviving leaf's port channels flap "
+                    "when the primary fails, so this twin configures it. The "
+                    "band spans both leaves on the map because it is made of "
+                    "both, and it stays lit while either one is forwarding."
+                ),
+                novice=(
+                    "This is not a piece of hardware. It is how the pair of switches "
+                    "looks to a server below: one partner, with one identity, reached "
+                    "over two cables. That identity is a single address, called the "
+                    "vlt-mac in OS10 and the MC-LAG system MAC in SONiC. Because both "
+                    "switches answer with it, a server's ordinary bond accepts a "
+                    "cable to each of them as two parts of the same connection. "
+                    "Dell's reference design notes that the shared address is "
+                    "optional, and that without it the connections on the surviving "
+                    "switch drop and come back when the primary fails. So this twin "
+                    "sets it. The band is drawn across both switches on the map "
+                    "because it is made of both, and it stays lit while either one is "
+                    "passing traffic."
+                ),
+                expert=(
+                    "Not hardware: the single LACP partner and system MAC (vlt-mac in "
+                    "OS10, MC-LAG system MAC in SONiC) the pair presents. The shared "
+                    "MAC is optional per Dell, but without it the survivor's port "
+                    "channels flap on primary failure, so the twin configures it. Lit "
+                    "while either leaf forwards."
+                ),
             ),
         ),
         *[r for i in range(1, 5) for r in _server(i)],

@@ -25,6 +25,8 @@ from twinkit.tour import (
     CameraTarget,
     Tour,
     TourPhoto,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -198,6 +200,35 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
             region_ids=["soc", "connector", "lpcamm2"],
             layer_reveal=_MEMORY_PATH,
             trace_cursor=2,
+            question=TourQuestion(
+                prompt=L(
+                    novice="The upgrade is about to begin. The laptop has a 16 GB memory module and is getting a 64 GB one. Before the new module goes in, what do you think has to come out of the laptop and leave it?",
+                    standard="The swap from 16 GB to 64 GB is about to start. What has to leave the machine for the memory to change?",
+                    expert="16 GB to 64 GB. What leaves the machine?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="The whole main board, along with the processor and graphics chip attached to it, because fast laptop memory is part of the board",
+                        standard="The mainboard, with the processor and graphics chip soldered to it",
+                        expert="The mainboard and everything soldered to it",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="The old memory module and nothing else. One small part is unscrewed and lifted off, and the main board stays where it is",
+                        standard="The old 16 GB module and nothing else: one module, no mainboard",
+                        expert="The 16 GB LPCAMM2: one module, zero mainboards",
+                    )),
+                    TourChoice(text=L(
+                        novice="Nothing at all. The new module is fitted in a spare place next to the old one, and the laptop keeps both",
+                        standard="Nothing: the 64 GB module is added beside the 16 GB one",
+                        expert="Nothing; the new module is additive",
+                    )),
+                ],
+                explanation=L(
+                    novice="The twin asks what has to leave the laptop for the memory to change, and works out the answer from how each part is attached. The answer is one module and no main boards. Everything soldered to the board stays: the processor, the graphics chip and its memory, and the charging circuit. If the memory were soldered down, the same question would give one main board and six parts. The honest half is that the answer is one and not zero. The laptop has a single slot, so the old module has to go, though it comes out undamaged and can be used again.",
+                    standard="The ledger asks what must leave the machine for the memory to change and computes it from how each part is attached: one module, zero mainboards. Solder the memory down and the same question returns one mainboard and six parts. The count is one and not zero because there is a single slot, so the old module is displaced, though intact and reusable.",
+                    expert="Ledger: one module, zero mainboards; soldered, the same question returns one mainboard and six parts. One, not zero: a single slot displaces the old module, intact and reusable.",
+                ),
+            ),
             duration_ms=30_000,
         ),
         TourStep(

@@ -21,6 +21,8 @@ smaller than either processor, and the HPM's stem runs between the supplies.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import NodeAnatomy, NodeRegion, Photo, SourceLink, Stat
 
@@ -180,17 +182,72 @@ ANATOMY = NodeAnatomy(
             id="drive-bay", kind="storage", label="Drive bay",
             x=0, y=0, w=9, h=46,
             description=(
-                "The front drive bay and its backplane. The R770's densest "
-                "option is 40 E3.S NVMe drives (E3.S is a slim solid-state "
-                "form factor from the EDSFF family; StorageReview lists "
-                "614.4 TB at that count), with smaller E3.S builds of 8, 16 "
-                "and 32, and 2.5-inch SAS/SATA builds of 16 or 24. A front "
-                "PERC (PowerEdge RAID Controller) card sits behind the "
-                "backplane in the builds that use one. The backplane takes "
-                "its power over PICPWR, DC-MHS's standard connector for "
-                "peripheral power. In the front-I/O version of the server "
-                "the network cards and management port move to this face, "
-                "and the drive count falls to make room."
+                L(
+                    standard=(
+                        (
+                            "The front drive bay and its backplane. "
+                            "The R770's densest option is 40 E3.S NVMe "
+                            "drives (E3.S is "
+                            + term(
+                                "E3.S",
+                                "a slim solid-state form factor from the "
+                                "EDSFF family",
+                            )
+                            + (
+                                "; StorageReview lists 614.4 TB at that "
+                                "count), with smaller E3.S builds of 8, "
+                                "16 and 32, and 2.5-inch SAS/SATA builds "
+                                "of 16 or 24. A front PERC (PowerEdge "
+                                "RAID Controller) card sits behind the "
+                                "backplane in the builds that use one. "
+                                "The backplane takes its power over "
+                                "PICPWR, "
+                                + term(
+                                    "PICPWR",
+                                    "DC-MHS's standard connector for "
+                                    "peripheral power",
+                                )
+                                + ". In the front-I/O version of the "
+                                "server the network cards and management "
+                                "port move to this face, and the drive "
+                                "count falls to make room."
+                            )
+                        )
+                    ),
+                    novice=(
+                        "The front of the server is where the storage "
+                        "drives slide in. Behind them is the backplane, a "
+                        "board the drives plug into. The fullest version "
+                        "of the R770 holds 40 drives of a slim "
+                        "solid-state type called E3.S, which belongs to a "
+                        "family of drive shapes known as EDSFF. They are "
+                        "NVMe drives, which means they talk to the "
+                        "processors directly over fast PCIe links. The "
+                        "review site StorageReview puts 40 of them at "
+                        "614.4 TB. Smaller versions take 8, 16 or 32 E3.S "
+                        "drives, and others take 16 or 24 of the older "
+                        "2.5-inch SAS or SATA drives. Some versions have "
+                        "a PERC card behind the backplane. PERC is the "
+                        "PowerEdge RAID Controller, a card that groups "
+                        "drives so that one can fail without losing data. "
+                        "The backplane gets its power through PICPWR, the "
+                        "standard plug that DC-MHS defines for powering "
+                        "parts other than the main board. DC-MHS is the "
+                        "set of open standards this server is built to. "
+                        "There is also a front-I/O version of the server. "
+                        "In it the network cards and the management port "
+                        "move to this front face, and some drive bays are "
+                        "given up to make room."
+                    ),
+                    expert=(
+                        "Front bay and backplane: up to 40 E3.S NVMe "
+                        "(614.4 TB per StorageReview), or 8, 16 or 32 "
+                        "E3.S, or 16 or 24 2.5-inch SAS/SATA, with a "
+                        "front PERC where used. Backplane power over "
+                        "PICPWR. Front-I/O builds move NICs and the "
+                        "management port here and lose bays."
+                    ),
+                )
             ),
         ),
         *[
@@ -229,19 +286,73 @@ ANATOMY = NodeAnatomy(
             id="hpm-stem", kind="hpm", label="HPM stem",
             x=50, y=10, w=10, h=26,
             description=(
-                "The rear part of the host processor module (HPM): the stem "
-                "of the T. An HPM is the DC-MHS name for the board that "
-                "carries the processors and memory, the board a conventional "
-                "server calls its motherboard. What it no longer carries is "
-                "the management controller. The stem is where the rest of "
-                "the server plugs in: M-XIO connectors for the risers, the "
-                "sockets for OCP cards and the BOSS module, PICPWR "
-                "connectors for peripheral power, and the DC-SCI edge "
-                "connector for the management card. It also holds the "
-                "board's own sequencing logic and voltage regulators, which "
-                "bring the main rails up when the management card asks. "
-                "DC-MHS defines several HPM sizes; the sources this twin "
-                "read do not say which one Dell's board follows."
+                L(
+                    standard=(
+                        (
+                            "The rear part of the host processor "
+                            "module (HPM): the stem of the T. An HPM "
+                            "is "
+                            + term(
+                                "HPM",
+                                "the DC-MHS name for the board that "
+                                "carries the processors and memory, the "
+                                "board a conventional server calls its "
+                                "motherboard",
+                            )
+                            + ". What it no longer carries is the "
+                            "management controller. The stem is where "
+                            "the rest of the server plugs in: M-XIO "
+                            "connectors for the risers, the sockets "
+                            "for OCP cards and the BOSS module, PICPWR "
+                            "connectors for peripheral power, and the "
+                            "DC-SCI edge connector for the management "
+                            "card. It also holds the board's own "
+                            "sequencing logic and voltage regulators, "
+                            "which bring the main rails up when the "
+                            "management card asks. DC-MHS defines "
+                            "several HPM sizes; the sources this twin "
+                            "read do not say which one Dell's board "
+                            "follows."
+                        )
+                    ),
+                    novice=(
+                        "This is the back part of the server's main "
+                        "board. The board is shaped like a letter T, and "
+                        "this is the upright of the T. In an ordinary "
+                        "server the main board is called the motherboard. "
+                        "In DC-MHS, the set of open standards this server "
+                        "follows, it is called the host processor module, "
+                        "or HPM, and it carries the processors and the "
+                        "memory. One thing a motherboard used to carry is "
+                        "missing from it: the management controller, the "
+                        "small computer that looks after the server, now "
+                        "lives on a card of its own. The stem is where "
+                        "everything else plugs into the board. It has "
+                        "M-XIO connectors for the risers, which are the "
+                        "carriers that hold add-in cards. It has sockets "
+                        "for OCP network cards and for the BOSS module "
+                        "that holds the operating system. It has PICPWR "
+                        "connectors that send power to other parts, and "
+                        "the DC-SCI edge connector that the management "
+                        "card plugs into. The stem also holds the board's "
+                        "own sequencing logic and voltage regulators. "
+                        "These switch on the main power lines inside the "
+                        "server, in the right order, when the management "
+                        "card asks them to. DC-MHS allows several sizes "
+                        "of board. The sources this twin read do not say "
+                        "which size Dell's board is."
+                    ),
+                    expert=(
+                        "The stem of the T-shaped HPM, the DC-MHS board "
+                        "for processors and memory, without the BMC. "
+                        "Attach points: M-XIO for risers, OCP and BOSS "
+                        "sockets, PICPWR, and the DC-SCI edge connector. "
+                        "Holds the sequencing logic and VRs that raise "
+                        "the main rails on the management card's request. "
+                        "Which DC-MHS HPM outline Dell follows is not "
+                        "stated in the sources read."
+                    ),
+                )
             ),
         ),
         NodeRegion(
@@ -256,63 +367,211 @@ ANATOMY = NodeAnatomy(
             id="ocp-nic", kind="network", label="OCP NIC 3.0",
             x=66, y=15.5, w=34, h=5,
             description=(
-                "An OCP NIC 3.0 card: a network adapter in the Open Compute "
-                "Project's standard small form factor, hot-insertable from "
-                "the rear without opening the lid. Dell offers cards from "
-                "1 GbE to 400 GbE, and StorageReview counts up to four OCP "
-                "slots across the rear and the front riser. The OCP card "
-                "was the first standard module most servers adopted; "
-                "DC-MHS extends the same approach to the rest of the "
-                "machine."
+                L(
+                    standard=(
+                        "An OCP NIC 3.0 card: a network adapter in the Open Compute "
+                        "Project's standard small form factor, hot-insertable from "
+                        "the rear without opening the lid. Dell offers cards from "
+                        "1 GbE to 400 GbE, and StorageReview counts up to four OCP "
+                        "slots across the rear and the front riser. The OCP card "
+                        "was the first standard module most servers adopted; "
+                        "DC-MHS extends the same approach to the rest of the "
+                        "machine."
+                    ),
+                    novice=(
+                        "A network card connects the server to the "
+                        "network. This one is built to a standard small "
+                        "size called OCP NIC 3.0, set by the Open Compute "
+                        "Project, a group of companies that publish "
+                        "shared hardware designs. It slides in from the "
+                        "back of the server without anyone taking the lid "
+                        "off. Dell offers these cards at speeds from 1 "
+                        "GbE up to 400 GbE, and StorageReview counts up "
+                        "to four OCP slots between the back of the server "
+                        "and the front riser. The OCP card was the first "
+                        "standard, swappable part that most servers took "
+                        "up. DC-MHS takes the same idea and applies it to "
+                        "the rest of the machine."
+                    ),
+                    expert=(
+                        "OCP NIC 3.0, hot-insertable from the rear with "
+                        "the lid on. 1 GbE to 400 GbE; up to four OCP "
+                        "slots across rear and front riser "
+                        "(StorageReview). The first standard module most "
+                        "servers adopted; DC-MHS extends the approach."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="boss", kind="boot", label="BOSS-N1 DC-MHS",
             x=66, y=21.5, w=34, h=3.5,
             description=(
-                "The BOSS-N1 (Boot Optimized Storage Solution): two M.2 NVMe "
-                "drives in a hardware mirror that hold the operating system, "
-                "so every front bay is free for data. In the R760 it was a "
-                "cabled module. Here it is a DC-MHS card that plugs "
-                "straight into the board, between the two rear OCP slots "
-                "(ITPro), and StorageReview notes the newer drives carry "
-                "heatsinks."
+                L(
+                    standard=(
+                        "The BOSS-N1 (Boot Optimized Storage Solution): two M.2 NVMe "
+                        "drives in a hardware mirror that hold the operating system, "
+                        "so every front bay is free for data. In the R760 it was a "
+                        "cabled module. Here it is a DC-MHS card that plugs "
+                        "straight into the board, between the two rear OCP slots "
+                        "(ITPro), and StorageReview notes the newer drives carry "
+                        "heatsinks."
+                    ),
+                    novice=(
+                        "BOSS-N1 stands for Boot Optimized Storage "
+                        "Solution. It is a small module holding two M.2 "
+                        "NVMe drives, which are solid-state drives about "
+                        "the size of a stick of gum. The two are kept as "
+                        "exact copies of each other, called a mirror, by "
+                        "hardware on the module, so if one fails the "
+                        "other carries on. The operating system lives "
+                        "here. That leaves every drive bay on the front "
+                        "free for data. In the older R760 this module was "
+                        "joined to the board by a cable. Here it is a "
+                        "DC-MHS card that plugs straight into the board, "
+                        "between the two OCP slots at the back, as "
+                        "ITPro's review describes. StorageReview notes "
+                        "that the newer drives carry heatsinks, the metal "
+                        "fins that help them shed heat."
+                    ),
+                    expert=(
+                        "BOSS-N1: two M.2 NVMe drives in a hardware "
+                        "mirror for the OS, freeing every front bay. A "
+                        "direct-plug DC-MHS card between the rear OCP "
+                        "slots (ITPro) where the R760's was cabled; the "
+                        "newer drives carry heatsinks (StorageReview)."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="dc-sci", kind="connector", label="DC-SCI",
             x=61, y=26, w=4, h=5,
             description=(
-                "The DC-SCI (Datacenter-ready Secure Control Interface): "
-                "the edge connector between the management card and the "
-                "host processor module, and the joint this twin is about. "
-                "Its pinout is an Open Compute Project specification, not a "
-                "Dell drawing. Across it run standby power to the card, the "
-                "low-speed management buses, the flash and serial links to "
-                "the host, and LTPI, a tunnel that carries many slow "
-                "signals over a few fast pairs. Because the interface is "
-                "fixed, the board on one side and the card on the other "
-                "can be revised separately."
+                L(
+                    standard=(
+                        (
+                            "The DC-SCI (Datacenter-ready Secure "
+                            "Control Interface): the edge connector "
+                            "between the management card and the host "
+                            "processor module, and the joint this twin "
+                            "is about. Its pinout is an Open Compute "
+                            "Project specification, not a Dell "
+                            "drawing. Across it run standby power to "
+                            "the card, the low-speed management buses, "
+                            "the flash and serial links to the host, "
+                            "and LTPI, "
+                            + term(
+                                "LTPI",
+                                "a tunnel that carries many slow signals "
+                                "over a few fast pairs",
+                            )
+                            + ". Because the interface is fixed, the "
+                            "board on one side and the card on the "
+                            "other can be revised separately."
+                        )
+                    ),
+                    novice=(
+                        "DC-SCI stands for Datacenter-ready Secure "
+                        "Control Interface. It is the connector along the "
+                        "edge of the management card, where that card "
+                        "plugs into the main board. This joint is what "
+                        "the whole twin is about. Which signal goes on "
+                        "which pin is laid down in a specification from "
+                        "the Open Compute Project, not in a private Dell "
+                        "drawing. Several things cross the connector. "
+                        "There is standby power, the small supply that "
+                        "keeps the management card running while the rest "
+                        "of the server is off. There are the slow buses "
+                        "the card uses to read sensors and control parts. "
+                        "There are the links to the server's firmware "
+                        "chips and its serial console. And there is LTPI, "
+                        "a tunnel that packs many slow signals onto a few "
+                        "fast pairs of wires. Because the connector is "
+                        "fixed by a standard, the board on one side and "
+                        "the card on the other can each be redesigned "
+                        "without changing the other."
+                    ),
+                    expert=(
+                        "DC-SCI: the OCP-specified edge connector between "
+                        "the DC-SCM and the HPM, the joint this twin is "
+                        "about. Carries standby power, low-speed "
+                        "management buses, flash and serial links to the "
+                        "host, and LTPI. A fixed interface lets board and "
+                        "card be revised separately."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="dc-scm", kind="scm", label="DC-SCM · iDRAC10",
             x=66, y=26, w=34, h=5,
             description=(
-                "The DC-SCM (Datacenter-ready Secure Control Module): a "
-                "card about the size of an OCP network card that carries "
-                "iDRAC10, the server's BMC (baseboard management "
-                "controller). In ITPro's review unit it occupied the "
-                "right-hand rear OCP position. Dell's support article "
-                "describes iDRAC10 as built on a Nuvoton Arbel chip with "
-                "four 64-bit cores at 1 GHz and 2 GB of memory, running "
-                "software based on OpenBMC with Dell's own additions, with "
-                "a hardware root of trust; the article says the DC-SCM also "
-                "holds the BIOS and control FPGA logic. This is the part "
-                "that wakes first. It runs on standby power whenever the "
-                "server has AC, with the host on or off. The iDRAC twin in "
-                "this repo covers its predecessor, iDRAC9, which was "
-                "soldered to the motherboard."
+                L(
+                    standard=(
+                        (
+                            "The DC-SCM (Datacenter-ready Secure "
+                            "Control Module): "
+                            + term(
+                                "DC-SCM",
+                                "a card about the size of an OCP network "
+                                "card that carries iDRAC10, the server's "
+                                "BMC (baseboard management controller)",
+                            )
+                            + ". In ITPro's review unit it occupied the "
+                            "right-hand rear OCP position. Dell's "
+                            "support article describes iDRAC10 as "
+                            "built on a Nuvoton Arbel chip with four "
+                            "64-bit cores at 1 GHz and 2 GB of memory, "
+                            "running software based on OpenBMC with "
+                            "Dell's own additions, with a hardware "
+                            "root of trust; the article says the "
+                            "DC-SCM also holds the BIOS and control "
+                            "FPGA logic. This is the part that wakes "
+                            "first. It runs on standby power whenever "
+                            "the server has AC, with the host on or "
+                            "off. The iDRAC twin in this repo covers "
+                            "its predecessor, iDRAC9, which was "
+                            "soldered to the motherboard."
+                        )
+                    ),
+                    novice=(
+                        "DC-SCM stands for Datacenter-ready Secure "
+                        "Control Module. It is a card about the size of "
+                        "an OCP network card, and it carries iDRAC10. "
+                        "iDRAC10 is the server's BMC, or baseboard "
+                        "management controller: a small computer inside "
+                        "the server that watches its health and can "
+                        "switch it on and off from far away. In the "
+                        "server ITPro reviewed, the card sat in the "
+                        "right-hand OCP position at the back. Dell's "
+                        "support article says iDRAC10 is built on a chip "
+                        "called Nuvoton Arbel, with four 64-bit cores "
+                        "running at 1 GHz and 2 GB of memory. Its "
+                        "software is based on OpenBMC, an open-source "
+                        "project, with Dell's own additions. It has a "
+                        "hardware root of trust, a key fixed in the chip "
+                        "that all firmware is checked against. The "
+                        "article also says this card holds the BIOS, the "
+                        "server's start-up firmware, and control FPGA "
+                        "logic. This is the part of the server that wakes "
+                        "first. It runs on standby power whenever the "
+                        "server is plugged in, whether the server itself "
+                        "is on or off. The iDRAC twin in this repo covers "
+                        "the version before it, iDRAC9, which was "
+                        "soldered onto the motherboard."
+                    ),
+                    expert=(
+                        "DC-SCM: an OCP-NIC-sized card carrying iDRAC10, "
+                        "in the right-hand rear OCP position on ITPro's "
+                        "unit. Per Dell: Nuvoton Arbel, four 64-bit cores "
+                        "at 1 GHz, 2 GB, OpenBMC-based with Dell "
+                        "additions, hardware root of trust, plus the BIOS "
+                        "and control FPGA logic. Wakes first, on standby "
+                        "power whenever AC is present. The iDRAC twin "
+                        "covers the soldered-down iDRAC9."
+                    ),
+                )
             ),
         ),
         NodeRegion(

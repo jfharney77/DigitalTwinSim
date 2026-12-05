@@ -7,6 +7,7 @@ customers."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -19,36 +20,94 @@ USE_CASES: list[UseCase] = [
             "and the business treats that acknowledgement as final."
         ),
         narrative=[
-            (
-                "A database makes a transaction durable by writing a log "
-                "record and waiting for the storage to say the write is "
-                "complete. Only then does it tell the client the "
-                "transaction committed. Those log writes are small and "
-                "there are a great many of them, so the time each one "
-                "takes sets the commit rate. On a parity RAID level, "
-                "write-through puts two reads and two writes on the "
-                "drives in front of every commit. Write-back puts one "
-                "copy into the controller's cache there instead."
+            L(
+                standard=(
+                    "A database makes a transaction durable by writing a log "
+                    "record and waiting for the storage to say the write is "
+                    "complete. Only then does it tell the client the "
+                    "transaction committed. Those log writes are small and "
+                    "there are a great many of them, so the time each one "
+                    "takes sets the commit rate. On a parity RAID level, "
+                    "write-through puts two reads and two writes on the "
+                    "drives in front of every commit. Write-back puts one "
+                    "copy into the controller's cache there instead."
+                ),
+                novice=(
+                    "A database is a program that keeps records, such as orders or "
+                    "payments. When it finishes a transaction it writes a short note "
+                    "to its log and waits for the storage to say the note is saved. "
+                    "Only then does it tell the customer the transaction went "
+                    "through. Those notes are small and there are a huge number of "
+                    "them, so the time each one takes decides how many transactions "
+                    "the database can finish in a second. RAID 5 guards against a "
+                    "failed drive by keeping extra check data called parity. In the "
+                    "slow, safe mode (write-through) that puts two reads and two "
+                    "writes on the drives in front of every transaction. In the fast "
+                    "mode (write-back) the wait is one copy into the controller's "
+                    "memory."
+                ),
+                expert=(
+                    "Durability is a log write plus the storage's acknowledgement, so "
+                    "small-write latency sets the commit rate. On parity RAID, "
+                    "write-through puts two reads and two writes ahead of every "
+                    "commit; write-back puts one cache copy there."
+                ),
             ),
-            (
-                "The database has no way to check what 'complete' meant. "
-                "It trusts the acknowledgement, and so does everyone "
-                "downstream of it. That is the case the energy pack "
-                "exists for, and it is the trace this twin plays: 20,480 "
-                "acknowledged writes are in cache when the power fails, "
-                "and all of them are on the drives after the restart. "
-                "The 384 writes that were in flight are gone, and the "
-                "database handles those the way it handles any failed "
-                "write: the transactions were never reported as "
-                "committed."
+            L(
+                standard=(
+                    "The database has no way to check what 'complete' meant. "
+                    "It trusts the acknowledgement, and so does everyone "
+                    "downstream of it. That is the case the energy pack "
+                    "exists for, and it is the trace this twin plays: 20,480 "
+                    "acknowledged writes are in cache when the power fails, "
+                    "and all of them are on the drives after the restart. "
+                    "The 384 writes that were in flight are gone, and the "
+                    "database handles those the way it handles any failed "
+                    "write: the transactions were never reported as "
+                    "committed."
+                ),
+                novice=(
+                    "The database cannot check what 'saved' really meant. It takes "
+                    "the controller's word for it, and so does everyone who relies on "
+                    "the database. The energy pack exists for exactly this case, and "
+                    "it is the story this twin plays. When the power fails, 20,480 "
+                    "writes that the controller had already called saved are still "
+                    "only in its memory. After the restart, every one of them is on "
+                    "the drives. Another 384 writes were still on their way and had "
+                    "not been called saved. Those are gone, and the database treats "
+                    "them like any write that failed: it never told anyone those "
+                    "transactions had gone through."
+                ),
+                expert=(
+                    "The database trusts the acknowledgement blindly. The trace: "
+                    "20,480 acknowledged writes in cache at the cut, all on the "
+                    "drives after restart. The 384 in flight are lost and handled as "
+                    "failed writes, never reported committed."
+                ),
             ),
-            (
-                "What to watch in production is the first few minutes "
-                "after a cold start, and any alert that the write policy "
-                "has changed to write-through. Nothing is at risk in "
-                "that state. Commit latency is simply higher until the "
-                "supercapacitor is back above its threshold, which Dell "
-                "puts at minutes."
+            L(
+                standard=(
+                    "What to watch in production is the first few minutes "
+                    "after a cold start, and any alert that the write policy "
+                    "has changed to write-through. Nothing is at risk in "
+                    "that state. Commit latency is simply higher until the "
+                    "supercapacitor is back above its threshold, which Dell "
+                    "puts at minutes."
+                ),
+                novice=(
+                    "In day-to-day running there are two things to watch. One is the "
+                    "first few minutes after the server starts from cold. The other "
+                    "is any warning that the write policy has changed to "
+                    "write-through, the slow and safe mode. No data is in danger in "
+                    "that state. Each transaction just takes longer until the "
+                    "supercapacitor, the controller's energy store, is charged past "
+                    "its required level again. Dell says that takes minutes."
+                ),
+                expert=(
+                    "Watch the minutes after a cold start and any write-through "
+                    "policy alert. Nothing is at risk; commit latency is higher until "
+                    "the supercapacitor is above threshold, minutes per Dell."
+                ),
             ),
         ],
         config=[
@@ -81,32 +140,83 @@ USE_CASES: list[UseCase] = [
             "until someone replaces a part."
         ),
         narrative=[
-            (
-                "The controller measures its own energy pack after every "
-                "cold boot and every 24 hours. One night the measurement "
-                "comes back poor and the pack is declared failed. Dell's "
-                "guide says what happens next: all virtual disks in "
-                "write-back mode transition to write-through, and they "
-                "transition back after the pack is replaced. iDRAC "
-                "raises the alerts."
+            L(
+                standard=(
+                    "The controller measures its own energy pack after every "
+                    "cold boot and every 24 hours. One night the measurement "
+                    "comes back poor and the pack is declared failed. Dell's "
+                    "guide says what happens next: all virtual disks in "
+                    "write-back mode transition to write-through, and they "
+                    "transition back after the pack is replaced. iDRAC "
+                    "raises the alerts."
+                ),
+                novice=(
+                    "The controller tests its own energy pack after every start from "
+                    "cold and every 24 hours. One night the test comes back poor, and "
+                    "the pack is declared failed. Dell's guide says what happens "
+                    "next. Every group of drives that was in the fast mode, "
+                    "write-back, moves to the slow and safe mode, write-through. They "
+                    "move back once the pack is replaced. iDRAC, the server's "
+                    "built-in management computer, raises the warnings."
+                ),
+                expert=(
+                    "The learn cycle (every cold boot, every 24 hours) returns poor "
+                    "health and the pack is declared failed. Per Dell, write-back "
+                    "virtual disks go to write-through and revert on replacement. "
+                    "iDRAC alerts."
+                ),
             ),
-            (
-                "This is the system working as designed, and it is the "
-                "honest cost of the idea. The controller will no longer "
-                "say 'done' before the drives have the data, because it "
-                "could no longer make that true through a power cut. "
-                "The twin's contrast table has this row: the same "
-                "writes, the same cut, no pack, nothing lost, and every "
-                "acknowledgement eight times slower by the twin's "
-                "illustrative figures."
+            L(
+                standard=(
+                    "This is the system working as designed, and it is the "
+                    "honest cost of the idea. The controller will no longer "
+                    "say 'done' before the drives have the data, because it "
+                    "could no longer make that true through a power cut. "
+                    "The twin's contrast table has this row: the same "
+                    "writes, the same cut, no pack, nothing lost, and every "
+                    "acknowledgement eight times slower by the twin's "
+                    "illustrative figures."
+                ),
+                novice=(
+                    "Nothing has gone wrong here. The system is doing what it was "
+                    "built to do, and this is the fair price of the whole idea. The "
+                    "controller will no longer say 'saved' before the drives have the "
+                    "data, because without a working pack it could not keep that "
+                    "promise through a power cut. The twin's comparison table has a "
+                    "row for this: the same writes, the same power cut, no pack, "
+                    "nothing lost. Every 'saved' answer is eight times slower by the "
+                    "twin's illustrative figures."
+                ),
+                expert=(
+                    "Working as designed: no early ack without the means to honour it "
+                    "through a cut. Contrast table row: same writes, same cut, no "
+                    "pack, nothing lost, each ack eight times slower (illustrative)."
+                ),
             ),
-            (
-                "The temptation is the third row. Force write-back is "
-                "one setting away and restores the performance at once. "
-                "Dell's guide permits it and cautions that a power "
-                "backup system is recommended. In the twin, that row "
-                "loses 20,480 acknowledged writes in the same cut. The "
-                "better answer is the part."
+            L(
+                standard=(
+                    "The temptation is the third row. Force write-back is "
+                    "one setting away and restores the performance at once. "
+                    "Dell's guide permits it and cautions that a power "
+                    "backup system is recommended. In the twin, that row "
+                    "loses 20,480 acknowledged writes in the same cut. The "
+                    "better answer is the part."
+                ),
+                novice=(
+                    "The temptation is the third row of that table. A setting called "
+                    "force write-back is one click away and brings the speed back at "
+                    "once. It tells the controller to give the early 'saved' answer "
+                    "with no working pack behind it. Dell's guide allows it and warns "
+                    "that a backup power system is recommended. In the twin, that row "
+                    "loses 20,480 writes the server had been told were safe, in the "
+                    "same power cut. The better answer is to replace the part."
+                ),
+                expert=(
+                    "Force write-back restores performance in one setting; Dell "
+                    "permits it and recommends a power backup system. In the twin "
+                    "that row loses 20,480 acknowledged writes in the same cut. "
+                    "Replace the pack."
+                ),
             ),
         ],
         config=[
@@ -137,29 +247,77 @@ USE_CASES: list[UseCase] = [
             "there."
         ),
         narrative=[
-            (
-                "A storm takes out the feed to a small site. The "
-                "uninterruptible supply carries the server for some "
-                "minutes and then gives out mid-workload. The crew "
-                "cannot reach the site for a week."
+            L(
+                standard=(
+                    "A storm takes out the feed to a small site. The "
+                    "uninterruptible supply carries the server for some "
+                    "minutes and then gives out mid-workload. The crew "
+                    "cannot reach the site for a week."
+                ),
+                novice=(
+                    "A storm cuts the electricity to a small site. The UPS, a battery "
+                    "unit that keeps equipment running when the mains fails, carries "
+                    "the server for some minutes and then runs out while the server "
+                    "is still busy. The repair crew cannot get to the site for a "
+                    "week."
+                ),
+                expert=(
+                    "A storm drops the feed; the UPS lasts minutes and gives out "
+                    "mid-workload. No site access for a week."
+                ),
             ),
-            (
-                "With the older battery-backed cache, the length of the "
-                "outage was the question: the battery kept the cache "
-                "memory alive, and when the battery ran down the data "
-                "went with it. With a flash-backed cache the question "
-                "does not arise. The supercapacitor's work was over "
-                "within seconds of the cut, and Dell's guide says the "
-                "data in flash remains stored indefinitely. The trace "
-                "uses three days in the dark; nothing in the engine "
-                "depends on that number, and a test pins that the pack "
-                "is at zero while the flash still holds every write."
+            L(
+                standard=(
+                    "With the older battery-backed cache, the length of the "
+                    "outage was the question: the battery kept the cache "
+                    "memory alive, and when the battery ran down the data "
+                    "went with it. With a flash-backed cache the question "
+                    "does not arise. The supercapacitor's work was over "
+                    "within seconds of the cut, and Dell's guide says the "
+                    "data in flash remains stored indefinitely. The trace "
+                    "uses three days in the dark; nothing in the engine "
+                    "depends on that number, and a test pins that the pack "
+                    "is at zero while the flash still holds every write."
+                ),
+                novice=(
+                    "The older design used a battery to keep the controller's memory "
+                    "switched on. With that design, the length of the power cut was "
+                    "the whole question: when the battery ran down, the data went "
+                    "with it. With flash, a memory that keeps its contents with no "
+                    "power, the question never comes up. The supercapacitor finished "
+                    "its work within seconds of the cut, and Dell's guide says data "
+                    "in flash stays stored indefinitely. The twin's story uses three "
+                    "days without power. Nothing in the engine depends on that "
+                    "number, and a test checks that the pack is at zero while the "
+                    "flash still holds every write."
+                ),
+                expert=(
+                    "A battery-backed cache held data only as long as the battery. "
+                    "With flash backing the outage length is irrelevant: the "
+                    "supercapacitor is done in seconds and Dell says flash retains "
+                    "indefinitely. The trace uses three days; a test pins pack at "
+                    "zero with every write still in flash."
+                ),
             ),
-            (
-                "When power returns the server boots, the preserved "
-                "writes are flushed, and for a few minutes the "
-                "controller runs in write-through while the "
-                "supercapacitor recharges. Then it is as it was."
+            L(
+                standard=(
+                    "When power returns the server boots, the preserved "
+                    "writes are flushed, and for a few minutes the "
+                    "controller runs in write-through while the "
+                    "supercapacitor recharges. Then it is as it was."
+                ),
+                novice=(
+                    "When the electricity comes back, the server starts up and the "
+                    "rescued writes are sent on to the drives. For a few minutes the "
+                    "controller runs in the slow, safe mode, write-through, while the "
+                    "supercapacitor charges up again. After that everything is as it "
+                    "was before the storm."
+                ),
+                expert=(
+                    "On restore the server boots, preserved cache is flushed, and the "
+                    "controller runs write-through for the minutes the supercapacitor "
+                    "takes to recharge."
+                ),
             ),
         ],
         config=[

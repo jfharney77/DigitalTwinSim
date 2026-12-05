@@ -275,6 +275,72 @@ class ScenarioPowerPathResponse(PowerPathResponse):
     trace: list[RectifierTripState]  # type: ignore[assignment]
 
 
+# --- the lab inputs (future_enhancements/27) ---------------------------------
+
+
+class Scenario(CamelModel):
+    """What a learner sets: the distribution voltage, the four stage
+    efficiencies (parts per thousand) and the power entering the rack busbar.
+
+    The defaults are the energisation trace's own values, so ``Scenario()``
+    is the path ``GET /api/powerpath`` plays. Every efficiency is
+    illustrative, as on the default path. The voltage tops out at the
+    announced architecture's 800 V.
+    """
+
+    bus_volts: int = Field(800, ge=48, le=800)
+    busbar_watts: int = Field(1_000_000, ge=0, le=1_000_000)
+    rectifier_permille: int = Field(985, ge=950, le=995)
+    busway_permille: int = Field(995, ge=980, le=999)
+    dcdc_permille: int = Field(975, ge=950, le=990)
+    vrm_permille: int = Field(920, ge=880, le=950)
+
+
+class RunState(PowerPathState):
+    """One step of a learner's run: the same fields as the default trace."""
+
+
+class RunSummary(CamelModel):
+    """The run's steady state, read off its ledger. The labs grade these
+    and the trace's last step, nothing else."""
+
+    bus_volts: int
+    busbar_watts: int
+    grid_watts: int
+    delivered_watts: int
+    loss_watts: int
+    busbar_loss_watts: int
+    # grid minus delivered minus every stage's loss. It exists to be 0.
+    ledger_gap_watts: int
+    busbar_amps: float
+    conductor_mm2: float
+    busbar_copper_kg: float
+    end_to_end_percent: float
+    # Parts per thousand added to stage efficiencies above the default
+    # path's: all four stages, the two before the busbar, the two after.
+    points_spent: int
+    upstream_points: int
+    downstream_points: int
+
+
+class RunResponse(PowerPathResponse):
+    """``POST /api/powerpath``: a learner's scenario through the same
+    ledger, in the same shape as the default trace."""
+
+    trace: list[RunState]  # type: ignore[assignment]
+    inputs: Scenario
+    summary: RunSummary
+
+
+class Explain(CamelModel):
+    """One equation the labs test, with the prose that explains it."""
+
+    id: str
+    title: str
+    equation: str
+    explanation: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

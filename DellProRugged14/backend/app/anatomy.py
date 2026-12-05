@@ -18,6 +18,7 @@ beneath it, drawn and never used in this trace.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
 from .leveling import L
 from .models import BoardRegion, LaptopAnatomy, SourceLink, Stat
 
@@ -129,76 +130,197 @@ ANATOMY = LaptopAnatomy(
             id="panel", kind="display", label="Panel · 400 or 1,100 nits",
             x=4, y=4, w=92, h=6,
             description=(
-                "The 14-inch screen, drawn as a strip because it lives in "
-                "the lid. On the RB14250 it is a 1920 x 1080 panel at 400 "
-                "nits, or 1,100 nits with touch; on the 2026 refresh it is "
-                "a 16:10 1920 x 1200 panel at 400 nits, or 1,100 nits with "
-                "or without touch (the touch layer works with gloves and "
-                "when wet). A nit is a unit of brightness; an office laptop "
-                "is around 300 to 400. Brightness costs power roughly in "
-                "proportion, so the 1,100-nit setting is the largest single "
-                "reason a pack empties sooner outdoors. The panel watts in "
-                "this twin are illustrative."
+                L(
+                    standard=(
+                        (
+                            "The 14-inch screen, drawn as a strip because it lives in the "
+                            "lid. On the RB14250 it is a 1920 x 1080 panel at 400 nits, "
+                            "or 1,100 nits with touch; on the 2026 refresh it is a 16:10 "
+                            "1920 x 1200 panel at 400 nits, or 1,100 nits with or without "
+                            "touch (the touch layer works with gloves and when wet). A "
+                            "nit is "
+                            + term("nit", "a unit of brightness")
+                            + "; an office laptop is around 300 to 400. Brightness costs "
+                            "power roughly in proportion, so the 1,100-nit setting is the "
+                            "largest single reason a pack empties sooner outdoors. The "
+                            "panel watts in this twin are illustrative."
+                        )
+                    ),
+                    expert=(
+                        "The 14-inch panel, drawn as a strip because it is in the lid. "
+                        "RB14250: 1920 x 1080 at 400 nits, or 1,100 nits with touch. "
+                        "2026 refresh: 16:10 1920 x 1200 at 400 nits, or 1,100 nits "
+                        "with or without glove- and wet-capable touch. Power scales "
+                        "roughly with brightness, so 1,100 nits is the largest single "
+                        "reason a pack empties sooner outdoors. Panel watts are "
+                        "illustrative."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="soc", kind="cpu", label="Core Ultra processor",
             x=4, y=13, w=18, h=12,
             description=(
-                "The processor. RB14250: Intel Core Ultra 5 125U or 135U, "
-                "or Core Ultra 7 165U (Series 1, 15 W base power). 2026 "
-                "refresh: Core Ultra 5 335 or 336H, or Core Ultra 7 366H "
-                "(Series 3), with an optional NVIDIA RTX Pro 500 graphics "
-                "chip alongside the 366H. For this twin the processor is "
-                "one load among several on the bus. It does not know or "
-                "care which bay its power comes from."
+                L(
+                    standard=(
+                        "The processor. RB14250: Intel Core Ultra 5 125U or 135U, "
+                        "or Core Ultra 7 165U (Series 1, 15 W base power). 2026 "
+                        "refresh: Core Ultra 5 335 or 336H, or Core Ultra 7 366H "
+                        "(Series 3), with an optional NVIDIA RTX Pro 500 graphics "
+                        "chip alongside the 366H. For this twin the processor is "
+                        "one load among several on the bus. It does not know or "
+                        "care which bay its power comes from."
+                    ),
+                    novice=(
+                        "This is the processor, the chip that does the laptop's "
+                        "computing. The RB14250 has an Intel Core Ultra 5 125U or 135U, "
+                        "or a Core Ultra 7 165U. Intel calls that generation Series 1, "
+                        "and these chips have a base power of 15 watts. The 2026 "
+                        "machine has a Core Ultra 5 335 or 336H, or a Core Ultra 7 "
+                        "366H, from the generation called Series 3. With the 366H you "
+                        "can also have an NVIDIA RTX Pro 500, a separate chip for "
+                        "graphics. In this twin the processor is simply one of several "
+                        "things drawing electricity from the laptop's shared power "
+                        "line. It neither knows nor cares which battery bay that "
+                        "electricity comes from."
+                    ),
+                    expert=(
+                        "The processor. RB14250: Core Ultra 5 125U/135U or Core Ultra 7 "
+                        "165U (Series 1, 15 W base). 2026 refresh: Core Ultra 5 "
+                        "335/336H or Core Ultra 7 366H (Series 3), with an optional RTX "
+                        "Pro 500 beside the 366H. Here it is one load on the bus, "
+                        "indifferent to which bay feeds it."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="memory", kind="memory", label="Memory",
             x=24, y=13, w=12, h=12,
             description=(
-                "Serviceable memory on both generations, in different "
-                "forms. The RB14250 uses two DDR5-5600 SODIMM sticks, up to "
-                "64 GB. The 2026 refresh uses LPCAMM2, a flat, screwed-down "
-                "module of low-power memory that can be replaced in the "
-                "field, in 16, 32 or 64 GB at up to 8,533 MT/s. A rugged "
-                "laptop is kept for years, so memory that can be replaced "
-                "matters more here than in a thin consumer machine."
+                L(
+                    standard=(
+                        "Serviceable memory on both generations, in different "
+                        "forms. The RB14250 uses two DDR5-5600 SODIMM sticks, up to "
+                        "64 GB. The 2026 refresh uses LPCAMM2, a flat, screwed-down "
+                        "module of low-power memory that can be replaced in the "
+                        "field, in 16, 32 or 64 GB at up to 8,533 MT/s. A rugged "
+                        "laptop is kept for years, so memory that can be replaced "
+                        "matters more here than in a thin consumer machine."
+                    ),
+                    novice=(
+                        "This is the memory, the laptop's short-term working space. On "
+                        "both machines it can be replaced, though it comes in different "
+                        "forms. The RB14250 uses two memory sticks of a type called "
+                        "DDR5-5600 SODIMM, up to 64 gigabytes. The 2026 machine uses "
+                        "LPCAMM2. That is a flat module of low-power memory, held down "
+                        "by screws, that can be changed without sending the laptop "
+                        "away. It comes in 16, 32 or 64 gigabytes and runs at up to "
+                        "8,533 MT/s, a measure of memory speed. A rugged laptop is kept "
+                        "in service for years. So memory that can be replaced matters "
+                        "more here than in a thin laptop made for home use."
+                    ),
+                    expert=(
+                        "Serviceable memory on both. RB14250: two DDR5-5600 SODIMMs, up "
+                        "to 64 GB. 2026 refresh: LPCAMM2, field-replaceable low-power "
+                        "memory, 16, 32 or 64 GB at up to 8,533 MT/s. A rugged laptop "
+                        "is kept for years, so replaceability matters more here."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="ssd", kind="storage", label="NVMe SSD",
             x=38, y=13, w=10, h=12,
             description=(
-                "The solid-state drive. A sudden power cut in the middle of "
-                "a write is how field data gets corrupted, which is one "
-                "practical reason an uninterrupted power bus matters: the "
-                "drive in this trace never sees the supply drop."
+                L(
+                    standard=(
+                        "The solid-state drive. A sudden power cut in the middle of "
+                        "a write is how field data gets corrupted, which is one "
+                        "practical reason an uninterrupted power bus matters: the "
+                        "drive in this trace never sees the supply drop."
+                    ),
+                    novice=(
+                        "This is the solid-state drive, where the laptop keeps its "
+                        "files. If the power is cut suddenly while the drive is in the "
+                        "middle of saving something, the saved data can be left "
+                        "damaged. That is how information collected out in the field "
+                        "gets spoiled. It is one practical reason why it matters that "
+                        "the laptop's power line is never interrupted. In this trace "
+                        "the drive never sees its power drop."
+                    ),
+                    expert=(
+                        "The SSD. A power cut mid-write is how field data gets "
+                        "corrupted, which is why an uninterrupted bus matters: here the "
+                        "drive never sees the supply drop."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="modem-5g", kind="radio", label="5G modem (optional)",
             x=56, y=13, w=16, h=12,
             description=(
-                "The optional mobile-broadband modem: a Qualcomm Snapdragon "
-                "X62 on the RB14250 (Dell's configurator) and a Snapdragon "
-                "X72 on the 2026 refresh. Transmitting to a distant cell "
-                "tower is one of the more power-hungry things a laptop "
-                "does. In the trace the modem is lit during the outdoor "
-                "stretches, where it and the bright panel double the draw."
+                L(
+                    standard=(
+                        "The optional mobile-broadband modem: a Qualcomm Snapdragon "
+                        "X62 on the RB14250 (Dell's configurator) and a Snapdragon "
+                        "X72 on the 2026 refresh. Transmitting to a distant cell "
+                        "tower is one of the more power-hungry things a laptop "
+                        "does. In the trace the modem is lit during the outdoor "
+                        "stretches, where it and the bright panel double the draw."
+                    ),
+                    novice=(
+                        "This is the modem that connects the laptop to mobile phone "
+                        "networks. It is optional. On the RB14250 it is a Qualcomm "
+                        "Snapdragon X62, according to Dell's ordering page, and on the "
+                        "2026 machine it is a Snapdragon X72. Sending a signal to a "
+                        "mobile phone tower a long way off is one of the things a "
+                        "laptop does that uses the most power. In the trace the modem "
+                        "is lit during the stretches spent outdoors. There, the modem "
+                        "and the bright screen together double the power the laptop "
+                        "uses."
+                    ),
+                    expert=(
+                        "The optional WWAN modem: Snapdragon X62 on the RB14250 (Dell's "
+                        "configurator), X72 on the 2026 refresh. Transmitting to a "
+                        "distant tower is power-hungry. Lit in the outdoor stretches, "
+                        "where it and the bright panel double the draw."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="gnss", kind="radio", label="GNSS (optional)",
             x=74, y=13, w=10, h=12,
             description=(
-                "The optional satellite-positioning receiver. GNSS is the "
-                "general name for GPS and its counterparts. The RB14250 "
-                "offers a dedicated u-blox NEO-M9N card; the 2026 refresh "
-                "offers a discrete receiver that StorageReview identifies "
-                "as an Airoha part. It only listens, so it draws far less "
-                "than the 5G modem."
+                L(
+                    standard=(
+                        "The optional satellite-positioning receiver. GNSS is the "
+                        "general name for GPS and its counterparts. The RB14250 "
+                        "offers a dedicated u-blox NEO-M9N card; the 2026 refresh "
+                        "offers a discrete receiver that StorageReview identifies "
+                        "as an Airoha part. It only listens, so it draws far less "
+                        "than the 5G modem."
+                    ),
+                    novice=(
+                        "This is the receiver that works out where the laptop is from "
+                        "satellite signals. It is optional. GNSS is the general name "
+                        "for GPS and the other systems like it. The RB14250 offers a "
+                        "separate card for this, the u-blox NEO-M9N. The 2026 machine "
+                        "offers a separate receiver too, which StorageReview identifies "
+                        "as a part made by Airoha. A receiver like this only listens "
+                        "for signals and never sends any. So it uses far less power "
+                        "than the 5G modem."
+                    ),
+                    expert=(
+                        "The optional GNSS receiver: a dedicated u-blox NEO-M9N card on "
+                        "the RB14250, a discrete receiver StorageReview identifies as "
+                        "an Airoha part on the 2026 refresh. Receive-only, so far below "
+                        "the 5G modem's draw."
+                    ),
+                )
             ),
         ),
         BoardRegion(
@@ -215,17 +337,46 @@ ANATOMY = LaptopAnatomy(
             id="bus", kind="bus", label="Shared power bus",
             x=4, y=29, w=92, h=4,
             description=(
-                "The system power bus: the one electrical line every load "
-                "draws from. It is drawn spanning both battery bays below "
-                "it and every load above it, and nothing crosses it: no "
-                "load connects to a bay directly. That is what makes a hot "
-                "swap possible. As long as one seated pack is connected to "
-                "the bus, the loads cannot tell that the other bay has "
-                "been emptied. The trace keeps the bus fed on every step, "
-                "and the power-interruptions counter records any step "
-                "where it could not be. The DellXPS14 twin in this repo "
-                "follows one fixed 70 Wh pack through a day; this twin is "
-                "what changes when the pack can be replaced mid-shift."
+                L(
+                    standard=(
+                        "The system power bus: the one electrical line every load "
+                        "draws from. It is drawn spanning both battery bays below "
+                        "it and every load above it, and nothing crosses it: no "
+                        "load connects to a bay directly. That is what makes a hot "
+                        "swap possible. As long as one seated pack is connected to "
+                        "the bus, the loads cannot tell that the other bay has "
+                        "been emptied. The trace keeps the bus fed on every step, "
+                        "and the power-interruptions counter records any step "
+                        "where it could not be. The DellXPS14 twin in this repo "
+                        "follows one fixed 70 Wh pack through a day; this twin is "
+                        "what changes when the pack can be replaced mid-shift."
+                    ),
+                    novice=(
+                        "This is the system power bus. It is the one electrical line "
+                        "that every part of the laptop takes its power from. On the map "
+                        "it stretches across both battery bays below it and every "
+                        "power-using part above it. Nothing crosses it, which means no "
+                        "part is wired straight to a battery bay. That is what makes it "
+                        "possible to change a battery while the laptop is running. As "
+                        "long as one pack in the laptop is connected to the bus, the "
+                        "parts above cannot tell that the other bay has been emptied. "
+                        "The trace keeps the bus supplied on every step, and a counter "
+                        "of power interruptions would record any step where it could "
+                        "not be. The DellXPS14 twin in this collection follows a laptop "
+                        "with one fixed 70 watt-hour battery through a day. This twin "
+                        "shows what changes when the battery can be replaced in the "
+                        "middle of a shift."
+                    ),
+                    expert=(
+                        "The system power bus, spanning both bays below and every load "
+                        "above; no load connects to a bay directly. While one seated "
+                        "pack is on the bus the loads cannot tell the other bay is "
+                        "empty. The bus is fed on every step, and the "
+                        "power-interruptions counter would record otherwise. DellXPS14 "
+                        "follows one fixed 70 Wh pack; this is what changes when the "
+                        "pack is replaceable mid-shift."
+                    ),
+                )
             ),
         ),
         BoardRegion(
@@ -245,30 +396,81 @@ ANATOMY = LaptopAnatomy(
             id="selector", kind="selector", label="EC + power path",
             x=45, y=36, w=10, h=13,
             description=(
-                "The embedded controller (EC), a small always-on "
-                "microcontroller that watches both bays, and the power-path "
-                "switches it uses to connect a bay to the bus. It is drawn "
-                "between the two bays because choosing between them is its "
-                "job. In this twin it feeds the bus from one pack at a "
-                "time and moves the load to the other when the first falls "
-                "to about 10% of its charge, connecting the new pack before "
-                "releasing the old one. That scheme is the twin's reading: "
-                "the sources this twin could open say the packs are hot "
-                "swappable and do not describe the switching."
+                L(
+                    standard=(
+                        "The embedded controller (EC), a small always-on "
+                        "microcontroller that watches both bays, and the power-path "
+                        "switches it uses to connect a bay to the bus. It is drawn "
+                        "between the two bays because choosing between them is its "
+                        "job. In this twin it feeds the bus from one pack at a "
+                        "time and moves the load to the other when the first falls "
+                        "to about 10% of its charge, connecting the new pack before "
+                        "releasing the old one. That scheme is the twin's reading: "
+                        "the sources this twin could open say the packs are hot "
+                        "swappable and do not describe the switching."
+                    ),
+                    novice=(
+                        "This is the embedded controller, or EC. It is a small chip "
+                        "that is always on and keeps watch over both battery bays. With "
+                        "it are the electronic switches it uses to connect a bay to "
+                        "the power bus, the line that feeds the rest of the laptop. It "
+                        "is drawn between the two bays because choosing between them is "
+                        "its job. In this twin it powers the bus from one pack at a "
+                        "time. When that pack falls to about 10% of its charge, it "
+                        "moves the laptop over to the other pack, and it connects the "
+                        "new pack before it lets go of the old one, so the power never "
+                        "drops. That way of working is this twin's own reading. The "
+                        "sources this twin was able to read say the packs can be "
+                        "swapped while the laptop runs. They do not describe how the "
+                        "switching is done."
+                    ),
+                    expert=(
+                        "The EC and its power-path switches, drawn between the bays it "
+                        "chooses between. Here it feeds the bus from one pack at a time "
+                        "and hands over at about 10%, make-before-break. That scheme "
+                        "is the twin's reading: the readable sources confirm hot swap "
+                        "and do not describe the switching."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="dc-in", kind="charger", label="DC in + charger",
             x=45, y=51, w=10, h=9,
             description=(
-                "The power input and the charger that refills the packs "
-                "from an AC adapter, a vehicle dock or USB-C Power "
-                "Delivery. Dell lists ExpressCharge-capable and "
-                "long-life-cycle versions of the pack. It is drawn so the "
-                "map is complete, and it is never lit in this trace: the "
-                "point of the shift is that it runs with no charger at "
-                "all. The plugged-in side of a laptop's power path is the "
-                "subject of the DellAlienware twin."
+                L(
+                    standard=(
+                        "The power input and the charger that refills the packs "
+                        "from an AC adapter, a vehicle dock or USB-C Power "
+                        "Delivery. Dell lists ExpressCharge-capable and "
+                        "long-life-cycle versions of the pack. It is drawn so the "
+                        "map is complete, and it is never lit in this trace: the "
+                        "point of the shift is that it runs with no charger at "
+                        "all. The plugged-in side of a laptop's power path is the "
+                        "subject of the DellAlienware twin."
+                    ),
+                    novice=(
+                        "This is where power comes into the laptop from outside, along "
+                        "with the charger circuit that refills the battery packs. The "
+                        "power can come from a mains adapter, from a dock in a vehicle, "
+                        "or through a USB-C socket using Power Delivery, a standard "
+                        "for charging over USB-C. Dell lists two special versions of "
+                        "the pack: one that can charge faster, called "
+                        "ExpressCharge-capable, and one built to last through more "
+                        "cycles of charging. This part is drawn so that the map is "
+                        "complete, and it never lights up in this trace. The whole "
+                        "point of the working day shown here is that it runs with no "
+                        "charger at all. The DellAlienware twin covers what happens in "
+                        "a laptop's power circuits when it is plugged in."
+                    ),
+                    expert=(
+                        "DC input and the charger, fed by AC adapter, vehicle dock or "
+                        "USB-C Power Delivery. Dell lists ExpressCharge-capable and "
+                        "long-life-cycle packs. Drawn for completeness and never lit: "
+                        "the shift runs with no charger. The plugged-in power path is "
+                        "the DellAlienware twin's subject."
+                    ),
+                )
             ),
         ),
         BoardRegion(

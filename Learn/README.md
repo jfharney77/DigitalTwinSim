@@ -164,6 +164,48 @@ engines' traces rather than from its own aggregates — and the seam table, and
 names the couplings that chain leans on (`c1`…`c4`, `c8`). Those ids and the
 chain id are pinned against `compose/catalog.py` and `compose/presets.py`.
 
+## Progress that survives the browser
+
+The course keeps progress in `localStorage` under `learn-progress-v1` and
+nowhere else. Two pages, linked from the course home, make it portable. There
+are no accounts and no server: the file is the record.
+
+- `progress.html` shows a printable summary, downloads the progress as a small
+  JSON file, and loads such a file back in. Loading adds to what the browser
+  holds and never undoes anything done there; on an empty browser the result
+  is exactly what the file held.
+- `teacher.html` loads several files and shows one row per file and a
+  module-by-module grid. It stores nothing and uploads nothing.
+
+A file carries two fingerprints. `course.hash` is the SHA-256 of the canonical
+JSON of `window.COURSE`, so a summary says which version of the course it was
+earned on. `contentHash` is the SHA-256 of the rest of the file, so a file
+changed after export is reported and is not loaded until the reader asks. It is
+not a signature: there is no key and anyone can recompute it. Both pages say,
+in both registers, that this is a record, not a credential.
+
+A file from another course version loads. Modules the course in front of the
+reader does not have are kept in the stored progress, listed under the summary
+by the title the file carried, and written into the next export.
+
+Lab scores are typed in by the reader from the app's result (an optional field
+on each lab stop), because the course cannot read the app's grade. Dates are
+the day an answer was committed, a module finished and a lab marked passed.
+
+The logic (hash, export, read, merge, summarise) is `progress.js`, a pure
+module with no DOM, storage, network or clock, loaded by both pages and run
+under node by `tests/test_progress.py`. `progress-page.js` draws both pages.
+`e2e/learn_progress.check.mjs` does the round trip in a real browser against
+the repository root or the hosted build:
+
+```
+python3 -m http.server 6172 --directory . --bind 127.0.0.1 &
+SITE_URL=http://127.0.0.1:6172 node e2e/learn_progress.check.mjs
+```
+
+The Learn pages follow the device's light or dark setting, or the theme chosen
+in a twin (`twin-theme`); the dark tokens are at the top of `learn.css`.
+
 ## How it is built
 
 ```

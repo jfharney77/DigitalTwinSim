@@ -28,7 +28,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -213,6 +215,70 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
             layer_reveal=_LID,
             trace_cursor=5,
             duration_ms=28_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer. Every choice is a real stage of the trace.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The fans are roaring and the processors are about to "
+                        "start. A server works through many stages before it is "
+                        "ready to use. Which one do you think it spends the "
+                        "longest on?"
+                    ),
+                    standard=(
+                        "The processors are about to come out of reset. Of the "
+                        "stages still ahead, which one takes the longest?"
+                    ),
+                    expert="Longest stage of the power-on from here?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="Finding and identifying the cards plugged into the server",
+                        standard="Enumerating the PCIe devices",
+                        expert="PCIe enumeration",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="Getting every memory stick ready to be used",
+                        standard="Training the DDR5 memory",
+                        expert="DDR5 training",
+                    )),
+                    TourChoice(text=L(
+                        novice="Starting the disk drives a few at a time",
+                        standard="Starting the storage controller and its drives",
+                        expert="Storage init",
+                    )),
+                    TourChoice(text=L(
+                        novice="Loading the operating system, the main software the server runs",
+                        standard="Loading the operating system",
+                        expert="OS load",
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Before the server can use its memory, each processor "
+                        "has to try timing and voltage settings on every wire of "
+                        "every memory stick until it finds ones that work "
+                        "reliably. Memory this fast cannot have those settings "
+                        "fixed in advance. It is the longest stage of the whole "
+                        "start-up: a fully loaded server can sit here for "
+                        "minutes on its first boot. The results are saved, so "
+                        "later boots go much faster."
+                    ),
+                    standard=(
+                        "Each CPU's memory controller trains every DIMM, "
+                        "sweeping timing and voltage per lane to find settings "
+                        "that hold at 4800 to 5600 MT/s. It is the single "
+                        "longest stage in the trace: a fully loaded machine can "
+                        "sit here for minutes on first boot. The results are "
+                        "cached, so later boots are faster."
+                    ),
+                    expert=(
+                        "Per-lane timing and voltage training of every DIMM at "
+                        "4800-5600 MT/s. Longest stage in the trace; minutes "
+                        "cold on a full fill, cached after."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

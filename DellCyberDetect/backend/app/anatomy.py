@@ -54,20 +54,48 @@ def _snapshot(idx: int, x0: float) -> DetectRegion:
         # has to say so too.
         label=f"{idx} · T-{TOTAL_SNAPSHOTS - idx}",
         x=x0, y=15, w=12, h=12,
-        description=(
-            f"Snapshot {idx} of {TOTAL_SNAPSHOTS}, numbered oldest first; "
-            f"T-{TOTAL_SNAPSHOTS - idx} means {TOTAL_SNAPSHOTS - idx} "
-            "snapshots before the newest, a position and not a number of "
-            "days. It is a point-in-time copy "
-            "of the volume, taken on the ordinary schedule long before "
-            "anyone suspected anything. Every one of these looks equally "
-            "trustworthy from the outside: same naming, same size, same "
-            "metadata, taken by the same job. That uniformity is the "
-            "problem the product exists to solve. Somewhere along this row "
-            "is a boundary between copies that can be restored and copies "
-            "that would reinstate the attack, and nothing visible from "
-            "here tells you where it is. Only opening them and reading "
-            "the contents does."
+        description=L(
+            standard=(
+                f"Snapshot {idx} of {TOTAL_SNAPSHOTS}, numbered oldest first; "
+                f"T-{TOTAL_SNAPSHOTS - idx} means {TOTAL_SNAPSHOTS - idx} "
+                "snapshots before the newest, a position and not a number of "
+                "days. It is a point-in-time copy "
+                "of the volume, taken on the ordinary schedule long before "
+                "anyone suspected anything. Every one of these looks equally "
+                "trustworthy from the outside: same naming, same size, same "
+                "metadata, taken by the same job. That uniformity is the "
+                "problem the product exists to solve. Somewhere along this row "
+                "is a boundary between copies that can be restored and copies "
+                "that would reinstate the attack, and nothing visible from "
+                "here tells you where it is. Only opening them and reading "
+                "the contents does."
+            ),
+            novice=(
+                f"This is saved copy number {idx} of {TOTAL_SNAPSHOTS}. The "
+                "copies are numbered from the oldest to the newest. The label "
+                f"T-{TOTAL_SNAPSHOTS - idx} means this copy is "
+                f"{TOTAL_SNAPSHOTS - idx} places before the newest one; it "
+                "counts copies, not days. A snapshot is a record of everything "
+                "on the storage volume as it stood at one moment. This one was "
+                "taken by the regular schedule, long before anyone suspected "
+                "an attack. From the outside every copy in this row looks just "
+                "as trustworthy as the others: the same kind of name, the same "
+                "size, the same details, made by the same routine job. That "
+                "sameness is the problem this product exists to solve. "
+                "Somewhere along the row the copies stop being safe to bring "
+                "back and start being copies that would bring the attack back "
+                "with them. Nothing you can see from here shows where that "
+                "line falls. The only way to find it is to open the copies and "
+                "read what is inside."
+            ),
+            expert=(
+                f"Snapshot {idx} of {TOTAL_SNAPSHOTS}, oldest first; "
+                f"T-{TOTAL_SNAPSHOTS - idx} is a position back from the "
+                "newest, not days. A scheduled point-in-time copy, identical "
+                "to its neighbours in naming, size and metadata. The "
+                "clean/corrupt boundary lies somewhere in this row and only "
+                "content inspection locates it."
+            ),
         ),
     )
 
@@ -171,104 +199,226 @@ ANATOMY = DetectAnatomy(
         DetectRegion(
             id="array", kind="array", label="Production volume",
             x=2, y=2, w=96, h=9,
-            description=(
-                "The live volume, on a PowerStore or PowerMax array, being "
-                "written to by applications that have no idea anything is "
-                "wrong. The significant architectural point is that "
-                "detection runs *here*, on primary storage, rather than in "
-                "a separate scanning tier that data has to be shipped to. "
-                "Local analysis means the earliest possible detection, "
-                "because there is no replication lag to wait out before "
-                "the question can even be asked — and in an incident, the "
-                "gap between corruption and discovery is the number that "
-                "decides how much you lose."
+            description=L(
+                standard=(
+                    "The live volume, on a PowerStore or PowerMax array, being "
+                    "written to by applications that have no idea anything is "
+                    "wrong. The significant architectural point is that "
+                    "detection runs *here*, on primary storage, rather than in "
+                    "a separate scanning tier that data has to be shipped to. "
+                    "Local analysis means the earliest possible detection, "
+                    "because there is no replication lag to wait out before "
+                    "the question can even be asked — and in an incident, the "
+                    "gap between corruption and discovery is the number that "
+                    "decides how much you lose."
+                ),
+                novice=(
+                    "This is the storage your applications are using right now, on a "
+                    "Dell PowerStore or PowerMax array. The applications keep writing "
+                    "to it with no idea that anything is wrong. The point to notice "
+                    "is where the checking happens: here, on the everyday storage, "
+                    "and not on a separate system that the data first has to be "
+                    "copied to. Checking on the spot means the question can be asked "
+                    "as early as possible, with no wait for copies to travel. In an "
+                    "attack, the time between the damage starting and someone finding "
+                    "it decides how much you lose."
+                ),
+                expert=(
+                    "The live PowerStore or PowerMax volume. Detection runs here on "
+                    "primary storage, not in a separate scanning tier, so there is no "
+                    "replication lag before analysis; time from corruption to "
+                    "discovery sets the loss."
+                ),
             ),
         ),
         *[_snapshot(i + 1, x) for i, x in enumerate(_SNAP_X)],
         DetectRegion(
             id="inspect", kind="inspect", label="Content inspection",
             x=2, y=31, w=30, h=11,
-            description=(
-                "The part that does the unglamorous work: opening files "
-                "and databases inside each snapshot and reading the actual "
-                "bytes. Not the file name, not the extension, not the "
-                "modification time, not the rate at which blocks changed — "
-                "the contents. This is expensive, which is why it is the "
-                "longest stage in the trace, and the expense is precisely "
-                "what is being bought. Metadata is a description of data "
-                "that the attacker also controls; content is the data "
-                "itself. An encrypted file can be made to look ordinary "
-                "from every angle except the one that asks whether it "
-                "still means anything."
+            description=L(
+                standard=(
+                    "The part that does the unglamorous work: opening files "
+                    "and databases inside each snapshot and reading the actual "
+                    "bytes. Not the file name, not the extension, not the "
+                    "modification time, not the rate at which blocks changed — "
+                    "the contents. This is expensive, which is why it is the "
+                    "longest stage in the trace, and the expense is precisely "
+                    "what is being bought. Metadata is a description of data "
+                    "that the attacker also controls; content is the data "
+                    "itself. An encrypted file can be made to look ordinary "
+                    "from every angle except the one that asks whether it "
+                    "still means anything."
+                ),
+                novice=(
+                    "This part does the slow, plain work. It opens the files and "
+                    "databases inside each saved copy and reads what is actually "
+                    "stored there. It does not go by the file's name, the ending of "
+                    "the name, the time it was last changed or how fast the storage "
+                    "was changing. It reads the contents. That takes a lot of effort, "
+                    "which is why it is the longest stage when you play the trace, "
+                    "and the effort is exactly what you are paying for. The facts "
+                    "around a file, called metadata, can all be faked by an attacker. "
+                    "The contents are the data itself. A scrambled file can be made "
+                    "to look normal in every way except one: it no longer means "
+                    "anything when you read it."
+                ),
+                expert=(
+                    "Opens files and databases in each snapshot and reads the bytes: "
+                    "not name, extension, mtime or change rate. The longest stage in "
+                    "the trace, by design. Metadata is attacker-controlled; content "
+                    "is the data."
+                ),
             ),
         ),
         DetectRegion(
             id="classifier", kind="classifier", label="Trained classifier",
             x=35, y=31, w=30, h=11,
-            description=(
-                "The model that turns raw content into a judgement. It "
-                "scores what the inspection found against the statistical "
-                "fingerprints of intact data versus corrupted data — is "
-                "this still a valid database page, a well-formed document, "
-                "a coherent record? Dell states 99.99% accuracy, and it is "
-                "worth being clear about which error matters. A false "
-                "positive costs an unnecessary investigation. A false "
-                "negative certifies an infected snapshot as clean, and "
-                "someone restores from it. Detection products are judged "
-                "on the second number, which is why the training corpus "
-                "next door is part of the product rather than a footnote."
+            description=L(
+                standard=(
+                    "The model that turns raw content into a judgement. It "
+                    "scores what the inspection found against the statistical "
+                    "fingerprints of intact data versus corrupted data — is "
+                    "this still a valid database page, a well-formed document, "
+                    "a coherent record? Dell states 99.99% accuracy, and it is "
+                    "worth being clear about which error matters. A false "
+                    "positive costs an unnecessary investigation. A false "
+                    "negative certifies an infected snapshot as clean, and "
+                    "someone restores from it. Detection products are judged "
+                    "on the second number, which is why the training corpus "
+                    "next door is part of the product rather than a footnote."
+                ),
+                novice=(
+                    "This is the model, a program that learned from examples, which "
+                    "turns what the inspection read into a judgement. It compares the "
+                    "contents with what healthy data looks like and what damaged data "
+                    "looks like: is this still a real database page, a properly "
+                    "formed document, a record that makes sense? Dell says it is "
+                    "right 99.99% of the time. It helps to know which kind of mistake "
+                    "matters. A false alarm costs an investigation nobody needed. A "
+                    "miss calls a damaged copy clean, and then someone restores from "
+                    "it. Detection products are judged on how rarely they miss. That "
+                    "is why the collection of examples next door, which the model "
+                    "learned from, is part of the product."
+                ),
+                expert=(
+                    "Scores inspected content against the statistical fingerprints of "
+                    "intact versus corrupted data. 99.99% stated by Dell. A false "
+                    "negative certifies an infected snapshot, so that is the error it "
+                    "is judged on, hence the corpus next door."
+                ),
             ),
         ),
         DetectRegion(
             id="models", kind="models", label="Variant corpus",
             x=68, y=31, w=30, h=11,
-            description=(
-                "Thousands of ransomware variants, analysed so the "
-                "classifier knows what their damage looks like from the "
-                "inside. This is not a signature database — signatures "
-                "identify the malware, and by the time you are reading "
-                "snapshots the malware is not what you are looking at; you "
-                "are looking at what it did. The corpus teaches the model "
-                "the shapes corruption takes, which generalizes to "
-                "variants nobody has catalogued, because the number of "
-                "ways to encrypt a file is far smaller than the number of "
-                "programs that do it."
+            description=L(
+                standard=(
+                    "Thousands of ransomware variants, analysed so the "
+                    "classifier knows what their damage looks like from the "
+                    "inside. This is not a signature database — signatures "
+                    "identify the malware, and by the time you are reading "
+                    "snapshots the malware is not what you are looking at; you "
+                    "are looking at what it did. The corpus teaches the model "
+                    "the shapes corruption takes, which generalizes to "
+                    "variants nobody has catalogued, because the number of "
+                    "ways to encrypt a file is far smaller than the number of "
+                    "programs that do it."
+                ),
+                novice=(
+                    "This is the collection of examples the classifier learned from: "
+                    "thousands of different ransomware programs, studied for the "
+                    "marks their damage leaves inside files. It is not a list of "
+                    "fingerprints for spotting the programs themselves. By the time "
+                    "you are reading saved copies, the program is not there. Its "
+                    "damage is. So the collection teaches what damage looks like. "
+                    "That knowledge carries over to programs nobody has recorded yet, "
+                    "because there are far fewer ways to scramble a file than there "
+                    "are programs that do it."
+                ),
+                expert=(
+                    "Thousands of variants analysed for what their damage looks like. "
+                    "Not a signature database: snapshots hold the damage, not the "
+                    "malware. Corruption shapes generalize to uncatalogued variants."
+                ),
             ),
         ),
         DetectRegion(
             id="verdict", kind="verdict", label="Forensic report — the date",
             x=2, y=45, w=46, h=10,
-            description=(
-                "The deliverable, and the thing that distinguishes this "
-                "from an alerting product. The output is not 'you have "
-                "ransomware' — by the point anyone is running this, that "
-                "is known. The output is 'snapshot 3 (T-4), taken at 03:00 on "
-                "Tuesday, is the last copy whose contents are provably "
-                "intact', with the evidence attached. That sentence is "
-                "what a recovery decision actually requires, and producing "
-                "it is why the inspection had to read every byte rather "
-                "than sampling or inferring. It is also the reason a "
-                "verdict can never be issued before the evidence exists, "
-                "which the geometry of this diagram and the engine's tests "
-                "both insist on."
+            description=L(
+                standard=(
+                    "The deliverable, and the thing that distinguishes this "
+                    "from an alerting product. The output is not 'you have "
+                    "ransomware' — by the point anyone is running this, that "
+                    "is known. The output is 'snapshot 3 (T-4), taken at 03:00 on "
+                    "Tuesday, is the last copy whose contents are provably "
+                    "intact', with the evidence attached. That sentence is "
+                    "what a recovery decision actually requires, and producing "
+                    "it is why the inspection had to read every byte rather "
+                    "than sampling or inferring. It is also the reason a "
+                    "verdict can never be issued before the evidence exists, "
+                    "which the geometry of this diagram and the engine's tests "
+                    "both insist on."
+                ),
+                novice=(
+                    "This is what the product hands you, and it is what makes it more "
+                    "than an alarm. It does not say 'you have ransomware'. By the "
+                    "time anyone runs this, they know. It says 'snapshot 3 (T-4), "
+                    "taken at 03:00 on Tuesday, is the last copy whose contents are "
+                    "provably intact', and it attaches the evidence. A decision about "
+                    "what to restore needs exactly that sentence. Producing it is why "
+                    "the inspection had to read every byte and could not check a "
+                    "sample or make an educated guess. It is also why the answer can "
+                    "never come before the evidence does. The layout of this diagram "
+                    "and the engine's tests both hold to that order."
+                ),
+                expert=(
+                    "The deliverable: 'snapshot 3 (T-4), taken at 03:00 on Tuesday, "
+                    "is the last copy whose contents are provably intact', with "
+                    "evidence. Requires a full read, not sampling, and never precedes "
+                    "the evidence; the geometry and the engine's tests pin that."
+                ),
             ),
         ),
         DetectRegion(
             id="recovery", kind="recovery", label="Recovery from the named copy",
             x=51, y=45, w=47, h=10,
-            description=(
-                "Restoring from the specific snapshot the verdict "
-                "identified — not the most recent one, which is corrupt, "
-                "and not one from three months ago chosen out of caution, "
-                "which would discard three months of legitimate work. The "
-                "value of a precise answer is measured in exactly that "
-                "gap. This repo's PowerProtect twin covers where a "
-                "guaranteed-reachable copy comes from: an isolated vault "
-                "behind an operational air gap, immutably locked. The two "
-                "halves need each other. Isolation without detection gives "
-                "you a safe copy you cannot identify; detection without "
-                "isolation gives you an answer about copies the attacker "
-                "may have already deleted."
+            description=L(
+                standard=(
+                    "Restoring from the specific snapshot the verdict "
+                    "identified — not the most recent one, which is corrupt, "
+                    "and not one from three months ago chosen out of caution, "
+                    "which would discard three months of legitimate work. The "
+                    "value of a precise answer is measured in exactly that "
+                    "gap. This repo's PowerProtect twin covers where a "
+                    "guaranteed-reachable copy comes from: an isolated vault "
+                    "behind an operational air gap, immutably locked. The two "
+                    "halves need each other. Isolation without detection gives "
+                    "you a safe copy you cannot identify; detection without "
+                    "isolation gives you an answer about copies the attacker "
+                    "may have already deleted."
+                ),
+                novice=(
+                    "This is the restore itself, from the one saved copy the report "
+                    "named. It is not the newest copy, which is damaged. It is not a "
+                    "copy from three months ago picked to be safe, which would throw "
+                    "away three months of good work. The gap between those two is "
+                    "what a precise answer is worth. This repo's PowerProtect twin "
+                    "shows where a copy that is certain to be reachable comes from: a "
+                    "vault cut off from the everyday systems and locked so that "
+                    "nothing in it can be changed. The two halves need each other. A "
+                    "protected copy with no detection is a safe copy you cannot pick "
+                    "out. Detection with no protected copy is an answer about copies "
+                    "the attacker may already have deleted."
+                ),
+                expert=(
+                    "Restore from the named snapshot: not the newest, which is "
+                    "corrupt, and not a cautious three-month-old one. The "
+                    "PowerProtect twin supplies the guaranteed-reachable copy "
+                    "(air-gapped, immutable). Isolation without detection cannot "
+                    "identify the copy; detection without isolation may name a "
+                    "deleted one."
+                ),
             ),
         ),
     ],

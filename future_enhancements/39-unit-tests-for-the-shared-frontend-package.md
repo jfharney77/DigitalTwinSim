@@ -2,7 +2,7 @@
 
 - **Category:** Verification
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-05 — 62 logic tests under Node and 77 component tests under Vitest in `packages/twin-ui/test/`, run by CI. The static file-naming contract is pinned across its three implementations by one fixture (`twinkit/tests/test_static_naming.py`); eight disagreements on unusual floats, integer-like keys and non-BMP characters are recorded as expected failures. The arrow-key bug the tests found in `TourPlayer` is fixed.
 
 ## Problem
 

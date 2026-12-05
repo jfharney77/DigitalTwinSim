@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-05 — `term()` in `twinkit/glossary.py`, `scripts/gen_glossary.py` (`--check`, `--conflicts`), `glossary.html` with in-browser search, `twinkit/tests/test_glossary.py`. 1,128 terms: 345 marked at source across the 90 narrative twins, 783 harvested from the text and labelled so. The search index covers reading level 3 only, and the harvest still admits some model names.
 
 ## Problem
 

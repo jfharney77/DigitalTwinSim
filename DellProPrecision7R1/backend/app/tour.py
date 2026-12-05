@@ -30,6 +30,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -266,6 +268,111 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_INSIDE,
             trace_cursor=5,
             duration_ms=30_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "So far the user has only been turning a model on "
+                        "screen. Now they start a long job, and the "
+                        "graphics card in the rack goes to its full power "
+                        "of 300 watts for hours. What do you think changes "
+                        "at the desk, where the user is sitting?"
+                    ),
+                    standard=(
+                        "The user now starts the long job and the GPU goes "
+                        "to 100% and 300 W. What changes at the desk?"
+                    ),
+                    expert=(
+                        "Long job starts: GPU at 300 W. Effect at the "
+                        "desk?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The small device on the desk gets hot and "
+                                "its fan gets loud, because it now has to "
+                                "keep up with a much harder job."
+                            ),
+                            standard=(
+                                "The desk client heats up and gets louder, "
+                                "because it has more work to keep up with."
+                            ),
+                            expert=(
+                                "The desk client runs hot."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The desk pulls much more electricity from "
+                                "its wall socket, because the "
+                                "workstation's power use shows up wherever "
+                                "the user is."
+                            ),
+                            standard=(
+                                "The desk's power draw climbs with the "
+                                "job, since the session carries the load."
+                            ),
+                            expert=(
+                                "Desk power rises with load."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "Nothing the user can feel or hear. The "
+                                "heat and the fan noise are made in the "
+                                "rack, and none of the workstation's watts "
+                                "are used at the desk."
+                            ),
+                            standard=(
+                                "Nothing: the heat and fan noise are in "
+                                "the rack, and workstation watts at desk "
+                                "reads 0."
+                            ),
+                            expert=(
+                                "Nothing: desk watts stay 0."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "The long job puts the graphics card at 100% and "
+                        "300 watts and the processor at 125 watts. The "
+                        "whole machine uses about 500 watts, and in a case "
+                        "42.8 mm tall its fans run at 95%. All of that "
+                        "happens in the rack. The dashed outline under the "
+                        "desk is where a tower would put this heat and "
+                        "noise, and it is never lit. The twin counts each "
+                        "watt at the place where its part is drawn, and "
+                        "workstation watts at desk reads 0. Dell publishes "
+                        "no noise figure, so the twin shows fan speed and "
+                        "makes no claim in decibels."
+                    ),
+                    standard=(
+                        "The long job puts the GPU at 100% and 300 W and "
+                        "the processor at 125 W; the chassis draws about "
+                        "500 W and its fans run at 95%, all in the rack. "
+                        "The dashed outline under the desk is where a "
+                        "tower would put this heat and noise, and it is "
+                        "never lit. The power ledger places each watt by "
+                        "where its component is drawn, and workstation "
+                        "watts at desk reads 0. Dell publishes no noise "
+                        "figure, so the twin claims no decibels."
+                    ),
+                    expert=(
+                        "GPU 300 W, CPU 125 W, about 500 W and fans at "
+                        "95%, all in the rack. The ledger places watts by "
+                        "component location: workstation watts at desk "
+                        "reads 0. No published noise figure."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -23,6 +23,8 @@ Layers (region id -> layer) ride with the tour rather than on the anatomy:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -32,6 +34,8 @@ from twinkit.tour import (
     camera_around,
     whole_map,
 )
+
+from twinkit.glossary import term
 
 from .leveling import L
 from .models import PathAnatomy
@@ -209,14 +213,21 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
                     "kernel calls reads eight. No data has moved."
                 ),
                 standard=(
-                    "RDMA, remote direct memory access, begins in the "
-                    "kernel. Each application opens the device and asks for "
-                    "a protection domain, a completion queue and a queue "
-                    "pair, the send and receive queues that are the "
-                    "connection. Every one of those is a kernel call, four "
-                    "per server, so the control counter reads 8. The RDMA "
-                    "control blocks are lit. The TCP/IP stack and host RAM "
-                    "beside them are not."
+                    (
+                        "RDMA, remote direct memory access, begins in "
+                        "the kernel. Each application opens the device "
+                        "and asks for a protection domain, a "
+                        "completion queue and a queue pair, "
+                        + term(
+                            "queue pair",
+                            "the send and receive queues that are the "
+                            "connection",
+                        )
+                        + ". Every one of those is a kernel call, four "
+                        "per server, so the control counter reads 8. "
+                        "The RDMA control blocks are lit. The TCP/IP "
+                        "stack and host RAM beside them are not."
+                    )
                 ),
                 expert="Open device, PD, CQ, RC QP per host: 8 kernel calls. QP in RESET.",
             ),
@@ -305,6 +316,109 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             trace_cursor=3,
             duration_ms=26_000,
             photo_id="connectx7-ports-dgx-spark",
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Setting up took sixteen requests to the kernel, "
+                        "the core of the operating system. Now 64 GB is "
+                        "about to be sent as a string of messages. With "
+                        "ordinary sockets each message needs two trips "
+                        "into the kernel. How many do you think each "
+                        "message needs here?"
+                    ),
+                    standard=(
+                        "Setup cost sixteen kernel calls. The 64 GB is "
+                        "about to move as a series of messages. A socket "
+                        "costs two kernel crossings per message. How many "
+                        "does each message cost on this route?"
+                    ),
+                    expert=(
+                        "Data phase: kernel crossings per message, "
+                        "against two for sockets?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Two, the same as with sockets. What this "
+                            "method saves is copying, not trips into the "
+                            "kernel"
+                        ),
+                        standard=(
+                            "Two, as with sockets: this route saves "
+                            "copies, not kernel crossings"
+                        ),
+                        expert=(
+                            "Two; only the copies go"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One. The sending program still has to ask "
+                            "the kernel to send each message, but the "
+                            "receiving side needs nothing"
+                        ),
+                        standard=(
+                            "One: the sender still makes a system call to "
+                            "post each message, and the receiver makes "
+                            "none"
+                        ),
+                        expert=(
+                            "One, on the send side"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None. The sending program writes its request "
+                            "into a queue in its own memory, and the "
+                            "adapter reads it from there and does "
+                            "everything else"
+                        ),
+                        standard=(
+                            "Zero: the application posts to a queue "
+                            "mapped into its own address space, and the "
+                            "adapter does the rest"
+                        ),
+                        expert=(
+                            "Zero; user-space post, adapter transport"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Program A writes its requests into a queue that "
+                        "sits in its own memory, so no trip into the "
+                        "kernel is needed. Adapter A reads the data out "
+                        "of the GPU's memory over PCIe and sends it, and "
+                        "adapter B checks the key and writes the data "
+                        "into the GPU's memory on the far side. No kernel "
+                        "block and no main memory is on this route. The "
+                        "counters for copies into main memory and for "
+                        "kernel trips per message both read zero. For the "
+                        "socket route on the same map they read four and "
+                        "two."
+                    ),
+                    standard=(
+                        "Application A posts RDMA writes to a queue "
+                        "mapped into its own address space. Adapter A "
+                        "reads the payload from GPU memory over PCIe and "
+                        "sends it, and adapter B checks the key and "
+                        "writes into GPU memory on the far side. No "
+                        "kernel block and no host RAM is on this route. "
+                        "hostMemoryCopies and kernelCrossingsPerMessage "
+                        "read zero, against four and two for the socket "
+                        "path on the same map."
+                    ),
+                    expert=(
+                        "RDMA writes posted to a mapped queue; adapters "
+                        "move GPU memory to GPU memory. hostMemoryCopies "
+                        "and kernelCrossingsPerMessage zero, against four "
+                        "and two for sockets."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

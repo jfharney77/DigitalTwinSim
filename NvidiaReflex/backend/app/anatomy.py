@@ -22,6 +22,8 @@ been released when this twin was last verified (NVIDIA's pages still read
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, PipelineAnatomy, SourceLink, Stat, StageRegion
 
@@ -150,175 +152,478 @@ ANATOMY = PipelineAnatomy(
     regions=[
         _stage(
             "mouse", "peripheral", "Mouse", 2, 9, "peripheral",
-            "The input device. NVIDIA defines peripheral latency as the time "
-            "for the device to process a mechanical input and send it to the "
-            "PC: the switch closing, the mouse's microcontroller accepting "
-            "it, and the wait for the next USB report. The trace uses 1 ms "
-            "plus an average 0.5 ms poll wait at 1,000 Hz, both "
-            "illustrative. Reflex Low Latency cannot change this stage. A "
-            "mouse that supports NVIDIA's Reflex Analyzer reports its click "
-            "time so that a compatible monitor can measure the whole chain.",
+            L(
+                standard=(
+                    "The input device. NVIDIA defines peripheral latency as "
+                    + term("peripheral latency", "the time for the device to process a mechanical input and send it to the PC")
+                    + ": the switch closing, the mouse's microcontroller accepting "
+                    "it, and the wait for the next USB report. The trace uses 1 ms "
+                    "plus an average 0.5 ms poll wait at 1,000 Hz, both "
+                    "illustrative. Reflex Low Latency cannot change this stage. A "
+                    "mouse that supports NVIDIA's Reflex Analyzer reports its click "
+                    "time so that a compatible monitor can measure the whole chain."
+                ),
+                novice=(
+                    "The mouse is where the click starts. NVIDIA calls the delay here "
+                    "peripheral latency: the time the mouse takes to notice the "
+                    "button going down and to tell the PC. That covers the switch "
+                    "under the button closing, the small chip in the mouse accepting "
+                    "it, and the wait until the mouse next sends a report over USB. "
+                    "The trace uses 1 millisecond, plus an average wait of half a "
+                    "millisecond for a mouse that reports 1,000 times a second. Both "
+                    "figures are illustrative. Reflex Low Latency cannot change this "
+                    "step. A mouse that supports NVIDIA's Reflex Analyzer reports the "
+                    "time of its click, so that a compatible monitor can measure the "
+                    "whole journey."
+                ),
+                expert=(
+                    "Peripheral latency per NVIDIA: switch, microcontroller, wait for "
+                    "the next USB report. 1 ms plus an average 0.5 ms poll wait at "
+                    "1,000 Hz, illustrative. Untouched by Reflex Low Latency. A "
+                    "Reflex Analyzer mouse reports its click time."
+                ),
+            ),
         ),
         _stage(
             "input-buffer", "input", "Input buffer", 14, 8, "pc",
-            "Where a click waits inside the PC: the operating system holds "
-            "the mouse report until the game next reads its input. Games "
-            "sample once per frame, so an average click waits half a frame "
-            "here, 5 ms in the trace, with Reflex on or off. What Reflex "
-            "changes is what the CPU does meanwhile: it sleeps first and "
-            "samples last, where without Reflex it sampled early and then "
-            "waited holding the input.",
+            L(
+                standard=(
+                    "Where a click waits inside the PC: the operating system holds "
+                    "the mouse report until the game next reads its input. Games "
+                    "sample once per frame, so an average click waits half a frame "
+                    "here, 5 ms in the trace, with Reflex on or off. What Reflex "
+                    "changes is what the CPU does meanwhile: it sleeps first and "
+                    "samples last, where without Reflex it sampled early and then "
+                    "waited holding the input."
+                ),
+                novice=(
+                    "This is where a click waits inside the PC. The operating system "
+                    "holds on to the mouse's report until the game next asks for its "
+                    "input. A game asks once for each frame. So on average a click "
+                    "waits here for half the length of a frame, which is 5 "
+                    "milliseconds in the trace, whether Reflex is on or off. What "
+                    "Reflex changes is what the main processor does in the meantime. "
+                    "With Reflex it rests first and reads the input last. Without "
+                    "Reflex it read the input early and then waited, holding it."
+                ),
+                expert=(
+                    "The OS holds the report until the game's next input read; once "
+                    "per frame, so half a frame on average, 5 ms, Reflex on or off. "
+                    "Reflex changes the order: sleep first, sample last."
+                ),
+            ),
         ),
         StageRegion(
             id="frame-pacer", kind="pacer", label="Reflex pacer",
             zone="pc", x=14, y=4, w=8, h=11,
-            description=(
-                "The Reflex SDK's sleep, called by the game once per frame "
-                "before it samples input. It holds the CPU back just long "
-                "enough that the frame's CPU work will finish as the GPU "
-                "comes free: 5 ms per frame in the trace, the difference "
-                "between a 10 ms GPU and a 5 ms CPU. NVIDIA's words are "
-                "that Reflex paces the CPU so it does not run ahead and "
-                "submits work to the GPU just in time. NVIDIA's Reflex SDK "
-                "integration guide places the call at the start of the "
-                "main / simulation thread's per-frame loop, before any "
-                "mouse or keyboard input is gathered, once per frame, and "
-                "says the delay that would have been a stall in Present is "
-                "moved to this call. The guide also says the driver adapts "
-                "the sleep dynamically, so a real sleep is a prediction "
-                "and will not land exactly as the trace's does. It is drawn above "
-                "the input buffer and to the left of simulation because its "
-                "wait happens before the click is read, so the wait is "
-                "never added to the click's age. This placement needs the "
-                "game's cooperation, which is why Reflex is an SDK and why "
-                "the driver alone cannot do the same."
+            description=L(
+                standard=(
+                    "The Reflex SDK's sleep, called by the game once per frame "
+                    "before it samples input. It holds the CPU back just long "
+                    "enough that the frame's CPU work will finish as the GPU "
+                    "comes free: 5 ms per frame in the trace, the difference "
+                    "between a 10 ms GPU and a 5 ms CPU. NVIDIA's words are "
+                    "that Reflex paces the CPU so it does not run ahead and "
+                    "submits work to the GPU just in time. NVIDIA's Reflex SDK "
+                    "integration guide places the call at the start of the "
+                    "main / simulation thread's per-frame loop, before any "
+                    "mouse or keyboard input is gathered, once per frame, and "
+                    "says the delay that would have been a stall in Present is "
+                    "moved to this call. The guide also says the driver adapts "
+                    "the sleep dynamically, so a real sleep is a prediction "
+                    "and will not land exactly as the trace's does. It is drawn above "
+                    "the input buffer and to the left of simulation because its "
+                    "wait happens before the click is read, so the wait is "
+                    "never added to the click's age. This placement needs the "
+                    "game's cooperation, which is why Reflex is an SDK and why "
+                    "the driver alone cannot do the same."
+                ),
+                novice=(
+                    "The pacer is the heart of Reflex. It is a short wait that the "
+                    "game asks for once in every frame, before it reads the mouse and "
+                    "keyboard. It holds the main processor back just long enough that "
+                    "its work for the frame will finish as the graphics processor "
+                    "becomes free. In the trace that is 5 milliseconds a frame: the "
+                    "difference between a graphics processor that needs 10 "
+                    "milliseconds and a main processor that needs 5. In NVIDIA's "
+                    "words, Reflex paces the CPU so it does not run ahead, and "
+                    "submits work to the GPU just in time. NVIDIA's guide for game "
+                    "developers says where the wait goes: at the very start of each "
+                    "frame in the game's main loop, before any mouse or keyboard "
+                    "input is read, once per frame. It says the delay that would "
+                    "otherwise have been a hold-up when handing over the frame is "
+                    "moved to this wait. The guide also says the driver adjusts the "
+                    "wait as it goes. So a real wait is a prediction, and it will not "
+                    "land as exactly as the one in the trace. The block is drawn "
+                    "above the input buffer and to the left of simulation because the "
+                    "wait comes before the click is read. That way the wait is never "
+                    "added to the age of the click. Putting the wait there needs the "
+                    "game's cooperation. That is why Reflex is a software kit built "
+                    "into each game, and why the driver alone cannot do the same "
+                    "thing."
+                ),
+                expert=(
+                    "The SDK's sleep, once per frame before input sampling, sized so "
+                    "CPU work ends as the GPU frees: 5 ms here (10 ms GPU less 5 ms "
+                    "CPU). Per the integration guide it sits at the start of the main "
+                    "or simulation loop and absorbs what would have been a stall in "
+                    "Present; the driver adapts it, so a real sleep is a prediction. "
+                    "Drawn before the input buffer because the wait never ages the "
+                    "click. Needs the game's cooperation, hence an SDK."
+                ),
             ),
         ),
         _stage(
             "sim", "simulation", "Simulation", 25, 9, "pc",
-            "The game's logic for one frame: read the input, register the "
-            "shot, advance physics and animation, place the camera. 2 ms in "
-            "the trace (illustrative). From here on the frame carries the "
-            "click. NVIDIA groups this with render submission as game "
-            "latency. Reflex does not shorten the work; it decides when the "
-            "work starts.",
+            L(
+                standard=(
+                    "The game's logic for one frame: read the input, register the "
+                    "shot, advance physics and animation, place the camera. 2 ms in "
+                    "the trace (illustrative). From here on the frame carries the "
+                    "click. NVIDIA groups this with render submission as game "
+                    "latency. Reflex does not shorten the work; it decides when the "
+                    "work starts."
+                ),
+                novice=(
+                    "Simulation is the game working out what happens in one frame. It "
+                    "reads the input, registers the shot, moves everything that "
+                    "should move and places the camera. That takes 2 milliseconds in "
+                    "the trace, an illustrative figure. From this point on, the frame "
+                    "contains your click. NVIDIA counts this step together with the "
+                    "next one, render submission, as game latency. Reflex does not "
+                    "make this work any shorter. It decides when the work starts."
+                ),
+                expert=(
+                    "One frame of game logic: input, hit registration, physics, "
+                    "animation, camera. 2 ms (illustrative). With render submission, "
+                    "NVIDIA's game latency. Reflex sets when it starts, not how long "
+                    "it takes."
+                ),
+            ),
         ),
         _stage(
             "submit", "submission", "Render submission", 37, 9, "pc",
-            "The render thread turning the simulated world into draw calls "
-            "through Direct3D or Vulkan. 2 ms in the trace (illustrative). "
-            "Still CPU work, and the same with Reflex on or off.",
+            L(
+                standard=(
+                    "The render thread turning the simulated world into draw calls "
+                    "through Direct3D or Vulkan. 2 ms in the trace (illustrative). "
+                    "Still CPU work, and the same with Reflex on or off."
+                ),
+                novice=(
+                    "In render submission the game turns the world it has just worked "
+                    "out into a list of drawing instructions for the graphics card. "
+                    "It does this through Direct3D or Vulkan, the standard interfaces "
+                    "for graphics. That takes 2 milliseconds in the trace, an "
+                    "illustrative figure. It is still work for the main processor, "
+                    "and it takes the same time with Reflex on or off."
+                ),
+                expert=(
+                    "The render thread issuing draw calls through Direct3D or Vulkan. "
+                    "2 ms (illustrative). CPU work, identical with Reflex on or off."
+                ),
+            ),
         ),
         _stage(
             "driver", "driver", "Driver", 49, 7, "pc",
-            "The graphics driver translating draw calls into command "
-            "buffers for the GPU: 1 ms in the trace (illustrative). The "
-            "driver also has its own setting, Low Latency Mode in the "
-            "NVIDIA Control Panel, for games without Reflex. NVIDIA says "
-            "its Ultra setting can reduce the render queue but cannot "
-            "remove the CPU back pressure, and that Reflex takes priority "
-            "when a game supports it and both are on. The SDK integration "
-            "guide calls the Ultra setting Present-block based: it "
-            "minimizes the queueing of command buffers but still exerts "
-            "backpressure on the application's threads.",
+            L(
+                standard=(
+                    "The graphics driver translating draw calls into command "
+                    "buffers for the GPU: 1 ms in the trace (illustrative). The "
+                    "driver also has its own setting, Low Latency Mode in the "
+                    "NVIDIA Control Panel, for games without Reflex. NVIDIA says "
+                    "its Ultra setting can reduce the render queue but cannot "
+                    "remove the CPU back pressure, and that Reflex takes priority "
+                    "when a game supports it and both are on. The SDK integration "
+                    "guide calls the Ultra setting Present-block based: it "
+                    "minimizes the queueing of command buffers but still exerts "
+                    "backpressure on the application's threads."
+                ),
+                novice=(
+                    "The graphics driver is NVIDIA's software that stands between the "
+                    "game and the graphics card. It turns the game's drawing "
+                    "instructions into commands the graphics processor understands, "
+                    "which takes 1 millisecond in the trace (illustrative). The "
+                    "driver also has a setting of its own for games without Reflex, "
+                    "called Low Latency Mode, in the NVIDIA Control Panel. NVIDIA "
+                    "says its Ultra level can shorten the line of waiting frames but "
+                    "cannot stop the main processor's work being held up, and that "
+                    "Reflex takes priority when a game supports it and both are "
+                    "switched on. NVIDIA's guide for developers explains that the "
+                    "Ultra level works by blocking the game when it hands over a "
+                    "frame. That keeps commands from piling up, but the game's own "
+                    "work is still held back."
+                ),
+                expert=(
+                    "Draw calls to command buffers: 1 ms (illustrative). Its own Low "
+                    "Latency Mode serves non-Reflex games; Ultra reduces the render "
+                    "queue but not CPU back pressure, and Reflex takes priority when "
+                    "both are on. Ultra is Present-block based: it minimizes "
+                    "command-buffer queueing and still exerts backpressure."
+                ),
+            ),
         ),
         _stage(
             "render-queue", "queue", "Render queue", 58, 5, "pc",
-            "The buffer of finished frames between the CPU side and the "
-            "GPU. When the GPU is the slower side and nothing paces the "
-            "CPU, frames pile up here, and NVIDIA defines render latency as "
-            "running from the moment a frame enters this queue until the "
-            "GPU finishes it. In the twin's counterfactual the click's "
-            "frame waits 10 ms here, after 5 ms blocked trying to get in. "
-            "With Reflex on the trace never lights this block: the frame "
-            "arrives as the GPU comes free and time in the queue is 0. It "
-            "is drawn dashed for that reason. The block stays on the map "
-            "because the queue still exists: NVIDIA's launch post says the "
-            "Reflex SDK does not disable the render queue, it just empties "
-            "it. In NVIDIA's own illustration the CPU is allowed to run "
-            "two frames ahead; one queued frame is the twin's choice.",
+            L(
+                standard=(
+                    term("render queue", "The buffer of finished frames between the CPU side and the GPU.")
+                    + " When the GPU is the slower side and nothing paces the "
+                    "CPU, frames pile up here, and NVIDIA defines render latency as "
+                    "running from the moment a frame enters this queue until the "
+                    "GPU finishes it. In the twin's counterfactual the click's "
+                    "frame waits 10 ms here, after 5 ms blocked trying to get in. "
+                    "With Reflex on the trace never lights this block: the frame "
+                    "arrives as the GPU comes free and time in the queue is 0. It "
+                    "is drawn dashed for that reason. The block stays on the map "
+                    "because the queue still exists: NVIDIA's launch post says the "
+                    "Reflex SDK does not disable the render queue, it just empties "
+                    "it. In NVIDIA's own illustration the CPU is allowed to run "
+                    "two frames ahead; one queued frame is the twin's choice."
+                ),
+                novice=(
+                    "The render queue is a line of finished frames waiting between "
+                    "the main processor's side and the graphics processor. When the "
+                    "graphics processor is the slower side and nothing holds the main "
+                    "processor back, frames pile up here. NVIDIA measures render "
+                    "latency from the moment a frame enters this line until the "
+                    "graphics processor has finished drawing it. In the twin's "
+                    "'Reflex off' case, the frame with your click is first held up "
+                    "for 5 milliseconds trying to get in, and then waits here for 10. "
+                    "With Reflex on, the trace never lights this block. The frame "
+                    "arrives just as the graphics processor comes free, and its time "
+                    "in the line is 0. That is why the block is drawn with a dashed "
+                    "outline. It stays on the map because the line still exists. "
+                    "NVIDIA's launch post says the Reflex SDK does not switch the "
+                    "render queue off; it just empties it. In NVIDIA's own "
+                    "illustration the main processor is allowed to get two frames "
+                    "ahead. One waiting frame is the twin's choice."
+                ),
+                expert=(
+                    "Finished frames between CPU side and GPU; NVIDIA's render "
+                    "latency runs from queue entry to GPU completion. Counterfactual: "
+                    "5 ms blocked, then 10 ms queued. With Reflex the block never "
+                    "lights (0 ms), hence dashed; the queue still exists, emptied not "
+                    "disabled. NVIDIA's illustration runs two frames ahead; one is "
+                    "the twin's choice."
+                ),
+            ),
         ),
         _stage(
             "gpu", "gpu", "GPU render", 65, 13, "pc",
-            "The GPU executing the frame: 10 ms in the trace "
-            "(illustrative), which makes this PC GPU-bound at 100 frames "
-            "per second. It is the widest block on the row because it is "
-            "the largest line in the ledger, and Reflex does not shorten "
-            "it. NVIDIA states that Reflex supports GPUs back to the "
-            "GeForce GTX 900 Series (driver 456.38 or newer, per the SDK's "
-            "documentation). The trace holds the frame rate at exactly "
-            "100 in both runs; NVIDIA's integration checklist asks only "
-            "that Reflex not cost more than 4% of the frame rate, so a "
-            "small real cost is allowed for and not modelled.",
+            L(
+                standard=(
+                    "The GPU executing the frame: 10 ms in the trace "
+                    "(illustrative), which makes this PC GPU-bound at 100 frames "
+                    "per second. It is the widest block on the row because it is "
+                    "the largest line in the ledger, and Reflex does not shorten "
+                    "it. NVIDIA states that Reflex supports GPUs back to the "
+                    "GeForce GTX 900 Series (driver 456.38 or newer, per the SDK's "
+                    "documentation). The trace holds the frame rate at exactly "
+                    "100 in both runs; NVIDIA's integration checklist asks only "
+                    "that Reflex not cost more than 4% of the frame rate, so a "
+                    "small real cost is allowed for and not modelled."
+                ),
+                novice=(
+                    "This is the graphics processor drawing the frame. It takes 10 "
+                    "milliseconds in the trace, an illustrative figure. That makes "
+                    "the graphics processor the slower side of this PC and sets the "
+                    "pace at 100 frames a second. It is the widest block in the row "
+                    "because it is the biggest line in the ledger, and Reflex does "
+                    "not shorten it. NVIDIA states that Reflex works on graphics "
+                    "cards as far back as the GeForce GTX 900 Series, with driver "
+                    "version 456.38 or newer according to the software kit's "
+                    "documentation. The trace keeps the frame rate at exactly 100 in "
+                    "both runs. NVIDIA's checklist for game developers only asks that "
+                    "Reflex cost no more than 4% of the frame rate. So a small real "
+                    "cost is allowed, and the twin does not model it."
+                ),
+                expert=(
+                    "10 ms (illustrative): GPU-bound at 100 fps, the largest line, "
+                    "not shortened by Reflex. Supported back to the GTX 900 Series "
+                    "(driver 456.38+). The trace holds 100 fps in both runs; NVIDIA's "
+                    "checklist allows up to 4% frame-rate cost, not modelled."
+                ),
+            ),
         ),
         StageRegion(
             id="latency-markers", kind="markers", label="Reflex latency markers",
             zone="pc", x=25, y=8, w=53, h=5,
-            description=(
-                "Instrumentation the SDK adds to a game, from which NVIDIA "
-                "says a game can show latency broken down into input, "
-                "simulation, render submission, graphics driver, render "
-                "queue and GPU render. Per the SDK integration guide the "
-                "game sets start and end markers for simulation, render "
-                "submission and the Present call, and the driver supplies "
-                "the timestamps for its own work, the operating system's "
-                "render queue and GPU rendering; the separate input-sample "
-                "marker is deprecated. The strip covers the PC stages and "
-                "stops at both ends, because software in the game sees "
-                "neither the mouse switch nor the monitor's pixels. "
-                "Measuring those takes hardware, which is what NVIDIA's "
-                "Reflex Analyzer in compatible monitors is for. One caution "
-                "from the same guide applies to this twin: real stages "
-                "overlap, so NVIDIA says the sum of the marked regions is "
-                "not an accurate total. The trace's ledger adds its stages "
-                "end to end with no overlap, which is a simplification."
+            description=L(
+                standard=(
+                    "Instrumentation the SDK adds to a game, from which NVIDIA "
+                    "says a game can show latency broken down into input, "
+                    "simulation, render submission, graphics driver, render "
+                    "queue and GPU render. Per the SDK integration guide the "
+                    "game sets start and end markers for simulation, render "
+                    "submission and the Present call, and the driver supplies "
+                    "the timestamps for its own work, the operating system's "
+                    "render queue and GPU rendering; the separate input-sample "
+                    "marker is deprecated. The strip covers the PC stages and "
+                    "stops at both ends, because software in the game sees "
+                    "neither the mouse switch nor the monitor's pixels. "
+                    "Measuring those takes hardware, which is what NVIDIA's "
+                    "Reflex Analyzer in compatible monitors is for. One caution "
+                    "from the same guide applies to this twin: real stages "
+                    "overlap, so NVIDIA says the sum of the marked regions is "
+                    "not an accurate total. The trace's ledger adds its stages "
+                    "end to end with no overlap, which is a simplification."
+                ),
+                novice=(
+                    "Latency markers are measuring points that NVIDIA's software kit "
+                    "adds to a game. With them, NVIDIA says, a game can show its "
+                    "delay split into input, simulation, render submission, graphics "
+                    "driver, render queue and GPU render. According to the guide for "
+                    "developers, the game marks the start and end of simulation, of "
+                    "render submission and of the moment it hands over the frame. The "
+                    "driver supplies the times for its own work, for the operating "
+                    "system's line of waiting frames and for the graphics processor's "
+                    "drawing. A separate marker for reading input is no longer in "
+                    "use. The strip on the map covers the steps inside the PC and "
+                    "stops at both ends. Software in the game cannot see the switch "
+                    "in the mouse or the pixels of the monitor. Measuring those takes "
+                    "hardware, which is what NVIDIA's Reflex Analyzer in compatible "
+                    "monitors is for. One warning from the same guide applies to this "
+                    "twin. Real steps overlap in time, so NVIDIA says adding up the "
+                    "marked sections does not give an accurate total. The trace's "
+                    "ledger adds its steps end to end with no overlap, which is a "
+                    "simplification."
+                ),
+                expert=(
+                    "SDK instrumentation: input, simulation, render submission, "
+                    "driver, render queue, GPU render. The game marks simulation, "
+                    "render submission and Present; the driver timestamps its own "
+                    "work, the OS render queue and GPU render; the input-sample "
+                    "marker is deprecated. PC stages only; mouse and pixels need "
+                    "Reflex Analyzer hardware. Real stages overlap, so the marked sum "
+                    "is not a true total; the trace's end-to-end ledger is a "
+                    "simplification."
+                ),
             ),
         ),
         StageRegion(
             id="frame-warp", kind="warp", label="Frame Warp",
             zone="pc", x=65, y=39, w=13, h=9,
-            description=(
-                "Reflex 2's Frame Warp, as NVIDIA announced it in January "
-                "2025: after the GPU has rendered a frame, the frame is "
-                "shifted to the camera position computed from the latest "
-                "mouse input, as late as possible before it is sent to the "
-                "display, and the holes the shift leaves are filled from "
-                "prior frames' colour and depth. NVIDIA claims up to 75% "
-                "lower latency and says it helps in both CPU- and "
-                "GPU-bottlenecked cases; its announcement describes the "
-                "gain as reduced latency for actions that shift the in-game "
-                "camera. It was announced for THE FINALS "
-                "and VALORANT on GeForce RTX 50 Series first. A July 2026 "
-                "report found no game shipping it, and when NVIDIA's pages "
-                "were re-read on November 27, 2026 the Reflex page still "
-                "said coming soon and the developer page still offered a "
-                "sign-up to be notified, so it is drawn dashed and "
-                "off the click's row."
+            description=L(
+                standard=(
+                    "Reflex 2's Frame Warp, as NVIDIA announced it in January "
+                    "2025: after the GPU has rendered a frame, the frame is "
+                    "shifted to the camera position computed from the latest "
+                    "mouse input, as late as possible before it is sent to the "
+                    "display, and the holes the shift leaves are filled from "
+                    "prior frames' colour and depth. NVIDIA claims up to 75% "
+                    "lower latency and says it helps in both CPU- and "
+                    "GPU-bottlenecked cases; its announcement describes the "
+                    "gain as reduced latency for actions that shift the in-game "
+                    "camera. It was announced for THE FINALS "
+                    "and VALORANT on GeForce RTX 50 Series first. A July 2026 "
+                    "report found no game shipping it, and when NVIDIA's pages "
+                    "were re-read on November 27, 2026 the Reflex page still "
+                    "said coming soon and the developer page still offered a "
+                    "sign-up to be notified, so it is drawn dashed and "
+                    "off the click's row."
+                ),
+                novice=(
+                    "Frame Warp is part of Reflex 2, which NVIDIA announced in "
+                    "January 2025. This is how NVIDIA describes it. After the "
+                    "graphics processor has drawn a frame, the picture is shifted to "
+                    "match where the camera should be pointing according to the very "
+                    "latest mouse movement. The shift is done as late as possible "
+                    "before the frame goes to the monitor. It leaves gaps, and those "
+                    "are filled in using colour and depth information from earlier "
+                    "frames. NVIDIA claims up to 75% lower delay. It says this helps "
+                    "both when the main processor is the limit and when the graphics "
+                    "processor is. Its announcement describes the gain as lower delay "
+                    "for actions that move the in-game camera. It was announced first "
+                    "for the games THE FINALS and VALORANT on GeForce RTX 50 Series "
+                    "cards. A report in July 2026 found no game shipping it. When "
+                    "NVIDIA's pages were read again on November 27, 2026, the Reflex "
+                    "page still said coming soon and the developer page still offered "
+                    "a sign-up to be notified. That is why the block is drawn with a "
+                    "dashed outline and kept off the click's row."
+                ),
+                expert=(
+                    "Reflex 2, announced January 2025: the rendered frame is warped "
+                    "to the camera pose from the latest mouse input as late as "
+                    "possible, holes filled from prior colour and depth. Claimed up "
+                    "to 75% lower latency, CPU- or GPU-bound, for camera-shifting "
+                    "actions. Announced for THE FINALS and VALORANT on RTX 50 first; "
+                    "unshipped per a July 2026 report and still coming soon on "
+                    "November 27, 2026. Hence dashed and off the click's row."
+                ),
             ),
         ),
         _stage(
             "scanout", "scanout", "Scanout", 81, 6, "pc",
-            "The GPU's display output sending the finished frame to the "
-            "monitor, top line first. The trace assumes a 240 Hz "
-            "variable-refresh monitor, so the scan starts when the frame is "
-            "ready, and reaching mid-screen takes about 2 ms (illustrative). "
-            "With a fixed refresh rate and V-Sync, a frame can also wait "
-            "here for the next refresh; that wait is the NvidiaGSync twin's "
-            "subject, not this one's. The GPU does this work, so the block "
-            "is drawn inside the PC, but NVIDIA counts scanout under "
-            "display latency because it depends on the refresh rate. "
-            "NVIDIA's own pipeline also has a composition stage before "
-            "scanout, minimized in exclusive fullscreen; the trace leaves "
-            "it out.",
+            L(
+                standard=(
+                    "The GPU's display output sending the finished frame to the "
+                    "monitor, top line first. The trace assumes a 240 Hz "
+                    "variable-refresh monitor, so the scan starts when the frame is "
+                    "ready, and reaching mid-screen takes about 2 ms (illustrative). "
+                    "With a fixed refresh rate and V-Sync, a frame can also wait "
+                    "here for the next refresh; that wait is the NvidiaGSync twin's "
+                    "subject, not this one's. The GPU does this work, so the block "
+                    "is drawn inside the PC, but NVIDIA counts scanout under "
+                    "display latency because it depends on the refresh rate. "
+                    "NVIDIA's own pipeline also has a composition stage before "
+                    "scanout, minimized in exclusive fullscreen; the trace leaves "
+                    "it out."
+                ),
+                novice=(
+                    "Scanout is the graphics card sending the finished frame to the "
+                    "monitor, one line at a time from the top. The trace assumes a "
+                    "monitor that can start a redraw whenever a frame is ready "
+                    "(variable refresh) and can redraw up to 240 times a second. So "
+                    "the sending starts at once, and reaching the middle of the "
+                    "screen takes about 2 milliseconds, an illustrative figure. On a "
+                    "monitor with a fixed beat and V-Sync switched on, a frame can "
+                    "also wait here for the next beat. That wait is the subject of "
+                    "the NvidiaGSync twin, not this one. The graphics card does this "
+                    "work, so the block is drawn inside the PC. NVIDIA still counts "
+                    "it as part of the display's delay, because it depends on how "
+                    "often the monitor redraws. NVIDIA's own diagram also has a step "
+                    "before this one, called composition, which is kept small when a "
+                    "game runs in exclusive fullscreen. The trace leaves that step "
+                    "out."
+                ),
+                expert=(
+                    "The display output sending the frame top line first. 240 Hz VRR "
+                    "assumed, so no wait for a refresh; about 2 ms to mid-screen "
+                    "(illustrative). Fixed refresh with V-Sync adds a wait (the "
+                    "NvidiaGSync twin). Drawn in the PC, counted by NVIDIA under "
+                    "display latency. Composition, minimized in exclusive fullscreen, "
+                    "is omitted."
+                ),
+            ),
         ),
         _stage(
             "panel", "display", "Display", 90, 8, "display",
-            "The monitor: its processing and the pixels' response, 1.5 ms "
-            "in the trace (illustrative). NVIDIA defines display latency as "
-            "the time for the display to present the image after the GPU "
-            "finishes rendering. An OLED panel such as the one in the "
-            "DellAlienwareOLED39 twin changes its pixels much faster than "
-            "an LCD, which shortens this stage and no other.",
+            L(
+                standard=(
+                    "The monitor: its processing and the pixels' response, 1.5 ms "
+                    "in the trace (illustrative). NVIDIA defines display latency as "
+                    + term("display latency", "the time for the display to present the image after the GPU finishes rendering")
+                    + ". An OLED panel such as the one in the "
+                    "DellAlienwareOLED39 twin changes its pixels much faster than "
+                    "an LCD, which shortens this stage and no other."
+                ),
+                novice=(
+                    "This is the monitor itself. It takes a moment to process the "
+                    "picture it receives and for its pixels to change colour: 1.5 "
+                    "milliseconds in the trace, an illustrative figure. NVIDIA "
+                    "defines display latency as the time the display takes to show "
+                    "the image after the graphics processor has finished drawing it. "
+                    "An OLED panel, like the one in the DellAlienwareOLED39 twin, "
+                    "changes its pixels much faster than an LCD panel does. That "
+                    "shortens this step and no other."
+                ),
+                expert=(
+                    "Monitor processing and pixel response: 1.5 ms (illustrative). "
+                    "NVIDIA's display latency is the time to present the image after "
+                    "GPU render. An OLED (the DellAlienwareOLED39 twin) shortens this "
+                    "stage only."
+                ),
+            ),
         ),
     ],
     stats=[

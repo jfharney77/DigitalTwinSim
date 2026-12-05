@@ -26,7 +26,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -212,6 +214,96 @@ def build_tour(anatomy: DockAnatomy) -> Tour:
             layer_reveal=_PLANT,
             trace_cursor=4,
             duration_ms=30_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The standard charging rules stop at 240 watts: 48 volts at the "
+                        "5 amps a cable may carry. The laptop on this desk is a recent "
+                        "Dell Pro Max, and it wants about 280 watts. What do you think "
+                        "the dock does next?"
+                    ),
+                    standard=(
+                        "The standard's ceiling is 48 V at 5 A, 240 W. The laptop here "
+                        "is a recent Dell Pro Max that wants about 280 W. What does the "
+                        "dock do next?"
+                    ),
+                    expert=(
+                        "EPR tops out at 240 W; a recent Dell Pro Max wants about 280 "
+                        "W. Next?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It stays at 240 watts, because that is the most the rules "
+                            "allow, and the laptop makes up the difference from its battery"
+                        ),
+                        standard=(
+                            "It holds the contract at 240 W, and the laptop covers the "
+                            "shortfall from its battery"
+                        ),
+                        expert=(
+                            "Holds 240 W; battery supplements"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It recognises the Dell laptop and agrees to send it more than "
+                            "the standard allows, as much as 300 watts, in a way Dell has "
+                            "not published"
+                        ),
+                        standard=(
+                            "It recognises the Dell laptop and raises the contract to as "
+                            "much as 300 W, by an unpublished mechanism"
+                        ),
+                        expert=(
+                            "Raises to 300 W for Dell; mechanism unpublished"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It keeps to the standard rules and simply pushes more current "
+                            "through the cable: 48 volts at 6.25 amps, which is 300 watts"
+                        ),
+                        standard=(
+                            "It makes an ordinary Extended Power Range offer of 48 V at "
+                            "6.25 A, which is 300 W"
+                        ),
+                        expert=(
+                            "Plain EPR at 48 V, 6.25 A"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The dock has recognised a recent Dell Pro Max laptop, and it "
+                        "raises the agreed power past the standard's limit, to as much "
+                        "as 300 watts. That is Dell's figure, and it is for Dell "
+                        "laptops only. The adapter, the dock and the cable are the same "
+                        "as one step ago; a laptop from another maker would still be at "
+                        "240 watts or lower. Dell does not publish how it is done or "
+                        "what volts and amps are used. It cannot be an ordinary offer "
+                        "under the standard rules, because 300 watts at 48 volts would "
+                        "need 6.25 amps and a cable is limited to 5."
+                    ),
+                    standard=(
+                        "The dock has recognised a recent Dell Pro Max laptop and "
+                        "raises the contract past the standard's ceiling, to as much as "
+                        "300 W: Dell's figure, for Dell systems. Same adapter, same "
+                        "dock, same cable; a non-Dell laptop would still be at 240 W or "
+                        "lower. Dell does not publish the mechanism or the voltage and "
+                        "current, and it cannot be a plain Extended Power Range offer, "
+                        "since 300 W at 48 V would be 6.25 A against a 5 A cable limit."
+                    ),
+                    expert=(
+                        "Contract raised to as much as 300 W for a recognised Dell "
+                        "laptop (Dell's figure). Mechanism, volts and amps unpublished; "
+                        "not plain EPR, since 300 W at 48 V is 6.25 A against 5 A."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

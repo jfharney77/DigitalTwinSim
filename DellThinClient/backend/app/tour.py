@@ -30,7 +30,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -270,6 +272,103 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_SERVICES,
             trace_cursor=5,
             duration_ms=28_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The user has typed a document and is about to press "
+                        "save. The thin client on the desk does have a small "
+                        "amount of flash storage inside it. Where do you "
+                        "expect the saved file to be written, and what will "
+                        "the counter for user data kept on the device read "
+                        "afterwards?"
+                    ),
+                    standard=(
+                        "The user is about to save the document. The thin "
+                        "client has a flash module. Where is the file written, "
+                        "and what does user data on device read afterwards?"
+                    ),
+                    expert=(
+                        "On save: where does the file land, and what does user "
+                        "data on device read?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The file is written to the thin client's flash "
+                            "storage first, so the save is quick, and is then "
+                            "copied up to the data centre. The counter shows "
+                            "the size of the file."
+                        ),
+                        standard=(
+                            "The file is written to the device's flash first "
+                            "and then synchronised to the datacentre, so user "
+                            "data on device reads about the size of the file."
+                        ),
+                        expert=(
+                            "Flash first, then synced up; non-zero on device."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "The program the user is working in runs in the "
+                            "data centre, so it writes the file to the storage "
+                            "beside the desktop, in the datacentre, and user "
+                            "data on device reads 0."
+                        ),
+                        standard=(
+                            "The application writes the file to the storage "
+                            "beside the desktop, in the datacentre, and user "
+                            "data on device reads 0."
+                        ),
+                        expert=(
+                            "To the storage beside the desktop; user data on "
+                            "device reads 0."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "The file is kept in the thin client's memory for "
+                            "as long as the session lasts, and it is written "
+                            "to the data centre only when the user signs out."
+                        ),
+                        standard=(
+                            "The file is held in the device's memory for the "
+                            "session and written to the datacentre at "
+                            "sign-out."
+                        ),
+                        expert=(
+                            "Held in device RAM until sign-out."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The save command travels up the link as input, like "
+                        "any other key press. The application runs in the "
+                        "datacentre, so it is the one that writes the file, "
+                        "and it writes it to the storage beside the desktop. "
+                        "Files saved reads 1, so work has clearly been done "
+                        "and kept. User data on device reads 0, because every "
+                        "one of those writes went to the far side of the link. "
+                        "The device's flash storage is in view on the map and "
+                        "does not light up."
+                    ),
+                    standard=(
+                        "The command goes up the link as input, and the "
+                        "application, which runs in the datacentre, writes the "
+                        "file to the storage beside the desktop. Files saved "
+                        "reads 1 and user data on device reads 0, because the "
+                        "ledger routed every one of those writes to the far "
+                        "side. The device's flash is in frame and is not lit."
+                    ),
+                    expert=(
+                        "Save goes up as input; the application runs in the "
+                        "datacentre and writes there. Files saved 1, user data "
+                        "on device 0; flash not lit."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

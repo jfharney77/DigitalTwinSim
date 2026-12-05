@@ -24,6 +24,8 @@ Layers (region id -> layer) ride with the tour rather than on the map model:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -258,6 +260,104 @@ def build_tour(anatomy: TrustMap) -> Tour:
             layer_reveal=_BELOW_THE_OS,
             trace_cursor=6,
             duration_ms=34_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The firmware has been altered, and it still "
+                        "reports that it is healthy. The next daily check "
+                        "is about to run. What do you think the check "
+                        "will say?"
+                    ),
+                    standard=(
+                        "The firmware is altered and its own report reads "
+                        "healthy. The next scheduled check is about to "
+                        "run. What verdict comes back?"
+                    ),
+                    expert=(
+                        "Tampered image, self-report healthy. Next "
+                        "scheduled verification returns?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Pass. The altered firmware controls what the "
+                            "PC says about itself, so it can make the "
+                            "check come out clean"
+                        ),
+                        standard=(
+                            "A pass, because the altered firmware "
+                            "controls what the device reports about "
+                            "itself"
+                        ),
+                        expert=(
+                            "Pass; the implant controls the report"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Fail. The decision is made in Dell's cloud "
+                            "by comparing the new fingerprint with the "
+                            "correct one kept there, even though the "
+                            "firmware still calls itself healthy"
+                        ),
+                        standard=(
+                            "A fail, decided in Dell's cloud against the "
+                            "known-good measurement, while the firmware's "
+                            "own report still reads healthy"
+                        ),
+                        expert=(
+                            "Fail, decided off-host; self-report still "
+                            "healthy"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Fail, and the firmware's own report changes "
+                            "to unhealthy at the same moment, because the "
+                            "protections built into the PC notice the "
+                            "change too"
+                        ),
+                        standard=(
+                            "A fail, and the firmware's own report flips "
+                            "to unhealthy as the on-device protections "
+                            "catch it too"
+                        ),
+                        expert=(
+                            "Fail on both; self-report flips"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The check sends a new fingerprint of the "
+                        "firmware, and in Dell's cloud it does not match "
+                        "the correct one. The verdict is a fail. At that "
+                        "same step the firmware's own report still says "
+                        "healthy. The firmware cannot vouch for itself, "
+                        "and nobody asked it to. Both verdicts in the "
+                        "trace were decided beyond the edge of the PC, so "
+                        "the number of verdicts decided on the PC itself "
+                        "is zero."
+                    ),
+                    standard=(
+                        "The next scheduled check sends a new "
+                        "measurement, and in Dell's cloud it does not "
+                        "match the known-good one. The verdict is a fail. "
+                        "On this same step the firmware's own report "
+                        "still reads healthy. The firmware cannot vouch "
+                        "for itself, and it was not asked to. The count "
+                        "of verdicts decided on the host is zero."
+                    ),
+                    expert=(
+                        "New measurement mismatches the known-good in "
+                        "Dell's cloud: fail. Self-report still healthy. "
+                        "Verdicts decided on host: zero."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

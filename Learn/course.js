@@ -5861,6 +5861,30 @@ window.COURSE = {
      "value": 38
     }
    ],
+   "lab": {
+    "twin": "NvidiaGSync",
+    "port": 5278,
+    "id": "cap-under-the-ceiling",
+    "title": "Cap under the ceiling",
+    "difficulty": 1,
+    "label": "Open the lab: Cap under the ceiling",
+    "goal": {
+     "standard": "Start from the panel this module played, with no frame-rate cap. Some frames finish faster than the panel can scan, and those wait or tear. Keep every frame out of that band without giving up frames the display could have shown.",
+     "novice": "Begin with the monitor you just watched and no speed limit on the game. For part of the run the game is faster than the monitor, and those frames wait or get cut in two. Stop that happening without slowing the game more than you need to."
+    },
+    "lever": {
+     "standard": "The lever is a frame-rate cap, read against the panel's maximum refresh.",
+     "novice": "The thing to change is the speed limit on the game, compared with the fastest the monitor can redraw."
+    },
+    "how": {
+     "standard": "Open the Labs tab in the app, pick this lab and read its goal and constraints. Set the inputs in the panel, and the map and telemetry below replay your scenario through the same pure engine. Run and grade scores the trace: every constraint is measured from the run, not taken on trust, so an idle system cannot pass. Thresholds and scores are illustrative.",
+     "novice": "In the app, open the tab called Labs and choose this lab. It states a goal and some rules. Change the numbers in the panel, and the picture underneath replays what your settings do. Then press Run and grade. The app checks what actually happened in the run, so you cannot pass by doing nothing. Change one setting at a time and grade again. The pass marks are made up for teaching, not measurements."
+    },
+    "cite": [
+     "NvidiaGSync/backend/tests/test_labs.py::test_lab_invariants",
+     "NvidiaGSync/backend/tests/test_labs.py::test_lab_one_a_cap_at_the_ceiling_costs_nothing"
+    ]
+   },
    "bridge": {
     "text": {
      "standard": "Every frame so far had a whole GPU to itself. In a datacenter a GPU is too expensive to hand to one user who is not using all of it. The next module shares one, two different ways.",
@@ -6579,6 +6603,30 @@ window.COURSE = {
      "value": 1
     }
    ],
+   "lab": {
+    "twin": "NvidiaRunAI",
+    "port": 5285,
+    "id": "guarantee-without-a-fence",
+    "title": "A guarantee without a fence",
+    "difficulty": 3,
+    "label": "Open the lab: A guarantee without a fence",
+    "goal": {
+     "standard": "Start from quotas drawn around the morning's usage, where NLP has almost none and its afternoon request waits for hours. Give every project a guarantee it can use, with no GPU stranded, at most one eviction and little work lost.",
+     "novice": "The starting shares leave the language team with almost nothing, so its big afternoon job waits for hours. Set shares that let every team get what it was promised within minutes, and keep down the work lost when processors are taken back."
+    },
+    "lever": {
+     "standard": "The levers are the quotas, which decide who is entitled and who is the reclaim's victim, and the borrower's checkpoint interval, which decides what the eviction costs. The MIG twin in this module carries three graded labs of its own on the partition, under its Labs tab.",
+     "novice": "Change the teams' shares, and how often the borrowing job saves its progress. The MIG model from this module has its own three labs too, under its Labs tab."
+    },
+    "how": {
+     "standard": "Open the Labs tab in the app, pick this lab and read its goal and constraints. Set the inputs in the panel, and the map and telemetry below replay your scenario through the same pure engine. Run and grade scores the trace: every constraint is measured from the run, not taken on trust, so an idle system cannot pass. Thresholds and scores are illustrative.",
+     "novice": "In the app, open the tab called Labs and choose this lab. It states a goal and some rules. Change the numbers in the panel, and the picture underneath replays what your settings do. Then press Run and grade. The app checks what actually happened in the run, so you cannot pass by doing nothing. Change one setting at a time and grade again. The pass marks are made up for teaching, not measurements."
+    },
+    "cite": [
+     "NvidiaRunAI/backend/tests/test_labs.py::test_lab_invariants",
+     "NvidiaRunAI/backend/tests/test_labs.py::test_lab_three_needs_the_quota_and_the_checkpoint"
+    ]
+   },
    "bridge": {
     "text": {
      "standard": "A slice or a borrowed GPU is only capacity. Something has to sit on it, accept requests and decide when to run them. The next module is that server.",
@@ -7107,6 +7155,30 @@ window.COURSE = {
      "value": 0
     }
    ],
+   "lab": {
+    "twin": "NvidiaTriton",
+    "port": 5284,
+    "id": "spare-the-lone-request",
+    "title": "Spare the lone request",
+    "difficulty": 2,
+    "label": "Open the lab: Spare the lone request",
+    "goal": {
+     "standard": "Start from the configuration this module played. It serves the stream well and makes every lone request wait out the queue delay. Bring the lone requests' latency down while the stream and the burst stay fast and every request is still answered.",
+     "novice": "Begin with the settings you just watched. They cope with steady traffic, but a request that arrives by itself is held back to wait for company that never comes. Change the settings so the lonely requests are answered quickly, without slowing the steady flow or the sudden crowd, and without turning anything away."
+    },
+    "lever": {
+     "standard": "The levers are the queue delay, which a lone request pays in full, and the batch limit, which decides how much of a burst leaves in one execution.",
+     "novice": "The things to change are how long a request may be held back, and how many requests may share one run of the model."
+    },
+    "how": {
+     "standard": "Open the Labs tab in the app, pick this lab and read its goal and constraints. Set the inputs in the panel, and the map and telemetry below replay your scenario through the same pure engine. Run and grade scores the trace: every constraint is measured from the run, not taken on trust, so an idle system cannot pass. Thresholds and scores are illustrative.",
+     "novice": "In the app, open the tab called Labs and choose this lab. It states a goal and some rules. Change the numbers in the panel, and the picture underneath replays what your settings do. Then press Run and grade. The app checks what actually happened in the run, so you cannot pass by doing nothing. Change one setting at a time and grade again. The pass marks are made up for teaching, not measurements."
+    },
+    "cite": [
+     "NvidiaTriton/backend/tests/test_labs.py::test_lab_invariants",
+     "NvidiaTriton/backend/tests/test_labs.py::test_lab_two_turns_on_the_delay_and_the_batch_limit"
+    ]
+   },
    "bridge": {
     "text": {
      "standard": "A served model answers questions. A simulated factory is a different kind of workload: not one model and many callers, but one scene and many authors. The next module is how they share a scene without overwriting each other.",
@@ -9520,6 +9592,30 @@ window.COURSE = {
      "value": false
     }
    ],
+   "lab": {
+    "twin": "NvidiaKyber800VDC",
+    "port": 5276,
+    "id": "fewer-amps-less-copper",
+    "title": "Fewer amps, less copper",
+    "difficulty": 1,
+    "label": "Open the lab: Fewer amps, less copper",
+    "goal": {
+     "standard": "Start with the megawatt on a 54 V busbar. Raise the distribution voltage until the busbar carries the same megawatt within the current limit, then use as little copper as you can.",
+     "novice": "The rack's power starts out travelling at 54 volts, which needs a huge current and very thick copper bars. Change the voltage so the same power needs far fewer amps and far less copper."
+    },
+    "lever": {
+     "standard": "The lever is the distribution voltage: current is power divided by voltage, and the busbar's copper follows the current.",
+     "novice": "The thing to change is the voltage. A higher voltage carries the same power with a smaller current, and thinner bars."
+    },
+    "how": {
+     "standard": "Open the Labs tab in the app, pick this lab and read its goal and constraints. Set the inputs in the panel, and the map and telemetry below replay your scenario through the same pure engine. Run and grade scores the trace: every constraint is measured from the run, not taken on trust, so an idle system cannot pass. Thresholds and scores are illustrative.",
+     "novice": "In the app, open the tab called Labs and choose this lab. It states a goal and some rules. Change the numbers in the panel, and the picture underneath replays what your settings do. Then press Run and grade. The app checks what actually happened in the run, so you cannot pass by doing nothing. Change one setting at a time and grade again. The pass marks are made up for teaching, not measurements."
+    },
+    "cite": [
+     "NvidiaKyber800VDC/backend/tests/test_labs.py::test_lab_invariants",
+     "NvidiaKyber800VDC/backend/tests/test_labs.py::test_lab_one_turns_on_current_and_copper_falling_with_voltage"
+    ]
+   },
    "bridge": {
     "text": {
      "standard": "That is the NVIDIA layer from one connector to one megawatt. The Dell twins assemble these parts into systems: the course's GPU-server, liquid-loop and AI-factory modules are where this rack is powered, cooled and fed. Return to the course home to pick one.",
@@ -10400,6 +10496,18 @@ window.COURSE = {
     },
     {
      "module": "E7"
+    },
+    {
+     "module": "N2"
+    },
+    {
+     "module": "N3"
+    },
+    {
+     "module": "N4"
+    },
+    {
+     "module": "N8"
     }
    ]
   }

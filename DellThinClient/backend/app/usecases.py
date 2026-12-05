@@ -6,6 +6,7 @@ illustrative unless labelled as Dell's claim."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -18,25 +19,65 @@ USE_CASES: list[UseCase] = [
             "and no patient record is ever stored on a device in a corridor."
         ),
         narrative=[
-            (
-                "A ward has more desks than staff, and nobody owns one. A "
-                "nurse starts a note at the station, is called away, and "
-                "finishes it at a bedside terminal. That is this twin's "
-                "resume step used on purpose: walking away is a "
-                "disconnect, and signing in elsewhere is the broker "
-                "handing the same session to a different device. The "
-                "half-written note was in the datacentre the whole time."
+            L(
+                standard=(
+                    "A ward has more desks than staff, and nobody owns one. A "
+                    "nurse starts a note at the station, is called away, and "
+                    "finishes it at a bedside terminal. That is this twin's "
+                    "resume step used on purpose: walking away is a "
+                    "disconnect, and signing in elsewhere is the broker "
+                    "handing the same session to a different device. The "
+                    "half-written note was in the datacentre the whole time."
+                ),
+                novice=(
+                    "A hospital ward has more desks than staff, and nobody has "
+                    "a desk of their own. A nurse starts writing a note at the "
+                    "nurses' station, is called away, and finishes it on a "
+                    "screen at a patient's bedside. This is the resume step of "
+                    "this twin's trace, used on purpose. Walking away from one "
+                    "screen disconnects the session. Signing in at another "
+                    "makes the broker, the service that hands out desktops, "
+                    "give the same session to the new device. The half-written "
+                    "note was in the data centre the whole time."
+                ),
+                expert=(
+                    "More desks than staff, none owned. A note started at the "
+                    "station is finished at a bedside: the trace's resume step "
+                    "used deliberately. Walking away is a disconnect; signing "
+                    "in elsewhere is the broker reattaching the same session."
+                ),
             ),
-            (
-                "The reason a hospital accepts the dependency on the "
-                "network is the last step of the trace. A device in a "
-                "public corridor can be stolen, and what it holds is an "
-                "operating system and a policy. The patient records are "
-                "on storage that sits behind the hospital's access "
-                "controls and backups. The cost is real and has to be "
-                "designed for: the ward network is now clinical "
-                "equipment, and a link drop pauses charting until it "
-                "returns."
+            L(
+                standard=(
+                    "The reason a hospital accepts the dependency on the "
+                    "network is the last step of the trace. A device in a "
+                    "public corridor can be stolen, and what it holds is an "
+                    "operating system and a policy. The patient records are "
+                    "on storage that sits behind the hospital's access "
+                    "controls and backups. The cost is real and has to be "
+                    "designed for: the ward network is now clinical "
+                    "equipment, and a link drop pauses charting until it "
+                    "returns."
+                ),
+                novice=(
+                    "A hospital puts up with depending on the network because "
+                    "of the last step of the trace. A device in a public "
+                    "corridor can be stolen. All a thief gets is an operating "
+                    "system and some settings. The patient records are on "
+                    "storage in the data centre, behind the hospital's access "
+                    "controls and included in its backups. There is a real "
+                    "cost, and it has to be planned for. The ward's network is "
+                    "now as important as its clinical equipment. If the "
+                    "connection drops, nobody can update a patient's chart "
+                    "until it comes back."
+                ),
+                expert=(
+                    "The justification is the trace's last step: a stolen "
+                    "corridor device holds an OS and a policy, and the records "
+                    "sit behind the hospital's access controls and backups. "
+                    "The cost: the ward network is now clinical equipment, and "
+                    "a link drop pauses charting."
+                ),
             ),
         ],
         config=[
@@ -72,25 +113,66 @@ USE_CASES: list[UseCase] = [
             "unit is a swap, not a repair."
         ),
         narrative=[
-            (
-                "Every agent's desk does the same job, and the "
-                "organisation wants to manage two thousand of them as one "
-                "thing. Wyse Management Suite is how: devices are placed "
-                "in groups, each group has a policy, and a new ThinOS "
-                "build or a security fix is published to the repository "
-                "and rolled out group by group. In the trace this is the "
-                "check-in step. It is short on an ordinary day and it is "
-                "where an update would arrive."
+            L(
+                standard=(
+                    "Every agent's desk does the same job, and the "
+                    "organisation wants to manage two thousand of them as one "
+                    "thing. Wyse Management Suite is how: devices are placed "
+                    "in groups, each group has a policy, and a new ThinOS "
+                    "build or a security fix is published to the repository "
+                    "and rolled out group by group. In the trace this is the "
+                    "check-in step. It is short on an ordinary day and it is "
+                    "where an update would arrive."
+                ),
+                novice=(
+                    "Every desk in a contact centre does the same job, and the "
+                    "organisation wants to look after two thousand of them as "
+                    "if they were one. Wyse Management Suite, the central "
+                    "console, makes that possible. Devices are sorted into "
+                    "groups, and each group has its own settings. A new "
+                    "version of the operating system, or a security fix, is "
+                    "placed in the console's store and sent out one group at a "
+                    "time. In the trace this is the check-in step. On an "
+                    "ordinary day it is brief. It is also the moment an update "
+                    "would arrive."
+                ),
+                expert=(
+                    "Two thousand identical seats managed as one object "
+                    "through WMS: groups, a policy per group, builds and fixes "
+                    "published to the repository and rolled out group by "
+                    "group. The trace's check-in step is where an update would "
+                    "arrive."
+                ),
             ),
-            (
-                "Because no device holds anything of an agent's, a broken "
-                "one is unplugged and replaced from a shelf. The "
-                "replacement finds WMS through DHCP or DNS, joins its "
-                "group and takes the policy; the agent signs in and their "
-                "desktop is as they left it. The honest accounting is "
-                "that the computers have not gone away. Two thousand "
-                "desktops still need processors, memory and storage, now "
-                "bought as servers or as a cloud subscription."
+            L(
+                standard=(
+                    "Because no device holds anything of an agent's, a broken "
+                    "one is unplugged and replaced from a shelf. The "
+                    "replacement finds WMS through DHCP or DNS, joins its "
+                    "group and takes the policy; the agent signs in and their "
+                    "desktop is as they left it. The honest accounting is "
+                    "that the computers have not gone away. Two thousand "
+                    "desktops still need processors, memory and storage, now "
+                    "bought as servers or as a cloud subscription."
+                ),
+                novice=(
+                    "No device holds anything that belongs to the person using "
+                    "it. So a broken one is simply unplugged and replaced with "
+                    "a spare from the shelf. The spare finds the management "
+                    "console by itself, joins its group and takes the group's "
+                    "settings. The agent signs in and finds the desktop "
+                    "exactly as it was left. To be honest about the cost, the "
+                    "computers have not disappeared. Two thousand desktops "
+                    "still need processors, memory and storage. They are now "
+                    "bought as servers, or rented from a cloud provider."
+                ),
+                expert=(
+                    "Nothing on a device is agent-specific, so a failed unit "
+                    "is a swap: the replacement finds WMS by DHCP or DNS, "
+                    "joins its group, takes policy. The honest accounting: "
+                    "2,000 desktops still need CPU, memory and storage, now as "
+                    "servers or a cloud subscription."
+                ),
             ),
         ],
         config=[
@@ -126,28 +208,71 @@ USE_CASES: list[UseCase] = [
             "when the strip in the middle of the map is the weak part."
         ),
         narrative=[
-            (
-                "A branch's desks are thin clients and its desktops run "
-                "eighty milliseconds away. Nothing about the trace "
-                "changes except two numbers, and both get worse. The "
-                "round trip from key press to changed pixel is now long "
-                "enough for a fast typist to notice, on every keystroke, "
-                "all day. And when the single broadband line fails, all "
-                "forty people stop at once, because none of the devices "
-                "can do anything without it."
+            L(
+                standard=(
+                    "A branch's desks are thin clients and its desktops run "
+                    "eighty milliseconds away. Nothing about the trace "
+                    "changes except two numbers, and both get worse. The "
+                    "round trip from key press to changed pixel is now long "
+                    "enough for a fast typist to notice, on every keystroke, "
+                    "all day. And when the single broadband line fails, all "
+                    "forty people stop at once, because none of the devices "
+                    "can do anything without it."
+                ),
+                novice=(
+                    "A branch office has thin clients on its desks, and the "
+                    "computers they connect to are far away. The signal takes "
+                    "eighty thousandths of a second to get there. The trace "
+                    "would play just as before with two numbers changed, both "
+                    "for the worse. The gap between pressing a key and seeing "
+                    "the screen change is now long enough for a fast typist to "
+                    "notice. It is there on every key, all day. And the branch "
+                    "has a single internet line. When it fails, all forty "
+                    "people stop work at the same moment, because none of "
+                    "their devices can do anything without it."
+                ),
+                expert=(
+                    "Thin clients with desktops 80 ms away. Two numbers "
+                    "change, both for the worse: per-keystroke round trip "
+                    "becomes noticeable to a fast typist, and a failure of the "
+                    "single broadband line stops all forty desks at once."
+                ),
             ),
-            (
-                "What the branch still gets is the other half of the "
-                "drop step. When the line comes back, forty sessions are "
-                "exactly where they were, unsaved work included, and "
-                "nobody restores anything. The remedies are all on the "
-                "link, which is where this twin says the cost is: a "
-                "second line from a different carrier, desktops hosted "
-                "in a nearer cloud region, or a decision that some roles "
-                "at this branch should keep a laptop. It is the same "
-                "judgement the DellProMaxPlus twin makes from the "
-                "opposite side, where the work is kept on the device "
-                "because the network cannot be assumed."
+            L(
+                standard=(
+                    "What the branch still gets is the other half of the "
+                    "drop step. When the line comes back, forty sessions are "
+                    "exactly where they were, unsaved work included, and "
+                    "nobody restores anything. The remedies are all on the "
+                    "link, which is where this twin says the cost is: a "
+                    "second line from a different carrier, desktops hosted "
+                    "in a nearer cloud region, or a decision that some roles "
+                    "at this branch should keep a laptop. It is the same "
+                    "judgement the DellProMaxPlus twin makes from the "
+                    "opposite side, where the work is kept on the device "
+                    "because the network cannot be assumed."
+                ),
+                novice=(
+                    "The branch still gets the other half of what the trace "
+                    "shows when the connection drops. When the line comes "
+                    "back, all forty sessions are exactly where they were, "
+                    "unsaved work included, and nobody has to restore "
+                    "anything. Every cure is to do with the network "
+                    "connection, which is where this twin says the cost lies. "
+                    "The branch can add a second line from a different "
+                    "supplier. It can have its desktops run in a cloud region "
+                    "nearer by. Or it can decide that some jobs at this branch "
+                    "should keep a laptop. The ProMaxPlus twin makes the same "
+                    "judgement from the opposite side. There the work is kept "
+                    "on the device because a network cannot be relied on."
+                ),
+                expert=(
+                    "When the line returns, forty sessions are where they "
+                    "were, unsaved work included. The remedies are all on the "
+                    "link: a second carrier, a nearer cloud region, or laptops "
+                    "for some roles. The DellProMaxPlus twin makes the same "
+                    "judgement from the other side."
+                ),
             ),
         ],
         config=[

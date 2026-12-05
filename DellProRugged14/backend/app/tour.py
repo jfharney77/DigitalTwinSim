@@ -25,6 +25,8 @@ model, so ``LaptopAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -213,6 +215,93 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
         ),
         TourStep(
             id="load-moves-over",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The laptop is now running from the right-hand battery, "
+                        "outdoors, with the screen bright and the mobile modem "
+                        "sending. Nothing is plugged in. The worker is about to slide "
+                        "the nearly empty left-hand battery out. What do you think "
+                        "the laptop does at that moment?"
+                    ),
+                    standard=(
+                        "The right pack is supplying 17 W and no charger is attached. "
+                        "The low left pack is about to be pulled. What does the "
+                        "machine do while the bay is open?"
+                    ),
+                    expert=(
+                        "17 W on the right pack, no AC. Left pack pulled: system "
+                        "behaviour?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It goes to sleep for the moment the bay is open and wakes up "
+                            "again when a battery is pushed in"
+                        ),
+                        standard=(
+                            "It drops into sleep while the bay is open and resumes when a "
+                            "pack is seated"
+                        ),
+                        expert=(
+                            "Sleeps for the open-bay window, then resumes"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It keeps running only if a charger is plugged in first. On "
+                            "battery alone it would shut down"
+                        ),
+                        standard=(
+                            "It keeps running only with a charger attached; on battery "
+                            "alone it shuts down"
+                        ),
+                        expert=(
+                            "Runs only on AC; otherwise shuts down"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It simply keeps running. The right-hand battery powers "
+                            "everything by itself and the power is never interrupted"
+                        ),
+                        standard=(
+                            "It keeps running: the right pack alone carries the whole "
+                            "load and power interruptions stays at zero"
+                        ),
+                        expert=(
+                            "Keeps running on one pack; zero interruptions"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The latch is released and the low battery slides out of the "
+                        "left bay while the laptop is running. The number of "
+                        "batteries present falls from 2 to 1, and the right-hand "
+                        "battery alone carries the whole 17 watts. There is no "
+                        "shutdown, no sleep and no charger, and the counter of power "
+                        "interruptions reads zero. The honest cost is that there is "
+                        "no backup. For as long as the bay is open there is one "
+                        "source of power and nothing behind it. A full battery alone "
+                        "lasts about three hours at this rate of use."
+                    ),
+                    standard=(
+                        "The low pack slides out of the left bay with the machine "
+                        "running. Batteries present falls from 2 to 1 and the right "
+                        "pack alone carries the whole 17 W through the bus. No "
+                        "shutdown, no sleep, no charger; power interruptions reads "
+                        "zero. The cost is redundancy: while the bay is open there is "
+                        "one source and nothing behind it."
+                    ),
+                    expert=(
+                        "Batteries present 2 to 1; the right pack carries 17 W. No "
+                        "shutdown, sleep or charger; interruptions zero. Cost: no "
+                        "redundancy while the bay is open."
+                    ),
+                ),
+            ),
             title="The load moves to the full pack",
             script=L(
                 novice=(

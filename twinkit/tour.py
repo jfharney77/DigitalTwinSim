@@ -34,6 +34,8 @@ from .models import CamelModel
 
 __all__ = [
     "CameraTarget",
+    "TourChoice",
+    "TourQuestion",
     "TourStep",
     "TourPhoto",
     "TourSource",
@@ -63,6 +65,35 @@ class CameraTarget(CamelModel):
     h: float
 
 
+class TourChoice(CamelModel):
+    """One answer a reader may pick. Exactly one choice per question is correct."""
+
+    #: Plain ``str`` so the component's ``L(...)`` can wrap it.
+    text: str
+    correct: bool = False
+
+
+class TourQuestion(CamelModel):
+    """A predict-before-you-see question a step may carry (spec 29).
+
+    The player narrates the step, then holds the camera on it until the reader
+    answers or skips; ``explanation`` is shown only after the reader commits.
+    A question carries no time of its own: a tour's length is the sum of its
+    steps' ``duration_ms``, and the time a reader spends thinking is never
+    part of it. Test-enforced: two to four distinct choices, exactly one
+    correct, and never on the last step (nothing would follow to answer it).
+    Put it on the beat before the signature step, so the signature step is
+    the answer.
+    """
+
+    #: The question. Wrap in ``L(...)``; ask about what the next beat shows.
+    prompt: str
+    choices: list[TourChoice]
+    #: Why the correct choice is correct. Shown, and spoken, only after the
+    #: reader commits to a choice; a reader who skips never sees it.
+    explanation: str
+
+
 class TourStep(CamelModel):
     """One beat of the tour."""
 
@@ -87,6 +118,8 @@ class TourStep(CamelModel):
     photo_id: str | None = None
     #: Optional pre-rendered narration (tier 2). Not used by the pilot.
     audio_url: str | None = None
+    #: Optional question asked when the step's narration ends (spec 29).
+    question: TourQuestion | None = None
 
 
 class TourPhoto(CamelModel):

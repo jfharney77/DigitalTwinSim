@@ -27,7 +27,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -291,6 +293,100 @@ def build_tour(anatomy: GpuAnatomy) -> Tour:
             layer_reveal=_COMPUTE,
             trace_cursor=5,
             duration_ms=34_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Next, the program running in instance 2 crashes. The "
+                        "other three instances, 1, 3 and 4, have been delivering "
+                        "122, 140 and 28 units of work. What do you think they "
+                        "will deliver on the step where instance 2 crashes?"
+                    ),
+                    standard=(
+                        "Instance 2's application now faults. Instances 1, 3 and 4 "
+                        "were delivering 122, 140 and 28 units. What do they "
+                        "deliver on the step of the fault?"
+                    ),
+                    expert=(
+                        "GI 2 application fault: deliveries of GIs 1, 3, 4?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Nothing. A crash in one instance means the whole GPU has "
+                            "to be reset, and that stops all four"
+                        ),
+                        standard=(
+                            "Nothing: a fault in one instance resets the GPU for all "
+                            "four"
+                        ),
+                        expert=(
+                            "Zero: GPU-wide reset"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "The same 122, 140 and 28 units as before. The crash stays "
+                            "inside instance 2, and its neighbours are unchanged"
+                        ),
+                        standard=(
+                            "122, 140 and 28 units, unchanged: the fault stays in "
+                            "instance 2"
+                        ),
+                        expert=(
+                            "Unchanged: fault contained"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "More than before. Instance 2 is now idle, so its share of "
+                            "the GPU is handed to the other three"
+                        ),
+                        standard=(
+                            "More than before: instance 2's idle slices are lent to "
+                            "its neighbours"
+                        ),
+                        expert=(
+                            "More: idle slices reassigned"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Instances 1, 3 and 4 go on delivering 122, 140 and 28 "
+                        "units, exactly as they have on every step since they "
+                        "started. The twin counts how many neighbours were "
+                        "disturbed from what each one delivered, and the count is "
+                        "zero. The map shows why. Each lane has its own computing "
+                        "units, cache, memory and engines, and the only things "
+                        "that cross between lanes carry power, heat and the link "
+                        "to the server. If the GPU were shared by taking turns, "
+                        "the twin models a fault that needs the whole GPU reset, "
+                        "and all three neighbours stop. One limit remains: an "
+                        "uncontained memory error still means emptying every "
+                        "instance."
+                    ),
+                    standard=(
+                        "The fault stays where it happened. "
+                        "Instances 1, 3 and 4 deliver 122, 140 and 28 units, as on "
+                        "every step since they started, and neighbours disturbed "
+                        "is zero, computed from deliveries. Each lane has its own "
+                        "SM slices, cache banks, memory slices and engines; the "
+                        "only shapes crossing between lanes carry power, heat and "
+                        "the host link. The counterfactual models a fault that "
+                        "needs a GPU reset under time-slicing: three neighbours "
+                        "stopped. One limit: an uncontained memory error still "
+                        "means draining every instance."
+                    ),
+                    expert=(
+                        "Contained. "
+                        "GIs 1, 3, 4 unchanged: neighboursDisturbed 0, computed. "
+                        "Counterfactual 3. Xid 95 still drains all GIs."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

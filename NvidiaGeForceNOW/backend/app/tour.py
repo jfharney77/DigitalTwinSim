@@ -28,7 +28,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -286,6 +288,99 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_PLANT,
             trace_cursor=6,
             duration_ms=30_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The running total stands at 34.5 thousandths of a "
+                        "second, and 23.5 of that was spent crossing the "
+                        "network, once on the way out and once on the way "
+                        "back. Two stages are still to come on the device: "
+                        "unpacking the picture, which takes 3, and showing it "
+                        "on the screen, which takes 5. When the journey is "
+                        "complete, how much of the whole time between click "
+                        "and picture will the network turn out to have used?"
+                    ),
+                    standard=(
+                        "The ledger reads 34.5 ms, of which the network's two "
+                        "crossings are 23.5. Decode at 3 ms and display at 5 "
+                        "ms remain. When the loop closes, what share of the "
+                        "click-to-photon budget is the network?"
+                    ),
+                    expert=(
+                        "Ledger 34.5 ms, network 23.5; decode 3 and display 5 "
+                        "remain. Network share of the closed loop?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "About a quarter. Drawing the picture, compressing "
+                            "it, unpacking it and showing it must add up to "
+                            "most of the time."
+                        ),
+                        standard=(
+                            "About a quarter: rendering, encoding, decoding "
+                            "and display together dominate."
+                        ),
+                        expert=(
+                            "About 25 percent."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "A little more than half. The two crossings come "
+                            "to 55 percent of the budget, more than everything "
+                            "the device and the data centre do put together."
+                        ),
+                        standard=(
+                            "More than half: 55 percent of the budget."
+                        ),
+                        expert=(
+                            "55 percent."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Nearly all of it, around nine tenths. Computers "
+                            "work in millionths of a second, so the distance "
+                            "must be almost the entire delay."
+                        ),
+                        standard=(
+                            "Nearly all, about 90 percent: everything except "
+                            "distance is negligible."
+                        ),
+                        expert=(
+                            "About 90 percent."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Unpacking the picture costs 3 and showing it costs 5, "
+                        "so the seven stages add up to exactly 42.5 ms from "
+                        "click to light leaving the screen. The network's two "
+                        "crossings are 23.5 ms of that, which is 55 percent of "
+                        "the budget and more than any other stage. A gaming PC "
+                        "with the same graphics processor inside it has no "
+                        "network to cross and nothing to compress or unpack, "
+                        "and takes 13 ms. How the time is divided between "
+                        "stages is illustrative. The sum is exact."
+                    ),
+                    standard=(
+                        "Decode costs 3 ms and display 5, and the ledger sums "
+                        "with no tolerance to 42.5 ms. The network's two "
+                        "crossings are 23.5 ms, 55 percent of the budget and "
+                        "more than any other stage. A local gaming PC, with no "
+                        "uplink, encode, downlink or decode, takes 13 ms. The "
+                        "stage split is illustrative; the sum is exact."
+                    ),
+                    expert=(
+                        "1 + 10 + 7 + 3 + 13.5 + 3 + 5 = 42.5 ms; network 23.5 "
+                        "ms, 55 percent. Local: 13 ms. Split illustrative, sum "
+                        "exact."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

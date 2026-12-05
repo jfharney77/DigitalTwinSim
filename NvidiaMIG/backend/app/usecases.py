@@ -6,6 +6,7 @@ illustrative arithmetic on the trace's own numbers."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -17,29 +18,83 @@ USE_CASES: list[UseCase] = [
             "latency target, and none may be able to break another's."
         ),
         narrative=[
-            (
-                "A platform group runs model-serving for several product "
-                "teams. No single service fills an H100, so giving each its "
-                "own GPU strands most of every card. Time-slicing would use "
-                "the capacity, and it would also let any team that scales "
-                "up its replica count take time from the rest, because the "
-                "GPU gives an equal share of time to every process."
+            L(
+                standard=(
+                    "A platform group runs model-serving for several product "
+                    "teams. No single service fills an H100, so giving each its "
+                    "own GPU strands most of every card. Time-slicing would use "
+                    "the capacity, and it would also let any team that scales "
+                    "up its replica count take time from the rest, because the "
+                    "GPU gives an equal share of time to every process."
+                ),
+                novice=(
+                    "A platform group runs AI models as services for several "
+                    "product teams. No one service needs a whole H100. Giving each "
+                    "service a GPU of its own would leave most of every card idle. "
+                    "Time-slicing, where the services take turns on one GPU, would "
+                    "put the capacity to use. But it has a weakness. The GPU gives "
+                    "an equal share of time to every process, so a team that "
+                    "starts more copies of its service takes time away from all "
+                    "the others."
+                ),
+                expert=(
+                    "No single service fills an H100, so a GPU each strands most "
+                    "of every card. Time-slicing uses the capacity but lets any "
+                    "team that scales its replicas take time from the rest, since "
+                    "every process gets an equal share."
+                ),
             ),
-            (
-                "The group cuts each GPU as the map draws it: three "
-                "2g.20gb instances and one 1g.20gb, the last for a service "
-                "whose model is large and whose traffic is light. This is "
-                "the trace. When one team's sweep saturates its instance, "
-                "its own queue grows and nobody else's latency moves. When "
-                "its application faults, three services keep serving."
+            L(
+                standard=(
+                    "The group cuts each GPU as the map draws it: three "
+                    "2g.20gb instances and one 1g.20gb, the last for a service "
+                    "whose model is large and whose traffic is light. This is "
+                    "the trace. When one team's sweep saturates its instance, "
+                    "its own queue grows and nobody else's latency moves. When "
+                    "its application faults, three services keep serving."
+                ),
+                novice=(
+                    "The group cuts each GPU the way the map draws it. There are "
+                    "three 2g.20gb instances, and one 1g.20gb instance for a "
+                    "service whose model is large but whose traffic is light. This "
+                    "is the situation the trace plays. When one team sends its "
+                    "instance more work than it can handle, that team's own queue "
+                    "grows, and nobody else's response time changes. When that "
+                    "team's application crashes, the other three services keep "
+                    "serving."
+                ),
+                expert=(
+                    "Each GPU is cut as drawn: three 2g.20gb and one 1g.20gb, the "
+                    "last for a large model with light traffic. This is the trace. "
+                    "A saturating sweep grows only its own queue; an application "
+                    "fault leaves three services serving."
+                ),
             ),
-            (
-                "The price appears on the same step. Thirty percent of the "
-                "GPU sits idle while one team waits, and the group cannot "
-                "lend it without stopping the instances involved. In a "
-                "server such as the one in the DellPowerEdgeXE9680 twin, "
-                "with eight GPUs, the group cuts some GPUs and leaves "
-                "others whole for the jobs that need them."
+            L(
+                standard=(
+                    "The price appears on the same step. Thirty percent of the "
+                    "GPU sits idle while one team waits, and the group cannot "
+                    "lend it without stopping the instances involved. In a "
+                    "server such as the one in the DellPowerEdgeXE9680 twin, "
+                    "with eight GPUs, the group cuts some GPUs and leaves "
+                    "others whole for the jobs that need them."
+                ),
+                novice=(
+                    "The price shows up on the same step of the trace. Thirty "
+                    "percent of the GPU sits idle while one team waits for "
+                    "capacity. The group cannot lend that idle part to the team "
+                    "without stopping the instances involved. A server like the "
+                    "one in the DellPowerEdgeXE9680 twin has eight GPUs. On such a "
+                    "server the group cuts some GPUs and leaves others whole, for "
+                    "the jobs that need a whole one."
+                ),
+                expert=(
+                    "The price, on the same step: 30 percent of the GPU idle while "
+                    "one team waits, unlendable without stopping the instances "
+                    "involved. On an eight-GPU server such as the "
+                    "DellPowerEdgeXE9680 twin's, some GPUs are cut and others left "
+                    "whole."
+                ),
             ),
         ],
         config=[
@@ -82,23 +137,61 @@ USE_CASES: list[UseCase] = [
             "another student's runaway cell cannot exhaust."
         ),
         narrative=[
-            (
-                "Interactive notebooks are idle most of the time and then "
-                "briefly greedy, and their authors are learning. The "
-                "failure the operators fear is memory: one session "
-                "allocates everything and six others get out-of-memory "
-                "errors they did not cause. Under time-slicing nothing "
-                "prevents that, since all processes allocate from one "
-                "pool."
+            L(
+                standard=(
+                    "Interactive notebooks are idle most of the time and then "
+                    "briefly greedy, and their authors are learning. The "
+                    "failure the operators fear is memory: one session "
+                    "allocates everything and six others get out-of-memory "
+                    "errors they did not cause. Under time-slicing nothing "
+                    "prevents that, since all processes allocate from one "
+                    "pool."
+                ),
+                novice=(
+                    "A notebook is an interactive page in which a student writes "
+                    "and runs code a piece at a time. Notebooks sit idle most of "
+                    "the time and then briefly want a great deal, and the people "
+                    "using them are still learning. What the operators fear most "
+                    "is a memory failure. One session takes all the GPU's memory, "
+                    "and six other students get out-of-memory errors that they did "
+                    "nothing to cause. With time-slicing, nothing prevents that, "
+                    "because every program takes its memory from one shared pool."
+                ),
+                expert=(
+                    "Notebooks idle, then spike, and their authors are learning. "
+                    "The feared failure is memory: one session allocates "
+                    "everything and six others take OOM errors they did not cause. "
+                    "Time-slicing cannot prevent it; all processes allocate from "
+                    "one pool."
+                ),
             ),
-            (
-                "Seven 1g.10gb instances give each session its own memory "
-                "slice. A session that over-allocates gets its own error "
-                "and nobody else's. The operators accept two costs. One "
-                "memory slice of the eight belongs to no instance in this "
-                "layout. And a session that needs a bigger GPU for an "
-                "afternoon cannot borrow from idle neighbours; it has to "
-                "be moved to a node cut differently."
+            L(
+                standard=(
+                    "Seven 1g.10gb instances give each session its own memory "
+                    "slice. A session that over-allocates gets its own error "
+                    "and nobody else's. The operators accept two costs. One "
+                    "memory slice of the eight belongs to no instance in this "
+                    "layout. And a session that needs a bigger GPU for an "
+                    "afternoon cannot borrow from idle neighbours; it has to "
+                    "be moved to a node cut differently."
+                ),
+                novice=(
+                    "Cutting the GPU into seven 1g.10gb instances gives every "
+                    "session a slice of memory that is its own. A session that "
+                    "asks for too much gets an error itself, and nobody else is "
+                    "affected. The operators accept two costs. One of the GPU's "
+                    "eight memory slices belongs to no instance in this layout, so "
+                    "it goes unused. And a session that needs a bigger GPU for an "
+                    "afternoon cannot borrow from neighbours that are idle. It has "
+                    "to be moved to a server whose GPU is cut differently."
+                ),
+                expert=(
+                    "Seven 1g.10gb instances: a slice of memory per session, and "
+                    "over-allocation errors stay with their author. Two costs: one "
+                    "of eight memory slices is unassigned, and a session needing "
+                    "more cannot borrow from idle neighbours; it moves to a node "
+                    "cut differently."
+                ),
             ),
         ],
         config=[
@@ -137,23 +230,61 @@ USE_CASES: list[UseCase] = [
             "other and want every idle cycle, so they do not cut the GPU."
         ),
         narrative=[
-            (
-                "The trace's counterfactual is not a straw man. During the "
-                "sweep it delivers 700 units where MIG delivers 490, "
-                "because it lends whatever is idle. A team whose jobs all "
-                "belong to the same people, restart cheaply from "
-                "checkpoints and have no latency target is paying for "
-                "walls it does not need if it uses MIG."
+            L(
+                standard=(
+                    "The trace's counterfactual is not a straw man. During the "
+                    "sweep it delivers 700 units where MIG delivers 490, "
+                    "because it lends whatever is idle. A team whose jobs all "
+                    "belong to the same people, restart cheaply from "
+                    "checkpoints and have no latency target is paying for "
+                    "walls it does not need if it uses MIG."
+                ),
+                novice=(
+                    "The trace compares MIG with time-slicing on every step, and "
+                    "time-slicing is not there just to lose. During the sweep it "
+                    "delivers 700 units of work where MIG delivers 490, because it "
+                    "lends out whatever capacity is idle. Consider a team whose "
+                    "jobs all belong to the same people, can restart cheaply from "
+                    "saved checkpoints, and have no response time to meet. If that "
+                    "team uses MIG, it is paying for walls it does not need."
+                ),
+                expert=(
+                    "The counterfactual is no straw man: in the sweep it delivers "
+                    "700 units to MIG's 490 by lending idle capacity. One team "
+                    "with mutually trusted, cheaply restartable, latency-free jobs "
+                    "pays for walls it does not need under MIG."
+                ),
             ),
-            (
-                "This team leaves the GPU whole and shares it by "
-                "time-slicing. It accepts what NVIDIA's documentation "
-                "says it must: no memory isolation and no fault isolation "
-                "between the jobs, and an equal share of time per process "
-                "whatever a job asked for. When a job misbehaves the team "
-                "restarts the batch. A scheduler that hands out fractions "
-                "job by job, the subject of the sibling NvidiaRunAI twin, "
-                "is the next step if the queue grows."
+            L(
+                standard=(
+                    "This team leaves the GPU whole and shares it by "
+                    "time-slicing. It accepts what NVIDIA's documentation "
+                    "says it must: no memory isolation and no fault isolation "
+                    "between the jobs, and an equal share of time per process "
+                    "whatever a job asked for. When a job misbehaves the team "
+                    "restarts the batch. A scheduler that hands out fractions "
+                    "job by job, the subject of the sibling NvidiaRunAI twin, "
+                    "is the next step if the queue grows."
+                ),
+                novice=(
+                    "So this team leaves the GPU whole and shares it by "
+                    "time-slicing, with the jobs taking turns. It accepts what "
+                    "NVIDIA's documentation says comes with that. Jobs are not "
+                    "protected from one another's memory use or from one another's "
+                    "crashes. And every process gets an equal share of time, "
+                    "whatever a job asked for. When a job misbehaves, the team "
+                    "restarts the batch. If the queue grows, the next step is a "
+                    "scheduler that hands out fractions of a GPU job by job. The "
+                    "sibling NvidiaRunAI twin is about one."
+                ),
+                expert=(
+                    "The team keeps the GPU whole and time-slices it, accepting "
+                    "what NVIDIA documents: no memory or fault isolation between "
+                    "jobs and an equal time share per process regardless of "
+                    "request. A misbehaving job means a batch restart. A "
+                    "fractional scheduler (the NvidiaRunAI twin) is the next step "
+                    "if the queue grows."
+                ),
             ),
         ],
         config=[

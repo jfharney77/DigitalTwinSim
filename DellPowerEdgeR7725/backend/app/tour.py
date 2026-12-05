@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -175,6 +177,95 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
             layer_reveal=_MEMORY,
             trace_cursor=2,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "All 24 memory slots beside the processors are full, and "
+                        "the memory counter has stopped at 6,144 gigabytes. Next "
+                        "the startup program will look at the plug-in cards on the "
+                        "right of the map. What do you think happens to the memory "
+                        "counter?"
+                    ),
+                    standard=(
+                        "Memory online stands at 6,144 GB with all 24 slots full. "
+                        "Firmware is about to enumerate the riser slots. What "
+                        "happens to memory online?"
+                    ),
+                    expert=(
+                        "24 of 24 slots, 6,144 GB online. After riser enumeration?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It stays at 6,144 gigabytes. Every memory lane the "
+                            "processors have is already in use, so there is nowhere to "
+                            "put more"
+                        ),
+                        standard=(
+                            "It stays at 6,144 GB: every memory channel is already in "
+                            "use"
+                        ),
+                        expert=(
+                            "Unchanged: channels exhausted"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It goes up, because each plug-in card gives its processor "
+                            "one more memory lane and one more slot"
+                        ),
+                        standard=(
+                            "It rises, because each card adds a memory channel and a "
+                            "slot to its processor"
+                        ),
+                        expert=(
+                            "Rises: cards add DDR5 channels"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It goes up to 8,192 gigabytes. The cards carry memory of "
+                            "their own, and no memory lane or slot is added beside the "
+                            "processors"
+                        ),
+                        standard=(
+                            "It steps to 8,192 GB on cards in the riser slots, with no "
+                            "new channel and no new slot"
+                        ),
+                        expert=(
+                            "8,192 GB via riser cards; no new channel"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The startup program finds four cards that carry memory. "
+                        "Each has four more memory sticks on it, and connects "
+                        "through a link called CXL that lets a processor use "
+                        "memory on a card as its own. The counter climbs from "
+                        "6,144 to 8,192 gigabytes, more than the 24 slots can "
+                        "hold. Nothing was added beside the processors. The price "
+                        "is that everything reaching this memory has to cross the "
+                        "link."
+                    ),
+                    standard=(
+                        "Firmware finds four Dell CXL Memory Expansion Add-In "
+                        "Cards, each with four 128 GB RDIMMs behind a CXL "
+                        "controller. Memory online steps from 6,144 GB to 8,192 "
+                        "GB, past the DIMM ceiling, with no new channel and no new "
+                        "slot on the board. The cost is already visible: every "
+                        "access to that memory will cross a link."
+                    ),
+                    expert=(
+                        "4x CXL Type 3 AIC, 4x 128 GB each: 6,144 to 8,192 GB, "
+                        "above the slot ceiling, no new channel. Every access "
+                        "crosses the link."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

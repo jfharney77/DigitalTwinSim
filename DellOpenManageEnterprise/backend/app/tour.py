@@ -25,6 +25,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -295,6 +297,101 @@ def build_tour(anatomy: ConsoleAnatomy) -> Tour:
             layer_reveal=_FLEET,
             trace_cursor=7,
             duration_ms=26_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The second group of servers is about to restart and "
+                        "install the last waiting updates. After that, every "
+                        "one of the six servers really will be running the "
+                        "versions the baseline asks for. At that moment, how "
+                        "many servers will the console say are out of line "
+                        "with the baseline?"
+                    ),
+                    standard=(
+                        "The second wave is about to reboot and apply the last "
+                        "staged updates, after which the firmware on all six "
+                        "servers matches the baseline. What will the console's "
+                        "own count of servers out of baseline read at that "
+                        "moment?"
+                    ),
+                    expert=(
+                        "After the second wave applies the last staged "
+                        "updates, what does the console's out-of-baseline "
+                        "count read?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "None. The update jobs have finished and the "
+                            "servers have restarted, so the console knows that "
+                            "every server now matches."
+                        ),
+                        standard=(
+                            "It reads 0: the jobs finished and the servers "
+                            "rebooted, so the console knows they match."
+                        ),
+                        expert=(
+                            "0: the jobs completed."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Two. The console already counted the first group "
+                            "as fixed when those servers restarted, so only "
+                            "the second group is left."
+                        ),
+                        standard=(
+                            "It reads 2: the first wave was counted as fixed "
+                            "when it rebooted, and only the second wave "
+                            "remains."
+                        ),
+                        expert=(
+                            "2: first wave already cleared."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Four, the same as before. The console is "
+                            "comparing the baseline with a record of the "
+                            "servers that it took before any of them "
+                            "restarted."
+                        ),
+                        standard=(
+                            "It still reads 4, because the console's inventory "
+                            "predates the reboots."
+                        ),
+                        expert=(
+                            "Still reads 4: stale inventory."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The firmware on all six servers now matches the "
+                        "baseline, after four planned restarts and no "
+                        "unplanned ones. The console's count still says four, "
+                        "and that is how it should behave. Its number comes "
+                        "from comparing its last inventory with the baseline, "
+                        "and that inventory was taken before the change. A "
+                        "finished job is a claim and not a measurement, which "
+                        "is why the next step takes a fresh inventory."
+                    ),
+                    standard=(
+                        "The drift is closed on the servers themselves, with "
+                        "four planned reboots and zero unplanned. The "
+                        "console's count still reads 4, and it should: its "
+                        "number is its last inventory compared with the "
+                        "baseline, and that inventory predates the change. A "
+                        "finished job is a claim, not a reading."
+                    ),
+                    expert=(
+                        "Drift is closed on the servers; the console still "
+                        "reads 4 because its number is last inventory against "
+                        "baseline. A finished job is a claim."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

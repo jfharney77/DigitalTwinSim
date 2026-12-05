@@ -16,6 +16,8 @@ power is not different hardware but different *reachability*.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, SiteAnatomy, SiteRegion, SourceLink, Stat
 
@@ -33,30 +35,78 @@ SITE_ILLO = Photo(
     credit="Schematic illustration by this project — not a Dell product image",
 )
 
-_DD_PROD_DESC = (
-    "The production PowerProtect Data Domain — the backup target the "
-    "estate streams to every night. Data Domain's defining trick is "
-    "variable-length deduplication: it slices incoming streams into "
-    "segments, recognizes ones it has stored before regardless of shifting "
-    "offsets, and keeps each unique segment once. Dell quoted up to 65:1 "
-    "reduction when the all-flash appliance launched in 2025 (a vendor "
-    "figure; its pages now say up to 75:1), which is why weeks of restore "
-    "points fit in a few rack units — and why replication to the vault "
-    "moves minutes of uniques, not days of raw data. The Data Invulnerability "
-    "Architecture (end-to-end checksums, verify-after-write) guards what "
-    "lands here."
+_DD_PROD_DESC = L(
+    standard=(
+        "The production PowerProtect Data Domain — the backup target the "
+        "estate streams to every night. Data Domain's defining trick is "
+        "variable-length deduplication: it slices incoming streams into "
+        "segments, recognizes ones it has stored before regardless of shifting "
+        "offsets, and keeps each unique segment once. Dell quoted up to 65:1 "
+        "reduction when the all-flash appliance launched in 2025 (a vendor "
+        "figure; its pages now say up to 75:1), which is why weeks of restore "
+        "points fit in a few rack units — and why replication to the vault "
+        "moves minutes of uniques, not days of raw data. The Data Invulnerability "
+        "Architecture (end-to-end checksums, verify-after-write) guards what "
+        "lands here."
+    ),
+    novice=(
+        "This is the Data Domain appliance at the main site, the machine "
+        "that every system sends its backups to each night. What Data "
+        "Domain is known for is deduplication, storing each piece of data "
+        "only once. It cuts the incoming data into pieces of varying "
+        "length, recognises pieces it has stored before even when they "
+        "have moved to a different position, and keeps one copy of each. "
+        "When the all-flash model launched in 2025, Dell quoted that data "
+        "shrinks by up to 65 to 1. That is the vendor's figure, and its "
+        "pages now say up to 75 to 1. This is why weeks of backups fit in "
+        "a small part of a rack. It is also why copying to the vault "
+        "takes minutes: only the new pieces travel, not days' worth of "
+        "raw data. A set of checks called the Data Invulnerability "
+        "Architecture guards what is stored here. It attaches a checking "
+        "number to all data and reads data back after writing it."
+    ),
+    expert=(
+        "The nightly backup target. Variable-length deduplication keeps "
+        "each unique segment once regardless of offset; up to 65:1 at the "
+        "2025 all-flash launch (vendor figure, now 75:1). Hence weeks of "
+        "restore points in a few rack units and vault replication in "
+        "minutes. DIA guards what lands."
+    ),
 )
 
-_DD_VAULT_DESC = (
-    "The vault Data Domain — deliberately the same appliance as "
-    "production's, drawn the same size on purpose. What makes it a vault "
-    "is not hardware but reachability and policy: it sits behind an air "
-    "gap that only the vault itself opens, and every replicated copy is "
-    "sealed under Retention Lock Compliance — WORM (write-once-read-many) "
-    "enforcement in the filesystem that no administrator or stolen "
-    "credential can override until the retention clock expires. The "
-    "attacker's problem is not breaking in; it is that from production, "
-    "this machine effectively does not exist."
+_DD_VAULT_DESC = L(
+    standard=(
+        "The vault Data Domain — deliberately the same appliance as "
+        "production's, drawn the same size on purpose. What makes it a vault "
+        "is not hardware but reachability and policy: it sits behind an air "
+        "gap that only the vault itself opens, and every replicated copy is "
+        "sealed under Retention Lock Compliance — WORM (write-once-read-many) "
+        "enforcement in the filesystem that no administrator or stolen "
+        "credential can override until the retention clock expires. The "
+        "attacker's problem is not breaking in; it is that from production, "
+        "this machine effectively does not exist."
+    ),
+    novice=(
+        "This is the Data Domain appliance inside the vault. It is "
+        "deliberately the same machine as the one at the main site, and "
+        "it is drawn the same size on purpose. What makes it a vault is "
+        "not special hardware. It is who can reach it and what rules it "
+        "follows. It sits behind an air gap that only the vault itself "
+        "can open. Every copy that arrives is sealed under Retention Lock "
+        "Compliance. That makes the copy WORM, write once, read many: it "
+        "can be read but not changed or deleted. The file system enforces "
+        "this, and no administrator and no stolen password can lift it "
+        "until the set keeping time runs out. The attacker's difficulty "
+        "is not breaking in. Seen from the everyday systems, this machine "
+        "might as well not exist."
+    ),
+    expert=(
+        "The same appliance as production's, drawn the same size. A vault "
+        "by reachability and policy: behind a gap only the vault opens, "
+        "every copy under Retention Lock Compliance, filesystem WORM that "
+        "no admin or stolen credential overrides before expiry. From "
+        "production it effectively does not exist."
+    ),
 )
 
 
@@ -137,41 +187,99 @@ ANATOMY = SiteAnatomy(
         SiteRegion(
             id="workload-vm", kind="workload", label="VMs & apps",
             x=1, y=6, w=16, h=14,
-            description=(
-                "The virtualized estate — VMware or Hyper-V virtual "
-                "machines, application servers, file shares. In backup "
-                "terms these are 'clients': PPDM orchestrates their "
-                "image-level and agent-based backups on policy. In attack "
-                "terms they are the blast radius — the systems ransomware "
-                "encrypts, and the systems the vault exists to bring back."
+            description=L(
+                standard=(
+                    "The virtualized estate — VMware or Hyper-V virtual "
+                    "machines, application servers, file shares. In backup "
+                    "terms these are 'clients': PPDM orchestrates their "
+                    "image-level and agent-based backups on policy. In attack "
+                    "terms they are the blast radius — the systems ransomware "
+                    "encrypts, and the systems the vault exists to bring back."
+                ),
+                novice=(
+                    "These are the organisation's everyday computers: virtual "
+                    "machines (software computers that share real hardware, run by "
+                    "VMware or Hyper-V), application servers and shared file folders. "
+                    "To the backup system they are 'clients', the things to be backed "
+                    "up. PPDM, the backup software, copies them on a schedule set by "
+                    "rules, either as whole machine images or through a small helper "
+                    "program installed on each. To an attacker they are the target. "
+                    "These are the systems ransomware scrambles, and the systems the "
+                    "vault exists to bring back."
+                ),
+                expert=(
+                    "VMware or Hyper-V VMs, application servers, file shares: PPDM's "
+                    "clients for image-level and agent-based policy backup, and the "
+                    "attack's blast radius."
+                ),
             ),
         ),
         SiteRegion(
             id="workload-db", kind="workload", label="Databases",
             x=1, y=24, w=16, h=14,
-            description=(
-                "The transactional core — Oracle, SQL Server, SAP HANA, "
-                "and their kin. Databases back up through application-"
-                "aware agents so the copy is consistent and point-in-time "
-                "recoverable, and they are where recovery-time promises "
-                "get hard: the business measures an outage in transactions "
-                "lost per minute. CyberSense pays them special attention, "
-                "since page-level database corruption is a signature "
-                "ransomware behavior."
+            description=L(
+                standard=(
+                    "The transactional core — Oracle, SQL Server, SAP HANA, "
+                    "and their kin. Databases back up through application-"
+                    "aware agents so the copy is consistent and point-in-time "
+                    "recoverable, and they are where recovery-time promises "
+                    "get hard: the business measures an outage in transactions "
+                    "lost per minute. CyberSense pays them special attention, "
+                    "since page-level database corruption is a signature "
+                    "ransomware behavior."
+                ),
+                novice=(
+                    "Databases are the programs that hold the organisation's records "
+                    "and transactions; Oracle, SQL Server and SAP HANA are common "
+                    "ones. They are backed up through helper software that "
+                    "understands databases, so the copy is consistent and can be "
+                    "rolled back to an exact moment. Databases are also where "
+                    "promises about recovery time get hard to keep, because the "
+                    "business counts an outage in transactions lost every minute. "
+                    "CyberSense pays them special attention. Damage to individual "
+                    "pages inside a database is one of the telltale marks ransomware "
+                    "leaves."
+                ),
+                expert=(
+                    "Oracle, SQL Server, SAP HANA and kin, backed up through "
+                    "application-aware agents for consistent point-in-time recovery. "
+                    "The hardest recovery-time targets. CyberSense watches them "
+                    "closely: page-level corruption is a signature ransomware "
+                    "behavior."
+                ),
             ),
         ),
         SiteRegion(
             id="backup-server", kind="backup", label="PPDM",
             x=1, y=42, w=16, h=12,
-            description=(
-                "PowerProtect Data Manager (PPDM), Dell's backup "
-                "orchestration software: policies, schedules, catalogs, "
-                "and the console the backup team lives in. It is also — "
-                "uncomfortably — a prime target: modern ransomware "
-                "playbooks delete the backup catalog and expire the "
-                "backups with stolen admin credentials before detonating. "
-                "That is precisely why the vault does not trust anything "
-                "on this side of the gap, this server included."
+            description=L(
+                standard=(
+                    "PowerProtect Data Manager (PPDM), Dell's backup "
+                    "orchestration software: policies, schedules, catalogs, "
+                    "and the console the backup team lives in. It is also — "
+                    "uncomfortably — a prime target: modern ransomware "
+                    "playbooks delete the backup catalog and expire the "
+                    "backups with stolen admin credentials before detonating. "
+                    "That is precisely why the vault does not trust anything "
+                    "on this side of the gap, this server included."
+                ),
+                novice=(
+                    "PowerProtect Data Manager, or PPDM, is Dell's software for "
+                    "running backups. It holds the rules, the timetables and the "
+                    "catalog, which is the index of what was backed up and where. It "
+                    "is the screen the backup team works in all day. It is also, "
+                    "uncomfortably, a prime target. Modern ransomware gangs use "
+                    "stolen administrator passwords to delete that index and mark the "
+                    "backups as expired before they set off the attack. That is "
+                    "exactly why the vault trusts nothing on this side of the gap, "
+                    "and that includes this server."
+                ),
+                expert=(
+                    "PPDM: policies, schedules, catalog, console. Also a prime "
+                    "target: playbooks delete the catalog and expire backups with "
+                    "stolen admin credentials before detonating, which is why the "
+                    "vault trusts nothing on this side of the gap."
+                ),
             ),
         ),
         SiteRegion(
@@ -182,15 +290,34 @@ ANATOMY = SiteAnatomy(
         SiteRegion(
             id="gap", kind="gap", label="Air gap",
             x=45, y=21, w=10, h=16,
-            description=(
-                "The operational air gap — the architecture's hinge. It is "
-                "not a cable someone unplugs; it is an automated control "
-                "the *vault* owns: on the vault's schedule the link comes "
-                "up, replication syncs the uniques, and the link is "
-                "severed again — minutes of exposure per day, initiated "
-                "only from inside. Production holds no credential that can "
-                "open it, so an attacker who owns every production system "
-                "still faces a door with the handle on the other side."
+            description=L(
+                standard=(
+                    "The operational air gap — the architecture's hinge. It is "
+                    "not a cable someone unplugs; it is an automated control "
+                    "the *vault* owns: on the vault's schedule the link comes "
+                    "up, replication syncs the uniques, and the link is "
+                    "severed again — minutes of exposure per day, initiated "
+                    "only from inside. Production holds no credential that can "
+                    "open it, so an attacker who owns every production system "
+                    "still faces a door with the handle on the other side."
+                ),
+                novice=(
+                    "The air gap is the break between the everyday site and the "
+                    "vault, and the whole design turns on it. It is not a cable that "
+                    "someone unplugs. It is an automatic control that belongs to the "
+                    "vault. On the vault's own timetable the link is switched on, the "
+                    "new pieces of backup data are copied across, and the link is cut "
+                    "again. It is open for minutes a day, and it can only be opened "
+                    "from the inside. Nothing on the everyday side holds a password "
+                    "that can open it. An attacker who controls every everyday system "
+                    "still faces a door with the handle on the other side."
+                ),
+                expert=(
+                    "The architecture's hinge: an automated, vault-owned control. "
+                    "Link up on the vault's schedule, uniques synced, link severed; "
+                    "minutes of exposure per day, initiated only from inside. "
+                    "Production holds no credential that opens it."
+                ),
             ),
         ),
         SiteRegion(
@@ -201,43 +328,101 @@ ANATOMY = SiteAnatomy(
         SiteRegion(
             id="cybersense", kind="analytics", label="CyberSense",
             x=83, y=6, w=16, h=20,
-            description=(
-                "CyberSense — machine-learning integrity analytics that "
-                "run inside the vault, on the vaulted copies. It indexes "
-                "content (not just metadata) and evaluates 200+ signals — "
-                "entropy shifts that betray encryption, file-type "
-                "corruption, mass renames, database page damage — against "
-                "the history of every previous scan. Its output is the "
-                "vault's real product: a verdict per restore point, so a "
-                "3 a.m. recovery starts from 'this copy is clean' instead "
-                "of restoring the malware along with the data."
+            description=L(
+                standard=(
+                    "CyberSense — machine-learning integrity analytics that "
+                    "run inside the vault, on the vaulted copies. It indexes "
+                    "content (not just metadata) and evaluates 200+ signals — "
+                    "entropy shifts that betray encryption, file-type "
+                    "corruption, mass renames, database page damage — against "
+                    "the history of every previous scan. Its output is the "
+                    "vault's real product: a verdict per restore point, so a "
+                    "3 a.m. recovery starts from 'this copy is clean' instead "
+                    "of restoring the malware along with the data."
+                ),
+                novice=(
+                    "CyberSense is checking software that runs inside the vault, on "
+                    "the copies kept there. It uses machine learning, meaning it was "
+                    "trained on examples. It reads the actual contents of files, not "
+                    "just their names and sizes, and takes more than 200 "
+                    "measurements. Has the data suddenly become random-looking, as it "
+                    "does when ransomware scrambles it? Are files of a known type "
+                    "broken inside? Have huge numbers of files been renamed? Are "
+                    "database pages damaged? It compares all of this with every scan "
+                    "it has done before. What it produces is the real product of the "
+                    "vault: a verdict on each copy. So a recovery at 3 a.m. starts "
+                    "from 'this copy is clean', and does not restore the malicious "
+                    "software along with the data."
+                ),
+                expert=(
+                    "ML integrity analytics inside the vault. Indexes content, not "
+                    "just metadata; 200+ signals (entropy shifts, file-type "
+                    "corruption, mass renames, database page damage) against every "
+                    "previous scan. Output: a verdict per restore point."
+                ),
             ),
         ),
         SiteRegion(
             id="recovery-host", kind="recovery", label="Clean room",
             x=83, y=29, w=16, h=13,
-            description=(
-                "The clean-room recovery host: isolated compute inside the "
-                "vault where restores are rehearsed. During an incident "
-                "the team mounts candidate copies here — off any network "
-                "the attacker ever touched — validates applications "
-                "actually start, and only then pushes data back toward "
-                "production. Rehearsal is the unglamorous half of cyber "
-                "resilience: a vault you have never restored from is a "
-                "hypothesis, not a plan."
+            description=L(
+                standard=(
+                    "The clean-room recovery host: "
+                    + term("clean room", "isolated compute inside the vault where restores are rehearsed")
+                    + ". During an incident "
+                    "the team mounts candidate copies here — off any network "
+                    "the attacker ever touched — validates applications "
+                    "actually start, and only then pushes data back toward "
+                    "production. Rehearsal is the unglamorous half of cyber "
+                    "resilience: a vault you have never restored from is a "
+                    "hypothesis, not a plan."
+                ),
+                novice=(
+                    "The clean room is a set of computers inside the vault, cut off "
+                    "from every other network, where restores are practised. During "
+                    "an incident the team opens the candidate backup copies here, "
+                    "away from any network the attacker ever touched. They check that "
+                    "the applications really start. Only then do they send data back "
+                    "towards the everyday systems. Practice is the unexciting half of "
+                    "surviving an attack. A vault you have never restored from is a "
+                    "hope, not a plan."
+                ),
+                expert=(
+                    "Isolated compute in the vault where restores are rehearsed. "
+                    "Candidate copies are mounted off any network the attacker "
+                    "touched, applications validated, then data pushed back. An "
+                    "unrehearsed vault is a hypothesis."
+                ),
             ),
         ),
         SiteRegion(
             id="mgmt", kind="mgmt", label="DDMC / consoles",
             x=83, y=45, w=16, h=9,
-            description=(
-                "The management planes: Data Domain Management Center "
-                "(DDMC) for fleets of appliances, the Cyber Recovery "
-                "console inside the vault, and PPDM's own UI outside it. "
-                "Deliberately split — vault management lives in the vault "
-                "and is reachable only from it, because a shared console "
-                "would be a bridge across the gap, and bridges are what "
-                "attackers commute on."
+            description=L(
+                standard=(
+                    "The management planes: Data Domain Management Center "
+                    "(DDMC) for fleets of appliances, the Cyber Recovery "
+                    "console inside the vault, and PPDM's own UI outside it. "
+                    "Deliberately split — vault management lives in the vault "
+                    "and is reachable only from it, because a shared console "
+                    "would be a bridge across the gap, and bridges are what "
+                    "attackers commute on."
+                ),
+                novice=(
+                    "These are the control screens. Data Domain Management Center, or "
+                    "DDMC, looks after groups of appliances. The Cyber Recovery "
+                    "console sits inside the vault. PPDM has its own screen outside "
+                    "it. They are kept apart on purpose. The vault's controls live in "
+                    "the vault and can only be reached from there. A single shared "
+                    "screen for both sides would be a bridge across the gap, and "
+                    "bridges are what attackers travel on."
+                ),
+                expert=(
+                    "DDMC for appliance fleets, the Cyber Recovery console inside the "
+                    "vault, PPDM's UI outside. Split by design: vault management is "
+                    "reachable only from the vault, since a shared console would "
+                    "bridge the gap."
+                ),
             ),
         ),
     ],

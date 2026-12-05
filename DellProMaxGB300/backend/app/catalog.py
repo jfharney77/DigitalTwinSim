@@ -10,6 +10,9 @@ of machine is the right one at all. Categories map to anatomy regions via
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
+from .leveling import L
 from .models import CatalogCategory, CatalogOption
 
 CATALOG: list[CatalogCategory] = [
@@ -28,28 +31,72 @@ CATALOG: list[CatalogCategory] = [
                 id="promax-gb300",
                 name="Dell Pro Max with GB300",
                 summary="Deskside tower with 748 GB of coherent memory and up to 20 PFLOPS FP4 (Dell's figure).",
-                details=(
-                    "The subject of this twin: the GB300 Grace Blackwell "
-                    "Ultra Desktop Superchip in a tower chassis Dell derived "
-                    "from its Alienware Area-51 design. Dell says it supports "
-                    "models up to a trillion parameters; that is Dell's "
-                    "claim, and it holds for 4-bit weights, where a "
-                    "trillion parameters is roughly 500 GB. Dell announced it "
-                    "at GTC in March 2025 and began shipping to select "
-                    "customers in March 2026, with broader availability "
-                    "later in the year."
+                details=L(
+                    standard=(
+                        "The subject of this twin: the GB300 Grace Blackwell "
+                        "Ultra Desktop Superchip in a tower chassis Dell derived "
+                        "from its Alienware Area-51 design. Dell says it supports "
+                        "models up to a trillion parameters; that is Dell's "
+                        "claim, and it holds for 4-bit weights, where a "
+                        "trillion parameters is roughly 500 GB. Dell announced it "
+                        "at GTC in March 2025 and began shipping to select "
+                        "customers in March 2026, with broader availability "
+                        "later in the year."
+                    ),
+                    novice=(
+                        "This is the machine the twin is about. At its heart is "
+                        "one NVIDIA part, the GB300 Grace Blackwell Ultra Desktop "
+                        "Superchip, which combines an ordinary processor and a "
+                        "graphics processor for AI work. Dell puts it in a tower "
+                        "case based on its Alienware Area-51 gaming design. Dell "
+                        "says it can run AI models of up to a trillion "
+                        "parameters, the adjustable numbers a model is made of. "
+                        "That is Dell's claim. It holds when each parameter is "
+                        "stored in 4 bits, where a trillion of them take up "
+                        "roughly 500 GB. Dell announced the machine at NVIDIA's "
+                        "GTC conference in March 2025. It began shipping to "
+                        "selected customers in March 2026, with wider "
+                        "availability later in the year."
+                    ),
+                    expert=(
+                        "The GB300 Grace Blackwell Ultra Desktop Superchip in a "
+                        "tower derived from the Alienware Area-51. Dell claims "
+                        "models up to a trillion parameters, which holds at 4-bit "
+                        "(roughly 500 GB). Announced at GTC in March 2025; "
+                        "shipping to select customers from March 2026, broader "
+                        "availability later that year."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="promax-gb10",
                 name="Dell Pro Max with GB10",
                 summary="The small sibling: a compact box with 128 GB of unified memory.",
-                details=(
-                    "The GB10 Grace Blackwell superchip in a small desktop, "
-                    "with 128 GB of memory shared by CPU and GPU. Same idea, "
-                    "a sixth of the capacity: right for models up to a few "
-                    "hundred billion parameters at 4-bit, and for developers "
-                    "who want the software stack without a 1.6 kW circuit."
+                details=L(
+                    standard=(
+                        "The GB10 Grace Blackwell superchip in a small desktop, "
+                        "with 128 GB of memory shared by CPU and GPU. Same idea, "
+                        "a sixth of the capacity: right for models up to a few "
+                        "hundred billion parameters at 4-bit, and for developers "
+                        "who want the software stack without a 1.6 kW circuit."
+                    ),
+                    novice=(
+                        "The smaller relative. It uses NVIDIA's GB10 Grace "
+                        "Blackwell chip in a small desktop case, with 128 GB of "
+                        "memory that its processor and graphics processor share. "
+                        "The idea is the same as in the GB300, with about a sixth "
+                        "of the memory. It suits AI models of up to a few hundred "
+                        "billion parameters stored in 4 bits each. It also suits "
+                        "developers who want the same software without needing a "
+                        "wall socket that can supply 1.6 kW."
+                    ),
+                    expert=(
+                        "GB10 superchip in a small desktop with 128 GB shared by "
+                        "CPU and GPU: the same idea at a sixth of the capacity. "
+                        "For models up to a few hundred billion parameters at "
+                        "4-bit, and for the software stack without a 1.6 kW "
+                        "circuit."
+                    ),
                 ),
             ),
         ],
@@ -58,9 +105,12 @@ CATALOG: list[CatalogCategory] = [
         id="superchip",
         name="Superchip",
         blurb=(
-            "CPU and GPU on one package, joined by NVLink-C2C. Not a choice "
-            "so much as the premise: everything else in the machine exists "
-            "to feed, cool and connect it."
+            term(
+                "superchip",
+                "CPU and GPU on one package, joined by NVLink-C2C"
+            )
+            + ". Not a choice so much as the premise: everything else in the machine "
+            "exists to feed, cool and connect it."
         ),
         limits="Fixed: one GB300 desktop superchip.",
         region_ids=["grace-cpu", "nvlink-c2c", "blackwell-gpu"],
@@ -69,17 +119,43 @@ CATALOG: list[CatalogCategory] = [
                 id="gb300-desktop",
                 name="NVIDIA GB300 Grace Blackwell Ultra Desktop Superchip",
                 summary="72-core Grace CPU + Blackwell Ultra GPU over a 900 GB/s coherent link.",
-                details=(
-                    "The Grace CPU has 72 Arm Neoverse V2 cores; the "
-                    "Blackwell Ultra GPU has fifth-generation Tensor Cores "
-                    "with NVFP4 (4-bit floating point) support. NVLink-C2C "
-                    "(chip-to-chip) joins them at 900 GB/s with hardware "
-                    "cache coherence, which is what lets the GPU address "
-                    "the CPU's memory with ordinary loads. The same "
-                    "CPU-GPU pairing, many times over, is the building "
-                    "block of the rack-scale GB300 NVL72 systems (see the "
-                    "XE9712 twin), so code developed here moves to the "
-                    "data center without changing architecture."
+                details=L(
+                    standard=(
+                        "The Grace CPU has 72 Arm Neoverse V2 cores; the "
+                        "Blackwell Ultra GPU has fifth-generation Tensor Cores "
+                        "with NVFP4 (4-bit floating point) support. NVLink-C2C "
+                        "(chip-to-chip) joins them at 900 GB/s with hardware "
+                        "cache coherence, which is what lets the GPU address "
+                        "the CPU's memory with ordinary loads. The same "
+                        "CPU-GPU pairing, many times over, is the building "
+                        "block of the rack-scale GB300 NVL72 systems (see the "
+                        "XE9712 twin), so code developed here moves to the "
+                        "data center without changing architecture."
+                    ),
+                    novice=(
+                        "The superchip is two processors built to work as one. "
+                        "The Grace CPU is the general-purpose one, with 72 cores "
+                        "of a design called Arm Neoverse V2. The Blackwell Ultra "
+                        "GPU is the one that does the heavy arithmetic of AI, and "
+                        "it can calculate with numbers stored in just 4 bits, a "
+                        "format NVIDIA calls NVFP4. A link named NVLink-C2C, "
+                        "short for chip-to-chip, joins them and carries 900 GB "
+                        "every second. The link also keeps both chips' view of "
+                        "memory in agreement automatically. That is what lets the "
+                        "GPU read the CPU's memory as simply as it reads its own. "
+                        "The same pairing of CPU and GPU, repeated many times, is "
+                        "what the rack-sized GB300 NVL72 systems are built from "
+                        "(see the XE9712 twin). So software written on this desk "
+                        "moves to a data centre without having to be redesigned."
+                    ),
+                    expert=(
+                        "72-core Grace (Arm Neoverse V2) plus Blackwell Ultra "
+                        "with fifth-generation Tensor Cores and NVFP4, joined by "
+                        "NVLink-C2C at 900 GB/s with hardware cache coherence, so "
+                        "the GPU addresses CPU memory with ordinary loads. The "
+                        "same pairing is the building block of GB300 NVL72 (see "
+                        "XE9712)."
+                    ),
                 ),
             ),
         ],
@@ -98,15 +174,40 @@ CATALOG: list[CatalogCategory] = [
                 id="lpddr5x-496",
                 name="496 GB LPDDR5X, ECC, SOCAMM",
                 summary="About 396 GB/s: large, low-power, and roughly an eighteenth of HBM's bandwidth.",
-                details=(
-                    "LPDDR5X (low-power DDR5X) on SOCAMM (small outline "
-                    "compression-attached memory modules), with error "
-                    "correction. Its bandwidth, about 396 GB/s, is high for "
-                    "a CPU and low next to HBM, and that ratio is the "
-                    "single most important number for anyone placing a "
-                    "model on this machine: bytes read from here each token "
-                    "cost about eighteen times as much time as bytes read "
-                    "from HBM."
+                details=L(
+                    standard=(
+                        "LPDDR5X (low-power DDR5X) on SOCAMM ("
+                        + term(
+                            "SOCAMM",
+                            "small outline compression-attached memory modules"
+                        )
+                        + "), with error correction. Its bandwidth, about 396 GB/s, "
+                        "is high for a CPU and low next to HBM, and that ratio is "
+                        "the single most important number for anyone placing a "
+                        "model on this machine: bytes read from here each token "
+                        "cost about eighteen times as much time as bytes read from "
+                        "HBM."
+                    ),
+                    novice=(
+                        "This is the large pool of memory, the one attached to "
+                        "the CPU. It is a low-power type called LPDDR5X, fitted "
+                        "on small modules called SOCAMM, and it can detect and "
+                        "correct its own errors. It can deliver about 396 GB of "
+                        "data every second. For memory attached to a CPU that is "
+                        "fast. Next to the GPU's own memory it is slow. That "
+                        "comparison is the most important number for anyone "
+                        "deciding where the parts of a model should go on this "
+                        "machine. Each time the model produces a token, a piece "
+                        "of a word, any data it reads from this pool takes about "
+                        "eighteen times as long as the same amount read from the "
+                        "GPU's memory."
+                    ),
+                    expert=(
+                        "LPDDR5X on SOCAMM with ECC, about 396 GB/s: high for a "
+                        "CPU, low beside HBM. The ratio is the placement number: "
+                        "bytes read here per token cost about eighteen times the "
+                        "time of bytes from HBM."
+                    ),
                 ),
             ),
         ],
@@ -125,15 +226,38 @@ CATALOG: list[CatalogCategory] = [
                 id="hbm3e-252",
                 name="252 GB HBM3e",
                 summary="About 7.1 TB/s, stacked on the GPU package.",
-                details=(
-                    "HBM3e (high-bandwidth memory, DRAM dies stacked beside "
-                    "the GPU). NVIDIA's March 2025 announcement quoted up "
-                    "to 288 GB of HBM3e and 784 GB of coherent memory; the "
-                    "shipping specification from NVIDIA and Dell is 252 GB "
-                    "and 748 GB, and ServeTheHome reported the reduction. "
-                    "This twin uses the shipping figures. The KV cache "
-                    "(the model's running memory of a conversation) and "
-                    "every-token layers belong here."
+                details=L(
+                    standard=(
+                        "HBM3e (high-bandwidth memory, DRAM dies stacked beside "
+                        "the GPU). NVIDIA's March 2025 announcement quoted up to "
+                        "288 GB of HBM3e and 784 GB of coherent memory; the "
+                        "shipping specification from NVIDIA and Dell is 252 GB and "
+                        "748 GB, and ServeTheHome reported the reduction. This "
+                        "twin uses the shipping figures. The KV cache ("
+                        + "the model's running memory of a conversation"
+                        + ") and every-token layers belong here."
+                    ),
+                    novice=(
+                        "This is the fast pool of memory, the one that belongs to "
+                        "the GPU. It is a type called HBM3e, made of memory chips "
+                        "stacked on top of one another right beside the GPU. The "
+                        "figures for it changed between announcement and "
+                        "delivery. In March 2025 NVIDIA quoted up to 288 GB of "
+                        "this memory and 784 GB for the two pools combined. The "
+                        "specification that NVIDIA and Dell actually ship is 252 "
+                        "GB and 748 GB, and the website ServeTheHome reported the "
+                        "reduction. This twin uses the shipping figures. Two "
+                        "things belong here: the model's running memory of the "
+                        "conversation so far, called the KV cache, and the layers "
+                        "of the model that are used for every single token."
+                    ),
+                    expert=(
+                        "HBM3e. NVIDIA's March 2025 announcement quoted up to 288 "
+                        "GB and 784 GB coherent; the shipping specification is "
+                        "252 GB and 748 GB, as ServeTheHome reported, and the "
+                        "twin uses those. Home for the KV cache and every-token "
+                        "layers."
+                    ),
                 ),
             ),
         ],
@@ -152,15 +276,38 @@ CATALOG: list[CatalogCategory] = [
                 id="nvlink-c2c",
                 name="NVLink-C2C",
                 summary="900 GB/s, cache-coherent, replacing the PCIe hop between CPU and GPU memory.",
-                details=(
-                    "On a PCIe workstation the GPU sees the CPU's memory "
-                    "only through explicit copies across a PCIe Gen5 x16 "
-                    "slot (about 64 GB/s each way). NVLink-C2C is roughly "
-                    "fourteen times faster, and, more important, coherent: "
-                    "software does not copy or flush anything, it just "
-                    "uses addresses. In practice the GPU's reads of CPU "
-                    "memory are capped by the LPDDR5X itself (about "
-                    "396 GB/s), not by the link."
+                details=L(
+                    standard=(
+                        "On a PCIe workstation the GPU sees the CPU's memory "
+                        "only through explicit copies across a PCIe Gen5 x16 "
+                        "slot (about 64 GB/s each way). NVLink-C2C is roughly "
+                        "fourteen times faster, and, more important, coherent: "
+                        "software does not copy or flush anything, it just "
+                        "uses addresses. In practice the GPU's reads of CPU "
+                        "memory are capped by the LPDDR5X itself (about "
+                        "396 GB/s), not by the link."
+                    ),
+                    novice=(
+                        "In an ordinary workstation the graphics processor is a "
+                        "card in a slot. It can only get at the main memory by "
+                        "having data copied to it across that slot, at about 64 "
+                        "GB per second in each direction. The link in this "
+                        "machine, NVLink-C2C, is roughly fourteen times faster. "
+                        "More important, it is coherent. That means the two chips "
+                        "always agree about what is in memory, so software does "
+                        "not have to copy anything or tell either chip to catch "
+                        "up. It just uses the address of the data it wants. In "
+                        "practice the link is not what limits the GPU when it "
+                        "reads the CPU's memory. The limit is that memory itself, "
+                        "at about 396 GB per second."
+                    ),
+                    expert=(
+                        "A PCIe GPU reaches CPU memory only by explicit copies "
+                        "over Gen5 x16 (about 64 GB/s each way). NVLink-C2C is "
+                        "roughly fourteen times faster and coherent: no copies or "
+                        "flushes, just addresses. GPU reads of CPU memory are "
+                        "capped by the LPDDR5X (about 396 GB/s), not the link."
+                    ),
                 ),
             ),
         ],
@@ -179,12 +326,29 @@ CATALOG: list[CatalogCategory] = [
                 id="rtx-pro-2000",
                 name="NVIDIA RTX PRO 2000 Blackwell, 16 GB GDDR7",
                 summary="A 75 W workstation card driving the displays.",
-                details=(
-                    "Dell's configuration lists an RTX PRO 2000 Blackwell "
-                    "Workstation Edition (16 GB GDDR7, 75 W). It is the "
-                    "only GPU in the machine that sits in a PCIe slot, "
-                    "which makes it a useful reminder of what the "
-                    "superchip is not."
+                details=L(
+                    standard=(
+                        "Dell's configuration lists an RTX PRO 2000 Blackwell "
+                        "Workstation Edition (16 GB GDDR7, 75 W). It is the "
+                        "only GPU in the machine that sits in a PCIe slot, "
+                        "which makes it a useful reminder of what the "
+                        "superchip is not."
+                    ),
+                    novice=(
+                        "The machine also contains an ordinary graphics card to "
+                        "drive the monitors, so the big AI processor is left free "
+                        "for AI work. Dell's configuration lists an RTX PRO 2000 "
+                        "Blackwell Workstation Edition, with 16 GB of its own "
+                        "memory and a power draw of 75 W. It is the only graphics "
+                        "processor in the machine that plugs into a standard PCIe "
+                        "card slot. That makes it a handy reminder of what the "
+                        "superchip is not."
+                    ),
+                    expert=(
+                        "RTX PRO 2000 Blackwell Workstation Edition (16 GB GDDR7, "
+                        "75 W) for display. The only GPU here in a PCIe slot, a "
+                        "reminder of what the superchip is not."
+                    ),
                 ),
             ),
         ],
@@ -203,13 +367,33 @@ CATALOG: list[CatalogCategory] = [
                 id="nvme-16tb",
                 name="4× 4 TB M.2 NVMe (16 TB), Gen4, self-encrypting",
                 summary="Room for dozens of large checkpoints; the map stage is bounded by these drives.",
-                details=(
-                    "Four 4 TB M.2 2280 PCIe Gen4 x4 TLC SSDs with "
-                    "self-encryption, as Dell lists the configuration. A "
-                    "~480 GB model takes minutes to read even from four "
-                    "drives, which is why the map is the trace's longest "
-                    "stage, and why keeping a model resident between "
-                    "sessions is worth planning for."
+                details=L(
+                    standard=(
+                        "Four 4 TB M.2 2280 PCIe Gen4 x4 TLC SSDs with "
+                        "self-encryption, as Dell lists the configuration. A "
+                        "~480 GB model takes minutes to read even from four "
+                        "drives, which is why the map is the trace's longest "
+                        "stage, and why keeping a model resident between "
+                        "sessions is worth planning for."
+                    ),
+                    novice=(
+                        "The machine's long-term storage is four solid-state "
+                        "drives of 4 TB each, which encrypt what they hold. That "
+                        "is the configuration as Dell lists it. Models are kept "
+                        "here when they are not in use. A model of around 480 GB "
+                        "takes minutes to read, even from four drives at once. "
+                        "That is why loading the model is the longest stage in "
+                        "this twin's trace. It is also why it is worth planning "
+                        "to keep a model loaded in memory from one working "
+                        "session to the next."
+                    ),
+                    expert=(
+                        "Four 4 TB M.2 2280 PCIe Gen4 x4 TLC self-encrypting "
+                        "SSDs, per Dell's configuration. A ~480 GB model takes "
+                        "minutes to read even from four drives, hence the map as "
+                        "the trace's longest stage and the value of keeping a "
+                        "model resident."
+                    ),
                 ),
             ),
         ],
@@ -228,13 +412,32 @@ CATALOG: list[CatalogCategory] = [
                 id="connectx-8",
                 name="NVIDIA ConnectX-8 SuperNIC",
                 summary="Two QSFP112 ports at 400 Gb/s, up to 800 Gb/s total.",
-                details=(
-                    "The same class of adapter that sits beside GPUs in "
-                    "AI clusters (see the SN6000 and Quantum-X800 twins), "
-                    "here on a workstation. It moves datasets from shared "
-                    "storage at fabric speed and can link two stations. It "
-                    "carries no model traffic between this machine's own "
-                    "two memories; that is NVLink-C2C's job."
+                details=L(
+                    standard=(
+                        "The same class of adapter that sits beside GPUs in "
+                        "AI clusters (see the SN6000 and Quantum-X800 twins), "
+                        "here on a workstation. It moves datasets from shared "
+                        "storage at fabric speed and can link two stations. It "
+                        "carries no model traffic between this machine's own "
+                        "two memories; that is NVLink-C2C's job."
+                    ),
+                    novice=(
+                        "This is a network card of the kind normally found next "
+                        "to the graphics processors in large AI installations "
+                        "(see the SN6000 and Quantum-X800 twins). Here it is in a "
+                        "machine that sits by a desk. It can fetch large sets of "
+                        "data from shared storage at the speeds a data centre "
+                        "network runs at, and it can connect two of these "
+                        "machines to each other. It plays no part in moving a "
+                        "model between this machine's own two pools of memory. "
+                        "That is the job of NVLink-C2C."
+                    ),
+                    expert=(
+                        "The adapter class used beside GPUs in AI clusters (see "
+                        "SN6000 and Quantum-X800), on a workstation: datasets at "
+                        "fabric speed, or two stations linked. Carries no traffic "
+                        "between this machine's two memories; that is NVLink-C2C."
+                    ),
                 ),
             ),
             CatalogOption(
@@ -260,12 +463,31 @@ CATALOG: list[CatalogCategory] = [
                 id="maxcool",
                 name="Dell MaxCool liquid cooling",
                 summary="Dell says it removes heat up to five times more efficiently (Dell's claim).",
-                details=(
-                    "A custom closed liquid loop; HotHardware saw an "
-                    "ethylene glycol coolant on the show floor. Dell's "
-                    "five-times figure is its own marketing claim and is "
-                    "not measured here. For the facility-scale version of "
-                    "the same problem, see the IR7000 and CDU twins."
+                details=L(
+                    standard=(
+                        "A custom closed liquid loop; HotHardware saw an "
+                        "ethylene glycol coolant on the show floor. Dell's "
+                        "five-times figure is its own marketing claim and is "
+                        "not measured here. For the facility-scale version of "
+                        "the same problem, see the IR7000 and CDU twins."
+                    ),
+                    novice=(
+                        "The machine is cooled by liquid, not just by fans. The "
+                        "liquid goes round a sealed loop made specially for this "
+                        "machine. A reporter from the website HotHardware saw a "
+                        "coolant of the ethylene glycol type when the machine was "
+                        "on show. Dell says the system removes heat up to five "
+                        "times more efficiently. That figure is Dell's own "
+                        "marketing claim, and this twin does not measure it. For "
+                        "the same problem at the scale of a whole building, see "
+                        "the IR7000 and CDU twins."
+                    ),
+                    expert=(
+                        "Custom closed loop; HotHardware saw ethylene glycol "
+                        "coolant on the show floor. The five-times figure is "
+                        "Dell's marketing claim, not measured here. "
+                        "Facility-scale version: the IR7000 and CDU twins."
+                    ),
                 ),
             ),
         ],
@@ -281,12 +503,28 @@ CATALOG: list[CatalogCategory] = [
                 id="psu-1600",
                 name="1,600 W power supply",
                 summary="About the most a North American 120 V outlet sustains.",
-                details=(
-                    "A 1.6 kW supply. NVIDIA's DGX Station specification "
-                    "calls for a 20 A circuit. Plan the outlet before the "
-                    "delivery: an ordinary shared office circuit will not "
-                    "carry this machine at full load alongside anything "
-                    "else."
+                details=L(
+                    standard=(
+                        "A 1.6 kW supply. NVIDIA's DGX Station specification "
+                        "calls for a 20 A circuit. Plan the outlet before the "
+                        "delivery: an ordinary shared office circuit will not "
+                        "carry this machine at full load alongside anything "
+                        "else."
+                    ),
+                    novice=(
+                        "The power supply is rated at 1.6 kW, which is a great "
+                        "deal for something beside a desk. NVIDIA's specification "
+                        "for this class of machine, DGX Station, calls for an "
+                        "electrical circuit rated at 20 amps. Sort out the wall "
+                        "socket before the machine is delivered. An ordinary "
+                        "office circuit that other equipment shares will not run "
+                        "this machine at full power alongside anything else."
+                    ),
+                    expert=(
+                        "1.6 kW. NVIDIA's DGX Station specification calls for a "
+                        "20 A circuit; a shared office circuit will not carry it "
+                        "at full load alongside anything else."
+                    ),
                 ),
             ),
         ],
@@ -305,27 +543,68 @@ CATALOG: list[CatalogCategory] = [
                 id="ubuntu-nvidia-ai",
                 name="Ubuntu Pro 24.04 LTS with NVIDIA AI Developer Tools",
                 summary="CUDA, the NVIDIA AI software stack and the drivers that expose the coherent space.",
-                details=(
-                    "Dell's specification lists Ubuntu Pro 24.04 LTS with "
-                    "NVIDIA AI Developer Tools; HotHardware's hands-on "
-                    "called the OS DGX OS, NVIDIA's Ubuntu-based "
-                    "distribution. The coherent memory is only useful if "
-                    "the runtime uses it: frameworks that assume a separate "
-                    "GPU memory will still copy by habit, so check that "
-                    "your inference engine allocates with the unified space "
-                    "in mind."
+                details=L(
+                    standard=(
+                        "Dell's specification lists Ubuntu Pro 24.04 LTS with "
+                        "NVIDIA AI Developer Tools; HotHardware's hands-on "
+                        "called the OS DGX OS, NVIDIA's Ubuntu-based "
+                        "distribution. The coherent memory is only useful if "
+                        "the runtime uses it: frameworks that assume a separate "
+                        "GPU memory will still copy by habit, so check that "
+                        "your inference engine allocates with the unified space "
+                        "in mind."
+                    ),
+                    novice=(
+                        "Dell's specification lists the operating system as "
+                        "Ubuntu Pro 24.04 LTS, a version of Linux, together with "
+                        "NVIDIA's tools for AI developers. HotHardware's hands-on "
+                        "report called the operating system DGX OS, which is "
+                        "NVIDIA's own edition of Ubuntu. A warning goes with the "
+                        "software. The shared memory only helps if the program "
+                        "running the model actually uses it. Many AI programs "
+                        "were written for machines where the graphics processor "
+                        "has separate memory, and they will go on copying data "
+                        "across out of habit. Check that the program you use to "
+                        "run models sets aside its memory with the single shared "
+                        "space in mind."
+                    ),
+                    expert=(
+                        "Ubuntu Pro 24.04 LTS with NVIDIA AI Developer Tools per "
+                        "Dell; HotHardware called the OS DGX OS. Coherent memory "
+                        "helps only if the runtime uses it: frameworks assuming "
+                        "separate GPU memory still copy by habit, so check that "
+                        "the inference engine allocates for the unified space."
+                    ),
                 ),
             ),
             CatalogOption(
                 id="openshell",
                 name="NVIDIA OpenShell and NemoClaw support",
                 summary="Dell's March 2026 pitch: autonomous agents running locally.",
-                details=(
-                    "Dell's March 2026 shipping announcement paired the "
-                    "machine with NVIDIA OpenShell, an open-source runtime "
-                    "for autonomous agents, and NemoClaw. The draw for "
-                    "agents is the same as for any local model: data and "
-                    "weights never leave the building."
+                details=L(
+                    standard=(
+                        "Dell's March 2026 shipping announcement paired the "
+                        "machine with NVIDIA OpenShell, an open-source runtime "
+                        "for autonomous agents, and NemoClaw. The draw for "
+                        "agents is the same as for any local model: data and "
+                        "weights never leave the building."
+                    ),
+                    novice=(
+                        "An agent is an AI program that carries out tasks on its "
+                        "own over many steps. When Dell announced in March 2026 "
+                        "that the machine was shipping, it presented it together "
+                        "with NVIDIA OpenShell, free and open software for "
+                        "running such agents, and with NemoClaw. The attraction "
+                        "for agents is the same as for running any model on your "
+                        "own machine. The data, and the model itself, never leave "
+                        "the building."
+                    ),
+                    expert=(
+                        "The March 2026 shipping announcement paired the machine "
+                        "with NVIDIA OpenShell, an open-source agent runtime, and "
+                        "NemoClaw. Same draw as any local model: data and weights "
+                        "stay on site."
+                    ),
                 ),
             ),
         ],

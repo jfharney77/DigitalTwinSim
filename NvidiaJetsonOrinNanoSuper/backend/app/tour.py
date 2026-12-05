@@ -28,7 +28,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -302,6 +304,92 @@ def build_tour(anatomy: KitAnatomy) -> Tour:
             layer_reveal=_SILICON,
             trace_cursor=4,
             duration_ms=28_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "One command has just changed the power mode from 15 watts "
+                        "to 25 watts, and no part was touched. The language model "
+                        "produced 27.7 tokens, or pieces of words, each second at "
+                        "15 watts. The same request is about to run again. What "
+                        "speed do you expect?"
+                    ),
+                    standard=(
+                        "The 25 W row is applied and nothing was swapped. The model "
+                        "ran at 27.7 tokens per second in the 15 W row. What rate "
+                        "does the same prompt reach now?"
+                    ),
+                    expert=(
+                        "15 W row gave 27.7 tokens/s. Same prompt, 25 W row: rate?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The same 27.7 tokens each second, because none of the "
+                            "hardware was changed"
+                        ),
+                        standard=(
+                            "Still 27.7 tokens per second, because the hardware is the "
+                            "same"
+                        ),
+                        expert=(
+                            "Unchanged; same silicon"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "About 39 tokens each second, which is 1.4 times as fast"
+                        ),
+                        standard=(
+                            "About 39 tokens per second, 1.4 times the 15 W rate"
+                        ),
+                        expert=(
+                            "About 39; 1.4 times"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "About 47 tokens each second, which is the full 1.7 times "
+                            "NVIDIA advertises"
+                        ),
+                        standard=(
+                            "About 47 tokens per second, the full 1.7 times NVIDIA "
+                            "claims"
+                        ),
+                        expert=(
+                            "About 47; 1.7 times"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The hardware in use is exactly the same as at 15 watts, "
+                        "and only the row of limits has changed. The speed is about "
+                        "39 tokens each second, 1.4 times the 15 watt speed. That "
+                        "figure is worked out between NVIDIA's two published "
+                        "numbers, 27.7 and 43.1, and is not a measurement. NVIDIA's "
+                        "own claim of up to 1.7 times is for the top of the table. "
+                        "The counter of hardware changes reads zero, and the memory "
+                        "is still 8 GB."
+                    ),
+                    standard=(
+                        "The rate rises, though by less than NVIDIA's headline figure. "
+                        "The hardware lit is identical to the 15 W step, and only "
+                        "the row has changed. The rate is about 39 tokens per "
+                        "second, 1.4 times the 15 W rate; that is an interpolation "
+                        "between NVIDIA's 27.7 and 43.1, not a measurement, and "
+                        "NVIDIA's own claim is up to 1.7 times at the top of the "
+                        "table. Hardware changed is zero. The memory is still 8 GB."
+                    ),
+                    expert=(
+                        "Same lit hardware, new row: about 39 tokens/s, 1.4 times, "
+                        "interpolated between NVIDIA's 27.7 and 43.1. The 1.7 times "
+                        "is top-of-table. Hardware changed: zero."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -26,6 +26,8 @@ model, so ``ClusterAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -179,6 +181,89 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
         ),
         TourStep(
             id="namespace-band",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Four storage machines, called nodes, share one file system. "
+                        "Think of one single file saved into it. Where do you think "
+                        "that file actually sits?"
+                    ),
+                    standard=(
+                        "One file system spans four nodes. Where does a single file "
+                        "written into it actually live?"
+                    ),
+                    expert=(
+                        "One namespace, four nodes: placement of a single file?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The whole file sits on one node, and a second node keeps a "
+                            "complete spare copy of it"
+                        ),
+                        standard=(
+                            "Whole on one node, with a full mirror copy on a second node"
+                        ),
+                        expert=(
+                            "One node, mirrored to a second"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It is cut into pieces and every node holds some of them, "
+                            "along with extra data that can rebuild a lost piece"
+                        ),
+                        standard=(
+                            "Cut into stripes with erasure-coded parity, so every node "
+                            "holds part of it and no node holds all of it"
+                        ),
+                        expert=(
+                            "Striped with erasure coding across every node"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "The whole file sits on a protected group of disks inside "
+                            "whichever node has the most free space"
+                        ),
+                        standard=(
+                            "Whole on a RAID group inside whichever node has the most "
+                            "free space"
+                        ),
+                        expert=(
+                            "One node's RAID group, by free space"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "OneFS spreads the single file system across all four nodes "
+                        "at once. Every file is cut into pieces, called stripes, and "
+                        "the pieces are spread over the cluster. Stored alongside "
+                        "them is parity, extra calculated data from which any lost "
+                        "piece can be worked out again. This is called erasure "
+                        "coding. The protection belongs to the file. It does not "
+                        "belong to a group of disks inside one box. No node holds a "
+                        "whole file, and every node holds part of every file. The "
+                        "edge of the file system is the edge of the cluster, so "
+                        "nothing smaller than the cluster exists to fill up."
+                    ),
+                    standard=(
+                        "OneFS lays the single file system across all four nodes at "
+                        "once: every file is cut into stripes and spread over the "
+                        "cluster with erasure coding, parity from which any lost "
+                        "stripe can be recomputed. Protection belongs to the file, "
+                        "not to a RAID group inside one box. No node holds a whole "
+                        "file; every node holds part of every file."
+                    ),
+                    expert=(
+                        "Every file is striped across all four nodes with erasure "
+                        "coding. Protection is per file, not per RAID group; no node "
+                        "holds a whole file."
+                    ),
+                ),
+            ),
             title="The one shape that spans every node",
             script=L(
                 novice=(

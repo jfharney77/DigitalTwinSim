@@ -26,6 +26,8 @@ model, so ``StageAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -303,6 +305,92 @@ def build_tour(anatomy: StageAnatomy) -> Tour:
             layer_reveal=_SCENE,
             trace_cursor=5,
             duration_ms=24_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The reviewer's file is about to be put first in the list, "
+                        "and the scene will then read a speed limit of 0.5. The "
+                        "simulation engineer's file says 1.5. What do you think "
+                        "happens to that 1.5?"
+                    ),
+                    standard=(
+                        "The review layer is about to be listed first and the stage "
+                        "will read 0.5. What happens to the 1.5 in the simulation "
+                        "layer?"
+                    ),
+                    expert=(
+                        "Review layer listed first; stage reads 0.5. Fate of sim's "
+                        "1.5?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It is replaced. The simulation engineer's file is "
+                            "rewritten so that it says 0.5 as well"
+                        ),
+                        standard=(
+                            "It is overwritten: sim.usda is rewritten to say 0.5"
+                        ),
+                        expert=(
+                            "Overwritten in sim.usda"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It stays exactly where it is. It is shadowed, not "
+                            "removed, and the simulation engineer's file is "
+                            "unchanged"
+                        ),
+                        standard=(
+                            "It stays in sim.usda, shadowed, not removed, and the "
+                            "file's digest is unchanged"
+                        ),
+                        expert=(
+                            "Stays; shadowed, not removed; digest unchanged"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It is taken out of the simulation engineer's file and "
+                            "kept in the reviewer's file, in case it is wanted "
+                            "again"
+                        ),
+                        standard=(
+                            "It is moved out of sim.usda into the review layer for "
+                            "safekeeping"
+                        ),
+                        expert=(
+                            "Moved into the review layer"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Three values for the speed limit are now in play: 0.5 in "
+                        "the reviewer's file, 1.5 in the simulation file, and 2.0 "
+                        "in the robot's own file. The strongest wins, so the scene "
+                        "reads 0.5. The other two are shadowed, not removed. The "
+                        "fingerprints of the simulation file and the robot's file "
+                        "are what they were before, so nobody's file was changed by "
+                        "anyone else. The price is that the answer is in no single "
+                        "file, and every file has to be consulted to work it out."
+                    ),
+                    standard=(
+                        "Three opinions are in play: 0.5 in the review layer and "
+                        "1.5 in the simulation layer, both local, and 2.0 in the "
+                        "asset across the reference. The strongest wins and the "
+                        "stage reads 0.5. The other two are shadowed, not removed, "
+                        "and the digests of the simulation layer and the asset are "
+                        "what they were. The cost is that the value is in no single "
+                        "file."
+                    ),
+                    expert=(
+                        "0.5 wins over local 1.5 and referenced 2.0. Losers "
+                        "shadowed, not removed; sim and asset digests unchanged."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

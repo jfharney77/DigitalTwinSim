@@ -170,3 +170,53 @@ def test_the_node_interior_beat_lights_one_whole_node():
     ids = set(step.region_ids)
     node_one = {r.id for r in ANATOMY.regions if _node(r.id) == "n1"}
     assert ids == node_one
+
+
+def _asking():
+    asking = [s for s in TOUR.steps if s.question is not None]
+    assert len(asking) == 1, [s.id for s in asking]
+    return asking[0]
+
+
+def test_the_question_sits_on_the_beat_before_the_signature_step():
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index(_asking().id) == ids.index(SIGNATURE_STEP_ID) - 1
+
+
+def test_the_question_is_authored_at_one_three_and_five():
+    reg = registry()
+    q = _asking().question
+    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+        variants = reg.get(text)
+        assert variants is not None, f"not wrapped in L(): {text!r}"
+        assert {1, 3, 5} <= set(variants), (text, sorted(variants))
+        assert len(variants[1]) > len(variants[5]), text
+
+
+def test_the_endpoint_serves_the_question_at_every_level():
+    client = TestClient(api)
+    step_id = _asking().id
+    seen = {}
+    for level in LEVELS:
+        steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
+        asking = [s for s in steps if s["question"] is not None]
+        assert [s["id"] for s in asking] == [step_id]
+        q = asking[0]["question"]
+        assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
+        assert q["prompt"].strip() and q["explanation"].strip()
+        seen[level] = q
+    assert seen[3]["prompt"] == _asking().question.prompt
+    assert seen[1] != seen[3] != seen[5]
+
+
+def test_the_answer_is_the_election_the_signature_step_shows():
+    """The correct choice names the election and the lowest serial number,
+    the pinned trace step says the same, and only one node is lit there."""
+    q = _asking().question
+    right = next(c for c in q.choices if c.correct)
+    assert "election" in right.text and "lowest serial number" in right.text
+    state = simulate()[STEPS[SIGNATURE_STEP_ID].trace_cursor]
+    for text in (q.explanation, state.description):
+        assert "the node with the lowest serial number wins" in text
+        assert "Only that node powers up the VxRail Manager VM" in text
+    assert "election" in state.label

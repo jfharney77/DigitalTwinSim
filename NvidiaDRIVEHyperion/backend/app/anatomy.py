@@ -32,6 +32,8 @@ level 3 or 4 system must reach a minimal-risk condition after a failure.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, SourceLink, Stat, VehicleAnatomy, VehicleRegion
 
@@ -86,68 +88,199 @@ SPAN_H = LANE_Y["b"] + LANE_H - LANE_Y["a"]
 #: the map keeps the release's count and the lidar's description says so.
 SENSOR_COUNTS = {"cameras": 14, "radars": 9, "lidar": 1, "ultrasonics": 12}
 
-_FEED_DESC = (
-    "This channel's power feed from the vehicle. A computer that shares its "
-    "supply with its backup is not a backup: one blown fuse would stop "
-    "both. So the map gives each channel its own feed. This is the twin's "
-    "reading and it is the vehicle maker's part to build: NVIDIA's "
-    "published material says Hyperion has redundant compute and does not "
-    "publish how a vehicle powers it. A production vehicle built for "
-    "driverless operation normally carries two independent low-voltage "
-    "supplies for this reason."
+_FEED_DESC = L(
+    standard=(
+        "This channel's power feed from the vehicle. A computer that shares its "
+        "supply with its backup is not a backup: one blown fuse would stop "
+        "both. So the map gives each channel its own feed. This is the twin's "
+        "reading and it is the vehicle maker's part to build: NVIDIA's "
+        "published material says Hyperion has redundant compute and does not "
+        "publish how a vehicle powers it. A production vehicle built for "
+        "driverless operation normally carries two independent low-voltage "
+        "supplies for this reason."
+    ),
+    novice=(
+        "This is the electrical supply from the vehicle to this "
+        "channel, meaning to this computer and its connections. If a "
+        "computer shared its power supply with its backup, the backup "
+        "would be no use, because one blown fuse would stop both of "
+        "them. So the map gives each channel a supply of its own. This "
+        "is how the twin understands the design, and building it is the "
+        "vehicle maker's job. The material NVIDIA has published says "
+        "that Hyperion has redundant computers, meaning a spare, and "
+        "does not say how a vehicle supplies them with power. A vehicle "
+        "built to run with no driver normally has two separate "
+        "low-voltage electrical supplies for this reason."
+    ),
+    expert=(
+        "This channel's feed. A shared supply would be a common fault, "
+        "so each channel gets its own. The twin's reading and the "
+        "vehicle maker's part: NVIDIA publishes redundant compute, not "
+        "how it is powered. Driverless vehicles normally carry two "
+        "independent low-voltage supplies."
+    ),
 )
 
-_THOR_DESC = (
-    "One NVIDIA DRIVE AGX Thor in-vehicle computer. Thor is a system-on-a-"
-    "chip (SoC: processor cores, graphics and AI accelerators on one piece "
-    "of silicon) built on NVIDIA's Blackwell architecture. NVIDIA rates each "
-    "at more than 2,000 FP4 teraflops, which it also states as 1,000 INT8 "
-    "TOPS (trillions of operations per second on 8-bit integers, the usual "
-    "yardstick for running neural networks). Hyperion carries two. NVIDIA "
-    "says its Thor-X SoC is assessed as ASIL D conformant; ASIL is the "
-    "Automotive Safety Integrity Level of the ISO 26262 standard, and D is "
-    "its strictest grade. That sentence does not say which part of the "
-    "standard it covers. NVIDIA's safety brief for IGX Thor, an industrial "
-    "product on the same chip, splits the grade: the development process "
-    "meets ASIL D, and the Thor SoC meets ASIL B for random hardware "
-    "faults. The two computers are drawn identical because "
-    "they are the same part. Which one drives, and what the other does "
-    "meanwhile, is not published; the twin models the second as a hot "
-    "standby that computes the same drive in parallel."
+_THOR_DESC = L(
+    standard=(
+        "One NVIDIA DRIVE AGX Thor in-vehicle computer. Thor is a system-on-a-"
+        "chip (SoC: processor cores, graphics and AI accelerators on one piece "
+        "of silicon) built on NVIDIA's Blackwell architecture. NVIDIA rates each "
+        "at more than 2,000 FP4 teraflops, which it also states as 1,000 INT8 "
+        "TOPS ("
+        + term("TOPS", "trillions of operations per second")
+        + " on 8-bit integers, the usual "
+        "yardstick for running neural networks). Hyperion carries two. NVIDIA "
+        "says its Thor-X SoC is assessed as ASIL D conformant; ASIL is the "
+        "Automotive Safety Integrity Level of the ISO 26262 standard, and D is "
+        "its strictest grade. That sentence does not say which part of the "
+        "standard it covers. NVIDIA's safety brief for IGX Thor, an industrial "
+        "product on the same chip, splits the grade: the development process "
+        "meets ASIL D, and the Thor SoC meets ASIL B for random hardware "
+        "faults. The two computers are drawn identical because "
+        "they are the same part. Which one drives, and what the other does "
+        "meanwhile, is not published; the twin models the second as a hot "
+        "standby that computes the same drive in parallel."
+    ),
+    novice=(
+        "One NVIDIA DRIVE AGX Thor, a computer that rides in the "
+        "vehicle. Thor is a system-on-a-chip, or SoC, which means its "
+        "processor cores and its graphics and AI processors are all on "
+        "one piece of silicon. It is built on NVIDIA's Blackwell "
+        "design. NVIDIA gives the speed of each one as more than 2,000 "
+        "FP4 teraflops, and also as 1,000 INT8 TOPS. TOPS means "
+        "trillions of calculations a second on 8-bit whole numbers, and "
+        "it is the usual measure of how fast a chip runs AI models. "
+        "Hyperion has two of these computers. The car industry's safety "
+        "standard, ISO 26262, has grades called ASIL, short for "
+        "Automotive Safety Integrity Level, and D is the strictest. "
+        "NVIDIA says its Thor-X chip is assessed as ASIL D conformant. "
+        "That sentence does not say which part of the standard it "
+        "covers. NVIDIA's safety document for IGX Thor, an industrial "
+        "product that uses the same chip, divides the grade in two. The "
+        "way the chip was developed meets ASIL D. The chip's ability to "
+        "catch its own random hardware faults meets ASIL B. The two "
+        "computers are drawn the same because they are the same part. "
+        "NVIDIA has not published which one does the driving or what "
+        "the other does in the meantime. This twin models the second as "
+        "a hot standby: "
+        + term(
+            "hot standby",
+            "a spare that is switched on and working out the same "
+            "drive at the same time",
+        )
+        + "."
+    ),
+    expert=(
+        "One DRIVE AGX Thor: Blackwell SoC, more than 2,000 FP4 "
+        "teraflops or 1,000 INT8 TOPS (NVIDIA). Hyperion carries two. "
+        "Thor-X is assessed ASIL D conformant, part of ISO 26262 "
+        "unstated; the IGX Thor safety brief splits it into ASIL D "
+        "process and ASIL B random hardware faults. Roles are "
+        "unpublished; the twin models a hot standby computing in "
+        "parallel."
+    ),
 )
 
-_OS_DESC = (
-    "The software on this computer: NVIDIA DriveOS, the operating system "
-    "for DRIVE AGX, and the driving software above it. NVIDIA calls DriveOS "
-    "safety-certified and states that DriveOS 6.0 is certified ASIL D "
-    "conformant by TÜV SÜD, a German test house. In March 2026 NVIDIA "
-    "announced Halos OS, a three-layer safety architecture built on DriveOS "
-    "that adds safety middleware and a classical, rule-based driving stack "
-    "beside the AI one. A channel's software also checks itself: NVIDIA "
-    "counts more than 22,000 platform safety monitors. Whether the two "
-    "computers run identical software or deliberately different software "
-    "is not published. The trace's fault is detected here, by the "
-    "channel's own monitors and by its neighbour."
+_OS_DESC = L(
+    standard=(
+        "The software on this computer: NVIDIA DriveOS, the operating system "
+        "for DRIVE AGX, and the driving software above it. NVIDIA calls DriveOS "
+        "safety-certified and states that DriveOS 6.0 is certified ASIL D "
+        "conformant by TÜV SÜD, a German test house. In March 2026 NVIDIA "
+        "announced Halos OS, a three-layer safety architecture built on DriveOS "
+        "that adds safety middleware and a classical, rule-based driving stack "
+        "beside the AI one. A channel's software also checks itself: NVIDIA "
+        "counts more than 22,000 platform safety monitors. Whether the two "
+        "computers run identical software or deliberately different software "
+        "is not published. The trace's fault is detected here, by the "
+        "channel's own monitors and by its neighbour."
+    ),
+    novice=(
+        "This is the software on this computer. At the bottom is NVIDIA "
+        "DriveOS, the operating system for DRIVE AGX computers. Above "
+        "it is the software that does the driving. NVIDIA calls DriveOS "
+        "safety-certified. It states that TÜV SÜD, a German testing "
+        "company, certified version 6.0 as conforming to ASIL D, the "
+        "strictest grade in the car industry's safety standard. In "
+        "March 2026 NVIDIA announced Halos OS, a safety design in three "
+        "layers that is built on DriveOS. It adds safety software "
+        "between the operating system and the applications, and a "
+        "classical driving program made of written rules that works "
+        "beside the AI one. The software on a channel also checks "
+        "itself. NVIDIA counts more than 22,000 safety monitors, small "
+        "checks that watch for something going wrong. NVIDIA has not "
+        "published whether the two computers run the same software or "
+        "software that is different on purpose. In the trace, the fault "
+        "is noticed here, by this channel's own monitors and by the "
+        "other computer."
+    ),
+    expert=(
+        "DriveOS and the driving stack. DriveOS 6.0 is certified ASIL D "
+        "conformant by TÜV SÜD (NVIDIA). Halos OS, announced March "
+        "2026, adds safety middleware and a classical stack beside the "
+        "AI one. More than 22,000 platform safety monitors. Identical "
+        "or diverse software across the two computers is unpublished. "
+        "The trace's fault is detected here and by the neighbour."
+    ),
 )
 
-_LINK_DESC = (
-    "This channel's command path to the vehicle: the network connection "
-    "over which its steering, braking and acceleration requests travel. "
-    "Each channel has its own, and the map puts nothing between the two "
-    "paths and the vehicle that both must cross. A single box choosing "
-    "between the computers would be a part whose failure stops both. In the "
-    "twin's model the vehicle's actuators accept commands from either path "
-    "and follow whichever channel currently holds authority. NVIDIA does "
-    "not publish this wiring; a vehicle maker designs it."
+_LINK_DESC = L(
+    standard=(
+        "This channel's command path to the vehicle: the network connection "
+        "over which its steering, braking and acceleration requests travel. "
+        "Each channel has its own, and the map puts nothing between the two "
+        "paths and the vehicle that both must cross. A single box choosing "
+        "between the computers would be a part whose failure stops both. In the "
+        "twin's model the vehicle's actuators accept commands from either path "
+        "and follow whichever channel currently holds authority. NVIDIA does "
+        "not publish this wiring; a vehicle maker designs it."
+    ),
+    novice=(
+        "This is the route by which this channel's commands reach the "
+        "vehicle. It is the network connection that carries the "
+        "computer's requests to steer, to brake and to speed up. Each "
+        "channel has a route of its own. The map puts nothing between "
+        "the two routes and the vehicle that both would have to pass "
+        "through. If one box chose between the two computers, that box "
+        "would be a single part whose failure stopped both of them. In "
+        "this twin's model, the parts of the vehicle that steer and "
+        "brake accept commands from either route and obey whichever "
+        "channel is in charge at the time. NVIDIA does not publish this "
+        "wiring. A vehicle maker designs it."
+    ),
+    expert=(
+        "This channel's command path for steering, braking and "
+        "acceleration requests. One per channel, with no shared element "
+        "before the vehicle: an arbiter would be a common point of "
+        "failure. In the model the actuators accept either path and "
+        "follow the channel holding authority. Wiring is unpublished "
+        "and vehicle-maker designed."
+    ),
 )
 
 
-def _sensor_desc(what: str) -> str:
-    return (
-        f"{what} Every sensor group is drawn across both lanes because both "
-        "computers see the road. How NVIDIA's reference design divides or "
-        "duplicates sensor connections between the two computers is not "
-        "published; the map's reading is that each group reaches both."
+def _sensor_desc(what: str, novice: str, expert: str) -> str:
+    return L(
+        standard=(
+            f"{what} Every sensor group is drawn across both lanes because both "
+            "computers see the road. How NVIDIA's reference design divides or "
+            "duplicates sensor connections between the two computers is not "
+            "published; the map's reading is that each group reaches both."
+        ),
+        novice=(
+            f"{novice} Every group of sensors is drawn across both lanes "
+            "of the picture, because both computers need to see the road. "
+            "NVIDIA has not published how its design connects the sensors "
+            "to the two computers, or whether any connections are doubled. "
+            "This map assumes that every group of sensors reaches both "
+            "computers."
+        ),
+        expert=(
+            f"{expert} Drawn across both lanes: the map's reading is that "
+            "each group reaches both computers. The sensor wiring is "
+            "unpublished."
+        ),
     )
 
 
@@ -295,7 +428,22 @@ ANATOMY = VehicleAnatomy(
                 "signs, lights and the shape of everything around the "
                 "vehicle, and they are the main input to the driving "
                 "models. They see poorly in glare, darkness and heavy rain, "
-                "which is why they are not the only kind of sensor."
+                "which is why they are not the only kind of sensor.",
+                novice=(
+                    "The 14 high-definition cameras on the outside of the "
+                    "vehicle, part of the set of sensors in NVIDIA's Hyperion 10 "
+                    "design. Cameras read the lines on the road, the signs and "
+                    "the traffic lights, and they see the shape of everything "
+                    "around the vehicle. They supply most of what the driving "
+                    "software works from. Cameras see badly when the sun shines "
+                    "straight into them, in the dark and in heavy rain. That is "
+                    "why the vehicle also has other kinds of sensor."
+                ),
+                expert=(
+                    "The 14 HD exterior cameras of the Hyperion 10 suite: the "
+                    "primary input to the driving models, weak in glare, darkness "
+                    "and heavy rain."
+                ),
             ),
         ),
         VehicleRegion(
@@ -307,7 +455,22 @@ ANATOMY = VehicleAnatomy(
                 "and darkness, where cameras struggle. Its picture is "
                 "coarse. A design that mixes sensor types so that no single "
                 "weakness blinds the vehicle is called sensor diversity, "
-                "and NVIDIA describes Hyperion's sensors as diverse."
+                "and NVIDIA describes Hyperion's sensors as diverse.",
+                novice=(
+                    "The nine radars. A radar sends out radio waves and uses the "
+                    "echoes to measure directly how far away something is and how "
+                    "fast it is getting closer. It keeps working in rain, fog and "
+                    "darkness, where cameras have trouble. The picture it gives "
+                    "has little detail. A design that mixes different kinds of "
+                    "sensor, so that no single weakness leaves the vehicle unable "
+                    "to see, is said to have sensor diversity. NVIDIA describes "
+                    "Hyperion's sensors as diverse."
+                ),
+                expert=(
+                    "The nine radars: direct range and closing speed in rain, fog "
+                    "and darkness, at coarse resolution. NVIDIA describes "
+                    "Hyperion's sensors as diverse."
+                ),
             ),
         ),
         VehicleRegion(
@@ -315,9 +478,13 @@ ANATOMY = VehicleAnatomy(
             photo=PHOTO_ROOF_LIDAR_VOLVO_EX90,
             x=14, y=SPAN_Y, w=4, h=SPAN_H,
             description=_sensor_desc(
-                "The single lidar, a scanner that measures distance with "
-                "laser pulses and returns a three-dimensional cloud of "
-                "points. There is one of it, and the map shows why that is "
+                "The single lidar, "
+                + term(
+                    "lidar",
+                    "a scanner that measures distance with laser pulses and "
+                    "returns a three-dimensional cloud of points",
+                )
+                + ". There is one of it, and the map shows why that is "
                 "acceptable: the cameras and radars also see far ahead, so "
                 "the loss of the lidar leaves two other long-range sensor "
                 "types. Whether the driving software would continue a trip "
@@ -325,7 +492,31 @@ ANATOMY = VehicleAnatomy(
                 "published. NVIDIA's own counts differ: its October 2025 "
                 "release for Hyperion 10 says one lidar, and an NVIDIA blog "
                 "post of September 10, 2026 says three. The map draws the "
-                "release's one, the harder case for this argument."
+                "release's one, the harder case for this argument.",
+                novice=(
+                    "The lidar. A lidar is a scanner that sends out pulses of "
+                    "laser light and measures how long they take to come back. "
+                    "From that it builds a three-dimensional picture made of "
+                    "points. There is only one, and the map shows why that is "
+                    "acceptable. The cameras and the radars can also see far "
+                    "ahead. So if the lidar is lost, the vehicle still has two "
+                    "other kinds of sensor that see a long way. Whether the "
+                    "driving software would carry on with a trip without the "
+                    "lidar is for the software to decide, and that has not been "
+                    "published. NVIDIA's own numbers do not agree with each "
+                    "other. Its announcement of Hyperion 10 in October 2025 says "
+                    "one lidar, and an NVIDIA blog post of September 10, 2026 "
+                    "says three. The map draws the one from the announcement, "
+                    "because that is the harder case for the argument made here."
+                ),
+                expert=(
+                    "The single lidar: a laser scanner returning a 3D point "
+                    "cloud. Its loss leaves cameras and radars as long-range "
+                    "types; whether the software continues is unpublished. "
+                    "NVIDIA's October 2025 release says one lidar and a September "
+                    "10, 2026 post says three; the map draws one, the harder "
+                    "case."
+                ),
             ),
         ),
         VehicleRegion(
@@ -337,41 +528,106 @@ ANATOMY = VehicleAnatomy(
                 "within a few metres. They cannot see far enough to drive "
                 "on. The twin's fault analysis treats them as short range "
                 "only: a vehicle left with nothing but ultrasonics has no "
-                "channel able to drive."
+                "channel able to drive.",
+                novice=(
+                    "The 12 ultrasonic sensors. These are short-range sensors "
+                    "fitted around the bumpers that measure distance with sound, "
+                    "like the ones that beep when a car is being parked. They are "
+                    "used for parking and for noticing things within a few "
+                    "metres. They cannot see far enough for the vehicle to drive "
+                    "by them. The twin's study of faults counts them as "
+                    "short-range only. If a vehicle had nothing left working but "
+                    "its ultrasonic sensors, neither computer would be able to "
+                    "drive it."
+                ),
+                expert=(
+                    "The 12 ultrasonics: short-range, for parking and objects "
+                    "within a few metres. Short range only in the twin's fault "
+                    "analysis; with only ultrasonics alive no channel can drive."
+                ),
             ),
         ),
         *[r for ch in CHANNELS for r in _lane(ch)],
         VehicleRegion(
             id="crosscheck", kind="crosscheck", label="Cross-check",
             x=37, y=23, w=22, h=4,
-            description=(
-                "The two channels watching each other. In a hot-standby "
-                "design each computer sends the other a regular sign of "
-                "life and compares what it is about to command. When the "
-                "driving channel goes silent or reports a fault, this is "
-                "how the standby knows. It is drawn small and between the "
-                "lanes on purpose: it carries no steering or braking "
-                "command, so losing it does not stop either channel from "
-                "driving. NVIDIA does not publish how its two computers "
-                "monitor each other; this block is the twin's reading, and "
-                "the 120 ms the trace allows for detection is illustrative."
+            description=L(
+                standard=(
+                    "The two channels watching each other. In a hot-standby "
+                    "design each computer sends the other a regular sign of "
+                    "life and compares what it is about to command. When the "
+                    "driving channel goes silent or reports a fault, this is "
+                    "how the standby knows. It is drawn small and between the "
+                    "lanes on purpose: it carries no steering or braking "
+                    "command, so losing it does not stop either channel from "
+                    "driving. NVIDIA does not publish how its two computers "
+                    "monitor each other; this block is the twin's reading, and "
+                    "the 120 ms the trace allows for detection is illustrative."
+                ),
+                novice=(
+                    "This shows the two channels keeping watch on each other. In a "
+                    "hot-standby design, where the spare computer is running all "
+                    "the time, each computer sends the other a regular signal to "
+                    "say it is still working. Each also compares the commands it is "
+                    "about to give with the other's. When the computer that is "
+                    "driving goes silent or reports a fault, this is how the "
+                    "standby finds out. The block is drawn small, and between the "
+                    "two lanes, on purpose. No command to steer or brake passes "
+                    "through it, so if it is lost, neither channel is stopped from "
+                    "driving. NVIDIA does not publish how its two computers watch "
+                    "each other. This block is how the twin understands it, and the "
+                    "120 milliseconds that the trace allows for noticing a fault is "
+                    "an example figure."
+                ),
+                expert=(
+                    "Mutual monitoring: heartbeat and command comparison, which is "
+                    "how the standby learns the driving channel is silent or "
+                    "faulted. It carries no steering or braking command, so its "
+                    "loss stops neither channel. NVIDIA publishes no mechanism; the "
+                    "block and the 120 ms detection time are the twin's reading."
+                ),
             ),
         ),
         VehicleRegion(
             id="actuation", kind="vehicle", label="Steering · brakes · drive",
             x=88, y=SPAN_Y, w=10, h=SPAN_H,
-            description=(
-                "The vehicle's own steering, braking and propulsion. These "
-                "are not part of Hyperion: the vehicle maker builds them, "
-                "and for driverless operation builds them with their own "
-                "redundancy, such as two brake circuits and a steering "
-                "motor with two windings. They are drawn here because both "
-                "command paths end at them. In the twin's model they follow "
-                "whichever channel holds authority and, when that channel "
-                "goes silent, hold the last valid command until the other "
-                "channel's commands are accepted. The twin's single-point-"
-                "of-failure count leaves this block out and says so: its "
-                "redundancy is real work, and it is not NVIDIA's."
+            description=L(
+                standard=(
+                    "The vehicle's own steering, braking and propulsion. These "
+                    "are not part of Hyperion: the vehicle maker builds them, "
+                    "and for driverless operation builds them with their own "
+                    "redundancy, such as two brake circuits and a steering "
+                    "motor with two windings. They are drawn here because both "
+                    "command paths end at them. In the twin's model they follow "
+                    "whichever channel holds authority and, when that channel "
+                    "goes silent, hold the last valid command until the other "
+                    "channel's commands are accepted. The twin's single-point-"
+                    "of-failure count leaves this block out and says so: its "
+                    "redundancy is real work, and it is not NVIDIA's."
+                ),
+                novice=(
+                    "These are the vehicle's own steering, brakes and motor. They "
+                    "are not part of Hyperion. The vehicle maker builds them. For a "
+                    "vehicle with no driver, the maker builds them with spares of "
+                    "their own, such as two separate brake circuits and a steering "
+                    "motor that has two sets of windings. They are drawn here "
+                    "because both routes for commands end at them. In this twin's "
+                    "model they obey whichever channel is in charge. When that "
+                    "channel goes silent, they keep doing what its last good "
+                    "command told them until they accept commands from the other "
+                    "channel. When the twin counts the parts whose failure alone "
+                    "would stop the vehicle driving itself, it leaves this block "
+                    "out, and says so. Giving these parts spares is real work, and "
+                    "it is not NVIDIA's work."
+                ),
+                expert=(
+                    "The vehicle's steering, braking and propulsion: not Hyperion, "
+                    "built by the vehicle maker with its own redundancy (two brake "
+                    "circuits, a dual-winding steering motor). Both command paths "
+                    "end here. In the model they follow the channel holding "
+                    "authority and hold the last valid command across a handover. "
+                    "Excluded from the single-point-of-failure count."
+                ),
             ),
         ),
     ],

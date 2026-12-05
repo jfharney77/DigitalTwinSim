@@ -27,6 +27,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -301,6 +303,120 @@ def build_tour(anatomy: BoardAnatomy) -> Tour:
             layer_reveal=_SAFETY,
             trace_cursor=8,
             duration_ms=34_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The application has frozen, and the safety island "
+                        "has now waited long enough to be sure the regular "
+                        "signal from it has stopped. The machine is still "
+                        "moving. The main processor, the graphics chips "
+                        "and the memory are all still stuck. Which of "
+                        "those stuck parts do you think has to start "
+                        "working again before the machine can be told to "
+                        "stop?"
+                    ),
+                    standard=(
+                        "The window has passed and the whole AI stack is "
+                        "still hung. Which part of that stack has to "
+                        "recover before the stop can be driven?"
+                    ),
+                    expert=(
+                        "Window expired, AI stack hung. What must recover "
+                        "before the stop?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The main processor. A stop is a command, "
+                                "and some software running on the main "
+                                "processor has to send it."
+                            ),
+                            standard=(
+                                "The CPU complex: the stop is a command, "
+                                "and software there has to issue it."
+                            ),
+                            expert=(
+                                "The CPU complex."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The frozen application itself. It has to "
+                                "be restarted first, so that it can shut "
+                                "the machine down in the proper order."
+                            ),
+                            standard=(
+                                "The application: it must be restarted so "
+                                "it can shut the machine down in order."
+                            ),
+                            expert=(
+                                "The application."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "None of them. The safety island decides, "
+                                "and a separate small safety chip sends "
+                                "the stop signal, with every stuck part "
+                                "still stuck."
+                            ),
+                            standard=(
+                                "None: the island decides and the safety "
+                                "microcontroller drives the stop with the "
+                                "stack still hung."
+                            ),
+                            expert=(
+                                "None of it."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "The safety island's own small program moves to "
+                        "stop and tells the safety microcontroller, which "
+                        "sends the stop signal: 32 ms after the freeze in "
+                        "this illustration. Every part of the artificial "
+                        "intelligence side is still stuck, and none was "
+                        "needed. The part that decides is not the part "
+                        "that failed. The twin does not just say so. Its "
+                        "engine follows what each safety action depends on "
+                        "and counts the ones that reach the main "
+                        "processor, the graphics chips or the memory. It "
+                        "finds zero. If the stop were sent by the "
+                        "application, the same count would be two, and the "
+                        "stop signal would never be sent."
+                    ),
+                    standard=(
+                        "The island's state machine moves to stop and "
+                        "signals the safety microcontroller, which drives "
+                        "the safe-stop output: 32 ms after the hang in "
+                        "this illustrative ledger. Every part of the AI "
+                        "stack is still hung and none was needed. The "
+                        "engine walks the map's dependency graph from each "
+                        "safety action's path and counts those that reach "
+                        "the CPU complex, GPU, memory or RTX card. It "
+                        "finds zero. With the stop routed through the "
+                        "application, the same model counts two and never "
+                        "asserts the output."
+                    ),
+                    expert=(
+                        "Island state machine to sMCU to safe-stop output, "
+                        "32 ms after the hang, with the AI stack still "
+                        "hung. The dependency walk counts zero safety "
+                        "actions reaching CCPLEX, GPU, memory or RTX card; "
+                        "routed through the application it counts two and "
+                        "never asserts."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

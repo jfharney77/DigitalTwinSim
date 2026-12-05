@@ -13,6 +13,8 @@ placement.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import ChassisAnatomy, ChassisRegion, Photo, PhotoHotspot, SourceLink, Stat
 
@@ -98,6 +100,11 @@ _DIMM_DESC = L(
         "pull air straight across them; a DIMM only works if its CPU socket is "
         "populated, which is why single-CPU configs halve the usable slots."
     ),
+    expert=(
+        "8 of 32 DDR5 slots: 8 channels × 2 slots per CPU, up to "
+        "8 TB with 256 GB RDIMMs. Parallel to airflow. Slots need "
+        "their socket populated."
+    ),
 )
 
 _CPU_DESC = L(
@@ -126,6 +133,11 @@ _CPU_DESC = L(
         "air. Dell sells the R760 with one or two CPUs; the second socket also "
         "gates half the DIMM slots and some PCIe slots, because the PCIe lanes "
         "come off the processors."
+    ),
+    expert=(
+        "LGA-4677, 4th/5th-gen Xeon Scalable, up to 64 cores and "
+        "350 W, passive heatsink on the fan wall. The second "
+        "socket gates half the DIMM slots and some PCIe slots."
     ),
 )
 
@@ -157,6 +169,12 @@ _FAN_DESC = L(
         "up to compensate. Higher-power configs (GPUs, 350 W CPUs) require the "
         "high-performance fan variants."
     ),
+    expert=(
+        "One of six hot-swap modules in the fan wall, "
+        "front-to-rear. iDRAC-managed from dozens of thermal "
+        "sensors; survivors compensate for a failed unit. GPUs "
+        "and 350 W CPUs need the high-performance variants."
+    ),
 )
 
 _PSU_DESC = L(
@@ -187,6 +205,11 @@ _PSU_DESC = L(
         "from a separate power feed. As soon as AC is applied the PSU brings up "
         "a small standby rail that powers iDRAC — the server is never fully "
         "'off' while plugged in."
+    ),
+    expert=(
+        "Hot-swap PSU, 700–3200 W, 80 PLUS Platinum or Titanium, "
+        "normally 1+1 on separate feeds. Standby rail powers "
+        "iDRAC as soon as AC is applied."
     ),
 )
 
@@ -274,14 +297,15 @@ ANATOMY = ChassisAnatomy(
                     "from the front while the server keeps running."
                 ),
                 plain=(
-                    "The front drive bay and its backplane — the circuit board "
-                    "the drives plug into. This chassis configuration takes 24 "
-                    "removable 2.5-inch drives of several types (NVMe, SAS or "
-                    "SATA); other R760 builds trade it for 12 larger 3.5-inch "
-                    "drives or 16 of the newer E3.S NVMe format. The backplane "
-                    "routes each bay either to the RAID controller card or "
-                    "directly to the processors, and lets drives be swapped "
-                    "with the system running."
+                    "The front drive bay and its backplane — "
+                    + term("backplane", "the circuit board the drives plug into")
+                    + ". This chassis configuration takes 24 removable 2.5-inch "
+                    "drives of several types (NVMe, SAS or SATA); other R760 "
+                    "builds trade it for 12 larger 3.5-inch drives or 16 of "
+                    "the newer E3.S NVMe format. The backplane routes each bay "
+                    "either to the RAID controller card or directly to the "
+                    "processors, and lets drives be swapped with the system "
+                    "running."
                 ),
                 standard=(
                     "The front drive bay and its backplane — the circuit board "
@@ -291,6 +315,11 @@ ANATOMY = ChassisAnatomy(
                     "The backplane routes each bay either to the PERC RAID "
                     "controller or directly to CPU PCIe lanes for NVMe, and "
                     "lets drives be swapped with the system running."
+                ),
+                expert=(
+                    "24× 2.5-inch hot-swap backplane (NVMe/SAS/SATA); "
+                    "alternatives are 12× 3.5-inch or 16× EDSFF E3.S. Routes "
+                    "each bay to the PERC or to CPU PCIe lanes."
                 ),
             ),
         ),
@@ -335,11 +364,18 @@ ANATOMY = ChassisAnatomy(
                 ),
                 standard=(
                     "The front-mounted PERC (PowerEdge RAID Controller) slot. "
-                    "PERC is Dell's hardware RAID card: it sits between the "
-                    "drive backplane and the CPUs, builds RAID volumes across "
-                    "the front drives, and adds battery-backed cache so writes "
-                    "survive a power cut. Mounting it at the front, next to the "
-                    "backplane, keeps cabling short and frees a rear PCIe slot."
+                    "PERC is "
+                    + term("PERC", "Dell's hardware RAID card")
+                    + ": it sits between the drive backplane and the CPUs, "
+                    "builds RAID volumes across the front drives, and adds "
+                    "battery-backed cache so writes survive a power cut. "
+                    "Mounting it at the front, next to the backplane, keeps "
+                    "cabling short and frees a rear PCIe slot."
+                ),
+                expert=(
+                    "Front PERC slot: hardware RAID between backplane and "
+                    "CPUs with battery-backed write cache. Front mounting "
+                    "keeps cabling short and frees a rear PCIe slot."
                 ),
             ),
         ),
@@ -406,6 +442,11 @@ ANATOMY = ChassisAnatomy(
                     "During boot, CPU 1 fetches its very first instructions "
                     "from flash through this hub."
                 ),
+                expert=(
+                    "PCH area: USB, SPI flash for UEFI/BIOS, SATA and iDRAC's "
+                    "sideband buses. CPU 1 fetches its first instructions "
+                    "from flash through it."
+                ),
             ),
         ),
         ChassisRegion(
@@ -436,6 +477,11 @@ ANATOMY = ChassisAnatomy(
                     "One of the few parts that is neither hot-swap nor "
                     "redundant — a dead cell means the clock and settings reset "
                     "on the next cold start."
+                ),
+                expert=(
+                    "RTC and BIOS-settings coin cell. Neither hot-swap nor "
+                    "redundant; a dead cell resets clock and settings on the "
+                    "next cold start."
                 ),
             ),
         ),
@@ -479,6 +525,12 @@ ANATOMY = ChassisAnatomy(
                     "button itself — no trip to the datacenter required. It is "
                     "also the thermal brain that sets fan speeds."
                 ),
+                expert=(
+                    "iDRAC9 BMC: always-on ARM SoC with its own OS, NIC and "
+                    "web/Redfish API, up seconds after AC and before the "
+                    "host. Remote console, virtual media, telemetry, "
+                    "firmware, power control, and the fan controller."
+                ),
             ),
         ),
         ChassisRegion(
@@ -517,6 +569,11 @@ ANATOMY = ChassisAnatomy(
                     "for data and means a failed boot drive is swapped from the "
                     "rear without opening the lid."
                 ),
+                expert=(
+                    "BOSS-N1: rear hot-swap module, 2× M.2 NVMe in hardware "
+                    "RAID-1 for the OS or hypervisor. Keeps all 24 front bays "
+                    "for data."
+                ),
             ),
         ),
         ChassisRegion(
@@ -550,14 +607,20 @@ ANATOMY = ChassisAnatomy(
                     "and on whether processor 2 is populated."
                 ),
                 standard=(
-                    "A PCIe riser: a small board that turns motherboard slots "
-                    "90° so full-size cards lie flat in the 2U chassis. Riser "
-                    "configurations give the R760 up to eight PCIe slots — a "
-                    "mix of Gen4 and Gen5, with at most four of them Gen5 — "
-                    "for NICs, HBAs, and up to two double-wide 350 W GPUs. "
-                    "Which slots exist — and how many lanes each gets — depends "
-                    "on the riser config ordered and on whether CPU 2 is "
-                    "populated."
+                    "A PCIe riser: "
+                    + "a small board that turns motherboard slots 90° so full-size cards lie flat in the 2U chassis"
+                    + ". Riser configurations give the R760 up to eight PCIe "
+                    "slots — a mix of Gen4 and Gen5, with at most four of them "
+                    "Gen5 — for NICs, HBAs, and up to two double-wide 350 W "
+                    "GPUs. Which slots exist — and how many lanes each gets — "
+                    "depends on the riser config ordered and on whether CPU 2 "
+                    "is populated."
+                ),
+                expert=(
+                    "PCIe riser. Up to eight slots across riser configs, Gen4 "
+                    "and Gen5 with at most four Gen5, for NICs, HBAs and up "
+                    "to two double-wide 350 W GPUs. Slots and lanes depend on "
+                    "the riser config and on CPU 2."
                 ),
             ),
         ),
@@ -591,6 +654,11 @@ ANATOMY = ChassisAnatomy(
                     "on Riser 2 typically hang off CPU 2, so single-CPU builds "
                     "lose these slots."
                 ),
+                expert=(
+                    "Second riser bay: x8/x16, Gen4 or Gen5 per riser "
+                    "ordered; Risers 3 and 4 complete the eight-slot layout. "
+                    "Typically on CPU 2, so absent in single-CPU builds."
+                ),
             ),
         ),
         ChassisRegion(
@@ -622,6 +690,11 @@ ANATOMY = ChassisAnatomy(
                     "card. The NIC slides in from the rear on rails without "
                     "tools and without consuming a PCIe riser slot. Options "
                     "range from quad-port 1 GbE to dual-port 100 GbE."
+                ),
+                expert=(
+                    "OCP 3.0 mezzanine for the primary NIC: tool-less from "
+                    "the rear, no riser slot consumed. Quad-port 1 GbE to "
+                    "dual-port 100 GbE."
                 ),
             ),
         ),
@@ -657,6 +730,11 @@ ANATOMY = ChassisAnatomy(
                     "risers. It also carries the standby rail that keeps iDRAC "
                     "alive, and the circuitry that sequences the main rails up "
                     "in order when the host is told to power on."
+                ),
+                expert=(
+                    "PDB: fans 12 V from the PSUs to board, backplane, fans "
+                    "and risers; carries the iDRAC standby rail and the "
+                    "main-rail sequencing."
                 ),
             ),
         ),

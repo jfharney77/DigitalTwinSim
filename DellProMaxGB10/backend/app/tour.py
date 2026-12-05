@@ -23,6 +23,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -233,6 +235,87 @@ def build_tour(anatomy: PairAnatomy) -> Tour:
             layer_reveal=_LINK,
             trace_cursor=7,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The two boxes are now joined by the cable, and together they "
+                        "have 256 GB of memory. The big AI model takes 141 GB, which is "
+                        "too much for one box. How do you think the model is put into the "
+                        "two boxes?"
+                    ),
+                    standard=(
+                        "The pair now has 256 GB between two units, and the 141 GB model "
+                        "is requested again. How does the model get into two boxes?"
+                    ),
+                    expert=(
+                        "141 GB model, 256 GB pair: how is it placed?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It is loaded as one piece, because the two boxes now behave as "
+                            "one big memory"
+                        ),
+                        standard=(
+                            "It loads as one piece into a single 256 GB memory that spans "
+                            "both units"
+                        ),
+                        expert=(
+                            "One image in a merged 256 GB space"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It all stays in the first box's storage, and the second box only "
+                            "lends memory when a piece is needed"
+                        ),
+                        standard=(
+                            "It stays on the first unit, which borrows the second unit's "
+                            "memory over the cable as it runs"
+                        ),
+                        expert=(
+                            "First unit pages into remote memory"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It is cut in two by its layers. About half stays in the first "
+                            "box and the other half is sent over the cable once"
+                        ),
+                        standard=(
+                            "It is split by layer: about half stays in the first unit and the "
+                            "other half crosses the cable once"
+                        ),
+                        expert=(
+                            "Split by layer; half crosses once"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The model now passes the check against 256 GB and is divided by "
+                        "its layers: 71 GB in the first box and 70 GB in the second. The "
+                        "second box's half travels over the cable one time. That transfer "
+                        "is held back by the speed of the drive the model is read from, "
+                        "which makes this the longest stage. The two boxes still have two "
+                        "separate memories, and the counter for those reads two."
+                    ),
+                    standard=(
+                        "The model passes the check against 256 GB and is split by layer: "
+                        "71 GB in the first unit, 70 GB in the second. The second unit's "
+                        "half crosses the cable once, limited by the drive it is read "
+                        "from, which makes this the longest stage. The address-space "
+                        "counter still reads two."
+                    ),
+                    expert=(
+                        "Split by layer, 71 GB and 70 GB. The second half crosses once, "
+                        "drive-limited: the longest stage. Address spaces: two."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -30,7 +30,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -302,6 +304,94 @@ def build_tour(anatomy: VehicleAnatomy) -> Tour:
             layer_reveal=_COMPUTE,
             trace_cursor=4,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The car is travelling at 90 km/h and the computer that is "
+                        "driving it is about to break down. A safe controller means a "
+                        "working, checked computer that is ready to drive. For how long "
+                        "do you think the car will have no safe controller?"
+                    ),
+                    standard=(
+                        "Channel A's computer is about to fault at 90 km/h. For how long "
+                        "will the vehicle be without a safe controller?"
+                    ),
+                    expert=(
+                        "Thor A faults at 90 km/h: seconds without a safe controller?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "For some seconds, while the second computer starts up and takes "
+                            "over"
+                        ),
+                        standard=(
+                            "For some seconds, while the second computer starts up and takes "
+                            "over the drive"
+                        ),
+                        expert=(
+                            "Seconds: standby boots, then takes over"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Until the car has stopped, because once the driving computer has "
+                            "failed nothing safe is in charge"
+                        ),
+                        standard=(
+                            "Until the vehicle stops: with the driving computer gone, nothing "
+                            "safe is in control"
+                        ),
+                        expert=(
+                            "Until standstill; no safe controller remains"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "For no time at all. The second computer was already checked and "
+                            "working, and the steering and brakes keep their last order for a "
+                            "moment"
+                        ),
+                        standard=(
+                            "For zero seconds: the standby was already verified and "
+                            "computing, and the actuators hold the last command briefly"
+                        ),
+                        expert=(
+                            "Zero: hot standby, brief actuator hold"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The steering and brakes keep their last good order for 120 "
+                        "milliseconds, which is exactly 3.0 metres of road at 25 metres a "
+                        "second, while computer B notices that A has gone silent. The "
+                        "time without a safe controller stays at zero, because B had been "
+                        "checked and was working out the drive the whole time. If the "
+                        "second computer were kept switched off until needed, the same "
+                        "count would be 20 seconds. With only one computer it would be "
+                        "47. These timings are examples, and NVIDIA does not publish how "
+                        "the handover works."
+                    ),
+                    standard=(
+                        "The actuators hold the last valid command for 120 ms, exactly "
+                        "3.0 metres at 25 m/s, while B's cross-check registers the "
+                        "silence. Seconds without a safe controller stays at zero, "
+                        "because channel B was verified and computing throughout. The "
+                        "same ledger with a cold standby reads 20 seconds; with one "
+                        "computer, 47. The timings are illustrative and NVIDIA publishes "
+                        "no handover mechanism."
+                    ),
+                    expert=(
+                        "120 ms hold, 3.0 m at 25 m/s; zero seconds without a safe "
+                        "controller, B verified and computing. Cold standby: 20 s; one "
+                        "computer: 47. Illustrative; mechanism unpublished."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

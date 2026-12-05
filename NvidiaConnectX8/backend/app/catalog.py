@@ -10,6 +10,9 @@ uses. Categories map to anatomy regions via ``region_ids``;
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
+from .leveling import L
 from .models import CatalogCategory, CatalogOption
 
 CATALOG: list[CatalogCategory] = [
@@ -17,10 +20,28 @@ CATALOG: list[CatalogCategory] = [
         id="card",
         name="Adapter model",
         blurb=(
-            "The same ConnectX-8 device is sold as plug-in cards with "
-            "different cages and built into server boards. The model "
-            "decides the connector and the top link speed, not the RDMA "
-            "behaviour."
+            L(
+                standard=(
+                    "The same ConnectX-8 device is sold as plug-in cards with "
+                    "different cages and built into server boards. The model "
+                    "decides the connector and the top link speed, not the RDMA "
+                    "behaviour."
+                ),
+                novice=(
+                    "ConnectX-8 is one design that is sold in several "
+                    "shapes. Some are cards that plug into a server, with "
+                    "different kinds of socket for the network cable. "
+                    "Others are built straight onto a server's board. The "
+                    "model you choose decides which cable socket you get "
+                    "and the fastest link speed. It does not change how "
+                    "RDMA, the method this twin is about, behaves."
+                ),
+                expert=(
+                    "One device, several cards and embedded forms. The "
+                    "model sets connector and top link speed, not RDMA "
+                    "behaviour."
+                ),
+            )
         ),
         limits="800 Gb/s total per device (NVIDIA). One or two network ports.",
         region_ids=["nic-a", "nic-b"],
@@ -78,9 +99,24 @@ CATALOG: list[CatalogCategory] = [
         id="protocol",
         name="Link protocol",
         blurb=(
-            "ConnectX-8 runs InfiniBand or Ethernet on the same hardware. "
-            "RDMA works on both; what differs is how the fabric keeps from "
-            "dropping packets."
+            L(
+                standard=(
+                    "ConnectX-8 runs InfiniBand or Ethernet on the same hardware. "
+                    "RDMA works on both; what differs is how the fabric keeps from "
+                    "dropping packets."
+                ),
+                novice=(
+                    "The same ConnectX-8 hardware can run either of two "
+                    "kinds of network, InfiniBand or Ethernet. RDMA works "
+                    "on both. The difference between them is how the "
+                    "network avoids throwing packets away when it gets "
+                    "busy."
+                ),
+                expert=(
+                    "InfiniBand or Ethernet on the same hardware; RDMA on "
+                    "both. They differ in how loss is avoided."
+                ),
+            )
         ),
         limits="One protocol per port at a time.",
         region_ids=["wire"],
@@ -105,17 +141,55 @@ CATALOG: list[CatalogCategory] = [
                 name="Ethernet with RoCE, 2 × 400 Gb/s",
                 summary="RDMA over Converged Ethernet: the same verbs, carried in UDP over an Ethernet fabric.",
                 details=(
-                    "RoCE (RDMA over Converged Ethernet, here version 2) "
-                    "wraps the InfiniBand transport in UDP so it crosses "
-                    "ordinary Ethernet switches. The application sees the "
-                    "same queue pairs and the same registration. Ethernet "
-                    "does not grant credits, so the fabric has to keep "
-                    "loss away by other means, congestion marking and "
-                    "adaptive routing, which is the subject of the "
-                    "DellPowerSwitchSN6000/ twin. On this card Ethernet "
-                    "tops out at 400 GbE per port (NVIDIA's datasheet "
-                    "lists one port at 800 Gb/s for InfiniBand only), so "
-                    "800 Gb/s is two ports."
+                    L(
+                        standard=(
+                            "RoCE (RDMA over Converged Ethernet, here version 2) "
+                            "wraps the InfiniBand transport in UDP so it crosses "
+                            "ordinary Ethernet switches. The application sees the "
+                            "same queue pairs and the same registration. Ethernet "
+                            "does not grant credits, so the fabric has to keep "
+                            "loss away by other means, congestion marking and "
+                            "adaptive routing, which is the subject of the "
+                            "DellPowerSwitchSN6000/ twin. On this card Ethernet "
+                            "tops out at 400 GbE per port (NVIDIA's datasheet "
+                            "lists one port at 800 Gb/s for InfiniBand only), so "
+                            "800 Gb/s is two ports."
+                        ),
+                        novice=(
+                            "RoCE stands for RDMA over Converged "
+                            "Ethernet, and the version here is version 2. "
+                            "It takes the transport designed for "
+                            "InfiniBand and wraps it in UDP, a simple "
+                            "kind of internet packet, so that it can "
+                            "cross ordinary Ethernet switches. To the "
+                            "program nothing changes. It sees the same "
+                            "queue pairs and registers memory in the same "
+                            "way. The difference lies in the network. "
+                            "InfiniBand makes a sender wait for "
+                            "permission, called credits, before it sends. "
+                            "Ethernet has no credits. So an Ethernet "
+                            "network has to keep packets from being lost "
+                            "in other ways: by marking packets when a "
+                            "route is getting crowded, and by steering "
+                            "traffic onto quieter routes. Those are the "
+                            "subject of the DellPowerSwitchSN6000/ twin. "
+                            "On this card, Ethernet goes no faster than "
+                            "400 GbE on one port. NVIDIA's datasheet "
+                            "lists 800 Gb/s on a single port for "
+                            "InfiniBand only. So 800 Gb/s of Ethernet "
+                            "means two ports."
+                        ),
+                        expert=(
+                            "RoCE v2: the InfiniBand transport in UDP "
+                            "over Ethernet switches. Same queue pairs, "
+                            "same registration. No credits, so loss is "
+                            "kept away by congestion marking and adaptive "
+                            "routing (see DellPowerSwitchSN6000/). "
+                            "Ethernet tops out at 400 GbE per port on "
+                            "this card; single-port 800 Gb/s is "
+                            "InfiniBand only, so 800 Gb/s is two ports."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -124,8 +198,22 @@ CATALOG: list[CatalogCategory] = [
         id="host-interface",
         name="Host interface",
         blurb=(
-            "The adapter can only move data as fast as it can reach "
-            "memory, and it reaches memory over PCIe."
+            L(
+                standard=(
+                    "The adapter can only move data as fast as it can reach "
+                    "memory, and it reaches memory over PCIe."
+                ),
+                novice=(
+                    "A network adapter has to fetch data from memory "
+                    "before it can send it. It reaches memory over PCIe, "
+                    "the wiring that connects the parts inside a server. "
+                    "So it can never move data faster than PCIe lets it "
+                    "reach that data."
+                ),
+                expert=(
+                    "The adapter is bounded by its PCIe path to memory."
+                ),
+            )
         ),
         limits="PCIe Gen6 x16 on the edge connector (64 GT/s per lane).",
         region_ids=["pcie-a", "pcie-b"],
@@ -176,9 +264,25 @@ CATALOG: list[CatalogCategory] = [
         id="transport",
         name="Transport",
         blurb=(
-            "The decision this twin is about: who runs the transport, the "
-            "adapter or the kernel. Both are available on the same card "
-            "at the same time."
+            L(
+                standard=(
+                    "The decision this twin is about: who runs the transport, the "
+                    "adapter or the kernel. Both are available on the same card "
+                    "at the same time."
+                ),
+                novice=(
+                    "This is the choice the whole twin is about. A "
+                    "transport is the part of networking that keeps data "
+                    "in order and makes sure it arrives. Who runs it? It "
+                    "can be the adapter, or it can be the kernel, the "
+                    "core of the operating system. One card offers both, "
+                    "and both can be in use at the same time."
+                ),
+                expert=(
+                    "The twin's subject: adapter-run or kernel-run "
+                    "transport. Both coexist on one card."
+                ),
+            )
         ),
         limits="An application chooses per connection.",
         region_ids=["app-a", "app-b", "tcp-stack-a", "tcp-stack-b", "nic-a", "nic-b"],
@@ -188,16 +292,61 @@ CATALOG: list[CatalogCategory] = [
                 name="RDMA through the verbs interface",
                 summary="Queue pairs, registered memory, and a data path with no system call.",
                 details=(
-                    "Verbs is the programming interface for RDMA. The "
-                    "application creates a queue pair, registers memory, "
-                    "and then posts work requests, such as an RDMA write "
-                    "naming local registered memory and a remote address "
-                    "and key. The adapter runs the reliable transport. "
-                    "The Linux kernel's own documentation describes the "
-                    "split: resource management goes through the kernel, "
-                    "and fast-path operations are typically done by "
-                    "writing to hardware from user space with no system "
-                    "call. The trace takes this option."
+                    L(
+                        standard=(
+                            (
+                                "Verbs is "
+                                + term(
+                                    "verbs",
+                                    "the programming interface for RDMA",
+                                )
+                                + ". The application creates a queue pair, "
+                                "registers memory, and then posts work "
+                                "requests, such as an RDMA write naming "
+                                "local registered memory and a remote "
+                                "address and key. The adapter runs the "
+                                "reliable transport. The Linux kernel's "
+                                "own documentation describes the split: "
+                                "resource management goes through the "
+                                "kernel, and fast-path operations are "
+                                "typically done by writing to hardware "
+                                "from user space with no system call. "
+                                "The trace takes this option."
+                            )
+                        ),
+                        novice=(
+                            "Verbs is the programming interface for RDMA, "
+                            "the set of calls a program uses. The program "
+                            "first creates a queue pair, which is one end "
+                            "of a connection. It registers the memory it "
+                            "wants to use. From then on it posts work "
+                            "requests. One example is an RDMA write. It "
+                            "names a piece of registered memory on this "
+                            "server, and an address on the far server "
+                            "together with a key that proves permission "
+                            "to write there. The adapter then runs the "
+                            "whole reliable transfer by itself. The Linux "
+                            "kernel's own documentation describes how the "
+                            "work is divided. Creating and managing these "
+                            "objects goes through the kernel. The fast, "
+                            "repeated operations are usually done by the "
+                            "program writing straight to the hardware "
+                            "from user space, with no system call. This "
+                            "is the choice the trace takes."
+                        ),
+                        expert=(
+                            "The RDMA programming interface: create a "
+                            "queue pair, register memory, post work "
+                            "requests such as an RDMA write naming local "
+                            "registered memory and a remote address and "
+                            "key. The adapter runs the reliable "
+                            "transport. Per the Linux kernel "
+                            "documentation, resource management goes "
+                            "through the kernel and the fast path writes "
+                            "to hardware from user space with no system "
+                            "call. The trace takes this option."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -205,15 +354,46 @@ CATALOG: list[CatalogCategory] = [
                 name="TCP sockets",
                 summary="The ordinary path: a system call per message and a copy through a socket buffer.",
                 details=(
-                    "The same card is also an ordinary Ethernet adapter, "
-                    "and most traffic in a data center uses it that way. "
-                    "Sockets need no registration and no pinned memory, "
-                    "work with every program ever written, and cross any "
-                    "network. For small or occasional messages they are "
-                    "the right tool. The cost is the one the twin counts "
-                    "as its counterfactual: by its path model, four writes "
-                    "into host memory per byte for a GPU buffer, and two "
-                    "system calls per message."
+                    L(
+                        standard=(
+                            "The same card is also an ordinary Ethernet adapter, "
+                            "and most traffic in a data center uses it that way. "
+                            "Sockets need no registration and no pinned memory, "
+                            "work with every program ever written, and cross any "
+                            "network. For small or occasional messages they are "
+                            "the right tool. The cost is the one the twin counts "
+                            "as its counterfactual: by its path model, four writes "
+                            "into host memory per byte for a GPU buffer, and two "
+                            "system calls per message."
+                        ),
+                        novice=(
+                            "The same card is also a perfectly ordinary "
+                            "Ethernet adapter, and most of the traffic in "
+                            "a data center uses it that way, through "
+                            "sockets. Sockets have real strengths. They "
+                            "need no registered memory and no pinned "
+                            "memory. They work with every program ever "
+                            "written. They can cross any network. For "
+                            "messages that are small, or only sent now "
+                            "and then, they are the right tool. Their "
+                            "cost is the one this twin counts for "
+                            "comparison. By the twin's model of the "
+                            "route, sending data that sits on a GPU means "
+                            "writing each byte into the server's main "
+                            "memory four times, and making two system "
+                            "calls for each message."
+                        ),
+                        expert=(
+                            "The card is also an ordinary Ethernet NIC, "
+                            "and most data-center traffic uses it so. No "
+                            "registration, no pinning, universal, "
+                            "routable; right for small or occasional "
+                            "messages. The counterfactual cost, by the "
+                            "twin's path model: four host-memory writes "
+                            "per byte for a GPU buffer and two system "
+                            "calls per message."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -222,8 +402,24 @@ CATALOG: list[CatalogCategory] = [
         id="registration",
         name="Memory registration",
         blurb=(
-            "What memory the adapter is allowed to reach directly, and how "
-            "it is pinned. This is where the setup cost is paid."
+            L(
+                standard=(
+                    "What memory the adapter is allowed to reach directly, and how "
+                    "it is pinned. This is where the setup cost is paid."
+                ),
+                novice=(
+                    "Before the adapter may reach into memory directly, "
+                    "that memory has to be registered with it and pinned, "
+                    "which means fixed in place. This section is about "
+                    "which memory can be registered and how the pinning "
+                    "is done. It is also the step where the time for "
+                    "setting up is spent."
+                ),
+                expert=(
+                    "Which memory the adapter may reach directly and how "
+                    "it is pinned. Where the setup cost is paid."
+                ),
+            )
         ),
         limits="Registered memory is pinned. Host pages count against the process's locked-memory limit; GPU memory is bounded by how much the GPU can expose over PCIe.",
         region_ids=[
@@ -236,26 +432,94 @@ CATALOG: list[CatalogCategory] = [
                 name="GPU memory through dma-buf (GPUDirect RDMA)",
                 summary="The adapter is given GPU memory through the Linux kernel's buffer-sharing interface.",
                 details=(
-                    "GPUDirect RDMA is NVIDIA's name for letting a PCIe "
-                    "device such as a network adapter reach GPU memory "
-                    "directly. NVIDIA's developer page says it removes the "
-                    "system processors and the buffer copies through "
-                    "system memory from the path, and claims 10X better "
-                    "performance; that figure is NVIDIA's and comes with "
-                    "no stated baseline. NVIDIA's GPU Operator "
-                    "documentation recommends registering through dma-buf, "
-                    "the kernel's standard interface for sharing buffers "
-                    "between drivers, where the kernel and drivers support "
-                    "it. NVIDIA's GPUDirect RDMA guide says pinning GPU "
-                    "memory is expensive, \"taking up to milliseconds\", "
-                    "gives no region size, and recommends keeping regions "
-                    "pinned between transfers; the trace's 1.5 seconds for "
-                    "64 GB is this twin's illustration, not NVIDIA's "
-                    "figure. The guide also says the amount that can be "
-                    "pinned is limited by the size of the memory window "
-                    "(the BAR) the GPU exposes over PCIe, which differs "
-                    "from GPU to GPU; the twin assumes 64 GB fits. The "
-                    "trace takes this option."
+                    L(
+                        standard=(
+                            (
+                                "GPUDirect RDMA is "
+                                + term(
+                                    "GPUDirect RDMA",
+                                    "NVIDIA's name for letting a PCIe device "
+                                    "such as a network adapter reach GPU "
+                                    "memory directly",
+                                )
+                                + (
+                                    ". NVIDIA's developer page says it "
+                                    "removes the system processors and the "
+                                    "buffer copies through system memory "
+                                    "from the path, and claims 10X better "
+                                    "performance; that figure is NVIDIA's "
+                                    "and comes with no stated baseline. "
+                                    "NVIDIA's GPU Operator documentation "
+                                    "recommends registering through dma-buf, "
+                                    + term(
+                                        "dma-buf",
+                                        "the kernel's standard interface for "
+                                        "sharing buffers between drivers",
+                                    )
+                                    + ", where the kernel and drivers support "
+                                    "it. NVIDIA's GPUDirect RDMA guide says "
+                                    "pinning GPU memory is expensive, "
+                                    "\"taking up to milliseconds\", gives no "
+                                    "region size, and recommends keeping "
+                                    "regions pinned between transfers; the "
+                                    "trace's 1.5 seconds for 64 GB is this "
+                                    "twin's illustration, not NVIDIA's "
+                                    "figure. The guide also says the amount "
+                                    "that can be pinned is limited by the "
+                                    "size of the memory window (the BAR) the "
+                                    "GPU exposes over PCIe, which differs "
+                                    "from GPU to GPU; the twin assumes 64 GB "
+                                    "fits. The trace takes this option."
+                                )
+                            )
+                        ),
+                        novice=(
+                            "GPUDirect RDMA is NVIDIA's name for letting "
+                            "a PCIe device, such as a network adapter, "
+                            "reach a GPU's memory directly. NVIDIA's "
+                            "developer page says this takes the server's "
+                            "processors, and the copies through main "
+                            "memory, out of the route. It also claims "
+                            "performance 10 times better. That figure is "
+                            "NVIDIA's, and NVIDIA does not say what it is "
+                            "being compared with. To be allowed in, the "
+                            "adapter has to be given the GPU's memory by "
+                            "the kernel. NVIDIA's GPU Operator "
+                            "documentation recommends doing that through "
+                            "dma-buf, the kernel's standard way of "
+                            "sharing memory between drivers, wherever the "
+                            "kernel and the drivers support it. There is "
+                            "a cost. NVIDIA's GPUDirect RDMA guide says "
+                            "pinning GPU memory is expensive, \"taking up "
+                            "to milliseconds\". It does not say for how "
+                            "much memory, and it recommends keeping "
+                            "memory pinned from one transfer to the next. "
+                            "The trace shows 1.5 seconds to pin 64 GB. "
+                            "That is this twin's own example and not "
+                            "NVIDIA's figure. The guide also says there "
+                            "is a ceiling on how much can be pinned. It "
+                            "is set by the size of the window the GPU "
+                            "opens onto its memory over PCIe, called the "
+                            "BAR, and that differs from GPU to GPU. The "
+                            "twin assumes 64 GB fits. This is the choice "
+                            "the trace takes."
+                        ),
+                        expert=(
+                            "GPUDirect RDMA: a PCIe device reaches GPU "
+                            "memory directly, removing host processors "
+                            "and system-memory copies (NVIDIA; its 10X "
+                            "claim has no stated baseline). Registration "
+                            "through dma-buf is recommended where "
+                            "supported (GPU Operator documentation). "
+                            "Pinning is expensive, \"taking up to "
+                            "milliseconds\" with no region size given, so "
+                            "keep regions pinned (GPUDirect RDMA guide); "
+                            "the trace's 1.5 seconds for 64 GB is the "
+                            "twin's illustration. Pinnable size is "
+                            "bounded by the GPU's BAR; the twin assumes "
+                            "64 GB fits. The trace takes this option."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -275,14 +539,42 @@ CATALOG: list[CatalogCategory] = [
                 name="Host memory registration",
                 summary="Classic RDMA: the registered buffer is in host RAM.",
                 details=(
-                    "RDMA without GPUDirect registers a buffer in host "
-                    "RAM. The kernel is still out of the data path and the "
-                    "socket buffer copy is still gone, but a tensor that "
-                    "lives in GPU memory has to be copied to that host "
-                    "buffer first and from it afterwards. On the map that "
-                    "route would visit host RAM once on each server: two "
-                    "writes into host memory, where the trace has none "
-                    "and the socket path has four."
+                    L(
+                        standard=(
+                            "RDMA without GPUDirect registers a buffer in host "
+                            "RAM. The kernel is still out of the data path and the "
+                            "socket buffer copy is still gone, but a tensor that "
+                            "lives in GPU memory has to be copied to that host "
+                            "buffer first and from it afterwards. On the map that "
+                            "route would visit host RAM once on each server: two "
+                            "writes into host memory, where the trace has none "
+                            "and the socket path has four."
+                        ),
+                        novice=(
+                            "This is RDMA without GPUDirect. The memory "
+                            "that gets registered is in the server's main "
+                            "memory, not on the GPU. Two of the gains are "
+                            "kept: the kernel is still out of the route "
+                            "the data takes, and the copy through the "
+                            "socket's holding area is still gone. But a "
+                            "tensor, a block of AI data that lives on a "
+                            "GPU, has to be copied into that main memory "
+                            "before it is sent, and copied out of it "
+                            "after it arrives. On the map, this route "
+                            "would pass through main memory once on each "
+                            "server. That makes two writes into main "
+                            "memory. The trace has none, and the socket "
+                            "route has four."
+                        ),
+                        expert=(
+                            "Classic RDMA to a host-RAM buffer. Kernel "
+                            "still out of the data path, socket-buffer "
+                            "copy still gone, but a GPU tensor is staged "
+                            "through host RAM on each side: two "
+                            "host-memory writes, against zero in the "
+                            "trace and four on sockets."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -291,8 +583,25 @@ CATALOG: list[CatalogCategory] = [
         id="completion",
         name="Completion handling",
         blurb=(
-            "How the application finds out that work is done. The choice "
-            "trades a processor core against a system call."
+            L(
+                standard=(
+                    "How the application finds out that work is done. The choice "
+                    "trades a processor core against a system call."
+                ),
+                novice=(
+                    "When the adapter finishes a piece of work, the "
+                    "program has to find out. It can keep checking over "
+                    "and over, which keeps one processor core busy the "
+                    "whole time. Or it can go to sleep and be woken up, "
+                    "which costs a system call, a request to the "
+                    "operating system. The choice is between those two "
+                    "costs."
+                ),
+                expert=(
+                    "How completions are learned: polling burns a core, "
+                    "events cost a system call."
+                ),
+            )
         ),
         limits="Chosen per completion queue.",
         region_ids=["app-a", "app-b"],
@@ -302,12 +611,36 @@ CATALOG: list[CatalogCategory] = [
                 name="Polling the completion queue",
                 summary="The application reads the queue in a loop; no kernel involvement, one busy core.",
                 details=(
-                    "The completion queue is memory shared with the "
-                    "adapter, so checking it is a read. A polling "
-                    "application learns of a completion as soon as it is "
-                    "written, at the price of a processor core that never "
-                    "sleeps. The trace models polling, which is what "
-                    "keeps its per-message kernel count at zero."
+                    L(
+                        standard=(
+                            "The completion queue is memory shared with the "
+                            "adapter, so checking it is a read. A polling "
+                            "application learns of a completion as soon as it is "
+                            "written, at the price of a processor core that never "
+                            "sleeps. The trace models polling, which is what "
+                            "keeps its per-message kernel count at zero."
+                        ),
+                        novice=(
+                            "The completion queue is a piece of memory "
+                            "that the program and the adapter share. So "
+                            "checking it is nothing more than reading "
+                            "memory. A program that polls keeps reading "
+                            "it in a loop. It learns that a job is "
+                            "finished the instant the adapter writes the "
+                            "result. The price is one processor core that "
+                            "never rests. The trace models polling. That "
+                            "is why its count of trips into the kernel "
+                            "for each message stays at zero."
+                        ),
+                        expert=(
+                            "The completion queue is shared memory, so a "
+                            "check is a read. Polling sees a completion "
+                            "as it is written, at the price of a core "
+                            "that never sleeps. The trace models polling, "
+                            "which keeps its per-message kernel count at "
+                            "zero."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -330,8 +663,23 @@ CATALOG: list[CatalogCategory] = [
         id="libraries",
         name="Software above the adapter",
         blurb=(
-            "Few applications call verbs themselves. A library does, and "
-            "the library decides how well the setup cost is amortized."
+            L(
+                standard=(
+                    "Few applications call verbs themselves. A library does, and "
+                    "the library decides how well the setup cost is amortized."
+                ),
+                novice=(
+                    "Verbs is the name of the programming interface for "
+                    "RDMA. Hardly any program uses it directly. A library "
+                    "does that on the program's behalf. The setup is "
+                    "slow, so it matters how many transfers share one "
+                    "setup, and it is the library that decides that."
+                ),
+                expert=(
+                    "Applications rarely call verbs; a library does, and "
+                    "it decides how well setup is amortized."
+                ),
+            )
         ),
         limits="The library must be built with RDMA and GPU-memory support.",
         region_ids=["app-a", "app-b"],
@@ -341,15 +689,44 @@ CATALOG: list[CatalogCategory] = [
                 name="NCCL",
                 summary="NVIDIA's library for collective operations between GPUs, used by training frameworks.",
                 details=(
-                    "NCCL (NVIDIA Collective Communications Library) "
-                    "implements the operations distributed training "
-                    "needs, such as all-reduce, the summing of gradients "
-                    "across every GPU. Between servers it uses RDMA with "
-                    "GPU memory where available; NVIDIA's documentation "
-                    "says it uses dma-buf by default when the kernel and "
-                    "drivers support it. It registers its buffers once "
-                    "and reuses them, which is the reuse step of the "
-                    "trace."
+                    L(
+                        standard=(
+                            "NCCL (NVIDIA Collective Communications Library) "
+                            "implements the operations distributed training "
+                            "needs, such as all-reduce, the summing of gradients "
+                            "across every GPU. Between servers it uses RDMA with "
+                            "GPU memory where available; NVIDIA's documentation "
+                            "says it uses dma-buf by default when the kernel and "
+                            "drivers support it. It registers its buffers once "
+                            "and reuses them, which is the reuse step of the "
+                            "trace."
+                        ),
+                        novice=(
+                            "NCCL, the NVIDIA Collective Communications "
+                            "Library, is software that training programs "
+                            "use when many GPUs have to work as a group. "
+                            "It carries out the group operations that "
+                            "training needs. The best known is "
+                            "all-reduce, which adds up the gradients, the "
+                            "corrections each GPU has worked out, across "
+                            "every GPU. Between servers it uses RDMA "
+                            "directly on GPU memory where that is "
+                            "available. NVIDIA's documentation says it "
+                            "uses dma-buf by default when the kernel and "
+                            "the drivers support it. It registers its "
+                            "memory once and then uses it again and "
+                            "again. That is the reuse step in the trace."
+                        ),
+                        expert=(
+                            "NCCL implements the collectives of "
+                            "distributed training, such as all-reduce "
+                            "over gradients. Between servers it uses RDMA "
+                            "with GPU memory where available, dma-buf by "
+                            "default when supported (NVIDIA). It "
+                            "registers once and reuses: the trace's reuse "
+                            "step."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -388,9 +765,24 @@ CATALOG: list[CatalogCategory] = [
         id="fabric",
         name="Fabric",
         blurb=(
-            "The adapter is one end of a link. What is on the other end "
-            "decides whether RDMA's assumption, that packets are not "
-            "dropped under load, holds."
+            L(
+                standard=(
+                    "The adapter is one end of a link. What is on the other end "
+                    "decides whether RDMA's assumption, that packets are not "
+                    "dropped under load, holds."
+                ),
+                novice=(
+                    "The adapter is only one end of a connection. RDMA "
+                    "counts on the network not throwing packets away when "
+                    "it is busy. Whether that holds depends on what is at "
+                    "the other end: the switches and the kind of network "
+                    "they make."
+                ),
+                expert=(
+                    "RDMA assumes no drops under load; the fabric at the "
+                    "other end decides whether that holds."
+                ),
+            )
         ),
         limits="Switches and cables are separate products.",
         region_ids=["wire"],
@@ -430,9 +822,24 @@ CATALOG: list[CatalogCategory] = [
         id="offloads",
         name="Security and timing",
         blurb=(
-            "Work the adapter can do in hardware besides transport. None "
-            "of it is on this twin's trace; it is listed so the picture "
-            "of the card is complete."
+            L(
+                standard=(
+                    "Work the adapter can do in hardware besides transport. None "
+                    "of it is on this twin's trace; it is listed so the picture "
+                    "of the card is complete."
+                ),
+                novice=(
+                    "Besides running the transport, the adapter can do "
+                    "several other jobs in its own hardware, taking them "
+                    "off the server's processor. None of them appears in "
+                    "this twin's trace. They are listed so that the "
+                    "description of the card is complete."
+                ),
+                expert=(
+                    "Other hardware offloads. None are in the trace; "
+                    "listed for completeness."
+                ),
+            )
         ),
         limits="Feature availability depends on firmware and driver versions.",
         region_ids=["nic-a", "nic-b"],
@@ -442,13 +849,37 @@ CATALOG: list[CatalogCategory] = [
                 name="Inline encryption",
                 summary="IPsec and PSP encryption performed in the adapter as packets pass.",
                 details=(
-                    "NVIDIA's manual lists acceleration for IPsec and PSP "
-                    "(a data center encryption protocol) so that traffic "
-                    "can be encrypted on the wire without the host "
-                    "processor doing the cipher work. With the kernel out "
-                    "of the data path, encryption has to happen in the "
-                    "adapter or not at all, which is why it belongs on "
-                    "the card."
+                    L(
+                        standard=(
+                            "NVIDIA's manual lists acceleration for IPsec and PSP "
+                            "(a data center encryption protocol) so that traffic "
+                            "can be encrypted on the wire without the host "
+                            "processor doing the cipher work. With the kernel out "
+                            "of the data path, encryption has to happen in the "
+                            "adapter or not at all, which is why it belongs on "
+                            "the card."
+                        ),
+                        novice=(
+                            "NVIDIA's manual lists hardware help for two "
+                            "kinds of encryption, IPsec and PSP. PSP is "
+                            "an encryption method made for data centers. "
+                            "With this, traffic can be scrambled as it "
+                            "goes onto the cable without the server's "
+                            "processor doing the arithmetic. There is a "
+                            "reason this job sits on the card. With RDMA "
+                            "the kernel is no longer on the route the "
+                            "data takes. So if the data is to be "
+                            "encrypted at all, the adapter is the only "
+                            "place left to do it."
+                        ),
+                        expert=(
+                            "IPsec and PSP acceleration in the adapter "
+                            "(NVIDIA's manual), so the host does no "
+                            "cipher work. With the kernel out of the data "
+                            "path, encryption happens in the adapter or "
+                            "not at all."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -483,8 +914,22 @@ CATALOG: list[CatalogCategory] = [
         id="generation",
         name="Generation",
         blurb=(
-            "Where ConnectX-8 sits in the family, since a twin written "
-            "about one generation should say what replaced what."
+            L(
+                standard=(
+                    "Where ConnectX-8 sits in the family, since a twin written "
+                    "about one generation should say what replaced what."
+                ),
+                novice=(
+                    "ConnectX-8 is one generation in a family of "
+                    "adapters. A twin written about one generation ought "
+                    "to say which generation came before it and which "
+                    "comes after."
+                ),
+                expert=(
+                    "ConnectX-8's place in the family: what replaced "
+                    "what."
+                ),
+            )
         ),
         limits="Each generation pairs with a switch generation.",
         region_ids=["nic-a", "nic-b", "wire"],

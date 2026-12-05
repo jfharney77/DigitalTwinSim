@@ -99,7 +99,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Dynamo-Triton · dynamic batching path",
+        "NVIDIA Dynamo-Triton \u00b7 dynamic batching path",
         "Sources"
       ]
     },
@@ -183,6 +183,41 @@
         "click": "button:text-is('Step')",
         "watch": ".compare-step >> visible=true",
         "times": 2
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Keep pace with the stream",
+        "Spare the lone request",
+        "Shed the least"
+      ]
+    },
+    {
+      "hash": "#lab=keep-pace-with-the-stream",
+      "name": "lab-keep-pace-with-the-stream",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls input"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Ledgers closed"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
       }
     }
   ]

@@ -26,6 +26,8 @@ because at the same current density that is the ratio of the copper.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, PathAnatomy, PathRegion, SourceLink, Stat
 
@@ -149,16 +151,49 @@ ANATOMY = PathAnatomy(
             id="grid", kind="grid", zone="facility", label="Grid · MV AC",
             x=3, y=22, w=10, h=14,
             description=(
-                "The utility feed: alternating current at medium voltage. "
-                "The example in NVIDIA's May 2025 post is 13.8 kV, a common "
-                "distribution voltage in North America; its white papers "
-                "use 35 kV and 34.5 kV, and the Open Compute Project's "
-                "solid-state transformer specification defines both a 13.8 "
-                "kV and a 34.5 kV input. This is the last place on the "
-                "map where the power is AC. In today's data centres AC "
-                "continues from here through a transformer, an "
-                "uninterruptible power supply and the row, all the way to "
-                "power supplies inside each rack."
+                L(
+                    standard=(
+                        "The utility feed: alternating current at medium voltage. "
+                        "The example in NVIDIA's May 2025 post is 13.8 kV, a common "
+                        "distribution voltage in North America; its white papers "
+                        "use 35 kV and 34.5 kV, and the Open Compute Project's "
+                        "solid-state transformer specification defines both a 13.8 "
+                        "kV and a 34.5 kV input. This is the last place on the "
+                        "map where the power is AC. In today's data centres AC "
+                        "continues from here through a transformer, an "
+                        "uninterruptible power supply and the row, all the way to "
+                        "power supplies inside each rack."
+                    ),
+                    novice=(
+                        "This is the power coming in from the electricity "
+                        "company. It is alternating current, or AC, the "
+                        "kind that flows back and forth many times a "
+                        "second. It arrives at medium voltage, which is "
+                        "thousands of volts, far more than a wall socket. "
+                        "The example in NVIDIA's May 2025 post is 13.8 "
+                        "kV, a common voltage for local distribution in "
+                        "North America. NVIDIA's white papers use 35 kV "
+                        "and 34.5 kV. A specification from the Open "
+                        "Compute Project, a group of companies that "
+                        "publish shared hardware designs, defines both a "
+                        "13.8 kV and a 34.5 kV input for the solid-state "
+                        "transformer described further along. This block "
+                        "is the last place on the map where the power is "
+                        "AC. In data centres as they are built today, the "
+                        "AC carries on from here. It passes through a "
+                        "transformer and an uninterruptible power supply, "
+                        "then along the row, and all the way to the power "
+                        "supplies inside each rack."
+                    ),
+                    expert=(
+                        "Utility feed, medium-voltage AC: 13.8 kV in "
+                        "NVIDIA's May 2025 post, 35 kV and 34.5 kV in its "
+                        "white papers, 13.8 kV and 34.5 kV inputs in the "
+                        "OCP SST specification. The last AC on the map. "
+                        "Today AC continues through transformer, UPS and "
+                        "row to in-rack supplies."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -166,19 +201,72 @@ ANATOMY = PathAnatomy(
             label="AC → 800 V DC",
             x=16, y=20, w=11, h=18,
             description=(
-                "The one AC-to-DC conversion on the path, and it is in the "
-                "facility, not the rack. NVIDIA describes converting 13.8 "
-                "kV AC to 800 V DC at the data-centre perimeter with "
-                "industrial-grade rectifiers, and says it is studying both "
-                "conventional transformer-plus-rectifier designs and "
-                "solid-state transformers (SSTs: power electronics that do "
-                "the transformer's job at high frequency in a smaller "
-                "box). The 98.5% efficiency this twin uses is illustrative, set "
-                "at the figure NVIDIA's white paper gives for "
-                "medium-voltage rectifiers and SSTs (98.5% or better); the "
-                "OCP SST specification v0.3 asks for at least 98%. In "
-                "the 2026 hybrid step this block is an 800 V power rack "
-                "standing in the row of an ordinary AC building."
+                L(
+                    standard=(
+                        (
+                            "The one AC-to-DC conversion on the path, "
+                            "and it is in the facility, not the rack. "
+                            "NVIDIA describes converting 13.8 kV AC to "
+                            "800 V DC at the data-centre perimeter "
+                            "with industrial-grade rectifiers, and "
+                            "says it is studying both conventional "
+                            "transformer-plus-rectifier designs and "
+                            "solid-state transformers (SSTs: "
+                            + term(
+                                "solid-state transformer",
+                                "power electronics that do the "
+                                "transformer's job at high frequency in "
+                                "a smaller box",
+                            )
+                            + "). The 98.5% efficiency this twin uses is "
+                            "illustrative, set at the figure NVIDIA's "
+                            "white paper gives for medium-voltage "
+                            "rectifiers and SSTs (98.5% or better); "
+                            "the OCP SST specification v0.3 asks for "
+                            "at least 98%. In the 2026 hybrid step "
+                            "this block is an 800 V power rack "
+                            "standing in the row of an ordinary AC "
+                            "building."
+                        )
+                    ),
+                    novice=(
+                        "Computer chips run on direct current, or DC, "
+                        "which flows steadily in one direction. So "
+                        "somewhere the AC from the grid has to be turned "
+                        "into DC. A machine that does this is called a "
+                        "rectifier. On this path it happens once, and it "
+                        "happens in the building, not inside the rack. "
+                        "NVIDIA describes turning 13.8 kV AC into 800 V "
+                        "DC at the edge of the data centre with "
+                        "industrial-grade rectifiers. It says it is "
+                        "studying two ways of doing it. One is the usual "
+                        "pairing of a transformer and a rectifier. The "
+                        "other is a solid-state transformer, or SST: "
+                        "power electronics that do a transformer's job by "
+                        "switching very fast, in a much smaller box. This "
+                        "twin assumes that 98.5% of the power comes "
+                        "through the step. That number is an example. It "
+                        "is set at the figure NVIDIA's white paper gives "
+                        "for medium-voltage rectifiers and SSTs, which is "
+                        "98.5% or better. The Open Compute Project's SST "
+                        "specification, version 0.3, asks for at least "
+                        "98%. In the hybrid step planned for 2026, this "
+                        "block is something different: a rack of "
+                        "rectifiers, at 800 V, standing in the row of an "
+                        "ordinary AC building."
+                    ),
+                    expert=(
+                        "The one AC-to-DC conversion, in the facility: "
+                        "13.8 kV AC to 800 V DC at the perimeter with "
+                        "industrial-grade rectifiers, "
+                        "transformer-plus-rectifier or SST under study "
+                        "(NVIDIA). The twin's 98.5% is illustrative, set "
+                        "at the white paper's figure for MV rectifiers "
+                        "and SSTs (98.5% or better); OCP SST v0.3 asks at "
+                        "least 98%. In the 2026 hybrid step this is an "
+                        "800 V power rack in the row of an AC building."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -186,75 +274,243 @@ ANATOMY = PathAnatomy(
             label="DC protection",
             x=29, y=23, w=6, h=12,
             description=(
-                "Insulation monitoring, precharge and fault interruption "
-                "for the 800 V bus. Alternating current passes through "
-                "zero a hundred or more times a second, which helps a "
-                "breaker put out the arc when it opens. Direct current "
-                "never does, so opening an 800 V DC circuit under fault "
-                "takes devices built for it. NVIDIA calls fault detection an area that still needs "
-                "innovation. Its 2026 white paper recommends insulation "
-                "monitoring devices on the facility bus and residual "
-                "current monitoring at each rack tap, and expects "
-                "moulded-case circuit breakers at first and solid-state "
-                "circuit breakers later. NVIDIA has published no bus "
-                "bring-up procedure. The sequence in the trace (insulation "
-                "healthy, then precharge, then close) follows the outline "
-                "in the Open Compute Project's LVDC white paper, version "
-                "1.1.0 (September 2026); its durations are this twin's own."
+                L(
+                    standard=(
+                        "Insulation monitoring, precharge and fault interruption "
+                        "for the 800 V bus. Alternating current passes through "
+                        "zero a hundred or more times a second, which helps a "
+                        "breaker put out the arc when it opens. Direct current "
+                        "never does, so opening an 800 V DC circuit under fault "
+                        "takes devices built for it. NVIDIA calls fault detection an area that still needs "
+                        "innovation. Its 2026 white paper recommends insulation "
+                        "monitoring devices on the facility bus and residual "
+                        "current monitoring at each rack tap, and expects "
+                        "moulded-case circuit breakers at first and solid-state "
+                        "circuit breakers later. NVIDIA has published no bus "
+                        "bring-up procedure. The sequence in the trace (insulation "
+                        "healthy, then precharge, then close) follows the outline "
+                        "in the Open Compute Project's LVDC white paper, version "
+                        "1.1.0 (September 2026); its durations are this twin's own."
+                    ),
+                    novice=(
+                        "This block keeps the 800 V line safe. It does "
+                        "three jobs. It checks the insulation, the "
+                        "material that stops electricity leaking where it "
+                        "should not. It charges the line up gently before "
+                        "the line is fully connected, which is called "
+                        "precharge. And it cuts the power if there is a "
+                        "fault. Cutting DC is harder than cutting AC. AC "
+                        "drops to zero a hundred or more times every "
+                        "second, and that moment helps a breaker put out "
+                        "the spark, called an arc, that forms when it "
+                        "opens. DC never drops to zero. So opening an 800 "
+                        "V DC circuit during a fault needs devices built "
+                        "for the job. NVIDIA says fault detection is an "
+                        "area that still needs new ideas. Its 2026 white "
+                        "paper recommends devices that watch the "
+                        "insulation on the building's line, and devices "
+                        "that watch for leaking current where each rack "
+                        "connects. It expects the first systems to use "
+                        "moulded-case circuit breakers, a mechanical "
+                        "kind, and later ones to use solid-state "
+                        "breakers, which are electronic. NVIDIA has not "
+                        "published a procedure for switching the line on. "
+                        "The order used in the trace is: insulation "
+                        "checked and healthy, then precharge, then close "
+                        "the connection. That order follows the outline "
+                        "in the Open Compute Project's LVDC white paper, "
+                        "version 1.1.0, of September 2026. How long each "
+                        "stage takes is this twin's own choice."
+                    ),
+                    expert=(
+                        "Insulation monitoring, precharge and fault "
+                        "interruption for the 800 V bus. DC has no zero "
+                        "crossing to quench the arc, so interruption "
+                        "needs purpose-built devices; NVIDIA calls fault "
+                        "detection an area needing innovation. Its 2026 "
+                        "white paper recommends IMDs on the facility bus "
+                        "and residual current monitoring at each rack "
+                        "tap, MCCBs first and SSCBs later. No NVIDIA "
+                        "bring-up procedure exists; the trace's order "
+                        "(insulation healthy, precharge, close) follows "
+                        "OCP's LVDC white paper v1.1.0 (September 2026), "
+                        "with the twin's own durations."
+                    ),
+                )
             ),
         ),
         PathRegion(
             id="busway", kind="busway", zone="row", label="800 V DC busway",
             x=37, y=27, w=22, h=4,
             description=(
-                "The row's conductor: an enclosed bar, usually overhead, "
-                "that racks tap. NVIDIA's claims for this stretch compare "
-                "it with a 415 V AC busway, not with 54 V: 85% more power through the same conductor size, and 45% "
-                "less copper. NVIDIA's white paper tabulates the change "
-                "differently, as 157% more power through a fixed wire "
-                "gauge. NVIDIA's August 2026 post describes a row power "
-                "center with an overhead 800 V busway for up to 2 MW per "
-                "row, expected in 2027; the white paper says as soon as the "
-                "third quarter."
+                L(
+                    standard=(
+                        "The row's conductor: an enclosed bar, usually overhead, "
+                        "that racks tap. NVIDIA's claims for this stretch compare "
+                        "it with a 415 V AC busway, not with 54 V: 85% more power through the same conductor size, and 45% "
+                        "less copper. NVIDIA's white paper tabulates the change "
+                        "differently, as 157% more power through a fixed wire "
+                        "gauge. NVIDIA's August 2026 post describes a row power "
+                        "center with an overhead 800 V busway for up to 2 MW per "
+                        "row, expected in 2027; the white paper says as soon as the "
+                        "third quarter."
+                    ),
+                    novice=(
+                        "The busway carries power along a row of racks. "
+                        "It is a metal bar inside a casing, usually hung "
+                        "overhead, and each rack takes its power from it "
+                        "through a connection called a tap. NVIDIA makes "
+                        "two claims about this stretch. Both compare it "
+                        "with a busway carrying 415 V AC, and not with 54 "
+                        "V. The first is that it carries 85% more power "
+                        "through a conductor of the same size. The second "
+                        "is that it needs 45% less copper. NVIDIA's white "
+                        "paper puts the change another way: 157% more "
+                        "power through a wire of a fixed thickness. "
+                        "NVIDIA's August 2026 post describes a row power "
+                        "center with an overhead 800 V busway that can "
+                        "carry up to 2 MW for a row, expected in 2027. "
+                        "The white paper says it could come as soon as "
+                        "the third quarter of that year."
+                    ),
+                    expert=(
+                        "The row conductor: an enclosed, usually overhead "
+                        "bar that racks tap. NVIDIA's claims here are "
+                        "against 415 V AC busway, not 54 V: 85% more "
+                        "power per conductor size and 45% less copper; "
+                        "the white paper tabulates 157% more power at "
+                        "fixed gauge. A row power center with an 800 V "
+                        "busway for up to 2 MW per row is expected in "
+                        "2027 (August 2026 post), as soon as Q3 per the "
+                        "white paper."
+                    ),
+                )
             ),
         ),
         PathRegion(
             id="storage", kind="storage", zone="row", label="Energy storage",
             x=42, y=38, w=12, h=10,
             description=(
-                "Energy storage attached directly to the DC bus. A "
-                "training job swings a rack between roughly 30% and 100% "
-                "of full power in well under a second (the range in NVIDIA's white paper), and the grid should "
-                "not see that. The white paper layers the answer by "
-                "timescale: electrolytic capacitors near the rack for the "
-                "first tenth of a second, a mix of technologies out to "
-                "about ten seconds, batteries beyond, with the large "
-                "battery systems at the utility connection. This map draws "
-                "one storage block on the row bus. Because the bus is already DC, storage needs no "
-                "inverter to join it, which is why there is no "
-                "double-conversion UPS on this path."
+                L(
+                    standard=(
+                        "Energy storage attached directly to the DC bus. A "
+                        "training job swings a rack between roughly 30% and 100% "
+                        "of full power in well under a second (the range in NVIDIA's white paper), and the grid should "
+                        "not see that. The white paper layers the answer by "
+                        "timescale: electrolytic capacitors near the rack for the "
+                        "first tenth of a second, a mix of technologies out to "
+                        "about ten seconds, batteries beyond, with the large "
+                        "battery systems at the utility connection. This map draws "
+                        "one storage block on the row bus. Because the bus is already DC, storage needs no "
+                        "inverter to join it, which is why there is no "
+                        "double-conversion UPS on this path."
+                    ),
+                    novice=(
+                        "This is stored energy, connected straight to the "
+                        "DC line. It is there because of how AI work uses "
+                        "power. While a model is being trained, a rack "
+                        "can swing between roughly 30% and 100% of its "
+                        "full power in well under a second. That range "
+                        "comes from NVIDIA's white paper. The electricity "
+                        "grid should not have to follow swings like that. "
+                        "The white paper's answer is to use different "
+                        "kinds of storage for different lengths of time. "
+                        "Electrolytic capacitors near the rack cover the "
+                        "first tenth of a second. A mix of technologies "
+                        "covers up to about ten seconds. Batteries cover "
+                        "anything longer, and the big battery systems sit "
+                        "where the site joins the grid. This map draws "
+                        "just one storage block, on the row's line. There "
+                        "is one more point. The line is already DC, and "
+                        "storage is DC too. So storage can join the line "
+                        "without an inverter, the device that turns DC "
+                        "back into AC. That is why this path has no "
+                        "double-conversion UPS, the kind of backup unit "
+                        "that turns all the power into DC and then back "
+                        "into AC."
+                    ),
+                    expert=(
+                        "Storage directly on the DC bus. Training swings "
+                        "a rack between roughly 30% and 100% of full "
+                        "power in well under a second (NVIDIA's white "
+                        "paper), which the grid should not see. Layered "
+                        "by timescale: electrolytic capacitors near the "
+                        "rack to 100 ms, mixed technologies to about 10 "
+                        "s, batteries beyond, large BESS at the utility "
+                        "connection. One block is drawn. On a DC bus "
+                        "storage needs no inverter, hence no "
+                        "double-conversion UPS."
+                    ),
+                )
             ),
         ),
         PathRegion(
             id="rack-feed", kind="feed", zone="rack", label="Feed",
             x=62, y=27, w=4.5, h=4,
             description=(
-                "The rack's connection: NVIDIA describes two-conductor 800 V feeds: a positive and "
-                "a return, with a protective earth beside them. Everything to the right of this block is the "
-                "compute rack. No alternating current crosses it."
+                L(
+                    standard=(
+                        "The rack's connection: NVIDIA describes two-conductor 800 V feeds: a positive and "
+                        "a return, with a protective earth beside them. Everything to the right of this block is the "
+                        "compute rack. No alternating current crosses it."
+                    ),
+                    novice=(
+                        "This is where the rack is connected to its "
+                        "power. NVIDIA describes the 800 V feed as having "
+                        "two conductors, a positive one and a return one, "
+                        "with a protective earth wire beside them for "
+                        "safety. Everything to the right of this block on "
+                        "the map is the rack that holds the computers. No "
+                        "alternating current ever crosses this point."
+                    ),
+                    expert=(
+                        "The rack connection: two-conductor 800 V "
+                        "(positive and return) plus protective earth, per "
+                        "NVIDIA. Everything to the right is the compute "
+                        "rack. No AC crosses it."
+                    ),
+                )
             ),
         ),
         PathRegion(
             id="rack-busbar", kind="busbar", zone="rack", label="800 V busbar",
             x=67.5, y=8, w=_BUSBAR_W, h=44,
             description=(
-                "The busbar that carries power up the rack to every "
-                "compute blade, at 800 V. At one megawatt it carries 1,250 "
-                "A. It is drawn as thin as it is on purpose: at the "
-                "illustrative current density this twin uses, each "
-                "conductor is about 417 square millimetres, roughly the "
-                "cross-section of a thumb, and the pair weighs about 15 "
-                "kg over an illustrative two metres."
+                L(
+                    standard=(
+                        "The busbar that carries power up the rack to every "
+                        "compute blade, at 800 V. At one megawatt it carries 1,250 "
+                        "A. It is drawn as thin as it is on purpose: at the "
+                        "illustrative current density this twin uses, each "
+                        "conductor is about 417 square millimetres, roughly the "
+                        "cross-section of a thumb, and the pair weighs about 15 "
+                        "kg over an illustrative two metres."
+                    ),
+                    novice=(
+                        "A busbar is a solid metal bar that carries "
+                        "power. This one runs up the inside of the rack, "
+                        "at 800 V, to every computer in it. Electrical "
+                        "power is voltage multiplied by current. So to "
+                        "deliver one megawatt at 800 V, the bar has to "
+                        "carry 1,250 A. It is drawn thin on purpose, "
+                        "because it really is thin. A thicker bar is "
+                        "needed only for more current. The twin assumes a "
+                        "certain amount of current for each square "
+                        "millimetre of copper, as an example. On that "
+                        "assumption each conductor is about 417 square "
+                        "millimetres across, roughly as thick as a thumb. "
+                        "A pair of them two metres long, a length also "
+                        "chosen as an example, weighs about 15 kg."
+                    ),
+                    expert=(
+                        "The rack busbar at 800 V: 1,250 A at one "
+                        "megawatt. Drawn thin deliberately: at the twin's "
+                        "illustrative current density each conductor is "
+                        "about 417 square millimetres, and the pair "
+                        "weighs about 15 kg over an illustrative two "
+                        "metres."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -262,14 +518,43 @@ ANATOMY = PathAnatomy(
             label="54 V busbar · not here",
             x=70, y=8, w=_GHOST_BUSBAR_W, h=44,
             description=(
-                "Not part of this design: the busbar the same megawatt "
-                "would need at 54 V, drawn to scale beside the real one. "
-                "At 54 V a megawatt is about 18,519 A. At the same current "
-                "density that takes 800/54, about 14.8, times the copper "
-                "cross-section. NVIDIA's figure is up to 200 kg of copper "
-                "busbar for a 1 MW rack at 54 V; this twin's arithmetic, "
-                "at an illustrative 3 A per square millimetre over two "
-                "metres, gives about 221 kg."
+                L(
+                    standard=(
+                        "Not part of this design: the busbar the same megawatt "
+                        "would need at 54 V, drawn to scale beside the real one. "
+                        "At 54 V a megawatt is about 18,519 A. At the same current "
+                        "density that takes 800/54, about 14.8, times the copper "
+                        "cross-section. NVIDIA's figure is up to 200 kg of copper "
+                        "busbar for a 1 MW rack at 54 V; this twin's arithmetic, "
+                        "at an illustrative 3 A per square millimetre over two "
+                        "metres, gives about 221 kg."
+                    ),
+                    novice=(
+                        "This bar is not part of the design. It is drawn "
+                        "beside the real one, at the same scale, to show "
+                        "what the same megawatt would need if it were "
+                        "delivered at 54 V, the voltage inside today's "
+                        "racks. Power is voltage multiplied by current. "
+                        "At 54 V, a megawatt means about 18,519 A. To "
+                        "carry that much current without getting any "
+                        "hotter, the copper has to be thicker by 800 "
+                        "divided by 54, which is about 14.8 times. "
+                        "NVIDIA's own figure is up to 200 kg of copper "
+                        "busbar for a 1 MW rack at 54 V. This twin's sum, "
+                        "using an example figure of 3 A for each square "
+                        "millimetre of copper over two metres, comes to "
+                        "about 221 kg."
+                    ),
+                    expert=(
+                        "Not in the design: the 54 V busbar for the same "
+                        "megawatt, to scale. About 18,519 A, hence 800/54 "
+                        "(about 14.8) times the cross-section at equal "
+                        "current density. NVIDIA: up to 200 kg of busbar "
+                        "copper per 1 MW rack at 54 V. The twin's "
+                        "arithmetic at an illustrative 3 A per square "
+                        "millimetre over two metres: about 221 kg."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -277,41 +562,127 @@ ANATOMY = PathAnatomy(
             label="64:1 DC/DC",
             x=80.5, y=8, w=17, h=9,
             description=(
-                "The last big step down, placed beside the load. NVIDIA's white paper describes a 64-to-1 converter (an LLC "
-                "resonant design, a kind that switches with very low loss "
-                "at a fixed ratio) taking 800 V to 12 V in one stage, and "
-                "claims it is one point more efficient, in 26% less area, "
-                "than stepping down through 50 V on the way. SemiAnalysis "
-                "reported in May 2026 that Kyber's on-blade module converts "
-                "to about 50 V instead; this map follows NVIDIA's papers. The ratio is the reason the high-current run is "
-                "short: the amps only become large here, centimetres from "
-                "the chips."
+                L(
+                    standard=(
+                        "The last big step down, placed beside the load. NVIDIA's white paper describes a 64-to-1 converter (an LLC "
+                        "resonant design, a kind that switches with very low loss "
+                        "at a fixed ratio) taking 800 V to 12 V in one stage, and "
+                        "claims it is one point more efficient, in 26% less area, "
+                        "than stepping down through 50 V on the way. SemiAnalysis "
+                        "reported in May 2026 that Kyber's on-blade module converts "
+                        "to about 50 V instead; this map follows NVIDIA's papers. The ratio is the reason the high-current run is "
+                        "short: the amps only become large here, centimetres from "
+                        "the chips."
+                    ),
+                    novice=(
+                        "A chip cannot use 800 V. The voltage has to be "
+                        "brought down, and this is the last big step, "
+                        "placed right beside the chips. NVIDIA's white "
+                        "paper describes a converter that divides the "
+                        "voltage by 64, taking 800 V to 12 V in a single "
+                        "stage. It is of a kind called an LLC resonant "
+                        "converter, which wastes very little power as "
+                        "long as it keeps to one fixed ratio. NVIDIA "
+                        "claims that this is one percentage point more "
+                        "efficient, and takes 26% less space, than going "
+                        "down by way of 50 V first. One report disagrees. "
+                        "In May 2026 SemiAnalysis reported that the "
+                        "module on Kyber's boards converts to about 50 V. "
+                        "This map follows NVIDIA's papers. The ratio "
+                        "explains why the thick, heavy wiring is so "
+                        "short. When the voltage goes down, the current "
+                        "goes up by the same factor. So the current only "
+                        "becomes large here, a few centimetres from the "
+                        "chips."
+                    ),
+                    expert=(
+                        "The last big step-down, at the load: a 64-to-1 "
+                        "LLC resonant converter, 800 V to 12 V in one "
+                        "stage, claimed one point more efficient in 26% "
+                        "less area than going through 50 V (NVIDIA's "
+                        "white paper). SemiAnalysis (May 2026) reports "
+                        "Kyber's on-blade module converts to about 50 V; "
+                        "the map follows NVIDIA. The ratio is why the "
+                        "high-current run is centimetres long."
+                    ),
+                )
             ),
         ),
         PathRegion(
             id="vrm", kind="vrm", zone="rack", label="Regulator at the chip",
             x=80.5, y=19, w=17, h=6,
             description=(
-                "The voltage regulator at the chip, which turns about 12 "
-                "V into the sub-1 V supply a GPU core runs on. This stage "
-                "is the same in the 54 V design. It is on the map so the "
-                "ledger runs all the way to the silicon."
+                L(
+                    standard=(
+                        "The voltage regulator at the chip, which turns about 12 "
+                        "V into the sub-1 V supply a GPU core runs on. This stage "
+                        "is the same in the 54 V design. It is on the map so the "
+                        "ledger runs all the way to the silicon."
+                    ),
+                    novice=(
+                        "The voltage regulator sits right at the chip. It "
+                        "turns about 12 V into the supply of less than 1 "
+                        "V that the heart of a GPU actually runs on. This "
+                        "stage is exactly the same in the older 54 V "
+                        "design. It is on the map so that the count of "
+                        "power lost at each step runs all the way to the "
+                        "chip itself."
+                    ),
+                    expert=(
+                        "The VRM: about 12 V to the sub-1 V core rail. "
+                        "Identical in the 54 V design; on the map so the "
+                        "ledger reaches the silicon."
+                    ),
+                )
             ),
         ),
         PathRegion(
             id="gpu", kind="load", zone="rack", label="GPUs",
             x=80.5, y=27, w=17, h=12,
             description=(
-                "The load: the rack's GPUs. NVIDIA showed Kyber at GTC "
-                "2025 as the rack for Rubin Ultra, and its May 2025 post "
-                "describes an 800 V sidecar powering 576 Rubin Ultra GPUs "
-                "in a single Kyber rack. At GTC 2026 Kyber was shown as NVL144, and press reports "
-                "describe 144 Rubin Ultra packages per rack at about 600 "
-                "kW. NVIDIA's 2026 white paper speaks of native 800 V racks "
-                "approaching 1 MW. This twin does not "
-                "model the compute; to the power path it is one megawatt "
-                "of load, the round figure NVIDIA's own copper example "
-                "uses."
+                L(
+                    standard=(
+                        "The load: the rack's GPUs. NVIDIA showed Kyber at GTC "
+                        "2025 as the rack for Rubin Ultra, and its May 2025 post "
+                        "describes an 800 V sidecar powering 576 Rubin Ultra GPUs "
+                        "in a single Kyber rack. At GTC 2026 Kyber was shown as NVL144, and press reports "
+                        "describe 144 Rubin Ultra packages per rack at about 600 "
+                        "kW. NVIDIA's 2026 white paper speaks of native 800 V racks "
+                        "approaching 1 MW. This twin does not "
+                        "model the compute; to the power path it is one megawatt "
+                        "of load, the round figure NVIDIA's own copper example "
+                        "uses."
+                    ),
+                    novice=(
+                        "This is what all the power is for: the GPUs in "
+                        "the rack, the chips that do the work of AI. "
+                        "NVIDIA first showed the Kyber rack at its GTC "
+                        "2025 conference, as the rack for its Rubin Ultra "
+                        "GPUs. Its May 2025 post describes an 800 V "
+                        "sidecar, a power unit standing beside the rack, "
+                        "feeding 576 Rubin Ultra GPUs in one Kyber rack. "
+                        "At GTC 2026 Kyber was shown under the name "
+                        "NVL144, and press reports describe 144 Rubin "
+                        "Ultra packages in a rack drawing about 600 kW. "
+                        "NVIDIA's 2026 white paper speaks of racks built "
+                        "for 800 V from the start that approach 1 MW. "
+                        "This twin does not model the computing at all. "
+                        "As far as the power path is concerned, the rack "
+                        "is simply one megawatt to be delivered. That is "
+                        "the round figure NVIDIA itself uses in its "
+                        "example about copper."
+                    ),
+                    expert=(
+                        "The load. Kyber was shown at GTC 2025 for Rubin "
+                        "Ultra; the May 2025 post has an 800 V sidecar "
+                        "powering 576 Rubin Ultra GPUs per rack. At GTC "
+                        "2026 it was NVL144, reported as 144 Rubin Ultra "
+                        "packages at about 600 kW. The 2026 white paper "
+                        "speaks of native 800 V racks approaching 1 MW. "
+                        "Compute is not modelled: one megawatt of load, "
+                        "the figure in NVIDIA's copper example."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -320,14 +691,40 @@ ANATOMY = PathAnatomy(
             label="Power shelves: not here",
             x=80.5, y=43, w=17, h=9,
             description=(
-                "Not part of this design: the shelves of power supplies "
-                "that convert AC to 54 V DC inside today's racks. NVIDIA "
-                "says its current NVL72 racks use up to eight power "
-                "shelves, and that at megawatt scale the shelves for a "
-                "Kyber-class rack would take up to 64 U of rack space, "
-                "leaving no room for compute. Moving the conversion out of "
-                "the rack frees that space and takes the supplies' heat "
-                "and fans with it."
+                L(
+                    standard=(
+                        "Not part of this design: the shelves of power supplies "
+                        "that convert AC to 54 V DC inside today's racks. NVIDIA "
+                        "says its current NVL72 racks use up to eight power "
+                        "shelves, and that at megawatt scale the shelves for a "
+                        "Kyber-class rack would take up to 64 U of rack space, "
+                        "leaving no room for compute. Moving the conversion out of "
+                        "the rack frees that space and takes the supplies' heat "
+                        "and fans with it."
+                    ),
+                    novice=(
+                        "These are not part of the design either. They "
+                        "are the shelves of power supplies that sit "
+                        "inside today's racks and turn AC into 54 V DC. "
+                        "NVIDIA says its current NVL72 racks use up to "
+                        "eight of these shelves. It also says that at a "
+                        "megawatt, the shelves for a rack of Kyber's "
+                        "class would fill up to 64 U of rack space. U is "
+                        "the unit that rack height is measured in, and 64 "
+                        "U would leave no room for the computers. Moving "
+                        "the conversion out of the rack gives that space "
+                        "back. The heat the supplies give off, and the "
+                        "fans that cool them, leave the rack as well."
+                    ),
+                    expert=(
+                        "Not in the design: today's in-rack AC-to-54 V "
+                        "power shelves. NVL72 uses up to eight; at "
+                        "megawatt scale a Kyber-class rack would need up "
+                        "to 64 U of them, leaving no room for compute "
+                        "(NVIDIA). Moving conversion out frees the space "
+                        "and removes the supplies' heat and fans."
+                    ),
+                )
             ),
         ),
     ],

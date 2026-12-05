@@ -1,0 +1,30 @@
+{
+  "property": "novel-within-logical",
+  "reason": "churn and ransomware are both charged against the same clean data on one day (engine.py: churn_logical + newly_logical), so todaysNovelPhysicalTb exceeds todaysLogicalTb: 1.005 TB novel from a 1 TB backup",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "appliance": "dd3410",
+    "dataset": {
+      "fullTb": 1.0,
+      "dailyChangePct": 0.0,
+      "entropyPct": 0.0
+    },
+    "schedule": {
+      "retentionDays": 1
+    },
+    "durationDays": 2,
+    "events": [
+      {
+        "atDay": 0,
+        "action": "set-change-rate",
+        "value": 1.0
+      },
+      {
+        "atDay": 0,
+        "action": "ransomware-start",
+        "value": 100.0
+      }
+    ]
+  }
+}

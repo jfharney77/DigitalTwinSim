@@ -30,6 +30,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -224,6 +226,102 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
             layer_reveal=_DIRECTOR,
             trace_cursor=2,
             duration_ms=26_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "PowerMax tells a server that its write is safe while "
+                        "the data is still only in working memory, and working "
+                        "memory forgets everything when the power goes. Each "
+                        "controller has a battery, but the battery cannot keep "
+                        "the storage system running. So what does the battery "
+                        "power, when the mains fails, to make sure that no "
+                        "confirmed write is lost?"
+                    ),
+                    standard=(
+                        "Writes are acknowledged from DRAM, which is volatile, "
+                        "and the standby power supply cannot keep the array "
+                        "serving. What does the SPS power during a power loss "
+                        "so that no acknowledged write is lost?"
+                    ),
+                    expert=(
+                        "Writes are acknowledged from volatile DRAM and the "
+                        "SPS is not a UPS. What does it power on AC loss?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It powers the controller for the few seconds "
+                            "needed to copy the whole of working memory onto "
+                            "flash modules inside the controller, which keep "
+                            "their contents without power."
+                        ),
+                        standard=(
+                            "A flush of the whole cache to the director's "
+                            "vault flash modules."
+                        ),
+                        expert=(
+                            "A cache flush to the vault flash modules."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It keeps the working memory itself powered, so "
+                            "the memory holds its contents until the mains "
+                            "comes back."
+                        ),
+                        standard=(
+                            "It keeps the DRAM powered, holding the cache "
+                            "intact until line power returns."
+                        ),
+                        expert=(
+                            "DRAM hold-up until power returns."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It powers the drive shelf just long enough for "
+                            "the controller to finish writing everything out "
+                            "to the main flash drives."
+                        ),
+                        standard=(
+                            "It powers the DME long enough to destage every "
+                            "dirty write to the NVMe drives."
+                        ),
+                        expert=(
+                            "A destage to the DME drives."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Each controller carries vault-to-flash modules, which "
+                        "are flash storage that scrambles what it holds. When "
+                        "power is lost, the battery powers the controller for "
+                        "the seconds it takes to copy the whole of its working "
+                        "memory into them. At the next start, before the "
+                        "storage software runs, each controller checks that "
+                        "copy, and if the last shutdown was not a clean one it "
+                        "puts the memory back from flash first. That way no "
+                        "acknowledged write is ever lost across a power event."
+                    ),
+                    standard=(
+                        "Each director carries vault-to-flash modules: NVMe "
+                        "self-encrypting flash. On a power loss the SPS powers "
+                        "a flush of the whole cache into the vault. On the "
+                        "next boot each node validates its vault and, if the "
+                        "last shutdown was dirty, restores cache from flash "
+                        "first, so no acknowledged write is ever lost across a "
+                        "power event."
+                    ),
+                    expert=(
+                        "On AC loss the SPS powers a flush of cache to the "
+                        "NVMe SED vault modules; boot validates the vault and "
+                        "restores after a dirty shutdown. No acknowledged "
+                        "write is ever lost."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

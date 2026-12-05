@@ -7,6 +7,7 @@ NVIDIA's requirement or as press reporting."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -19,21 +20,55 @@ USE_CASES: list[UseCase] = [
             "hope of rendering. This is the session the trace follows."
         ),
         narrative=[
-            (
-                "The desktop has integrated graphics. It can decode 4K "
-                "video and that is all the game will ask of it. The game "
-                "runs on an RTX 5080-class rig in an NVIDIA data center "
-                "about 20 ms away by network, and arrives as a 42 megabit "
-                "per second stream at 120 frames per second."
+            L(
+                standard=(
+                    "The desktop has integrated graphics. It can decode 4K "
+                    "video and that is all the game will ask of it. The game "
+                    "runs on an RTX 5080-class rig in an NVIDIA data center "
+                    "about 20 ms away by network, and arrives as a 42 megabit "
+                    "per second stream at 120 frames per second."
+                ),
+                novice=(
+                    "The desktop computer has only the basic graphics built "
+                    "into its processor. It can play very sharp 4K video, and "
+                    "that is all it will be asked to do. The game itself runs "
+                    "on a powerful computer in an NVIDIA data centre. A signal "
+                    "takes about 20 thousandths of a second to get there and "
+                    "back. The game arrives as video, 120 pictures a second."
+                ),
+                expert=(
+                    "Integrated graphics that can decode 4K, which is all that "
+                    "is asked. The game runs on an RTX 5080-class rig about 20 "
+                    "ms away and arrives as a 42 Mbit/s stream at 120 fps."
+                ),
             ),
-            (
-                "Every click costs 42.5 ms from press to picture in this "
-                "twin's ledger, against 13 ms if the same GPU were in the "
-                "desktop. The difference, 29.5 ms, is the price of not "
-                "buying the card, and 23.5 ms of it is the network. For a "
-                "story-driven game that is hard to notice. The player "
-                "installed nothing: the 148 GB of game is in the data "
-                "center, and so are the 487 W it takes to draw it."
+            L(
+                standard=(
+                    "Every click costs 42.5 ms from press to picture in this "
+                    "twin's ledger, against 13 ms if the same GPU were in the "
+                    "desktop. The difference, 29.5 ms, is the price of not "
+                    "buying the card, and 23.5 ms of it is the network. For a "
+                    "story-driven game that is hard to notice. The player "
+                    "installed nothing: the 148 GB of game is in the data "
+                    "center, and so are the 487 W it takes to draw it."
+                ),
+                novice=(
+                    "In this twin's accounting, 42.5 thousandths of a second "
+                    "pass between pressing a button and seeing the result. "
+                    "With the same graphics processor inside the desktop it "
+                    "would be 13. The difference, 29.5, is what the player "
+                    "pays for not buying the graphics card, and most of it is "
+                    "time spent crossing the network. In a game that is mainly "
+                    "about its story, that is hard to notice. The player "
+                    "installed nothing. The 148 GB game is in the data centre. "
+                    "So are the 487 watts of electricity it takes to draw it."
+                ),
+                expert=(
+                    "42.5 ms click to photon against 13 ms locally. The 29.5 "
+                    "ms difference is the price of not buying the card, 23.5 "
+                    "ms of it network. Nothing installed: the 148 GB and the "
+                    "487 W are in the data center."
+                ),
             ),
         ],
         config=[
@@ -70,25 +105,63 @@ USE_CASES: list[UseCase] = [
             "round trip the service can give."
         ),
         narrative=[
-            (
-                "In a shooter the round trip is the game. The player "
-                "gives up resolution for frame rate: 1080p at 360 frames "
-                "per second. A frame interval falls from 8.3 ms to 2.8, "
-                "so the waits to render and to display shrink, and Reflex "
-                "stops a click from queueing behind a frame already "
-                "being drawn. NVIDIA claims click-to-pixel times as low "
-                "as 30 ms in this mode, and separately that most players "
-                "see under 30 ms of network latency."
+            L(
+                standard=(
+                    "In a shooter the round trip is the game. The player "
+                    "gives up resolution for frame rate: 1080p at 360 frames "
+                    "per second. A frame interval falls from 8.3 ms to 2.8, "
+                    "so the waits to render and to display shrink, and Reflex "
+                    "stops a click from queueing behind a frame already "
+                    "being drawn. NVIDIA claims click-to-pixel times as low "
+                    "as 30 ms in this mode, and separately that most players "
+                    "see under 30 ms of network latency."
+                ),
+                novice=(
+                    "In a shooting game the delay between a click and the "
+                    "picture changing decides who wins. So this player gives "
+                    "up sharpness to get more pictures a second: ordinary high "
+                    "definition, 360 times a second. A new picture then comes "
+                    "every 2.8 thousandths of a second where the trace has "
+                    "8.3, so the waits to draw and to show each one shrink. "
+                    "NVIDIA's Reflex feature stops a click from waiting behind "
+                    "a picture that is already being drawn. NVIDIA claims the "
+                    "whole delay can be as low as 30 thousandths of a second "
+                    "in this mode."
+                ),
+                expert=(
+                    "The round trip is the game: 1080p at 360 fps, frame "
+                    "interval 2.8 ms against 8.3, plus Reflex. NVIDIA claims "
+                    "click-to-pixel as low as 30 ms, and separately that most "
+                    "players see under 30 ms of network latency."
+                ),
             ),
-            (
-                "The lesson of the ledger is sharper here than in the 4K "
-                "case. Every entry NVIDIA controls has been cut, so the "
-                "network's two crossings are a larger share of what is "
-                "left. A player 10 ms from the data center gets the "
-                "headline figure. A player 60 ms away, still inside "
-                "NVIDIA's 80 ms requirement, cannot, and no setting will "
-                "change that. NVIDIA asks for a 55 megabit connection for "
-                "this mode."
+            L(
+                standard=(
+                    "The lesson of the ledger is sharper here than in the 4K "
+                    "case. Every entry NVIDIA controls has been cut, so the "
+                    "network's two crossings are a larger share of what is "
+                    "left. A player 10 ms from the data center gets the "
+                    "headline figure. A player 60 ms away, still inside "
+                    "NVIDIA's 80 ms requirement, cannot, and no setting will "
+                    "change that. NVIDIA asks for a 55 megabit connection for "
+                    "this mode."
+                ),
+                novice=(
+                    "The accounting teaches its lesson more sharply here than "
+                    "in the 4K case. Every stage that NVIDIA controls has been "
+                    "made shorter. The two trips across the network are "
+                    "therefore a bigger part of what is left. A player whose "
+                    "connection is very close to the data centre gets the "
+                    "figure NVIDIA advertises. A player much further away, "
+                    "though still within the distance NVIDIA allows, cannot "
+                    "get it, and no setting will change that."
+                ),
+                expert=(
+                    "Every entry NVIDIA controls is cut, so the two network "
+                    "crossings dominate. At 10 ms from the data center the "
+                    "headline figure is reachable; at 60 ms, inside the 80 ms "
+                    "requirement, it is not. The mode asks for 55 Mbit/s."
+                ),
             ),
         ],
         config=[
@@ -125,26 +198,66 @@ USE_CASES: list[UseCase] = [
             "every other guest."
         ),
         narrative=[
-            (
-                "The handheld streams at its screen's resolution and 120 "
-                "frames per second. Its own chip is doing video decode, "
-                "which it can sustain for hours on battery. The "
-                "connection is the unknown. When another guest starts a "
-                "download, the capacity available to the stream falls "
-                "below its bitrate, and the trace's degrade step plays "
-                "out: frames queue, and for about a third of a second "
-                "they arrive late."
+            L(
+                standard=(
+                    "The handheld streams at its screen's resolution and 120 "
+                    "frames per second. Its own chip is doing video decode, "
+                    "which it can sustain for hours on battery. The "
+                    "connection is the unknown. When another guest starts a "
+                    "download, the capacity available to the stream falls "
+                    "below its bitrate, and the trace's degrade step plays "
+                    "out: frames queue, and for about a third of a second "
+                    "they arrive late."
+                ),
+                novice=(
+                    "The handheld console is only playing video, which its "
+                    "chip can do for hours on its battery. The unknown is the "
+                    "hotel's Wi-Fi. When another guest starts a large "
+                    "download, the connection can no longer carry all the data "
+                    "the video needs. Then the part of the trace where the "
+                    "connection worsens plays out. Pictures pile up waiting to "
+                    "be sent, and for about a third of a second they arrive "
+                    "late."
+                ),
+                expert=(
+                    "Decode only, sustainable for hours on battery. When "
+                    "capacity falls below the stream's bitrate the trace's "
+                    "degrade step plays out: frames queue and arrive late for "
+                    "about a third of a second."
+                ),
             ),
-            (
-                "What the player sees is a short stutter and then a "
-                "softer picture. In the trace's arithmetic the stream "
-                "takes 12 frames to react, loses 38 frames in all, and "
-                "then holds its deadline at a lower bitrate. Had it "
-                "refused to step down, 117 of the 120 frames in that second would "
-                "have been late and the game three quarters of a second "
-                "behind the player's hands. A softer picture is the "
-                "cheaper failure. NVIDIA does not publish its adaptation "
-                "rules; these numbers are this twin's model."
+            L(
+                standard=(
+                    "What the player sees is a short stutter and then a "
+                    "softer picture. In the trace's arithmetic the stream "
+                    "takes 12 frames to react, loses 38 frames in all, and "
+                    "then holds its deadline at a lower bitrate. Had it "
+                    "refused to step down, 117 of the 120 frames in that second would "
+                    "have been late and the game three quarters of a second "
+                    "behind the player's hands. A softer picture is the "
+                    "cheaper failure. NVIDIA does not publish its adaptation "
+                    "rules; these numbers are this twin's model."
+                ),
+                novice=(
+                    "The player sees a brief stutter, and then a picture that "
+                    "is a little softer. By the trace's arithmetic the stream "
+                    "takes 12 pictures to notice the problem and loses 38 "
+                    "pictures altogether. After that it keeps to its schedule "
+                    "by sending less data. If it had refused to send less, 117 "
+                    "of the 120 pictures in that second would have been late, "
+                    "and the game would have ended up three quarters of a "
+                    "second behind the player's hands. A softer picture is the "
+                    "less harmful way to fail. NVIDIA does not publish how its "
+                    "stream really adjusts. These numbers come from this "
+                    "twin's own model."
+                ),
+                expert=(
+                    "A stutter, then a softer picture: 12 frames to react, 38 "
+                    "lost, then on deadline at a lower bitrate. Without "
+                    "stepping down, 117 of 120 frames late and the game 0.75 s "
+                    "behind. NVIDIA's adaptation rules are unpublished; the "
+                    "numbers are this twin's model."
+                ),
             ),
         ],
         config=[

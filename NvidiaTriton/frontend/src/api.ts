@@ -5,6 +5,8 @@ import type {
   CatalogCategory,
   BatchResponse,
   PipelineAnatomy,
+  RunResponse,
+  Scenario,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -69,5 +71,17 @@ export async function fetchScenarios(): Promise<ScenarioInfo[]> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+// A reader's own scenario through the same scheduler (the labs). Same
+// endpoint as the trace, by POST; the GET above is unchanged.
+export async function runBatch(scenario: Scenario): Promise<RunResponse> {
+  const r = await apiFetch(url("/batch"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`batch ${r.status}`);
   return r.json();
 }

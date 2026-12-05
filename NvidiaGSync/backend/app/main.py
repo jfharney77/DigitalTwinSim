@@ -128,3 +128,79 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# --- A reader's own scenario, and the graded labs (docs/LAB_PATTERN.md) ------
+# ``GET /api/frames`` above is unchanged. ``POST /api/frames`` runs the same
+# three presentations for the panel range, cap and frame list in the body.
+# app/labs.py is pure; this is its HTTP edge, and the only place lab prose is
+# resolved to a reading level. Reference solutions are never served.
+from twinkit.labs import Lab, LabResult  # noqa: E402
+
+from .engine import (  # noqa: E402
+    scenario_fixed_refresh_table,
+    scenario_hold_ticks,
+    scenario_scan_ticks,
+    scenario_summary,
+    simulate_scenario,
+)
+from .labs import LABS, LABS_BY_ID, grade_scenario  # noqa: E402
+from .models import (  # noqa: E402
+    CAP_FPS_CHOICES,
+    MAX_HZ_CHOICES,
+    MIN_HZ_CHOICES,
+    Explain,
+    RunResponse,
+    Scenario,
+)
+from .presets import EXPLAINS  # noqa: E402
+
+
+def run_response(scenario: Scenario) -> RunResponse:
+    return RunResponse(
+        trace=simulate_scenario(scenario),
+        viz=VIZ,
+        ticks_per_second=TICKS_PER_SECOND,
+        max_refresh_hz=scenario.max_refresh_hz,
+        min_refresh_hz=scenario.min_refresh_hz,
+        pulsar_min_hz=PULSAR_MIN_HZ,
+        scan_ticks=scenario_scan_ticks(scenario),
+        hold_ticks=scenario_hold_ticks(scenario),
+        pulse_duty_percent=100 // PULSE_DIVISOR,
+        fixed_refresh_table=[
+            FixedRefreshRow(**row) for row in scenario_fixed_refresh_table(scenario)
+        ],
+        intro_title=FRAMES_INTRO_TITLE,
+        intro=FRAMES_INTRO,
+        inputs=scenario,
+        summary=scenario_summary(scenario),
+        min_hz_choices=list(MIN_HZ_CHOICES),
+        max_hz_choices=list(MAX_HZ_CHOICES),
+        cap_fps_choices=list(CAP_FPS_CHOICES),
+    )
+
+
+@app.post("/api/frames", response_model=RunResponse)
+def post_frames(scenario: Scenario, level: int = Level) -> RunResponse:
+    """The reader's scenario through the engine's three presentations."""
+    return leveled(run_response(scenario), level)
+
+
+@app.get("/api/explain", response_model=list[Explain])
+def get_explain(level: int = Level) -> list[Explain]:
+    """The equations the labs test."""
+    return leveled_all(EXPLAINS, level)
+
+
+@app.get("/api/labs", response_model=list[Lab])
+def get_labs(level: int = Level) -> list[Lab]:
+    """The graded labs: goal, criteria, hints and start scenario."""
+    return leveled_all(LABS, level)
+
+
+@app.post("/api/labs/{lab_id}/grade", response_model=LabResult)
+def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabResult:
+    """Run the reader's scenario through the engine and grade the trace."""
+    if lab_id not in LABS_BY_ID:
+        raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
+    return leveled(grade_scenario(lab_id, scenario), level)

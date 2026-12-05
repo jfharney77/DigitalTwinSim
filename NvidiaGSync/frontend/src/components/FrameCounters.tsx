@@ -21,6 +21,16 @@ const PHASE_LABEL: Record<FramePhase, string> = {
   deep: "held below the minimum, 15 fps",
 };
 
+// A lab run's panel is the reader's, so "low" and "ceiling" name the frames,
+// not where they fall against the range.
+const RUN_PHASE_LABEL: Partial<Record<FramePhase, string>> = {
+  matched: "evenly paced frames",
+  uneven: "uneven frames",
+  low: "slow frames",
+  ceiling: "fast frames",
+  pulsar: "frames with the backlight strobing",
+};
+
 function fmtMs(ms: number): string {
   return `${ms.toFixed(ms >= 100 ? 1 : 2)} ms`;
 }
@@ -139,6 +149,8 @@ export function FrameCounters({
   maxHz,
   minHz,
   table,
+  scanTicks,
+  labRun = false,
 }: {
   state: FramesState | null;
   stepIndex: number;
@@ -148,6 +160,10 @@ export function FrameCounters({
   maxHz: number;
   minHz: number;
   table: FixedRefreshRow[];
+  // Ticks one scan takes at the panel's maximum rate, from the backend.
+  scanTicks: number;
+  // True while the trace is a reader's lab scenario, not the fixed one.
+  labRun?: boolean;
 }) {
   const v = state?.variable ?? null;
   return (
@@ -156,7 +172,11 @@ export function FrameCounters({
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? ((labRun ? RUN_PHASE_LABEL[state.phase] : undefined) ?? PHASE_LABEL[state.phase])
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -232,14 +252,19 @@ export function FrameCounters({
         <div className="mini runtime-sum">
           Time ledger, variable refresh: {v.renderTicks} ticks rendering +{" "}
           {v.waitTicks} ticks waiting = {v.elapsedTicks} ticks (
-          {fmtMs(v.elapsedMs)}). One tick is 1/72,000 s; a {maxHz} Hz scan is
-          200 ticks.
+          {fmtMs(v.elapsedMs)}). One tick is 1/72,000 s; a {maxHz} Hz scan is{" "}
+          {scanTicks} ticks.
         </div>
       )}
 
       {table.length > 0 && (
         <table className="limiter-table">
-          <caption>All 68 frames on a fixed-refresh display</caption>
+          <caption>
+            All {trace && trace.length > 0
+              ? (trace[trace.length - 1] as FramesState).framesRendered
+              : 0}{" "}
+            frames on a fixed-refresh display
+          </caption>
           <thead>
             <tr>
               <th scope="col">Refresh</th>
@@ -262,10 +287,10 @@ export function FrameCounters({
       )}
       <div className="mini" style={{ marginTop: 8 }}>
         The two in-range counters are computed from the variable-refresh run
-        and read zero on every step. The 360 Hz maximum, the 90 frames a
-        second from which Pulsar strobes and its 25% pulse are NVIDIA&apos;s
-        figures. The frame times, the {minHz} Hz floor and the rule that
-        places repeat scans are illustrative.
+        and read zero on every step.{" "}
+        {labRun
+          ? `The ${minHz} to ${maxHz} Hz range is the one you set for this lab and describes no shipped monitor. The 90 frames a second from which Pulsar strobes and its 25% pulse are NVIDIA's figures. The frame times and the rule that places repeat scans are illustrative.`
+          : `The 360 Hz maximum, the 90 frames a second from which Pulsar strobes and its 25% pulse are NVIDIA's figures. The frame times, the ${minHz} Hz floor and the rule that places repeat scans are illustrative.`}
       </div>
     </div>
   );

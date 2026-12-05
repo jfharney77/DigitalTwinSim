@@ -153,3 +153,54 @@ def test_the_time_claim_is_always_dells():
             text = s["script"]
             if "six and a half hours" in text or "6.5 h" in text:
                 assert "Dell" in text, (level, s["id"])
+
+
+def _asking():
+    asking = [s for s in TOUR.steps if s.question is not None]
+    assert len(asking) == 1, [s.id for s in asking]
+    return asking[0]
+
+
+def test_the_question_sits_on_the_beat_before_the_signature_step():
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index(_asking().id) == ids.index(SIGNATURE_STEP_ID) - 1
+
+
+def test_the_question_is_authored_at_one_three_and_five():
+    reg = registry()
+    q = _asking().question
+    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+        variants = reg.get(text)
+        assert variants is not None, f"not wrapped in L(): {text!r}"
+        assert {1, 3, 5} <= set(variants), (text, sorted(variants))
+        assert len(variants[1]) > len(variants[5]), text
+
+
+def test_the_endpoint_serves_the_question_at_every_level():
+    client = TestClient(api)
+    step_id = _asking().id
+    seen = {}
+    for level in LEVELS:
+        steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
+        asking = [s for s in steps if s["question"] is not None]
+        assert [s["id"] for s in asking] == [step_id]
+        q = asking[0]["question"]
+        assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
+        assert q["prompt"].strip() and q["explanation"].strip()
+        seen[level] = q
+    assert seen[3]["prompt"] == _asking().question.prompt
+    assert seen[1] != seen[3] != seen[5]
+
+
+def test_the_answer_is_the_time_dell_claims_and_the_ledger_explains_it():
+    """The correct choice is Dell's six and a half hours, the pinned trace
+    step states the same claim, and the trace's own ledger has the 70 and 8
+    the explanation quotes."""
+    q = _asking().question
+    right = next(c for c in q.choices if c.correct)
+    assert "six and a half hours" in right.text
+    state = simulate()[STEPS[SIGNATURE_STEP_ID].trace_cursor]
+    assert "six and a half hours after delivery" in state.description
+    assert "70 connections made at the factory" in state.description
+    assert "70 connections made at the factory and 8 made on site" in q.explanation
+    assert "nothing cabled inside a rack on site" in state.label

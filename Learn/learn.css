@@ -2,7 +2,64 @@
    Dell clean design: no eyebrow text, no step numbering, no divider rules,
    no highlighted text, no serif fonts. Sections are separated by spacing. */
 
-body.learn { background: #fff; }
+/* Colour. setup.css defines the light tokens on :root. The course adds the
+   three it needs beyond those, and a dark set: the values are the twins' own
+   (packages/twin-ui/src/tokens.css). Dark applies when the device asks for it,
+   unless the reader chose a theme in a twin, in which case learn.js copies
+   that choice ("twin-theme") to data-theme on the root and it wins. The dark
+   set is written twice because CSS cannot share a block between a media
+   query and an attribute selector. Below this block the file uses tokens only. */
+body.learn {
+  --dell-surface: #fff;
+  --dell-on-blue: #fff;
+  --learn-ground: #fff;
+  --learn-ok-ground: #e3f2e8;
+  --learn-error-ground: #fdecea;
+  --learn-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.learn {
+    --dell-blue: #6cb4f5;
+    --dell-blue-hover: #9ccdf9;
+    --dell-tint: #17293b;
+    --dell-text: #e6e8eb;
+    --dell-muted: #a9afb8;
+    --dell-border: #3d444e;
+    --dell-page: #1b1e23;
+    --dell-error: #ff7d8c;
+    --dell-ok: #74d291;
+    --dell-surface: #1b1e23;
+    --dell-on-blue: #0b1220;
+    --learn-ground: #121417;
+    --learn-ok-ground: #173524;
+    --learn-error-ground: #40191f;
+    --learn-scheme: dark;
+  }
+}
+:root[data-theme="dark"] body.learn {
+  --dell-blue: #6cb4f5;
+  --dell-blue-hover: #9ccdf9;
+  --dell-tint: #17293b;
+  --dell-text: #e6e8eb;
+  --dell-muted: #a9afb8;
+  --dell-border: #3d444e;
+  --dell-page: #1b1e23;
+  --dell-error: #ff7d8c;
+  --dell-ok: #74d291;
+  --dell-surface: #1b1e23;
+  --dell-on-blue: #0b1220;
+  --learn-ground: #121417;
+  --learn-ok-ground: #173524;
+  --learn-error-ground: #40191f;
+  --learn-scheme: dark;
+}
+
+body.learn { background: var(--learn-ground); color: var(--dell-text); color-scheme: var(--learn-scheme); }
+/* The pieces setup.css paints with light literals, on tokens here. */
+.learn .level-control button { background: var(--dell-surface); }
+.learn .level-control button.active { background: var(--dell-blue); color: var(--dell-on-blue); }
+.learn .chip.up { background: var(--learn-ok-ground); }
+.learn .chip.down { background: var(--learn-error-ground); }
 .learn main { max-width: 900px; }
 .learn h1 { margin-top: 4px; }
 .learn h2 { margin-top: 40px; }
@@ -38,11 +95,11 @@ body[data-register="novice"] li.lvl-novice { display: list-item; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .learn button {
   font: inherit; font-size: 14px; padding: 7px 16px; cursor: pointer;
-  border: 1px solid var(--dell-border); border-radius: 4px; background: #fff; color: var(--dell-text);
+  border: 1px solid var(--dell-border); border-radius: 4px; background: var(--dell-surface); color: var(--dell-text);
 }
 .learn button:hover { border-color: var(--dell-blue); }
-.learn button.primary { background: var(--dell-blue); border-color: var(--dell-blue); color: #fff; }
-.learn button.primary:hover { background: var(--dell-blue-hover); }
+.learn button.primary { background: var(--dell-blue); border-color: var(--dell-blue); color: var(--dell-on-blue); }
+.learn button.primary:hover { background: var(--dell-blue-hover); border-color: var(--dell-blue-hover); }
 .learn button:disabled { opacity: 0.55; cursor: default; }
 .learn .marks button.active { border-color: var(--dell-blue); color: var(--dell-blue); }
 .learn button[hidden] { display: none; }
@@ -77,7 +134,7 @@ body[data-register="novice"] li.lvl-novice { display: list-item; }
 .learn .chip-hint { display: none; }
 /* Something else holds this twin's port: say so, and show the start command
    even though the chip reads running. */
-.wrong-app-line { color: #b3261e; font-size: 14px; max-width: 72ch; margin: 0 0 6px; }
+.wrong-app-line { color: var(--dell-error); font-size: 14px; max-width: 72ch; margin: 0 0 6px; }
 .entry.wrong-app:has(.chip.up) .start { display: block; }
 
 /* Checks */
@@ -129,6 +186,51 @@ body[data-register="novice"] li.lvl-novice { display: list-item; }
 .lab .question { font-size: 16px; }
 .lab .entry-links, .coupling .entry-links { margin-top: 12px; }
 .lab:has(.chip.up) .start, .coupling:has(.chip.up) .start { display: none; }
+
+/* The lab's optional score, typed in from the app's result. */
+.score-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 14px; color: var(--dell-muted); }
+.learn input[type="number"], .learn input[type="text"] {
+  font: inherit; font-size: 14px; padding: 6px 10px; color: var(--dell-text);
+  background: var(--dell-surface); border: 1px solid var(--dell-border); border-radius: 4px;
+}
+.learn input.lab-score { width: 84px; }
+.learn a:focus-visible, .learn button:focus-visible, .learn input:focus-visible,
+.learn summary:focus-visible, .learn .table-scroll:focus-visible {
+  outline: 2px solid var(--dell-blue); outline-offset: 2px;
+}
+
+/* The progress record and the class table (progress.html, teacher.html). */
+.field { display: flex; flex-direction: column; gap: 6px; max-width: 480px; margin-top: 12px; }
+.field label { font-size: 14px; font-weight: 500; }
+.learn input[type="file"] { font: inherit; font-size: 14px; color: var(--dell-text); max-width: 100%; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 8px 0 0; line-height: 1.5; }
+.facts dt { color: var(--dell-muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.table-scroll { overflow-x: auto; margin-top: 18px; }
+.record-table { font-size: 14px; min-width: 640px; }
+.record-table caption { text-align: left; font-weight: 500; font-size: 16px; padding-bottom: 4px; }
+.record-table th[scope="row"] { color: var(--dell-text); font-weight: 400; }
+.record-table td, .record-table th { padding: 7px 14px 7px 0; }
+.learn .record-table tr + tr td, .learn .record-table tr + tr th { border-top: 0; }
+.record-table .flagged { color: var(--dell-error); font-weight: 500; }
+.unknown, .class-out h3 { margin-top: 26px; }
+.unknown-list, .import-unknown, .rejected { max-width: 78ch; }
+.import-result { margin-top: 16px; max-width: 78ch; }
+.import-result p { margin-top: 8px; }
+.import-error { color: var(--dell-error); }
+.import-done { color: var(--dell-ok); font-weight: 500; }
+.print-only { display: none; }
+
+@media print {
+  body.learn { background: none; }
+  .learn main { max-width: none; padding: 0; }
+  .no-print, .learn .level-control { display: none !important; }
+  .print-only { display: block; }
+  .table-scroll { overflow: visible; }
+  .record-table { min-width: 0; font-size: 12px; }
+  .record-table tr { break-inside: avoid; }
+  .note { background: none; padding: 0; }
+}
 
 /* Phones: 16px gutters, the level control on its own row, nothing wider
    than the screen. */

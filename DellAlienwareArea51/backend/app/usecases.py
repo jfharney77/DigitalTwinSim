@@ -9,6 +9,7 @@ negative pressure. Airflow figures are the engine's illustrative sums.
 from __future__ import annotations
 
 from .engine import LAYOUTS, PEAK_HEAT_W, layout_row, simulate
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 #: The fan layout each use case runs, checked against ``layout_row()``.
@@ -36,25 +37,98 @@ USE_CASES: list[UseCase] = [
             "GeForce RTX 5090 and a Ryzen 7 9850X3D."
         ),
         narrative=[
-            "This is the build the trace plays. The first minutes of a "
-            "session say little about cooling, because the coolant, the "
-            "heat sinks and the chassis are still warming. The figures "
-            "that describe the evening are the ones reached after the "
-            f"heat soak: {PEAK_HEAT_W} W of heat, the fans near "
-            f"{_SOAK.fan_percent}%, {_SOAK.intake_cfm} CFM in and "
-            f"{_SOAK.exhaust_cfm} CFM out, and exhaust about "
-            f"{_SOAK.exhaust_rise_c} degrees warmer than the room (all "
-            "illustrative).",
-            "The processor choice is about frame rate, not heat. The "
-            "9850X3D's stacked cache keeps more of a game's working data "
-            "on the chip, which raises the frame rate in the many games "
-            "that are limited by memory access. It is also a 120 W-class "
-            "part, a modest load for a 360 mm radiator.",
-            "What the owner should expect is noise that follows "
-            "temperature with a delay. Dell claims the design is 45% "
-            "quieter than its previous Aurora desktops; one reviewer "
-            "found the machine loud under full load all the same. Both "
-            "can be true, since the comparison is with a smaller case.",
+            L(
+                standard=(
+                    "This is the build the trace plays. The first minutes of a "
+                    "session say little about cooling, because the coolant, the "
+                    "heat sinks and the chassis are still warming. The figures "
+                    "that describe the evening are the ones reached after the "
+                    f"heat soak: {PEAK_HEAT_W} W of heat, the fans near "
+                    f"{_SOAK.fan_percent}%, {_SOAK.intake_cfm} CFM in and "
+                    f"{_SOAK.exhaust_cfm} CFM out, and exhaust about "
+                    f"{_SOAK.exhaust_rise_c} degrees warmer than the room (all "
+                    "illustrative)."
+                ),
+                novice=(
+                    "This is the machine the trace plays. The first few "
+                    "minutes of a gaming session tell you little about "
+                    "how well the case cools. The liquid in the cooler, "
+                    "the metal heat sinks and the case itself are all "
+                    "still warming up, and they soak up heat while they "
+                    "do. The numbers that describe the rest of the "
+                    "evening are the ones the machine settles at once "
+                    "everything is warm. That settling is called the heat "
+                    f"soak. After it, the parts give off {PEAK_HEAT_W} W "
+                    f"of heat, the fans run near {_SOAK.fan_percent}% of "
+                    f"full speed, {_SOAK.intake_cfm} CFM of air goes in "
+                    f"and {_SOAK.exhaust_cfm} CFM comes out, and the air "
+                    f"leaving the back is about {_SOAK.exhaust_rise_c} "
+                    "degrees warmer than the room. CFM means cubic feet "
+                    "of air per minute. All of these figures are the "
+                    "twin's examples, not Dell's."
+                ),
+                expert=(
+                    "The trace build. Judge it after the heat soak, not "
+                    f"in the first minutes: {PEAK_HEAT_W} W, fans near "
+                    f"{_SOAK.fan_percent}%, {_SOAK.intake_cfm} CFM in and "
+                    f"{_SOAK.exhaust_cfm} CFM out, exhaust about "
+                    f"{_SOAK.exhaust_rise_c} degrees over ambient (all "
+                    "illustrative)."
+                ),
+            ),
+            L(
+                standard=(
+                    "The processor choice is about frame rate, not heat. The "
+                    "9850X3D's stacked cache keeps more of a game's working data "
+                    "on the chip, which raises the frame rate in the many games "
+                    "that are limited by memory access. It is also a 120 W-class "
+                    "part, a modest load for a 360 mm radiator."
+                ),
+                novice=(
+                    "The processor was picked to make games run faster, "
+                    "not to keep the case cool. The 9850X3D has extra "
+                    "cache, a small fast memory, stacked on top of the "
+                    "chip. That keeps more of what a game is working on "
+                    "right on the chip. Many games spend their time "
+                    "waiting for data from the slower main memory, and in "
+                    "those games the extra cache raises the frame rate. "
+                    "The chip is also in the 120 W class, which is an "
+                    "easy load for a 360 mm radiator."
+                ),
+                expert=(
+                    "The processor is chosen for frame rate: the "
+                    "9850X3D's stacked cache helps memory-bound games. At "
+                    "120 W-class it is a modest load on a 360 mm "
+                    "radiator."
+                ),
+            ),
+            L(
+                standard=(
+                    "What the owner should expect is noise that follows "
+                    "temperature with a delay. Dell claims the design is 45% "
+                    "quieter than its previous Aurora desktops; one reviewer "
+                    "found the machine loud under full load all the same. Both "
+                    "can be true, since the comparison is with a smaller case."
+                ),
+                novice=(
+                    "The owner should expect the noise to trail behind "
+                    "the heat. The fans speed up as the parts get warm, "
+                    "and warming takes time, so the machine gets louder "
+                    "some minutes after the game gets demanding and stays "
+                    "loud for a while after it stops. Dell claims the "
+                    "design is 45% quieter than its earlier Aurora "
+                    "desktops. One reviewer still found the machine loud "
+                    "when it was working flat out. Both statements can be "
+                    "true, because Dell is comparing it with a smaller "
+                    "case."
+                ),
+                expert=(
+                    "Noise follows temperature with a lag. Dell claims "
+                    "45% quieter than the previous Aurora desktops; one "
+                    "reviewer found it loud at full load. Both can hold, "
+                    "since the baseline is a smaller case."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(category_id="airflow-design", option_id="as-built", qty=1,
@@ -84,22 +158,83 @@ USE_CASES: list[UseCase] = [
             "year. This one is bought for where the dust ends up."
         ),
         narrative=[
-            "Dust gets into a computer wherever air does. In a case that "
-            "pulls more air out than it blows in, the inside is below "
-            "room pressure, and the difference is made up through every "
-            "seam, port cut-out and unused bracket. None of that air has "
-            "passed a filter, and what it carries settles on the fins.",
-            "In this case the sign is the other way. With every fan an "
-            "intake the inside is above room pressure whenever the fans "
-            "turn, so the seams leak outward and the only way in is "
-            "through one of three filters. The twin's counter for "
-            "unfiltered intake reads zero on every step for that reason.",
-            "The dust does not vanish. It collects on the filters, the "
-            "floor one first, and a loaded filter passes less air. The "
-            "owner trades opening the case to clean heat sinks for "
-            "pulling three filters and rinsing them. Dell publishes no "
-            "interval; a monthly look is the twin's suggestion, not "
-            "Dell's.",
+            L(
+                standard=(
+                    "Dust gets into a computer wherever air does. In a case that "
+                    "pulls more air out than it blows in, the inside is below "
+                    "room pressure, and the difference is made up through every "
+                    "seam, port cut-out and unused bracket. None of that air has "
+                    "passed a filter, and what it carries settles on the fins."
+                ),
+                novice=(
+                    "Dust gets into a computer wherever air gets in. "
+                    "Think of a case whose fans pull more air out than "
+                    "they blow in. The air inside is then at a lower "
+                    "pressure than the room, and the room pushes air in "
+                    "to make up the difference. It comes in through every "
+                    "gap: the seams between panels, the holes cut for "
+                    "sockets, the empty slots at the back. None of that "
+                    "air has gone through a filter. The dust it carries "
+                    "settles on the fins of the heat sinks."
+                ),
+                expert=(
+                    "Dust enters with air. An exhaust-heavy case runs "
+                    "below room pressure and makes up the deficit through "
+                    "seams, port cut-outs and empty brackets, all "
+                    "unfiltered, and the dust lands on the fins."
+                ),
+            ),
+            L(
+                standard=(
+                    "In this case the sign is the other way. With every fan an "
+                    "intake the inside is above room pressure whenever the fans "
+                    "turn, so the seams leak outward and the only way in is "
+                    "through one of three filters. The twin's counter for "
+                    "unfiltered intake reads zero on every step for that reason."
+                ),
+                novice=(
+                    "This case works the other way round. Every fan blows "
+                    "in, so whenever the fans are turning the air inside "
+                    "is at a higher pressure than the room. Air leaks out "
+                    "through the gaps, not in. The only way in is through "
+                    "one of the three filters. That is why the twin's "
+                    "counter for air that came in without passing a "
+                    "filter reads zero at every step."
+                ),
+                expert=(
+                    "Here the sign is reversed: all-intake means positive "
+                    "pressure whenever the fans turn, seams leak outward, "
+                    "and the three filters are the only inlet. Unfiltered "
+                    "intake is zero on every step."
+                ),
+            ),
+            L(
+                standard=(
+                    "The dust does not vanish. It collects on the filters, the "
+                    "floor one first, and a loaded filter passes less air. The "
+                    "owner trades opening the case to clean heat sinks for "
+                    "pulling three filters and rinsing them. Dell publishes no "
+                    "interval; a monthly look is the twin's suggestion, not "
+                    "Dell's."
+                ),
+                novice=(
+                    "The dust does not disappear. It ends up on the "
+                    "filters, and the one in the floor fills first. A "
+                    "filter covered in dust lets less air through. So the "
+                    "owner swaps one job for another. The old job was "
+                    "opening the case and blowing dust off the heat "
+                    "sinks. The new one is pulling out three filters and "
+                    "rinsing them. Dell does not say how often to do it. "
+                    "Checking once a month is the twin's suggestion, not "
+                    "Dell's."
+                ),
+                expert=(
+                    "The dust moves to the filters, the floor one first, "
+                    "and a loaded filter passes less air. The chore "
+                    "becomes rinsing three filters. Dell publishes no "
+                    "interval; monthly is the twin's suggestion."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(category_id="airflow-design", option_id="as-built", qty=1,
@@ -127,20 +262,80 @@ USE_CASES: list[UseCase] = [
             "fits a 120 mm exhaust fan."
         ),
         narrative=[
-            "The instinct is reasonable: almost every tower has a rear "
-            "exhaust fan, and the Area-51 has a vent where one would go. "
-            "A reviewer at Gizmodo tried it and found no major difference "
-            "in a benchmark or in two fifteen-minute game sessions.",
-            "The balance says why. " + _balance("the-tinkerer").capitalize()
-            + " at full speed. The seven intakes still bring in far more "
-            "than one small fan removes, the case is still above room "
-            "pressure, and the same air leaves by the same route. The fan "
-            "does a share of the work the pressure was doing.",
-            "The change that would matter is the one to avoid: turning "
-            "intakes round. With the top and bottom banks exhausting, the "
-            "twin's sum goes negative and the case draws unfiltered air. "
-            "An owner fitting a larger radiator should keep its fans "
-            "blowing in.",
+            L(
+                standard=(
+                    "The instinct is reasonable: almost every tower has a rear "
+                    "exhaust fan, and the Area-51 has a vent where one would go. "
+                    "A reviewer at Gizmodo tried it and found no major difference "
+                    "in a benchmark or in two fifteen-minute game sessions."
+                ),
+                novice=(
+                    "Wanting a fan there makes sense. Almost every tower "
+                    "computer has a fan at the back that blows hot air "
+                    "out, and the Area-51 has an opening in exactly that "
+                    "spot with nothing in it. A reviewer at Gizmodo "
+                    "fitted a fan to find out. It made no major "
+                    "difference, either in a benchmark, which is a "
+                    "standard speed test, or in two fifteen-minute game "
+                    "sessions."
+                ),
+                expert=(
+                    "A reasonable instinct, and tested: Gizmodo's "
+                    "reviewer fitted a rear fan and found no major "
+                    "difference in a benchmark or two fifteen-minute "
+                    "sessions."
+                ),
+            ),
+            L(
+                standard=(
+                    "The balance says why. " + _balance("the-tinkerer").capitalize()
+                    + " at full speed. The seven intakes still bring in far more "
+                    "than one small fan removes, the case is still above room "
+                    "pressure, and the same air leaves by the same route. The fan "
+                    "does a share of the work the pressure was doing."
+                ),
+                novice=(
+                    "The sums show why. "
+                    f"{_balance('the-tinkerer')} when "
+                    "everything runs at full speed. CFM means cubic feet "
+                    "of air per minute. Seven fans are still bringing in "
+                    "far more air than one small fan can take out. The "
+                    "inside of the case is still at a higher pressure "
+                    "than the room, and the air still leaves by the same "
+                    "openings as before. All the new fan does is take "
+                    "over part of a job the pressure was already doing."
+                ),
+                expert=(
+                    f"{_balance('the-tinkerer')} at full "
+                    "speed. Still positive, same exit path; the fan takes "
+                    "over a share of what the pressure was doing."
+                ),
+            ),
+            L(
+                standard=(
+                    "The change that would matter is the one to avoid: turning "
+                    "intakes round. With the top and bottom banks exhausting, the "
+                    "twin's sum goes negative and the case draws unfiltered air. "
+                    "An owner fitting a larger radiator should keep its fans "
+                    "blowing in."
+                ),
+                novice=(
+                    "There is one change that really would matter, and it "
+                    "is the one to avoid: turning the intake fans round "
+                    "so they blow out. If the roof and floor fans are set "
+                    "to blow out, the twin's sum goes below zero. The "
+                    "case is then at a lower pressure than the room, and "
+                    "it sucks in air that has not been through a filter. "
+                    "So an owner who fits a bigger radiator in the roof "
+                    "should keep its fans blowing in."
+                ),
+                expert=(
+                    "The change to avoid is reversing intakes: with top "
+                    "and bottom exhausting, the sum goes negative and the "
+                    "case draws unfiltered air. Keep a larger radiator's "
+                    "fans as intakes."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(category_id="airflow-design", option_id="add-rear-fan", qty=1,

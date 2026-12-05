@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** large (several weeks)
-- **Status:** proposed
+- **Status:** superseded 2026-12-04 by spec 51, which built a failure scenario on all twenty NVIDIA twins.
 
 ## Problem
 

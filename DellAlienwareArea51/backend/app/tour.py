@@ -24,6 +24,8 @@ Layers (region id -> layer) ride with the tour rather than on the anatomy:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -251,6 +253,104 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
             layer_reveal=_HEAT,
             trace_cursor=5,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "In a moment the graphics card reaches its full "
+                        "power and the fans speed up again. Seven fans "
+                        "will be blowing air into the case and not one "
+                        "fan will be pulling air out. What do you think "
+                        "happens to the air that has to leave?"
+                    ),
+                    standard=(
+                        "The card is about to reach its peak with seven "
+                        "fans blowing in and none pulling out. What does "
+                        "the exhaust do at the peak?"
+                    ),
+                    expert=(
+                        "Peak load, seven intakes, zero exhaust fans. "
+                        "Exhaust flow?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Less air gets out than comes in, so hot air "
+                            "builds up inside the case, and that is the "
+                            "moment a fan at the back would be needed"
+                        ),
+                        standard=(
+                            "It falls behind the intake, and hot air "
+                            "builds up in the case until an exhaust fan "
+                            "is added"
+                        ),
+                        expert=(
+                            "Exhaust lags intake; heat accumulates"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Exactly as much air leaves as comes in, 288 "
+                            "CFM each way, and it leaves through the two "
+                            "openings at the back that have no fan"
+                        ),
+                        standard=(
+                            "It equals the intake: 288 CFM in and 288 CFM "
+                            "out through the two fanless rear vents"
+                        ),
+                        expert=(
+                            "Equal to intake: 288 CFM via the fanless "
+                            "vents"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It keeps up only because the hard-working "
+                            "graphics card sucks extra air in through "
+                            "gaps in the case, air that has not been "
+                            "through a filter"
+                        ),
+                        standard=(
+                            "It keeps up only because the card's own fans "
+                            "pull extra, unfiltered air in through the "
+                            "gaps"
+                        ),
+                        expert=(
+                            "Balanced by unfiltered inflow at the gaps"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Air cannot pile up in a box, so what goes in "
+                        "must come out. At the peak the three groups of "
+                        "fans bring in 132 + 84 + 72 = 288 CFM, all of it "
+                        "through filters. 230 CFM leaves through the rear "
+                        "vent and 58 through the slot vents, which is 288 "
+                        "CFM again, and neither opening has a fan behind "
+                        "it. The count of fans blowing out is 0. No air "
+                        "sneaks in unfiltered either, because the inside "
+                        "is 5.8 Pa above the room, and that pushes air "
+                        "outward through every gap."
+                    ),
+                    standard=(
+                        "The ledger reads as it did at idle. Intake is "
+                        "132 + 84 + 72 = 288 CFM through three filters, "
+                        "and exhaust is 230 CFM through the rear vent and "
+                        "58 through the slot vents, 288 CFM, with no fan "
+                        "behind either. Exhaust fans: 0. Unfiltered "
+                        "intake: 0, because 5.8 Pa of positive pressure "
+                        "makes every leak an outward one."
+                    ),
+                    expert=(
+                        "288 CFM in (132 + 84 + 72), 288 out (230 rear, "
+                        "58 slot), exhaust fans 0, unfiltered 0 at 5.8 Pa "
+                        "positive."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

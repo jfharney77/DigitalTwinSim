@@ -1,0 +1,36 @@
+{
+  "property": "power-off-tick",
+  "reason": "on the tick the machine powers off (here battery exhausted at t=0) the engine emits basePowerW=0 while systemPowerW still includes the base load (engine.py: base_power_w=round(base_w if powered_on else 0.0, 1)), so the component powers are 15.7 W short of the system total on that tick",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "alienware",
+      "formFactor": "laptop",
+      "cpuPl1W": 45,
+      "gpuTgpW": 0,
+      "npu": false,
+      "ramGb": 8,
+      "nvmeCount": 1,
+      "batteryWh": 68,
+      "batteryHealthPct": 50,
+      "chargerW": 130,
+      "psuCapacityW": 750
+    },
+    "workload": {
+      "cpuPct": 0,
+      "gpuPct": 0,
+      "npuPct": 0,
+      "inference": false
+    },
+    "environment": {
+      "ambientC": 10.0,
+      "onLap": false,
+      "perfMode": "quiet",
+      "pluggedIn": false,
+      "startChargePct": 1
+    },
+    "durationS": 10,
+    "events": []
+  }
+}

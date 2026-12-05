@@ -26,6 +26,8 @@ model:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -185,6 +187,104 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_LID_OFF,
             trace_cursor=2,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The management card has now checked its own "
+                        "software. The main part of the server also has "
+                        "start-up software, called the BIOS, and that "
+                        "needs checking too. When do you think the BIOS "
+                        "gets checked?"
+                    ),
+                    standard=(
+                        "iDRAC10 has verified its own firmware. The "
+                        "host's BIOS has to be verified as well. When "
+                        "does that happen?"
+                    ),
+                    expert=(
+                        "Host BIOS verification: at what point relative "
+                        "to host power?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "After the server is switched on. The "
+                            "processors start up and checking their own "
+                            "BIOS is the first thing they do"
+                        ),
+                        standard=(
+                            "After power-on: the host's processors start "
+                            "and check their own BIOS as their first act"
+                        ),
+                        expert=(
+                            "Post power-on, by the host itself"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Before the main part of the server gets any "
+                            "power. The management card does the "
+                            "checking, because the BIOS is stored on that "
+                            "card"
+                        ),
+                        standard=(
+                            "Before any host rail is up: iDRAC10's root "
+                            "of trust checks it, because the BIOS image "
+                            "sits on the DC-SCM"
+                        ),
+                        expert=(
+                            "Before host power, by the iDRAC10 root of "
+                            "trust on the DC-SCM"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Only when the BIOS is updated. On an "
+                            "ordinary start nothing checks it, because "
+                            "nothing has changed since last time"
+                        ),
+                        standard=(
+                            "Only when the BIOS is updated; an ordinary "
+                            "power-on does not re-check it"
+                        ),
+                        expert=(
+                            "At update time only"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The main part of the server is still dark when "
+                        "the checking happens. Dell says the management "
+                        "card holds the BIOS as well as the management "
+                        "computer, so the BIOS is on the management "
+                        "card's side of the connector and can be checked "
+                        "before the processor board has any power. The "
+                        "processor board is drawing zero watts, and the "
+                        "counter for watts drawn by a server that has not "
+                        "been checked reads zero at every step. The part "
+                        "that decides is not the part being started."
+                    ),
+                    standard=(
+                        "With the host still dark, iDRAC10's root of "
+                        "trust verifies the firmware the host is about to "
+                        "run. Dell says the DC-SCM holds the BIOS as well "
+                        "as the management controller, so the image sits "
+                        "on this side of the DC-SCI connector, checkable "
+                        "before any host rail is up. Host watts are zero. "
+                        "The module that decides is not the module being "
+                        "started."
+                    ),
+                    expert=(
+                        "Host dark, BIOS on the DC-SCM side of the "
+                        "DC-SCI, verified by iDRAC10's root of trust "
+                        "before any host rail. Host watts zero."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

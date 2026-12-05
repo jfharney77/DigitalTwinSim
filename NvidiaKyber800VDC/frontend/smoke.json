@@ -178,6 +178,42 @@
         "watch": ".compare-step >> visible=true",
         "times": 2
       }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Fewer amps, less copper",
+        "Spend the points where they count",
+        "A capped grid feed"
+      ]
+    },
+    {
+      "hash": "#lab=fewer-amps-less-copper",
+      "name": "lab-fewer-amps-less-copper",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls input"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Steady state: the ledger closes",
+        "54 V DC path (yours)"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
     }
   ]
 }

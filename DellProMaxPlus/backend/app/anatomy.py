@@ -40,20 +40,40 @@ NPU_ILLO = Photo(
     credit="Schematic illustration by this project — not a Dell product image",
 )
 
-_NPU_DESC = (
-    "One of the two Qualcomm AI-100 inference processors on the card. Each "
-    "is built for one job — running a trained network forward — and its "
-    "internal design says so: separate tensor, vector, and scalar units per "
-    "AI core, with the tensor unit doing the heavy matrix work. Each NPU "
-    "has 16 AI cores and its own 32 GB bank of LPDDR4x memory, and the host "
-    "sees the two as separate devices. Across the card that is 32 AI cores "
-    "and, as widely reported, roughly 450 TOPS (trillions of 8-bit "
-    "operations per second). The comparison that matters is not against a "
-    "datacenter GPU but against the integrated NPU in the host processor: "
-    "Intel rates the one in this machine's Core Ultra 200HX at 13 TOPS, "
-    "and, more decisively, it has no memory of its own. This is why "
-    "'discrete' is the word in the product name: the accelerator brought "
-    "its own memory with it."
+_NPU_DESC = L(
+    standard=(
+        "One of the two Qualcomm AI-100 inference processors on the card. Each "
+        "is built for one job — running a trained network forward — and its "
+        "internal design says so: separate tensor, vector, and scalar units per "
+        "AI core, with the tensor unit doing the heavy matrix work. Each NPU "
+        "has 16 AI cores and its own 32 GB bank of LPDDR4x memory, and the host "
+        "sees the two as separate devices. Across the card that is 32 AI cores "
+        "and, as widely reported, roughly 450 TOPS (trillions of 8-bit "
+        "operations per second). The comparison that matters is not against a "
+        "datacenter GPU but against the integrated NPU in the host processor: "
+        "Intel rates the one in this machine's Core Ultra 200HX at 13 TOPS, "
+        "and, more decisively, it has no memory of its own. This is why "
+        "'discrete' is the word in the product name: the accelerator brought "
+        "its own memory with it."
+    ),
+    novice=(
+        "One of the two AI processors on the card. It is built for a single "
+        "job, which is running a finished AI model to produce answers. Each of "
+        "the two has 16 cores made for that work and 32 GB of memory that "
+        "belongs to it alone, and the laptop sees them as two separate "
+        "devices. The fair comparison is not with the big graphics cards in "
+        "data centres. It is with the small AI unit already inside the "
+        "laptop's main processor. That one is far slower, and what matters "
+        "more, it has no memory of its own. This is why the product is called "
+        "discrete. The accelerator arrived with its own memory."
+    ),
+    expert=(
+        "One of two Qualcomm AI-100 NPUs: tensor, vector and scalar units per "
+        "AI core, 16 AI cores and a 32 GB LPDDR4x bank each, presented to the "
+        "host as separate devices. Card total: 32 AI cores, roughly 450 TOPS "
+        "(8-bit) as widely reported, against 13 TOPS and no dedicated memory "
+        "for the Core Ultra 200HX's integrated NPU."
+    ),
 )
 
 
@@ -375,55 +395,130 @@ ANATOMY = DeviceAnatomy(
         DeviceRegion(
             id="runtime", kind="runtime", label="Toolchain & runtime",
             x=2, y=42, w=30, h=10,
-            description=(
-                "The software that turns a trained model into something "
-                "this card can execute. A model is exported to ONNX (an "
-                "open interchange format for neural networks), then "
-                "compiled ahead of time into a hardware-specific container "
-                "— a step that partitions the graph across AI cores, picks "
-                "the quantization for each tensor, and fixes the execution "
-                "schedule. That compile is slow, and it is also the reason "
-                "runtime behaviour is so predictable: the hard decisions "
-                "were made offline, on a build machine, once. Nothing is "
-                "being chosen dynamically while tokens are being generated."
+            description=L(
+                standard=(
+                    "The software that turns a trained model into something "
+                    "this card can execute. A model is exported to ONNX (an "
+                    "open interchange format for neural networks), then "
+                    "compiled ahead of time into a hardware-specific container "
+                    "— a step that partitions the graph across AI cores, picks "
+                    "the quantization for each tensor, and fixes the execution "
+                    "schedule. That compile is slow, and it is also the reason "
+                    "runtime behaviour is so predictable: the hard decisions "
+                    "were made offline, on a build machine, once. Nothing is "
+                    "being chosen dynamically while tokens are being generated."
+                ),
+                novice=(
+                    "The software that turns a finished AI model into "
+                    "something this card can run. The model is first saved in "
+                    "ONNX, an open file format for AI models. It is then "
+                    "compiled, which means translated ahead of time into a "
+                    "package made for this exact hardware. The translation "
+                    "decides which of the card's cores does which part of the "
+                    "work, how each part of the model is compressed, and the "
+                    "order everything runs in. This step is slow. It is also "
+                    "why the card behaves so predictably when it runs. The "
+                    "hard decisions were made earlier, once, on another "
+                    "computer, and nothing is left to choose while the answer "
+                    "is being written."
+                ),
+                expert=(
+                    "ONNX export, then ahead-of-time compilation into a "
+                    "hardware-specific container: graph partitioned across AI "
+                    "cores, per-tensor quantization, fixed execution schedule. "
+                    "Decisions are made offline, once, so nothing is chosen "
+                    "dynamically during generation."
+                ),
             ),
         ),
         DeviceRegion(
             id="thermal", kind="thermal", label="Vapor chamber & fans",
             x=35, y=42, w=30, h=10,
-            description=(
-                "Cooling, and the quiet half of the discrete-NPU argument. "
-                "A laptop GPU asked to run inference will hit a high number "
-                "briefly and then throttle, because its power and thermal "
-                "envelope were designed for bursty graphics work. An "
-                "inference accelerator is designed for the opposite duty "
-                "cycle: a flat, sustained load for as long as the "
-                "generation lasts. So the interesting metric on this "
-                "machine is not peak throughput but the absence of a "
-                "decline — watch the wattage during the sustained phase and "
-                "note that it does not sag. The same trade appears at rack "
-                "scale in this repo's IR7000 twin, where sustained AI load "
-                "is what forces liquid cooling."
+            description=L(
+                standard=(
+                    "Cooling, and the quiet half of the discrete-NPU argument. "
+                    "A laptop GPU asked to run inference will hit a high number "
+                    "briefly and then throttle, because its power and thermal "
+                    "envelope were designed for bursty graphics work. An "
+                    "inference accelerator is designed for the opposite duty "
+                    "cycle: a flat, sustained load for as long as the "
+                    "generation lasts. So the interesting metric on this "
+                    "machine is not peak throughput but the absence of a "
+                    "decline — watch the wattage during the sustained phase and "
+                    "note that it does not sag. The same trade appears at rack "
+                    "scale in this repo's IR7000 twin, where sustained AI load "
+                    "is what forces liquid cooling."
+                ),
+                novice=(
+                    "The cooling, which is the less obvious half of the case "
+                    "for a separate AI card. A laptop's graphics card, asked "
+                    "to run an AI model, goes very fast for a short while and "
+                    "then slows down as it heats up. Its power and cooling "
+                    "were designed for the short bursts of drawing graphics. "
+                    "An AI accelerator is designed for the opposite: steady, "
+                    "level work for as long as the answer takes to write. So "
+                    "the number to watch on this laptop is not the top speed. "
+                    "Watch the power during the long steady phase of the trace "
+                    "and see that it does not drop. The IR7000 twin in this "
+                    "project shows the same trade at the scale of a rack of "
+                    "servers, where steady AI work is the reason liquid "
+                    "cooling is needed."
+                ),
+                expert=(
+                    "Cooling for a flat duty cycle. A laptop GPU peaks and "
+                    "throttles under inference because its envelope assumes "
+                    "bursty graphics; the accelerator is designed for "
+                    "sustained load. Watch the wattage in the sustained phase: "
+                    "it does not sag. Same trade at rack scale in the IR7000 "
+                    "twin."
+                ),
             ),
         ),
         DeviceRegion(
             id="power", kind="power", label="Adapter & battery rail",
             x=68, y=42, w=30, h=10,
-            description=(
-                "The power path feeding the card, modelled in detail by "
-                "this repo's Alienware twin: an adapter negotiating its "
-                "capability with the embedded controller, a system power "
-                "budget divided between the CPU and the inference card, "
-                "and a battery that can supplement the adapter under peak "
-                "demand. The card takes the slot and the power budget a "
-                "discrete GPU would otherwise have — the machine is "
-                "ordered with one or the other, not both. Its appetite is "
-                "modest by accelerator standards — a reported 75 W "
-                "envelope, against well over 100 W for a high-end laptop "
-                "GPU — which is what makes it possible in a 16-inch "
-                "chassis at all. Behaviour on battery is not documented by "
-                "Dell; this twin assumes the model still runs at a lower "
-                "sustained wattage."
+            description=L(
+                standard=(
+                    "The power path feeding the card, modelled in detail by "
+                    "this repo's Alienware twin: an adapter negotiating its "
+                    "capability with the embedded controller, a system power "
+                    "budget divided between the CPU and the inference card, "
+                    "and a battery that can supplement the adapter under peak "
+                    "demand. The card takes the slot and the power budget a "
+                    "discrete GPU would otherwise have — the machine is "
+                    "ordered with one or the other, not both. Its appetite is "
+                    "modest by accelerator standards — a reported 75 W "
+                    "envelope, against well over 100 W for a high-end laptop "
+                    "GPU — which is what makes it possible in a 16-inch "
+                    "chassis at all. Behaviour on battery is not documented by "
+                    "Dell; this twin assumes the model still runs at a lower "
+                    "sustained wattage."
+                ),
+                novice=(
+                    "The power supply to the card. The Alienware twin in this "
+                    "project shows this arrangement in detail. The charger "
+                    "tells the laptop how much power it can give, that power "
+                    "is shared between the main processor and the AI card, and "
+                    "the battery can add to it when demand peaks. The AI card "
+                    "takes both the slot and the share of power that a "
+                    "separate graphics card would have had, so a laptop is "
+                    "ordered with one or the other and never both. The card's "
+                    "needs are modest. It is reported to use up to 75 watts, "
+                    "where a high-end laptop graphics card uses well over 100. "
+                    "That is what makes it possible in a laptop of this size "
+                    "at all. Dell does not document what happens on battery "
+                    "alone. This twin assumes the model still runs, at lower "
+                    "power."
+                ),
+                expert=(
+                    "The Alienware twin's power path: adapter negotiation with "
+                    "the EC, a budget split between CPU and card, battery "
+                    "supplement at peak. The card takes the discrete GPU's "
+                    "slot and budget: one or the other. Reported 75 W envelope "
+                    "against well over 100 W for a high-end laptop GPU. "
+                    "Battery behaviour undocumented by Dell; assumed to run at "
+                    "lower sustained wattage."
+                ),
             ),
         ),
     ],

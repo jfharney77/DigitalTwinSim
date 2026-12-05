@@ -12,6 +12,9 @@ Watts quoted for components are illustrative unless they are a mode budget.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
+from .leveling import L
 from .models import CatalogCategory, CatalogOption
 
 CATALOG: list[CatalogCategory] = [
@@ -50,12 +53,32 @@ CATALOG: list[CatalogCategory] = [
                 name="Original Jetson Orin Nano Developer Kit, updated",
                 summary="The 2023 kit reflashed with the Super configuration.",
                 details=(
-                    "NVIDIA says owners of the original kit get the same "
-                    "gain by upgrading the software (JetPack 6.1 revision "
-                    "1 or later). This option is the "
-                    "twin's argument as a line item: the parts list is "
-                    "the one already on the bench, and the hardware "
-                    "changed counter is zero."
+                    L(
+                        standard=(
+                            "NVIDIA says owners of the original kit get the same "
+                            "gain by upgrading the software (JetPack 6.1 revision "
+                            "1 or later). This option is the "
+                            "twin's argument as a line item: the parts list is "
+                            "the one already on the bench, and the hardware "
+                            "changed counter is zero."
+                        ),
+                        novice=(
+                            "This is the kit that was on sale before the Super kit. "
+                            "NVIDIA says its owners get the same improvement by "
+                            "updating the software to JetPack 6.1 revision 1 or a "
+                            "later version. JetPack is NVIDIA's package of system "
+                            "software for these boards. This entry is the twin's "
+                            "whole argument written as one line in a catalog. The "
+                            "list of parts is the one already sitting on the bench, "
+                            "and the counter of hardware changes reads zero."
+                        ),
+                        expert=(
+                            "Owners of the original kit get the same gain from "
+                            "JetPack 6.1 rev. 1 or later (NVIDIA). The twin's "
+                            "argument as a line item: same parts list, hardware "
+                            "changed counter at zero."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -76,10 +99,32 @@ CATALOG: list[CatalogCategory] = [
                 name="Jetson Orin Nano 8GB",
                 summary="Six Cortex-A78AE cores, 1,024 CUDA cores, 8 GB unified.",
                 details=(
-                    "The module in the kit. NVIDIA's table for it after "
-                    "the update: 40 to 67 INT8 TOPS (sparse), GPU clock "
-                    "625 MHz to 1,020 MHz, CPU 1.5 to 1.7 GHz, memory "
-                    "bandwidth 68 to 102 GB/s. The trace runs on it."
+                    L(
+                        standard=(
+                            "The module in the kit. NVIDIA's table for it after "
+                            "the update: 40 to 67 INT8 TOPS (sparse), GPU clock "
+                            "625 MHz to 1,020 MHz, CPU 1.5 to 1.7 GHz, memory "
+                            "bandwidth 68 to 102 GB/s. The trace runs on it."
+                        ),
+                        novice=(
+                            "The small board, or module, that comes in the kit. "
+                            "NVIDIA's table shows what the update did for it. Its "
+                            "rated AI speed went from 40 to 67 TOPS, a unit meaning "
+                            "trillions of operations per second, measured with a "
+                            "particular simplified kind of arithmetic (INT8, sparse). "
+                            "The top speed of its graphics processor's clock went "
+                            "from 625 MHz to 1,020 MHz. Its main processor went from "
+                            "1.5 to 1.7 GHz. The rate at which data can move in and "
+                            "out of memory went from 68 to 102 GB per second. The "
+                            "sequence in this twin runs on this module."
+                        ),
+                        expert=(
+                            "The kit's module. After the update per NVIDIA: 40 to 67 "
+                            "INT8 TOPS (sparse), GPU 625 to 1,020 MHz, CPU 1.5 to 1.7 "
+                            "GHz, memory bandwidth 68 to 102 GB/s. The trace runs on "
+                            "it."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -99,13 +144,36 @@ CATALOG: list[CatalogCategory] = [
                 name="Jetson Orin NX 16GB",
                 summary="A larger module: 16 GB and 157 TOPS in Super mode.",
                 details=(
-                    "The step up when the limit is capacity. It received "
-                    "Super rows in the same update (157 INT8 TOPS "
-                    "sparse, NVIDIA). Fitting it is a hardware "
-                    "change: the parts list differs, which is exactly "
-                    "what a power mode never does. NVIDIA's carrier "
-                    "specification says the kit's carrier does not "
-                    "support that module's 40 W MAXN SUPER mode."
+                    L(
+                        standard=(
+                            "The step up when the limit is capacity. It received "
+                            "Super rows in the same update (157 INT8 TOPS "
+                            "sparse, NVIDIA). Fitting it is a hardware "
+                            "change: the parts list differs, which is exactly "
+                            "what a power mode never does. NVIDIA's carrier "
+                            "specification says the kit's carrier does not "
+                            "support that module's 40 W MAXN SUPER mode."
+                        ),
+                        novice=(
+                            "The next module up, for when what you have run out of is "
+                            "memory. It was given new, faster rows in the same "
+                            "update, and NVIDIA rates it at 157 TOPS (INT8, sparse), "
+                            "a measure of AI speed. Fitting it means changing a "
+                            "physical part. The parts list is different afterwards. "
+                            "That is exactly the thing a power mode never does. There "
+                            "is one more catch. NVIDIA's specification for the kit's "
+                            "base board, the carrier, says that board does not "
+                            "support this module's fastest mode, the 40 watt MAXN "
+                            "SUPER."
+                        ),
+                        expert=(
+                            "The step up when capacity is the limit; Super rows in "
+                            "the same update (157 INT8 TOPS sparse, NVIDIA). A "
+                            "hardware change, which a power mode never is. The kit's "
+                            "carrier does not support its 40 W MAXN SUPER mode "
+                            "(NVIDIA's carrier specification)."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -138,11 +206,34 @@ CATALOG: list[CatalogCategory] = [
                 name="25 W (nvpmodel -m 1, the default)",
                 summary="Six cores, CPU 1,344 MHz, GPU 918 MHz, memory 3,199 MHz.",
                 details=(
-                    "The row the Super update added and made the "
-                    "default. It raises the GPU and memory clocks by "
-                    "half and lowers the CPU cap. NVIDIA publishes no "
-                    "benchmark for this row; the trace's 39 tokens per "
-                    "second is an interpolation."
+                    L(
+                        standard=(
+                            "The row the Super update added and made the "
+                            "default. It raises the GPU and memory clocks by "
+                            "half and lowers the CPU cap. NVIDIA publishes no "
+                            "benchmark for this row; the trace's 39 tokens per "
+                            "second is an interpolation."
+                        ),
+                        novice=(
+                            "A power mode is one row in a table of limits, and this "
+                            "is the row the Super update added. It is also the one "
+                            "the board now starts in unless told otherwise. Compared "
+                            "with the 15 watt row, it lets the graphics processor's "
+                            "clock and the memory's clock run half as fast again, and "
+                            "it lowers the limit on the main processor. NVIDIA does "
+                            "not publish a speed test for this row. The 39 tokens per "
+                            "second shown in the sequence is this twin's own "
+                            "estimate, worked out from the figures either side of it. "
+                            "A token is a piece of a word that a language model "
+                            "produces."
+                        ),
+                        expert=(
+                            "The row the Super update added and made default: GPU and "
+                            "memory clocks up by half, CPU cap down. NVIDIA publishes "
+                            "no benchmark for it; the trace's 39 tokens per second is "
+                            "an interpolation."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -150,17 +241,42 @@ CATALOG: list[CatalogCategory] = [
                 name="MAXN SUPER (nvpmodel -m 2)",
                 summary="No budget; CPU 1,728 MHz, GPU 1,020 MHz, memory 3,199 MHz.",
                 details=(
-                    "NVIDIA's uncapped mode, and the top of the table "
-                    "its headline figures refer to (the last is this "
-                    "twin's reading). NVIDIA warns that "
-                    "the module is throttled to a lower frequency if its "
-                    "power exceeds the thermal design budget, so the "
-                    "mode is not guaranteed to be fastest; its Developer "
-                    "Guide calls the mode experimental and advises "
-                    "against long heavy workloads in it. With no "
-                    "budget there is nothing for the over-budget counter "
-                    "to compare with, which is why the trace stays out "
-                    "of it."
+                    L(
+                        standard=(
+                            "NVIDIA's uncapped mode, and the top of the table "
+                            "its headline figures refer to (the last is this "
+                            "twin's reading). NVIDIA warns that "
+                            "the module is throttled to a lower frequency if its "
+                            "power exceeds the thermal design budget, so the "
+                            "mode is not guaranteed to be fastest; its Developer "
+                            "Guide calls the mode experimental and advises "
+                            "against long heavy workloads in it. With no "
+                            "budget there is nothing for the over-budget counter "
+                            "to compare with, which is why the trace stays out "
+                            "of it."
+                        ),
+                        novice=(
+                            "NVIDIA's mode with no power limit. It is the top row of "
+                            "the table, and this twin reads NVIDIA's headline figures "
+                            "as coming from it. NVIDIA gives a warning with it. If "
+                            "the module's power goes above what its cooling was "
+                            "designed for, the module is slowed to a lower clock "
+                            "speed. So this mode is not guaranteed to be the fastest. "
+                            "NVIDIA's Developer Guide calls the mode experimental and "
+                            "advises against long, heavy work in it. The sequence in "
+                            "this twin stays out of this row for a simple reason. One "
+                            "of its counters compares power used against a limit, and "
+                            "here there is no limit to compare with."
+                        ),
+                        expert=(
+                            "Uncapped, and the top of the table NVIDIA's headline "
+                            "figures refer to (this twin's reading). NVIDIA warns of "
+                            "throttling past the thermal design budget and its "
+                            "Developer Guide calls the mode experimental. No budget "
+                            "means nothing for the over-budget counter to compare "
+                            "with, so the trace stays out."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -288,11 +404,31 @@ CATALOG: list[CatalogCategory] = [
                 name="A model that needs more than the pool",
                 summary="Does not fit at 15 W, 25 W or MAXN SUPER.",
                 details=(
-                    "Weights of 7 GB plus the system's share exceed 8 GB "
-                    "(this twin's arithmetic, with an illustrative 1.6 GB "
-                    "for the system). The remedy is a smaller or more "
-                    "tightly quantized model, or a module with more "
-                    "memory. No row of the mode table helps."
+                    L(
+                        standard=(
+                            "Weights of 7 GB plus the system's share exceed 8 GB "
+                            "(this twin's arithmetic, with an illustrative 1.6 GB "
+                            "for the system). The remedy is a smaller or more "
+                            "tightly quantized model, or a module with more "
+                            "memory. No row of the mode table helps."
+                        ),
+                        novice=(
+                            "A language model whose stored values, called weights, "
+                            "take 7 GB will not fit. Add the memory the system itself "
+                            "needs and the total is more than the 8 GB on the board. "
+                            "That sum is this twin's own, using an illustrative 1.6 "
+                            "GB for the system. There are two ways out. Use a smaller "
+                            "model, or one whose weights are stored more compactly "
+                            "(quantized). Or use a module with more memory. Changing "
+                            "the power mode does not help, whichever row you choose."
+                        ),
+                        expert=(
+                            "7 GB of weights plus the system's share exceeds 8 GB "
+                            "(this twin's arithmetic, illustrative 1.6 GB system). "
+                            "Remedy: smaller or tighter-quantized model, or more "
+                            "memory. No mode row helps."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -344,10 +480,10 @@ CATALOG: list[CatalogCategory] = [
                 name="Fan profile: quiet",
                 summary="The default profile on Orin Nano.",
                 details=(
-                    "The profile is keyed to thermal margin, the "
-                    "distance between the chip's temperature and its "
-                    "limit: the fan is off while the margin is large and "
-                    "steps up to 4,000 and then 6,000 rpm as it shrinks."
+                    "The profile is keyed to thermal margin, "
+                    + term("thermal margin", "the distance between the chip's temperature and its limit")
+                    + ": the fan is off while the margin is large and steps up "
+                    "to 4,000 and then 6,000 rpm as it shrinks."
                 ),
             ),
             CatalogOption(
@@ -365,11 +501,30 @@ CATALOG: list[CatalogCategory] = [
                 name="Your own enclosure",
                 summary="A product's heatsink, checked against the new modes.",
                 details=(
-                    "NVIDIA tells designers to confirm that an existing "
-                    "thermal design can take the new power modes and "
-                    "points to an updated Thermal Design Guide. This is "
-                    "the one place where the software update can ask "
-                    "for a hardware answer."
+                    L(
+                        standard=(
+                            "NVIDIA tells designers to confirm that an existing "
+                            "thermal design can take the new power modes and "
+                            "points to an updated Thermal Design Guide. This is "
+                            "the one place where the software update can ask "
+                            "for a hardware answer."
+                        ),
+                        novice=(
+                            "This entry is for people designing their own product "
+                            "around the module. NVIDIA tells them to confirm that the "
+                            "cooling they already have can cope with the new power "
+                            "modes, and points them to an updated Thermal Design "
+                            "Guide. In the whole story of this update, this is the "
+                            "one place where a change made in software can require an "
+                            "answer made of hardware."
+                        ),
+                        expert=(
+                            "NVIDIA tells designers to confirm an existing thermal "
+                            "design against the new modes and points to an updated "
+                            "Thermal Design Guide. The one place the software update "
+                            "can ask for hardware."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -403,10 +558,32 @@ CATALOG: list[CatalogCategory] = [
                 name="Battery or vehicle supply",
                 summary="For a robot: the reason the 15 W row stays useful.",
                 details=(
-                    "On a battery the figure that matters is tokens per "
-                    "joule, which the trace shows is better in the 15 W "
-                    "row. The carrier's jack accepts 9 to 20 V (NVIDIA); "
-                    "a pack has to stay inside that as it discharges."
+                    L(
+                        standard=(
+                            "On a battery the figure that matters is tokens per "
+                            "joule, which the trace shows is better in the 15 W "
+                            "row. The carrier's jack accepts 9 to 20 V (NVIDIA); "
+                            "a pack has to stay inside that as it discharges."
+                        ),
+                        novice=(
+                            "When the board runs from a battery, the number to watch "
+                            "is how much work it gets from each unit of energy. For a "
+                            "language model that is tokens per joule, where a token "
+                            "is a piece of a word and a joule is a unit of energy. "
+                            "The sequence shows this figure is better in the 15 watt "
+                            "row. There is also an electrical limit to respect. "
+                            "NVIDIA says the power socket on the base board accepts "
+                            "between 9 and 20 volts. A battery's voltage falls as it "
+                            "runs down, and it has to stay inside that range the "
+                            "whole time."
+                        ),
+                        expert=(
+                            "On battery the figure is tokens per joule, better in the "
+                            "15 W row per the trace. The jack accepts 9 to 20 V "
+                            "(NVIDIA), and a pack must stay inside that as it "
+                            "discharges."
+                        ),
+                    )
                 ),
             ),
         ],

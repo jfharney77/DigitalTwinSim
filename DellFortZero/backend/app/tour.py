@@ -25,6 +25,8 @@ from __future__ import annotations
 
 from twinkit.tour import (
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -343,6 +345,94 @@ def build_tour(anatomy: ZeroTrustMap) -> Tour:
             layer_reveal=_CENTRE,
             trace_cursor=7,
             duration_ms=22_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The permission has run out. Now suppose an attacker tricks "
+                        "someone into giving up a password and gets onto a computer "
+                        "inside the company network. How many things can the "
+                        "attacker reach from there?"
+                    ),
+                    standard=(
+                        "The lease has expired. An attacker now phishes a "
+                        "credential and lands on an internal workstation. How many "
+                        "resources can they reach?"
+                    ),
+                    expert=(
+                        "Phished credential, internal host, no live lease. "
+                        "Resources reachable?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Everything the internal network was allowed to reach, "
+                            "because the attacker is now on the inside"
+                        ),
+                        standard=(
+                            "Whatever the internal network was permitted, since the "
+                            "attacker is inside"
+                        ),
+                        expert=(
+                            "Whatever the inside was permitted"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Only the one document the employee opened a few minutes "
+                            "ago, because that was approved recently"
+                        ),
+                        standard=(
+                            "The one document the employee was granted a few minutes "
+                            "earlier"
+                        ),
+                        expert=(
+                            "The employee's last grant"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Nothing at all: the count of things the attacker can reach "
+                            "is zero"
+                        ),
+                        standard=(
+                            "Nothing: resources reachable is zero"
+                        ),
+                        expert=(
+                            "Zero resources"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The attacker's request is judged like any other, and it "
+                        "fails. A password obtained by trickery is not strong proof "
+                        "of identity. The earlier permission has already run out, "
+                        "so there is nothing left over to take. The network and the "
+                        "monitoring both notice a computer behaving oddly. So the "
+                        "attacker reaches zero resources. That is not because the "
+                        "attack was blocked at a wall. It is because being inside "
+                        "was never worth anything."
+                    ),
+                    standard=(
+                        "The request is ruled on like any other and fails on "
+                        "evidence. A phished password is not strong authentication, "
+                        "the last lease has expired so there is nothing to inherit, "
+                        "and the network and analytics pillars register a host "
+                        "behaving oddly. Resources reachable: zero. Not because the "
+                        "attack was blocked, but because being inside was never "
+                        "worth anything."
+                    ),
+                    expert=(
+                        "Ruled on like any request: phished password is not strong "
+                        "authentication, no lease to inherit, anomalous host. "
+                        "Resources reachable: zero; position was never worth "
+                        "anything."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

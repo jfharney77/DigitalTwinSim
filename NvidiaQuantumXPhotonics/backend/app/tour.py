@@ -26,7 +26,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -271,6 +273,101 @@ def build_tour(anatomy: SwitchAnatomy) -> Tour:
             layer_reveal=_PATH,
             trace_cursor=4,
             duration_ms=24_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The data is now on the light, and each lane of it "
+                        "carries 200 gigabits a second on a fibre of its own. "
+                        "Next the light travels to the fibre connectors on the "
+                        "front of the switch, where each connector is one port "
+                        "of 800 gigabits a second. How do you expect the lanes "
+                        "to be shared out among the connectors?"
+                    ),
+                    standard=(
+                        "Each lane is 200 Gb/s on its own fibre, and each "
+                        "engine modulates eight of them. At the faceplate one "
+                        "MPO connector is one 800 Gb/s port. How are the lanes "
+                        "grouped into connectors?"
+                    ),
+                    expert=(
+                        "Eight 200G lanes per engine; one MPO per 800G port. "
+                        "Lanes per connector?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Eight lanes in each direction to a connector. "
+                            "Each optical engine handles eight lanes, so one "
+                            "engine feeds exactly one connector."
+                        ),
+                        standard=(
+                            "Eight lanes each way per connector: one engine "
+                            "feeds one connector."
+                        ),
+                        expert=(
+                            "Eight: one engine per MPO."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One lane to a connector. Every lane has its own "
+                            "fibre, so every lane needs a connector of its "
+                            "own, 576 of them."
+                        ),
+                        standard=(
+                            "One lane per connector: each fibre ends in its "
+                            "own connector, 576 in all."
+                        ),
+                        expert=(
+                            "One: 576 connectors."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Four lanes in each direction to a connector, "
+                            "because four times 200 is 800. That makes it four "
+                            "lanes each way per port, and 576 lanes fill 144 "
+                            "connectors."
+                        ),
+                        standard=(
+                            "Four lanes each way per connector: 576 lanes make "
+                            "144 ports."
+                        ),
+                        expert=(
+                            "Four lanes each way; 576 lanes, 144 ports."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The light leaves each engine on its own fibre and "
+                        "runs inside the box to a connector that joins a "
+                        "ribbon of fibres in one plug and has no electronics "
+                        "in it. Four lanes each way make one port of 800 "
+                        "gigabits a second, so 576 lanes make 144 ports. "
+                        "Nothing at the faceplate converts anything. On the "
+                        "switch with plug-in modules, the same ports are 72 "
+                        "sockets with a two-port module in each, and the "
+                        "conversion happens there. On this path the count of "
+                        "such modules is 0."
+                    ),
+                    standard=(
+                        "Modulated light leaves each engine on its own fibre "
+                        "and reaches a passive MPO connector. Four lanes each "
+                        "way make one 800 Gb/s port, and 576 lanes make 144. "
+                        "Nothing at the faceplate converts anything. On the "
+                        "Q3400-RA the same ports are 72 cages with a twin-port "
+                        "module in each; the count here is 0, because this "
+                        "path has no cage in it."
+                    ),
+                    expert=(
+                        "Four lanes each way per MPO; 576 lanes, 144 ports. "
+                        "Nothing at the faceplate converts anything: 0 cages "
+                        "against 72 on the Q3400-RA."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

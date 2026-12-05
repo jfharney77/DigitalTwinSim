@@ -6,6 +6,7 @@ unless labelled as sourced."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -18,25 +19,63 @@ USE_CASES: list[UseCase] = [
             "the floor is the monitor's."
         ),
         narrative=[
-            (
-                "An office wants desks with nothing on them but a screen, "
-                "a keyboard and a mouse. The Pro 5 Micro is fixed behind "
-                "each monitor, and the rear USB Type-C port takes power "
-                "from the monitor while sending it the picture. This is "
-                "the trace's idle step lived all day: about 12 W of a "
-                "budget that is rarely approached, with a blower that is "
-                "barely audible."
+            L(
+                standard=(
+                    "An office wants desks with nothing on them but a screen, "
+                    "a keyboard and a mouse. The Pro 5 Micro is fixed behind "
+                    "each monitor, and the rear USB Type-C port takes power "
+                    "from the monitor while sending it the picture. This is "
+                    "the trace's idle step lived all day: about 12 W of a "
+                    "budget that is rarely approached, with a blower that is "
+                    "barely audible."
+                ),
+                novice=(
+                    "An office wants desks with nothing on them except a screen, a "
+                    "keyboard and a mouse. The Pro 5 Micro is fixed to the back of "
+                    "each monitor. One cable runs from its rear USB Type-C port to "
+                    "the monitor. The monitor sends power down that cable, and the "
+                    "computer sends the picture back up it. All day, this is the "
+                    "idle step of the trace. The machine draws about 12 W, far "
+                    "below a budget it rarely comes near, and its blower can "
+                    "barely be heard."
+                ),
+                expert=(
+                    "Box behind each monitor, power in and picture out over the "
+                    "rear Type-C. The trace's idle step all day: about 12 W "
+                    "against a rarely approached budget, blower barely audible."
+                ),
             ),
-            (
-                "The arithmetic to check before buying is the budget. "
-                "With power arriving from a monitor, the rating that "
-                "matters is the monitor's USB Power Delivery output, and "
-                "the ledger in this twin still has to fit under it: "
-                "processor, memory, drives, fan, and whatever people plug "
-                "into the USB ports. For office work on the 8-core "
-                "processor that is comfortable. What Dell's firmware does "
-                "on a supply smaller than 90 W is not published, so a "
-                "pilot on the chosen monitor is the honest test."
+            L(
+                standard=(
+                    "The arithmetic to check before buying is the budget. "
+                    "With power arriving from a monitor, the rating that "
+                    "matters is the monitor's USB Power Delivery output, and "
+                    "the ledger in this twin still has to fit under it: "
+                    "processor, memory, drives, fan, and whatever people plug "
+                    "into the USB ports. For office work on the 8-core "
+                    "processor that is comfortable. What Dell's firmware does "
+                    "on a supply smaller than 90 W is not published, so a "
+                    "pilot on the chosen monitor is the honest test."
+                ),
+                novice=(
+                    "The sum to check before buying is the power budget. When "
+                    "power comes from a monitor, the figure that matters is how "
+                    "many watts the monitor can supply over USB (its USB Power "
+                    "Delivery output). Everything in this twin's ledger still has "
+                    "to fit under that figure: the processor, the memory, the "
+                    "drives, the fan, and whatever people plug into the USB ports. "
+                    "For office work on the 8-core processor there is comfortable "
+                    "room. Dell has not published what the machine's firmware does "
+                    "when the supply is smaller than 90 W. The honest test is to "
+                    "try a few machines on the chosen monitor first."
+                ),
+                expert=(
+                    "Check the budget: on monitor power the limit is the monitor's "
+                    "USB PD output, and the whole ledger (processor, memory, "
+                    "drives, fan, USB loads) must fit under it. Comfortable for "
+                    "office work on the 8-core part. Firmware behaviour below 90 W "
+                    "is unpublished, so pilot on the chosen monitor."
+                ),
             ),
         ],
         config=[
@@ -70,29 +109,71 @@ USE_CASES: list[UseCase] = [
             "machine's own drives."
         ),
         narrative=[
-            (
-                "A developer compiles large projects and runs small "
-                "language models locally, on code that is not to leave "
-                "the building. This is the trace's burst and sustained "
-                "steps, repeated all day. The first seconds of a build "
-                "run at the opening pace; a build long enough to heat the "
-                "heatsink through settles at about 95% of it, the figure "
-                "StorageReview measured over 30 minutes. That is the "
-                "ceiling stated plainly, and for most builds it is a "
-                "small one."
+            L(
+                standard=(
+                    "A developer compiles large projects and runs small "
+                    "language models locally, on code that is not to leave "
+                    "the building. This is the trace's burst and sustained "
+                    "steps, repeated all day. The first seconds of a build "
+                    "run at the opening pace; a build long enough to heat the "
+                    "heatsink through settles at about 95% of it, the figure "
+                    "StorageReview measured over 30 minutes. That is the "
+                    "ceiling stated plainly, and for most builds it is a "
+                    "small one."
+                ),
+                novice=(
+                    "A developer compiles large software projects and runs small "
+                    "language models on the machine, working on code that must not "
+                    "leave the building. The day is the burst and sustained steps "
+                    "of the trace, over and over. For its first seconds a build "
+                    "runs at full pace. A build that goes on long enough to heat "
+                    "the heatsink right through settles at about 95% of that pace, "
+                    "the figure StorageReview measured over 30 minutes. That is "
+                    "the ceiling, stated plainly. For most builds it is a small "
+                    "loss."
+                ),
+                expert=(
+                    "Large builds and small local language models on code that "
+                    "stays in the building: the trace's burst and sustained steps "
+                    "on repeat. Long builds settle at about 95% of the opening "
+                    "pace (StorageReview, 30 minutes). A small ceiling for most "
+                    "builds."
+                ),
             ),
-            (
-                "The limits to weigh are the ones the drawing shows. "
-                "There is no card slot, so there is no discrete graphics "
-                "processor: models run on the 16 processor cores, the "
-                "integrated graphics and the 50 TOPS neural processing "
-                "unit, within 64 GB of memory. Work that needs a graphics "
-                "card belongs on a tower such as the one in the "
-                "DellProMaxTowerT2 twin, where the internal supply is "
-                "sized for the card. And where the DellThinClient twin "
-                "keeps nothing on the desk, this machine keeps "
-                "everything, so the self-encrypting drive and the lock "
-                "slot are part of the build."
+            L(
+                standard=(
+                    "The limits to weigh are the ones the drawing shows. "
+                    "There is no card slot, so there is no discrete graphics "
+                    "processor: models run on the 16 processor cores, the "
+                    "integrated graphics and the 50 TOPS neural processing "
+                    "unit, within 64 GB of memory. Work that needs a graphics "
+                    "card belongs on a tower such as the one in the "
+                    "DellProMaxTowerT2 twin, where the internal supply is "
+                    "sized for the card. And where the DellThinClient twin "
+                    "keeps nothing on the desk, this machine keeps "
+                    "everything, so the self-encrypting drive and the lock "
+                    "slot are part of the build."
+                ),
+                novice=(
+                    "The limits to weigh are the ones the drawing shows. There is "
+                    "no slot for an add-in card, so there can be no separate "
+                    "graphics card. AI models run on what the processor has: its "
+                    "16 cores, its built-in graphics and its neural processing "
+                    "unit rated at 50 TOPS, with at most 64 GB of memory. Work "
+                    "that needs a graphics card belongs on a tower, such as the "
+                    "one in the DellProMaxTowerT2 twin, whose internal power "
+                    "supply is sized for the card. There is also the question of "
+                    "where the data lives. The DellThinClient twin keeps nothing "
+                    "on the desk. This machine keeps everything. So the "
+                    "self-encrypting drive and the lock slot are part of the build."
+                ),
+                expert=(
+                    "No card slot, so no discrete GPU: models run on 16 cores, the "
+                    "iGPU and the 50 TOPS NPU within 64 GB. GPU work belongs on a "
+                    "tower (DellProMaxTowerT2), with a supply sized for the card. "
+                    "Unlike the DellThinClient twin, everything is stored locally, "
+                    "so the SED and lock slot are part of the build."
+                ),
             ),
         ],
         config=[
@@ -128,27 +209,69 @@ USE_CASES: list[UseCase] = [
             "from its ports."
         ),
         narrative=[
-            (
-                "A bank branch or a parts counter has equipment that "
-                "outlives computers: a serial till drawer, a barcode "
-                "scanner, a receipt printer, a signature pad. The option "
-                "bay takes a serial module for the first, and the USB "
-                "ports power the rest. This is the trace's ports-loaded "
-                "step. Every bus-powered device is a line in the same "
-                "ledger as the processor, and the engine's sum is what "
-                "says whether the adapter covers them."
+            L(
+                standard=(
+                    "A bank branch or a parts counter has equipment that "
+                    "outlives computers: a serial till drawer, a barcode "
+                    "scanner, a receipt printer, a signature pad. The option "
+                    "bay takes a serial module for the first, and the USB "
+                    "ports power the rest. This is the trace's ports-loaded "
+                    "step. Every bus-powered device is a line in the same "
+                    "ledger as the processor, and the engine's sum is what "
+                    "says whether the adapter covers them."
+                ),
+                novice=(
+                    "A bank branch or a parts counter has equipment that lasts "
+                    "longer than computers do: a till drawer with an old-style "
+                    "serial plug, a barcode scanner, a receipt printer, a pad for "
+                    "signatures. The option bay takes a serial module for the till "
+                    "drawer. The USB ports supply power to the rest. This is the "
+                    "ports-loaded step of the trace. Every device that takes its "
+                    "power from a USB port is a line in the same ledger as the "
+                    "processor, and the engine's sum is what shows whether the "
+                    "adapter can cover them all."
+                ),
+                expert=(
+                    "Long-lived peripherals: a serial till drawer (serial module "
+                    "in the option bay) and USB-powered scanner, printer and "
+                    "signature pad. The trace's ports-loaded step: each "
+                    "bus-powered device is a ledger line beside the processor, and "
+                    "the engine's sum says whether the adapter covers them."
+                ),
             ),
-            (
-                "A counter machine does light work, so the ledger has "
-                "room: the processor column that reads 52 W in the trace "
-                "is a few watts here, and 15 W of peripherals is a small "
-                "part of 90. The box sits on its stand under the counter, "
-                "locked down, and nobody on site maintains it. Intel "
-                "vPro's remote management reaches it over the wired "
-                "network when it will not start, which is why that part "
-                "of the map stays lit on standby power. The DellNativeEdge "
-                "twin covers managing a whole estate of unattended "
-                "machines like this one."
+            L(
+                standard=(
+                    "A counter machine does light work, so the ledger has "
+                    "room: the processor column that reads 52 W in the trace "
+                    "is a few watts here, and 15 W of peripherals is a small "
+                    "part of 90. The box sits on its stand under the counter, "
+                    "locked down, and nobody on site maintains it. Intel "
+                    "vPro's remote management reaches it over the wired "
+                    "network when it will not start, which is why that part "
+                    "of the map stays lit on standby power. The DellNativeEdge "
+                    "twin covers managing a whole estate of unattended "
+                    "machines like this one."
+                ),
+                novice=(
+                    "A machine on a counter does light work, so its ledger has "
+                    "room. The processor, which is shown at 52 W in the trace, "
+                    "uses only a few watts here, and 15 W of plugged-in devices is "
+                    "a small part of 90. The box stands on its stand under the "
+                    "counter, locked down, and nobody at the branch looks after "
+                    "it. When it will not start, Intel vPro's remote management "
+                    "reaches it over the wired network. That is why that part of "
+                    "the map stays lit on standby power. The DellNativeEdge twin "
+                    "covers the management of a whole estate of unattended "
+                    "machines like this one."
+                ),
+                expert=(
+                    "Light duty leaves room: the processor column, 52 W in the "
+                    "trace, is a few watts here, and 15 W of peripherals is little "
+                    "of 90. Stand-mounted under the counter, locked, unattended; "
+                    "vPro reaches it over wired Ethernet when it will not start, "
+                    "hence the standby-lit management block. See DellNativeEdge "
+                    "for fleet management."
+                ),
             ),
         ],
         config=[

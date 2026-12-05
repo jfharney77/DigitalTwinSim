@@ -23,6 +23,8 @@ model, so ``FabricAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -277,6 +279,92 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
         ),
         TourStep(
             id="the-ghost-lights",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The other network, built from switches with half as many "
+                        "ports, has just had to add a third layer of switches. Ours "
+                        "has two layers and is half full. Now the number of devices "
+                        "doubles once more, to 131,072, which is exactly the most "
+                        "that two layers of our switch can hold. What do you think "
+                        "happens to our network?"
+                    ),
+                    standard=(
+                        "The radix-256 fabric has just grown a third tier. This "
+                        "fabric is at half its ceiling. Doubled again to 131,072 "
+                        "endpoints, exactly its two-tier ceiling, what happens to it?"
+                    ),
+                    expert=(
+                        "N doubles to 131,072 = k²/2 at k = 512. Tier count and "
+                        "worst-case hops?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It stays at two layers. It needs more switches, but any two "
+                            "devices are still at most three switches apart"
+                        ),
+                        standard=(
+                            "It stays two tiers: more leaves and spines, and still no "
+                            "more than three hops between any two endpoints"
+                        ),
+                        expert=(
+                            "Still t = 2, three hops worst case"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It also needs a third layer now, because a network that is "
+                            "exactly full has no ports left to connect anything"
+                        ),
+                        standard=(
+                            "It needs a third tier too: at the ceiling the spines have no "
+                            "ports left"
+                        ),
+                        expert=(
+                            "t = 3; spines out of ports at the ceiling"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It stays at two layers, but the longest route grows to five "
+                            "switches because there are so many more of them"
+                        ),
+                        standard=(
+                            "It stays two tiers, but worst-case paths lengthen to five "
+                            "hops as the switch count doubles"
+                        ),
+                        expert=(
+                            "t = 2, but five hops worst case"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "131,072 is exactly 512 times 512 divided by 2, the most that "
+                        "two layers of a 512-port switch can reach. The network fits "
+                        "it in two layers: 512 leaves and 256 spines, 768 switches "
+                        "in all, and no two devices are more than three switches "
+                        "apart. The network built from 256-port switches needs three "
+                        "layers and 2,560 switches for the same job, with routes of "
+                        "up to five switches. The extra row on the map stays unbuilt. "
+                        "Having more ports on each switch removed a whole layer."
+                    ),
+                    standard=(
+                        "131,072 endpoints, exactly 512 x 512 / 2, fit on two tiers: "
+                        "512 leaves, 256 spines, 768 switches, and no two endpoints "
+                        "more than three hops apart. The radix-256 fabric needs three "
+                        "tiers, 2,560 switches and five hops. The ghost row stays "
+                        "unbuilt. Radix removes a tier."
+                    ),
+                    expert=(
+                        "N = 512 x 512 / 2: t = 2, 512 leaves, 256 spines, 768 "
+                        "switches, three hops. Radix-256: t = 3, 2,560 switches, five "
+                        "hops."
+                    ),
+                ),
+            ),
             title="Past 32,768, the other fabric grows a tier",
             script=L(
                 novice=(

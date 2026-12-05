@@ -8,7 +8,12 @@ import {
   fetchBatch,
   fetchScenarios,
   fetchTour,
+  runBatch,
 } from "./api";
+import { LabPanel } from "./components/LabPanel";
+import { LabControls } from "./components/LabControls";
+import { fetchExplain, fetchLabs, labFromHash } from "./labs";
+import type { Lab } from "./labs";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -20,7 +25,14 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Counterfactual, ScenarioInfo } from "./types";
+import type {
+  Counterfactual,
+  Explain,
+  RunResponse,
+  RunSummary,
+  Scenario,
+  ScenarioInfo,
+} from "./types";
 import { CompareView, DiffOutline, diffRegions } from "@twinsim/twin-ui";
 import type {
   BatchState,
@@ -162,6 +174,19 @@ export function App() {
   const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
   const scenarioRef = useRef(scenario);
   scenarioRef.current = scenario;
+  // Graded labs (#labs, #lab=<id>): held by id so a level refetch re-levels.
+  // While a lab is open the trace below is the reader's own scenario, run by
+  // the backend's scheduler (POST /api/batch), not the fixed one.
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [explains, setExplains] = useState<Explain[]>([]);
+  const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
+  const [labScenario, setLabScenario] = useState<Scenario | null>(null);
+  const [runSummary, setRunSummary] = useState<RunSummary | null>(null);
+  const activeLab = labs.find((l) => l.id === activeLabId) ?? null;
+  const labRun = labsOpen && page !== "tour" ? labScenario : null;
+  const labKey = labRun ? JSON.stringify(labRun) : "";
+  const playedLabKey = useRef("");
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<BatchState[]>([]);
@@ -179,9 +204,13 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchBatch(liveScenario)])
+    Promise.all([
+      fetchAnatomy(),
+      labRun ? runBatch(labRun) : fetchBatch(liveScenario),
+    ])
       .then(([an, po]) => {
         if (stale) return;
+        setRunSummary("summary" in po ? (po as RunResponse).summary : null);
         setScenarioInfo(po.scenario ?? null);
         traceRef.current = po.trace;
         setAnatomy(an);
@@ -191,6 +220,23 @@ export function App() {
         setComparison(po.comparison);
         setConfigText(po.configText);
         setIntro({ title: po.introTitle, body: po.intro });
+        if (labKey) {
+          // A new lab scenario is a new trace: show its closing totals. A
+          // reading-level refetch of the same scenario leaves the cursor.
+          if (playedLabKey.current !== labKey) {
+            stop();
+            setCursor(po.trace.length - 1);
+          }
+          playedLabKey.current = labKey;
+          appliedFor.current = null;
+          loadedOnce.current = true;
+          return;
+        }
+        if (playedLabKey.current) {
+          // Back from a lab to the fixed trace: start it from the top.
+          playedLabKey.current = "";
+          appliedFor.current = null;
+        }
         if (appliedFor.current !== liveScenario) {
           const s = initialStepFromHash(po.trace);
           if (loadedOnce.current) {
@@ -207,7 +253,35 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, liveScenario, stop]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario, stop, labKey]);
+
+  useEffect(() => {
+    fetchLabs()
+      .then(setLabs)
+      .catch(() => setLabs([])); // no labs; the trace still plays
+    fetchExplain()
+      .then(setExplains)
+      .catch(() => setExplains([]));
+  }, [level]);
+
+  // Labs: a lab's start scenario becomes the scenario the inputs edit.
+  const loadLabStart = useCallback((lab: Lab) => {
+    setLabScenario(lab.start);
+  }, []);
+  const selectLab = useCallback((lab: Lab) => {
+    window.location.hash = `lab=${lab.id}`;
+  }, []);
+  // Apply a #lab=<id> deep link once the labs arrive.
+  const labHashApplied = useRef(false);
+  useEffect(() => {
+    if (labHashApplied.current || labs.length === 0) return;
+    labHashApplied.current = true;
+    const lab = labs.find((l) => l.id === labFromHash().id);
+    if (lab) loadLabStart(lab);
+  }, [labs, loadLabStart]);
+  const labsRef = useRef<Lab[]>([]);
+  labsRef.current = labs;
 
   useEffect(() => {
     fetchScenarios()
@@ -296,6 +370,17 @@ export function App() {
     const onHash = () => {
       const next = pageFromHash();
       setPage(next);
+      // #labs and #lab=<id> open the labs on the trace page; any other
+      // hash closes them and the fixed trace plays again.
+      const lh = labFromHash();
+      setLabsOpen(lh.open);
+      if (lh.open) {
+        setActiveLabId(lh.id);
+        const lab = labsRef.current.find((l) => l.id === lh.id);
+        if (lab) loadLabStart(lab);
+        else setLabScenario(null);
+        return;
+      }
       if (next !== "batch") return;
       const nextScenario = scenarioFromHash();
       if (nextScenario !== scenarioRef.current) {
@@ -313,7 +398,7 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [stop, loadLabStart]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -332,8 +417,11 @@ export function App() {
         <h1>NVIDIA Dynamo-Triton</h1>
         <nav className="nav">
           <button
-            className={page === "batch" || page === "compare" ? "active" : ""}
-            onClick={() => setPage("batch")}
+            className={(page === "batch" && !labsOpen) || page === "compare" ? "active" : ""}
+            onClick={() => {
+              if (labsOpen) window.location.hash = "";
+              setPage("batch");
+            }}
           >
             Dynamic batching
           </button>
@@ -360,6 +448,15 @@ export function App() {
             onClick={() => setPage("tour")}
           >
             Guided tour
+          </button>
+          <button
+            className={labsOpen && page === "batch" ? "active nav-labs" : "nav-labs"}
+            onClick={() => {
+              const open = labsOpen && page === "batch";
+              window.location.hash = open ? "" : activeLabId ? `lab=${activeLabId}` : "labs";
+            }}
+          >
+            Labs
           </button>
         </nav>
         {(page === "batch" || page === "compare") && (
@@ -438,7 +535,30 @@ export function App() {
 
       {(page === "batch" || page === "compare") && (
         <>
-          <div className="an-hero">
+          {labsOpen && page === "batch" && (
+            <LabPanel
+              labs={labs}
+              lab={activeLab}
+              scenario={labScenario}
+              explains={explains}
+              idleNote="A server that is sent nothing, or that rejects its traffic, passes nothing."
+              controls={
+                labScenario && (
+                  <LabControls
+                    scenario={labScenario}
+                    summary={runSummary}
+                    onChange={setLabScenario}
+                  />
+                )
+              }
+              onSelect={selectLab}
+              onLoadStart={loadLabStart}
+              onClose={() => {
+                window.location.hash = "";
+              }}
+            />
+          )}
+          <div className="an-hero" hidden={labsOpen && page === "batch"}>
             <h2>{scenarioInfo ? scenarioInfo.name : (intro?.title ?? "")}</h2>
             <p>{scenarioInfo ? scenarioInfo.summary : (intro?.body ?? "")}</p>
             {scenarioInfo && (
@@ -571,7 +691,8 @@ export function App() {
 
           <aside className="controls">
             <BatchControls
-              scenarios={scenarios}
+              labRun={labRun !== null}
+              scenarios={labRun ? [] : scenarios}
               scenarioId={scenario}
               onScenario={chooseScenario}
               speed={speed}
@@ -592,6 +713,7 @@ export function App() {
               comparison={comparison}
               stepIndex={cursor}
               stepCount={trace.length}
+              labRun={labRun !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

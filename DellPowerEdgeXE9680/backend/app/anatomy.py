@@ -18,6 +18,8 @@ GPU, one NIC" drawn as matching rows.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, ServerAnatomy, ServerRegion, SourceLink, Stat
 
@@ -43,27 +45,85 @@ CHASSIS_ILLO = Photo(
 
 
 _GPU_DESC = (
-    "One of the eight SXM GPU modules on the HGX baseboard. SXM is the "
-    "socketed, high-power form factor — no card edge, no power cable; the "
-    "module bolts to the baseboard under a tall heatsink and can draw up "
-    "to 700 W on H100 and H200 boards, about double the PCIe-card version "
-    "of the same GPU. Each "
-    "GPU carries its own stacks of HBM (high-bandwidth memory) and its own "
-    "NVLink ports into the NVSwitch strip; each is also paired with its "
-    "own 400 GbE NIC at the rear of the chassis, its private on-ramp to "
-    "the cluster fabric."
+    L(
+        standard=(
+            (
+                "One of the eight SXM GPU modules on the HGX baseboard. SXM is "
+                + term("SXM", "the socketed, high-power form factor")
+                + " — no card edge, no power cable; the module bolts to the "
+                "baseboard under a tall heatsink and can draw up to 700 W on "
+                "H100 and H200 boards, about double the PCIe-card version of "
+                "the same GPU. Each GPU carries its own stacks of HBM "
+                "(high-bandwidth memory) and its own NVLink ports into the "
+                "NVSwitch strip; each is also paired with its own 400 GbE NIC "
+                "at the rear of the chassis, its private on-ramp to the cluster "
+                "fabric."
+            )
+        ),
+        novice=(
+            "This is one of the server's eight GPUs, the chips that do the "
+            "arithmetic for AI. All eight sit on one large circuit board "
+            "that NVIDIA calls the HGX baseboard. Each GPU comes as a "
+            "module in a shape called SXM. An SXM module does not plug into "
+            "a slot like an ordinary graphics card and has no power cable. "
+            "It is bolted straight onto the board under a tall heatsink, "
+            "the metal fins that carry heat away. Mounted that way it can "
+            "use up to 700 watts on H100 and H200 boards, about twice what "
+            "the card version of the same GPU uses. Each GPU carries its "
+            "own very fast memory, called HBM (high-bandwidth memory). Each "
+            "has its own NVLink connections, the fast links that join the "
+            "GPUs to one another through the NVSwitch chips. And each is "
+            "paired with its own network card at the back of the server, "
+            "running at 400 gigabits per second, which is that GPU's "
+            "private road out to the rest of the cluster."
+        ),
+        expert=(
+            "One of eight SXM modules on the HGX baseboard: socketed, no "
+            "card edge or power cable, up to 700 W on H100 and H200, about "
+            "twice the PCIe-card version. Own HBM, own NVLink ports into "
+            "the NVSwitch strip, own 400 GbE NIC at the rear."
+        ),
+    )
 )
 
 _NIC_DESC = (
-    "One of the eight scale-out NICs — a 400 GbE adapter (ConnectX-7 or a "
-    "BlueField-3 SuperNIC) "
-    "dedicated to exactly one GPU. The pairing is the machine's design "
-    "signature: inside the box, GPUs converse over NVLink; past the box, "
-    "each GPU does RDMA (remote direct memory access — the NIC moves data "
-    "without involving the host CPU) through its own port, never queueing "
-    "behind its siblings. Eight NICs at 400 Gb/s is 3.2 Tb/s of GPU "
-    "networking per server; the roughly 3.6 Tb/s reported from xAI's "
-    "Colossus counts a ninth 400 GbE link for the host."
+    L(
+        standard=(
+            "One of the eight scale-out NICs — a 400 GbE adapter (ConnectX-7 or a "
+            "BlueField-3 SuperNIC) "
+            "dedicated to exactly one GPU. The pairing is the machine's design "
+            "signature: inside the box, GPUs converse over NVLink; past the box, "
+            "each GPU does RDMA (remote direct memory access — the NIC moves data "
+            "without involving the host CPU) through its own port, never queueing "
+            "behind its siblings. Eight NICs at 400 Gb/s is 3.2 Tb/s of GPU "
+            "networking per server; the roughly 3.6 Tb/s reported from xAI's "
+            "Colossus counts a ninth 400 GbE link for the host."
+        ),
+        novice=(
+            "This is one of eight network cards at the back of the server. "
+            "Each runs at 400 gigabits per second and serves exactly one "
+            "GPU and no other. The card is either a ConnectX-7 or a "
+            "BlueField-3 SuperNIC. This pairing of one card with one GPU is "
+            "the idea the whole machine is built around. Inside the box, "
+            "the GPUs talk to each other over NVLink. To reach a GPU in "
+            "another box, each one sends its data through its own card, so "
+            "it never waits in a queue behind the other seven. The cards "
+            "use a technique called RDMA, remote direct memory access, in "
+            "which the card moves the data itself and the server's main "
+            "processor is not involved. Eight cards at 400 gigabits per "
+            "second add up to 3.2 terabits per second of GPU networking for "
+            "one server. The figure of roughly 3.6 terabits per second "
+            "reported from xAI's Colossus cluster counts a ninth "
+            "400-gigabit link, which serves the host and not a GPU."
+        ),
+        expert=(
+            "One of eight scale-out NICs: 400 GbE ConnectX-7 or BlueField-3 "
+            "SuperNIC, one per GPU. NVLink inside the box, per-GPU RDMA "
+            "past it, no shared port. 8 x 400 Gb/s is 3.2 Tb/s per server; "
+            "the roughly 3.6 Tb/s reported at Colossus adds a ninth host "
+            "link."
+        ),
+    )
 )
 
 
@@ -167,40 +227,115 @@ ANATOMY = ServerAnatomy(
             id="nvme-bay", kind="storage", label="NVMe bay",
             x=0, y=0, w=8, h=56,
             description=(
-                "The front drive bay: up to eight hot-swappable 2.5-inch NVMe "
-                "SSDs (or sixteen E3.S drives). "
-                "Training data stages here on its way to the GPUs — checkpoints "
-                "land here too, and at these GPU speeds a slow checkpoint is "
-                "idle silicon, so the bay is all NVMe. In cluster deployments "
-                "the heavy data lives on external parallel storage (the "
-                "Exascale twin) and this bay is cache and boot; a BOSS-N1 "
-                "module carries the OS so no data slot is wasted on it."
+                L(
+                    standard=(
+                        "The front drive bay: up to eight hot-swappable 2.5-inch NVMe "
+                        "SSDs (or sixteen E3.S drives). "
+                        "Training data stages here on its way to the GPUs — checkpoints "
+                        "land here too, and at these GPU speeds a slow checkpoint is "
+                        "idle silicon, so the bay is all NVMe. In cluster deployments "
+                        "the heavy data lives on external parallel storage (the "
+                        "Exascale twin) and this bay is cache and boot; a BOSS-N1 "
+                        "module carries the OS so no data slot is wasted on it."
+                    ),
+                    novice=(
+                        "This is the slot at the front of the server for its drives. It "
+                        "holds up to eight 2.5-inch solid-state drives of the fast NVMe "
+                        "kind, or sixteen drives in a slimmer shape called E3.S. Any of "
+                        "them can be pulled out and replaced while the server is "
+                        "running. Training data waits here on its way to the GPUs. "
+                        "Checkpoints, the saved copies of a half-trained model, are "
+                        "written here too. The GPUs are so fast that while a slow drive "
+                        "is saving a checkpoint, expensive chips sit doing nothing. "
+                        "That is why every drive in this bay is NVMe. When many of "
+                        "these servers work together as a cluster, the bulk of the data "
+                        "is kept on a separate shared storage system, the one the "
+                        "Exascale twin covers, and this bay holds only a nearby working "
+                        "copy and the start-up drives. The operating system has its own "
+                        "small module, called BOSS-N1, so it does not take up one of "
+                        "the data slots."
+                    ),
+                    expert=(
+                        "Up to eight hot-swap 2.5-inch NVMe (or sixteen E3.S). Stages "
+                        "training data and lands checkpoints; all NVMe because a slow "
+                        "checkpoint idles the GPUs. In clusters the corpus is on "
+                        "external parallel storage (Exascale twin) and this is cache "
+                        "and boot, with the OS on BOSS-N1."
+                    ),
+                )
             ),
         ),
         ServerRegion(
             id="fan-bank-a", kind="cooling", label="Fan wall A",
             x=9, y=0, w=10, h=27,
             description=(
-                "Half of the fan wall: high-static-pressure counter-rotating "
-                "fans that pull air through the front bay and drive it over "
-                "the HGX baseboard's heatsinks. This is the machine's answer "
-                "to the question the XE9712 answers with building water — "
-                "eight ~700 W GPUs held at temperature by airflow alone, at "
-                "the cost of a 6U chassis, serious acoustics, and a hot "
-                "aisle that can swallow on the order of 11 kW per box "
-                "(illustrative)."
+                L(
+                    standard=(
+                        "Half of the fan wall: high-static-pressure counter-rotating "
+                        "fans that pull air through the front bay and drive it over "
+                        "the HGX baseboard's heatsinks. This is the machine's answer "
+                        "to the question the XE9712 answers with building water — "
+                        "eight ~700 W GPUs held at temperature by airflow alone, at "
+                        "the cost of a 6U chassis, serious acoustics, and a hot "
+                        "aisle that can swallow on the order of 11 kW per box "
+                        "(illustrative)."
+                    ),
+                    novice=(
+                        "This is one half of a wall of fans across the middle of the "
+                        "server. They are powerful fans built to push air hard through "
+                        "a crowded space. They pull air in through the drive bay at the "
+                        "front and drive it over the metal fins on the GPU board. "
+                        "Another server in this repo, the XE9712, keeps its GPUs cool "
+                        "with water piped in from the building. This machine does the "
+                        "same job with moving air alone, holding eight GPUs of about "
+                        "700 watts each at a safe temperature. That choice has costs. "
+                        "The case has to be six rack units tall. The fans are very "
+                        "loud. And the aisle behind the server has to take away "
+                        "something like 11 kilowatts of hot air from each box, an "
+                        "illustrative figure."
+                    ),
+                    expert=(
+                        "Half the fan wall: high-static-pressure counter-rotating fans "
+                        "pulling through the front bay and over the HGX heatsinks. Air "
+                        "alone holds eight ~700 W GPUs, at the cost of 6U, acoustics "
+                        "and on the order of 11 kW per box into the hot aisle "
+                        "(illustrative). The XE9712 answers the same question with "
+                        "facility water."
+                    ),
+                )
             ),
         ),
         ServerRegion(
             id="fan-bank-b", kind="cooling", label="Fan wall B",
             x=9, y=29, w=10, h=27,
             description=(
-                "The other half of the fan wall. The banks are redundant: "
-                "lose a fan and the rest spin harder while iDRAC flags the "
-                "swap. Watch these regions during playback — they light the "
-                "moment the GPUs first draw power and never go dark again, "
-                "because in an air-cooled server cooling is not a phase of "
-                "bring-up, it is a condition of staying up."
+                L(
+                    standard=(
+                        "The other half of the fan wall. The banks are redundant: "
+                        "lose a fan and the rest spin harder while iDRAC flags the "
+                        "swap. Watch these regions during playback — they light the "
+                        "moment the GPUs first draw power and never go dark again, "
+                        "because in an air-cooled server cooling is not a phase of "
+                        "bring-up, it is a condition of staying up."
+                    ),
+                    novice=(
+                        "This is the other half of the wall of fans. The two halves "
+                        "back each other up. If one fan fails, the rest spin faster to "
+                        "make up for it, and the server's management controller, the "
+                        "iDRAC, raises a flag so that someone replaces the failed fan. "
+                        "Watch these two regions during the playback. They light up at "
+                        "the moment the GPUs first draw power, and they never go dark "
+                        "again. In a server cooled by air, cooling is not a stage of "
+                        "starting up that gets finished. It is something that must keep "
+                        "happening for as long as the server stays on."
+                    ),
+                    expert=(
+                        "Second fan bank, redundant with the first: on a fan loss the "
+                        "rest speed up and iDRAC flags the swap. Lit from first GPU "
+                        "power and never dark again; in an air-cooled box cooling is a "
+                        "condition of staying up, not a bring-up phase."
+                    ),
+                )
             ),
         ),
         *[_gpu(i) for i in range(1, 9)],
@@ -208,57 +343,153 @@ ANATOMY = ServerAnatomy(
             id="nvswitch", photo=PHOTO_HGX_B200_BOARD, kind="nvswitch", label="NVSwitch",
             x=60, y=1, w=6, h=54,
             description=(
-                "The NVSwitch complex on the HGX baseboard — the switch "
-                "silicon that cross-connects all eight GPUs so any one can "
-                "read or write any other's HBM at 900 GB/s on H100 and H200 "
-                "boards (1.8 TB/s on Blackwell). It is the same "
-                "architectural part the XE9712 rack twin fills nine switch "
-                "trays with; here it is a strip of chips on one board, which "
-                "is why this server's fuse takes seconds, not minutes of "
-                "cable training — and why the domain it makes can never grow "
-                "past the board's edge."
+                L(
+                    standard=(
+                        "The NVSwitch complex on the HGX baseboard — the switch "
+                        "silicon that cross-connects all eight GPUs so any one can "
+                        "read or write any other's HBM at 900 GB/s on H100 and H200 "
+                        "boards (1.8 TB/s on Blackwell). It is the same "
+                        "architectural part the XE9712 rack twin fills nine switch "
+                        "trays with; here it is a strip of chips on one board, which "
+                        "is why this server's fuse takes seconds, not minutes of "
+                        "cable training — and why the domain it makes can never grow "
+                        "past the board's edge."
+                    ),
+                    novice=(
+                        "These are the NVSwitch chips on the GPU board. They are "
+                        "switches, and their one job is to connect all eight GPUs to "
+                        "each other. With them in place, any GPU can read from or write "
+                        "to the memory of any other GPU directly, at 900 gigabytes per "
+                        "second on H100 and H200 boards and 1.8 terabytes per second on "
+                        "the newer Blackwell boards. The XE9712 rack in this repo uses "
+                        "the same kind of part, but there it fills nine separate switch "
+                        "trays joined by cables. Here it is a row of chips on a single "
+                        "board. That is why joining the GPUs together takes this server "
+                        "seconds, where the rack needs minutes to test its cables. It "
+                        "is also why the group of GPUs it creates can never grow past "
+                        "the edge of the board."
+                    ),
+                    expert=(
+                        "NVSwitch silicon on the HGX baseboard: any-to-any GPU access "
+                        "to HBM at 900 GB/s on H100 and H200, 1.8 TB/s on Blackwell. "
+                        "The XE9712 fills nine switch trays with the same part; here it "
+                        "is a strip on one board, so the fuse takes seconds with no "
+                        "cable training, and the domain cannot grow past the board."
+                    ),
+                )
             ),
         ),
         ServerRegion(
             id="host-cpus", kind="compute", label="2× Xeon + 32 DIMM",
             x=68, y=1, w=14, h=34,
             description=(
-                "The x86 host: two 4th- or 5th-generation Intel Xeon Scalable "
-                "processors and 32 DDR5 DIMM slots (up to 4 TB). "
-                "In this machine the host is the feeder, not the star — it "
-                "boots the OS, stages training data from storage into GPU "
-                "memory, and launches kernels; the mathematics happens on "
-                "the other side of the chassis. Its PCIe Gen5 lanes fan out "
-                "to the GPUs, the NICs, and the NVMe bay, and everything "
-                "the accelerators consume passes through here first."
+                L(
+                    standard=(
+                        "The x86 host: two 4th- or 5th-generation Intel Xeon Scalable "
+                        "processors and 32 DDR5 DIMM slots (up to 4 TB). "
+                        "In this machine the host is the feeder, not the star — it "
+                        "boots the OS, stages training data from storage into GPU "
+                        "memory, and launches kernels; the mathematics happens on "
+                        "the other side of the chassis. Its PCIe Gen5 lanes fan out "
+                        "to the GPUs, the NICs, and the NVMe bay, and everything "
+                        "the accelerators consume passes through here first."
+                    ),
+                    novice=(
+                        "This is the ordinary computer inside the server, called the "
+                        "host. It has two Intel Xeon Scalable processors, of the 4th or "
+                        "5th generation, and 32 slots for DDR5 memory modules, holding "
+                        "up to 4 terabytes. In this machine the host is the helper and "
+                        "not the star. It starts the operating system, moves training "
+                        "data from storage into the GPUs' memory, and starts each piece "
+                        "of GPU work. The actual mathematics happens on the other side "
+                        "of the case. The host's fast internal connections, called PCIe "
+                        "Gen5 lanes, spread out to the GPUs, the network cards and the "
+                        "drive bay. Everything the GPUs use passes through the host "
+                        "first."
+                    ),
+                    expert=(
+                        "Host: two 4th or 5th generation Xeon Scalable, 32 DDR5 DIMM "
+                        "slots (up to 4 TB). The feeder: boots the OS, stages data into "
+                        "GPU memory, launches kernels. PCIe Gen5 fans out to GPUs, NICs "
+                        "and the NVMe bay."
+                    ),
+                )
             ),
         ),
         ServerRegion(
             id="idrac", kind="management", label="iDRAC",
             x=68, y=37, w=14, h=8,
             description=(
-                "The iDRAC9 — the server's BMC (baseboard management "
-                "controller), a small always-on computer with its own "
-                "network port; this repo has a whole twin about it. It "
-                "wakes on standby power before anything else, sequences the "
-                "power-on you can play on the first tab, watches every "
-                "temperature in the box, and is the fleet's handle on this "
-                "server: at the scale of a 100,000-GPU cluster nobody walks "
-                "to a machine, so roughly 12,500 management controllers "
-                "are how the operators see roughly 12,500 boxes."
+                L(
+                    standard=(
+                        "The iDRAC9 — the server's BMC (baseboard management "
+                        "controller), a small always-on computer with its own "
+                        "network port; this repo has a whole twin about it. It "
+                        "wakes on standby power before anything else, sequences the "
+                        "power-on you can play on the first tab, watches every "
+                        "temperature in the box, and is the fleet's handle on this "
+                        "server: at the scale of a 100,000-GPU cluster nobody walks "
+                        "to a machine, so roughly 12,500 management controllers "
+                        "are how the operators see roughly 12,500 boxes."
+                    ),
+                    novice=(
+                        "This is the iDRAC9, a small second computer inside the server "
+                        "that is always switched on and has its own network socket. The "
+                        "general name for such a part is a BMC, a baseboard management "
+                        "controller, and this repo has a whole twin about it. It wakes "
+                        "up on a trickle of standby power before anything else in the "
+                        "server does. It then switches on the rest of the machine in "
+                        "the right order, which is the sequence you can play on the "
+                        "first tab. It watches every temperature in the box. It is also "
+                        "how the people who run a large cluster reach this server at "
+                        "all. In a cluster of 100,000 GPUs nobody walks over to a "
+                        "machine. About 12,500 of these controllers are how the "
+                        "operators see about 12,500 servers."
+                    ),
+                    expert=(
+                        "iDRAC9 BMC with its own port. Up first on standby power, "
+                        "sequences the power-on, monitors thermals, and is the fleet's "
+                        "handle on the box: about 12,500 controllers for about 12,500 "
+                        "servers at 100,000-GPU scale."
+                    ),
+                )
             ),
         ),
         ServerRegion(
             id="psu-bank", kind="power", label="6× PSU",
             x=68, y=47, w=14, h=8,
             description=(
-                "The power supply bank: six hot-swappable 2,800 W Titanium "
-                "supplies where an ordinary server carries two, feeding on "
-                "the order of 11 kW at full load (illustrative). The count buys redundancy as well as "
-                "capacity — supplies can fail or be swapped with the box "
-                "under load. One 6U server drawing what a whole rack of "
-                "ordinary servers draws is the arithmetic behind every "
-                "AI-datacenter power story."
+                L(
+                    standard=(
+                        "The power supply bank: six hot-swappable 2,800 W Titanium "
+                        "supplies where an ordinary server carries two, feeding on "
+                        "the order of 11 kW at full load (illustrative). The count buys redundancy as well as "
+                        "capacity — supplies can fail or be swapped with the box "
+                        "under load. One 6U server drawing what a whole rack of "
+                        "ordinary servers draws is the arithmetic behind every "
+                        "AI-datacenter power story."
+                    ),
+                    novice=(
+                        "This is the row of power supplies, the parts that turn "
+                        "electricity from the building into the kind the server uses. "
+                        "An ordinary server has two. This one has six, each rated at "
+                        "2,800 watts and at Titanium, the top efficiency grade. "
+                        "Together they feed something like 11 kilowatts when the server "
+                        "is working flat out, an illustrative figure. Having six gives "
+                        "spare capacity as well as enough power, so a supply can fail, "
+                        "or be pulled out and replaced, while the server is busy. One "
+                        "server six rack units tall uses about as much electricity as a "
+                        "whole rack of ordinary servers. That piece of arithmetic sits "
+                        "behind every news story about how much power AI data centers "
+                        "need."
+                    ),
+                    expert=(
+                        "Six hot-swap 2,800 W Titanium supplies against the usual two, "
+                        "feeding on the order of 11 kW at full load (illustrative). "
+                        "Capacity plus redundancy under load. One 6U box draws what a "
+                        "rack of ordinary servers draws."
+                    ),
+                )
             ),
         ),
         *[_nic(i) for i in range(1, 9)],

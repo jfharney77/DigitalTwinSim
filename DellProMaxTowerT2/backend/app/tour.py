@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -284,6 +286,97 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
             layer_reveal=_CONSUMERS,
             trace_cursor=6,
             duration_ms=28_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The graphics card is still climbing towards its maximum of 600 "
+                        "watts. The processor is already holding 250 watts, and the "
+                        "twin allows 90 watts for everything else. The power supply can "
+                        "deliver 1,500 watts. When the card reaches its maximum, how "
+                        "much of the supply's power do you think will be left over?"
+                    ),
+                    standard=(
+                        "The card is ramping to its 600 W maximum beside a processor "
+                        "holding 250 W, with 90 W allowed for the rest. On the 1,500 W "
+                        "supply, how much headroom is left at the peak?"
+                    ),
+                    expert=(
+                        "Peak: 600 W card, 250 W CPU, 90 W rest on 1,500 W. Headroom?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "About 900 watts. Only the graphics card's 600 watts counts "
+                            "against the supply, because the processor is fed by the "
+                            "motherboard"
+                        ),
+                        standard=(
+                            "900 W: only the card's 600 W counts against the supply's "
+                            "rating"
+                        ),
+                        expert=(
+                            "900 W; card only"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "About 685 watts. Once the card is working flat out, the "
+                            "processor drops back from 250 watts to its normal 125"
+                        ),
+                        standard=(
+                            "685 W: the processor falls back to its 125 W base power once "
+                            "its turbo window ends"
+                        ),
+                        expert=(
+                            "685 W; CPU back at 125 W PBP"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "560 watts. The processor, the card and everything else all "
+                            "draw on the same supply at the same time, and they add up to "
+                            "940 watts"
+                        ),
+                        standard=(
+                            "560 W: processor, card and the rest are one sum of 940 W "
+                            "against one rating"
+                        ),
+                        expert=(
+                            "560 W; one 940 W sum"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Both big parts are at their limits together: 250 watts of "
+                        "processor, 600 watts of graphics card and an illustrative 90 "
+                        "watts for the rest make 940 watts. Against a supply that can "
+                        "deliver 1,500 watts, that leaves 560 watts spare and nothing "
+                        "over the limit. The processor does not drop back, because Dell "
+                        "says this tower lets it hold 250 watts for as long as it "
+                        "likes. Every part draws on the one supply, so it is a single "
+                        "sum. The same sum is 580 watts over the 360 W supply, 440 over "
+                        "the 500 W and 190 over the 750 W."
+                    ),
+                    standard=(
+                        "Both at their limits together: 250 W of processor, 600 W of "
+                        "card and an illustrative 90 W for the rest make 940 W of DC "
+                        "load. Against a 1,500 W rating that is 560 W of headroom and "
+                        "zero watts over budget. The processor holds 250 W because Dell "
+                        "gives this tower unlimited turbo duration. The same sum is 580 "
+                        "W over the 360 W supply, 440 W over the 500 W and 190 W over "
+                        "the 750 W."
+                    ),
+                    expert=(
+                        "250 + 600 + 90 = 940 W against 1,500 W: 560 W headroom, zero "
+                        "over. Turbo is unlimited, so 250 W holds. Same sum: 580, 440 "
+                        "and 190 W over the 360, 500 and 750 W supplies."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

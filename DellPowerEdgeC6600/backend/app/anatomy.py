@@ -23,6 +23,8 @@ identical.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import ChassisAnatomy, ChassisRegion, Photo, SourceLink, Stat
 
@@ -47,68 +49,221 @@ PLANT_Y = LANE_Y[1]
 PLANT_H = LANE_Y[4] + LANE_H - LANE_Y[1]
 
 _DRIVES_DESC = (
-    "The front drive bays wired to this sled. The bays are part of the "
-    "enclosure, but they are not a pool: each bay is cabled through the "
-    "backplane to exactly one sled. Dell offers the C6600 with up to sixteen "
-    "2.5-inch bays (SAS/SATA, NVMe, or a universal backplane that takes "
-    "either), with up to eight E3.S NVMe bays (E3.S is a newer, slimmer "
-    "solid-state drive shape), or with no bays at all. The map draws the "
-    "sixteen-bay enclosure, four bays per sled. A sled cannot see its "
-    "neighbour's drives, and pulling a sled takes its four bays offline and "
-    "no others."
+    L(
+        standard=(
+            "The front drive bays wired to this sled. The bays are part of the "
+            "enclosure, but they are not a pool: each bay is cabled through the "
+            "backplane to exactly one sled. Dell offers the C6600 with up to sixteen "
+            "2.5-inch bays (SAS/SATA, NVMe, or a universal backplane that takes "
+            "either), with up to eight E3.S NVMe bays (E3.S is a newer, slimmer "
+            "solid-state drive shape), or with no bays at all. The map draws the "
+            "sixteen-bay enclosure, four bays per sled. A sled cannot see its "
+            "neighbour's drives, and pulling a sled takes its four bays offline and "
+            "no others."
+        ),
+        novice=(
+            "These are the slots at the front of the box where this one "
+            "server's drives go. A sled is one of the four separate servers "
+            "that slide into the box, and the box itself is called the "
+            "enclosure. The drive slots, called bays, are built into the "
+            "enclosure, but the four servers do not share them. Each bay is "
+            "wired through a board called the backplane to exactly one "
+            "sled. Dell sells the C6600 three ways: with up to sixteen bays "
+            "for 2.5-inch drives, with up to eight bays for E3.S drives, "
+            "which are a newer and slimmer kind of solid-state drive, or "
+            "with no bays at all. The map draws the sixteen-bay version, "
+            "which gives each sled four bays. A sled cannot see the drives "
+            "that belong to the sled next to it. Pulling a sled out takes "
+            "its own four bays offline and nobody else's."
+        ),
+        expert=(
+            "Front bays hard-cabled through the backplane to this sled; not "
+            "pooled. Options: up to 16 x 2.5-inch (SAS/SATA, NVMe or "
+            "universal), up to 8 x E3.S NVMe, or none. Drawn: 16 bays, four "
+            "per sled. Pulling a sled drops its four bays only."
+        ),
+    )
 )
 
 _CPU_DESC = (
-    "This sled's processor and memory. The map draws the C6615: one AMD EPYC "
-    "8004 processor (up to 64 cores) and six DDR5 memory slots, 576 GB at "
-    "most by the configuration StorageReview tested. The Intel sled, the "
-    "C6620, carries two Xeon Scalable processors (4th or 5th generation) and "
-    "sixteen DDR5 slots in the same lane. Either way the processor, the "
-    "memory and the boot drives (BOSS-N1, a pair of mirrored M.2 sticks on "
-    "the sled) belong to this sled alone. Nothing here is visible to the "
-    "other three."
+    L(
+        standard=(
+            "This sled's processor and memory. The map draws the C6615: one AMD EPYC "
+            "8004 processor (up to 64 cores) and six DDR5 memory slots, 576 GB at "
+            "most by the configuration StorageReview tested. The Intel sled, the "
+            "C6620, carries two Xeon Scalable processors (4th or 5th generation) and "
+            "sixteen DDR5 slots in the same lane. Either way the processor, the "
+            "memory and the boot drives (BOSS-N1, a pair of mirrored M.2 sticks on "
+            "the sled) belong to this sled alone. Nothing here is visible to the "
+            "other three."
+        ),
+        novice=(
+            "This is the brain and the working memory of one sled, one of "
+            "the four separate servers in the box. The map draws the sled "
+            "model called the C6615. It has one AMD EPYC 8004 processor "
+            "with up to 64 cores, which are the units that do the "
+            "computing, and six slots for DDR5 memory modules. The most "
+            "memory it holds is 576 GB, going by the configuration the "
+            "review site StorageReview tested. Dell also makes an Intel "
+            "sled, the C6620, with two Xeon Scalable processors and sixteen "
+            "memory slots in the same space. In both, the processor, the "
+            "memory and the drives the server starts up from all belong to "
+            "this one sled. Those start-up drives are a pair of small M.2 "
+            "sticks holding identical copies, on a card Dell calls BOSS-N1. "
+            "The other three sleds cannot see or use any of it."
+        ),
+        expert=(
+            "Per-sled CPU and memory. Drawn: C6615, one EPYC 8004 (up to 64 "
+            "cores), six DDR5 slots, 576 GB maximum as tested by "
+            "StorageReview. C6620: two 4th or 5th generation Xeon Scalable, "
+            "sixteen DDR5 slots. BOSS-N1 mirrored M.2 boot on the sled. "
+            "Nothing shared with the other three."
+        ),
+    )
 )
 
 _IDRAC_DESC = (
-    "This sled's own iDRAC9 (integrated Dell Remote Access Controller): the "
-    "BMC, or baseboard management controller, a small always-on computer "
-    "that supervises one server. Each sled has one, with its own network "
-    "port at the rear, its own address, its own logs and its own power "
-    "button. There is no chassis-level console to log into; StorageReview "
-    "puts it plainly: the chassis has no dedicated management. Four sleds "
-    "mean four iDRACs, and each keeps its own clock."
+    L(
+        standard=(
+            (
+                "This sled's own iDRAC9 (integrated Dell Remote Access "
+                "Controller): the BMC, or baseboard management controller, "
+                + term("BMC", "a small always-on computer that supervises one server")
+                + ". Each sled has one, with its own network port at the rear, "
+                "its own address, its own logs and its own power button. There "
+                "is no chassis-level console to log into; StorageReview puts it "
+                "plainly: the chassis has no dedicated management. Four sleds "
+                "mean four iDRACs, and each keeps its own clock."
+            )
+        ),
+        novice=(
+            "Every sled has a small second computer on board called the "
+            "iDRAC9, short for integrated Dell Remote Access Controller. "
+            "The general name for such a part is a BMC, or baseboard "
+            "management controller. It is always switched on, even when the "
+            "server itself is off, and its job is to watch over that one "
+            "server and let an administrator control it from far away. Each "
+            "sled has its own, with its own network socket at the back, its "
+            "own network address, its own record of events and its own "
+            "power button. The box as a whole has no control panel that "
+            "someone could log into. The review site StorageReview says so "
+            "plainly: the chassis has no dedicated management. So four "
+            "sleds mean four iDRACs, and each one even keeps its own clock."
+        ),
+        expert=(
+            "Per-sled iDRAC9 BMC with its own rear port, address, logs and "
+            "power control. No chassis-level management (StorageReview). "
+            "Four sleds, four iDRACs, four clocks."
+        ),
+    )
 )
 
 _NIC_DESC = (
-    "This sled's own network ports at the rear: an embedded 1 GbE port, an "
-    "OCP 3.0 slot (OCP is the Open Compute Project's standard card shape "
-    "for network adapters) and up to two low-profile PCIe slots. The "
-    "enclosure has no switch and no shared uplink. Each sled is cabled to "
-    "the rack's network as if it were a separate 1U server, so a sled with "
-    "its cables pulled leaves the other three connected."
+    L(
+        standard=(
+            "This sled's own network ports at the rear: an embedded 1 GbE port, an "
+            "OCP 3.0 slot (OCP is the Open Compute Project's standard card shape "
+            "for network adapters) and up to two low-profile PCIe slots. The "
+            "enclosure has no switch and no shared uplink. Each sled is cabled to "
+            "the rack's network as if it were a separate 1U server, so a sled with "
+            "its cables pulled leaves the other three connected."
+        ),
+        novice=(
+            "These are the network sockets at the back of this one sled. "
+            "There is a built-in port that runs at 1 gigabit per second. "
+            "There is a slot for a network card in a standard shape called "
+            "OCP 3.0, set by the Open Compute Project, an industry group. "
+            "And there are up to two more slots for low-profile expansion "
+            "cards (PCIe). The box has no network switch inside it and no "
+            "network connection that the sleds share. Each sled is cabled "
+            "to the rack's network exactly as if it were a separate "
+            "one-unit server sitting on its own shelf. So if one sled has "
+            "its cables pulled out, the other three stay connected."
+        ),
+        expert=(
+            "Per-sled rear networking: embedded 1 GbE, OCP 3.0 slot, up to "
+            "two low-profile PCIe slots. No enclosure switch or shared "
+            "uplink; each sled cables to the rack like a standalone 1U "
+            "server."
+        ),
+    )
 )
 
 _FAN_DESC = (
-    "One of the four hot-swap fans in the enclosure's fan cages, between "
-    "the drive bays and the sleds. The sleds have no fans of their own for "
-    "their processors: all four breathe the air these fans move. That makes "
-    "cooling one of the two things the sleds really do share, and it has a "
-    "consequence the trace shows honestly. Fan speed follows the hottest "
-    "sled, so a busy neighbour costs the others fan power and noise, though "
-    "never compute. How the enclosure arbitrates the four sleds' cooling "
-    "requests is not published in the guide; taking the highest is this "
-    "twin's reading. An empty sled slot must be fitted with a blank, by "
-    "Dell's guide, or the air takes the easy path through the hole."
+    L(
+        standard=(
+            "One of the four hot-swap fans in the enclosure's fan cages, between "
+            "the drive bays and the sleds. The sleds have no fans of their own for "
+            "their processors: all four breathe the air these fans move. That makes "
+            "cooling one of the two things the sleds really do share, and it has a "
+            "consequence the trace shows honestly. Fan speed follows the hottest "
+            "sled, so a busy neighbour costs the others fan power and noise, though "
+            "never compute. How the enclosure arbitrates the four sleds' cooling "
+            "requests is not published in the guide; taking the highest is this "
+            "twin's reading. An empty sled slot must be fitted with a blank, by "
+            "Dell's guide, or the air takes the easy path through the hole."
+        ),
+        novice=(
+            "This is one of four fans that sit inside the box, between the "
+            "drive bays at the front and the sleds at the back. Hot-swap "
+            "means a fan can be replaced while everything keeps running. "
+            "The sleds have no fans of their own to cool their processors. "
+            "All four breathe the air that these fans push through. That "
+            "makes cooling one of only two things the sleds truly share, "
+            "and it has a result that the playback shows honestly. The fans "
+            "speed up to suit whichever sled is hottest. So a hard-working "
+            "neighbour costs the other three some extra fan power and "
+            "noise, but it never takes any of their computing away. Dell's "
+            "guide does not say how the box weighs the four sleds' requests "
+            "for cooling. Taking the highest request is this twin's own "
+            "reading. Dell's guide does say that an empty sled slot must be "
+            "closed off with a blank panel. Otherwise the air takes the "
+            "easy route through the hole and misses the sleds that need it."
+        ),
+        expert=(
+            "One of four shared hot-swap fans between the bays and the "
+            "sleds; sleds have no CPU fans. One of the two shared "
+            "resources. Fan speed follows the hottest sled (this twin's "
+            "reading; arbitration unpublished), costing neighbours fan "
+            "power and noise, never compute. Empty sled slots require "
+            "blanks."
+        ),
+    )
 )
 
 _PSU_DESC = (
-    "One of the two hot-swap power supplies at the rear, between the sled "
-    "stacks. Dell lists them from 1,800 W to 3,200 W, and the pair is "
-    "redundant when the enclosure's draw fits within one. They feed all "
-    "four sleds through the power distribution board. This is the other "
-    "thing the sleds share. Dell's guide tells buyers to size the supplies "
-    "with its planning tool before ordering, because four well-specified "
-    "sleds can ask for more than one supply can give."
+    L(
+        standard=(
+            "One of the two hot-swap power supplies at the rear, between the sled "
+            "stacks. Dell lists them from 1,800 W to 3,200 W, and the pair is "
+            "redundant when the enclosure's draw fits within one. They feed all "
+            "four sleds through the power distribution board. This is the other "
+            "thing the sleds share. Dell's guide tells buyers to size the supplies "
+            "with its planning tool before ordering, because four well-specified "
+            "sleds can ask for more than one supply can give."
+        ),
+        novice=(
+            "This is one of two power supplies at the back of the box, "
+            "between the two stacks of sleds. A power supply turns "
+            "electricity from the wall into the kind the servers use, and "
+            "hot-swap means one can be replaced while everything keeps "
+            "running. Dell lists sizes from 1,800 watts to 3,200 watts. The "
+            "pair is redundant, meaning one is a true spare, only when "
+            "everything in the box together draws no more than a single "
+            "supply can give. The two supplies feed all four sleds through "
+            "a board called the power distribution board. Along with "
+            "cooling, this is the other thing the sleds share. Dell's guide "
+            "tells buyers to work out the right size with its planning tool "
+            "before ordering, because four well-equipped sleds can ask for "
+            "more power than one supply can deliver."
+        ),
+        expert=(
+            "One of two rear hot-swap PSUs, 1,800 W to 3,200 W, feeding all "
+            "four sleds through the PDB. Redundant only while enclosure "
+            "draw fits within one. The other shared resource. Size with "
+            "Dell's planning tool before ordering."
+        ),
+    )
 )
 
 
@@ -241,28 +396,72 @@ ANATOMY = ChassisAnatomy(
             id="power-dist", kind="distribution", label="Midplanes + PDB",
             x=37.5, y=PLANT_Y, w=3.0, h=PLANT_H,
             description=(
-                "The power distribution board (PDB) and the left and right "
-                "midplanes: the boards every sled plugs into when it slides "
-                "home. They carry power from the two supplies to the "
-                "four sleds, and the signals that let each sled report its "
-                "cooling needs and reach its front drive bays. They carry "
-                "no network and no storage traffic between sleds, because "
-                "there is none to carry. The map draws them as one strip."
+                L(
+                    standard=(
+                        "The power distribution board (PDB) and the left and right "
+                        "midplanes: the boards every sled plugs into when it slides "
+                        "home. They carry power from the two supplies to the "
+                        "four sleds, and the signals that let each sled report its "
+                        "cooling needs and reach its front drive bays. They carry "
+                        "no network and no storage traffic between sleds, because "
+                        "there is none to carry. The map draws them as one strip."
+                    ),
+                    novice=(
+                        "These are the boards that every sled plugs into when it is "
+                        "pushed all the way into the box. One is the power distribution "
+                        "board, or PDB. The other two are called the left and right "
+                        "midplanes. Together they carry electricity from the two power "
+                        "supplies to the four sleds. They also carry two kinds of "
+                        "signal: one that lets each sled say how much cooling it needs, "
+                        "and one that connects each sled to its own drive bays at the "
+                        "front. They carry no network traffic and no storage traffic "
+                        "from one sled to another, because the sleds do not exchange "
+                        "any. The map draws all three boards as a single strip."
+                    ),
+                    expert=(
+                        "PDB plus left and right midplanes, drawn as one strip. Carry "
+                        "supply power to the sleds, cooling requests, and each sled's "
+                        "path to its front bays. No inter-sled network or storage "
+                        "traffic exists to carry."
+                    ),
+                )
             ),
         ),
         ChassisRegion(
             id="cm-board", kind="chassis", label="CM board",
             x=16, y=2, w=12, h=6,
             description=(
-                "The chassis management board (Dell's guide calls it the CM "
-                "board). It is the enclosure's one piece of shared logic, "
-                "and it is drawn small on purpose. Dell's guide lists the "
-                "board without publishing what it does in detail; this "
-                "twin's reading is that it runs the fans and watches the "
-                "power supplies on behalf of the four sleds. It is not a "
-                "management console: it has no login, and no sled is "
-                "powered on, configured or monitored through it. Each sled's "
-                "iDRAC does that for its own sled."
+                L(
+                    standard=(
+                        "The chassis management board (Dell's guide calls it the CM "
+                        "board). It is the enclosure's one piece of shared logic, "
+                        "and it is drawn small on purpose. Dell's guide lists the "
+                        "board without publishing what it does in detail; this "
+                        "twin's reading is that it runs the fans and watches the "
+                        "power supplies on behalf of the four sleds. It is not a "
+                        "management console: it has no login, and no sled is "
+                        "powered on, configured or monitored through it. Each sled's "
+                        "iDRAC does that for its own sled."
+                    ),
+                    novice=(
+                        "This is the chassis management board, which Dell's guide calls "
+                        "the CM board. It is the only piece of shared electronics that "
+                        "makes decisions for the whole box, and the map draws it small "
+                        "on purpose. Dell's guide lists the board but does not publish "
+                        "the details of what it does. This twin's reading is that it "
+                        "runs the fans and keeps watch on the power supplies on behalf "
+                        "of the four sleds. It is not a control panel. Nobody can log "
+                        "into it, and no sled is switched on, set up or monitored "
+                        "through it. Each sled's own iDRAC, its small always-on "
+                        "management computer, does that for its own sled."
+                    ),
+                    expert=(
+                        "The CM board: the enclosure's only shared logic. Function "
+                        "unpublished in detail; this twin's reading is fan control and "
+                        "PSU monitoring for the four sleds. No login, no sled "
+                        "management; that is each sled's iDRAC."
+                    ),
+                )
             ),
         ),
     ],

@@ -25,6 +25,8 @@ model, so ``PlatformAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -259,6 +261,105 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
             layer_reveal=_BENEATH,
             trace_cursor=4,
             duration_ms=22_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The stolen account is called Finance B. Another "
+                        "person, Finance A, belongs to the same groups "
+                        "and uses the same shared folders. In a moment "
+                        "the software will act against the attack. What "
+                        "do you think happens to Finance A?"
+                    ),
+                    standard=(
+                        "Finance A is in the same groups as the stolen "
+                        "account and works on the same shares. When the "
+                        "lockout lands, what happens to Finance A?"
+                    ),
+                    expert=(
+                        "Finance A shares Finance B's groups and shares. "
+                        "Effect of the lockout on Finance A?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Finance A is locked out as well, because the "
+                            "software shuts the two shared folders that "
+                            "the attacker was using"
+                        ),
+                        standard=(
+                            "Finance A is locked out too, because the "
+                            "lock is placed on the two shares the "
+                            "attacker reached"
+                        ),
+                        expert=(
+                            "Denied too; the lock is per share"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Finance A can still open files but cannot "
+                            "save any changes until the attack has been "
+                            "cleaned up"
+                        ),
+                        standard=(
+                            "Finance A is held read-only on those shares "
+                            "until the event is closed"
+                        ),
+                        expert=(
+                            "Read-only until the event closes"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Nothing happens to Finance A, who carries on "
+                            "working. Only the Finance B account is "
+                            "refused, because the lock is put on the "
+                            "account and not on the folders"
+                        ),
+                        standard=(
+                            "Nothing: Finance A keeps working, because "
+                            "only the Finance B identity is denied and "
+                            "the shares keep serving"
+                        ),
+                        expert=(
+                            "Unaffected; the deny is on the Finance B "
+                            "identity only"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "One account is refused and nothing else changes. "
+                        "The software refuses Finance B on the shared "
+                        "folders its groups can reach. Finance A is in "
+                        "the same groups, on the same folders, and is "
+                        "still working, because the lock is on the "
+                        "account. Every shared folder and the whole "
+                        "storage system keep serving. The count of other "
+                        "people interrupted is 0. The price is the files "
+                        "scrambled before the lock arrived."
+                    ),
+                    standard=(
+                        "At critical severity the detector denies Finance "
+                        "B on the shares its groups reach. Finance A is "
+                        "in the same groups, on the same shares, and is "
+                        "still lit: the lock is on the identity. Every "
+                        "share and the cluster keep serving. "
+                        "unaffectedUsersInterrupted is 0, computed from "
+                        "the denied list. The cost is the files encrypted "
+                        "before the deny."
+                    ),
+                    expert=(
+                        "Critical: Finance B denied on its reachable "
+                        "shares; Finance A, same groups, still lit. "
+                        "Shares and cluster serving. "
+                        "unaffectedUsersInterrupted 0."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

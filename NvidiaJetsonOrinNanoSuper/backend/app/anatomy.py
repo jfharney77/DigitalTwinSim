@@ -22,6 +22,8 @@ region that does, because it is one pool; no mode makes it bigger.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, KitAnatomy, KitRegion, SourceLink, Stat
 
@@ -152,82 +154,225 @@ ANATOMY = KitAnatomy(
             id="jetpack", kind="os", label="JetPack 6.2", zone="software",
             x=3, y=4, w=24, h=8,
             description=(
-                "NVIDIA's system software for Jetson: a Linux image (Jetson "
-                "Linux), drivers, and libraries such as CUDA and TensorRT. "
-                "The Super power-mode table reached the developer kit in "
-                "JetPack 6.1 (revision 1) on the day of the announcement, "
-                "December 17, 2024, with its top mode named MAXN. JetPack "
-                "6.2, released in January 2025, took it to production "
-                "modules and is the release this twin's table is read from. "
-                "The table is the same in NVIDIA's guides for JetPack 6.2.3 "
-                "and for Jetson Linux 39.2.2 (the JetPack 7.2 line, "
-                "November 2026). The new rows exist only with the Super "
-                "flashing configuration. NVIDIA says owners of an existing "
-                "Jetson Orin Nano Developer Kit get the gain by upgrading "
-                "the software."
+                L(
+                    standard=(
+                        term("JetPack", "NVIDIA's system software for Jetson: a Linux image (Jetson Linux), drivers, and libraries such as CUDA and TensorRT")
+                        + ". The Super power-mode table reached the developer kit in "
+                        "JetPack 6.1 (revision 1) on the day of the announcement, "
+                        "December 17, 2024, with its top mode named MAXN. JetPack "
+                        "6.2, released in January 2025, took it to production "
+                        "modules and is the release this twin's table is read "
+                        "from. The table is the same in NVIDIA's guides for "
+                        "JetPack 6.2.3 and for Jetson Linux 39.2.2 (the JetPack "
+                        "7.2 line, November 2026). The new rows exist only with "
+                        "the Super flashing configuration. NVIDIA says owners of "
+                        "an existing Jetson Orin Nano Developer Kit get the gain "
+                        "by upgrading the software."
+                    ),
+                    novice=(
+                        "JetPack is NVIDIA's system software for Jetson boards. "
+                        "It contains a version of the Linux operating system "
+                        "called Jetson Linux, the driver software for the "
+                        "hardware, and program libraries for AI work such as CUDA "
+                        "and TensorRT. The new table of power modes came to the "
+                        "developer kit in JetPack 6.1 (revision 1) on December "
+                        "17, 2024, the day of the announcement. In that version "
+                        "the top mode was named MAXN. JetPack 6.2, released in "
+                        "January 2025, brought the table to the modules sold for "
+                        "use in finished products. It is the version this twin's "
+                        "table is read from. NVIDIA's guides for two later "
+                        "versions, JetPack 6.2.3 and Jetson Linux 39.2.2 (part of "
+                        "the JetPack 7.2 line, November 2026), show the same "
+                        "table. The new rows are only there if the software is "
+                        "installed with the Super setup. NVIDIA says anyone who "
+                        "already owns a Jetson Orin Nano Developer Kit gets the "
+                        "improvement by updating the software."
+                    ),
+                    expert=(
+                        "Jetson Linux, drivers, CUDA, TensorRT. The Super table "
+                        "reached the kit in JetPack 6.1 rev. 1 (December 17, "
+                        "2024, top mode named MAXN) and production modules in 6.2 "
+                        "(January 2025), the release this twin reads. Unchanged "
+                        "in the 6.2.3 and 39.2.2 guides. Rows exist only with the "
+                        "Super flashing configuration."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="mode-15w", kind="mode", label="15 W mode", zone="software",
             x=3, y=16, w=24, h=7,
             description=(
-                "Row 0 of the Super table: a 15 W module budget, six cores "
-                "online, CPU capped at 1,497.6 MHz, GPU at 612 MHz, memory "
-                "controller at 2,133 MHz (Jetson Linux Developer Guide). "
-                "Close to the 15 W row the kit shipped with before the "
-                "update (1,510.4 / 624.75 / 2,133 MHz). The trace boots "
-                "into this row."
+                L(
+                    standard=(
+                        "Row 0 of the Super table: a 15 W module budget, six cores "
+                        "online, CPU capped at 1,497.6 MHz, GPU at 612 MHz, memory "
+                        "controller at 2,133 MHz (Jetson Linux Developer Guide). "
+                        "Close to the 15 W row the kit shipped with before the "
+                        "update (1,510.4 / 624.75 / 2,133 MHz). The trace boots "
+                        "into this row."
+                    ),
+                    novice=(
+                        "The first row of the new table of power modes, numbered "
+                        "0. A row sets an allowance of power for the module and a "
+                        "top clock speed for each main part. Here the allowance "
+                        "is 15 watts. All six processor cores are on. The "
+                        "processor is limited to 1,497.6 MHz, the graphics "
+                        "processor to 612 MHz, and the part that controls the "
+                        "memory to 2,133 MHz. These figures come from NVIDIA's "
+                        "Jetson Linux Developer Guide. They are close to the 15 "
+                        "watt row the kit had before the update, which was "
+                        "1,510.4, 624.75 and 2,133 MHz. The sequence in this twin "
+                        "starts in this row."
+                    ),
+                    expert=(
+                        "Row 0: 15 W budget, six cores, CPU 1,497.6 MHz, GPU 612 "
+                        "MHz, memory controller 2,133 MHz (Developer Guide). "
+                        "Close to the pre-update 15 W row (1,510.4 / 624.75 / "
+                        "2,133). The trace boots here."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="mode-25w", kind="mode", label="25 W mode", zone="software",
             x=3, y=25, w=24, h=7,
             description=(
-                "Row 1 of the Super table, and its default: a 25 W module "
-                "budget, six cores online, CPU capped at 1,344 MHz, GPU at "
-                "918 MHz, memory controller at 3,199 MHz. The GPU and "
-                "memory caps go up and the CPU cap comes down; a row "
-                "divides a budget, it does not raise everything. This row "
-                "did not exist in the original table."
+                L(
+                    standard=(
+                        "Row 1 of the Super table, and its default: a 25 W module "
+                        "budget, six cores online, CPU capped at 1,344 MHz, GPU at "
+                        "918 MHz, memory controller at 3,199 MHz. The GPU and "
+                        "memory caps go up and the CPU cap comes down; a row "
+                        "divides a budget, it does not raise everything. This row "
+                        "did not exist in the original table."
+                    ),
+                    novice=(
+                        "The second row of the new table, numbered 1, and the one "
+                        "the board now uses unless told otherwise. The allowance "
+                        "of power for the module is 25 watts. All six processor "
+                        "cores are on. The processor is limited to 1,344 MHz, the "
+                        "graphics processor to 918 MHz, and the part that "
+                        "controls the memory to 3,199 MHz. Notice the direction "
+                        "of each change. The limits for the graphics processor "
+                        "and the memory go up, and the limit for the processor "
+                        "comes down. A row shares out an allowance. It does not "
+                        "raise everything at once. This row was not in the "
+                        "original table."
+                    ),
+                    expert=(
+                        "Row 1, the default: 25 W budget, six cores, CPU 1,344 "
+                        "MHz, GPU 918 MHz, memory controller 3,199 MHz. GPU and "
+                        "memory caps up, CPU cap down: a row divides a budget. "
+                        "Absent from the original table."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="mode-maxn", kind="mode", label="MAXN SUPER", zone="software",
             x=3, y=34, w=24, h=7,
             description=(
-                "Row 2 of the Super table: no power budget, CPU up to "
-                "1,728 MHz, GPU up to 1,020 MHz, memory controller at "
-                "3,199 MHz. NVIDIA calls it uncapped and says the module "
-                "is throttled to a lower frequency if its total power "
-                "exceeds the thermal design budget, so it is not "
-                "guaranteed to be the fastest mode in a warm enclosure. "
-                "Its Developer Guide calls the mode experimental and "
-                "advises against long heavy workloads in it. In NVIDIA's "
-                "file the three caps are written as -1, meaning uncapped; "
-                "the megahertz figures are the chip's maxima. That "
-                "NVIDIA's published Super benchmarks were run in this row "
-                "is this twin's reading; NVIDIA does not name the mode. "
-                "The trace never selects this row, because a ledger "
-                "against a budget needs a budget."
+                L(
+                    standard=(
+                        "Row 2 of the Super table: no power budget, CPU up to "
+                        "1,728 MHz, GPU up to 1,020 MHz, memory controller at "
+                        "3,199 MHz. NVIDIA calls it uncapped and says the module "
+                        "is throttled to a lower frequency if its total power "
+                        "exceeds the thermal design budget, so it is not "
+                        "guaranteed to be the fastest mode in a warm enclosure. "
+                        "Its Developer Guide calls the mode experimental and "
+                        "advises against long heavy workloads in it. In NVIDIA's "
+                        "file the three caps are written as -1, meaning uncapped; "
+                        "the megahertz figures are the chip's maxima. That "
+                        "NVIDIA's published Super benchmarks were run in this row "
+                        "is this twin's reading; NVIDIA does not name the mode. "
+                        "The trace never selects this row, because a ledger "
+                        "against a budget needs a budget."
+                    ),
+                    novice=(
+                        "The third row of the new table, numbered 2. It has no "
+                        "power allowance at all. The processor may run at up to "
+                        "1,728 MHz, the graphics processor at up to 1,020 MHz, "
+                        "and the part that controls the memory at 3,199 MHz. "
+                        "NVIDIA calls this mode uncapped. It also says that if "
+                        "the module's total power goes above what its cooling was "
+                        "designed for, the module is slowed to a lower clock "
+                        "speed. So in a warm case this is not guaranteed to be "
+                        "the fastest mode. NVIDIA's Developer Guide calls it "
+                        "experimental and advises against long, heavy work in it. "
+                        "In NVIDIA's file the three limits are written as -1, "
+                        "which means no limit. The megahertz figures above are "
+                        "simply the most the chip can do. This twin reads "
+                        "NVIDIA's published Super speed tests as having been run "
+                        "in this row. NVIDIA does not name the mode it used. The "
+                        "sequence never chooses this row, because it keeps a "
+                        "count of power against an allowance, and that needs an "
+                        "allowance."
+                    ),
+                    expert=(
+                        "Row 2: no budget; CPU to 1,728 MHz, GPU to 1,020 MHz, "
+                        "memory controller 3,199 MHz. Uncapped, but throttled "
+                        "past the thermal design budget, so not guaranteed "
+                        "fastest; the Developer Guide calls it experimental. Caps "
+                        "are -1 in the file; the MHz figures are chip maxima. "
+                        "That the Super benchmarks ran here is this twin's "
+                        "reading. The trace never selects it."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="nvpmodel", kind="governor", label="nvpmodel", zone="software",
             x=3, y=45, w=24, h=9,
             description=(
-                "The tool that applies a row: sudo nvpmodel -m 1 selects "
-                "the 25 W mode. It writes the caps into the kernel's "
-                "frequency controls; the chosen mode is stored and "
-                "survives a power cycle (NVIDIA). NVIDIA documents that a "
-                "reboot is required when the new row needs a different "
-                "GPU power-gating mask (tpc_pg_mask). In the file NVIDIA "
-                "ships for this module the mask is 240 in the 15 W, 25 W "
-                "and MAXN SUPER rows alike, so by that rule no switch "
-                "among them needs one. Rows live in /etc/nvpmodel.conf, "
-                "and custom rows can be added within the MAXN limits. A "
-                "row in that file holds core switches and clock caps; the "
-                "watt figure is the row's name and the budget NVIDIA's "
-                "table lists for it."
+                L(
+                    standard=(
+                        term("nvpmodel", "The tool that applies a row")
+                        + ": sudo nvpmodel -m 1 selects the 25 W mode. It writes the "
+                        "caps into the kernel's frequency controls; the chosen "
+                        "mode is stored and survives a power cycle (NVIDIA). "
+                        "NVIDIA documents that a reboot is required when the new "
+                        "row needs a different GPU power-gating mask "
+                        "(tpc_pg_mask). In the file NVIDIA ships for this module "
+                        "the mask is 240 in the 15 W, 25 W and MAXN SUPER rows "
+                        "alike, so by that rule no switch among them needs one. "
+                        "Rows live in /etc/nvpmodel.conf, and custom rows can be "
+                        "added within the MAXN limits. A row in that file holds "
+                        "core switches and clock caps; the watt figure is the "
+                        "row's name and the budget NVIDIA's table lists for it."
+                    ),
+                    novice=(
+                        "The tool that puts a row of the table into effect. "
+                        "Typing sudo nvpmodel -m 1 selects the 25 watt mode. The "
+                        "tool writes the row's limits into the parts of the "
+                        "operating system that control clock speeds. NVIDIA says "
+                        "the chosen mode is saved and is still in force after the "
+                        "power has been off. Does changing mode need a restart? "
+                        "NVIDIA documents that it does when the new row needs a "
+                        "different setting for which parts of the graphics "
+                        "processor are powered (a value called tpc_pg_mask). In "
+                        "the file NVIDIA supplies for this module, that value is "
+                        "240 in all three rows, 15 watts, 25 watts and MAXN "
+                        "SUPER. By NVIDIA's rule, then, changing between them "
+                        "needs no restart. The rows are kept in a file, "
+                        "/etc/nvpmodel.conf, and you can add rows of your own as "
+                        "long as they stay within the MAXN limits. A row in that "
+                        "file contains on and off settings for the cores, and "
+                        "limits on the clocks. The watt figure is the row's name, "
+                        "and the allowance that NVIDIA's table lists for it."
+                    ),
+                    expert=(
+                        "Applies a row: sudo nvpmodel -m 1 selects 25 W. Writes "
+                        "caps into the kernel's frequency controls; the mode "
+                        "persists across power cycles. A reboot is needed only "
+                        "when tpc_pg_mask changes, and it is 240 in all three "
+                        "shipped rows. Rows live in /etc/nvpmodel.conf; custom "
+                        "rows are allowed within MAXN. A row holds core switches "
+                        "and clock caps; the watts are its name and tabled "
+                        "budget."
+                    ),
+                )
             ),
         ),
         # ---- Hardware: the carrier's right-hand edge ---------------------------------
@@ -235,25 +380,75 @@ ANATOMY = KitAnatomy(
             id="dc-jack", kind="power", label="DC jack", zone="carrier",
             x=84, y=4, w=13, h=9,
             description=(
-                "A 5.5 mm x 2.5 mm barrel jack, centre pin positive. "
-                "NVIDIA's carrier board specification gives the input "
-                "range as 9 to 20 V and says a 19 V supply is provided; a "
-                "regulator on the carrier turns it into the 5 V the module "
-                "runs on. The supply's 45 W rating is second-hand (owners "
-                "on NVIDIA's forum report a label of 19 V, 2.37 A); NVIDIA "
-                "does not print a wattage. It is larger than either "
-                "mode's budget because the carrier, an SSD and USB devices "
-                "draw from it too."
+                L(
+                    standard=(
+                        "A 5.5 mm x 2.5 mm barrel jack, centre pin positive. "
+                        "NVIDIA's carrier board specification gives the input "
+                        "range as 9 to 20 V and says a 19 V supply is provided; a "
+                        "regulator on the carrier turns it into the 5 V the module "
+                        "runs on. The supply's 45 W rating is second-hand (owners "
+                        "on NVIDIA's forum report a label of 19 V, 2.37 A); NVIDIA "
+                        "does not print a wattage. It is larger than either "
+                        "mode's budget because the carrier, an SSD and USB devices "
+                        "draw from it too."
+                    ),
+                    novice=(
+                        "The round socket where the power supply plugs in. It "
+                        "takes a barrel plug 5.5 mm across with a 2.5 mm hole, "
+                        "and the pin in the middle is the positive side. NVIDIA's "
+                        "specification for the base board says it accepts "
+                        "anything from 9 to 20 volts, and that a 19 volt supply "
+                        "comes in the box. A part on the base board called a "
+                        "regulator turns that into the 5 volts the module runs "
+                        "on. The supply is said to be rated at 45 watts, but that "
+                        "figure is second-hand. It comes from owners on NVIDIA's "
+                        "forum, who report a label reading 19 V, 2.37 A. NVIDIA "
+                        "itself does not print a wattage. The supply is bigger "
+                        "than the allowance of either power mode because the base "
+                        "board, a storage drive and anything plugged into the USB "
+                        "sockets all draw from it too."
+                    ),
+                    expert=(
+                        "5.5 mm x 2.5 mm barrel, centre positive. Input 9 to 20 V "
+                        "with a 19 V supply provided (NVIDIA's carrier "
+                        "specification); a regulator makes the module's 5 V. The "
+                        "45 W rating is second-hand (forum reports of 19 V, 2.37 "
+                        "A). Larger than either mode budget because carrier, SSD "
+                        "and USB draw from it too."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="ports", kind="io", label="USB · DP · Ethernet", zone="carrier",
             x=84, y=16, w=13, h=13,
             description=(
-                "Four USB 3.2 Type-A ports (10 Gb/s), one USB Type-C port "
-                "for data and recovery (no video), a DisplayPort output, "
-                "and Gigabit Ethernet. What USB devices draw comes from "
-                "the DC jack and is outside the module's mode budget."
+                L(
+                    standard=(
+                        "Four USB 3.2 Type-A ports (10 Gb/s), one USB Type-C port "
+                        "for data and recovery (no video), a DisplayPort output, "
+                        "and Gigabit Ethernet. What USB devices draw comes from "
+                        "the DC jack and is outside the module's mode budget."
+                    ),
+                    novice=(
+                        "The sockets along the edge of the base board. There are "
+                        "four of the rectangular USB Type-A kind, running the USB "
+                        "3.2 standard at 10 gigabits per second. There is one "
+                        "oval USB Type-C socket, used for data and for "
+                        "reinstalling the system. It does not carry a picture to "
+                        "a screen. There is a DisplayPort socket for a monitor, "
+                        "and a Gigabit Ethernet socket for a wired network. "
+                        "Anything plugged into USB takes its power from the "
+                        "board's power socket. That power is not counted in the "
+                        "module's power-mode allowance."
+                    ),
+                    expert=(
+                        "Four USB 3.2 Type-A (10 Gb/s), one Type-C for data and "
+                        "recovery (no video), DisplayPort, Gigabit Ethernet. USB "
+                        "device draw comes from the DC jack, outside the mode "
+                        "budget."
+                    ),
+                )
             ),
         ),
         # ---- Hardware: the thermal solution -------------------------------
@@ -261,12 +456,35 @@ ANATOMY = KitAnatomy(
             id="cooling", kind="cooling", label="Heatsink and fan", zone="carrier",
             x=40, y=4, w=40, h=9,
             description=(
-                "A heatsink with a fan, fixed over the module. "
-                "The fan follows a profile (quiet by default, cool as the "
-                "alternative) keyed to how far the chip is from its "
-                "limit. A higher mode puts more heat into the same "
-                "heatsink; NVIDIA tells designers to confirm their "
-                "thermal solution before using the new modes."
+                L(
+                    standard=(
+                        "A heatsink with a fan, fixed over the module. "
+                        "The fan follows a profile (quiet by default, cool as the "
+                        "alternative) keyed to how far the chip is from its "
+                        "limit. A higher mode puts more heat into the same "
+                        "heatsink; NVIDIA tells designers to confirm their "
+                        "thermal solution before using the new modes."
+                    ),
+                    novice=(
+                        "A block of metal with fins, called a heatsink, with a "
+                        "fan on it, fixed over the module to carry its heat away. "
+                        "The fan follows a set pattern called a profile. The "
+                        "standard profile is named quiet, and the other choice is "
+                        "named cool. Both set the fan's speed by how close the "
+                        "chip is to its temperature limit. A higher power mode "
+                        "puts more heat into the very same heatsink. For that "
+                        "reason NVIDIA tells people designing products to confirm "
+                        "that their cooling is good enough before they use the "
+                        "new modes."
+                    ),
+                    expert=(
+                        "Heatsink and fan over the module. Fan profile (quiet by "
+                        "default, cool as alternative) keyed to thermal margin. A "
+                        "higher mode puts more heat into the same heatsink; "
+                        "NVIDIA tells designers to confirm their thermal solution "
+                        "first."
+                    ),
+                )
             ),
         ),
         # ---- Hardware: the Jetson Orin Nano 8GB module --------------------
@@ -275,54 +493,154 @@ ANATOMY = KitAnatomy(
             photo=PHOTO_ORIN_NX_MODULE,
             x=40, y=16, w=18, h=11,
             description=(
-                "Six Arm Cortex-A78AE cores with 1.5 MB of L2 and 4 MB of "
-                "L3 cache. NVIDIA quotes the maximum frequency as 1.5 GHz "
-                "before the update and 1.7 GHz after (MAXN SUPER, "
-                "1,728 MHz). The 25 W row caps it at 1,344 MHz, below the "
-                "15 W row's 1,497.6 MHz. The cores are the same ones in "
-                "every row."
+                L(
+                    standard=(
+                        "Six Arm Cortex-A78AE cores with 1.5 MB of L2 and 4 MB of "
+                        "L3 cache. NVIDIA quotes the maximum frequency as 1.5 GHz "
+                        "before the update and 1.7 GHz after (MAXN SUPER, "
+                        "1,728 MHz). The 25 W row caps it at 1,344 MHz, below the "
+                        "15 W row's 1,497.6 MHz. The cores are the same ones in "
+                        "every row."
+                    ),
+                    novice=(
+                        "The main processor. It has six cores, or separate "
+                        "working units, of a design called Arm Cortex-A78AE, with "
+                        "small, fast stores of memory built in (1.5 MB of the "
+                        "kind called L2 and 4 MB of L3). NVIDIA gives its top "
+                        "speed as 1.5 GHz before the update and 1.7 GHz after. "
+                        "The exact figure, 1,728 MHz, belongs to the MAXN SUPER "
+                        "mode. One detail is easy to miss. The 25 watt row limits "
+                        "the processor to 1,344 MHz, which is lower than the "
+                        "1,497.6 MHz of the 15 watt row. The cores themselves are "
+                        "the same physical ones in every row."
+                    ),
+                    expert=(
+                        "Six Cortex-A78AE cores, 1.5 MB L2, 4 MB L3. Max 1.5 GHz "
+                        "before the update, 1.7 GHz after (MAXN SUPER, 1,728 "
+                        "MHz). The 25 W row caps it at 1,344 MHz, below the 15 W "
+                        "row's 1,497.6 MHz. Same cores in every row."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="gpu", kind="gpu", label="GPU · 1,024 CUDA cores", zone="module",
             x=60, y=16, w=20, h=11,
             description=(
-                "An NVIDIA Ampere-architecture GPU with 1,024 CUDA cores "
-                "and 32 tensor cores. Its clock cap is the number the "
-                "Super table moves most: 612 MHz at 15 W, 918 MHz at 25 W, "
-                "1,020 MHz in MAXN SUPER, against 624.75 MHz at most "
-                "before the update. NVIDIA's 40 to 67 TOPS claim (INT8, "
-                "sparse) comes with this higher clock. The per-step watts "
-                "are illustrative."
+                L(
+                    standard=(
+                        "An NVIDIA Ampere-architecture GPU with 1,024 CUDA cores "
+                        "and 32 tensor cores. Its clock cap is the number the "
+                        "Super table moves most: 612 MHz at 15 W, 918 MHz at 25 W, "
+                        "1,020 MHz in MAXN SUPER, against 624.75 MHz at most "
+                        "before the update. NVIDIA's 40 to 67 TOPS claim (INT8, "
+                        "sparse) comes with this higher clock. The per-step watts "
+                        "are illustrative."
+                    ),
+                    novice=(
+                        "The graphics processor, or GPU, which is the part that "
+                        "does most of the AI work. It is built on NVIDIA's Ampere "
+                        "design and has 1,024 general-purpose working units, "
+                        "called CUDA cores, and 32 special ones for AI "
+                        "arithmetic, called tensor cores. Of all the numbers in "
+                        "the new table, the limit on this part's clock speed "
+                        "changes the most. It is 612 MHz in the 15 watt row, 918 "
+                        "MHz in the 25 watt row and 1,020 MHz in MAXN SUPER. "
+                        "Before the update the most it could be was 624.75 MHz. "
+                        "NVIDIA's claim that AI speed went from 40 to 67 TOPS (a "
+                        "measure made with INT8, sparse arithmetic) goes with "
+                        "this higher clock. The watt figures shown for each step "
+                        "of the sequence are illustrative."
+                    ),
+                    expert=(
+                        "Ampere GPU, 1,024 CUDA cores, 32 tensor cores. Its clock "
+                        "cap moves most: 612 MHz at 15 W, 918 at 25 W, 1,020 in "
+                        "MAXN SUPER, against 624.75 before. NVIDIA's 40 to 67 "
+                        "TOPS (INT8, sparse) comes with it. Per-step watts are "
+                        "illustrative."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="memory", kind="memory", label="8 GB LPDDR5 · one pool for CPU and GPU", zone="module",
             x=40, y=29, w=40, h=7,
             description=(
-                "8 GB of 128-bit LPDDR5 soldered to the module and shared "
-                "by the CPU and the GPU: there is no separate graphics "
-                "memory. The Super table raises the memory controller "
-                "clock from 2,133 to 3,199 MHz, which NVIDIA quotes as 68 "
-                "to 102 GB/s of bandwidth. That is speed. The capacity is "
-                "8 GB in every row, and with the system taking its share "
-                "it decides which models fit at all."
+                L(
+                    standard=(
+                        "8 GB of 128-bit LPDDR5 soldered to the module and shared "
+                        "by the CPU and the GPU: there is no separate graphics "
+                        "memory. The Super table raises the memory controller "
+                        "clock from 2,133 to 3,199 MHz, which NVIDIA quotes as 68 "
+                        "to 102 GB/s of bandwidth. That is speed. The capacity is "
+                        "8 GB in every row, and with the system taking its share "
+                        "it decides which models fit at all."
+                    ),
+                    novice=(
+                        "The memory: 8 GB of a type called LPDDR5, soldered onto "
+                        "the module. The processor and the graphics processor "
+                        "share it. There is no separate memory just for graphics, "
+                        "as there would be on a desktop graphics card. The new "
+                        "table raises the clock of the part that controls the "
+                        "memory from 2,133 to 3,199 MHz. NVIDIA gives the result "
+                        "as data moving at 102 GB per second, up from 68. That is "
+                        "a gain in speed. The amount of memory is 8 GB in every "
+                        "row. Once the system has taken its share, that amount "
+                        "decides whether a given AI model fits at all."
+                    ),
+                    expert=(
+                        "8 GB of 128-bit LPDDR5, soldered, shared by CPU and GPU. "
+                        "The Super table raises the memory controller clock from "
+                        "2,133 to 3,199 MHz, 68 to 102 GB/s per NVIDIA. That is "
+                        "speed; capacity is 8 GB in every row and decides which "
+                        "models fit."
+                    ),
+                )
             ),
         ),
         KitRegion(
             id="pmic", kind="regulator", label="Power management", zone="module",
             x=40, y=38, w=26, h=5,
             description=(
-                "The module's power-management chip and voltage "
-                "regulators, with a monitor on the module's input. They "
-                "deliver whatever the silicon draws; the mode's budget is "
-                "kept by capping clocks upstream, in software. Behind the "
-                "caps is a hardware limit: with the Super configuration "
-                "NVIDIA lists it as 25 W average on the module's input, "
-                "and past it the module throttles the CPU and GPU clocks "
-                "in hardware. The mode file does not move that limit, so "
-                "the 15 W row's budget is held by its caps alone (the "
-                "last step is this twin's reading of the file)."
+                L(
+                    standard=(
+                        "The module's power-management chip and voltage "
+                        "regulators, with a monitor on the module's input. They "
+                        "deliver whatever the silicon draws; the mode's budget is "
+                        "kept by capping clocks upstream, in software. Behind the "
+                        "caps is a hardware limit: with the Super configuration "
+                        "NVIDIA lists it as 25 W average on the module's input, "
+                        "and past it the module throttles the CPU and GPU clocks "
+                        "in hardware. The mode file does not move that limit, so "
+                        "the 15 W row's budget is held by its caps alone (the "
+                        "last step is this twin's reading of the file)."
+                    ),
+                    novice=(
+                        "The chip that manages the module's power, together with "
+                        "the parts that produce the different voltages the chips "
+                        "need, and a meter on the power coming into the module. "
+                        "These parts supply whatever the chips draw. They are not "
+                        "what keeps the module within a power mode's allowance. "
+                        "That is done earlier, in software, by limiting clock "
+                        "speeds. Behind those software limits there is one limit "
+                        "in the hardware. With the Super setup, NVIDIA lists it "
+                        "as an average of 25 watts at the module's input. Above "
+                        "that, the hardware itself slows the clocks of the "
+                        "processor and the graphics processor. The mode file does "
+                        "not move this hardware limit. So the 15 watt row's "
+                        "allowance is kept by its clock limits and nothing else. "
+                        "That last point is this twin's own reading of the file."
+                    ),
+                    expert=(
+                        "PMIC, regulators and an input monitor. They deliver what "
+                        "the silicon draws; the mode budget is kept by clock caps "
+                        "in software. Behind them is a hardware limit, 25 W "
+                        "average on the module input with the Super "
+                        "configuration, past which clocks throttle in hardware. "
+                        "The mode file does not move it, so 15 W is held by caps "
+                        "alone (this twin's reading)."
+                    ),
+                )
             ),
         ),
         KitRegion(
@@ -339,11 +657,32 @@ ANATOMY = KitAnatomy(
             id="m2-nvme", kind="storage", label="M.2 NVMe slots", zone="carrier",
             x=40, y=47, w=26, h=8,
             description=(
-                "Two M.2 Key-M slots for NVMe solid-state drives: a 2280 "
-                "slot on four PCIe 3.0 lanes and a 2230 slot on two. A "
-                "third M.2 slot (Key-E) holds the wireless card. Models "
-                "load faster from NVMe than from microSD, and loading is "
-                "the only time the drive matters to this trace."
+                L(
+                    standard=(
+                        "Two M.2 Key-M slots for NVMe solid-state drives: a 2280 "
+                        "slot on four PCIe 3.0 lanes and a 2230 slot on two. A "
+                        "third M.2 slot (Key-E) holds the wireless card. Models "
+                        "load faster from NVMe than from microSD, and loading is "
+                        "the only time the drive matters to this trace."
+                    ),
+                    novice=(
+                        "Two slots for fast solid-state storage drives of the "
+                        "NVMe type, in a slot shape called M.2 Key-M. One takes "
+                        "the longer 2280 size of drive and has four lanes of the "
+                        "PCIe 3.0 connection. The other takes the shorter 2230 "
+                        "size and has two lanes. A third M.2 slot, of a different "
+                        "shape called Key-E, holds the wireless card. An AI model "
+                        "loads faster from one of these drives than from a "
+                        "microSD card. Loading is the only moment at which the "
+                        "drive makes any difference to this twin's sequence."
+                    ),
+                    expert=(
+                        "Two M.2 Key-M NVMe slots: 2280 on four PCIe 3.0 lanes, "
+                        "2230 on two; a Key-E slot holds the wireless card. "
+                        "Models load faster from NVMe than microSD, and loading "
+                        "is the only time the drive matters here."
+                    ),
+                )
             ),
         ),
         KitRegion(

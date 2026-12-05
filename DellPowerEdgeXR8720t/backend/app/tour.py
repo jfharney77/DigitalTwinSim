@@ -29,6 +29,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -300,6 +302,93 @@ def build_tour(anatomy: SledAnatomy) -> Tour:
             layer_reveal=_IN_THE_PACKAGE,
             trace_cursor=7,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "This example cell site needs 20 network ports and 54 "
+                        "processor cores to run its three sectors, the three "
+                        "directions its antennas point. Both figures are "
+                        "illustrative. How many of these sleds do you think it "
+                        "takes to put the site on air?"
+                    ),
+                    standard=(
+                        "The illustrative site needs 20 ports and 54 cores for its "
+                        "three sectors. How many sleds does it take to put them on "
+                        "air?"
+                    ),
+                    expert=(
+                        "Site demand 20 ports, 54 cores (illustrative): sleds "
+                        "needed?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Two sleds. The links to the radios and the signal "
+                            "processing are too much for one, so each gets a sled"
+                        ),
+                        standard=(
+                            "Two sleds: the fronthaul ports and the layer-1 processing "
+                            "need a sled each"
+                        ),
+                        expert=(
+                            "Two: ports and L1 split"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "One sled, but only with the larger 72-core processor: 20 "
+                            "ports fit in its 24, and 54 cores fit in 72"
+                        ),
+                        standard=(
+                            "One sled, but only with the 72-core processor: 20 ports "
+                            "fit in 24 and 54 cores in 72"
+                        ),
+                        expert=(
+                            "One, 72-core part only: 20/24, 54/72"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One sled, and it does not matter which processor is "
+                            "fitted. The smaller 40-core one would do as well"
+                        ),
+                        standard=(
+                            "One sled with either processor, the 40-core part included"
+                        ),
+                        expert=(
+                            "One, either SKU"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "One sled runs the whole site. The twin works that out "
+                        "from the numbers: the site's 20 ports fit in the sled's "
+                        "24, and its 54 cores fit in the 72 of the larger "
+                        "processor. With the 40-core processor the same sum comes "
+                        "to two sleds. Keep the limits in mind. Dell publishes no "
+                        "figure for sectors per sled, so the three sectors here "
+                        "are illustrative, and the single-server claim is Dell's "
+                        "own."
+                    ),
+                    standard=(
+                        "Servers per site is 1, computed from the site's 20 ports "
+                        "and 54 cores against the sled's 24 and 72. One sled is "
+                        "enough for this site only with the 72-core part; on the "
+                        "40-core option the same sum gives two. Dell publishes no "
+                        "sectors-per-sled figure, so the three sectors are "
+                        "illustrative, and the single-server claim is Dell's own."
+                    ),
+                    expert=(
+                        "serversPerSite = 1: 20/24 ports, 54/72 cores. 40-core "
+                        "part: 2 sleds. Sectors illustrative; single-server claim "
+                        "is Dell's."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built 2026-12-05 — export, import, a printable summary and a class table in `Learn/` (`progress.js`, `progress.html`, `teacher.html`), pinned by `Learn/tests/test_progress.py` and `e2e/learn_progress.check.mjs`. The hash is unkeyed, so the file is a record and the pages say so; lab scores are typed in by the reader.
 
 ## Problem
 

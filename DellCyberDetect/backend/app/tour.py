@@ -30,7 +30,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -188,6 +190,97 @@ def build_tour(anatomy: DetectAnatomy) -> Tour:
             layer_reveal=_TIMELINE,
             trace_cursor=1,
             duration_ms=26_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Next, the intruder starts scrambling files, slowly, over "
+                        "several days. The array has ordinary alarms that watch for "
+                        "strange behaviour, such as files being renamed in bulk or "
+                        "changing unusually fast. By the time four of the seven saved "
+                        "copies are ruined, how many of those alarms do you think will "
+                        "have gone off?"
+                    ),
+                    standard=(
+                        "The encryption campaign is about to run for days. By the time "
+                        "four of the seven snapshots are corrupted, how many alerts "
+                        "will the metadata and behaviour monitors have raised?"
+                    ),
+                    expert=(
+                        "Four of seven snapshots corrupted: metadata and behavioural "
+                        "alert count?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Many. Scrambling that many files changes names and makes the "
+                            "storage far busier, and the alarms catch it"
+                        ),
+                        standard=(
+                            "Many: mass renames, entropy spikes and unusual I/O trip them "
+                            "as the damage spreads"
+                        ),
+                        expert=(
+                            "Many; renames, entropy and I/O anomalies fire"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None at all. The attacker works slowly and makes everything "
+                            "look like a normal busy day, so the count of alarms stays at "
+                            "zero"
+                        ),
+                        standard=(
+                            "Zero: the campaign was shaped to stay under every one of them"
+                        ),
+                        expert=(
+                            "Zero; evaded by design"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Just one, on the newest saved copy, because that copy holds "
+                            "the most damage"
+                        ),
+                        standard=(
+                            "One, on the newest snapshot, where the corruption is greatest"
+                        ),
+                        expert=(
+                            "One, newest snapshot only"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The alarms stay silent: zero alerts, with four of the seven "
+                        "copies ruined. The attacker rewrote files slowly, kept their "
+                        "names the same, let the data become random-looking only "
+                        "gradually, and kept the storage about as busy as a normal "
+                        "Tuesday. Those alarms watch descriptions of the data, not the "
+                        "data itself, so there was nothing for them to see. From "
+                        "outside, every copy in the row looks the same. The only way to "
+                        "find the ruined ones is to open the copies and read what is "
+                        "inside."
+                    ),
+                    standard=(
+                        "Zero alerts, while four of seven snapshots are corrupted. The "
+                        "campaign was shaped around the detectors: files rewritten "
+                        "slowly, extensions preserved, entropy raised gradually, the "
+                        "I/O profile kept inside a busy Tuesday. Metadata and behaviour "
+                        "monitors watch descriptions of the data rather than the data, "
+                        "so they see nothing, and the only way to find the four is to "
+                        "open the copies and read the bytes."
+                    ),
+                    expert=(
+                        "Zero alerts with four of seven corrupted. Slow rewrites, "
+                        "preserved extensions, gradual entropy, I/O inside the normal "
+                        "envelope. Monitors watch descriptions, not data; only reading "
+                        "the bytes finds the four."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

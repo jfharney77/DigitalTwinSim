@@ -23,6 +23,8 @@ side stands for a Citrix, Omnissa Horizon or Microsoft estate alike.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import SourceLink, StackAnatomy, StackRegion, Stat, Photo
 
@@ -149,143 +151,328 @@ ANATOMY = StackAnatomy(
         StackRegion(
             id="thinos", photo=PHOTO_WYSE_5070, kind="os", label="ThinOS 10", zone="endpoint",
             x=4, y=28, w=26, h=8,
-            description=(
-                "Dell ThinOS 10, the endpoint operating system Dell "
-                "formerly sold as Wyse ThinOS; its first release was in "
-                "February 2025. Dell describes it as a closed, "
-                "tamper-resistant architecture that starts with zero rights "
-                "by default, has no public APIs or command shell, runs only "
-                "Dell-certified applications and drivers, and is designed "
-                "to exclude local files and user data. It carries the "
-                "broker clients (Citrix, Omnissa Horizon, Azure Virtual "
-                "Desktop, Windows 365, Microsoft RDS, Amazon WorkSpaces and "
-                "others) and the display-protocol clients that decode the "
-                "pixel stream. Dell applies only images it has validated by "
-                "checksum and digital signature. Dell has also published "
-                "security advisories and fixes for ThinOS 10, so closed "
-                "does not mean it never needs patching; the patches arrive "
-                "through Wyse Management Suite. How the image is laid out "
-                "on the flash device is not published."
+            description=L(
+                standard=(
+                    "Dell ThinOS 10, the endpoint operating system Dell "
+                    "formerly sold as Wyse ThinOS; its first release was in "
+                    "February 2025. Dell describes it as a closed, "
+                    "tamper-resistant architecture that starts with zero rights "
+                    "by default, has no public APIs or command shell, runs only "
+                    "Dell-certified applications and drivers, and is designed "
+                    "to exclude local files and user data. It carries the "
+                    "broker clients (Citrix, Omnissa Horizon, Azure Virtual "
+                    "Desktop, Windows 365, Microsoft RDS, Amazon WorkSpaces and "
+                    "others) and the display-protocol clients that decode the "
+                    "pixel stream. Dell applies only images it has validated by "
+                    "checksum and digital signature. Dell has also published "
+                    "security advisories and fixes for ThinOS 10, so closed "
+                    "does not mean it never needs patching; the patches arrive "
+                    "through Wyse Management Suite. How the image is laid out "
+                    "on the flash device is not published."
+                ),
+                novice=(
+                    "ThinOS 10 is the operating system on the thin client. "
+                    "Dell makes it only for this kind of device, and used to "
+                    "sell it under the name Wyse ThinOS. Dell describes it as "
+                    "closed and hard to tamper with. Nothing may do anything "
+                    "unless permission has been given. There is no way to type "
+                    "commands into it, and it runs only software that Dell has "
+                    "approved. It is designed so that no files and no user "
+                    "data are kept on the device. It includes the programs "
+                    "needed to reach each of the main desktop services, and "
+                    "the programs that turn the incoming stream into a "
+                    "picture. Closed does not mean it never needs fixing. Dell "
+                    "has published security notices and fixes for it, and "
+                    "those arrive through the central management console."
+                ),
+                expert=(
+                    "Dell ThinOS 10 (formerly Wyse ThinOS; first release "
+                    "February 2025): closed, zero rights by default, no public "
+                    "APIs or shell, Dell-certified software only, no local "
+                    "files or user data (Dell). Carries the broker and "
+                    "display-protocol clients. Images validated by checksum "
+                    "and signature. Patched through WMS. Flash layout is "
+                    "unpublished."
+                ),
             ),
         ),
         StackRegion(
             id="soc", kind="soc", label="N150 + 8 GB", zone="endpoint",
             x=4, y=38, w=12, h=9,
-            description=(
-                "The Intel Processor N150 (Twin Lake, four efficient cores, "
-                "up to 7 W) and 8 GB of DDR5-5600 memory in the base Dell "
-                "Pro Micro Thin Client; N250 and Core 3 N350 processors and "
-                "16 GB are options (Notebookcheck). It is passively cooled. "
-                "Its job in a session is to decode the incoming pixel "
-                "stream and hold the current frame in memory. That memory "
-                "is volatile: the frame is gone the moment power is."
+            description=L(
+                standard=(
+                    "The Intel Processor N150 (Twin Lake, four efficient cores, "
+                    "up to 7 W) and 8 GB of DDR5-5600 memory in the base Dell "
+                    "Pro Micro Thin Client; N250 and Core 3 N350 processors and "
+                    "16 GB are options (Notebookcheck). It is passively cooled. "
+                    "Its job in a session is to decode the incoming pixel "
+                    "stream and hold the current frame in memory. That memory "
+                    "is volatile: the frame is gone the moment power is."
+                ),
+                novice=(
+                    "The device's processor and memory. Both are small by the "
+                    "standards of a desktop computer, and the device needs no "
+                    "fan. In a session they have one job: to turn the incoming "
+                    "stream into the picture on the screen and to hold the "
+                    "current picture in memory. That memory keeps nothing "
+                    "without power. The picture is gone the instant the power "
+                    "is cut."
+                ),
+                expert=(
+                    "Intel N150 (Twin Lake, four E-cores, up to 7 W) with 8 GB "
+                    "DDR5-5600 in the base unit; N250, Core 3 N350 and 16 GB "
+                    "optional (Notebookcheck). Passively cooled. Decodes the "
+                    "pixel stream and holds the current frame in volatile "
+                    "memory."
+                ),
             ),
         ),
         StackRegion(
             id="flash", kind="flash", label="128 GB flash", zone="endpoint",
             x=18, y=38, w=12, h=9,
-            description=(
-                "The device's only storage: one M.2 2230 slot taking a UFS "
-                "2.1 or PCIe module (Notebookcheck); Dell lists a 128 GB "
-                "UFS option. It holds the ThinOS image and the policy and "
-                "certificates Wyse Management Suite delivered. That is "
-                "configuration: which broker to contact, which settings to "
-                "apply. It is not the user's data. In this twin its "
-                "contents are the same at the last step as at the first."
+            description=L(
+                standard=(
+                    "The device's only storage: one M.2 2230 slot taking a UFS "
+                    "2.1 or PCIe module (Notebookcheck); Dell lists a 128 GB "
+                    "UFS option. It holds the ThinOS image and the policy and "
+                    "certificates Wyse Management Suite delivered. That is "
+                    "configuration: which broker to contact, which settings to "
+                    "apply. It is not the user's data. In this twin its "
+                    "contents are the same at the last step as at the first."
+                ),
+                novice=(
+                    "The only storage in the device. It holds the operating "
+                    "system, and the settings and certificates that the "
+                    "management console sent. Those settings say things like "
+                    "which desktop service to contact. None of it is the "
+                    "user's own data. In this twin, what is stored here is the "
+                    "same at the last step of the trace as at the first."
+                ),
+                expert=(
+                    "One M.2 2230 slot, UFS 2.1 or PCIe (Notebookcheck); Dell "
+                    "lists 128 GB UFS. Holds the ThinOS image plus WMS policy "
+                    "and certificates: configuration, not user data. Unchanged "
+                    "from the first step to the last."
+                ),
             ),
         ),
         StackRegion(
             id="secure-boot", kind="trust", label="Secure Boot", zone="endpoint",
             x=4, y=49, w=26, h=7,
-            description=(
-                "UEFI Secure Boot: firmware that checks the operating "
-                "system image's signature before running it, so a modified "
-                "image does not start. Dell cites Secure Boot and AES "
-                "encryption among ThinOS's protections against tampering. "
-                "It is the reason the rest of the stack can trust what the "
-                "device says about itself."
+            description=L(
+                standard=(
+                    "UEFI Secure Boot: "
+                    + term("Secure Boot", "firmware that checks the operating system image's signature before running it")
+                    + ", so a modified image does not start. Dell cites Secure "
+                      "Boot and AES encryption among ThinOS's protections "
+                      "against tampering. It is the reason the rest of the "
+                      "stack can trust what the device says about itself."
+                ),
+                novice=(
+                    "A check made the moment the device is switched on. The "
+                    "first software to run looks at the operating system's "
+                    "digital signature, a mark that proves it has not been "
+                    "altered, before starting it. An operating system that has "
+                    "been changed does not start. This check is the reason the "
+                    "rest of the system can trust what the device says about "
+                    "itself."
+                ),
+                expert=(
+                    "UEFI Secure Boot: the firmware verifies the OS image's "
+                    "signature and refuses a modified one. Cited by Dell with "
+                    "AES encryption among ThinOS's tamper protections. The "
+                    "root of the stack's trust in the device."
+                ),
             ),
         ),
         # ---- The link ---------------------------------------------------
         StackRegion(
             id="link", kind="link", label="Network link", zone="network",
             x=36, y=4, w=6, h=52,
-            description=(
-                "The network between the desk and everything else: office "
-                "Ethernet or Wi-Fi, a WAN, the internet. It is the only "
-                "thing joining the two sides of this map, and the product's "
-                "one real dependency. In a session it carries encrypted "
-                "input upward and encoded pixels downward. Its latency is "
-                "the delay between a key press and the changed picture; "
-                "when it drops, the session keeps running on the far side "
-                "and the desk shows nothing new until it returns."
+            description=L(
+                standard=(
+                    "The network between the desk and everything else: office "
+                    "Ethernet or Wi-Fi, a WAN, the internet. It is the only "
+                    "thing joining the two sides of this map, and the product's "
+                    "one real dependency. In a session it carries encrypted "
+                    "input upward and encoded pixels downward. Its latency is "
+                    "the delay between a key press and the changed picture; "
+                    "when it drops, the session keeps running on the far side "
+                    "and the desk shows nothing new until it returns."
+                ),
+                novice=(
+                    "The network between the desk and everything else. It "
+                    "might be the office's cabling or Wi-Fi, a long-distance "
+                    "line, or the internet. It is the only thing that joins "
+                    "the two sides of this map, and it is the one thing the "
+                    "product truly depends on. During a session it carries "
+                    "your typing and clicking one way, encrypted, and a "
+                    "compressed picture the other way. Any delay on it is the "
+                    "delay between pressing a key and seeing the result. When "
+                    "it stops working, your session carries on at the far end, "
+                    "and the desk shows nothing new until the link comes back."
+                ),
+                expert=(
+                    "Office Ethernet or Wi-Fi, WAN or internet: the only join "
+                    "between the two sides and the single real dependency. "
+                    "Encrypted input up, encoded pixels down. Its latency is "
+                    "the keypress-to-pixel delay. On a drop the session runs "
+                    "on and the desk goes stale until it returns."
+                ),
             ),
         ),
         # ---- The control plane -------------------------------------------
         StackRegion(
             id="wms", kind="wms", label="WMS", zone="control",
             x=48, y=4, w=14, h=9,
-            description=(
-                "Wyse Management Suite (WMS), Dell's console for thin "
-                "clients. It keeps devices in groups and gives each group a "
-                "policy; it also holds the repository of ThinOS firmware "
-                "and application packages and schedules their rollout. A "
-                "device finds it through DHCP option tags, DNS records or "
-                "manual entry and checks in after booting. It comes as a "
-                "Standard edition and as Pro, on premises or in Dell's "
-                "public cloud. WMS configures the device and then stands "
-                "aside: no pixel and no keystroke of a session passes "
-                "through it."
+            description=L(
+                standard=(
+                    "Wyse Management Suite (WMS), "
+                    + term("Wyse Management Suite", "Dell's console for thin clients")
+                    + ". It keeps devices in groups and gives each group a "
+                      "policy; it also holds the repository of ThinOS firmware "
+                      "and application packages and schedules their rollout. A "
+                      "device finds it through DHCP option tags, DNS records "
+                      "or manual entry and checks in after booting. It comes "
+                      "as a Standard edition and as Pro, on premises or in "
+                      "Dell's public cloud. WMS configures the device and then "
+                      "stands aside: no pixel and no keystroke of a session "
+                      "passes through it."
+                ),
+                novice=(
+                    "Wyse Management Suite, or WMS, is Dell's central console "
+                    "for looking after thin clients. It sorts devices into "
+                    "groups and gives each group its settings. It also keeps "
+                    "the store of software and updates and decides when they "
+                    "are sent out. A device finds the console by itself after "
+                    "it starts up and reports in. The console can run in the "
+                    "organisation's own data centre or be run by Dell on the "
+                    "internet. It sets the device up and then steps aside. "
+                    "Nothing from a working session passes through it, neither "
+                    "picture nor typing."
+                ),
+                expert=(
+                    "Wyse Management Suite: device groups and group policy, "
+                    "the firmware and package repository, rollout scheduling. "
+                    "Found by DHCP option tags, DNS records or manual entry; "
+                    "devices check in after boot. Standard, or Pro on premises "
+                    "or in Dell's cloud. Off the session path entirely."
+                ),
             ),
         ),
         StackRegion(
             id="identity", kind="identity", label="Identity", zone="control",
             x=64, y=4, w=14, h=9,
-            description=(
-                "The identity provider: the directory that checks the "
-                "user's password and second factor. ThinOS supports "
-                "multi-factor sign-in including FIDO2 keys and SAML (Dell). "
-                "The credential is verified here, on the far side of the "
-                "link, and is not kept on the device."
+            description=L(
+                standard=(
+                    "The identity provider: the directory that checks the "
+                    "user's password and second factor. ThinOS supports "
+                    "multi-factor sign-in including FIDO2 keys and SAML (Dell). "
+                    "The credential is verified here, on the far side of the "
+                    "link, and is not kept on the device."
+                ),
+                novice=(
+                    "The service that checks who the user is. It tests the "
+                    "password and whatever second proof the organisation asks "
+                    "for, such as a security key. The check is made here, at "
+                    "the far end of the network. The thin client does not keep "
+                    "the password or the key."
+                ),
+                expert=(
+                    "The identity provider. MFA including FIDO2 and SAML "
+                    "(Dell). Credentials are verified across the link and not "
+                    "retained on the device."
+                ),
             ),
         ),
         StackRegion(
             id="broker", kind="broker", label="Broker", zone="control",
             x=80, y=4, w=16, h=9,
-            description=(
-                "The connection broker: the service that knows which "
-                "desktops exist and which one a signed-in user is entitled "
-                "to. Citrix, Omnissa Horizon (formerly VMware Horizon), "
-                "Microsoft Azure Virtual Desktop and Windows 365 each "
-                "provide one, and ThinOS carries a client for each. The "
-                "broker also remembers a disconnected session, which is "
-                "how a user gets the same desktop back after a link drop."
+            description=L(
+                standard=(
+                    "The connection broker: "
+                    + term("connection broker", "the service that knows which desktops exist and which one a signed-in user is entitled to")
+                    + ". Citrix, Omnissa Horizon (formerly VMware Horizon), "
+                      "Microsoft Azure Virtual Desktop and Windows 365 each "
+                      "provide one, and ThinOS carries a client for each. The "
+                      "broker also remembers a disconnected session, which is "
+                      "how a user gets the same desktop back after a link "
+                      "drop."
+                ),
+                novice=(
+                    "The connection broker is the service that knows which "
+                    "desktops exist and which one a person is entitled to "
+                    "after signing in. Several companies make brokers, and "
+                    "ThinOS includes the software to talk to each. The broker "
+                    "also remembers a session that has lost its connection. "
+                    "That is how a person gets the very same desktop back "
+                    "after the network drops."
+                ),
+                expert=(
+                    "The connection broker: entitlement and session placement. "
+                    "Citrix, Omnissa Horizon, Azure Virtual Desktop and "
+                    "Windows 365 each provide one, each with a ThinOS client. "
+                    "It remembers disconnected sessions, which is how a user "
+                    "resumes after a link drop."
+                ),
             ),
         ),
         # ---- Where the desktop runs --------------------------------------
         StackRegion(
             id="gateway", kind="gateway", label="Protocol gateway", zone="datacentre",
             x=48, y=19, w=10, h=37,
-            description=(
-                "The front door for the display protocol (Citrix HDX, "
-                "Omnissa Blast, or Microsoft RDP): it accepts the "
-                "encrypted connection from the device and relays it to the "
-                "user's desktop. In a cloud service such as Azure Virtual "
-                "Desktop or Windows 365 the provider runs it. Pixels leave "
-                "through it and input arrives through it."
+            description=L(
+                standard=(
+                    "The front door for the display protocol (Citrix HDX, "
+                    "Omnissa Blast, or Microsoft RDP): it accepts the "
+                    "encrypted connection from the device and relays it to the "
+                    "user's desktop. In a cloud service such as Azure Virtual "
+                    "Desktop or Windows 365 the provider runs it. Pixels leave "
+                    "through it and input arrives through it."
+                ),
+                novice=(
+                    "The front door for sessions. It accepts the encrypted "
+                    "connection from the thin client and passes it on to the "
+                    "right person's desktop. With a rented cloud desktop "
+                    "service, the provider runs this door. The picture goes "
+                    "out through it and the typing comes in through it."
+                ),
+                expert=(
+                    "The display-protocol gateway (HDX, Blast or RDP): "
+                    "terminates the device's encrypted connection and relays "
+                    "it to the desktop. Provider-run in Azure Virtual Desktop "
+                    "and Windows 365."
+                ),
             ),
         ),
         StackRegion(
             id="desktop", kind="desktop", label="Your desktop", zone="datacentre",
             x=61, y=19, w=35, h=16,
-            description=(
-                "The virtual desktop: a Windows session running on a "
-                "server, with the user's applications and the open "
-                "document in its memory. This is the computer the user is "
-                "actually using, which is why it is the largest thing on "
-                "the map. It keeps running when the link drops and when "
-                "the thin client loses power; the broker marks the session "
-                "disconnected and waits."
+            description=L(
+                standard=(
+                    "The virtual desktop: a Windows session running on a "
+                    "server, with the user's applications and the open "
+                    "document in its memory. This is the computer the user is "
+                    "actually using, which is why it is the largest thing on "
+                    "the map. It keeps running when the link drops and when "
+                    "the thin client loses power; the broker marks the session "
+                    "disconnected and waits."
+                ),
+                novice=(
+                    "The virtual desktop. It is a Windows session running on a "
+                    "server, with the user's programs and the open document "
+                    "held in that server's memory. This is the computer the "
+                    "user is really using, and for that reason it is the "
+                    "largest thing on the map. It keeps running when the "
+                    "network drops and when the thin client loses power. The "
+                    "broker notes that nobody is connected, and waits."
+                ),
+                expert=(
+                    "The virtual desktop: a Windows session on a host, "
+                    "applications and the open document in its memory. It "
+                    "survives link drops and endpoint power loss; the broker "
+                    "marks it disconnected and waits."
+                ),
             ),
         ),
         StackRegion(
@@ -302,13 +489,29 @@ ANATOMY = StackAnatomy(
         StackRegion(
             id="profile-store", kind="userdata", label="Profile and files", zone="datacentre",
             x=79, y=37, w=17, h=19,
-            description=(
-                "Where the work is kept: the user's profile, documents and "
-                "application data, on storage in the datacentre or cloud. "
-                "It is the only region of its kind on the map, and it is "
-                "on this side of the link. A saved file lands here, which "
-                "is also where it is backed up and where access to it is "
-                "controlled."
+            description=L(
+                standard=(
+                    "Where the work is kept: the user's profile, documents and "
+                    "application data, on storage in the datacentre or cloud. "
+                    "It is the only region of its kind on the map, and it is "
+                    "on this side of the link. A saved file lands here, which "
+                    "is also where it is backed up and where access to it is "
+                    "controlled."
+                ),
+                novice=(
+                    "Where the work is kept. The user's settings, documents "
+                    "and program data are on storage in the data centre or the "
+                    "cloud. Nothing else on the map does this job, and it is "
+                    "on the far side of the network from the desk. A file that "
+                    "is saved ends up here. This is also where it is backed up "
+                    "and where access to it is controlled."
+                ),
+                expert=(
+                    "Profile, documents and application data on datacentre or "
+                    "cloud storage. The only region of its kind, on the far "
+                    "side of the link: where saves land, backups run and "
+                    "access is controlled."
+                ),
             ),
         ),
     ],

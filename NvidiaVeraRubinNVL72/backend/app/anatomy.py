@@ -111,17 +111,48 @@ _NIC_DESC = (
 )
 
 _SUPERCHIP_DESC = (
-    "One of the tray's two Vera Rubin superchip modules. NVIDIA puts 72 "
-    "Rubin GPUs and 36 Vera CPUs in the rack's 18 compute trays, which is "
-    "four GPUs and two CPUs per tray, so each module carries two Rubin "
-    "GPUs and one Vera CPU (88 cores of NVIDIA's own Arm design). NVIDIA "
-    "counts about 17,000 components per superchip. The module's front "
-    "edge mates to the midplane, which carries its power and links it to "
-    "the front bays. One side touches the tray's coolant rail, where a "
-    "blind-mate fluid coupling feeds its cold plates. Its rear edge mates "
-    "to the rack's NVLink spine when the tray is pushed home. NVLink is "
-    "NVIDIA's GPU-to-GPU interconnect; what it does once connected is the "
-    "subject of DellPowerEdgeXE9712/."
+    L(
+        standard=(
+            "One of the tray's two Vera Rubin superchip modules. NVIDIA puts 72 "
+            "Rubin GPUs and 36 Vera CPUs in the rack's 18 compute trays, which is "
+            "four GPUs and two CPUs per tray, so each module carries two Rubin "
+            "GPUs and one Vera CPU (88 cores of NVIDIA's own Arm design). NVIDIA "
+            "counts about 17,000 components per superchip. The module's front "
+            "edge mates to the midplane, which carries its power and links it to "
+            "the front bays. One side touches the tray's coolant rail, where a "
+            "blind-mate fluid coupling feeds its cold plates. Its rear edge mates "
+            "to the rack's NVLink spine when the tray is pushed home. NVLink is "
+            "NVIDIA's GPU-to-GPU interconnect; what it does once connected is the "
+            "subject of DellPowerEdgeXE9712/."
+        ),
+        novice=(
+            "This is one of the two Vera Rubin superchip modules in the "
+            "tray. NVIDIA puts 72 Rubin graphics processors (GPUs) and 36 "
+            "Vera processors (CPUs) in the rack's 18 compute trays. That "
+            "works out to four GPUs and two CPUs in each tray, so each "
+            "module holds two Rubin GPUs and one Vera CPU. A Vera CPU has "
+            "88 cores that NVIDIA designed itself, in the Arm family. "
+            "NVIDIA counts about 17,000 components on each superchip. The "
+            "module makes three connections. Its front edge plugs into the "
+            "midplane, the circuit board in the middle of the tray, which "
+            "brings its power and links it to the front bays. One of its "
+            "sides touches the tray's coolant rail, where a self-aligning "
+            "liquid connector feeds the cold plates that carry heat off its "
+            "chips. Its rear edge connects to the rack's NVLink spine when "
+            "the tray is pushed all the way in. NVLink is NVIDIA's "
+            "connection between GPUs. What it does once it is connected is "
+            "the subject of the DellPowerEdgeXE9712 twin."
+        ),
+        expert=(
+            "One of two Vera Rubin superchip modules. 72 Rubin GPUs and 36 "
+            "Vera CPUs across 18 trays means two GPUs and one 88-core Vera "
+            "per module; about 17,000 components per superchip (NVIDIA). "
+            "Front edge mates to the midplane for power and the front bays, "
+            "one side to the coolant rail through a blind-mate fluid "
+            "coupling, rear edge to the NVLink spine. See "
+            "DellPowerEdgeXE9712/ for the domain."
+        ),
+    )
 )
 
 REGIONS: list[TrayRegion] = [
@@ -132,14 +163,38 @@ REGIONS: list[TrayRegion] = [
         x=2.0, y=8.0, w=8.0, h=36.0,
         in_tray=False,
         description=(
-            "The cables of the scale-out network, which join this rack to "
-            "others. They plug into the faceplates of the eight SuperNICs "
-            "and the DPU, nine in this drawing, and they stay in the rack "
-            "when a tray comes out. They are outside the tray, so they do "
-            "not count against the tray's zero, and the twin shows the "
-            "count so that the zero is not read as a claim about the whole "
-            "rack. A module swap in the front bays means unplugging that "
-            "module's cable and plugging it back."
+            L(
+                standard=(
+                    "The cables of the scale-out network, which join this rack to "
+                    "others. They plug into the faceplates of the eight SuperNICs "
+                    "and the DPU, nine in this drawing, and they stay in the rack "
+                    "when a tray comes out. They are outside the tray, so they do "
+                    "not count against the tray's zero, and the twin shows the "
+                    "count so that the zero is not read as a claim about the whole "
+                    "rack. A module swap in the front bays means unplugging that "
+                    "module's cable and plugging it back."
+                ),
+                novice=(
+                    "These are the cables of the network that joins this rack to "
+                    "other racks, which engineers call the scale-out network. They "
+                    "plug into the front faces of the eight SuperNIC network cards "
+                    "and the DPU, so there are nine in this drawing. When a tray is "
+                    "pulled out, they stay behind in the rack. They are outside "
+                    "the tray, so they do not count against the tray's total of "
+                    "zero cables. The twin shows how many there are so that nobody "
+                    "reads that zero as a claim about the whole rack. Swapping a "
+                    "module in one of the front bays means unplugging that module's "
+                    "cable and plugging it back in afterwards."
+                ),
+                expert=(
+                    "Scale-out network cables to other racks, on the faceplates of "
+                    "the eight SuperNICs and the DPU: nine here. They stay with the "
+                    "rack when a tray comes out and sit outside the tray's zero; "
+                    "the count is shown so the zero is not read as a rack claim. A "
+                    "front-bay swap means unplugging and replugging that module's "
+                    "cable."
+                ),
+            )
         ),
     ),
     *[
@@ -158,12 +213,33 @@ REGIONS: list[TrayRegion] = [
         label="BlueField-4 DPU",
         x=_FRONT_X, y=_NIC_Y0 + 8 * _ROW_H, w=_FRONT_W, h=_ROW_H,
         description=(
-            "The NVIDIA BlueField-4 data processing unit (DPU), one per "
-            "tray by NVIDIA's count. A DPU is a network card with its own "
-            "processor: it runs networking, storage and security services "
-            "apart from the host, so they do not take cycles from the "
-            "superchips. Like the SuperNICs it sits in a front bay and "
-            "reaches the tray through the midplane."
+            L(
+                standard=(
+                    "The NVIDIA BlueField-4 data processing unit (DPU), one per "
+                    "tray by NVIDIA's count. A DPU is a network card with its own "
+                    "processor: it runs networking, storage and security services "
+                    "apart from the host, so they do not take cycles from the "
+                    "superchips. Like the SuperNICs it sits in a front bay and "
+                    "reaches the tray through the midplane."
+                ),
+                novice=(
+                    "This is the NVIDIA BlueField-4 data processing unit, or DPU. "
+                    "By NVIDIA's count there is one in each tray. A DPU is a "
+                    "network card that has a processor of its own. It runs the "
+                    "services for networking, storage and security separately from "
+                    "the main computer, so that those services do not take working "
+                    "time away from the superchips. Like the SuperNIC network "
+                    "cards, it sits in a bay at the front and connects to the rest "
+                    "of the tray through the midplane, the circuit board in the "
+                    "middle."
+                ),
+                expert=(
+                    "The BlueField-4 DPU, one per tray by NVIDIA's count: "
+                    "networking, storage and security services run apart from the "
+                    "host. In a front bay, reaching the tray through the midplane "
+                    "like the SuperNICs."
+                ),
+            )
         ),
     ),
     TrayRegion(
@@ -172,12 +248,33 @@ REGIONS: list[TrayRegion] = [
         label="NVMe module",
         x=_FRONT_X, y=_NIC_Y0 + 9 * _ROW_H, w=_FRONT_W, h=_ROW_H,
         description=(
-            "Local NVMe solid-state storage for boot and scratch data. "
-            "NVIDIA's description of the front bays, in the sources read "
-            "for this twin, names the SuperNICs and the DPU. A local "
-            "storage module and its place in a front bay are the "
-            "drawing's stand-in, labelled illustrative. It mates to the "
-            "midplane for power and data like every other module."
+            L(
+                standard=(
+                    "Local NVMe solid-state storage for boot and scratch data. "
+                    "NVIDIA's description of the front bays, in the sources read "
+                    "for this twin, names the SuperNICs and the DPU. A local "
+                    "storage module and its place in a front bay are the "
+                    "drawing's stand-in, labelled illustrative. It mates to the "
+                    "midplane for power and data like every other module."
+                ),
+                novice=(
+                    "This is the tray's own solid-state storage, of the fast NVMe "
+                    "type. The tray starts up from it and uses it for temporary "
+                    "working files. In the sources read for this twin, NVIDIA's "
+                    "description of the front bays names the SuperNIC network cards "
+                    "and the DPU, and does not mention storage. So a storage "
+                    "module in a front bay is something this drawing has put in as "
+                    "a stand-in, and it is labelled illustrative. Like every other "
+                    "module, it connects to the midplane for power and data."
+                ),
+                expert=(
+                    "Local NVMe for boot and scratch. NVIDIA's front-bay "
+                    "description, in the sources read, names only the SuperNICs and "
+                    "the DPU; this module and its bay are the drawing's stand-in, "
+                    "labelled illustrative. It mates to the midplane for power and "
+                    "data."
+                ),
+            )
         ),
     ),
     TrayRegion(
@@ -186,14 +283,38 @@ REGIONS: list[TrayRegion] = [
         label="Management module",
         x=_FRONT_X, y=_NIC_Y0 + 10 * _ROW_H, w=_FRONT_W, h=_ROW_H,
         description=(
-            "The tray's management controller: the small computer that "
-            "reads sensors, sequences power and reports module health "
-            "whether or not the superchips are running. That a tray has "
-            "one is safe to say. That it is a separate front-bay module "
-            "is the drawing's assumption. It matters to this twin because "
-            "the midplane carries a management signal to every module, "
-            "which is how a failing module is named without opening the "
-            "tray. DellIDRAC/ is the same job on a Dell server."
+            L(
+                standard=(
+                    "The tray's management controller: the small computer that "
+                    "reads sensors, sequences power and reports module health "
+                    "whether or not the superchips are running. That a tray has "
+                    "one is safe to say. That it is a separate front-bay module "
+                    "is the drawing's assumption. It matters to this twin because "
+                    "the midplane carries a management signal to every module, "
+                    "which is how a failing module is named without opening the "
+                    "tray. DellIDRAC/ is the same job on a Dell server."
+                ),
+                novice=(
+                    "This is the tray's management controller. It is a small "
+                    "computer that reads the sensors, switches the parts on in the "
+                    "right order, and reports on the health of each module. It does "
+                    "this whether or not the superchips are running. It is safe to "
+                    "say that a tray has one. That it is a separate module in a "
+                    "front bay is an assumption made by this drawing. It matters to "
+                    "this twin because the midplane carries a management signal to "
+                    "every module. That signal is how a failing module can be "
+                    "named without opening the tray. The DellIDRAC twin shows the "
+                    "same job being done on a Dell server."
+                ),
+                expert=(
+                    "The tray's management controller: sensors, power sequencing "
+                    "and module health, independent of the superchips. That a tray "
+                    "has one is safe; a separate front-bay module is the drawing's "
+                    "assumption. The midplane's management signal to every module "
+                    "is how a failing one is named without opening the tray. "
+                    "DellIDRAC/ is the same job on a Dell server."
+                ),
+            )
         ),
     ),
     TrayRegion(
@@ -203,18 +324,46 @@ REGIONS: list[TrayRegion] = [
         label="PCB midplane",
         x=_MID_X, y=_NIC_Y0, w=_MID_W, h=11 * _ROW_H,
         description=(
-            "A printed circuit board standing across the middle of the "
-            "tray, with connectors on both faces. NVIDIA describes the "
-            "Vera Rubin compute tray as redesigned around a PCB midplane, "
-            "which is what makes it, in NVIDIA's words, 'cable-free, "
-            "hose-free, and fanless'. Every module slides in until its "
-            "connector meets the midplane's. That is a blind mate: the "
-            "two halves find each other on guide pins, without anyone "
-            "seeing or touching the joint. The power, data and management "
-            "wiring that a cable harness would carry is copper inside "
-            "this board. The cost is that the board is now the one part "
-            "every module depends on, and a joint nobody can see has to "
-            "be proven by test."
+            L(
+                standard=(
+                    "A printed circuit board standing across the middle of the "
+                    "tray, with connectors on both faces. NVIDIA describes the "
+                    "Vera Rubin compute tray as redesigned around a PCB midplane, "
+                    "which is what makes it, in NVIDIA's words, 'cable-free, "
+                    "hose-free, and fanless'. Every module slides in until its "
+                    "connector meets the midplane's. That is a blind mate: the "
+                    "two halves find each other on guide pins, without anyone "
+                    "seeing or touching the joint. The power, data and management "
+                    "wiring that a cable harness would carry is copper inside "
+                    "this board. The cost is that the board is now the one part "
+                    "every module depends on, and a joint nobody can see has to "
+                    "be proven by test."
+                ),
+                novice=(
+                    "This is the midplane. It is a printed circuit board that "
+                    "stands across the middle of the tray, with connectors on both "
+                    "of its faces. NVIDIA describes the Vera Rubin compute tray as "
+                    "redesigned around this board. The board is what makes the "
+                    "tray, in NVIDIA's words, 'cable-free, hose-free, and fanless'. "
+                    "Each module slides in until its connector meets a connector "
+                    "on the midplane. That kind of connection is called a blind "
+                    "mate. The two halves find each other on guide pins, and nobody "
+                    "has to see or touch the joint. In a tray built the older way, "
+                    "a bundle of cables would carry the power, the data and the "
+                    "management signals. Here those paths are copper tracks inside "
+                    "this board. The price is that the board is now the one part "
+                    "that every module depends on. And a joint that nobody can see "
+                    "has to be proven by testing."
+                ),
+                expert=(
+                    "The PCB midplane, connectors on both faces. NVIDIA describes "
+                    "the tray as redesigned around it, hence 'cable-free, "
+                    "hose-free, and fanless'. Every module blind-mates to it on "
+                    "guide pins, and the harness's power, data and management "
+                    "wiring is copper in the board. The cost: one part every module "
+                    "depends on, and unseen joints proven only by test."
+                ),
+            )
         ),
     ),
     TrayRegion(
@@ -286,15 +435,41 @@ REGIONS: list[TrayRegion] = [
         x=86.0, y=6.0, w=5.0, h=39.0,
         in_tray=False,
         description=(
-            "The rack's NVLink spine, at the back of the rack. NVIDIA "
-            "builds it from four preassembled cable cartridges holding "
-            "5,000 copper cables (NVIDIA's figure), which join the 18 compute trays "
-            "to the 9 NVLink switch trays. So the rack is not cable-free, "
-            "and NVIDIA does not say it is: the claim is about the tray. "
-            "The cables that remain are in a cartridge built and tested "
-            "as one part, and the tray meets it through blind-mate "
-            "connectors when it is pushed in. The domain those cables "
-            "form is DellPowerEdgeXE9712/."
+            L(
+                standard=(
+                    "The rack's NVLink spine, at the back of the rack. NVIDIA "
+                    "builds it from four preassembled cable cartridges holding "
+                    "5,000 copper cables (NVIDIA's figure), which join the 18 compute trays "
+                    "to the 9 NVLink switch trays. So the rack is not cable-free, "
+                    "and NVIDIA does not say it is: the claim is about the tray. "
+                    "The cables that remain are in a cartridge built and tested "
+                    "as one part, and the tray meets it through blind-mate "
+                    "connectors when it is pushed in. The domain those cables "
+                    "form is DellPowerEdgeXE9712/."
+                ),
+                novice=(
+                    "This is the rack's NVLink spine, at the back of the rack. "
+                    "NVLink is NVIDIA's connection between GPUs. NVIDIA builds the "
+                    "spine from four cartridges, each a block of cables put "
+                    "together in advance. By NVIDIA's figure they hold 5,000 copper "
+                    "cables, which join the 18 compute trays to the 9 NVLink "
+                    "switch trays. So the rack is not free of cables, and NVIDIA "
+                    "does not say that it is. The claim is about the tray. The "
+                    "cables that remain are inside a cartridge that is built and "
+                    "tested as one part. The tray connects to it through "
+                    "self-aligning connectors when it is pushed in. The group of "
+                    "GPUs that those cables create is the subject of the "
+                    "DellPowerEdgeXE9712 twin."
+                ),
+                expert=(
+                    "The NVLink spine at the rear: four preassembled cartridges "
+                    "holding 5,000 copper cables (NVIDIA's figure) joining 18 "
+                    "compute trays to 9 switch trays. The rack is not cable-free "
+                    "and NVIDIA does not claim it; the claim is the tray's. The "
+                    "tray blind-mates to the cartridge. The resulting domain is "
+                    "DellPowerEdgeXE9712/."
+                ),
+            )
         ),
     ),
     TrayRegion(
@@ -331,11 +506,29 @@ REGIONS: list[TrayRegion] = [
         x=86.0, y=47.0, w=12.0, h=7.0,
         in_tray=False,
         description=(
-            "The rack's busbar: a metal bar running the height of the "
-            "rack that carries direct current from the power shelves to "
-            "every tray. NVIDIA's rack design includes a liquid-cooled "
-            "busbar rated up to 5,000 amps. A tray clips onto it as it "
-            "slides in, so no power cord is plugged in by hand."
+            L(
+                standard=(
+                    "The rack's busbar: a metal bar running the height of the "
+                    "rack that carries direct current from the power shelves to "
+                    "every tray. NVIDIA's rack design includes a liquid-cooled "
+                    "busbar rated up to 5,000 amps. A tray clips onto it as it "
+                    "slides in, so no power cord is plugged in by hand."
+                ),
+                novice=(
+                    "This is the rack's busbar. It is a metal bar that runs the "
+                    "full height of the rack. It carries direct current from the "
+                    "power shelves, the units that convert the building's "
+                    "electricity, to every tray. NVIDIA's design for the rack "
+                    "includes a busbar that is cooled by liquid and rated for up to "
+                    "5,000 amps. A tray clips onto the bar as it slides into the "
+                    "rack. So nobody has to plug in a power cord by hand."
+                ),
+                expert=(
+                    "The busbar: full-height DC distribution from the power shelves "
+                    "to every tray, liquid-cooled and rated to 5,000 A in NVIDIA's "
+                    "design. Trays clip on as they slide in."
+                ),
+            )
         ),
     ),
 ]

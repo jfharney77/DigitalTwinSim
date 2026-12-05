@@ -12,6 +12,7 @@ purchase ratio, or the timing.
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -23,31 +24,104 @@ USE_CASES: list[UseCase] = [
             "it is to be able to."
         ),
         narrative=[
-            "The situation a great many infrastructure teams recognized "
-            "at once: a virtualization renewal arrives with a number "
-            "attached that nobody budgeted for, and the negotiating "
-            "position turns out to be nonexistent, because migrating the "
-            "estate is not a project anyone can complete before the "
-            "invoice is due. The problem is not the price. The problem is "
-            "that there was never an alternative, and a platform you "
-            "cannot leave will always eventually price like one.",
-            "The useful move is usually not a migration. It is building "
-            "the capacity to migrate, which is a much smaller and far less "
-            "disruptive undertaking: new capacity goes onto disaggregated "
-            "pools under a control plane that supports several "
-            "hypervisors, a modest tranche of non-critical workloads moves "
-            "to a second platform to prove the path works, and the "
-            "remainder stays exactly where it is. The estate has now "
-            "demonstrated it can move, which changes the conversation "
-            "entirely.",
-            "Be honest internally about the cost. Cross-hypervisor "
-            "migration is real work — format conversion, testing, and "
-            "attention to guest tooling, snapshots, and network constructs "
-            "that do not translate cleanly. This twin's trace makes the "
-            "migration its longest stage for exactly that reason. The "
-            "claim is not that switching is easy; it is that switching is "
-            "possible without an outage, and in a coupled architecture the "
-            "alternative to a slow migration is a new estate.",
+            L(
+                standard=(
+                    "The situation a great many infrastructure teams recognized "
+                    "at once: a virtualization renewal arrives with a number "
+                    "attached that nobody budgeted for, and the negotiating "
+                    "position turns out to be nonexistent, because migrating the "
+                    "estate is not a project anyone can complete before the "
+                    "invoice is due. The problem is not the price. The problem is "
+                    "that there was never an alternative, and a platform you "
+                    "cannot leave will always eventually price like one."
+                ),
+                novice=(
+                    "A great many infrastructure teams met this situation at "
+                    "the same moment. The contract for their virtualization "
+                    "software, the software that lets one server run many "
+                    "virtual machines, comes up for renewal with a price "
+                    "nobody planned for. They discover they have no way to "
+                    "bargain, because moving everything to a different "
+                    "product is not something anyone can finish before the "
+                    "bill has to be paid. The price is not the real problem. "
+                    "The real problem is that there was never another option. "
+                    "A supplier you cannot leave will, sooner or later, "
+                    "charge like one."
+                ),
+                expert=(
+                    "A virtualization renewal arrives with an unbudgeted "
+                    "number and no negotiating position, because the estate "
+                    "cannot be migrated before the invoice is due. The "
+                    "problem is not the price but the absence of an "
+                    "alternative."
+                ),
+            ),
+            L(
+                standard=(
+                    "The useful move is usually not a migration. It is building "
+                    "the capacity to migrate, which is a much smaller and far less "
+                    "disruptive undertaking: new capacity goes onto disaggregated "
+                    "pools under a control plane that supports several "
+                    "hypervisors, a modest tranche of non-critical workloads moves "
+                    "to a second platform to prove the path works, and the "
+                    "remainder stays exactly where it is. The estate has now "
+                    "demonstrated it can move, which changes the conversation "
+                    "entirely."
+                ),
+                novice=(
+                    "The useful response is usually not to move everything. "
+                    "It is to become able to move, which is a much smaller "
+                    "job and upsets far less. New equipment is set up as "
+                    "separate pools, under management software that can work "
+                    "with several hypervisors. A modest batch of systems that "
+                    "the business does not depend on is moved to a second "
+                    "hypervisor, to prove that the route works. Everything "
+                    "else stays exactly where it is. The organization has now "
+                    "shown that it is able to leave. That changes the whole "
+                    "conversation with its supplier."
+                ),
+                expert=(
+                    "The move is building the capacity to migrate, not "
+                    "migrating: new capacity on disaggregated pools under a "
+                    "multi-hypervisor control plane, a modest tranche of "
+                    "non-critical workloads on a second platform to prove the "
+                    "path, the rest untouched. The estate has shown it can "
+                    "move."
+                ),
+            ),
+            L(
+                standard=(
+                    "Be honest internally about the cost. Cross-hypervisor "
+                    "migration is real work — format conversion, testing, and "
+                    "attention to guest tooling, snapshots, and network constructs "
+                    "that do not translate cleanly. This twin's trace makes the "
+                    "migration its longest stage for exactly that reason. The "
+                    "claim is not that switching is easy; it is that switching is "
+                    "possible without an outage, and in a coupled architecture the "
+                    "alternative to a slow migration is a new estate."
+                ),
+                novice=(
+                    "Be honest inside the organization about what this costs. "
+                    "Moving virtual machines between different hypervisors is "
+                    "real work. Their files have to be converted and tested. "
+                    "Care is needed with the things that do not carry over "
+                    "cleanly: the helper software inside each machine, saved "
+                    "points in time (snapshots), and the way networks are "
+                    "defined. This twin makes the migration the longest stage "
+                    "of its sequence for exactly that reason. The claim is "
+                    "not that changing is easy. The claim is that it can be "
+                    "done without an outage. In a design where everything is "
+                    "tied together, the alternative to a slow move is buying "
+                    "a whole new set of equipment."
+                ),
+                expert=(
+                    "Cross-hypervisor migration is real work: conversion, "
+                    "testing, guest tooling, snapshots, network constructs. "
+                    "The trace makes it the longest stage for that reason. "
+                    "The claim is possible without an outage, not easy; "
+                    "coupled, the alternative is a new estate."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(
@@ -123,27 +197,93 @@ USE_CASES: list[UseCase] = [
             "for years."
         ),
         narrative=[
-            "Some workloads are simply lopsided. Video archives, imaging, "
-            "log retention, regulated records — the data grows relentlessly "
-            "and the processing required to serve it barely moves. On a "
-            "hyperconverged cluster this shape is expensive in a way that "
-            "is easy to miss, because the cost does not appear as waste. "
-            "It appears as nodes. Capacity is added by adding nodes, and "
-            "each node brings processors and memory that the workload will "
-            "never ask for — racked, licensed, powered, cooled, and "
-            "depreciating for years.",
-            "Independent scaling addresses this directly and "
-            "unglamorously: storage is added, and nothing else is. This "
-            "twin's trace shows the moment — capacity doubles from 200 to "
-            "400 TB and the compute figure does not move. It is not a "
-            "clever property, and that is rather the point. It is the "
-            "obvious behaviour that coupling made impossible.",
-            "The lifecycle version of the same argument is the one that "
-            "compounds. Servers and storage have genuinely different "
-            "useful lives, and fusing them imposes the shorter one on "
-            "both. Refreshing servers on a four-year cycle while keeping "
-            "storage for seven is straightforward when they are separate "
-            "purchases and impossible when they arrive in the same box.",
+            L(
+                standard=(
+                    "Some workloads are simply lopsided. Video archives, imaging, "
+                    "log retention, regulated records — the data grows relentlessly "
+                    "and the processing required to serve it barely moves. On a "
+                    "hyperconverged cluster this shape is expensive in a way that "
+                    "is easy to miss, because the cost does not appear as waste. "
+                    "It appears as nodes. Capacity is added by adding nodes, and "
+                    "each node brings processors and memory that the workload will "
+                    "never ask for — racked, licensed, powered, cooled, and "
+                    "depreciating for years."
+                ),
+                novice=(
+                    "Some kinds of work are simply lopsided. Think of "
+                    "archives of video, medical or scientific images, logs "
+                    "that have to be kept, and records the law requires. The "
+                    "data keeps growing, and the computing power needed to "
+                    "serve it hardly changes. On a hyperconverged cluster, "
+                    "where every box holds computing and storage together, "
+                    "this is expensive in a way that is easy to overlook. The "
+                    "cost does not look like waste. It looks like more boxes. "
+                    "You add storage by adding a box, and every box brings "
+                    "processors and memory that this work will never use. "
+                    "They still take up rack space, need software licences, "
+                    "use electricity, need cooling, and lose value year after "
+                    "year."
+                ),
+                expert=(
+                    "Video archives, imaging, log retention, regulated "
+                    "records: data grows, processing barely moves. On HCI the "
+                    "cost appears as nodes, not waste: each capacity node "
+                    "brings processors and memory the workload never uses, "
+                    "racked, licensed, powered, cooled and depreciating."
+                ),
+            ),
+            L(
+                standard=(
+                    "Independent scaling addresses this directly and "
+                    "unglamorously: storage is added, and nothing else is. This "
+                    "twin's trace shows the moment — capacity doubles from 200 to "
+                    "400 TB and the compute figure does not move. It is not a "
+                    "clever property, and that is rather the point. It is the "
+                    "obvious behaviour that coupling made impossible."
+                ),
+                novice=(
+                    "Growing each pool separately deals with this in the "
+                    "plainest possible way. Storage is added, and nothing "
+                    "else is. This twin's sequence shows the moment it "
+                    "happens. The storage goes from 200 to 400 TB, and the "
+                    "figure for computing does not move. There is nothing "
+                    "clever about it, and that is the point. It is the "
+                    "obvious way for things to behave, and tying everything "
+                    "together had made it impossible."
+                ),
+                expert=(
+                    "Independent scaling: storage is added and nothing else "
+                    "is. The trace shows capacity doubling from 200 to 400 TB "
+                    "with compute unchanged. Not clever; the obvious "
+                    "behaviour that coupling made impossible."
+                ),
+            ),
+            L(
+                standard=(
+                    "The lifecycle version of the same argument is the one that "
+                    "compounds. Servers and storage have genuinely different "
+                    "useful lives, and fusing them imposes the shorter one on "
+                    "both. Refreshing servers on a four-year cycle while keeping "
+                    "storage for seven is straightforward when they are separate "
+                    "purchases and impossible when they arrive in the same box."
+                ),
+                novice=(
+                    "The same argument applied to replacing equipment matters "
+                    "even more, because its effect builds up over time. "
+                    "Servers and storage really do last for different lengths "
+                    "of time. Putting them in one box means both are replaced "
+                    "when the shorter-lived one is due. It is easy to replace "
+                    "servers every four years and keep storage for seven when "
+                    "the two are bought separately. It cannot be done when "
+                    "they arrive in the same box."
+                ),
+                expert=(
+                    "The lifecycle version compounds. Servers and storage "
+                    "have different useful lives, and fusing them imposes the "
+                    "shorter on both: a four-year server cycle beside "
+                    "seven-year storage only works as separate purchases."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(
@@ -219,29 +359,98 @@ USE_CASES: list[UseCase] = [
             "both."
         ),
         narrative=[
-            "The honest position of most platform teams: new applications "
-            "are containerized, the existing estate is virtual machines, "
-            "and the virtual machines will still be running in ten years "
-            "because a great deal of them work and nobody is funded to "
-            "rewrite them. The failure mode is quietly building two "
-            "operating models — two provisioning paths, two monitoring "
-            "stacks, two on-call rotations — and then maintaining both "
-            "indefinitely.",
-            "Decoupling the platform from the pools is what prevents that. "
-            "The compute, storage, and network underneath are indifferent "
-            "to whether a virtual machine or a container is running, so "
-            "the second operating model, if it appears at all, appears "
-            "only at the platform layer where it is at least visible and "
-            "bounded. A hypervisor that runs both workload types on one "
-            "platform narrows it further.",
-            "This configuration also pairs naturally with declarative "
-            "infrastructure. A disaggregated estate whose shape is "
-            "expected to change needs its intended shape written down "
-            "somewhere authoritative, or the flexibility becomes drift — "
-            "which is the subject of the automation spec elsewhere in this "
-            "repo. The infrastructure that can change shape and the "
-            "discipline of describing what shape it should be are two "
-            "halves of one idea.",
+            L(
+                standard=(
+                    "The honest position of most platform teams: new applications "
+                    "are containerized, the existing estate is virtual machines, "
+                    "and the virtual machines will still be running in ten years "
+                    "because a great deal of them work and nobody is funded to "
+                    "rewrite them. The failure mode is quietly building two "
+                    "operating models — two provisioning paths, two monitoring "
+                    "stacks, two on-call rotations — and then maintaining both "
+                    "indefinitely."
+                ),
+                novice=(
+                    "Here is the honest position of most teams that run an "
+                    "organization's computing platform. New applications are "
+                    "packaged as containers, the newer and lighter method. "
+                    "Everything that already exists runs as virtual machines. "
+                    "Those virtual machines will still be running in ten "
+                    "years, because many of them work fine and nobody has the "
+                    "money to rewrite them. The way this goes wrong is slow "
+                    "and quiet. The team ends up with two separate ways of "
+                    "running things: two ways to set systems up, two sets of "
+                    "monitoring tools, two rotas of people on call. Then it "
+                    "has to keep both going for good."
+                ),
+                expert=(
+                    "New applications are containerized, the existing estate "
+                    "is VMs, and the VMs will still be there in ten years. "
+                    "The failure mode is two operating models built quietly: "
+                    "two provisioning paths, two monitoring stacks, two "
+                    "on-call rotations, maintained indefinitely."
+                ),
+            ),
+            L(
+                standard=(
+                    "Decoupling the platform from the pools is what prevents that. "
+                    "The compute, storage, and network underneath are indifferent "
+                    "to whether a virtual machine or a container is running, so "
+                    "the second operating model, if it appears at all, appears "
+                    "only at the platform layer where it is at least visible and "
+                    "bounded. A hypervisor that runs both workload types on one "
+                    "platform narrows it further."
+                ),
+                novice=(
+                    "Keeping the software platform separate from the pools "
+                    "underneath is what prevents that. The servers, storage "
+                    "and network do not care whether a virtual machine or a "
+                    "container is running on them. So if a second way of "
+                    "working appears at all, it appears only in the platform "
+                    "layer on top, where at least it can be seen and kept "
+                    "within limits. A hypervisor that can run both kinds of "
+                    "work on one platform shrinks it further."
+                ),
+                expert=(
+                    "Decoupling platform from pools prevents it: compute, "
+                    "storage and network are indifferent to VM or container, "
+                    "so any second model is confined to the platform layer, "
+                    "visible and bounded. A hypervisor running both workload "
+                    "types narrows it further."
+                ),
+            ),
+            L(
+                standard=(
+                    "This configuration also pairs naturally with declarative "
+                    "infrastructure. A disaggregated estate whose shape is "
+                    "expected to change needs its intended shape written down "
+                    "somewhere authoritative, or the flexibility becomes drift — "
+                    "which is the subject of the automation spec elsewhere in this "
+                    "repo. The infrastructure that can change shape and the "
+                    "discipline of describing what shape it should be are two "
+                    "halves of one idea."
+                ),
+                novice=(
+                    "This setup also goes naturally with declarative "
+                    "infrastructure, which means writing down the state you "
+                    "want and letting software bring the equipment into that "
+                    "state. An estate whose shape is expected to keep "
+                    "changing needs its intended shape recorded in one place "
+                    "that everyone treats as the authority. Without that, the "
+                    "freedom to change turns into drift, where the real state "
+                    "slowly wanders away from what anyone intended. That is "
+                    "the subject of the automation spec elsewhere in this "
+                    "repo. Equipment that can change its shape, and the "
+                    "discipline of saying what shape it should be, are two "
+                    "halves of one idea."
+                ),
+                expert=(
+                    "Pairs with declarative infrastructure: an estate "
+                    "expected to change shape needs its intended shape "
+                    "written down authoritatively or flexibility becomes "
+                    "drift; see the automation spec. Two halves of one idea."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(

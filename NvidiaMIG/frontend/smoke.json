@@ -90,7 +90,7 @@
       "text": [
         "3 / 4",
         "The GPU is reset: all four tenants stop",
-        "RESET · 0 of 122 asked",
+        "RESET \u00b7 0 of 122 asked",
         "0 / 0 of 700"
       ],
       "play": {
@@ -105,7 +105,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Multi-Instance GPU · one H100 cut four ways",
+        "NVIDIA Multi-Instance GPU \u00b7 one H100 cut four ways",
         "Sources"
       ]
     },
@@ -172,6 +172,42 @@
       "play": {
         "click": "button:text-is('Show the photo')",
         "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Memory decides the profile",
+        "A bigger slice for the busy tenant",
+        "Stranded by memory"
+      ]
+    },
+    {
+      "hash": "#lab=memory-decides-the-profile",
+      "name": "lab-memory-decides-the-profile",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls select"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Serving again",
+        "out of memory"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
         "times": 1
       }
     }

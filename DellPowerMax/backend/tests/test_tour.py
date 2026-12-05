@@ -161,3 +161,58 @@ def test_endpoint_serves_the_tour_at_every_level():
         assert all(text.strip() for text in scripts[level])
     assert scripts[3] == [s.script for s in TOUR.steps]
     assert scripts[1] != scripts[5]
+
+
+# --- the question before the signature beat (spec 29) -------------------------
+
+def _asking():
+    asking = [s for s in TOUR.steps if s.question is not None]
+    assert len(asking) == 1, [s.id for s in asking]
+    return asking[0]
+
+
+def test_the_question_sits_on_the_beat_before_the_signature_step():
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index(_asking().id) == ids.index(SIGNATURE_STEP_ID) - 1
+
+
+def test_the_question_is_authored_at_one_three_and_five():
+    reg = registry()
+    q = _asking().question
+    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+        variants = reg.get(text)
+        assert variants is not None, f"not wrapped in L(): {text!r}"
+        assert {1, 3, 5} <= set(variants), (text, sorted(variants))
+        assert len(variants[1]) > len(variants[5]), text
+
+
+def test_the_endpoint_serves_the_question_at_every_level():
+    client = TestClient(api)
+    step_id = _asking().id
+    seen = {}
+    for level in LEVELS:
+        steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
+        asking = [s for s in steps if s["question"] is not None]
+        assert [s["id"] for s in asking] == [step_id]
+        q = asking[0]["question"]
+        assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
+        seen[level] = q
+    assert seen[3]["prompt"] == _asking().question.prompt
+    assert seen[1] != seen[3] != seen[5]
+
+
+def test_the_correct_choice_is_what_the_signature_trace_step_shows():
+    """The correct choice is the mechanism the pinned trace step validates: an SPS-powered flush of the cache to the vault flash modules."""
+    q = _asking().question
+    right = next(c for c in q.choices if c.correct)
+    signature = next(s for s in TOUR.steps if s.id == SIGNATURE_STEP_ID)
+    state = simulate()[signature.trace_cursor]
+    pinned = f"{state.label} {state.description}".lower()
+    for phrase in ['flush', 'flash modules']:
+        assert phrase in right.text.lower(), phrase
+        assert phrase in pinned, phrase
+    for phrase in ['no acknowledged write is ever lost']:
+        assert phrase in q.explanation.lower(), phrase
+        assert phrase in pinned, phrase
+    for wrong in (c for c in q.choices if not c.correct):
+        assert wrong.text != right.text

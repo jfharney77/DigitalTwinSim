@@ -24,6 +24,8 @@ slot's width, 600 W to 75 W.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .engine import (
     CARD_TGP_W,
     CONNECTOR_LIMIT_W,
@@ -89,10 +91,29 @@ _PIN_X0 = 24.0
 _PIN_W = 6.0
 _PIN_PITCH = 8.4
 _PIN_DESCRIPTIONS = (
-    "One of the connector's six 12 V pins. Each is rated for 9.2 A "
-    "(Intel's ATX 3.1 design guide, after the card specification), and at full power each carries "
-    "about 7.8 A if the six share evenly. On the Founders Edition no pin is "
-    "measured individually.",
+    L(
+        standard=(
+            "One of the connector's six 12 V pins. Each is rated for 9.2 A "
+            "(Intel's ATX 3.1 design guide, after the card specification), and at full power each carries "
+            "about 7.8 A if the six share evenly. On the Founders Edition no pin is "
+            "measured individually."
+        ),
+        novice=(
+            "One of the six pins in the plug that bring 12-volt power into "
+            "the card. Each pin is rated to carry 9.2 amps of current. That "
+            "figure is from Intel's ATX 3.1 design guide, which takes it from "
+            "the standard for cards. At full power each pin carries about 7.8 "
+            "amps, as long as all six share the current equally. On NVIDIA's "
+            "own card, the Founders Edition, nothing measures any one pin "
+            "separately, so the card cannot tell whether they are sharing "
+            "equally."
+        ),
+        expert=(
+            "One of six 12 V pins, rated 9.2 A (Intel's ATX 3.1 design guide); "
+            "about 7.8 A each at full power on an even share. Not measured "
+            "individually on the Founders Edition."
+        ),
+    ),
 )
 
 
@@ -217,36 +238,88 @@ ANATOMY = CardAnatomy(
             id="cooler", kind="cooling", label="Cooler · every watt in leaves here as heat",
             photo=PHOTO_RTX5090_PALIT_CARD,
             x=4, y=4, w=92, h=6,
-            description=(
-                "The fans, fins and vapor chamber. A graphics card does no "
-                "mechanical work, so all 575 W that enters ends as heat and "
-                "has to be moved into the case air. The Founders Edition is "
-                "a two-slot card with two fans that blow through the fin "
-                "stack (as reported from NVIDIA's design material); partner "
-                "cards are usually larger. NVIDIA lists a maximum GPU "
-                "temperature of 90 °C."
+            description=L(
+                standard=(
+                    "The fans, fins and vapor chamber. A graphics card does no "
+                    "mechanical work, so all 575 W that enters ends as heat and "
+                    "has to be moved into the case air. The Founders Edition is "
+                    "a two-slot card with two fans that blow through the fin "
+                    "stack (as reported from NVIDIA's design material); partner "
+                    "cards are usually larger. NVIDIA lists a maximum GPU "
+                    "temperature of 90 °C."
+                ),
+                novice=(
+                    "The cooler is the card's fans, its metal fins and a flat sealed "
+                    "plate called a vapor chamber that spreads heat out. A graphics "
+                    "card does not move anything or do any physical work, so all 575 "
+                    "watts of electricity that goes in ends up as heat, and that heat "
+                    "has to be pushed out into the air inside the PC's case. NVIDIA's "
+                    "own version, the Founders Edition, is two slots thick and has "
+                    "two fans that blow through the stack of fins, as reported from "
+                    "NVIDIA's design material. Cards from other makers are usually "
+                    "bigger. NVIDIA lists 90 °C as the highest temperature the "
+                    "graphics chip should reach."
+                ),
+                expert=(
+                    "Fans, fins and vapor chamber. No mechanical work, so all 575 W "
+                    "in leaves as heat to the case air. Founders Edition: two slots, "
+                    "two fans blowing through the fin stack (as reported). Maximum "
+                    "GPU temperature 90 °C (NVIDIA)."
+                ),
             ),
         ),
         CardRegion(
             id="gddr7", kind="memory", label="32 GB GDDR7",
             x=4, y=12, w=24, h=14,
-            description=(
-                "The card's own memory: 32 GB of GDDR7 on a 512-bit "
-                "interface (NVIDIA's figures), soldered around the GPU. Its "
-                "share of the card's power in this trace, up to about 45 W, "
-                "is illustrative."
+            description=L(
+                standard=(
+                    "The card's own memory: 32 GB of GDDR7 on a 512-bit "
+                    "interface (NVIDIA's figures), soldered around the GPU. Its "
+                    "share of the card's power in this trace, up to about 45 W, "
+                    "is illustrative."
+                ),
+                novice=(
+                    "This is the card's own memory, separate from the PC's main "
+                    "memory. It is 32 GB of a fast type called GDDR7, connected to "
+                    "the graphics chip by a 512-bit-wide link; both are NVIDIA's "
+                    "figures. The memory chips are soldered to the board around the "
+                    "graphics chip. In this trace the memory uses up to about 45 "
+                    "watts of the card's power. That number is illustrative."
+                ),
+                expert=(
+                    "32 GB GDDR7 on a 512-bit interface (NVIDIA), soldered around the "
+                    "GPU. Up to about 45 W in this trace, illustrative."
+                ),
             ),
         ),
         CardRegion(
             id="gpu", kind="gpu", label="GB202 GPU · most of the 575 W",
             x=30, y=12, w=40, h=14,
-            description=(
-                "The graphics processor, GB202, with 21,760 CUDA cores "
-                "(NVIDIA's figure). It runs at roughly 1 V and several "
-                "hundred amps, which is why the regulators below it exist. "
-                "The GPU twin in this repo draws this die's floorplan; here "
-                "it is one block that takes most of the power. Its 420 W "
-                "share at full load is illustrative."
+            description=L(
+                standard=(
+                    "The graphics processor, GB202, with 21,760 CUDA cores "
+                    "(NVIDIA's figure). It runs at roughly 1 V and several "
+                    "hundred amps, which is why the regulators below it exist. "
+                    "The GPU twin in this repo draws this die's floorplan; here "
+                    "it is one block that takes most of the power. Its 420 W "
+                    "share at full load is illustrative."
+                ),
+                novice=(
+                    "This is the graphics processor itself, the chip that does the "
+                    "card's work. It is called GB202 and has 21,760 CUDA cores, which "
+                    "are its small processing units, by NVIDIA's count. It runs on "
+                    "about 1 volt, but needs several hundred amps of current at that "
+                    "voltage. That is why the voltage regulators drawn below it "
+                    "exist. This repo's GPU twin draws the detailed layout of this "
+                    "chip. Here it is shown as one block that takes most of the "
+                    "power. Its 420-watt share at full load is illustrative."
+                ),
+                expert=(
+                    "GB202, 21,760 CUDA cores (NVIDIA). About 1 V at several hundred "
+                    "amps, hence the regulators below. The GPU twin draws its "
+                    "floorplan; here it is one block, 420 W at full load "
+                    "(illustrative)."
+                ),
             ),
         ),
         CardRegion(
@@ -262,62 +335,144 @@ ANATOMY = CardAnatomy(
         CardRegion(
             id="vrm", kind="vrm", label="Voltage regulators · 12 V in, about 1 V out",
             x=4, y=28, w=66, h=7,
-            description=(
-                "The voltage regulator module: many small switching stages "
-                "in parallel that convert the 12 V input to the GPU's core "
-                "voltage and the memory's supply. Conversion is not free. "
-                "The trace shows about 75 W lost here as heat at full load "
-                "(illustrative), which is why the card's input power is "
-                "larger than what the chip receives. Note that the "
-                "regulators' many phases share current by design and "
-                "measurement; that balancing is downstream of the "
-                "connector and does nothing for the six input pins."
+            description=L(
+                standard=(
+                    "The voltage regulator module: "
+                    + term("voltage regulator module", "many small switching stages in parallel that convert the 12 V input to the GPU's core voltage and the memory's supply")
+                    + ". Conversion is not free. "
+                    "The trace shows about 75 W lost here as heat at full load "
+                    "(illustrative), which is why the card's input power is "
+                    "larger than what the chip receives. Note that the "
+                    "regulators' many phases share current by design and "
+                    "measurement; that balancing is downstream of the "
+                    "connector and does nothing for the six input pins."
+                ),
+                novice=(
+                    "The voltage regulator module turns the 12 volts that comes into "
+                    "the card into the much lower voltages the graphics chip and the "
+                    "memory need. It is made of many small converters working side by "
+                    "side. Converting always wastes some power. The trace shows about "
+                    "75 watts lost here as heat at full load (an illustrative "
+                    "figure), which is why the card takes in more power than its chip "
+                    "receives. One thing to note. The converters share the current "
+                    "among themselves, by their design and by measuring it. But that "
+                    "sharing happens after the plug. It does nothing for the six pins "
+                    "that bring the power in."
+                ),
+                expert=(
+                    "Parallel switching stages converting 12 V to the core and memory "
+                    "rails. About 75 W lost at full load (illustrative). Phase "
+                    "current sharing is downstream of the connector and does nothing "
+                    "for the six input pins."
+                ),
             ),
         ),
         CardRegion(
             id="controller", kind="controller", label="Power logic · reads sense",
             x=72, y=28, w=24, h=7,
-            description=(
-                "The card's power management logic. It wakes on slot power, "
-                "reads SENSE0 and SENSE1, and holds the card inside the "
-                "limit they state: the lower power-up figure until software "
-                "has configured the card, the sustained figure afterwards. "
-                "NVIDIA does not publish this sequence; the order shown is "
-                "the twin's reading of the specification. What this logic "
-                "can measure on the Founders Edition is the total input "
-                "current, after the six pins have been joined."
+            description=L(
+                standard=(
+                    "The card's power management logic. It wakes on slot power, "
+                    "reads SENSE0 and SENSE1, and holds the card inside the "
+                    "limit they state: the lower power-up figure until software "
+                    "has configured the card, the sustained figure afterwards. "
+                    "NVIDIA does not publish this sequence; the order shown is "
+                    "the twin's reading of the specification. What this logic "
+                    "can measure on the Founders Edition is the total input "
+                    "current, after the six pins have been joined."
+                ),
+                novice=(
+                    "This is the part of the card that manages its power. It wakes up "
+                    "on the small amount of power from the slot. It reads the two "
+                    "sense pins, SENSE0 and SENSE1. Then it keeps the card within the "
+                    "limit those pins state. Until the PC's software has set the card "
+                    "up, it keeps to a lower start-up figure. After that it keeps to "
+                    "the figure for steady running. NVIDIA does not publish this "
+                    "sequence. The order shown is how this twin reads the written "
+                    "standard. On the Founders Edition, the one thing this part can "
+                    "measure is the total current coming in, after the six pins have "
+                    "been joined together."
+                ),
+                expert=(
+                    "Wakes on slot power, reads SENSE0 and SENSE1, enforces the "
+                    "stated limit: the power-up figure until software configures the "
+                    "card, then the sustained one. Sequence unpublished; this is the "
+                    "twin's reading of the specification. On the Founders Edition it "
+                    "measures total input current only."
+                ),
             ),
         ),
         CardRegion(
             id="input-plane", kind="merge", label="One 12 V plane · total current only",
             x=24, y=37, w=48, h=3.5,
-            description=(
-                "Where six pins become one. On the Founders Edition, as "
-                "the board analyses published in 2025 describe it, the six "
-                "12 V pins are joined into a single copper plane as soon as "
-                "they reach the board, and current is measured after the "
-                "join, by one shunt resistor as heise reports that "
-                "analysis. From here on the card knows the sum and has no way "
-                "to know the parts. The RTX 3090 Ti of 2022 split the pins "
-                "into three measured groups and balanced between them; some "
-                "RTX 5090 partner cards (the ASUS ROG Astral is the "
-                "reported example) fit a shunt per pin and report each "
-                "current without correcting it. Nothing is drawn between "
-                "any single pin and this plane because on this card "
-                "nothing is there."
+            description=L(
+                standard=(
+                    "Where six pins become one. On the Founders Edition, as "
+                    "the board analyses published in 2025 describe it, the six "
+                    "12 V pins are joined into a single copper plane as soon as "
+                    "they reach the board, and current is measured after the "
+                    "join, by one shunt resistor as heise reports that "
+                    "analysis. From here on the card knows the sum and has no way "
+                    "to know the parts. The RTX 3090 Ti of 2022 split the pins "
+                    "into three measured groups and balanced between them; some "
+                    "RTX 5090 partner cards (the ASUS ROG Astral is the "
+                    "reported example) fit a shunt per pin and report each "
+                    "current without correcting it. Nothing is drawn between "
+                    "any single pin and this plane because on this card "
+                    "nothing is there."
+                ),
+                novice=(
+                    "This is where six pins become one. On NVIDIA's Founders Edition, "
+                    "according to studies of the circuit board published in 2025, the "
+                    "six 12-volt pins are joined into a single sheet of copper as "
+                    "soon as they reach the board. The current is measured after they "
+                    "join. By heise's account of that study, a single small measuring "
+                    "resistor, called a shunt, does it. From this point on, the card "
+                    "knows the total current and has no way to know how much came "
+                    "through each pin. Other designs differ. The RTX 3090 Ti of 2022 "
+                    "divided the pins into three groups, measured each, and balanced "
+                    "between them. Some RTX 5090 cards from other makers (the ASUS "
+                    "ROG Astral is the reported example) put a shunt on every pin and "
+                    "report each current, though they do not correct it. Nothing is "
+                    "drawn between any single pin and this sheet, because on this "
+                    "card nothing is there."
+                ),
+                expert=(
+                    "Six pins merge into one copper plane at the board edge and "
+                    "current is measured after the join, by one shunt per heise's "
+                    "account. The card knows the sum only. Contrast the RTX 3090 Ti's "
+                    "three balanced groups and partner cards with per-pin shunts that "
+                    "report without correcting (ASUS ROG Astral)."
+                ),
             ),
         ),
         CardRegion(
             id="pcie-slot", kind="slot", label="Slot",
             x=12, y=37, w=6, h=10,
-            description=(
-                "The PCIe x16 slot's own power pins. The card specification "
-                "allows a card to take at most 75 W here. The RTX 5090 "
-                "takes far less than that at load, about 12 W in this trace "
-                "(illustrative; KitGuru measured 13 W on a partner card). "
-                "It is drawn one eighth as "
-                "wide as the six-pin span because 75 W is one eighth of "
-                "600 W."
+            description=L(
+                standard=(
+                    "The PCIe x16 slot's own power pins. The card specification "
+                    "allows a card to take at most 75 W here. The RTX 5090 "
+                    "takes far less than that at load, about 12 W in this trace "
+                    "(illustrative; KitGuru measured 13 W on a partner card). "
+                    "It is drawn one eighth as "
+                    "wide as the six-pin span because 75 W is one eighth of "
+                    "600 W."
+                ),
+                novice=(
+                    "These are the power contacts in the slot on the motherboard that "
+                    "the card plugs into. The rules for cards let a card take at most "
+                    "75 watts here. The RTX 5090 takes far less than that when "
+                    "working hard: about 12 watts in this trace. That figure is "
+                    "illustrative; KitGuru measured 13 watts on a card from another "
+                    "maker. The slot is drawn one eighth as wide as the six power "
+                    "pins because 75 watts is one eighth of 600 watts."
+                ),
+                expert=(
+                    "Slot power, 75 W maximum by specification. About 12 W at load "
+                    "here (illustrative; KitGuru measured 13 W on a partner card). "
+                    "Drawn at one eighth of the six-pin span, as 75 W is to 600 W."
+                ),
             ),
         ),
         *_pins(),
@@ -325,27 +480,64 @@ ANATOMY = CardAnatomy(
             id="sense0", kind="sense", label="SENSE0",
             photo=PHOTO_RTX5090_SOCKET,
             x=76, y=43.4, w=7, h=3.6,
-            description=(
-                "The first of two sense pins. It carries no power. At the "
-                "supply, or inside the plug of a fixed cable or adapter, it "
-                "is either tied to ground or left open, and "
-                "together with SENSE1 that states the limit. In 12V-2x6 the "
-                "sense pins are 1.25 mm shorter than in the earlier "
-                "12VHPWR connector, so they are the last to make contact, "
-                "and it is drawn shorter than the power pins for that "
-                "reason."
+            description=L(
+                standard=(
+                    "The first of two sense pins. It carries no power. At the "
+                    "supply, or inside the plug of a fixed cable or adapter, it "
+                    "is either tied to ground or left open, and "
+                    "together with SENSE1 that states the limit. In 12V-2x6 the "
+                    "sense pins are 1.25 mm shorter than in the earlier "
+                    "12VHPWR connector, so they are the last to make contact, "
+                    "and it is drawn shorter than the power pins for that "
+                    "reason."
+                ),
+                novice=(
+                    "This is the first of the two sense pins. It carries no power. It "
+                    "is part of a simple signal. At the power supply, or inside the "
+                    "plug if the cable or adapter is fixed, this pin is either "
+                    "connected to ground or left unconnected. Together with the other "
+                    "sense pin, SENSE1, that tells the card how much power it may "
+                    "take. In the current plug, 12V-2x6, the sense pins are 1.25 mm "
+                    "shorter than in the earlier 12VHPWR plug. So they are the last "
+                    "pins to touch as the plug goes in. That is why this pin is drawn "
+                    "shorter than the power pins."
+                ),
+                expert=(
+                    "First of two sense pins; no power. Grounded or open at the "
+                    "supply or in a fixed plug, and with SENSE1 it encodes the limit. "
+                    "1.25 mm shorter in 12V-2x6 than in 12VHPWR, so last to mate, and "
+                    "drawn short for that reason."
+                ),
             ),
         ),
         CardRegion(
             id="sense1", kind="sense", label="SENSE1",
             x=86, y=43.4, w=7, h=3.6,
-            description=(
-                "The second sense pin. Both grounded means 600 W "
-                "sustained; SENSE0 open and SENSE1 grounded, 450 W; SENSE0 "
-                "grounded and SENSE1 open, 300 W; the two shorted to each "
-                "other, 150 W; both open, no power. The two remaining "
-                "sideband pins, CARD_PWR_STABLE and CARD_CBL_PRES#, are "
-                "status signals and are not drawn."
+            description=L(
+                standard=(
+                    "The second sense pin. Both grounded means 600 W "
+                    "sustained; SENSE0 open and SENSE1 grounded, 450 W; SENSE0 "
+                    "grounded and SENSE1 open, 300 W; the two shorted to each "
+                    "other, 150 W; both open, no power. The two remaining "
+                    "sideband pins, CARD_PWR_STABLE and CARD_CBL_PRES#, are "
+                    "status signals and are not drawn."
+                ),
+                novice=(
+                    "This is the second sense pin. The two pins together make a code "
+                    "that tells the card its power limit. Both connected to ground "
+                    "means 600 watts for steady running. SENSE0 unconnected and "
+                    "SENSE1 grounded means 450 watts. SENSE0 grounded and SENSE1 "
+                    "unconnected means 300 watts. The two connected to each other "
+                    "means 150 watts. Both unconnected means no power at all. The "
+                    "plug has two more small signal pins, called CARD_PWR_STABLE and "
+                    "CARD_CBL_PRES#. They report status and are not drawn."
+                ),
+                expert=(
+                    "Both grounded: 600 W sustained. SENSE0 open, SENSE1 grounded: "
+                    "450 W. SENSE0 grounded, SENSE1 open: 300 W. Shorted together: "
+                    "150 W. Both open: none. CARD_PWR_STABLE and CARD_CBL_PRES# are "
+                    "status sidebands, not drawn."
+                ),
             ),
         ),
         CardRegion(
@@ -362,27 +554,63 @@ ANATOMY = CardAnatomy(
             photo=PHOTO_PLUG_16_PIN,
             label="12V-2x6 cable · 6 × 12 V, 6 × ground, 4 sideband",
             x=24, y=49, w=72, h=5,
-            description=(
-                "The one cable. NVIDIA lists two forms: a single 600 W "
-                "cable from a supply with a native 16-pin output, or the "
-                "adapter in the box that joins four 8-pin leads. Either "
-                "way the card end is one 16-pin plug. The sense code is "
-                "set by this cable (or by the supply behind it), so the "
-                "limit the card reads is a property of the cable. The "
-                "condition of its six power contacts is not something the "
-                "sense pins report."
+            description=L(
+                standard=(
+                    "The one cable. NVIDIA lists two forms: a single 600 W "
+                    "cable from a supply with a native 16-pin output, or the "
+                    "adapter in the box that joins four 8-pin leads. Either "
+                    "way the card end is one 16-pin plug. The sense code is "
+                    "set by this cable (or by the supply behind it), so the "
+                    "limit the card reads is a property of the cable. The "
+                    "condition of its six power contacts is not something the "
+                    "sense pins report."
+                ),
+                novice=(
+                    "This is the one cable that brings the card nearly all of its "
+                    "power. NVIDIA lists two kinds. One is a single 600-watt cable "
+                    "from a power supply that has its own 16-pin output. The other is "
+                    "the adapter in the box, which joins four older 8-pin leads. "
+                    "Either way, the end that goes into the card is one 16-pin plug. "
+                    "The signal on the sense pins is set by this cable, or by the "
+                    "power supply behind it. So the limit the card reads is really a "
+                    "fact about the cable. What the sense pins do not report is the "
+                    "condition of the cable's six power contacts."
+                ),
+                expert=(
+                    "Either a native 600 W cable or the boxed four-lead adapter; one "
+                    "16-pin plug at the card. The sense code is set by the cable or "
+                    "the supply behind it, so the limit is a property of the cable. "
+                    "Contact condition is not reported."
+                ),
             ),
         ),
         CardRegion(
             id="psu", kind="supply", label="Power supply · NVIDIA recommends 1,000 W for the system",
             x=4, y=55, w=92, h=5,
-            description=(
-                "The PC's power supply. NVIDIA's page gives a required "
-                "system power of 1,000 W, based on a PC with a Ryzen 9 "
-                "9950X, and recommends a supply built to the PCIe CEM 5.1 "
-                "specification. The DellProMaxTowerT2 twin keeps the "
-                "supply-side ledger, where a 600 W card is one term in a "
-                "sum; this twin keeps the card-side one."
+            description=L(
+                standard=(
+                    "The PC's power supply. NVIDIA's page gives a required "
+                    "system power of 1,000 W, based on a PC with a Ryzen 9 "
+                    "9950X, and recommends a supply built to the PCIe CEM 5.1 "
+                    "specification. The DellProMaxTowerT2 twin keeps the "
+                    "supply-side ledger, where a 600 W card is one term in a "
+                    "sum; this twin keeps the card-side one."
+                ),
+                novice=(
+                    "This is the PC's power supply, the box that turns mains "
+                    "electricity into the kind the parts use. NVIDIA's page says the "
+                    "whole system needs a 1,000-watt supply, a figure based on a PC "
+                    "with a Ryzen 9 9950X processor. It also recommends a supply "
+                    "built to the PCIe CEM 5.1 standard. This repo's "
+                    "DellProMaxTowerT2 twin keeps the accounts from the supply's "
+                    "side, where a 600-watt card is one item in a sum. This twin "
+                    "keeps the accounts from the card's side."
+                ),
+                expert=(
+                    "NVIDIA: 1,000 W required system power, based on a Ryzen 9 9950X "
+                    "build, and a PCIe CEM 5.1 supply. DellProMaxTowerT2 keeps the "
+                    "supply-side ledger; this twin keeps the card-side one."
+                ),
             ),
         ),
     ],

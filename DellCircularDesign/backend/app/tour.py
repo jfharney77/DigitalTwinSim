@@ -32,6 +32,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -233,6 +235,83 @@ def build_tour(anatomy: LifecycleMap) -> Tour:
             layer_reveal=_SERVICE,
             trace_cursor=6,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "After seven years the 5,000 laptops are handed back. The people "
+                        "who receive them have to decide what to do with each one. What "
+                        "do you think they try to do first?"
+                    ),
+                    standard=(
+                        "At year seven the cohort comes back through asset recovery. What "
+                        "does triage attempt first with a returned device?"
+                    ),
+                    expert=(
+                        "Year-seven take-back: which path does triage attempt first?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Shred each laptop and sort the pieces, so the metals can be made "
+                            "into new products"
+                        ),
+                        standard=(
+                            "Shred and separate it, so the metals return to the materials "
+                            "pool"
+                        ),
+                        expert=(
+                            "Reclaim: shred, separate, smelt"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Fix up the whole laptop so that somebody can use it again"
+                        ),
+                        standard=(
+                            "Refurbish it whole, so it goes back into use"
+                        ),
+                        expert=(
+                            "Refurbish and redeploy whole"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Take out the battery and the valuable metals, and throw the rest "
+                            "away"
+                        ),
+                        standard=(
+                            "Pull the battery and the precious metals and scrap the remainder"
+                        ),
+                        expert=(
+                            "Harvest pack and board metals, scrap the rest"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Sorting tries fixing up the whole laptop first. A laptop that "
+                        "could have been sold whole and is broken into materials is a "
+                        "loss, even though the weights still add up. From this step the "
+                        "books must add up exactly: 6,200 kg is used again, 3,350 kg is "
+                        "broken down for materials and 450 kg is lost, which makes 10,000 "
+                        "kg in all."
+                    ),
+                    standard=(
+                        "Triage tries refurbishment first, because dismantling a device "
+                        "that could have been resold whole is a loss even when the mass "
+                        "balances. From this step the ledger closes exactly: 6,200 kg "
+                        "reused, 3,350 kg reclaimed, 450 kg lost, 10,000 kg in all."
+                    ),
+                    expert=(
+                        "Refurbishment is assessed first; dismantling a resaleable device "
+                        "is a loss though mass balances. Ledger: 6,200 reused + 3,350 "
+                        "reclaimed + 450 lost = 10,000 kg."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

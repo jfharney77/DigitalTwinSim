@@ -29,7 +29,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -162,6 +164,91 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_OUTSIDE,
             trace_cursor=1,
             duration_ms=22_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The same model can be run in several ways, for example with its "
+                        "numbers stored in more or fewer bits, or shared between one "
+                        "graphics processor or two. This machine has one graphics "
+                        "processor with 80 GB of memory. When do you think it is decided "
+                        "which way the model will run here?"
+                    ),
+                    standard=(
+                        "The model can be run several ways, differing in precision and in "
+                        "how many GPUs it is split across. This host has one 80 GB GPU. "
+                        "When is it decided which way runs here?"
+                    ),
+                    expert=(
+                        "One 80 GB GPU: when is the profile fixed?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "When NVIDIA built the package, which was made for one kind of "
+                            "graphics processor"
+                        ),
+                        standard=(
+                            "When the image was built: it was compiled for one GPU model"
+                        ),
+                        expert=(
+                            "At image build, per GPU model"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "When the container starts, after it has looked at the graphics "
+                            "processor and worked out what will fit"
+                        ),
+                        standard=(
+                            "At startup, after the container detects the GPU and estimates "
+                            "what fits"
+                        ),
+                        expert=(
+                            "At startup, after GPU detection"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Each time the application asks for text, because the request "
+                            "says how to run the model"
+                        ),
+                        standard=(
+                            "On each request: the application names the precision and GPU "
+                            "count it wants"
+                        ),
+                        expert=(
+                            "Per request, from fields the client sends"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The container has found one graphics processor with 80 GB. For "
+                        "each way of running the model it estimates the memory needed. "
+                        "With this twin's example figures, the 16-bit way on one "
+                        "processor needs 84 GB, which is too much, and the two ways that "
+                        "use two processors cannot run. The 8-bit way on one processor "
+                        "needs 54 GB, so it is chosen. The container decides what to run "
+                        "after it sees the graphics processor."
+                    ),
+                    standard=(
+                        "The container has detected one 80 GB GPU, and the selector "
+                        "estimates each profile's memory. With this twin's illustrative "
+                        "figures, vllm-bf16-tp1-pp1 needs 84 GB (low memory), the two tp2 "
+                        "profiles are incompatible, and vllm-fp8-tp1-pp1 needs 54 GB and "
+                        "is selected. The container decides what to run after it sees the "
+                        "GPU."
+                    ),
+                    expert=(
+                        "One 80 GB GPU detected. bf16-tp1 84 GB (low memory), tp2 "
+                        "incompatible, fp8-tp1 54 GB selected. Decided after the GPU is "
+                        "seen. Illustrative figures."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

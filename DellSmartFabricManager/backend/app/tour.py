@@ -24,6 +24,8 @@ model, so ``FabricAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -216,6 +218,91 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
             layer_reveal=_FABRIC,
             trace_cursor=4,
             duration_ms=22_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Suppose two cables had been swapped between two of the "
+                        "leaf switches, and the settings were sent out to the "
+                        "switches anyway. What do you think the person running the "
+                        "network would see?"
+                    ),
+                    standard=(
+                        "Suppose two uplinks were crossed between two leaves and "
+                        "the derived configuration were pushed anyway. What would "
+                        "the operator see?"
+                    ),
+                    expert=(
+                        "Two uplinks crossed, config pushed regardless. Operator "
+                        "sees?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The connections on those two cables would fail to "
+                            "start, so the mistake would show up straight away"
+                        ),
+                        standard=(
+                            "The sessions on those two links would fail, so the "
+                            "miswire would show at once"
+                        ),
+                        expert=(
+                            "Sessions down on the two links"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "The two switches would refuse the settings, because "
+                            "the settings name a different neighbour"
+                        ),
+                        standard=(
+                            "The two leaves would reject the configuration that "
+                            "names another neighbour"
+                        ),
+                        expert=(
+                            "Leaves reject the config"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Nothing wrong. The connections would come up on those "
+                            "cables and the network would look healthy"
+                        ),
+                        standard=(
+                            "Nothing wrong: the sessions would come up on those "
+                            "cables and the fabric would look healthy"
+                        ),
+                        expert=(
+                            "Nothing; sessions would come up, fabric looks healthy"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The manager reads what is on the other end of every cable "
+                        "and compares all eight with the plan. Six match. Two are "
+                        "swapped, which leaves two leaf switches each with both of "
+                        "their upward cables going to the same spine switch. The "
+                        "connections would come up on those cables all the same, so "
+                        "the network would look fine until that spine failed. This "
+                        "is why the check comes before anything is sent. The gate "
+                        "stays shut and nothing is pushed."
+                    ),
+                    standard=(
+                        "The manager reads the neighbour on every fabric port and "
+                        "compares eight links with the blueprint. Six match and two "
+                        "are crossed, leaving two leaves each with both uplinks on "
+                        "one spine. The derived sessions would come up on those "
+                        "cables, so the fabric would look healthy until a spine "
+                        "failed. The gate stays shut and nothing is pushed."
+                    ),
+                    expert=(
+                        "Eight links read, two crossed. Derived sessions would come "
+                        "up on them, hiding single-spine leaves. Gate shut, zero "
+                        "lines pushed."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

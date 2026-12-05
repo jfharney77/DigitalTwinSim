@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** large (several weeks)
-- **Status:** proposed
+- **Status:** built 2026-12-05 on three pilots, live evaluation not run — `twinkit/ask.py`, `AskPanel` in `packages/twin-ui`, adopted on DellPowerStore, DellPowerEdgeR760 and DellIR7000. Off unless `ANTHROPIC_API_KEY` is set, hidden on the static site, sends only the twin's content and the question. `scripts/eval_ask.py` has never been run against the real API: no key was available.
 
 ## Problem
 

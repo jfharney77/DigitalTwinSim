@@ -27,6 +27,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -309,6 +311,95 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
             layer_reveal=_DPU,
             trace_cursor=7,
             duration_ms=24_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Now the customer's server turns hostile. Whoever controls "
+                        "it has the full administrator account and tries all five "
+                        "of the usual ways a server can manage its network card. "
+                        "The card is in Zero Trust mode. How many of the five "
+                        "attempts do you think get through?"
+                    ),
+                    standard=(
+                        "Root on the host now tries the five management channels a "
+                        "host has into its network card. The card is in Zero Trust "
+                        "mode. How many of the five succeed?"
+                    ),
+                    expert=(
+                        "Root, five host management channels, Zero Trust mode. How "
+                        "many succeed?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Three of them, the ones that would replace or get around "
+                            "the rules, because the administrator controls the whole "
+                            "server"
+                        ),
+                        standard=(
+                            "Three: the image push, the firmware flash and port "
+                            "ownership, because root owns the host"
+                        ),
+                        expert=(
+                            "Three; the policy-changing ones"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Two of them, the ones that only look at the card and "
+                            "change nothing"
+                        ),
+                        standard=(
+                            "Two: the counter read and the tracer, because they only "
+                            "observe"
+                        ),
+                        expert=(
+                            "Two; the read-only ones"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None of the five: every attempt is made, counted and "
+                            "refused"
+                        ),
+                        standard=(
+                            "None of the five: all are made and all are refused"
+                        ),
+                        expert=(
+                            "None; five refused"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Each attempt is judged by the mode the card is in. In Zero "
+                        "Trust mode the server has no privileges on the card at "
+                        "all. So all five attempts are made and all five are "
+                        "refused. The rules are still at version 1, and the server "
+                        "has changed nothing. The zero belongs to the mode. With "
+                        "the card in ordinary DPU mode and no restriction, the same "
+                        "five attempts would give 3 changes to the rules and 2 "
+                        "reads of the card's state."
+                    ),
+                    standard=(
+                        "All five attempts are made and all five are refused. "
+                        "Each attempt is adjudicated from the card's mode, and in "
+                        "Zero Trust mode the host's privilege set is empty: five "
+                        "made, five refused, policy still at version 1, 0 policy "
+                        "changes from the host. In DPU mode without the "
+                        "restriction, the same five give 3 changes and 2 reads. The "
+                        "zero belongs to the mode."
+                    ),
+                    expert=(
+                        "Adjudicated from mode; Zero Trust privilege set is empty: "
+                        "five made, five refused, policy at version 1. Unrestricted "
+                        "DPU mode: 3 changes, 2 reads."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

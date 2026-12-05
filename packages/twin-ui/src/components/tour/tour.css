@@ -261,3 +261,96 @@
   font-size: 13px;
   color: var(--dell-blue);
 }
+
+/* A step's question (spec 29). Flat, like the take-over notice it sits beside;
+   every colour is a theme token, so dark mode follows. The button rules carry
+   three classes because `.app.dell button` restyles every button. */
+.tour-question {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-blue);
+  border-radius: 4px;
+  padding: 16px 20px;
+}
+.tour-question-prompt {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--dell-text);
+}
+.tour-question-prompt:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 4px;
+}
+.tour-choices,
+.tour-choices-done {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tour .tour-question button.tour-choice {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--dell-text);
+}
+.tour .tour-question button.tour-choice:hover,
+.tour .tour-question button.tour-choice:focus-visible {
+  background: transparent;
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.tour-choice-done {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--dell-text);
+}
+.tour-choice-done.tour-choice-right {
+  border-color: var(--dell-blue);
+}
+.tour-choice-mark {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.tour-question-result {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--dell-text);
+}
+.tour-question-result strong {
+  font-weight: 500;
+}
+.tour-question-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tour-question-hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+}

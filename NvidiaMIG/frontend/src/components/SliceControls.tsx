@@ -13,6 +13,7 @@ export function SliceControls({
   scenarios,
   scenarioId,
   onScenario,
+  labRun = false,
 }: {
   speed: number;
   running: boolean;
@@ -26,6 +27,8 @@ export function SliceControls({
   scenarios: ScenarioInfo[];
   scenarioId: string;
   onScenario: (id: string) => void;
+  // True while the trace is a reader's lab scenario.
+  labRun?: boolean;
 }) {
   const current = scenarios.find((sc) => sc.id === scenarioId);
   const failure = scenarios.length > 0 && current && current.id !== scenarios[0].id;
@@ -92,12 +95,20 @@ export function SliceControls({
         {done ? "✓ " : ""}
         {phaseLabel}
       </div>
-      <div className="mini" style={{ marginTop: 8 }}>
-        The sequence is a fixed trace computed by the backend; Run only
-        plays it back. Step walks one event at a time, and the longest
-        stage (instance 2 working through a backlog its idle neighbours cannot
-        help with) stays on screen longer.
-      </div>
+      {labRun ? (
+        <div className="mini" style={{ marginTop: 8 }}>
+          This trace is your lab scenario, computed by the backend from the
+          inputs above. Run plays it back and Step walks one phase at a
+          time. The map is redrawn for your partition.
+        </div>
+      ) : (
+        <div className="mini" style={{ marginTop: 8 }}>
+          The sequence is a fixed trace computed by the backend; Run only
+          plays it back. Step walks one event at a time, and the longest
+          stage (instance 2 working through a backlog its idle neighbours cannot
+          help with) stays on screen longer.
+        </div>
+      )}
     </div>
   );
 }

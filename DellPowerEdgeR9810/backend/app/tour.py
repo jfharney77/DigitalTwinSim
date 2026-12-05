@@ -27,6 +27,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -258,6 +260,89 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_ON_THE_BOARD,
             trace_cursor=5,
             duration_ms=32_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "A program with 160 threads is about to run, and most of the time "
+                        "its threads read and write one large shared area of memory. In a "
+                        "server with two processors, some of those reads would have to "
+                        "cross from one processor to the other. How many do you think "
+                        "cross in this server?"
+                    ),
+                    standard=(
+                        "A workload of 160 threads is about to run, most of its accesses "
+                        "going to one shared pool. How many of its memory accesses will "
+                        "cross a socket boundary in this server?"
+                    ),
+                    expert=(
+                        "160 threads on a shared pool: cross-socket accesses here?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "A few. They still cross, but one very fast processor makes the "
+                            "crossing quick"
+                        ),
+                        standard=(
+                            "A small share: they still cross, but a fast single package makes "
+                            "the crossing cheap"
+                        ),
+                        expert=(
+                            "Small share, crossed cheaply"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "About as many as with two processors, because the memory is "
+                            "still in four separate groups"
+                        ),
+                        standard=(
+                            "About the same as on two sockets, because the memory is still "
+                            "split into four banks"
+                        ),
+                        expert=(
+                            "Same as 2S; banks still split"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None at all, because there is no second processor for anything "
+                            "to cross to"
+                        ),
+                        standard=(
+                            "None at all: there is no second socket for an access to cross to"
+                        ),
+                        expert=(
+                            "Zero by construction; no second socket"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The count is zero. The same program on a server with two "
+                        "processors gives 35 percent, because every thread finds half of "
+                        "the shared memory beside the other processor. Here the count is "
+                        "worked out, not assumed, and it is zero because there is only "
+                        "one processor to put anything beside. Nothing is being crossed "
+                        "quickly. There is nothing to cross."
+                    ),
+                    standard=(
+                        "Cross-socket accesses are zero. The same workload through the "
+                        "same placement function on two sockets gives 35 percent, because "
+                        "every thread finds half the pool on the other socket. The zero "
+                        "is computed, and it is zero because the model has one socket to "
+                        "place anything on. Nothing is being crossed quickly; there is "
+                        "nothing to cross."
+                    ),
+                    expert=(
+                        "Zero, computed: one socket to place on. Same workload on 2S: 35 "
+                        "percent. Not a fast crossing; no crossing."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

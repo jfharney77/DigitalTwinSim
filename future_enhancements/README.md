@@ -1,6 +1,6 @@
 # Future enhancements
 
-Fifty proposed improvements to this repository, one specification per file. Each states the problem, the proposal, design notes, acceptance checks and risks. Specs 41–49 (content and provenance) were implemented on 2026-11-25, 01, 06 and 33–37 on 2026-11-27, and the rest of the real-images set (02–05, 07, 08) by 2026-12-03. Each of those files states in its status line what was built and what was left. The rest are `proposed`.
+Fifty proposed improvements to this repository, one specification per file. Each states the problem, the proposal, design notes, acceptance checks and risks. Specs 41–49 (content and provenance) were implemented on 2026-11-25, 01, 06 and 33–37 on 2026-11-27, and the rest of the real-images set (02–05, 07, 08) by 2026-12-03. Each of those files states in its status line what was built and what was left. The Visual set (09–24) followed on 2026-12-03, specs 51 and 52 on 2026-12-04, and the last ten (27–32, 38–40, 50) on 2026-12-05. No spec is `proposed` any more; several are `partly built` or built on pilots only, and each status line says how far it got.
 
 Effort is S (a day or two), M (about a week) or L (several weeks).
 

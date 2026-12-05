@@ -24,6 +24,8 @@ model, so ``ChainAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -147,6 +149,91 @@ def build_tour(anatomy: ChainAnatomy) -> Tour:
             layer_reveal=_COMPUTER,
             trace_cursor=_UNEVEN,
             duration_ms=32_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "On an ordinary screen these sixteen pictures either tear, "
+                        "all 16 of them, or wait, 21.5 ms in total. Now the same "
+                        "sixteen are shown on a screen that starts drawing whenever "
+                        "a picture arrives. What do you expect the two counts to "
+                        "be?"
+                    ),
+                    standard=(
+                        "The same sixteen frames cost 16 tears or 21.5 ms of "
+                        "waiting on a fixed refresh. With variable refresh, what do "
+                        "the two counters read?"
+                    ),
+                    expert=(
+                        "Same 16 frames under VRR. Tears and wait?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "No pictures tear, but they still wait, much as they do "
+                            "on an ordinary screen with V-SYNC switched on"
+                        ),
+                        standard=(
+                            "No tears, but the frames still wait, as with V-SYNC on"
+                        ),
+                        expert=(
+                            "0 tears, wait remains"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Something in between: fewer torn pictures and less "
+                            "waiting than before, but not none of either"
+                        ),
+                        standard=(
+                            "A compromise: fewer tears and a shorter wait, neither "
+                            "at zero"
+                        ),
+                        expert=(
+                            "Both reduced, neither zero"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Neither happens. The counts read 0 torn frames and 0 "
+                            "ms waited, because the screen starts drawing when each "
+                            "picture arrives"
+                        ),
+                        standard=(
+                            "0 torn frames and 0 ms waited: each scan starts when "
+                            "the frame arrives"
+                        ),
+                        expert=(
+                            "0 torn frames and 0 ms waited"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "With variable refresh the screen does not keep its own "
+                        "beat. The graphics processor's output holds off until the "
+                        "next picture is ready and then sends it, and the monitor "
+                        "starts drawing when it arrives. The screen waits for the "
+                        "graphics processor. So the counts read 0 torn frames and 0 "
+                        "ms waited. They come from the same model that counted 16 "
+                        "tears and 21.5 ms on the ordinary screen. They hold for "
+                        "every picture that falls inside the range of rates the "
+                        "panel can manage."
+                    ),
+                    standard=(
+                        "The GPU's display output stretches the idle gap until the "
+                        "next frame is ready, and the display starts its scan when "
+                        "the frame arrives. The display waits for the GPU: 0 torn "
+                        "frames and 0 ms waited, from the same model that counted "
+                        "16 tears and 21.5 ms on the fixed refresh. It holds for "
+                        "every frame inside the panel's range."
+                    ),
+                    expert=(
+                        "Output stretches blanking; scan starts on arrival. 0 torn "
+                        "frames and 0 ms waited, same model, in range only."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

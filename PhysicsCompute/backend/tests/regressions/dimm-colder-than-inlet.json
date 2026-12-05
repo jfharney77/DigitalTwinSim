@@ -1,0 +1,32 @@
+{
+  "property": "region-below-inlet",
+  "reason": "regionTemps['dimm'] is CPU temperature minus 20 K with no floor on the XE7745 and XE9680 maps, so at t=0 with a 15 C inlet it reads -4.7 C: colder than the air entering the chassis",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "xe7745",
+      "cpuTdpW": 250,
+      "pcieGpus": 0,
+      "pcieGpuTdpW": 300,
+      "psuCapacityW": 1400,
+      "sxmGpuTdpW": 700,
+      "nics": 0,
+      "trays": 1,
+      "shelfCapacityKw": 66,
+      "manifoldCapacityLpm": 100,
+      "coolantSupplyC": 17.0,
+      "coolantFlowLpm": 30
+    },
+    "workload": {
+      "gpuPct": 0,
+      "cpuPct": 0,
+      "dataFeedPct": 0
+    },
+    "environment": {
+      "inletC": 15.0
+    },
+    "durationS": 10,
+    "events": []
+  }
+}

@@ -26,6 +26,8 @@ refresh slots, and under the first frame alone, the one input sample.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, PipelineAnatomy, PipelineRegion, SourceLink, Stat, Wire
 
@@ -219,211 +221,505 @@ ANATOMY = PipelineAnatomy(
         PipelineRegion(
             id="game", kind="engine", label="Game", zone="pc",
             x=3, y=5, w=13, h=11,
-            description=(
-                "The game itself, running on the CPU: physics, animation, "
-                "game logic, and the reading of the player's mouse and "
-                "keyboard. It runs once for each frame it asks the renderer "
-                "to draw. It is the only place on the map where input "
-                "enters the picture, and it does not run for a generated "
-                "frame. With frame generation on, the game still runs at "
-                "the rendered frame rate, whatever the display shows."
+            description=L(
+                standard=(
+                    "The game itself, running on the CPU: physics, animation, "
+                    "game logic, and the reading of the player's mouse and "
+                    "keyboard. It runs once for each frame it asks the renderer "
+                    "to draw. It is the only place on the map where input "
+                    "enters the picture, and it does not run for a generated "
+                    "frame. With frame generation on, the game still runs at "
+                    "the rendered frame rate, whatever the display shows."
+                ),
+                novice=(
+                    "The game itself, running on the computer's main processor, "
+                    "the CPU. It works out physics, animation and the rules of the "
+                    "game, and it reads the player's mouse and keyboard. It does "
+                    "all of this once for every frame it asks the graphics card to "
+                    "draw. It is the only place on the map where the player's "
+                    "input comes into the picture. It does not run for a frame "
+                    "that DLSS creates. So with frame generation on, the game "
+                    "still runs only as often as frames are drawn, whatever number "
+                    "of frames the screen shows."
+                ),
+                expert=(
+                    "Game simulation on the CPU: physics, animation, logic, input "
+                    "sampling, once per rendered frame. The only entry point for "
+                    "input; it does not run for generated frames, so it runs at "
+                    "the rendered rate whatever is displayed."
+                ),
             ),
         ),
         PipelineRegion(
             id="input", kind="input", label="Mouse and keyboard", zone="pc",
             x=3, y=19, w=13, h=4,
-            description=(
-                "The player's input. Its one connection on the map goes to "
-                "the game. Nothing connects it to either neural network, "
-                "which is the latency lesson in one wire: a frame the game "
-                "did not run for has no way of knowing what the player did. "
-                "NVIDIA Reflex, the low-latency feature NVIDIA requires with "
-                "frame generation, works on this path by reducing how long "
-                "a rendered frame waits in queues; NVIDIA says the "
-                "additional frames then have minimal impact on "
-                "responsiveness. A further technique, Reflex Frame Warp, "
-                "was announced in January 2025: NVIDIA's research page "
-                "describes it as shifting an already rendered frame to "
-                "the newest camera position just before display. Its "
-                "current availability was not checked for this twin."
+            description=L(
+                standard=(
+                    "The player's input. Its one connection on the map goes to "
+                    "the game. Nothing connects it to either neural network, "
+                    "which is the latency lesson in one wire: a frame the game "
+                    "did not run for has no way of knowing what the player did. "
+                    "NVIDIA Reflex, the low-latency feature NVIDIA requires with "
+                    "frame generation, works on this path by reducing how long "
+                    "a rendered frame waits in queues; NVIDIA says the "
+                    "additional frames then have minimal impact on "
+                    "responsiveness. A further technique, Reflex Frame Warp, "
+                    "was announced in January 2025: NVIDIA's research page "
+                    "describes it as shifting an already rendered frame to "
+                    "the newest camera position just before display. Its "
+                    "current availability was not checked for this twin."
+                ),
+                novice=(
+                    "The player's mouse and keyboard. On the map they have one "
+                    "connection, and it goes to the game. Nothing connects them to "
+                    "either neural network. That one wire holds the lesson about "
+                    "delay: a frame that the game did not run for cannot know what "
+                    "the player did. NVIDIA Reflex is the low-delay feature NVIDIA "
+                    "requires whenever frame generation is on. It works on this "
+                    "path, by cutting the time a drawn frame waits in queues. "
+                    "NVIDIA says the extra frames then have minimal impact on "
+                    "responsiveness. A further technique, Reflex Frame Warp, was "
+                    "announced in January 2025. NVIDIA's research page describes "
+                    "it as shifting a frame that has already been drawn to the "
+                    "newest camera position just before it is shown. Whether it is "
+                    "available now was not checked for this twin."
+                ),
+                expert=(
+                    "Input, wired only to the game and to neither network: a frame "
+                    "the game did not run for carries no input. Reflex, required "
+                    "with frame generation, shortens queue time on this path; "
+                    "NVIDIA says the added frames then have minimal impact on "
+                    "responsiveness. Reflex Frame Warp (announced January 2025) "
+                    "reprojects a rendered frame to the newest camera position "
+                    "before display; current availability unchecked."
+                ),
             ),
         ),
         # --- the GPU ---------------------------------------------------
         PipelineRegion(
             id="renderer", kind="render", label="Renderer · 1920 x 1080", zone="gpu",
             x=21, y=5, w=13, h=11,
-            description=(
-                "The conventional part of the GPU's work: rasterisation or "
-                "path tracing, working out the colour of each pixel from "
-                "the scene's geometry, materials and lights. With DLSS "
-                "Super Resolution in Performance mode it draws at half the "
-                "output's width and half its height, so 2,073,600 pixels "
-                "per frame where the panel has 8,294,400. It also shifts "
-                "the camera by a fraction of a pixel each frame (jitter), "
-                "so that successive frames sample slightly different "
-                "points of the scene. NVIDIA's DLSS programming guide gives "
-                "the scaling ratio of each mode: 1.5 for Quality, 1.724 "
-                "for Balanced, 2.0 for Performance and 3.0 for Ultra "
-                "Performance, which is about 67%, 58%, 50% and 33% of "
-                "the output on each axis."
+            description=L(
+                standard=(
+                    "The conventional part of the GPU's work: rasterisation or "
+                    "path tracing, working out the colour of each pixel from "
+                    "the scene's geometry, materials and lights. With DLSS "
+                    "Super Resolution in Performance mode it draws at half the "
+                    "output's width and half its height, so 2,073,600 pixels "
+                    "per frame where the panel has 8,294,400. It also shifts "
+                    "the camera by a fraction of a pixel each frame (jitter), "
+                    "so that successive frames sample slightly different "
+                    "points of the scene. NVIDIA's DLSS programming guide gives "
+                    "the scaling ratio of each mode: 1.5 for Quality, 1.724 "
+                    "for Balanced, 2.0 for Performance and 3.0 for Ultra "
+                    "Performance, which is about 67%, 58%, 50% and 33% of "
+                    "the output on each axis."
+                ),
+                novice=(
+                    "The renderer is the traditional part of a graphics card's "
+                    "work. It works out the colour of every pixel from the shapes, "
+                    "surfaces and lights in the scene, by one of two methods "
+                    "called rasterisation and path tracing. With DLSS Super "
+                    "Resolution in Performance mode it draws a picture half as "
+                    "wide and half as tall as the screen. That is 2,073,600 pixels "
+                    "per frame, where the screen has 8,294,400. It also moves the "
+                    "camera by a fraction of a pixel each frame, which is called "
+                    "jitter, so that one frame after another samples slightly "
+                    "different points of the scene. NVIDIA's DLSS programming "
+                    "guide gives the scaling ratio for each mode: 1.5 for Quality, "
+                    "1.724 for Balanced, 2.0 for Performance and 3.0 for Ultra "
+                    "Performance. In terms of the screen's width or height, those "
+                    "are about 67%, 58%, 50% and 33%."
+                ),
+                expert=(
+                    "Rasterisation or path tracing. In Performance mode it renders "
+                    "half width and half height: 2,073,600 pixels per frame "
+                    "against the panel's 8,294,400, with sub-pixel camera jitter "
+                    "each frame. Scaling ratios per NVIDIA's DLSS programming "
+                    "guide: 1.5 Quality, 1.724 Balanced, 2.0 Performance, 3.0 "
+                    "Ultra Performance (about 67%, 58%, 50%, 33% per axis)."
+                ),
             ),
         ),
         PipelineRegion(
             id="buf-color", kind="buffer", label="Colour", zone="gpu",
             x=38, y=5, w=11, h=3,
-            description=(
-                "The rendered frame: 1920 x 1080 pixels of colour, jittered "
-                "by a sub-pixel offset. In a path-traced game it is noisy, "
-                "because only a few light rays are traced per pixel; "
-                "cleaning that up is Ray Reconstruction's part."
+            description=L(
+                standard=(
+                    "The rendered frame: 1920 x 1080 pixels of colour, jittered "
+                    "by a sub-pixel offset. In a path-traced game it is noisy, "
+                    "because only a few light rays are traced per pixel; "
+                    "cleaning that up is Ray Reconstruction's part."
+                ),
+                novice=(
+                    "The frame the game drew: a picture of 1920 x 1080 coloured "
+                    "pixels, with the camera shifted by a fraction of a pixel "
+                    "(jitter). In a path-traced game this picture is grainy, or "
+                    "noisy, because only a few rays of light are followed for each "
+                    "pixel. Cleaning that up is the job of Ray Reconstruction."
+                ),
+                expert=(
+                    "The rendered colour buffer, 1920 x 1080, sub-pixel jittered. "
+                    "Noisy under path tracing at few rays per pixel; Ray "
+                    "Reconstruction handles that."
+                ),
             ),
         ),
         PipelineRegion(
             id="buf-depth", kind="buffer", label="Depth", zone="gpu",
             x=38, y=9, w=11, h=3,
-            description=(
-                "For each rendered pixel, how far from the camera the "
-                "surface in it is. The networks use it to tell which "
-                "surface is in front when things overlap or come apart "
-                "between frames. A video has no such information; a game "
-                "has it for free, because it computed it to draw the frame."
+            description=L(
+                standard=(
+                    "For each rendered pixel, how far from the camera the "
+                    "surface in it is. The networks use it to tell which "
+                    "surface is in front when things overlap or come apart "
+                    "between frames. A video has no such information; a game "
+                    "has it for free, because it computed it to draw the frame."
+                ),
+                novice=(
+                    "A record, for every pixel the game drew, of how far from the "
+                    "camera the surface in that pixel is. The networks use it to "
+                    "tell which surface is in front when things overlap, or when "
+                    "they move apart between one frame and the next. An ordinary "
+                    "video carries no such information. A game has it at no extra "
+                    "cost, because it had to work it out in order to draw the "
+                    "frame."
+                ),
+                expert=(
+                    "Per-pixel depth. Lets the networks resolve occlusion and "
+                    "disocclusion between frames. Free to a game, absent from "
+                    "video."
+                ),
             ),
         ),
         PipelineRegion(
             id="buf-motion", kind="buffer", label="Motion vectors", zone="gpu",
             x=38, y=13, w=11, h=3,
-            description=(
-                "For each rendered pixel, where that point of the scene was "
-                "in the previous frame. The game knows this exactly because "
-                "it moved the objects and the camera itself. Super "
-                "Resolution uses the vectors to line its history up with "
-                "the present frame. Frame generation uses them as well: "
-                "NVIDIA's Frame Generation programming guide lists its "
-                "inputs as the colour buffers of the current and previous "
-                "frames, with depth, per-pixel motion vectors, camera "
-                "matrices and optional user-interface hints, combined "
-                "with an optical flow that an AI model predicts (DLSS 3 "
-                "took that flow from dedicated hardware)."
+            description=L(
+                standard=(
+                    "For each rendered pixel, where that point of the scene was "
+                    "in the previous frame. The game knows this exactly because "
+                    "it moved the objects and the camera itself. Super "
+                    "Resolution uses the vectors to line its history up with "
+                    "the present frame. Frame generation uses them as well: "
+                    "NVIDIA's Frame Generation programming guide lists its "
+                    "inputs as the colour buffers of the current and previous "
+                    "frames, with depth, per-pixel motion vectors, camera "
+                    "matrices and optional user-interface hints, combined "
+                    "with an optical flow that an AI model predicts (DLSS 3 "
+                    "took that flow from dedicated hardware)."
+                ),
+                novice=(
+                    "A record, for every pixel the game drew, of where that point "
+                    "of the scene was in the frame before. The game knows this "
+                    "exactly, because it moved the objects and the camera itself. "
+                    "Super Resolution uses these motion vectors to line up what it "
+                    "remembers from earlier frames with the present one. Frame "
+                    "generation uses them too. NVIDIA's Frame Generation "
+                    "programming guide lists what goes into it: the colour "
+                    "pictures of the current and previous frames, depth, the "
+                    "motion vector for each pixel, the camera's position data "
+                    "(camera matrices), and optional hints about the on-screen "
+                    "interface. These are combined with an optical flow, an "
+                    "estimate of how the picture is moving, that an AI model "
+                    "predicts. In DLSS 3 that estimate came from dedicated "
+                    "hardware."
+                ),
+                expert=(
+                    "Per-pixel motion vectors, exact because the game moved "
+                    "everything itself. Super Resolution uses them to align "
+                    "history; frame generation takes current and previous colour, "
+                    "depth, motion vectors, camera matrices and optional UI hints "
+                    "(NVIDIA's Frame Generation programming guide), combined with "
+                    "AI-predicted optical flow (hardware optical flow in DLSS 3)."
+                ),
             ),
         ),
         PipelineRegion(
             id="sr-model", kind="model", label="Super Resolution", zone="gpu",
             x=53, y=5, w=13, h=5,
-            description=(
-                "The upscaling network. It takes the rendered frame, depth, "
-                "motion vectors and its own previous output frames, and "
-                "produces a frame at the display's resolution. DLSS 4 "
-                "(January 2025) moved it from a convolutional network to a "
-                "transformer, which NVIDIA said had double the parameters. "
-                "DLSS 4.5 (January 2026) replaced that with a "
-                "second-generation transformer that NVIDIA says uses five "
-                "times the compute of the first: Model M tuned for "
-                "Performance mode and Model L for Ultra Performance at 4K, "
-                "with the earlier Model K kept for the other modes. Ray "
-                "Reconstruction is the variant of this network for "
-                "ray-traced games, which also takes over from the "
-                "hand-tuned denoisers; NVIDIA released a second-generation "
-                "version of it on 25 August 2026, at first as an "
-                "early-access update in the NVIDIA app."
+            description=L(
+                standard=(
+                    "The upscaling network. It takes the rendered frame, depth, "
+                    "motion vectors and its own previous output frames, and "
+                    "produces a frame at the display's resolution. DLSS 4 "
+                    "(January 2025) moved it from a convolutional network to a "
+                    "transformer, which NVIDIA said had double the parameters. "
+                    "DLSS 4.5 (January 2026) replaced that with a "
+                    "second-generation transformer that NVIDIA says uses five "
+                    "times the compute of the first: Model M tuned for "
+                    "Performance mode and Model L for Ultra Performance at 4K, "
+                    "with the earlier Model K kept for the other modes. Ray "
+                    "Reconstruction is the variant of this network for "
+                    "ray-traced games, which also takes over from the "
+                    "hand-tuned denoisers; NVIDIA released a second-generation "
+                    "version of it on 25 August 2026, at first as an "
+                    "early-access update in the NVIDIA app."
+                ),
+                novice=(
+                    "The network that enlarges the picture. It takes four things: "
+                    "the frame the game drew, the depth record, the motion "
+                    "vectors, and the frames it produced itself a moment ago. From "
+                    "them it produces a frame at the screen's full size. DLSS 4, "
+                    "in January 2025, changed it from a convolutional network to a "
+                    "transformer, a newer kind of neural network, which NVIDIA "
+                    "said had twice as many parameters (the numbers a network "
+                    "learns). DLSS 4.5, in January 2026, replaced that with a "
+                    "second-generation transformer, which NVIDIA says does five "
+                    "times the computing of the first. It comes as Model M, tuned "
+                    "for Performance mode, and Model L, tuned for Ultra "
+                    "Performance at 4K. The earlier Model K is kept for the other "
+                    "modes. Ray Reconstruction is the version of this network for "
+                    "ray-traced games. It also takes over from the noise-removing "
+                    "filters that programmers used to tune by hand. NVIDIA "
+                    "released a second-generation version of it on 25 August 2026, "
+                    "at first as an early-access update in the NVIDIA app."
+                ),
+                expert=(
+                    "The upscaler: rendered frame, depth, motion vectors and its "
+                    "own prior outputs in, display-resolution frame out. CNN to "
+                    "transformer in DLSS 4 (January 2025, double the parameters "
+                    "per NVIDIA); second-generation transformer in DLSS 4.5 "
+                    "(January 2026, 5x the compute): Model M for Performance, "
+                    "Model L for Ultra Performance at 4K, Model K elsewhere. Ray "
+                    "Reconstruction is the ray-tracing variant that also replaces "
+                    "hand-tuned denoisers; second generation released 25 August "
+                    "2026, early access in the NVIDIA app."
+                ),
             ),
         ),
         PipelineRegion(
             id="fg-model", kind="model", label="Frame generation", zone="gpu",
             x=53, y=11, w=13, h=5,
-            description=(
-                "The network that makes whole frames. It takes two "
-                "consecutive finished frames and produces the frames "
-                "between them: one in Frame Generation (2X), up to three in "
-                "DLSS 4's Multi Frame Generation (4X), up to five in DLSS "
-                "4.5's 6X mode. NVIDIA says the DLSS 4 model needs to run only "
-                "once per rendered frame to generate multiple frames (its "
-                "research page says half of the network runs once per pair "
-                "of frames and a much smaller half once per generated "
-                "frame), and is 40% "
-                "faster and uses 30% less video memory than the DLSS 3 "
-                "model it replaced. Look at its wires: frames from Super "
-                "Resolution, depth and motion vectors from the buffers, "
-                "and out to the pacing hardware. Nothing reaches it from "
-                "the game or the input. Multi Frame Generation needs a "
-                "GeForce RTX 50 Series card; RTX 40 Series cards have the "
-                "2X mode."
+            description=L(
+                standard=(
+                    "The network that makes whole frames. It takes two "
+                    "consecutive finished frames and produces the frames "
+                    "between them: one in Frame Generation (2X), up to three in "
+                    "DLSS 4's Multi Frame Generation (4X), up to five in DLSS "
+                    "4.5's 6X mode. NVIDIA says the DLSS 4 model needs to run only "
+                    "once per rendered frame to generate multiple frames (its "
+                    "research page says half of the network runs once per pair "
+                    "of frames and a much smaller half once per generated "
+                    "frame), and is 40% "
+                    "faster and uses 30% less video memory than the DLSS 3 "
+                    "model it replaced. Look at its wires: frames from Super "
+                    "Resolution, depth and motion vectors from the buffers, "
+                    "and out to the pacing hardware. Nothing reaches it from "
+                    "the game or the input. Multi Frame Generation needs a "
+                    "GeForce RTX 50 Series card; RTX 40 Series cards have the "
+                    "2X mode."
+                ),
+                novice=(
+                    "The network that creates whole frames. It takes two finished "
+                    "frames, one after the other, and produces the frames that go "
+                    "between them. It makes one in Frame Generation (2X), up to "
+                    "three in DLSS 4's Multi Frame Generation (4X), and up to five "
+                    "in the 6X mode of DLSS 4.5. NVIDIA says the DLSS 4 model "
+                    "needs to run only once for each drawn frame to create "
+                    "several. Its research page explains that half of the network "
+                    "runs once for each pair of frames, and a much smaller half "
+                    "runs once for each created frame. NVIDIA also says it is 40% "
+                    "faster and uses 30% less video memory than the DLSS 3 model "
+                    "it replaced. Look at its wires on the map. Frames come in "
+                    "from Super Resolution, depth and motion vectors come in from "
+                    "the buffers, and its output goes to the pacing hardware. "
+                    "Nothing reaches it from the game or from the player's input. "
+                    "Multi Frame Generation needs a GeForce RTX 50 Series card. "
+                    "RTX 40 Series cards have the 2X mode."
+                ),
+                expert=(
+                    "The frame-generation network: interpolates between two "
+                    "consecutive finished frames, one frame at 2X, up to three at "
+                    "4X (DLSS 4), up to five at 6X (DLSS 4.5). Runs once per "
+                    "rendered frame (half per frame pair, a much smaller half per "
+                    "generated frame, per NVIDIA's research page); 40% faster and "
+                    "30% less VRAM than the DLSS 3 model. Inputs: Super Resolution "
+                    "frames, depth, motion vectors; output to pacing. No wire from "
+                    "game or input. MFG needs RTX 50 Series; RTX 40 Series has 2X."
+                ),
             ),
         ),
         PipelineRegion(
             id="history", kind="history", label="Frame history", zone="gpu",
             x=69, y=5, w=10, h=5,
-            description=(
-                "The upscaler's own previous output frames, fed back in. "
-                "Because the renderer jitters the camera, the last several "
-                "frames between them hold samples at more positions than "
-                "any single frame does. The history is where the detail of "
-                "an upscaled frame comes from, and also where its typical "
-                "faults come from: when the history is wrong for the "
-                "present frame, for instance where something has just "
-                "been uncovered, the result can ghost or smear until new "
-                "samples arrive."
+            description=L(
+                standard=(
+                    "The upscaler's own previous output frames, fed back in. "
+                    "Because the renderer jitters the camera, the last several "
+                    "frames between them hold samples at more positions than "
+                    "any single frame does. The history is where the detail of "
+                    "an upscaled frame comes from, and also where its typical "
+                    "faults come from: when the history is wrong for the "
+                    "present frame, for instance where something has just "
+                    "been uncovered, the result can ghost or smear until new "
+                    "samples arrive."
+                ),
+                novice=(
+                    "The frames that the enlarging network itself produced a "
+                    "moment ago, fed back into it. Because the game shifts the "
+                    "camera slightly every frame, the last several frames between "
+                    "them have sampled the scene at more points than any one frame "
+                    "has. This history is where the fine detail in an enlarged "
+                    "frame comes from. It is also where the typical faults come "
+                    "from. Sometimes the history does not fit the present frame, "
+                    "for example where something has just come into view from "
+                    "behind another object. Then the result can show ghost images "
+                    "or smears until fresh samples arrive."
+                ),
+                expert=(
+                    "The upscaler's fed-back outputs. Jitter means recent frames "
+                    "jointly hold more sample positions than any one; the source "
+                    "of upscaled detail and of its artefacts: where history is "
+                    "invalid, as at disocclusions, ghosting or smearing persists "
+                    "until new samples arrive."
+                ),
             ),
         ),
         PipelineRegion(
             id="flip-meter", kind="pacing", label="Flip metering", zone="gpu",
             x=69, y=11, w=10, h=5,
-            description=(
-                "The display engine: the part of the GPU that hands "
-                "finished frames to the monitor. Generated frames come out "
-                "of the model in a group, not evenly, so something has to "
-                "hold each frame until its moment. NVIDIA says the GeForce "
-                "RTX 50 Series shifted that frame pacing logic into the "
-                "display engine and calls it hardware flip metering. The "
-                "order it keeps is the one NVIDIA's Frame Generation "
-                "programming guide sets out: the generated frames go "
-                "first, and the rendered frame that completes the "
-                "interval, which was held back for them, is shown last."
+            description=L(
+                standard=(
+                    "The display engine: "
+                    + term("display engine", "the part of the GPU that hands finished frames to the monitor")
+                    + ". Generated frames come out "
+                    "of the model in a group, not evenly, so something has to "
+                    "hold each frame until its moment. NVIDIA says the GeForce "
+                    "RTX 50 Series shifted that frame pacing logic into the "
+                    "display engine and calls it hardware flip metering. The "
+                    "order it keeps is the one NVIDIA's Frame Generation "
+                    "programming guide sets out: the generated frames go "
+                    "first, and the rendered frame that completes the "
+                    "interval, which was held back for them, is shown last."
+                ),
+                novice=(
+                    "The display engine is the part of the graphics card that "
+                    "hands finished frames to the monitor. Created frames come out "
+                    "of the network in a group, not at even intervals, so "
+                    "something has to hold each one until its moment. NVIDIA says "
+                    "the GeForce RTX 50 Series moved that timing job into the "
+                    "display engine, and calls it hardware flip metering. The "
+                    "order it keeps is the one in NVIDIA's Frame Generation "
+                    "programming guide. The created frames are shown first. The "
+                    "frame the game drew, which completes the interval and was "
+                    "held back for them, is shown last."
+                ),
+                expert=(
+                    "The display engine, which presents frames. Generated frames "
+                    "arrive in a group, so each is held to its slot; RTX 50 Series "
+                    "does this pacing in the display engine as hardware flip "
+                    "metering (NVIDIA). Order per the Frame Generation programming "
+                    "guide: generated frames first, the held-back rendered frame "
+                    "last."
+                ),
             ),
         ),
         PipelineRegion(
             id="vram", kind="memory", label="Video memory", zone="gpu",
             x=21, y=19, w=28, h=4,
-            description=(
-                "The GPU's memory. The networks' weights and working "
-                "buffers live here beside the game's textures and "
-                "geometry. The twin uses 456 MB for upscaling and 598 MB for "
-                "frame generation at 4K. Both are NVIDIA's approximate "
-                "figures from its programming guides: 456.02 MB for the "
-                "Super Resolution model Preset M at 3840 x 2160, and an "
-                "estimate of 598 MB for frame generation at 4K, which "
-                "NVIDIA says hardly changes with the multiplier. On a card with little memory this is a real "
-                "trade: memory given to the models is memory taken from "
-                "the game."
+            description=L(
+                standard=(
+                    "The GPU's memory. The networks' weights and working "
+                    "buffers live here beside the game's textures and "
+                    "geometry. The twin uses 456 MB for upscaling and 598 MB for "
+                    "frame generation at 4K. Both are NVIDIA's approximate "
+                    "figures from its programming guides: 456.02 MB for the "
+                    "Super Resolution model Preset M at 3840 x 2160, and an "
+                    "estimate of 598 MB for frame generation at 4K, which "
+                    "NVIDIA says hardly changes with the multiplier. On a card with little memory this is a real "
+                    "trade: memory given to the models is memory taken from "
+                    "the game."
+                ),
+                novice=(
+                    "The graphics card's own memory. The networks keep their "
+                    "weights (the numbers they learned) and their working data "
+                    "here, next to the game's textures and shapes. The twin uses "
+                    "456 MB for enlarging and 598 MB for frame generation at 4K. "
+                    "Both are approximate figures from NVIDIA's programming "
+                    "guides: 456.02 MB for the Super Resolution model Preset M at "
+                    "3840 x 2160, and an estimate of 598 MB for frame generation "
+                    "at 4K, which NVIDIA says hardly changes with the multiplier. "
+                    "On a card with little memory this is a real trade. Memory "
+                    "given to the networks is memory taken from the game."
+                ),
+                expert=(
+                    "VRAM, shared by model weights and buffers with the game's "
+                    "assets. 456 MB for upscaling (Preset M at 3840 x 2160: 456.02 "
+                    "MB) and an estimated 598 MB for frame generation at 4K, "
+                    "nearly multiplier-independent; both NVIDIA's approximate "
+                    "programming-guide figures. On a small card, model memory is "
+                    "taken from the game."
+                ),
             ),
         ),
         PipelineRegion(
             id="tensor-cores", kind="compute", label="Tensor cores", zone="gpu",
             photo=PHOTO_RTX5090_PALIT_CARD,
             x=53, y=19, w=26, h=4,
-            description=(
-                "The GPU hardware that runs the networks: units built for "
-                "the matrix arithmetic of neural network inference, the "
-                "subject of the tensor-core mode in this collection's GPU "
-                "twin. Every millisecond they spend on DLSS comes out of "
-                "the same frame the renderer is working in. NVIDIA says "
-                "GeForce RTX 40 and 50 Series cards run the DLSS 4.5 Super "
-                "Resolution model in FP8, an 8-bit floating-point format "
-                "that doubles inference throughput, and that RTX 20 and 30 "
-                "Series cards, lacking FP8, take a heavier performance "
-                "cost."
+            description=L(
+                standard=(
+                    "The GPU hardware that runs the networks: "
+                    + term("tensor core", "units built for the matrix arithmetic of neural network inference")
+                    + ", the "
+                    "subject of the tensor-core mode in this collection's GPU "
+                    "twin. Every millisecond they spend on DLSS comes out of "
+                    "the same frame the renderer is working in. NVIDIA says "
+                    "GeForce RTX 40 and 50 Series cards run the DLSS 4.5 Super "
+                    "Resolution model in FP8, an 8-bit floating-point format "
+                    "that doubles inference throughput, and that RTX 20 and 30 "
+                    "Series cards, lacking FP8, take a heavier performance "
+                    "cost."
+                ),
+                novice=(
+                    "The part of the graphics card that runs the neural networks. "
+                    "Tensor cores are units built for the kind of arithmetic on "
+                    "grids of numbers that a neural network needs. The GPU twin in "
+                    "this collection has a tensor-core mode about them. Every "
+                    "millisecond they spend on DLSS comes out of the same slice of "
+                    "time in which the card is drawing the frame. NVIDIA says "
+                    "GeForce RTX 40 and 50 Series cards run the DLSS 4.5 Super "
+                    "Resolution model in FP8, a compact way of storing numbers in "
+                    "8 bits that doubles how fast the network runs. RTX 20 and 30 "
+                    "Series cards do not have FP8, and NVIDIA says the model slows "
+                    "them down more."
+                ),
+                expert=(
+                    "Tensor cores: matrix hardware for inference (see the GPU "
+                    "twin's tensor-core mode). DLSS time comes out of the "
+                    "renderer's frame. RTX 40 and 50 Series run DLSS 4.5 Super "
+                    "Resolution in FP8, doubling inference throughput; RTX 20 and "
+                    "30 Series lack FP8 and pay more (NVIDIA)."
+                ),
             ),
         ),
         # --- the display -----------------------------------------------
         PipelineRegion(
             id="panel", kind="display", label="4K panel · 240 Hz", zone="display",
             x=84, y=5, w=13, h=18,
-            description=(
-                "The monitor: 3840 x 2160 pixels refreshed 240 times a "
-                "second, so 1,990,656,000 pixels shown every second. It "
-                "cannot tell a rendered pixel from an inferred one; it "
-                "shows what it is sent. A 4K 240 Hz panel is the case "
-                "NVIDIA aims the 6X mode at. Displays are the subject of "
-                "the DellAlienwareOLED39 and DellUltraSharp52 twins."
+            description=L(
+                standard=(
+                    "The monitor: 3840 x 2160 pixels refreshed 240 times a "
+                    "second, so 1,990,656,000 pixels shown every second. It "
+                    "cannot tell a rendered pixel from an inferred one; it "
+                    "shows what it is sent. A 4K 240 Hz panel is the case "
+                    "NVIDIA aims the 6X mode at. Displays are the subject of "
+                    "the DellAlienwareOLED39 and DellUltraSharp52 twins."
+                ),
+                novice=(
+                    "The monitor. It has 3840 x 2160 pixels and refreshes them 240 "
+                    "times a second, so it shows 1,990,656,000 pixels every "
+                    "second. It cannot tell a pixel the game drew from one a "
+                    "network worked out. It shows whatever it is sent. A 4K screen "
+                    "at 240 Hz is the kind NVIDIA aims the 6X mode at. Two other "
+                    "twins are about displays: DellAlienwareOLED39 and "
+                    "DellUltraSharp52."
+                ),
+                expert=(
+                    "3840 x 2160 at 240 Hz: 1,990,656,000 pixels a second, "
+                    "rendered and inferred indistinguishable. The 6X target case. "
+                    "See DellAlienwareOLED39 and DellUltraSharp52."
+                ),
             ),
         ),
         # --- the ledger strip -------------------------------------------
@@ -442,22 +738,52 @@ ANATOMY = PipelineAnatomy(
         PipelineRegion(
             id="slot-band", kind="slots", label="Four refresh slots · 4.167 ms each", zone="ledger",
             x=_STRIP_X, y=45, w=4 * _FRAME_W + 3 * _GAP, h=3,
-            description=(
-                "The panel's refresh slots across one rendered-frame "
-                "interval: four at 4X, each 1/240 of a second. Flip "
-                "metering puts exactly one frame in each. Over the second "
-                "there are 240 slots and 240 frames."
+            description=L(
+                standard=(
+                    "The panel's refresh slots across one rendered-frame "
+                    "interval: four at 4X, each 1/240 of a second. Flip "
+                    "metering puts exactly one frame in each. Over the second "
+                    "there are 240 slots and 240 frames."
+                ),
+                novice=(
+                    "Each time the screen refreshes, there is a slot for one "
+                    "frame. This band shows the slots that pass while the game "
+                    "draws one frame. At 4X there are four, each lasting 1/240 of "
+                    "a second. Flip metering puts exactly one frame in each slot. "
+                    "Over a whole second there are 240 slots and 240 frames."
+                ),
+                expert=(
+                    "Refresh slots per rendered-frame interval: four at 4X, 1/240 "
+                    "s each, one frame per slot by flip metering. 240 slots, 240 "
+                    "frames a second."
+                ),
             ),
         ),
         PipelineRegion(
             id="sample-tick", kind="sample", label="Input read once", zone="ledger",
             x=_STRIP_X, y=50.5, w=_FRAME_W, h=3,
-            description=(
-                "The one input sample in this interval, drawn under the "
-                "only frame it reaches. Nothing is drawn under the three "
-                "generated frames because they contain none. Four frames "
-                "are shown for each time the game reads the mouse, so "
-                "input arrives 60 times a second under a 240 Hz picture."
+            description=L(
+                standard=(
+                    "The one input sample in this interval, drawn under the "
+                    "only frame it reaches. Nothing is drawn under the three "
+                    "generated frames because they contain none. Four frames "
+                    "are shown for each time the game reads the mouse, so "
+                    "input arrives 60 times a second under a 240 Hz picture."
+                ),
+                novice=(
+                    "The one moment in this interval when the game reads the "
+                    "player's input. The mark is drawn under the only frame that "
+                    "the reading reaches. Nothing is drawn under the three created "
+                    "frames, because they contain no input at all. Four frames are "
+                    "shown for each time the game reads the mouse. So the picture "
+                    "changes 240 times a second, and input arrives 60 times a "
+                    "second."
+                ),
+                expert=(
+                    "The interval's single input sample, under the only frame it "
+                    "reaches; the three generated frames carry none. Four frames "
+                    "per input read: 60 Hz input under a 240 Hz picture."
+                ),
             ),
         ),
     ],

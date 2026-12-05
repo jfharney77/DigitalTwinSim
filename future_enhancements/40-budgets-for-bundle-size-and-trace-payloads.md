@@ -2,7 +2,7 @@
 
 - **Category:** Verification
 - **Effort:** small (a day or two)
-- **Status:** proposed
+- **Status:** built 2026-12-05 — `scripts/check_budgets.py`, `budgets.json` (109 rows, ceilings about 20% above the build of this date), `twinkit/tests/test_budgets.py` and a `budgets` CI job that publishes the table. Not yet run on a GitLab runner.
 
 ## Problem
 

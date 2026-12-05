@@ -9,6 +9,7 @@ Dell's iDRAC10 support article); anything else is labelled illustrative."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import CatalogCategory, CatalogOption
 
 _FANS = [f"fan-{i}" for i in range(1, 7)]
@@ -19,8 +20,23 @@ CATALOG: list[CatalogCategory] = [
         id="chassis",
         name="Chassis and I/O position",
         blurb=(
-            "The same modules arranged two ways: ports at the rear, or "
-            "ports at the front where the cold aisle is."
+            L(
+                standard=(
+                    "The same modules arranged two ways: ports at the rear, or "
+                    "ports at the front where the cold aisle is."
+                ),
+                novice=(
+                    "The server comes in two layouts built from the same "
+                    "parts. In one, the network and management sockets "
+                    "are at the back. In the other they are at the front, "
+                    "which faces the cold aisle, the cool side of a row "
+                    "of racks where it is comfortable to work."
+                ),
+                expert=(
+                    "One module set, two layouts: rear I/O or cold-aisle "
+                    "front I/O."
+                ),
+            )
         ),
         limits="2U; rear I/O about 802 mm deep, front I/O about 815 mm (without bezel)",
         region_ids=["drive-bay", "ocp-nic", "dc-scm"],
@@ -50,18 +66,54 @@ CATALOG: list[CatalogCategory] = [
                     "front, so cabling and service happen in the cold aisle."
                 ),
                 details=(
-                    "StorageReview calls the cold-aisle-accessible "
-                    "configuration a first for Dell's R7x0 line. OCP cards "
-                    "sit on a front riser, a DB9 serial port appears on the "
-                    "front, and the chassis grows about 13 mm deeper. The "
-                    "front face gives up drive bays to make room. The "
-                    "reason to want it is the building: with hot-aisle "
-                    "containment the back of a rack can be 40 °C or more "
-                    "and awkward to work in. Offering both layouts from "
-                    "one design is easier when the processor board and the "
-                    "management card are separate modules joined by "
-                    "standard connectors; Dell does not publish how much "
-                    "the two builds share."
+                    L(
+                        standard=(
+                            "StorageReview calls the cold-aisle-accessible "
+                            "configuration a first for Dell's R7x0 line. OCP cards "
+                            "sit on a front riser, a DB9 serial port appears on the "
+                            "front, and the chassis grows about 13 mm deeper. The "
+                            "front face gives up drive bays to make room. The "
+                            "reason to want it is the building: with hot-aisle "
+                            "containment the back of a rack can be 40 °C or more "
+                            "and awkward to work in. Offering both layouts from "
+                            "one design is easier when the processor board and the "
+                            "management card are separate modules joined by "
+                            "standard connectors; Dell does not publish how much "
+                            "the two builds share."
+                        ),
+                        novice=(
+                            "StorageReview says this is the first time a "
+                            "server in Dell's R7x0 line can be had with "
+                            "everything reachable from the cold aisle. "
+                            "The cold aisle is the side of a row of racks "
+                            "where cool air is supplied. The OCP network "
+                            "cards sit on a carrier at the front, a DB9 "
+                            "serial port appears on the front, and the "
+                            "case becomes about 13 mm deeper. Some drive "
+                            "bays are given up to make room. The reason "
+                            "to want this has to do with the building. "
+                            "Many data halls seal off the hot air behind "
+                            "the racks, an arrangement called hot-aisle "
+                            "containment. The space behind a rack can "
+                            "then be 40 °C or more, and it is an awkward "
+                            "place to work. Offering both layouts from "
+                            "one design is easier when the processor "
+                            "board and the management card are separate "
+                            "modules joined by standard connectors. Dell "
+                            "does not say how many parts the two versions "
+                            "have in common."
+                        ),
+                        expert=(
+                            "A first for the R7x0 line (StorageReview): "
+                            "OCP cards on a front riser, a front DB9 "
+                            "serial port, about 13 mm more depth, fewer "
+                            "drive bays. Wanted where hot-aisle "
+                            "containment puts the rear at 40 °C or more. "
+                            "Easier to offer when HPM and DC-SCM are "
+                            "separate standard-connector modules; Dell "
+                            "publishes no shared-parts figure."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -70,8 +122,21 @@ CATALOG: list[CatalogCategory] = [
         id="hpm",
         name="Host processor module",
         blurb=(
-            "The board that carries the processors and memory, and no "
-            "longer the management controller."
+            L(
+                standard=(
+                    "The board that carries the processors and memory, and no "
+                    "longer the management controller."
+                ),
+                novice=(
+                    "This is the main board of the server. The processors "
+                    "and the memory sit on it. The management controller, "
+                    "the small computer that looks after the server, used "
+                    "to sit on it too and no longer does."
+                ),
+                expert=(
+                    "The HPM: processors and memory, no BMC."
+                ),
+            )
         ),
         limits="One per server; two Xeon 6 sockets and 32 DDR5 slots",
         region_ids=_HPM,
@@ -84,22 +149,63 @@ CATALOG: list[CatalogCategory] = [
                     "slots, voltage regulators and standard connectors."
                 ),
                 details=(
-                    "HPM stands for host processor module. In the Open "
-                    "Compute Project's DC-MHS (Data Center Modular "
-                    "Hardware System) specifications it is the board with "
-                    "the processors and memory, and the specifications fix "
-                    "how everything else attaches to it: M-XIO connectors "
-                    "for PCIe risers, PICPWR connectors for peripheral "
-                    "power, and the DC-SCI connector for the management "
-                    "card. ITPro describes the R770's board as T-shaped so "
-                    "the power supplies can sit one each side. StorageReview "
-                    "notes small consequences of the redesign too: jumpers "
-                    "have become DIP switches. DC-MHS defines several HPM "
-                    "outlines; which one Dell's board follows is not stated "
-                    "in the sources this twin read. Dell supports the "
-                    "server with parts it has validated, so a standard "
-                    "connector is not a promise that any vendor's module "
-                    "will work."
+                    L(
+                        standard=(
+                            "HPM stands for host processor module. In the Open "
+                            "Compute Project's DC-MHS (Data Center Modular "
+                            "Hardware System) specifications it is the board with "
+                            "the processors and memory, and the specifications fix "
+                            "how everything else attaches to it: M-XIO connectors "
+                            "for PCIe risers, PICPWR connectors for peripheral "
+                            "power, and the DC-SCI connector for the management "
+                            "card. ITPro describes the R770's board as T-shaped so "
+                            "the power supplies can sit one each side. StorageReview "
+                            "notes small consequences of the redesign too: jumpers "
+                            "have become DIP switches. DC-MHS defines several HPM "
+                            "outlines; which one Dell's board follows is not stated "
+                            "in the sources this twin read. Dell supports the "
+                            "server with parts it has validated, so a standard "
+                            "connector is not a promise that any vendor's module "
+                            "will work."
+                        ),
+                        novice=(
+                            "HPM stands for host processor module. The "
+                            "name comes from DC-MHS, the Data Center "
+                            "Modular Hardware System, a set of "
+                            "specifications from the Open Compute "
+                            "Project. In those specifications the HPM is "
+                            "the board that holds the processors and the "
+                            "memory. The specifications also fix how "
+                            "everything else joins to it. M-XIO "
+                            "connectors are for the risers that hold PCIe "
+                            "add-in cards. PICPWR connectors send power "
+                            "to other parts. The DC-SCI connector is for "
+                            "the management card. ITPro describes the "
+                            "R770's board as T-shaped, so that one power "
+                            "supply can sit on each side of it. "
+                            "StorageReview points out a small result of "
+                            "the redesign: settings that used to be made "
+                            "with jumpers, tiny removable links, are now "
+                            "made with DIP switches. DC-MHS allows "
+                            "several outlines for an HPM, and the sources "
+                            "this twin read do not say which one Dell's "
+                            "board follows. One caution. Dell supports "
+                            "the server only with parts it has tested. A "
+                            "standard connector does not mean that a "
+                            "module from any maker will work."
+                        ),
+                        expert=(
+                            "HPM, per OCP's DC-MHS: the processor and "
+                            "memory board, with fixed attach points "
+                            "(M-XIO for PCIe risers, PICPWR, DC-SCI). "
+                            "T-shaped to flank it with the PSUs (ITPro); "
+                            "jumpers are now DIP switches "
+                            "(StorageReview). Which HPM outline is not "
+                            "stated in the sources read. Dell supports "
+                            "validated parts only, so a standard "
+                            "connector is not multi-vendor interchange."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -108,8 +214,23 @@ CATALOG: list[CatalogCategory] = [
         id="management-module",
         name="Management module",
         blurb=(
-            "iDRAC10 on a card of its own: the part that wakes first and "
-            "decides whether the host may start."
+            L(
+                standard=(
+                    "iDRAC10 on a card of its own: the part that wakes first and "
+                    "decides whether the host may start."
+                ),
+                novice=(
+                    "iDRAC10 is the small computer that manages the "
+                    "server, and here it has a card to itself. It is the "
+                    "first part to wake when the server is plugged in, "
+                    "and it decides whether the rest of the server is "
+                    "allowed to start."
+                ),
+                expert=(
+                    "iDRAC10 on the DC-SCM: first up, and the gate on "
+                    "host power-on."
+                ),
+            )
         ),
         limits="One DC-SCM per server, on the DC-SCI connector",
         region_ids=["dc-scm", "dc-sci"],
@@ -122,19 +243,55 @@ CATALOG: list[CatalogCategory] = [
                     "and, by Dell's account, the BIOS."
                 ),
                 details=(
-                    "DC-SCM stands for Datacenter-ready Secure Control "
-                    "Module. It takes the management controller off the "
-                    "motherboard and puts it on a card about the size of "
-                    "an OCP network card. Dell's iDRAC10 on it is a "
-                    "Nuvoton Arbel chip with four 64-bit cores at 1 GHz "
-                    "and 2 GB of DDR4, running software built on OpenBMC "
-                    "with Dell's additions. Dell's support article says "
-                    "the DC-SCM also holds the BIOS and control FPGA "
-                    "logic, which is why the card can check the host's "
-                    "firmware before the host has power. ITPro's iDRAC10 "
-                    "review notes the practical gain for Dell: one "
-                    "management card design across the whole 17th "
-                    "generation."
+                    L(
+                        standard=(
+                            "DC-SCM stands for Datacenter-ready Secure Control "
+                            "Module. It takes the management controller off the "
+                            "motherboard and puts it on a card about the size of "
+                            "an OCP network card. Dell's iDRAC10 on it is a "
+                            "Nuvoton Arbel chip with four 64-bit cores at 1 GHz "
+                            "and 2 GB of DDR4, running software built on OpenBMC "
+                            "with Dell's additions. Dell's support article says "
+                            "the DC-SCM also holds the BIOS and control FPGA "
+                            "logic, which is why the card can check the host's "
+                            "firmware before the host has power. ITPro's iDRAC10 "
+                            "review notes the practical gain for Dell: one "
+                            "management card design across the whole 17th "
+                            "generation."
+                        ),
+                        novice=(
+                            "DC-SCM stands for Datacenter-ready Secure "
+                            "Control Module. The idea is to take the "
+                            "management controller, the small computer "
+                            "that looks after the server, off the main "
+                            "board and give it a card of its own, about "
+                            "the size of an OCP network card. Dell's "
+                            "management controller is iDRAC10. On this "
+                            "card it is a Nuvoton Arbel chip with four "
+                            "64-bit cores running at 1 GHz and 2 GB of "
+                            "DDR4 memory. Its software is built on "
+                            "OpenBMC, an open-source project, with Dell's "
+                            "additions. Dell's support article says the "
+                            "card also holds the BIOS, the server's "
+                            "start-up firmware, and control FPGA logic. "
+                            "That is why the card can check the server's "
+                            "firmware before the server itself has any "
+                            "power. ITPro's review of iDRAC10 notes what "
+                            "Dell gains: one design of management card "
+                            "serves the whole 17th generation of its "
+                            "servers."
+                        ),
+                        expert=(
+                            "DC-SCM: the BMC moved to an OCP-NIC-sized "
+                            "card. iDRAC10 is a Nuvoton Arbel (four "
+                            "64-bit cores at 1 GHz, 2 GB DDR4) on OpenBMC "
+                            "with Dell additions. Per Dell the card also "
+                            "holds the BIOS and control FPGA logic, hence "
+                            "firmware verification before host power. One "
+                            "card design across the 17th generation "
+                            "(ITPro)."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -142,7 +299,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="idrac-licence",
         name="iDRAC10 licence",
-        blurb="The same card does more as the licence tier rises.",
+        blurb=L(
+            standard=(
+                "The same card does more as the licence tier rises."
+            ),
+            novice=(
+                "The management card is the same in every server. What it "
+                "will do depends on the licence bought for it, and each "
+                "higher licence switches on more features."
+            ),
+            expert=(
+                "One card; features gated by licence tier."
+            ),
+        ),
         limits="One tier per server: Core, Enterprise or Datacenter",
         region_ids=["dc-scm"],
         options=[
@@ -190,7 +359,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="processors",
         name="Processors",
-        blurb="Two Intel Xeon 6 sockets, in either of the family's two core types.",
+        blurb=L(
+            standard=(
+                "Two Intel Xeon 6 sockets, in either of the family's two core types."
+            ),
+            novice=(
+                "The server has two sockets, each for one Intel Xeon 6 "
+                "processor. The Xeon 6 family comes with two kinds of "
+                "core, and either kind can be fitted."
+            ),
+            expert=(
+                "Two Xeon 6 sockets, P-core or E-core."
+            ),
+        ),
         limits="Two sockets; up to 350 W per processor in ITPro's review unit",
         region_ids=["cpu-1", "cpu-2"],
         options=[
@@ -199,13 +380,39 @@ CATALOG: list[CatalogCategory] = [
                 name="Xeon 6 with P-cores",
                 summary="Up to 86 performance cores per processor.",
                 details=(
-                    "P-cores (performance cores) are the large cores: "
-                    "fastest per thread, with wide vector units and the "
-                    "built-in accelerators for compression and "
-                    "cryptography. This is the choice for databases, "
-                    "licensed-per-core software and anything that waits on "
-                    "a single thread. Only P-core processors reach the "
-                    "8 TB memory ceiling and Dell's CXL memory options."
+                    L(
+                        standard=(
+                            "P-cores (performance cores) are the large cores: "
+                            "fastest per thread, with wide vector units and the "
+                            "built-in accelerators for compression and "
+                            "cryptography. This is the choice for databases, "
+                            "licensed-per-core software and anything that waits on "
+                            "a single thread. Only P-core processors reach the "
+                            "8 TB memory ceiling and Dell's CXL memory options."
+                        ),
+                        novice=(
+                            "P-cores, short for performance cores, are "
+                            "the big cores. Each one gets through a "
+                            "single task faster than the other kind can. "
+                            "They have wide vector units, which work on "
+                            "many numbers at once, and built-in helpers "
+                            "for compressing and encrypting data. Choose "
+                            "them for databases, for software that is "
+                            "charged by the number of cores, and for any "
+                            "job that waits on one task finishing. Only "
+                            "the P-core processors can reach the server's "
+                            "top memory size of 8 TB, and only they can "
+                            "use Dell's CXL memory options."
+                        ),
+                        expert=(
+                            "P-cores: fastest per thread, wide vector "
+                            "units, built-in compression and crypto "
+                            "accelerators. For databases, per-core "
+                            "licensing and single-thread-bound work. "
+                            "Required for the 8 TB ceiling and CXL "
+                            "memory."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -213,12 +420,36 @@ CATALOG: list[CatalogCategory] = [
                 name="Xeon 6 with E-cores",
                 summary="Up to 144 efficient cores per processor.",
                 details=(
-                    "E-cores (efficient cores) are smaller and more "
-                    "numerous: 288 in a two-socket server. They suit "
-                    "workloads made of many independent small jobs, such "
-                    "as web serving, microservices and dense "
-                    "virtualization, where the count of cores per watt "
-                    "matters more than the speed of each."
+                    L(
+                        standard=(
+                            "E-cores (efficient cores) are smaller and more "
+                            "numerous: 288 in a two-socket server. They suit "
+                            "workloads made of many independent small jobs, such "
+                            "as web serving, microservices and dense "
+                            "virtualization, where the count of cores per watt "
+                            "matters more than the speed of each."
+                        ),
+                        novice=(
+                            "E-cores, short for efficient cores, are "
+                            "smaller, and many more of them fit on one "
+                            "processor: 288 in a server with two "
+                            "processors. They are a good fit for work "
+                            "made of a great many small jobs that do not "
+                            "depend on each other. Serving web pages is "
+                            "one example. So are microservices, which are "
+                            "applications built from many small programs, "
+                            "and running a large number of virtual "
+                            "machines on one server. For that kind of "
+                            "work, how many cores you get for each watt "
+                            "matters more than how fast any one core is."
+                        ),
+                        expert=(
+                            "E-cores: 288 in two sockets. For many "
+                            "independent small jobs (web serving, "
+                            "microservices, dense virtualization) where "
+                            "cores per watt outweigh per-core speed."
+                        ),
+                    )
                 ),
             ),
         ],
@@ -226,7 +457,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="memory",
         name="Memory",
-        blurb="Thirty-two DDR5 slots, eight channels per processor.",
+        blurb=L(
+            standard=(
+                "Thirty-two DDR5 slots, eight channels per processor."
+            ),
+            novice=(
+                "There are thirty-two slots for DDR5 memory modules. Each "
+                "processor reaches its memory along eight separate paths, "
+                "called channels."
+            ),
+            expert=(
+                "32 DDR5 slots, eight channels per socket."
+            ),
+        ),
         limits="32 RDIMM slots; up to 8 TB on P-core processors",
         region_ids=["dimm-a", "dimm-b", "dimm-c", "dimm-d"],
         options=[
@@ -235,12 +478,41 @@ CATALOG: list[CatalogCategory] = [
                 name="DDR5 RDIMM",
                 summary="Registered ECC DDR5 at up to 6,400 MT/s.",
                 details=(
-                    "RDIMMs are registered modules with ECC (error "
-                    "correction). Speed depends on how many share a "
-                    "channel: 6,400 MT/s with one per channel, 5,200 MT/s "
-                    "with two. Capacity reaches 8 TB with 256 GB modules. "
-                    "Every fitted module adds to memory-training time at "
-                    "power-on, the longest stage in the trace."
+                    L(
+                        standard=(
+                            "RDIMMs are registered modules with ECC (error "
+                            "correction). Speed depends on how many share a "
+                            "channel: 6,400 MT/s with one per channel, 5,200 MT/s "
+                            "with two. Capacity reaches 8 TB with 256 GB modules. "
+                            "Every fitted module adds to memory-training time at "
+                            "power-on, the longest stage in the trace."
+                        ),
+                        novice=(
+                            "An RDIMM is a memory module with an extra "
+                            "chip, called a register, that tidies up the "
+                            "signals so that many modules can share a "
+                            "board. It also has ECC, error correction, "
+                            "which finds and fixes single wrong bits. How "
+                            "fast the memory runs depends on how many "
+                            "modules share one channel, a channel being "
+                            "one path from a processor to its memory. "
+                            "With one module per channel the speed is "
+                            "6,400 MT/s. With two it drops to 5,200 MT/s. "
+                            "Using 256 GB modules, the server can hold 8 "
+                            "TB in all. At every power-on the server "
+                            "tests and tunes each module, a step called "
+                            "memory training. Every module fitted makes "
+                            "that step longer, and it is the longest "
+                            "stage in the trace."
+                        ),
+                        expert=(
+                            "Registered ECC DDR5: 6,400 MT/s at one DIMM "
+                            "per channel, 5,200 MT/s at two. 8 TB with "
+                            "256 GB modules. Each module adds "
+                            "memory-training time, the longest stage in "
+                            "the trace."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -262,7 +534,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="drives",
         name="Drives",
-        blurb="From 16 SAS/SATA bays to 40 E3.S NVMe drives.",
+        blurb=L(
+            standard=(
+                "From 16 SAS/SATA bays to 40 E3.S NVMe drives."
+            ),
+            novice=(
+                "The front of the server can be built for different "
+                "drives. The choices run from 16 bays for the older SAS "
+                "or SATA drives up to 40 slim, fast E3.S NVMe drives."
+            ),
+            expert=(
+                "16 SAS/SATA bays up to 40 E3.S NVMe."
+            ),
+        ),
         limits="Up to 40 E3.S Gen5 NVMe in the rear-I/O chassis",
         region_ids=["drive-bay"],
         options=[
@@ -271,13 +555,36 @@ CATALOG: list[CatalogCategory] = [
                 name="40 x E3.S NVMe",
                 summary="The densest build: 614.4 TB of PCIe Gen5 flash (StorageReview).",
                 details=(
-                    "E3.S is a slim drive form factor from the EDSFF "
-                    "(Enterprise and Data Center Standard Form Factor) "
-                    "family, designed for NVMe and for airflow. Forty fit "
-                    "across a 2U front where 24 conventional 2.5-inch "
-                    "drives did. Each is attached directly to the "
-                    "processors over PCIe; there is no RAID card in the "
-                    "path."
+                    L(
+                        standard=(
+                            "E3.S is a slim drive form factor from the EDSFF "
+                            "(Enterprise and Data Center Standard Form Factor) "
+                            "family, designed for NVMe and for airflow. Forty fit "
+                            "across a 2U front where 24 conventional 2.5-inch "
+                            "drives did. Each is attached directly to the "
+                            "processors over PCIe; there is no RAID card in the "
+                            "path."
+                        ),
+                        novice=(
+                            "E3.S is a slim shape of drive. It comes from "
+                            "a family of drive shapes called EDSFF, the "
+                            "Enterprise and Data Center Standard Form "
+                            "Factor, which was designed for NVMe drives "
+                            "and for letting cooling air pass. Forty of "
+                            "them fit across the front of a server 2U "
+                            "high, where only 24 of the older 2.5-inch "
+                            "drives fitted. Each drive is wired directly "
+                            "to the processors over PCIe. There is no "
+                            "RAID card, the kind of controller that "
+                            "groups drives, between the drive and the "
+                            "processor."
+                        ),
+                        expert=(
+                            "E3.S (EDSFF): 40 across a 2U front against "
+                            "24 at 2.5 inches. Direct-attached PCIe, no "
+                            "RAID card in the path."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -308,7 +615,20 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="boot",
         name="Boot storage",
-        blurb="The operating system on its own mirrored module.",
+        blurb=L(
+            standard=(
+                "The operating system on its own mirrored module."
+            ),
+            novice=(
+                "The operating system is kept on a small module of its "
+                "own. The module holds two drives that are exact copies "
+                "of each other, so one can fail without stopping the "
+                "server."
+            ),
+            expert=(
+                "OS on a dedicated mirrored module (BOSS)."
+            ),
+        ),
         limits="One BOSS-N1 module, two M.2 NVMe drives",
         region_ids=["boss"],
         options=[
@@ -331,7 +651,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="networking",
         name="Networking",
-        blurb="OCP NIC 3.0 cards, hot-insertable from outside the chassis.",
+        blurb=L(
+            standard=(
+                "OCP NIC 3.0 cards, hot-insertable from outside the chassis."
+            ),
+            novice=(
+                "Network cards in a standard size called OCP NIC 3.0. "
+                "They slide in from outside the server, so nobody has to "
+                "open the lid to fit one."
+            ),
+            expert=(
+                "OCP NIC 3.0, serviced from outside the chassis."
+            ),
+        ),
         limits="Up to four OCP NIC 3.0 cards (StorageReview)",
         region_ids=["ocp-nic"],
         options=[
@@ -363,7 +695,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="expansion",
         name="Risers and accelerators",
-        blurb="PCIe slots on risers that reach the board over M-XIO.",
+        blurb=L(
+            standard=(
+                "PCIe slots on risers that reach the board over M-XIO."
+            ),
+            novice=(
+                "Add-in cards go into PCIe slots. The slots sit on "
+                "carriers called risers, and the risers are joined to the "
+                "main board through a standard connector called M-XIO."
+            ),
+            expert=(
+                "PCIe slots on M-XIO risers."
+            ),
+        ),
         limits="Up to eight PCIe Gen5 slots; up to two 350 W double-wide GPUs",
         region_ids=["riser-1", "riser-2"],
         options=[
@@ -398,7 +742,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="power",
         name="Power supplies",
-        blurb="Two hot-swap supplies, sized to the build.",
+        blurb=L(
+            standard=(
+                "Two hot-swap supplies, sized to the build."
+            ),
+            novice=(
+                "Two power supplies, either of which can be pulled out "
+                "and replaced while the server keeps running. Their size "
+                "is chosen to match what is fitted in the server."
+            ),
+            expert=(
+                "Two hot-swap PSUs, sized to the build."
+            ),
+        ),
         limits="Two bays; 800 W to 3,200 W each",
         region_ids=["psu-1", "psu-2"],
         options=[
@@ -407,12 +763,36 @@ CATALOG: list[CatalogCategory] = [
                 name="1,500 W Titanium",
                 summary="The size StorageReview's two-processor test system used.",
                 details=(
-                    "Titanium is the top 80 PLUS efficiency grade. Two "
-                    "supplies give redundancy: either can carry the "
-                    "server if the build's peak draw fits in one. Each "
-                    "has a standby output that is live whenever AC is "
-                    "present; that output is what the DC-SCM runs on "
-                    "before the server is powered up."
+                    L(
+                        standard=(
+                            "Titanium is the top 80 PLUS efficiency grade. Two "
+                            "supplies give redundancy: either can carry the "
+                            "server if the build's peak draw fits in one. Each "
+                            "has a standby output that is live whenever AC is "
+                            "present; that output is what the DC-SCM runs on "
+                            "before the server is powered up."
+                        ),
+                        novice=(
+                            "Titanium is the highest grade in the 80 PLUS "
+                            "scheme, which rates how little power a "
+                            "supply wastes. The server has two supplies "
+                            "so that it has a spare: if all the server "
+                            "needs at its busiest fits within one supply, "
+                            "either one can run the server alone. Each "
+                            "supply also has a small extra output called "
+                            "standby. It is live whenever the supply is "
+                            "plugged into the wall, even when the server "
+                            "is switched off. That standby output is what "
+                            "the management card runs on before the "
+                            "server is powered up."
+                        ),
+                        expert=(
+                            "80 PLUS Titanium. Redundant when peak draw "
+                            "fits in one unit. Each has a standby output, "
+                            "live whenever AC is present, which powers "
+                            "the DC-SCM before power-on."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(
@@ -432,7 +812,19 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="cooling",
         name="Cooling",
-        blurb="Six fans in two grades, or liquid on the processors.",
+        blurb=L(
+            standard=(
+                "Six fans in two grades, or liquid on the processors."
+            ),
+            novice=(
+                "Six fans cool the server, and they come in two "
+                "strengths. The other choice is to cool the processors "
+                "with liquid."
+            ),
+            expert=(
+                "Six fans, Silver or Gold, or DLC on the processors."
+            ),
+        ),
         limits="Six hot-swap fans; liquid cooling needs rack manifolds and a CDU",
         region_ids=_FANS,
         options=[
@@ -475,7 +867,20 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="security",
         name="Platform security",
-        blurb="What the management card checks before, during and after boot.",
+        blurb=L(
+            standard=(
+                "What the management card checks before, during and after boot."
+            ),
+            novice=(
+                "The management card runs checks to make sure the server "
+                "can be trusted. Some happen before the server starts, "
+                "some while it starts, and some afterward."
+            ),
+            expert=(
+                "The management card's checks before, during and after "
+                "boot."
+            ),
+        ),
         limits="Root of trust is built in; SCV needs an Enterprise or Datacenter licence",
         region_ids=["dc-scm", "dc-sci"],
         options=[
@@ -484,14 +889,43 @@ CATALOG: list[CatalogCategory] = [
                 name="Hardware root of trust",
                 summary="A key in silicon that every firmware stage is checked against.",
                 details=(
-                    "A root of trust is a starting point that cannot be "
-                    "rewritten: a key fixed in the chip. iDRAC10 verifies "
-                    "its own firmware against it and then the host's. "
-                    "Dell states that iDRAC10's silicon is FIPS 140-3 "
-                    "certified and that it uses SHA-384, SHA-512 and "
-                    "AES-256. The twin's trace draws the consequence of "
-                    "the root of trust living on a separate module: "
-                    "verification finishes before the host draws a watt."
+                    L(
+                        standard=(
+                            "A root of trust is a starting point that cannot be "
+                            "rewritten: a key fixed in the chip. iDRAC10 verifies "
+                            "its own firmware against it and then the host's. "
+                            "Dell states that iDRAC10's silicon is FIPS 140-3 "
+                            "certified and that it uses SHA-384, SHA-512 and "
+                            "AES-256. The twin's trace draws the consequence of "
+                            "the root of trust living on a separate module: "
+                            "verification finishes before the host draws a watt."
+                        ),
+                        novice=(
+                            "A root of trust is a starting point that "
+                            "nobody can rewrite. Here it is a key fixed "
+                            "into the chip when it is made. iDRAC10 first "
+                            "checks its own firmware against that key, "
+                            "and then checks the server's. Dell says the "
+                            "iDRAC10 chip is certified to FIPS 140-3, a "
+                            "United States government standard for "
+                            "security hardware, and that it uses SHA-384, "
+                            "SHA-512 and AES-256, which are strong "
+                            "standard methods for checking and encrypting "
+                            "data. The trace in this twin shows what "
+                            "follows from putting the root of trust on a "
+                            "separate card. The checking is finished "
+                            "before the main part of the server has drawn "
+                            "a single watt."
+                        ),
+                        expert=(
+                            "An immutable key in silicon. iDRAC10 "
+                            "verifies its own firmware, then the host's. "
+                            "Per Dell: FIPS 140-3 certified silicon, "
+                            "SHA-384, SHA-512, AES-256. On a separate "
+                            "module, so verification completes before the "
+                            "host draws a watt."
+                        ),
+                    )
                 ),
             ),
             CatalogOption(

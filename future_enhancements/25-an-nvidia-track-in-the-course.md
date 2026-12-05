@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** medium (about a week)
-- **Status:** proposed
+- **Status:** built before 2026-12-04 — the NVIDIA modules (N1 to N8) and the `nvidia` track are in `Learn/course.js`; spec 51 added a failure stop to each twin and spec 27 added four lab stops.
 
 ## Problem
 

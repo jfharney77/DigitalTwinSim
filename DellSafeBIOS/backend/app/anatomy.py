@@ -23,6 +23,8 @@ that edge.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, SourceLink, Stat, TrustMap, TrustRegion
 
@@ -141,14 +143,42 @@ ANATOMY = TrustMap(
             label="Windows",
             x=2, y=3, w=48, h=7,
             description=(
-                "The operating system. Dell's support article lists Windows "
-                "11 for the Trusted Device application. Antivirus and "
-                "endpoint detection tools run here, which is why firmware "
-                "is an attractive place to hide: it runs before Windows "
-                "and underneath it. Dell's datasheet describes BIOS malware "
-                "as able to 'lurk below the OS' and evade those tools. "
-                "Everything in this row and the row beneath it runs on top "
-                "of the firmware drawn at the bottom of the device."
+                L(
+                    standard=(
+                        "The operating system. Dell's support article lists Windows "
+                        "11 for the Trusted Device application. Antivirus and "
+                        "endpoint detection tools run here, which is why firmware "
+                        "is an attractive place to hide: it runs before Windows "
+                        "and underneath it. Dell's datasheet describes BIOS malware "
+                        "as able to 'lurk below the OS' and evade those tools. "
+                        "Everything in this row and the row beneath it runs on top "
+                        "of the firmware drawn at the bottom of the device."
+                    ),
+                    novice=(
+                        "This is the operating system, the software that "
+                        "runs the PC and all its programs. Dell's support "
+                        "article lists Windows 11 for the Trusted Device "
+                        "application. Antivirus programs and other "
+                        "security tools run here too. That is exactly why "
+                        "an attacker likes to hide in firmware, the "
+                        "built-in software that starts the PC. Firmware "
+                        "runs before Windows starts and sits underneath "
+                        "it, where tools inside Windows cannot look. "
+                        "Dell's datasheet says malware in the BIOS can "
+                        "'lurk below the OS' and slip past those tools. "
+                        "On the map, everything in this row and in the "
+                        "row below it runs on top of the firmware drawn "
+                        "at the bottom of the device."
+                    ),
+                    expert=(
+                        "The OS; Windows 11 per Dell for the Trusted "
+                        "Device application. AV and EDR run here, which "
+                        "is why firmware, which runs before and beneath "
+                        "Windows, is attractive: BIOS malware can 'lurk "
+                        "below the OS' (Dell's datasheet). This row and "
+                        "the next both run on the firmware at the bottom."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -157,17 +187,54 @@ ANATOMY = TrustMap(
             label="Trusted Device app",
             x=2, y=13, w=17, h=13,
             description=(
-                "The Dell Trusted Device application (Dell also writes DTD), "
-                "formerly called Dell BIOS Verification. It is a free "
-                "download, also factory-installed on some machines, for Dell "
-                "commercial PCs with Intel or AMD processors. It runs as a "
-                "Windows service. For BIOS verification it measures the BIOS "
-                "image, sends the measurement to Dell's cloud, and writes "
-                "down the answer; by default it does so every 24 hours. It "
-                "decides nothing. It is the part of the system that an "
-                "attacker with control of the firmware is best placed to "
-                "interfere with, because it runs above that firmware, and "
-                "Dell does not publish how the agent reads the image."
+                L(
+                    standard=(
+                        "The Dell Trusted Device application (Dell also writes DTD), "
+                        "formerly called Dell BIOS Verification. It is a free "
+                        "download, also factory-installed on some machines, for Dell "
+                        "commercial PCs with Intel or AMD processors. It runs as a "
+                        "Windows service. For BIOS verification it measures the BIOS "
+                        "image, sends the measurement to Dell's cloud, and writes "
+                        "down the answer; by default it does so every 24 hours. It "
+                        "decides nothing. It is the part of the system that an "
+                        "attacker with control of the firmware is best placed to "
+                        "interfere with, because it runs above that firmware, and "
+                        "Dell does not publish how the agent reads the image."
+                    ),
+                    novice=(
+                        "The Dell Trusted Device application, which Dell "
+                        "also shortens to DTD, used to be called Dell "
+                        "BIOS Verification. It costs nothing to download, "
+                        "and some PCs come with it already installed. It "
+                        "is for Dell's business PCs with Intel or AMD "
+                        "processors. It runs quietly in the background as "
+                        "a Windows service. Its part in checking the BIOS "
+                        "is small and exact. It takes a measurement of "
+                        "the BIOS, which is a kind of digital "
+                        "fingerprint. It sends that measurement to Dell's "
+                        "cloud. Then it writes down the answer that comes "
+                        "back. Unless the setting is changed it does this "
+                        "every 24 hours. It makes no decision of its own. "
+                        "Keep one weakness in mind. The application runs "
+                        "on top of the firmware it is measuring. So an "
+                        "attacker who controls the firmware is in the "
+                        "best possible position to interfere with it. "
+                        "Dell does not publish how the application reads "
+                        "the BIOS."
+                    ),
+                    expert=(
+                        "Dell Trusted Device (DTD, formerly Dell BIOS "
+                        "Verification): free, sometimes "
+                        "factory-installed, for Dell commercial PCs on "
+                        "Intel or AMD, running as a Windows service. It "
+                        "measures the BIOS image, sends the measurement "
+                        "to Dell's cloud and records the answer, every 24 "
+                        "hours by default. It decides nothing. It runs "
+                        "above the firmware it measures, so it is the "
+                        "part best placed for interference, and Dell does "
+                        "not publish how it reads the image."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -176,15 +243,45 @@ ANATOMY = TrustMap(
             label="Result record",
             x=21, y=13, w=13, h=13,
             description=(
-                "Where a verification result lands on the device. Dell's "
-                "administrator guide lists the Windows registry, the Windows "
-                "Event Viewer (under Applications and Services Logs, Dell), "
-                "the application's own logs and its dashboard. The same log "
-                "carries BIOS Events and Indicators of Attack: the agent "
-                "collects BIOS settings after installation and every 12 "
-                "hours by default, and a change to a setting an attacker "
-                "would want changed shows up as an event. Fleet tools read "
-                "the result from here."
+                L(
+                    standard=(
+                        "Where a verification result lands on the device. Dell's "
+                        "administrator guide lists the Windows registry, the Windows "
+                        "Event Viewer (under Applications and Services Logs, Dell), "
+                        "the application's own logs and its dashboard. The same log "
+                        "carries BIOS Events and Indicators of Attack: the agent "
+                        "collects BIOS settings after installation and every 12 "
+                        "hours by default, and a change to a setting an attacker "
+                        "would want changed shows up as an event. Fleet tools read "
+                        "the result from here."
+                    ),
+                    novice=(
+                        "This is where the result of a check is written "
+                        "down on the PC. Dell's administrator guide lists "
+                        "four places: the Windows registry, the Windows "
+                        "Event Viewer (under Applications and Services "
+                        "Logs, then Dell), the application's own log "
+                        "files, and its dashboard screen. The same log "
+                        "also holds what Dell calls BIOS Events and "
+                        "Indicators of Attack. The application reads the "
+                        "BIOS settings when it is first installed and "
+                        "then every 12 hours unless the setting is "
+                        "changed. If a setting changes that an attacker "
+                        "would want to change, that shows up as an entry "
+                        "in the log. The tools a company uses to watch "
+                        "all its PCs read the result from here."
+                    ),
+                    expert=(
+                        "Where a result lands: registry, Windows Event "
+                        "Viewer (Applications and Services Logs, Dell), "
+                        "the application's logs and dashboard (Dell's "
+                        "administrator guide). Also BIOS Events and "
+                        "Indicators of Attack: attributes collected after "
+                        "install and every 12 hours by default, with "
+                        "suspicious changes raised as events. Fleet tools "
+                        "read from here."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -193,16 +290,49 @@ ANATOMY = TrustMap(
             label="Captured image",
             x=36, y=13, w=14, h=13,
             description=(
-                "The folder a BIOS image is saved to for forensic analysis. "
-                "Dell's guide describes two sources. When off-host "
-                "verification fails, the agent copies the corrupt or "
-                "tampered image from memory to a file ending .bv. When the "
-                "BIOS's own recovery has run, the agent finds the bad image "
-                "on the EFI partition and copies it to a file ending .rcv. "
-                "Each file is signed, kept under ProgramData, and retained "
-                "for 200 days. An administrator can export the latest image "
-                "or all of them. Without this, a failed check would be a "
-                "result with nothing to examine."
+                L(
+                    standard=(
+                        "The folder a BIOS image is saved to for forensic analysis. "
+                        "Dell's guide describes two sources. When off-host "
+                        "verification fails, the agent copies the corrupt or "
+                        "tampered image from memory to a file ending .bv. When the "
+                        "BIOS's own recovery has run, the agent finds the bad image "
+                        "on the EFI partition and copies it to a file ending .rcv. "
+                        "Each file is signed, kept under ProgramData, and retained "
+                        "for 200 days. An administrator can export the latest image "
+                        "or all of them. Without this, a failed check would be a "
+                        "result with nothing to examine."
+                    ),
+                    novice=(
+                        "When a BIOS turns out to be bad, a copy of it is "
+                        "saved in this folder so that experts can study "
+                        "it. Dell's guide describes two ways a copy gets "
+                        "here. In the first, the check made in Dell's "
+                        "cloud fails, and the application copies the "
+                        "damaged or altered BIOS out of memory into a "
+                        "file whose name ends in .bv. In the second, the "
+                        "BIOS has already repaired itself from a spare "
+                        "copy. The application then finds the bad BIOS on "
+                        "the EFI partition, the small part of the disk "
+                        "the firmware starts from, and copies it into a "
+                        "file ending in .rcv. Each file is signed so that "
+                        "changes to it can be detected, stored under the "
+                        "ProgramData folder, and kept for 200 days. An "
+                        "administrator can export the newest copy or all "
+                        "of them. Without this folder, a failed check "
+                        "would be a result with nothing behind it to look "
+                        "at."
+                    ),
+                    expert=(
+                        "Forensic image store. On an off-host failure the "
+                        "agent copies the image from memory to a .bv "
+                        "file; after BIOS recovery it copies the bad "
+                        "image from the EFI partition to a .rcv file. "
+                        "Signed, under ProgramData, retained 200 days, "
+                        "exportable singly or in full. Without it a fail "
+                        "has nothing to examine."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -211,14 +341,43 @@ ANATOMY = TrustMap(
             label="BIOS image",
             x=2, y=34, w=24, h=22,
             description=(
-                "The firmware image in the flash chip on the system board: "
-                "the code the processor runs first. Its modern form is UEFI "
-                "(Unified Extensible Firmware Interface); Dell and most "
-                "people still say BIOS. This is the thing being judged. "
-                "Dell signs every release, and an update that is not signed "
-                "by Dell is refused. The twin models the image as a handful "
-                "of named blocks so that it can be hashed, altered and "
-                "hashed again; the block names and sizes are illustrative."
+                L(
+                    standard=(
+                        "The firmware image in the flash chip on the system board: "
+                        "the code the processor runs first. Its modern form is UEFI "
+                        "(Unified Extensible Firmware Interface); Dell and most "
+                        "people still say BIOS. This is the thing being judged. "
+                        "Dell signs every release, and an update that is not signed "
+                        "by Dell is refused. The twin models the image as a handful "
+                        "of named blocks so that it can be hashed, altered and "
+                        "hashed again; the block names and sizes are illustrative."
+                    ),
+                    novice=(
+                        "This is the firmware itself, stored in a flash "
+                        "memory chip on the PC's main board. It is the "
+                        "very first code the processor runs when the PC "
+                        "is switched on. Its modern form is called UEFI, "
+                        "for Unified Extensible Firmware Interface, but "
+                        "Dell and most people still call it the BIOS. "
+                        "This is the thing being judged in this twin. "
+                        "Dell puts a digital signature on every version "
+                        "it releases, and the PC refuses any update that "
+                        "does not carry Dell's signature. To make the "
+                        "idea visible, the twin treats the BIOS as a "
+                        "handful of named blocks. That way it can take a "
+                        "fingerprint of them, change one, and take the "
+                        "fingerprint again. The names and sizes of the "
+                        "blocks are made up for the example."
+                    ),
+                    expert=(
+                        "The firmware image in system-board flash: UEFI, "
+                        "still called BIOS. The thing being judged. Every "
+                        "release is Dell-signed and unsigned updates are "
+                        "refused. Modelled as a few named blocks so it "
+                        "can be hashed, altered and rehashed; block names "
+                        "and sizes are illustrative."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -227,17 +386,54 @@ ANATOMY = TrustMap(
             label="Own checks",
             x=28, y=34, w=10, h=22,
             description=(
-                "The protections that run on the device itself, and the "
-                "status they report. Dell's datasheet lists UEFI Secure "
-                "Boot, cryptographically verified boot, authenticated "
-                "updates, BIOS passwords, TCG measured boot and BIOS "
-                "recovery; on Intel machines Dell's blog names Boot Guard, "
-                "a hardware root of trust that verifies the first BIOS code, "
-                "and BIOS Guard, which hardens the flash update path. These "
-                "are real defences and they stop most attacks. They are "
-                "drawn in the same row as the image because that is where "
-                "they live: what they report is produced by, or passes "
-                "through, the firmware being reported on."
+                L(
+                    standard=(
+                        "The protections that run on the device itself, and the "
+                        "status they report. Dell's datasheet lists UEFI Secure "
+                        "Boot, cryptographically verified boot, authenticated "
+                        "updates, BIOS passwords, TCG measured boot and BIOS "
+                        "recovery; on Intel machines Dell's blog names Boot Guard, "
+                        "a hardware root of trust that verifies the first BIOS code, "
+                        "and BIOS Guard, which hardens the flash update path. These "
+                        "are real defences and they stop most attacks. They are "
+                        "drawn in the same row as the image because that is where "
+                        "they live: what they report is produced by, or passes "
+                        "through, the firmware being reported on."
+                    ),
+                    novice=(
+                        "These are the protections that run on the PC "
+                        "itself, together with the report they give about "
+                        "how things stand. Dell's datasheet lists them. "
+                        "UEFI Secure Boot and cryptographically verified "
+                        "boot check each piece of start-up software "
+                        "before letting it run. Authenticated updates "
+                        "accept only updates signed by Dell. BIOS "
+                        "passwords stop settings being changed. TCG "
+                        "measured boot keeps a record of what was "
+                        "started. BIOS recovery restores a damaged BIOS. "
+                        "For PCs with Intel processors, Dell's blog names "
+                        "two more. Boot Guard is a check built into the "
+                        "hardware that verifies the first BIOS code to "
+                        "run. BIOS Guard makes it harder to write to the "
+                        "flash chip. These are real defences, and they "
+                        "stop most attacks. They are drawn in the same "
+                        "row as the BIOS because that is where they live. "
+                        "Whatever they report is either produced by the "
+                        "firmware they are reporting on, or has to pass "
+                        "through it."
+                    ),
+                    expert=(
+                        "On-device protections and their status: UEFI "
+                        "Secure Boot, cryptographically verified boot, "
+                        "authenticated updates, BIOS passwords, TCG "
+                        "measured boot, BIOS recovery (Dell's datasheet); "
+                        "on Intel, Boot Guard and BIOS Guard (Dell's "
+                        "blog). Real defences that stop most attacks. "
+                        "Same row as the image because their report is "
+                        "produced by, or passes through, the firmware "
+                        "reported on."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -246,15 +442,56 @@ ANATOMY = TrustMap(
             label="ME firmware",
             x=40, y=34, w=10, h=22,
             description=(
-                "The Intel Management Engine (ME) firmware: code for a "
-                "separate microcontroller in the chipset that runs in every "
-                "power state with broad privileges. Trusted Device verifies "
-                "it the same way as the BIOS: Dell's brief says it compares "
-                "'ME firmware found on the platform with previously measured "
-                "hashes (stored off-host)'. The guide says this runs after "
-                "installation, at startup and every 24 hours. On AMD "
-                "machines Dell describes the same off-host check for the "
-                "AMD Security Processor firmware."
+                L(
+                    standard=(
+                        "The Intel Management Engine (ME) firmware: code for a "
+                        "separate microcontroller in the chipset that runs in every "
+                        "power state with broad privileges. Trusted Device verifies "
+                        "it the same way as the BIOS: Dell's brief says it compares "
+                        "'ME firmware found on the platform with previously measured "
+                        "hashes (stored off-host)'. The guide says this runs after "
+                        "installation, at startup and every 24 hours. On AMD "
+                        "machines Dell describes the same off-host check for the "
+                        "AMD Security Processor firmware."
+                    ),
+                    novice=(
+                        (
+                            "The Intel Management Engine, or ME, is a "
+                            "separate small computer inside the PC's "
+                            "chipset. It runs whenever the PC has "
+                            "power, in every power state, and it has "
+                            "wide access to the rest of the machine. "
+                            "It has firmware of its own, and that is "
+                            "what this block is. Trusted Device checks "
+                            "it in the same way it checks the BIOS. "
+                            "Dell's brief says it compares 'ME "
+                            "firmware found on the platform with "
+                            "previously measured hashes (stored "
+                            "off-host)'. A hash is a digital "
+                            "fingerprint, and off-host means "
+                            + term(
+                                "off-host",
+                                "kept somewhere other than on the PC",
+                            )
+                            + ". The guide says this check runs after "
+                            "the application is installed, each time "
+                            "the PC starts, and every 24 hours. On PCs "
+                            "with AMD processors, Dell describes the "
+                            "same kind of check for the firmware of "
+                            "the AMD Security Processor."
+                        )
+                    ),
+                    expert=(
+                        "Intel ME firmware: a chipset microcontroller "
+                        "running in every power state with broad "
+                        "privileges. Verified like the BIOS, 'with "
+                        "previously measured hashes (stored off-host)' "
+                        "per Dell's brief, after installation, at startup "
+                        "and every 24 hours. On AMD the same off-host "
+                        "check covers the AMD Security Processor "
+                        "firmware."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -263,17 +500,55 @@ ANATOMY = TrustMap(
             label="Device edge",
             x=55, y=3, w=5, h=53,
             description=(
-                "The edge of the device. Everything that leaves the machine "
-                "crosses it. The agent reaches Dell's cloud over HTTPS on "
-                "port 443, to hosts Dell lists in its guide such as "
-                "api.delltrusteddevicesecurity.com, and it uses certificate "
-                "pinning: it only accepts a certificate it already knows, "
-                "so a proxy that inspects TLS traffic breaks the connection "
-                "unless the agent is exempted. Without a connection there "
-                "is no verdict. Dell documents a network error result "
-                "(code 13) and says image capture is not triggered. The "
-                "result reaches the customer's console across this edge "
-                "too, by whatever channel the fleet's management tool uses."
+                L(
+                    standard=(
+                        "The edge of the device. Everything that leaves the machine "
+                        "crosses it. The agent reaches Dell's cloud over HTTPS on "
+                        "port 443, to hosts Dell lists in its guide such as "
+                        "api.delltrusteddevicesecurity.com, and it uses certificate "
+                        "pinning: it only accepts a certificate it already knows, "
+                        "so a proxy that inspects TLS traffic breaks the connection "
+                        "unless the agent is exempted. Without a connection there "
+                        "is no verdict. Dell documents a network error result "
+                        "(code 13) and says image capture is not triggered. The "
+                        "result reaches the customer's console across this edge "
+                        "too, by whatever channel the fleet's management tool uses."
+                    ),
+                    novice=(
+                        "This line is the edge of the PC. Anything that "
+                        "leaves the machine crosses it. The application "
+                        "reaches Dell's cloud over HTTPS, the secure "
+                        "connection web browsers use, on port 443. It "
+                        "talks only to addresses that Dell lists in its "
+                        "guide, such as "
+                        "api.delltrusteddevicesecurity.com. It also uses "
+                        "certificate pinning. That means it will accept "
+                        "only the one digital identity card, called a "
+                        "certificate, that it already knows to be Dell's. "
+                        "Some companies run a proxy that opens up secure "
+                        "traffic to inspect it. Such a proxy shows a "
+                        "different certificate, so the connection breaks "
+                        "unless the application is made an exception. "
+                        "With no connection there is no verdict at all. "
+                        "Dell documents a network error result, code 13, "
+                        "and says that in that case no copy of the BIOS "
+                        "is captured. The result also has to cross this "
+                        "edge to reach the company's own console, by "
+                        "whatever route the company's management tool "
+                        "uses."
+                    ),
+                    expert=(
+                        "The device boundary. The agent reaches Dell's "
+                        "cloud over HTTPS on 443 to listed hosts such as "
+                        "api.delltrusteddevicesecurity.com, with "
+                        "certificate pinning, so TLS-inspecting proxies "
+                        "break it unless exempted. No connection, no "
+                        "verdict: network error (code 13) and no image "
+                        "capture. The result also crosses here to the "
+                        "customer's console via the fleet tool's own "
+                        "channel."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -282,14 +557,42 @@ ANATOMY = TrustMap(
             label="Known-good measurements",
             x=65, y=3, w=33, h=15,
             description=(
-                "The reference. Dell's solution brief describes the "
-                "application checking a BIOS against known-good "
-                "measurements stored in Dell's cloud. Dell builds "
-                "every BIOS release, so it can measure each one at the "
-                "source. This is the piece that is deliberately not on the "
-                "device: a reference stored on the machine could be "
-                "rewritten by whoever rewrote the firmware. Dell does not "
-                "publish how the store is organised or protected."
+                L(
+                    standard=(
+                        "The reference. Dell's solution brief describes the "
+                        "application checking a BIOS against known-good "
+                        "measurements stored in Dell's cloud. Dell builds "
+                        "every BIOS release, so it can measure each one at the "
+                        "source. This is the piece that is deliberately not on the "
+                        "device: a reference stored on the machine could be "
+                        "rewritten by whoever rewrote the firmware. Dell does not "
+                        "publish how the store is organised or protected."
+                    ),
+                    novice=(
+                        "This is the reference, the correct answer that "
+                        "every PC's measurement is compared with. Dell's "
+                        "solution brief says the application checks a "
+                        "BIOS against known-good measurements stored in "
+                        "Dell's cloud. Dell builds every version of the "
+                        "BIOS itself, so it can take the fingerprint of "
+                        "each one right where it is made. The important "
+                        "thing is where the reference is kept: it is "
+                        "deliberately not on the PC. If it were stored on "
+                        "the PC, whoever rewrote the firmware could "
+                        "rewrite the reference to match. Dell does not "
+                        "publish how this store is organised or how it is "
+                        "protected."
+                    ),
+                    expert=(
+                        "The reference: known-good measurements in Dell's "
+                        "cloud (Dell's solution brief), taken at the "
+                        "source since Dell builds every release. "
+                        "Deliberately off the device, where whoever "
+                        "rewrote the firmware could rewrite a local "
+                        "reference. Its organisation and protection are "
+                        "unpublished."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -298,14 +601,41 @@ ANATOMY = TrustMap(
             label="Off-host comparison",
             x=65, y=22, w=33, h=13,
             description=(
-                "The comparison, run in Dell's cloud: the measurement the "
-                "device sent against the known-good measurement for that "
-                "BIOS. Equal is a pass, different is a fail. The verdict is "
-                "decided here and nowhere else, which is the twin's one "
-                "idea. Dell's documented return codes include one for a "
-                "verification result that has itself been tampered with, "
-                "which implies the result is protected on its way back; "
-                "Dell does not describe the mechanism."
+                L(
+                    standard=(
+                        "The comparison, run in Dell's cloud: the measurement the "
+                        "device sent against the known-good measurement for that "
+                        "BIOS. Equal is a pass, different is a fail. The verdict is "
+                        "decided here and nowhere else, which is the twin's one "
+                        "idea. Dell's documented return codes include one for a "
+                        "verification result that has itself been tampered with, "
+                        "which implies the result is protected on its way back; "
+                        "Dell does not describe the mechanism."
+                    ),
+                    novice=(
+                        "This is where the comparison is made, in Dell's "
+                        "cloud. The measurement the PC sent is set beside "
+                        "the known-good measurement for that version of "
+                        "the BIOS. If the two are equal, the PC passes. "
+                        "If they differ, it fails. The verdict is decided "
+                        "here and nowhere else. That is the single idea "
+                        "this twin exists to show. The list of result "
+                        "codes Dell documents includes one meaning that "
+                        "the result itself was tampered with. That "
+                        "suggests the result is protected in some way on "
+                        "its trip back to the PC. Dell does not describe "
+                        "how."
+                    ),
+                    expert=(
+                        "The comparison, in Dell's cloud: device "
+                        "measurement against known-good for that BIOS. "
+                        "Equal passes, different fails. Decided here and "
+                        "nowhere else, the twin's one idea. A documented "
+                        "return code for a tampered verification result "
+                        "implies the result is protected in transit; "
+                        "mechanism undescribed."
+                    ),
+                )
             ),
         ),
         TrustRegion(
@@ -314,14 +644,42 @@ ANATOMY = TrustMap(
             label="Fleet console",
             x=65, y=41, w=33, h=15,
             description=(
-                "The customer's own tools, where a person finds out. Dell "
-                "names Microsoft Intune, where Trusted Device results feed "
-                "device compliance; CrowdStrike Falcon and Carbon Black, "
-                "which take its telemetry; and SIEM (security information "
-                "and event management) products such as Splunk, which read "
-                "the Windows events. A failed verification is only useful "
-                "if it reaches someone who can isolate the machine and "
-                "ask for the captured image."
+                L(
+                    standard=(
+                        "The customer's own tools, where a person finds out. Dell "
+                        "names Microsoft Intune, where Trusted Device results feed "
+                        "device compliance; CrowdStrike Falcon and Carbon Black, "
+                        "which take its telemetry; and SIEM (security information "
+                        "and event management) products such as Splunk, which read "
+                        "the Windows events. A failed verification is only useful "
+                        "if it reaches someone who can isolate the machine and "
+                        "ask for the captured image."
+                    ),
+                    novice=(
+                        "These are the customer's own tools, and this is "
+                        "where a human being finally finds out. Dell "
+                        "names several. In Microsoft Intune, Trusted "
+                        "Device results count toward whether a PC is "
+                        "judged to meet the company's rules. CrowdStrike "
+                        "Falcon and Carbon Black, two security products, "
+                        "take in its readings. And SIEM products such as "
+                        "Splunk read the entries in the Windows log. SIEM "
+                        "stands for security information and event "
+                        "management, a system that gathers warnings in "
+                        "one place. A failed check is only worth "
+                        "something if it reaches a person who can cut the "
+                        "PC off from the network and ask for the saved "
+                        "copy of the BIOS."
+                    ),
+                    expert=(
+                        "The customer's tooling, where a person finds "
+                        "out: Intune (device compliance), CrowdStrike "
+                        "Falcon and Carbon Black (telemetry), SIEMs such "
+                        "as Splunk (Windows events). A fail matters only "
+                        "if it reaches someone who can isolate the "
+                        "machine and request the captured image."
+                    ),
+                )
             ),
         ),
     ],

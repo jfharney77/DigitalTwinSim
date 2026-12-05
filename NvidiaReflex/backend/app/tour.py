@@ -25,7 +25,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -204,6 +206,103 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             layer_reveal=_CPU,
             trace_cursor=5,
             duration_ms=28_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The main processor has just finished its 5 milliseconds of "
+                        "work on the frame that holds your click. The graphics "
+                        "processor needs 10 milliseconds for every frame, so it is the "
+                        "slower of the two. Reflex is on. How long do you think this "
+                        "frame will now wait in line before the graphics processor "
+                        "starts drawing it?"
+                    ),
+                    standard=(
+                        "The CPU's 5 ms of work on the click's frame is done, and the "
+                        "GPU needs 10 ms per frame. With Reflex on, how long does this "
+                        "frame wait in the render queue before the GPU starts on it?"
+                    ),
+                    expert=(
+                        "CPU work done, GPU-bound at 10 ms, Reflex on: render queue "
+                        "wait?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "10 milliseconds. The graphics processor is the slower side, so "
+                            "the frame has to wait behind the whole of the frame that is "
+                            "being drawn"
+                        ),
+                        standard=(
+                            "10 ms: the GPU is the slower side, so the frame queues behind "
+                            "the one being drawn"
+                        ),
+                        expert=(
+                            "10 ms; one frame behind"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "5 milliseconds. The main processor finished 5 milliseconds "
+                            "before the graphics processor could be ready, and the frame "
+                            "waits out that difference"
+                        ),
+                        standard=(
+                            "5 ms: the CPU finished 5 ms ahead of the GPU, and the frame "
+                            "waits out the difference"
+                        ),
+                        expert=(
+                            "5 ms; the CPU-GPU difference"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "No time at all. The short rest the main processor took before "
+                            "reading the mouse was timed so that this frame arrives just as "
+                            "the graphics processor comes free"
+                        ),
+                        standard=(
+                            "0 ms: the pacer's earlier sleep was sized so the frame arrives "
+                            "as the GPU comes free"
+                        ),
+                        expert=(
+                            "0 ms; pacer-timed arrival"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The driver finishes at the very moment the graphics processor "
+                        "comes free, because the pacer's rest was sized to make that "
+                        "happen. The frame starts being drawn at once: 0 milliseconds "
+                        "in the line. With Reflex off, the main processor gets ahead "
+                        "until the line is full. The click's frame is then held up for "
+                        "5 milliseconds and waits another 10 behind the frame being "
+                        "drawn, 15 milliseconds in all. The 5 milliseconds of idle time "
+                        "exists either way. Reflex moved it to before the mouse is "
+                        "read. The 10 milliseconds of waiting in line exists only "
+                        "without Reflex."
+                    ),
+                    standard=(
+                        "The driver finishes at the instant the GPU comes free, because "
+                        "the pacer's sleep was sized to make that so. The frame starts "
+                        "rendering at once: 0 ms in the render queue. With Reflex off "
+                        "the CPU runs ahead until the queue is full, so the click's "
+                        "frame is blocked for 5 ms and then queued for 10 ms: 15 ms of "
+                        "waiting. The 5 ms of CPU idle time exists in both runs; Reflex "
+                        "moved it in front of the input sample. The 10 ms of queueing "
+                        "exists only without it."
+                    ),
+                    expert=(
+                        "Pacer-sized arrival: 0 ms in the render queue. Reflex off: 5 "
+                        "ms back pressure plus 10 ms queued. The 5 ms idle exists in "
+                        "both runs, moved ahead of the input sample; the 10 ms only "
+                        "without Reflex."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

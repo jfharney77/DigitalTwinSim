@@ -27,6 +27,8 @@ from twinkit.tour import (
     CameraTarget,
     Tour,
     TourPhoto,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -267,6 +269,35 @@ def build_tour(anatomy: PoolAnatomy) -> Tour:
             ],
             layer_reveal=_SUPPLY,
             trace_cursor=5,
+            question=TourQuestion(
+                prompt=L(
+                    novice="The NLP team has asked for 8 of the GPUs it is guaranteed, and the Vision team's borrowed job is being stopped to free them. What do you think happens to that stopped job, and how long does the NLP team end up waiting?",
+                    standard="NLP's in-quota job is waiting and Vision's over-quota sweep is terminating. One minute on, what has happened to the sweep and to NLP's job?",
+                    expert="Reclaim in progress. State of the sweep and of NLP's job one minute on?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="The stopped job is cancelled for good, and the NLP team gets its GPUs. Someone on the Vision team has to submit their job again later",
+                        standard="The sweep is cancelled and must be resubmitted by its owner; NLP's job is bound",
+                        expert="Sweep cancelled, resubmission needed; NLP bound",
+                    )),
+                    TourChoice(text=L(
+                        novice="The stopped job gives up only some of its GPUs and carries on with the rest, so the NLP team gets a part of what it asked for and waits for more",
+                        standard="The sweep shrinks to fewer GPUs and keeps running; NLP's job starts on part of its request",
+                        expert="Sweep shrinks; NLP partially bound",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="The stopped job goes back to pending in its own team's waiting line, to be started again later, and the NLP team's job gets all 8 GPUs after a wait of one minute",
+                        standard="The sweep goes back to pending in its own queue, and NLP's job is bound to all 8 GPUs after a one-minute wait",
+                        expert="Sweep back to pending; NLP bound to 8 after one minute",
+                    )),
+                ],
+                explanation=L(
+                    novice="At 14:11 the borrowed job has been stopped and goes back to pending in its own team's waiting line, and the NLP team's job is given the 8 GPUs it freed. The guarantee was kept after a wait of one minute. The borrower pays the price. It had saved its progress 25 minutes earlier, so 25 minutes of work on 8 GPUs is lost, 200 GPU-minutes. The GPUs were lent while their owner did not need them, and returned when it did.",
+                    standard="At 14:11 the sweep is evicted and goes back to pending in its project's queue, and NLP's job is bound to the 8 GPUs it freed. The guarantee was honoured after a one-minute wait, and the price is paid by the borrower: lostGpuMinutes is 25 x 8 = 200. The GPUs were lent while their owner did not need them and returned when it did.",
+                    expert="14:11: sweep evicted to pending in its queue; NLP bound to the 8 freed GPUs; ownerWaitMinutes 1. Borrower pays: lostGpuMinutes 25 x 8 = 200.",
+                ),
+            ),
             duration_ms=26_000,
         ),
         TourStep(

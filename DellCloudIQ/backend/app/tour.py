@@ -24,6 +24,8 @@ trace step whose description says the same thing.
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -231,6 +233,86 @@ def build_tour(anatomy: PlatformMap) -> Tour:
             layer_reveal=_CORE,
             trace_cursor=4,
             duration_ms=30_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The analysis is about to find three things wrong with one "
+                        "storage system. That system's health score will drop. When "
+                        "do you think the drop happens?"
+                    ),
+                    standard=(
+                        "The models are about to flag a latency anomaly, a capacity "
+                        "forecast and a security drift on one system. When does "
+                        "that system's Health Score drop?"
+                    ),
+                    expert=(
+                        "Three findings on one system incoming. Health Score drops "
+                        "when?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "When a person using the system complains that it is "
+                            "slow and the complaint is logged"
+                        ),
+                        standard=(
+                            "When a user reports the slowdown and a ticket is "
+                            "opened"
+                        ),
+                        expert=(
+                            "On user complaint or ticket"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "As soon as the analysis spots the risk, before the "
+                            "impact is felt by anyone using the system"
+                        ),
+                        standard=(
+                            "As soon as the models flag the risk, before the impact "
+                            "is felt"
+                        ),
+                        expert=(
+                            "At detection, before the impact is felt"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Only when the storage actually runs out of space, "
+                            "about ten weeks from now"
+                        ),
+                        standard=(
+                            "When the pool actually fills, about ten weeks out"
+                        ),
+                        expert=(
+                            "At pool-full, ~10 weeks"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The score drops the moment the analysis flags the "
+                        "problems: storage answering more slowly than usual, a "
+                        "forecast that it will be full in about ten weeks, and a "
+                        "safety setting that has drifted. How far it drops depends "
+                        "on how serious they are. Older ways of monitoring would "
+                        "have waited for someone to complain. Here the risk is "
+                        "known before the impact is felt."
+                    ),
+                    standard=(
+                        "The Health Score drops when the models flag the risk, "
+                        "weighted by severity, and never before detection. Reactive "
+                        "monitoring would have waited for a user complaint. AIOps "
+                        "has the risk before the impact is felt."
+                    ),
+                    expert=(
+                        "Drops at detection, severity-weighted. Reactive monitoring "
+                        "waits for a complaint; AIOps has it before the impact is "
+                        "felt."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

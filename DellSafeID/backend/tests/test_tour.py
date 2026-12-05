@@ -172,3 +172,55 @@ def test_phase_and_level_endpoints_exist():
     assert client.get("/api/health").status_code == 200
     assert client.get("/api/levels").status_code == 200
     assert client.get("/api/signin?level=9").status_code == 422
+
+
+# --- The question (spec 29) -------------------------------------------------
+
+
+def _asking():
+    asking = [s for s in TOUR.steps if s.question is not None]
+    assert len(asking) == 1, [s.id for s in asking]
+    return asking[0]
+
+
+def test_the_question_sits_on_the_beat_before_the_signature_step():
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index(_asking().id) == ids.index(SIGNATURE_STEP_ID) - 1
+
+
+def test_the_question_is_authored_at_one_three_and_five():
+    reg = registry()
+    q = _asking().question
+    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+        variants = reg.get(text)
+        assert variants is not None, f"not wrapped in L(): {text!r}"
+        assert {1, 3, 5} <= set(variants), (text, sorted(variants))
+        assert len(variants[1]) > len(variants[5]), text
+
+
+def test_the_endpoint_serves_the_question_at_every_level():
+    client = TestClient(api)
+    step_id = _asking().id
+    seen = {}
+    for level in LEVELS:
+        steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
+        asking = [s for s in steps if s["question"] is not None]
+        assert [s["id"] for s in asking] == [step_id]
+        q = asking[0]["question"]
+        assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
+        seen[level] = q
+    assert seen[3]["prompt"] == _asking().question.prompt
+    assert seen[1] != seen[3] != seen[5]
+
+
+def test_the_correct_choice_is_where_the_match_step_keeps_the_template():
+    """Matched on the chip, from the credential store, with nothing crossing
+    and nothing on the host: the pinned step's own ledger."""
+    q = _asking().question
+    correct = next(c for c in q.choices if c.correct)
+    assert "credential store" in correct.text
+    step = simulate()[STEPS[SIGNATURE_STEP_ID].trace_cursor]
+    assert "credential store" in step.description
+    assert not step.crossings
+    assert step.credential_bytes_on_host == 0
+    assert "secure-store" in step.active_regions and "usb-link" not in step.active_regions

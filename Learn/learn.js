@@ -12,11 +12,18 @@
 (function () {
   "use strict";
 
+  // The twins' theme choice (Light, Dark or Auto, kept under "twin-theme")
+  // applies here too. With no choice stored, learn.css follows the device.
+  try {
+    var theme = window.localStorage.getItem("twin-theme");
+    if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+  } catch (e) { /* storage unavailable; following the device is fine */ }
+
   var COURSE = window.COURSE;
   var mount = document.getElementById("learn");
   if (!COURSE || !mount) return;
 
-  var PROGRESS_KEY = "learn-progress-v1";
+  var PROGRESS_KEY = "learn-progress-v1"; // progress.js reads and writes the same key
   var LEVEL_KEY = "twin-reading-level"; // shared with the twins and setup.js
 
   // ---- data helpers -------------------------------------------------------
@@ -153,6 +160,8 @@
     wrap.appendChild(el("span", { "class": "lvl-novice", text: value.novice }));
     return wrap;
   }
+
+  function today() { return new Date().toISOString().slice(0, 10); }
 
   function modulePath(id, track, fromHome) {
     var base = (fromHome ? "modules/" : "") + id.toLowerCase() + ".html";
@@ -361,13 +370,30 @@
     box.appendChild(el("div", { "class": "buttons marks" }, [mark]));
     var line = el("p", { "class": "hint" });
     box.appendChild(line);
+    // The score is typed in by the reader from the app's result. It goes into
+    // the progress record as typed; the course cannot read the app's grade.
+    var scoreId = "lab-score-" + m.id;
+    var score = el("input", {
+      type: "number", id: scoreId, min: "0", max: "100", step: "1", inputmode: "numeric", "class": "lab-score"
+    });
+    if (typeof ls.score === "number") score.value = String(ls.score);
+    box.appendChild(el("p", { "class": "score-line" }, [
+      el("label", { "for": scoreId, text: "Score the app showed, if you want it in your progress record" }),
+      score
+    ]));
+    score.addEventListener("change", function () {
+      var n = Number(score.value);
+      if (score.value === "" || !(n >= 0 && n <= 100)) { delete ls.score; score.value = ""; }
+      else { ls.score = Math.round(n); score.value = String(ls.score); }
+      save();
+    });
     box.appendChild(citeList(lab.cite));
 
     function sync() {
       mark.classList.toggle("active", !!ls.passed);
       mark.textContent = ls.passed ? "Passed" : "I passed this lab";
       line.textContent = ls.passed
-        ? "Marked as passed here. The app keeps the score; this page only remembers that you got there."
+        ? "Marked as passed here. The app keeps the score; this page remembers that you got there, and the score if you type it below."
         : "The app grades the run and shows the score. Mark it here when it passes, to keep your place in the Labs track.";
     }
     link.addEventListener("click", function () {
@@ -378,6 +404,7 @@
     mark.addEventListener("click", function () {
       ls.passed = !ls.passed;
       ls.attempted = true;
+      if (ls.passed) ls.at = today(); else delete ls.at;
       save();
       sync();
       onChange();
@@ -647,7 +674,7 @@
       var picked = form.querySelector("input:checked");
       if (!picked) { hint.classList.add("nudge"); hint.textContent = "Pick one of the options first."; return; }
       state.predicted = Number(picked.value);
-      state.at = new Date().toISOString().slice(0, 10);
+      state.at = today();
       save();
       syncPredict();
       refreshDone();
@@ -727,6 +754,7 @@
     function refreshDone() {
       var done = isDone(m, track);
       state.done = done;
+      if (done && !state.doneAt) state.doneAt = today();
       save();
       doneLine.textContent = done
         ? "You have finished this module."
@@ -867,6 +895,16 @@
         standard: "The numbers in the answers are the twins' own illustrative values, not measurements. Each answer names the pytest case that pins it, and Learn/tests/test_links.py re-reads the quoted numbers from the twins' traces, so the course fails its tests before it can drift from the code.",
         novice: "The numbers here come from the models, which are simplified on purpose. They show how things relate, not exact real-world figures. Every answer names the automatic test that checks it."
       })
+    ]));
+
+    mount.appendChild(el("h2", { text: "Keep your progress" }));
+    mount.appendChild(reg("p", {
+      standard: "Progress is kept in this browser and nowhere else, so clearing site data or changing device loses it. The progress record page saves it as a small file, reads such a file back in, and prints a summary. A teacher can load a class's files into one table.",
+      novice: "This browser remembers what you have done, and only this browser. If you clear its data or move to another computer, that memory is gone. You can save your progress as a small file, load it again later, or print a summary. A teacher can put several of these files into one table."
+    }, "prereqs"));
+    mount.appendChild(el("p", { "class": "next-nav" }, [
+      el("a", { "class": "next", href: "progress.html", text: "Your progress record" }),
+      el("a", { href: "teacher.html", text: "Class table for a teacher" })
     ]));
 
     var reset = el("button", { type: "button", "class": "reset", text: "Reset progress" });

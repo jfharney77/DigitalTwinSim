@@ -272,6 +272,83 @@ class ScenarioFramesResponse(FramesResponse):
     scenario: ScenarioInfo
 
 
+# --- the lab inputs (future_enhancements/27) ---------------------------------
+
+#: Refresh rates a reader may give the panel. Each divides the engine's
+#: 72,000 ticks a second, so every period is a whole number of ticks.
+MIN_HZ_CHOICES = (24, 25, 30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90)
+MAX_HZ_CHOICES = (120, 144, 150, 180, 200, 240, 250, 288, 300, 360, 480)
+CAP_FPS_CHOICES = (0, 60, 90, 120, 144, 150, 180, 200, 240, 250, 288, 300, 360, 480)
+
+
+MinHz = Literal[24, 25, 30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90]
+MaxHz = Literal[120, 144, 150, 180, 200, 240, 250, 288, 300, 360, 480]
+CapFps = Literal[0, 60, 90, 120, 144, 150, 180, 200, 240, 250, 288, 300, 360, 480]
+
+
+class Scenario(CamelModel):
+    """What a reader sets: the panel's variable-refresh range, an optional
+    frame-rate cap, and how many frames of each kind the GPU produces.
+
+    The defaults are the trace's own panel and its own 68 frames. Each frame
+    count takes that many from the start of the engine's list of that kind.
+    A cap of 0 means no cap.
+    """
+
+    min_refresh_hz: MinHz = 48
+    max_refresh_hz: MaxHz = 360
+    frame_cap_fps: CapFps = 0
+    matched_frames: int = Field(12, ge=0, le=12)
+    uneven_frames: int = Field(16, ge=0, le=16)
+    low_frames: int = Field(8, ge=0, le=8)
+    fast_frames: int = Field(16, ge=0, le=16)
+    pulsar_frames: int = Field(16, ge=0, le=16)
+
+
+class RunSummary(CamelModel):
+    """A reader's run, totalled on the variable-refresh path. The labs grade
+    these and the trace's last step, nothing else."""
+
+    frames: int
+    frames_in_range: int
+    frames_below_range: int
+    frames_above_range: int
+    repeated_scans: int
+    repeat_collisions: int
+    ms_waited_outside_range: float
+    worst_wait_ms: float
+    strobed_frames: int
+    elapsed_ms: float
+    # Frames shown per second of the run on the variable-refresh path.
+    frames_per_second: float
+    # The same frames on a fixed refresh at the panel's maximum rate.
+    fixed_torn_frames: int
+    fixed_ms_waited: float
+    # The fastest and slowest frame the GPU produced, after any cap.
+    fastest_fps: float
+    slowest_fps: float
+
+
+class RunResponse(FramesResponse):
+    """``POST /api/frames``: a reader's scenario in the trace's own shape."""
+
+    inputs: Scenario
+    summary: RunSummary
+    # The choices the inputs accept, so the UI does not hard-code them.
+    min_hz_choices: list[int]
+    max_hz_choices: list[int]
+    cap_fps_choices: list[int]
+
+
+class Explain(CamelModel):
+    """One equation the labs test, with the prose that explains it."""
+
+    id: str
+    title: str
+    equation: str
+    explanation: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -67,7 +67,15 @@ export type SchedulePhase =
   // the non-preemptible-over-quota failure scenario
   | "waits"
   | "unhurt"
-  | "admitted";
+  | "admitted"
+  // a reader's lab run: phases name the time of day
+  | "open"
+  | "morning"
+  | "midday"
+  | "request"
+  | "settled"
+  | "evening"
+  | "close";
 
 export type ProjectId = "vision" | "nlp" | "robotics";
 export type JobStatus = "unsubmitted" | "pending" | "running" | "terminating" | "done";
@@ -156,6 +164,9 @@ export interface ScheduleState {
   counterfactuals: PolicyCounters[];
   elapsedMinutes: number;
   cycleCost: number;
+  // A lab run only: the policy this trace follows. Absent on the fixed
+  // traces, which follow Run:ai's.
+  policy?: PolicyId;
 }
 
 export interface PolicyInfo {
@@ -235,4 +246,49 @@ export interface ScenarioInfo {
   holds: string;
   basis: string;
   sources: SourceLink[];
+}
+
+// --- the lab inputs (future_enhancements/27) --------------------------------
+
+// What a reader sets in a lab. Mirrors backend/app/models.py `Scenario`; the
+// bounds are enforced there. Robotics' quota is what the other two leave.
+export interface Scenario {
+  policy: PolicyId;
+  visionQuota: number;
+  nlpQuota: number;
+  sweepCheckpointMinutes: number;
+  workloads: string[];
+}
+
+// The run's end-of-day totals, read off the trace's own tables.
+export interface RunSummary {
+  policy: PolicyId;
+  visionQuota: number;
+  nlpQuota: number;
+  roboticsQuota: number;
+  workloadsSubmitted: number;
+  usefulGpuMinutes: number;
+  lostGpuMinutes: number;
+  idleGpuMinutes: number;
+  evictions: number;
+  ownerWaitMinutes: number;
+  peakIdleWhileJobsWait: number;
+  peakGuaranteesViolated: number;
+  visionWaitMinutes: number;
+  nlpWaitMinutes: number;
+  roboticsWaitMinutes: number;
+  elapsedMinutes: number;
+}
+
+// POST /api/schedule: the default trace's shape, plus the inputs and totals.
+export interface RunResponse extends ScheduleResponse {
+  inputs: Scenario;
+  summary: RunSummary;
+}
+
+export interface Explain {
+  id: string;
+  title: string;
+  equation: string;
+  explanation: string;
 }

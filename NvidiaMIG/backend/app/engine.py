@@ -845,3 +845,384 @@ def run_script(script: list[dict]) -> list[SliceState]:
             )
         )
     return trace
+
+
+# --- a learner's partition (future_enhancements/27) --------------------------
+#
+# Everything above plays one fixed partition. The functions below run the
+# same allocation rules on a partition and a demand the reader chose
+# (``models.Scenario``) and read the result once per phase. The prose is
+# keyed to the phase, never to a number: every count the reader sees is a
+# field of the step. ``simulate()`` and ``run_script()`` are untouched.
+
+from .anatomy import (  # noqa: E402
+    GPU_MEMORY_GB,
+    L2_UNIT,
+    MEM_UNIT,
+    PLACEMENTS,
+    SM_UNIT,
+)
+from .models import GpuAnatomy, RunState, RunSummary, Scenario  # noqa: E402
+
+
+def place(profiles: list[str]) -> tuple[list[int], int]:
+    """Where each lane's instance starts, in memory-slice positions, and how
+    many lanes could not be created.
+
+    Lanes are filled in order. An instance takes the first position its
+    profile may start at that is at or after the end of the one before it,
+    as long as it fits in the eight memory slices and SM slices remain. A
+    lane that cannot be placed gets -1 and takes nothing.
+    """
+    starts: list[int] = []
+    cursor = sm_used = errors = 0
+    for name in profiles:
+        if not name:
+            starts.append(-1)
+            continue
+        p = PROFILES[name]
+        legal = [
+            s for s in PLACEMENTS[name]
+            if s >= cursor and s + p["mem"] <= MEMORY_SLICES
+        ]
+        if not legal or sm_used + p["sm"] > SM_SLICES:
+            starts.append(-1)
+            errors += 1
+            continue
+        starts.append(legal[0])
+        cursor = legal[0] + p["mem"]
+        sm_used += p["sm"]
+    return starts, errors
+
+
+def scenario_anatomy(sc: Scenario) -> GpuAnatomy:
+    """The map with each lane relabelled and resized for the scenario's
+    partition. Positions, ids and descriptions are the map's own."""
+    starts, _ = place(list(sc.profiles))
+    regions = []
+    for r in ANATOMY.regions:
+        idx = instance_of(r.id)
+        if idx is None:
+            regions.append(r)
+            continue
+        name = sc.profiles[idx - 1]
+        if starts[idx - 1] < 0:
+            regions.append(r.model_copy(update=dict(
+                label="No instance", sm_slices=0, memory_slices=0, l2_eighths=0,
+            )))
+            continue
+        p = PROFILES[name]
+        if r.kind == "compute":
+            update = dict(label=f"SMs · {p['sm']}/7", w=SM_UNIT * p["sm"], sm_slices=p["sm"])
+            if r.x + update["w"] > 46:
+                update["w"] = 46 - r.x - 1
+        elif r.kind == "cache":
+            update = dict(label=f"L2 {p['l2']}/8", w=min(L2_UNIT * p["l2"], 11.0), l2_eighths=p["l2"])
+        elif r.kind == "memory":
+            update = dict(
+                label=f"Memory · {p['gb']} GB",
+                w=min(MEM_UNIT * p["mem"], 21.0), memory_slices=p["mem"],
+            )
+        else:
+            update = dict(label=f"Engines · {name}")
+        regions.append(r.model_copy(update=update))
+    return ANATOMY.model_copy(update=dict(regions=regions))
+
+
+# One label and one description per phase. No numbers: the counters carry them.
+_RUN_STEPS: dict[str, tuple[str, str]] = {
+    "whole": (
+        "One whole GPU, MIG mode off",
+        L(
+            standard=(
+                "The GPU is idle with MIG mode off. It is a single device "
+                "and no instance exists. The lanes on the map show the "
+                "partition you asked for, drawn dim until the instances "
+                "are created."
+            ),
+            novice=(
+                "The graphics chip is switched on and doing nothing. It is "
+                "still a single chip, and nobody has cut it up yet. The "
+                "rows on the map show the pieces you asked for. They are "
+                "drawn faintly because they do not exist yet."
+            ),
+            expert="Idle, MIG off. No instances; lanes show the requested partition.",
+        ),
+    ),
+    "enable": (
+        "Drained, MIG mode on, nothing created yet",
+        L(
+            standard=(
+                "The GPU is drained and MIG mode is enabled. The driver's "
+                "configuration block and the shared strips are lit. "
+                "Enabling the mode creates no instance, so the slice "
+                "ledger still reads nothing allocated."
+            ),
+            novice=(
+                "The administrator stops everything on the chip and turns "
+                "on MIG mode. The driver's settings block lights up, and "
+                "so do the three strips every user shares: the cable to "
+                "the computer, the electricity and the cooling. Turning "
+                "the mode on does not create any pieces, so the tally at "
+                "the side still shows nothing handed out."
+            ),
+            expert="Drained, MIG enabled. Control block and shared plant lit; ledger empty.",
+        ),
+    ),
+    "partition": (
+        "Your partition is created",
+        L(
+            standard=(
+                "The instances you asked for are created in lane order. "
+                "Each takes the first memory-slice position its profile "
+                "may start at after the instance before it. A profile "
+                "with no legal position left, or with no SM slices left, "
+                "is not created, and its lane stays dim. Read the slice "
+                "ledger for what was allocated and what is left over."
+            ),
+            novice=(
+                "The pieces you asked for are created one after another, "
+                "from the top row down. Each kind of piece is only "
+                "allowed to begin at certain positions in the chip's "
+                "memory, and it takes the first allowed position after "
+                "the piece before it. If there is no allowed position "
+                "left, or the chip has run out of calculating units, that "
+                "piece is not created and its row stays faint. The tally "
+                "at the side shows how much of the chip was handed out "
+                "and how much is left."
+            ),
+            expert="Instances created in lane order at first legal placement. Unplaceable lanes stay empty.",
+        ),
+    ),
+    "running": (
+        "The tenants start their workloads",
+        L(
+            standard=(
+                "Each tenant starts in its own instance. An instance "
+                "delivers the smaller of its tenant's demand and its own "
+                "size. A tenant whose workload needs more memory than its "
+                "instance holds cannot start and delivers nothing. Idle "
+                "capacity in one instance cannot be lent to a tenant that "
+                "is short in another: that is the stranded figure."
+            ),
+            novice=(
+                "Each user starts a job in their own piece of the chip. A "
+                "piece can do only as much work as its size allows, so a "
+                "job that asks for more than that is left short. A job "
+                "that needs more memory than its piece has cannot start "
+                "at all. Spare room in one piece cannot be handed to a "
+                "job that is short in another, because the walls between "
+                "pieces do not move. The stranded figure counts that "
+                "wasted room."
+            ),
+            expert="delivered = min(demand, size), nothing if memory does not fit. No lending across instances.",
+        ),
+    ),
+    "fault": (
+        "The busiest tenant faults",
+        L(
+            standard=(
+                "The tenant asking for the most work faults. Its instance "
+                "delivers nothing on this step. Read neighbours disturbed "
+                "for MIG and for time-slicing: under MIG each other "
+                "instance delivers what it did before, and under "
+                "time-slicing a fault that needs a GPU reset stops every "
+                "process."
+            ),
+            novice=(
+                "The job that was asking for the most work crashes. Its "
+                "piece of the chip does nothing for now. Look at the "
+                "counter for neighbours disturbed. With MIG, every other "
+                "user carries on exactly as before, because the walls "
+                "keep the fault inside one piece. If the users were "
+                "taking turns on the whole chip instead, the crash would "
+                "stop all of them."
+            ),
+            expert="Largest-demand tenant faults. MIG: neighbours unchanged. Time-slicing: all stop.",
+        ),
+    ),
+    "recover": (
+        "The faulted tenant restarts inside its own instance",
+        L(
+            standard=(
+                "The faulted tenant's application restarts inside the "
+                "same instance. Nothing outside that instance was reset "
+                "or reconfigured, and the other tenants' deliveries did "
+                "not change across the fault."
+            ),
+            novice=(
+                "The crashed job is started again in the same piece of "
+                "the chip. Nothing else had to be restarted or set up "
+                "again. The other users' work did not change at any "
+                "point during the crash."
+            ),
+            expert="Restart inside the same GI. No reset, no reconfiguration, neighbours flat.",
+        ),
+    ),
+    "steady": (
+        "Serving again",
+        L(
+            standard=(
+                "Every tenant that can run is running again. The "
+                "delivered total on this step is the work this partition "
+                "does for this demand, and the stranded figure is what "
+                "the walls cost. The line under each is the same demand "
+                "under time-slicing. Demands are illustrative."
+            ),
+            novice=(
+                "Everyone who can run is running again. The work "
+                "delivered at this step is what your way of cutting the "
+                "chip achieves for these jobs, and the stranded figure is "
+                "the room that the walls leave unused. Next to each "
+                "number is what taking turns on the whole chip would have "
+                "given. The amounts of work are made-up examples."
+            ),
+            expert="Steady state: delivered total and stranded share for this partition. Illustrative demand.",
+        ),
+    ),
+}
+
+RUN_PHASES = list(_RUN_STEPS)
+_RUN_ELAPSED = dict(
+    whole=0, enable=30, partition=45, running=120, fault=1930, recover=1990,
+    steady=2110,
+)
+
+
+def scenario_actor(sc: Scenario) -> int:
+    """The tenant the fault step stops: the one asking for the most among
+    those that can run (lowest lane on a tie), or 0 if none can."""
+    starts, _ = place(list(sc.profiles))
+    best, actor = 0, 0
+    for i in range(4):
+        if starts[i] < 0 or sc.memory_gb[i] > PROFILES[sc.profiles[i]]["gb"]:
+            continue
+        if sc.demand_units[i] > best:
+            best, actor = sc.demand_units[i], i + 1
+    return actor
+
+
+def simulate_scenario(sc: Scenario) -> list[RunState]:
+    """A learner's partition, read once per phase. Pure and deterministic."""
+    profiles = list(sc.profiles)
+    starts, errors = place(profiles)
+    exists = [s >= 0 for s in starts]
+    sizes = [
+        PROFILES[profiles[i]]["sm"] * UNITS_PER_SLICE if exists[i] else 0
+        for i in range(4)
+    ]
+    gbs = [PROFILES[profiles[i]]["gb"] if exists[i] else 0 for i in range(4)]
+    mems = [PROFILES[profiles[i]]["mem"] if exists[i] else 0 for i in range(4)]
+    sms = [PROFILES[profiles[i]]["sm"] if exists[i] else 0 for i in range(4)]
+    oom = [
+        exists[i] and sc.demand_units[i] > 0 and sc.memory_gb[i] > gbs[i]
+        for i in range(4)
+    ]
+    actor = scenario_actor(sc)
+    steps = [p for p in RUN_PHASES if actor or p not in ("fault", "recover")]
+
+    trace: list[RunState] = []
+    for step, phase in enumerate(steps):
+        created = phase not in ("whole", "enable")
+        serving = phase in ("running", "fault", "recover", "steady")
+        demand = list(sc.demand_units) if serving else [0, 0, 0, 0]
+        base = []
+        for i in range(4):
+            if not (created and exists[i]):
+                base.append("none")
+            elif not serving or demand[i] == 0 or oom[i]:
+                base.append("created")
+            elif phase == "fault" and i == actor - 1:
+                base.append("faulted")
+            else:
+                base.append("running")
+        if phase == "fault" and actor:
+            demand[actor - 1] = 0
+        phases = derive_phases(base, demand, sizes)
+        runnable = [
+            demand[i] if base[i] in ("running", "faulted") else 0
+            for i in range(4)
+        ]
+        delivered = allocate_mig(runnable, sizes, phases)
+        capacities = [0 if p in DOWN else s for p, s in zip(phases, sizes)]
+        stranded = stranded_units(demand, delivered, capacities)
+
+        # Time-slicing has no walls and no per-tenant memory: every tenant
+        # that asks gets turns on the whole GPU, if the memory fits at all.
+        gpu_faulted = phase == "fault" and bool(actor)
+        procs = [[d] if d > 0 else [] for d in demand]
+        cf = allocate_timeslice(procs, GPU_UNITS, gpu_faulted)
+        cf_units = [int(v) for v in cf]
+        cf_stranded = stranded_units(
+            [sum(demand)], [sum(cf)], [0 if gpu_faulted else GPU_UNITS]
+        )
+        who = actor or ACTOR
+        trace.append(
+            RunState(
+                step=step,
+                phase=phase,
+                label=_RUN_STEPS[phase][0],
+                description=_RUN_STEPS[phase][1],
+                active_regions=regions_for(
+                    phase != "whole", phases, phase in ("enable", "partition")
+                ),
+                mig_enabled=phase != "whole",
+                instance_phases=phases,
+                processes=[len(p) for p in procs],
+                demand_units=demand,
+                delivered_units=delivered,
+                delivered_total=sum(delivered),
+                cf_delivered_units=cf_units,
+                cf_delivered_total=sum(cf_units),
+                neighbours_disturbed=count_disturbed(runnable, delivered, sizes, who),
+                cf_neighbours_disturbed=count_disturbed(demand, cf, [GPU_UNITS] * 4, who),
+                idle_capacity_stranded_percent=round(
+                    float(stranded * 100 / GPU_UNITS), 1
+                ),
+                cf_idle_capacity_stranded_percent=round(
+                    float(cf_stranded * 100 / GPU_UNITS), 1
+                ),
+                memory_slices_allocated=sum(mems) if created else 0,
+                memory_slices_free=MEMORY_SLICES - (sum(mems) if created else 0),
+                sm_slices_allocated=sum(sms) if created else 0,
+                sm_slices_free=SM_SLICES - (sum(sms) if created else 0),
+                instance_memory_gb=gbs if created else [0, 0, 0, 0],
+                memory_gb_allocated=sum(gbs) if created else 0,
+                gpu_watts=gpu_watts_for(sum(delivered)),
+                elapsed_seconds=_RUN_ELAPSED[phase],
+                cycle_cost=1,
+                instance_profiles=[profiles[i] if exists[i] else "" for i in range(4)],
+                instance_units=sizes,
+                instance_starts=starts,
+                memory_need_gb=list(sc.memory_gb),
+                out_of_memory=oom,
+                placement_errors=errors,
+                unmet_units=sum(demand) - sum(delivered),
+                actor=actor,
+            )
+        )
+    return trace
+
+
+def scenario_summary(sc: Scenario) -> RunSummary:
+    """A run's totals: the serving step, and the fault step's two counters."""
+    trace = simulate_scenario(sc)
+    last = trace[-1]
+    fault = next((s for s in trace if s.phase == "fault"), last)
+    return RunSummary(
+        instances_created=sum(1 for p in last.instance_profiles if p),
+        placement_errors=last.placement_errors,
+        sm_slices_allocated=last.sm_slices_allocated,
+        memory_slices_allocated=last.memory_slices_allocated,
+        tenants_asking=sum(1 for d in last.demand_units if d > 0),
+        tenants_served=sum(1 for d in last.delivered_units if d > 0),
+        tenants_out_of_memory=sum(1 for o in last.out_of_memory if o),
+        demand_units=sum(last.demand_units),
+        delivered_units=last.delivered_total,
+        unmet_units=last.unmet_units,
+        idle_units=sum(last.instance_units) - last.delivered_total,
+        stranded_percent=last.idle_capacity_stranded_percent,
+        cf_delivered_units=last.cf_delivered_total,
+        neighbours_disturbed=fault.neighbours_disturbed,
+        cf_neighbours_disturbed=fault.cf_neighbours_disturbed,
+    )

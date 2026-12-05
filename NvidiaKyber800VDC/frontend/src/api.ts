@@ -5,6 +5,8 @@ import type {
   CatalogCategory,
   PowerPathResponse,
   PathAnatomy,
+  RunResponse,
+  Scenario,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -69,5 +71,17 @@ export async function fetchCounterfactual(): Promise<Counterfactual> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// A reader's own scenario through the same ledger (the labs). Same endpoint
+// as the trace, by POST; the GET above is unchanged.
+export async function runPowerPath(scenario: Scenario): Promise<RunResponse> {
+  const r = await apiFetch(url("/powerpath"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`powerpath ${r.status}`);
   return r.json();
 }

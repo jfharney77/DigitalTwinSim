@@ -25,6 +25,8 @@ from __future__ import annotations
 
 from twinkit.tour import (
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -157,6 +159,102 @@ def build_tour(anatomy: DeviceAnatomy) -> Tour:
             layer_reveal=_ROOMS,
             trace_cursor=1,
             duration_ms=30_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The map shows three rooms and one narrow door between "
+                        "the laptop's side and the AI card's side. Think about "
+                        "everything this laptop will do with the model today: "
+                        "getting it onto the card, reading your question, and "
+                        "writing the answer word by word. Which of those do "
+                        "you expect to be the slowest?"
+                    ),
+                    standard=(
+                        "Three rooms and one narrow PCIe strip. Of everything "
+                        "this machine does with the model today, loading it, "
+                        "reading a prompt, generating tokens, which stage will "
+                        "be the slowest?"
+                    ),
+                    expert=(
+                        "Load, prefill, decode: which is the trace's longest "
+                        "stage?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Writing the answer. A model with 109 billion "
+                            "weights has an enormous amount of arithmetic to "
+                            "do for every single word it produces."
+                        ),
+                        standard=(
+                            "Generating the answer: a 109-billion-parameter "
+                            "model is slow on every token it produces."
+                        ),
+                        expert=(
+                            "Decode: per-token generation."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Reading the question. The whole prompt has to be "
+                            "pushed through the narrow door to the card before "
+                            "the model can start on it."
+                        ),
+                        standard=(
+                            "Reading the prompt: the whole context has to be "
+                            "pushed across the strip before generation starts."
+                        ),
+                        expert=(
+                            "Prefill: the prompt crossing the strip."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Getting the model onto the card. Sixty-one "
+                            "gigabytes of weights have to travel from the "
+                            "drive, across the narrow PCIe strip, into the "
+                            "card's own memory."
+                        ),
+                        standard=(
+                            "Loading the model: 61 GB of weights crossing PCIe "
+                            "into the card's memory."
+                        ),
+                        expert=(
+                            "Load: 61 GB of weights over PCIe."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Sixty-one gigabytes of weights stream from the drive, "
+                        "through the laptop's processor and memory, across the "
+                        "PCIe link and into the card's 64 GB of memory. It is "
+                        "the longest stage in the trace, and the single "
+                        "slowest thing the machine will do all day. That is "
+                        "acceptable because the cost is paid per model, not "
+                        "per prompt. People object that the link to a separate "
+                        "accelerator becomes a bottleneck, but that assumes "
+                        "work crosses it all the time. Here what crosses is "
+                        "the model itself, once."
+                    ),
+                    standard=(
+                        "Sixty-one gigabytes stream from the SSD, through the "
+                        "host, across the PCIe link and into the card's 64 GB "
+                        "of dedicated AI memory. It is the longest stage in "
+                        "the trace, and it is acceptable because the cost is "
+                        "paid per model, not per prompt. The usual objection, "
+                        "that the bus becomes the bottleneck, assumes work "
+                        "crosses it continuously. Here what crosses is the "
+                        "model itself, once."
+                    ),
+                    expert=(
+                        "61 GB from SSD across PCIe into the card's 64 GB: the "
+                        "longest stage, paid per model, not per prompt. What "
+                        "crosses is the model, once."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -100,3 +100,55 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# --- A reader's own scenario, and the graded labs (docs/LAB_PATTERN.md) ------
+# ``GET /api/schedule`` above is unchanged. ``POST /api/schedule`` runs the
+# same scheduler on the policy, quotas, checkpoint interval and workloads in
+# the body. app/labs.py is pure; this is its HTTP edge, and the only place
+# lab prose is resolved to a reading level. Reference solutions are never
+# served.
+from twinkit.labs import Lab, LabResult  # noqa: E402
+
+from .engine import scenario_pool, scenario_summary, simulate_scenario  # noqa: E402
+from .labs import LABS, LABS_BY_ID, grade_scenario  # noqa: E402
+from .models import Explain, RunResponse, Scenario  # noqa: E402
+from .presets import EXPLAINS  # noqa: E402
+
+
+def run_response(scenario: Scenario) -> RunResponse:
+    return RunResponse(
+        trace=simulate_scenario(scenario),
+        viz=VIZ,
+        pool=scenario_pool(scenario),
+        intro_title=SCHEDULE_INTRO_TITLE,
+        intro=SCHEDULE_INTRO,
+        inputs=scenario,
+        summary=scenario_summary(scenario),
+    )
+
+
+@app.post("/api/schedule", response_model=RunResponse)
+def post_schedule(scenario: Scenario, level: int = Level) -> RunResponse:
+    """The reader's scenario through the engine's scheduler."""
+    return leveled(run_response(scenario), level)
+
+
+@app.get("/api/explain", response_model=list[Explain])
+def get_explain(level: int = Level) -> list[Explain]:
+    """The equations the labs test."""
+    return leveled_all(EXPLAINS, level)
+
+
+@app.get("/api/labs", response_model=list[Lab])
+def get_labs(level: int = Level) -> list[Lab]:
+    """The graded labs: goal, criteria, hints and start scenario."""
+    return leveled_all(LABS, level)
+
+
+@app.post("/api/labs/{lab_id}/grade", response_model=LabResult)
+def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabResult:
+    """Run the reader's scenario through the engine and grade the trace."""
+    if lab_id not in LABS_BY_ID:
+        raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
+    return leveled(grade_scenario(lab_id, scenario), level)

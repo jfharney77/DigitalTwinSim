@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   SliceResponse,
   GpuAnatomy,
+  RunResponse,
+  Scenario,
   ScenarioInfo,
   UseCase,
 } from "./types";
@@ -62,5 +64,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// A reader's own partition through the same engine (the labs). Same
+// endpoint as the trace, by POST; the GET above is unchanged.
+export async function runSlice(scenario: Scenario): Promise<RunResponse> {
+  const r = await apiFetch(url("/slice"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`slice ${r.status}`);
   return r.json();
 }

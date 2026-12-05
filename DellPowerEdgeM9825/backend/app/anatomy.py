@@ -51,45 +51,130 @@ M7725_CORES_PER_RACK = 72 * 2 * 192                           # 27,648
 _ROW_Y0 = 9.0
 _ROW_PITCH = 16.5
 
-_CPU_DESC = (
-    "One 6th Gen AMD EPYC processor, one of two on this sled. AMD's 6th "
-    "generation (code name Venice) reaches up to 256 cores in one processor, "
-    "so a two-socket sled is up to 512 cores. A cold plate, a metal block "
-    "with coolant running through it, sits directly on the processor, and "
-    "its heat goes into the cold-plate branch drawn just below. Dell states "
-    "the M9825 is liquid-cooled; which processor models it offers and their "
-    "power ratings are not published, so the wattage in this twin is "
-    "illustrative. There is no GPU on this sled: the processors are the "
-    "hottest thing on it."
+_CPU_DESC = L(
+    standard=(
+        "One 6th Gen AMD EPYC processor, one of two on this sled. AMD's 6th "
+        "generation (code name Venice) reaches up to 256 cores in one processor, "
+        "so a two-socket sled is up to 512 cores. A cold plate, a metal block "
+        "with coolant running through it, sits directly on the processor, and "
+        "its heat goes into the cold-plate branch drawn just below. Dell states "
+        "the M9825 is liquid-cooled; which processor models it offers and their "
+        "power ratings are not published, so the wattage in this twin is "
+        "illustrative. There is no GPU on this sled: the processors are the "
+        "hottest thing on it."
+    ),
+    novice=(
+        "One of the two processors on this sled. A sled is a server shaped "
+        "like a drawer that slides into the rack. The processor is the "
+        "chip that does the computing, and it is divided into cores, each "
+        "of which can work on its own task. AMD's sixth generation of its "
+        "EPYC server processor, known by the code name Venice, has up to "
+        "256 cores in a single chip, so a sled with two of them has up to "
+        "512. A cold plate sits directly on top of the processor. That is "
+        "a metal block with liquid flowing through it, and it carries the "
+        "chip's heat away into the pipe drawn just below. Dell says the "
+        "M9825 is cooled by liquid. It has not said which processor models "
+        "it offers or how much power they use, so the watts in this twin "
+        "are an illustration. This sled has no graphics chip, so the "
+        "processors are the hottest parts on it."
+    ),
+    expert=(
+        "One of two 6th Gen AMD EPYC (Venice) sockets, up to 256 cores "
+        "each, 512 per sled, under a cold plate on the enclosure's branch. "
+        "Dell states the sled is liquid-cooled; SKUs and TDPs are "
+        "unpublished, so the wattage here is illustrative. No GPU: the "
+        "CPUs dominate the heat."
+    ),
 )
 
-_MEM_DESC = (
-    "The sled's DDR5 memory. It sits in the air lane, with no cold plate "
-    "over it: this twin models the M9825 the way Dell built its predecessor, "
-    "the M7725, with liquid on the processors and air on everything else. "
-    "Dell has not published whether the M9825 also puts memory under liquid, "
-    "or how many memory slots a sled has. The heat it makes stays in air and "
-    "is carried to the rear-door heat exchanger at the right."
+_MEM_DESC = L(
+    standard=(
+        "The sled's DDR5 memory. It sits in the air lane, with no cold plate "
+        "over it: this twin models the M9825 the way Dell built its predecessor, "
+        "the M7725, with liquid on the processors and air on everything else. "
+        "Dell has not published whether the M9825 also puts memory under liquid, "
+        "or how many memory slots a sled has. The heat it makes stays in air and "
+        "is carried to the rear-door heat exchanger at the right."
+    ),
+    novice=(
+        "The sled's memory, the fast working space the processors read "
+        "from and write to while they run. It is a type called DDR5. In "
+        "this twin the memory has no cold plate. It is cooled by air "
+        "blowing over it. That is how Dell built the earlier model, the "
+        "M7725: liquid on the processors and air on everything else, and "
+        "this twin assumes the M9825 is the same. Dell has not said "
+        "whether the M9825 also cools its memory with liquid, or how many "
+        "memory slots a sled has. The heat the memory gives off stays in "
+        "the air and is carried to the cooling coil on the back door of "
+        "the rack, drawn at the right."
+    ),
+    expert=(
+        "DDR5 in the air lane, modelled on the M7725's split: liquid on "
+        "the CPUs, air on the rest. Memory cooling and slot count for the "
+        "M9825 are unpublished. Its heat goes to the rear-door heat "
+        "exchanger."
+    ),
 )
 
-_IO_DESC = (
-    "The sled's network card, boot drives and iDRAC (integrated Dell Remote "
-    "Access Controller, the small always-on management computer on every "
-    "PowerEdge; this repo has a whole twin about it). The network card is "
-    "the sled's only way to work with the other 71: a CPU-only rack is a "
-    "cluster joined by its network. The M9825's slot and drive counts are "
-    "not published. These parts sit in the air lane, so their heat goes to "
-    "the rear door, not the cold plates."
+_IO_DESC = L(
+    standard=(
+        "The sled's network card, boot drives and iDRAC (integrated Dell Remote "
+        "Access Controller, the small always-on management computer on every "
+        "PowerEdge; this repo has a whole twin about it). The network card is "
+        "the sled's only way to work with the other 71: a CPU-only rack is a "
+        "cluster joined by its network. The M9825's slot and drive counts are "
+        "not published. These parts sit in the air lane, so their heat goes to "
+        "the rear door, not the cold plates."
+    ),
+    novice=(
+        "Three smaller parts of the sled. The network card connects it to "
+        "the other sleds. The boot drives hold the software it starts up "
+        "from. The iDRAC, short for integrated Dell Remote Access "
+        "Controller, is a small computer on every PowerEdge server that "
+        "stays on all the time so that staff can watch and control the "
+        "server from somewhere else. This repo has a whole twin about it. "
+        "The network card matters most here. A rack with no graphics chips "
+        "is 72 separate servers, and the network is the only thing that "
+        "lets this sled work together with the other 71. Dell has not "
+        "published how many card slots or drives the M9825 has. These "
+        "parts are cooled by air, so their heat goes to the back door of "
+        "the rack and not to the cold plates."
+    ),
+    expert=(
+        "NIC, boot drives and iDRAC. The NIC is the sled's only link to "
+        "the other 71 nodes: a CPU-only rack is a network-joined cluster. "
+        "Slot and drive counts are unpublished. Air lane, so the heat goes "
+        "to the rear door."
+    ),
 )
 
-_BRANCH_DESC = (
-    "The cold-plate branch for this enclosure: coolant leaves the supply "
-    "manifold on the left, runs through the cold plates on all four "
-    "processors (two sleds, two processors each), and returns to the return "
-    "manifold on the right. In this twin about three quarters of the "
-    "enclosure's heat leaves here. A core can only do work if this branch "
-    "has flow to carry its heat, which is half of what bounds cores per "
-    "rack; the other half is the power shelves at the top."
+_BRANCH_DESC = L(
+    standard=(
+        "The cold-plate branch for this enclosure: coolant leaves the supply "
+        "manifold on the left, runs through the cold plates on all four "
+        "processors (two sleds, two processors each), and returns to the return "
+        "manifold on the right. In this twin about three quarters of the "
+        "enclosure's heat leaves here. A core can only do work if this branch "
+        "has flow to carry its heat, which is half of what bounds cores per "
+        "rack; the other half is the power shelves at the top."
+    ),
+    novice=(
+        "The pipe that cools this enclosure. An enclosure is a shelf "
+        "holding two sleds. Cool liquid comes in from the supply pipe on "
+        "the left, flows through the cold plates on all four processors "
+        "(two sleds with two processors each), and goes out warm to the "
+        "return pipe on the right. In this twin about three quarters of "
+        "the enclosure's heat leaves this way. A processor core can only "
+        "work if liquid is flowing here to take its heat away. That is one "
+        "of the two things that limit how many cores a rack can run. The "
+        "other is the power shelves at the top."
+    ),
+    expert=(
+        "The enclosure's cold-plate branch: supply manifold, four cold "
+        "plates, return manifold. About three quarters of the enclosure's "
+        "heat in this twin. Branch flow is one of the two bounds on cores "
+        "per rack; shelf power is the other."
+    ),
 )
 
 
@@ -245,104 +330,275 @@ ANATOMY = RackAnatomy(
         RackRegion(
             id="power-shelves", kind="power", label="Power shelves + busbar",
             x=7, y=1, w=56, h=6,
-            description=(
-                "The rack's power shelves and DC busbar. Each IR7000 shelf "
-                "holds six 5,500 W supplies, 33 kW in all (Dell's M7725 "
-                "specification), and feeds a busbar, a metal bar down the "
-                "back of the rack that every sled clips onto. This is the "
-                "first of the two budgets that bound cores per rack. This "
-                "twin's rack carries five shelves and holds one in reserve "
-                "(N+1), so 132 kW is usable against an illustrative full "
-                "load of about 108 kW. Take one shelf away and the same "
-                "rack can no longer power every core; the engine's "
-                "cores_supported function and its tests show that case. "
-                "The shelves' own conversion losses sit outside the heat "
-                "ledger, which counts the load delivered to the sleds."
+            description=L(
+                standard=(
+                    "The rack's power shelves and DC busbar. Each IR7000 shelf "
+                    "holds six 5,500 W supplies, 33 kW in all (Dell's M7725 "
+                    "specification), and feeds a busbar, a metal bar down the "
+                    "back of the rack that every sled clips onto. This is the "
+                    "first of the two budgets that bound cores per rack. This "
+                    "twin's rack carries five shelves and holds one in reserve "
+                    "(N+1), so 132 kW is usable against an illustrative full "
+                    "load of about 108 kW. Take one shelf away and the same "
+                    "rack can no longer power every core; the engine's "
+                    "cores_supported function and its tests show that case. "
+                    "The shelves' own conversion losses sit outside the heat "
+                    "ledger, which counts the load delivered to the sleds."
+                ),
+                novice=(
+                    "Where the rack gets its electricity. The sleds have "
+                    "no power supplies of their own. Shelves at the top of "
+                    "the rack hold the supplies, and they feed a busbar, a "
+                    "thick metal bar running down the back of the rack "
+                    "that every sled clips onto. Each shelf holds six "
+                    "supplies of 5,500 watts, which is 33 kilowatts for "
+                    "the shelf. That figure is from Dell's specification "
+                    "for the earlier M7725. Power is the first of the two "
+                    "things that limit how many cores a rack can run. The "
+                    "rack in this twin has five shelves and keeps one as a "
+                    "spare in case another fails, so four shelves, 132 kW, "
+                    "are counted on. The rack's full load, an illustrative "
+                    "figure, is about 108 kW. Take one shelf away and the "
+                    "same rack can no longer power every core. The twin's "
+                    "engine has a function, cores_supported, and tests "
+                    "that show that case. The shelves waste a little "
+                    "energy as heat when they convert power. That loss is "
+                    "left out of the twin's heat count, which covers only "
+                    "the power delivered to the sleds."
+                ),
+                expert=(
+                    "Power shelves and DC busbar. Each IR7000 shelf is six "
+                    "5,500 W supplies, 33 kW (Dell's M7725 specification). "
+                    "Five fitted, N+1, so 132 kW usable against an "
+                    "illustrative full load of about 108 kW; with four the "
+                    "rack cannot power every core (see cores_supported and "
+                    "its tests). Shelf conversion loss is outside the heat "
+                    "ledger."
+                ),
             ),
         ),
         RackRegion(
             id="rack-mgmt", kind="management", label="Rack management",
             x=65, y=1, w=28, h=6,
-            description=(
-                "Rack management: the controller that talks to every sled's "
-                "iDRAC and to the coolant plant. It wakes on standby power, "
-                "watches flow and leak sensing, and releases sleds for "
-                "power in waves so the shelves never see all 72 nodes "
-                "switch on at once. Its rule in this twin is the twin's "
-                "idea stated as policy: no sled is released unless the "
-                "shelves have the watts and its branch has the flow. Dell "
-                "has not published the M9825's power sequencing; the "
-                "two-wave release is this twin's model."
+            description=L(
+                standard=(
+                    "Rack management: the controller that talks to every sled's "
+                    "iDRAC and to the coolant plant. It wakes on standby power, "
+                    "watches flow and leak sensing, and releases sleds for "
+                    "power in waves so the shelves never see all 72 nodes "
+                    "switch on at once. Its rule in this twin is the twin's "
+                    "idea stated as policy: no sled is released unless the "
+                    "shelves have the watts and its branch has the flow. Dell "
+                    "has not published the M9825's power sequencing; the "
+                    "two-wave release is this twin's model."
+                ),
+                novice=(
+                    "The rack's controller. It is a small computer that "
+                    "talks to the management chip on every sled, the "
+                    "iDRAC, and to the equipment that pumps the cooling "
+                    "liquid. It starts on a trickle of standby power "
+                    "before anything else is on. It watches the flow of "
+                    "liquid and the leak sensors. And it lets the sleds "
+                    "switch on in groups, so that the power shelves never "
+                    "have all 72 servers start at the same instant. Its "
+                    "rule in this twin is the twin's main idea written as "
+                    "a rule: no sled is allowed to power on unless the "
+                    "shelves have enough watts for it and its pipe has "
+                    "liquid flowing. Dell has not published how the M9825 "
+                    "actually orders its power-on. Releasing the sleds in "
+                    "two groups is this twin's own model."
+                ),
+                expert=(
+                    "Rack management: talks to every iDRAC and the coolant "
+                    "plant, wakes on standby power, monitors flow and leak "
+                    "sensing, and releases sleds in waves. Its rule: no "
+                    "release without shelf watts and branch flow. The "
+                    "M9825's sequencing is unpublished; the two-wave "
+                    "release is this twin's model."
+                ),
             ),
         ),
         RackRegion(
             id="supply-manifold", kind="manifold", label="Supply manifold",
             x=1, y=_ROW_Y0, w=4.5, h=_BOTTOM - _ROW_Y0,
-            description=(
-                "The supply manifold: cool coolant from the coolant "
-                "distribution unit runs up the left of the rack and feeds "
-                "every enclosure's cold-plate branch in parallel through "
-                "quick disconnects (couplings that seal both sides when a "
-                "sled is pulled). Parallel feed means every enclosure gets "
-                "coolant at the same supply temperature."
+            description=L(
+                standard=(
+                    "The supply manifold: cool coolant from the coolant "
+                    "distribution unit runs up the left of the rack and feeds "
+                    "every enclosure's cold-plate branch in parallel through "
+                    "quick disconnects (couplings that seal both sides when a "
+                    "sled is pulled). Parallel feed means every enclosure gets "
+                    "coolant at the same supply temperature."
+                ),
+                novice=(
+                    "The supply pipe. Cool liquid arrives from the pumping "
+                    "unit at the bottom of the rack, called the coolant "
+                    "distribution unit, and runs up the left side. From "
+                    "there it feeds every enclosure's cooling pipe side by "
+                    "side. Each connection is a quick disconnect, a "
+                    "coupling that seals itself on both sides when a sled "
+                    "is pulled out, so nothing spills. Feeding the "
+                    "enclosures side by side, and not one after another, "
+                    "means every one of them gets liquid at the same cool "
+                    "temperature."
+                ),
+                expert=(
+                    "Supply manifold: CDU coolant up the left of the rack, "
+                    "feeding every enclosure's cold-plate branch in "
+                    "parallel through quick disconnects, so every branch "
+                    "sees the same supply temperature."
+                ),
             ),
         ),
         RackRegion(
             id="return-manifold", kind="manifold", label="Return manifold",
             x=88.5, y=_ROW_Y0, w=4.5, h=_BOTTOM - _ROW_Y0,
-            description=(
-                "The return manifold: warm coolant from every branch "
-                "collects here and runs back to the coolant distribution "
-                "unit. In this twin it carries the processors' heat, about "
-                "three quarters of the rack's total at full load. Measure "
-                "its flow and temperature rise and you have measured the "
-                "CPU heat of the whole rack."
+            description=L(
+                standard=(
+                    "The return manifold: warm coolant from every branch "
+                    "collects here and runs back to the coolant distribution "
+                    "unit. In this twin it carries the processors' heat, about "
+                    "three quarters of the rack's total at full load. Measure "
+                    "its flow and temperature rise and you have measured the "
+                    "CPU heat of the whole rack."
+                ),
+                novice=(
+                    "The return pipe. Warm liquid from every enclosure's "
+                    "cooling pipe collects here and flows back down to the "
+                    "pumping unit. In this twin it carries the heat of the "
+                    "processors, about three quarters of all the heat the "
+                    "rack makes when it is working flat out. That makes it "
+                    "a good place to measure. If you know how much liquid "
+                    "flows through this pipe and how much warmer it is "
+                    "than when it went in, you know the heat given off by "
+                    "every processor in the rack."
+                ),
+                expert=(
+                    "Return manifold: warm coolant from every branch back "
+                    "to the CDU. It carries the CPU heat, about three "
+                    "quarters of the rack's total at full load; flow times "
+                    "temperature rise here is the rack's CPU heat."
+                ),
             ),
         ),
         RackRegion(
             id="rear-door", kind="door", label="Rear-door heat exchanger",
             x=94.5, y=_ROW_Y0, w=4.5, h=_BOTTOM - _ROW_Y0,
-            description=(
-                "The rear-door heat exchanger: a water-cooled coil across "
-                "the back of the rack. Air that has passed over the memory "
-                "and I/O parts gives its heat to water here before it "
-                "returns to the room. It is drawn as a strip at the right "
-                "because a front elevation cannot show the back of the "
-                "rack. Dell describes the IR7000 as able to capture nearly "
-                "100% of the heat it creates; this twin's ledger says only "
-                "how much heat stays in air, and sends that amount here. "
-                "Whether an M9825 rack needs a rear door at all depends on "
-                "how much of the sled Dell has put under liquid, which is "
-                "not published."
+            description=L(
+                standard=(
+                    "The rear-door heat exchanger: a water-cooled coil across "
+                    "the back of the rack. Air that has passed over the memory "
+                    "and I/O parts gives its heat to water here before it "
+                    "returns to the room. It is drawn as a strip at the right "
+                    "because a front elevation cannot show the back of the "
+                    "rack. Dell describes the IR7000 as able to capture nearly "
+                    "100% of the heat it creates; this twin's ledger says only "
+                    "how much heat stays in air, and sends that amount here. "
+                    "Whether an M9825 rack needs a rear door at all depends on "
+                    "how much of the sled Dell has put under liquid, which is "
+                    "not published."
+                ),
+                novice=(
+                    "A cooling coil that covers the back door of the rack, "
+                    "with water running through it. Air that has blown "
+                    "over the memory and the other air-cooled parts is "
+                    "warm. As it passes through this coil it gives its "
+                    "heat to the water, so the air goes back into the room "
+                    "cool. It is drawn as a strip on the right because a "
+                    "picture of the front of a rack cannot show its back. "
+                    "Dell describes this rack, the IR7000, as able to "
+                    "capture nearly 100% of the heat it creates. This "
+                    "twin's count says only how much heat ends up in air, "
+                    "and sends that amount here. Whether an M9825 rack "
+                    "needs a cooling door at all depends on how much of "
+                    "the sled Dell cools with liquid, and Dell has not "
+                    "published that."
+                ),
+                expert=(
+                    "Rear-door heat exchanger: a water coil that takes the "
+                    "air-lane heat before the air returns to the room. "
+                    "Drawn as a strip because a front elevation cannot "
+                    "show the rear. Dell says the IR7000 can capture "
+                    "nearly 100% of its heat; this ledger only books the "
+                    "air-side share here. Whether the M9825 needs a rear "
+                    "door depends on its unpublished liquid coverage."
+                ),
             ),
         ),
         *[r for e in ENCLOSURES for r in _enclosure(e)],
         RackRegion(
             id="cdu", kind="cdu", label="Coolant distribution (CDU)",
             x=7, y=_BOTTOM + 1.5, w=50, h=8,
-            description=(
-                "The coolant distribution unit: pumps that push the rack's "
-                "coolant around the loop and a liquid-to-liquid heat "
-                "exchanger that hands the heat to facility water without "
-                "the two mixing. Its flow is the second of the two budgets "
-                "that bound cores per rack: at a fixed flow, more processor "
-                "heat means a larger temperature rise across the rack, and "
-                "the rise has a limit. Whether an M9825 rack uses an "
-                "in-rack or an in-row unit is a site choice; it is drawn "
-                "here as the rack's plant (the IR7000 and PhysicsCDU twins "
-                "are this machine's story)."
+            description=L(
+                standard=(
+                    "The coolant distribution unit: pumps that push the rack's "
+                    "coolant around the loop and a liquid-to-liquid heat "
+                    "exchanger that hands the heat to facility water without "
+                    "the two mixing. Its flow is the second of the two budgets "
+                    "that bound cores per rack: at a fixed flow, more processor "
+                    "heat means a larger temperature rise across the rack, and "
+                    "the rise has a limit. Whether an M9825 rack uses an "
+                    "in-rack or an in-row unit is a site choice; it is drawn "
+                    "here as the rack's plant (the IR7000 and PhysicsCDU twins "
+                    "are this machine's story)."
+                ),
+                novice=(
+                    "The coolant distribution unit, the heart of the "
+                    "rack's liquid cooling. It has pumps that push the "
+                    "cooling liquid around the rack, and a heat exchanger, "
+                    "a device that lets the rack's warm liquid pass its "
+                    "heat to the building's water without the two liquids "
+                    "ever mixing. How much liquid it can pump is the "
+                    "second of the two things that limit how many cores a "
+                    "rack can run. With a fixed amount of liquid flowing, "
+                    "more heat from the processors means the liquid comes "
+                    "back hotter, and there is a limit to how hot it is "
+                    "allowed to get. Some sites put this unit inside the "
+                    "rack and some put one at the end of a row to serve "
+                    "several racks. It is drawn here as part of the rack. "
+                    "The IR7000 and PhysicsCDU twins in this repo tell "
+                    "this machine's own story."
+                ),
+                expert=(
+                    "The CDU: pumps plus a liquid-to-liquid heat exchanger "
+                    "to facility water. Its flow is the second bound on "
+                    "cores per rack: at fixed flow, more CPU heat means a "
+                    "larger delta-T, and delta-T is capped. In-rack or "
+                    "in-row is a site choice. See the IR7000 and "
+                    "PhysicsCDU twins."
+                ),
             ),
         ),
         RackRegion(
             id="facility-water", kind="facility", label="Facility water",
             x=59, y=_BOTTOM + 1.5, w=40, h=8,
-            description=(
-                "The building's water loop, where the heat finally leaves, "
-                "from both exits: the cold plates by way of the coolant "
-                "distribution unit, and the air lane by way of the rear "
-                "door. Direct liquid cooling can run with warm facility "
-                "water, so a site can often reject this heat without "
-                "chillers."
+            description=L(
+                standard=(
+                    "The building's water loop, where the heat finally leaves, "
+                    "from both exits: the cold plates by way of the coolant "
+                    "distribution unit, and the air lane by way of the rear "
+                    "door. Direct liquid cooling can run with warm facility "
+                    "water, so a site can often reject this heat without "
+                    "chillers."
+                ),
+                novice=(
+                    "The building's own water pipes, and the last stop for "
+                    "the heat. Heat reaches this water by two routes. The "
+                    "processors' heat comes from the cold plates by way of "
+                    "the pumping unit. The heat of the air-cooled parts "
+                    "comes by way of the coil on the back door. Cooling a "
+                    "chip with liquid directly works even when the "
+                    "building's water is fairly warm, so a site can often "
+                    "get rid of this heat without chillers, the large "
+                    "refrigeration machines that many data centres rely "
+                    "on."
+                ),
+                expert=(
+                    "Facility water: the final sink for both exits, cold "
+                    "plates via the CDU and the air lane via the rear "
+                    "door. DLC tolerates warm facility water, so heat "
+                    "rejection can often run without chillers."
+                ),
             ),
         ),
     ],

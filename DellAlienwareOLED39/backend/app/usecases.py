@@ -5,6 +5,7 @@ twin's illustrative arithmetic unless they are labelled as reported."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -16,23 +17,59 @@ USE_CASES: list[UseCase] = [
             "highlights, the content an OLED is cheapest and best at."
         ),
         narrative=[
-            (
-                "This player's games are dark most of the time. On this "
-                "panel a black pixel is switched off, so the black parts "
-                "of the picture draw nothing and are not wearing, and the "
-                "few bright things on screen (a torch, a star, a "
-                "headlight) are small enough to reach the full 1,300-nit "
-                "peak. In the twin's dark scene the whole screen averages "
-                "under 25 nits and needs about 12 W of light-making power "
-                "on top of the electronics floor."
+            L(
+                standard=(
+                    "This player's games are dark most of the time. On this "
+                    "panel a black pixel is switched off, so the black parts "
+                    "of the picture draw nothing and are not wearing, and the "
+                    "few bright things on screen (a torch, a star, a "
+                    "headlight) are small enough to reach the full 1,300-nit "
+                    "peak. In the twin's dark scene the whole screen averages "
+                    "under 25 nits and needs about 12 W of light-making power "
+                    "on top of the electronics floor."
+                ),
+                novice=(
+                    "This player's games are dark most of the time. On this screen "
+                    "a black pixel is a lamp that is switched off. The black parts "
+                    "of the picture therefore use no power and do not wear. The "
+                    "few bright things on screen, such as a torch, a star or a "
+                    "headlight, are small, and small bright things are allowed the "
+                    "panel's full peak of 1,300 nits (a nit is the unit of how "
+                    "bright a surface looks). In the twin's dark scene the screen "
+                    "as a whole averages under 25 nits. Making that light takes "
+                    "about 12 W, on top of the steady amount the electronics draw."
+                ),
+                expert=(
+                    "Mostly black content: off pixels draw nothing and book no "
+                    "wear, and small highlights reach the 1,300-nit peak. The "
+                    "twin's dark scene averages under 25 nits, about 12 W of "
+                    "emission above the electronics floor."
+                ),
             ),
-            (
-                "The limiter rarely matters here, because it acts on how "
-                "much of the screen is bright at once. It shows itself "
-                "only in the occasional whiteout: an explosion that fills "
-                "the screen is held to about 300 nits, less than the torch "
-                "reached a moment before. Wear is low and fairly even, "
-                "because nothing bright stays in one place for long."
+            L(
+                standard=(
+                    "The limiter rarely matters here, because it acts on how "
+                    "much of the screen is bright at once. It shows itself "
+                    "only in the occasional whiteout: an explosion that fills "
+                    "the screen is held to about 300 nits, less than the torch "
+                    "reached a moment before. Wear is low and fairly even, "
+                    "because nothing bright stays in one place for long."
+                ),
+                novice=(
+                    "The monitor has a brightness limiter that lowers how bright "
+                    "pixels may go when a lot of the screen is bright at once. In "
+                    "a dark game it almost never has anything to do. You notice it "
+                    "only in the occasional whiteout. An explosion that fills the "
+                    "screen is held to about 300 nits, which is dimmer than the "
+                    "torch was a moment earlier. Wear stays low and fairly even "
+                    "across the screen, because nothing bright stays in one place "
+                    "for long."
+                ),
+                expert=(
+                    "ABL acts on screen average, so it shows only in a full-screen "
+                    "whiteout, held to about 300 nits, below the torch. Wear is "
+                    "low and even: no bright static content."
+                ),
             ),
         ],
         config=[
@@ -62,23 +99,61 @@ USE_CASES: list[UseCase] = [
             "punishes: a bright static HUD in the same place for hours."
         ),
         narrative=[
-            (
-                "This player wants frame rate, so the monitor runs in its "
-                "dual mode: 2560 x 1080 at up to 330 Hz. The source "
-                "addresses a quarter of the pixels twice as often. The "
-                "panel still lights every emitter, so the mode changes "
-                "motion clarity and nothing about power or wear, which "
-                "still follow the picture."
+            L(
+                standard=(
+                    "This player wants frame rate, so the monitor runs in its "
+                    "dual mode: 2560 x 1080 at up to 330 Hz. The source "
+                    "addresses a quarter of the pixels twice as often. The "
+                    "panel still lights every emitter, so the mode changes "
+                    "motion clarity and nothing about power or wear, which "
+                    "still follow the picture."
+                ),
+                novice=(
+                    "This player wants the game to show as many pictures a second "
+                    "as possible, so the monitor runs in its second mode, called "
+                    "dual mode: 2560 x 1080 at up to 330 pictures a second. The "
+                    "computer sets a quarter as many pixels as in the full mode "
+                    "and does it twice as often. Every lamp on the panel still "
+                    "lights. So the mode makes movement look clearer and changes "
+                    "nothing about power or wear, which still depend on what the "
+                    "picture is."
+                ),
+                expert=(
+                    "Dual mode, 2560 x 1080 at up to 330 Hz: a quarter of the "
+                    "pixels addressed, twice as often. Every emitter still lights, "
+                    "so motion clarity changes and power and wear do not."
+                ),
             ),
-            (
-                "The picture is the issue. A shooter's HUD is bright, and "
-                "it never moves. In the twin's three-hour stretch the HUD "
-                "zone books 750 nit-hours against 180 for the rest of the "
-                "screen. One evening of that is invisible, and the "
-                "compensation cycle hides the difference afterwards. The "
-                "same lead every night is how burn-in happens, which is "
-                "why the build sheet below includes habits and a warranty "
-                "beside the hardware."
+            L(
+                standard=(
+                    "The picture is the issue. A shooter's HUD is bright, and "
+                    "it never moves. In the twin's three-hour stretch the HUD "
+                    "zone books 750 nit-hours against 180 for the rest of the "
+                    "screen. One evening of that is invisible, and the "
+                    "compensation cycle hides the difference afterwards. The "
+                    "same lead every night is how burn-in happens, which is "
+                    "why the build sheet below includes habits and a warranty "
+                    "beside the hardware."
+                ),
+                novice=(
+                    "The trouble is the picture. A shooter keeps a HUD on screen, "
+                    "the heads-up display with things like the health bar and "
+                    "mini-map. It is bright and it never moves. The twin measures "
+                    "wear in nit-hours, brightness multiplied by the time it was "
+                    "held. Over the twin's three-hour stretch the zone under the "
+                    "HUD adds 750 nit-hours, and the rest of the screen adds 180. "
+                    "One evening of that cannot be seen, and afterwards the "
+                    "compensation cycle hides the difference. But the same corner "
+                    "pulling ahead every night is how burn-in happens. That is why "
+                    "the list below includes habits and a warranty next to the "
+                    "hardware."
+                ),
+                expert=(
+                    "A bright static HUD: 750 nit-hours in its zone against 180 "
+                    "elsewhere over the twin's three hours. Invisible for one "
+                    "evening and hidden by compensation, but the same lead nightly "
+                    "is burn-in, hence habits and warranty on the build sheet."
+                ),
             ),
         ],
         config=[
@@ -112,24 +187,63 @@ USE_CASES: list[UseCase] = [
             "most of the screen is white, most of the time."
         ),
         narrative=[
-            (
-                "A laptop on the 90 W USB-C port, a keyboard and mouse on "
-                "the KVM switch, and eight hours of documents. On an LCD "
-                "the picture would not matter to the power bill. Here it "
-                "does: a mostly white screen at 300 nits needs about 150 W "
-                "of light-making power in the twin's model, and the same "
-                "work in a dark theme needs a fraction of that. Turning "
-                "SDR brightness down saves power in direct proportion, "
-                "because there is no backlight running underneath."
+            L(
+                standard=(
+                    "A laptop on the 90 W USB-C port, a keyboard and mouse on "
+                    "the KVM switch, and eight hours of documents. On an LCD "
+                    "the picture would not matter to the power bill. Here it "
+                    "does: a mostly white screen at 300 nits needs about 150 W "
+                    "of light-making power in the twin's model, and the same "
+                    "work in a dark theme needs a fraction of that. Turning "
+                    "SDR brightness down saves power in direct proportion, "
+                    "because there is no backlight running underneath."
+                ),
+                novice=(
+                    "Picture a work desk: a laptop plugged into the monitor's 90 W "
+                    "USB-C port, a keyboard and mouse shared through the monitor's "
+                    "built-in KVM switch, and eight hours of documents. On an LCD "
+                    "screen the picture makes no difference to the electricity "
+                    "used. Here it does. In the twin's model a mostly white screen "
+                    "at 300 nits needs about 150 W just to make the light, and the "
+                    "same work with a dark theme needs a fraction of that. Turning "
+                    "the brightness down saves power in step: half the brightness, "
+                    "half the light-making power. That is because there is no "
+                    "backlight running underneath the picture."
+                ),
+                expert=(
+                    "Laptop on 90 W USB-C, peripherals on the KVM, eight hours of "
+                    "documents. A mostly white screen at 300 nits is about 150 W "
+                    "of emission in the twin's model; a dark theme is a fraction. "
+                    "With no backlight, emission scales in direct proportion to "
+                    "SDR brightness."
+                ),
             ),
-            (
-                "It is also the content that wears the panel most evenly "
-                "and most quickly: every zone is lit all day, and a "
-                "taskbar or menu bar sits still at the edge. The limiter "
-                "keeps a full white screen at the typical-brightness "
-                "level, so nothing dims unexpectedly at desktop "
-                "brightness, and the text benefits from the RGB-stripe "
-                "subpixel order."
+            L(
+                standard=(
+                    "It is also the content that wears the panel most evenly "
+                    "and most quickly: every zone is lit all day, and a "
+                    "taskbar or menu bar sits still at the edge. The limiter "
+                    "keeps a full white screen at the typical-brightness "
+                    "level, so nothing dims unexpectedly at desktop "
+                    "brightness, and the text benefits from the RGB-stripe "
+                    "subpixel order."
+                ),
+                novice=(
+                    "White pages are also what wears the panel most evenly and "
+                    "most quickly. Every part of the screen is lit all day, and a "
+                    "taskbar or menu bar sits still along one edge. The brightness "
+                    "limiter holds a full white screen at the everyday brightness "
+                    "level, so nothing dims unexpectedly while you work at normal "
+                    "desktop brightness. Text looks clean, because the red, green "
+                    "and blue stripes in each pixel are in the order that text "
+                    "rendering expects."
+                ),
+                expert=(
+                    "Also the most even and fastest wear: every zone lit all day, "
+                    "with a static taskbar at the edge. ABL holds full white at "
+                    "the typical SDR level, so no surprise dimming, and text gets "
+                    "the RGB-stripe subpixel order."
+                ),
             ),
         ],
         config=[

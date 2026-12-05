@@ -1111,3 +1111,415 @@ def _copy() -> list[tuple[str, str, str]]:
             ),
         ),
     ]
+
+
+# --- a learner's scenario (future_enhancements/27) ---------------------------
+#
+# Everything above plays one fixed day. The functions below run the same
+# scheduler (``_cycle``) on a policy, quotas, one checkpoint interval and a
+# choice of workloads the reader set (``models.Scenario``). The prose is
+# keyed to the time of day, never to a number or to what the scheduler did:
+# every count the reader sees is a field of the step, so the words stay true
+# whatever was configured. ``simulate()``, ``run()`` and their output are
+# untouched.
+
+from .models import RunState, RunSummary, Scenario  # noqa: E402
+
+#: The workload whose checkpoint interval is an input.
+SWEEP_ID = "v-sweep"
+
+#: Tick -> phase of a reader's run, by time of day.
+RUN_PHASES = (
+    "open", "morning", "morning", "midday", "midday",
+    "request", "settled", "evening", "close",
+)
+
+
+def scenario_quotas(sc: Scenario) -> dict[str, int]:
+    """The three deserved quotas. Robotics has what the other two leave, so
+    they always add up to the pool."""
+    return {
+        "vision": sc.vision_quota,
+        "nlp": sc.nlp_quota,
+        "robotics": POOL_GPUS - sc.vision_quota - sc.nlp_quota,
+    }
+
+
+def _scenario_jobs(sc: Scenario) -> list[dict]:
+    jobs = [j for j in _new_jobs() if j["id"] in sc.workloads]
+    for j in jobs:
+        if j["id"] == SWEEP_ID:
+            j["interval"] = sc.sweep_checkpoint_minutes
+    return jobs
+
+
+def scenario_guarantees_violated(jobs: list[dict], quotas: dict[str, int]) -> int:
+    """``guarantees_violated`` for quotas other than the twin's own."""
+    incoming = len(_free_slots(jobs)) + sum(
+        j["gpus"] for j in jobs if j["status"] == "terminating"
+    )
+    return len({
+        j["project"] for j in jobs
+        if j["status"] == "pending" and _is_entitled(jobs, j, quotas)
+        and j["gpus"] > incoming
+    })
+
+
+def scenario_run(sc: Scenario, policy: str | None = None) -> list[dict]:
+    """The scenario's demand under one policy (the scenario's own unless
+    another is named): one snapshot per tick. The loop is ``run``'s, on the
+    scenario's workloads and quotas."""
+    policy = policy or sc.policy
+    quotas = scenario_quotas(sc)
+    jobs = _scenario_jobs(sc)
+    ledger = dict(allocated=0, idle=0, terminating=0, owner_wait=0)
+    snaps: list[dict] = []
+    previous = 0
+    for now in TICKS:
+        dt = now - previous
+        previous = now
+        held = _allocated(jobs)
+        ledger["allocated"] += held * dt
+        ledger["idle"] += (POOL_GPUS - held) * dt
+        for j in jobs:
+            if j["status"] == "running":
+                j["progress"] += dt
+            elif j["status"] == "terminating":
+                ledger["terminating"] += j["gpus"] * dt
+            elif j["status"] == "pending":
+                j["waited"] += dt
+                if j["entitled"]:
+                    ledger["owner_wait"] += dt
+        finished = []
+        for j in jobs:
+            if j["status"] == "running" and j["work"] is not None and j["progress"] >= j["work"]:
+                j["status"], j["slots"] = "done", []
+                finished.append(j["id"])
+        submitted = []
+        for j in jobs:
+            if j["status"] == "unsubmitted" and j["submit"] == now:
+                j["status"] = "pending"
+                submitted.append(j["id"])
+        touched = _cycle(jobs, policy, now, POOL_GPUS, quotas)
+        snaps.append(dict(
+            now=now,
+            jobs=[dict(j, slots=list(j["slots"])) for j in jobs],
+            ledger=dict(ledger),
+            touched=sorted({*finished, *submitted, *touched}),
+            finished=finished,
+        ))
+    return snaps
+
+
+def _scenario_counters(policy: str, snap: dict, quotas: dict[str, int]) -> PolicyCounters:
+    jobs = snap["jobs"]
+    allocated = _allocated(jobs)
+    idle = POOL_GPUS - allocated
+    pending = _pending(jobs)
+    return PolicyCounters(
+        policy=policy,
+        gpus_allocated=allocated,
+        gpus_idle=idle,
+        jobs_pending=len(pending),
+        gpus_idle_while_jobs_wait=idle_while_jobs_wait(idle, [j["gpus"] for j in pending]),
+        guarantees_violated=scenario_guarantees_violated(jobs, quotas),
+        owner_wait_minutes=snap["ledger"]["owner_wait"],
+        evictions=sum(j["evictions"] for j in jobs),
+        lost_gpu_minutes=sum(j["lost"] for j in jobs),
+        useful_gpu_minutes=sum(j["gpus"] * j["progress"] for j in jobs),
+        idle_gpu_minutes=snap["ledger"]["idle"],
+    )
+
+
+# One label and one description per phase. No numbers: the tables carry them.
+_RUN_COPY: dict[str, tuple[str, str]] = {
+    "open": (
+        "The day opens with your quotas",
+        L(
+            standard=(
+                "The pool is idle and nothing has been submitted. The three "
+                "project blocks show the quotas you set; Robotics has "
+                "whatever Vision and NLP left, so the three add up to the "
+                "pool. The policy you chose runs the day, and the table "
+                "under the map runs the same day under the other two."
+            ),
+            novice=(
+                "It is early and no work has been sent in yet, so every "
+                "graphics processor is free. Each team has been promised a "
+                "share of the pool. You set two of the shares, and the "
+                "third team gets whatever is left, so the three shares "
+                "together are exactly the whole pool. The rule you picked "
+                "for sharing will run the day. The table under the map "
+                "shows how the same day goes under the two other rules."
+            ),
+            expert="Idle pool, your quotas, your policy. The other two policies ride as counterfactuals.",
+        ),
+    ),
+    "morning": (
+        "Morning: the first workloads are submitted",
+        L(
+            standard=(
+                "The first workloads have been submitted. A workload whose "
+                "GPUs fit inside what is left of its project's quota is "
+                "allocated before anything else. Read each project's "
+                "allocated count against its quota, and the workload table "
+                "for anything already pending."
+            ),
+            novice=(
+                "The teams have started sending in work. A job that fits "
+                "inside its own team's share is always placed first. Look "
+                "at each team's block to see how many graphics processors "
+                "it is using compared with its share, and look at the "
+                "table of jobs to see whether anything is already waiting."
+            ),
+            expert="First submissions. In-quota requests are allocated first; compare allocated with quota.",
+        ),
+    ),
+    "midday": (
+        "Late morning: demand passes the quotas",
+        L(
+            standard=(
+                "More has been submitted than some quotas cover. What "
+                "happens to a workload beyond its project's quota depends "
+                "on the policy: a fence leaves it pending beside idle "
+                "GPUs, and the other two let it borrow them if it can be "
+                "interrupted. The first hero counter shows idle GPUs that "
+                "a waiting workload would fit on."
+            ),
+            novice=(
+                "By now some teams have asked for more than their share. "
+                "What happens next depends on the rule you chose. If a "
+                "share is a fence, the extra job waits, even when "
+                "graphics processors are standing free. Under the other "
+                "two rules the job may borrow free ones, as long as it is "
+                "a job that can be stopped later. The first counter in "
+                "the telemetry counts free processors that a waiting job "
+                "could have used."
+            ),
+            expert="Demand exceeds quota. Fence: pending beside idle GPUs. Otherwise preemptible work borrows.",
+        ),
+    ),
+    "request": (
+        "Afternoon: a request arrives to a busy pool",
+        L(
+            standard=(
+                "A large request has arrived late. If it fits inside its "
+                "project's quota it is entitled to GPUs. With idle GPUs "
+                "it starts at once. With none, a policy with reclaim "
+                "tells a borrower to stop, and one without leaves the "
+                "owner waiting. The second hero counter shows projects "
+                "waiting inside their own quota with nothing being freed."
+            ),
+            novice=(
+                "Late in the day a team sends in a big job. If the job "
+                "fits inside that team's promised share, the team has a "
+                "right to the processors. If some are free, the job "
+                "starts straight away. If none are free, it depends on "
+                "the rule: one rule tells a borrower to stop and hand "
+                "them back, and another leaves the team waiting for what "
+                "it was promised. The second counter in the telemetry "
+                "counts teams left waiting like that."
+            ),
+            expert="Late request. Entitled and no idle GPUs: reclaim evicts a borrower, or the owner waits.",
+        ),
+    ),
+    "settled": (
+        "One minute later: what the scheduler did",
+        L(
+            standard=(
+                "A minute has passed, which is how long an eviction takes "
+                "in this twin. A workload that was told to stop is back "
+                "in its queue and keeps only what its last checkpoint "
+                "saved. The work lost counter shows what was thrown "
+                "away, and the workload table shows who is waiting now."
+            ),
+            novice=(
+                "One minute has gone by. In this model that is how long "
+                "it takes to stop a job and free its processors. A job "
+                "that was stopped goes back to waiting. It keeps the "
+                "progress it had saved the last time it wrote a "
+                "checkpoint and loses whatever it did after that. The "
+                "telemetry shows how much work was lost, and the table "
+                "of jobs shows who is waiting now."
+            ),
+            expert="Eviction complete. Progress since the last checkpoint is lost; see who is pending.",
+        ),
+    ),
+    "evening": (
+        "Evening: capacity comes back",
+        L(
+            standard=(
+                "The first long training run has finished and its GPUs "
+                "are free. Whatever was pending and fits can start, and "
+                "an evicted workload resumes from its checkpoint. The "
+                "waited column of the workload table shows what the "
+                "afternoon cost each workload."
+            ),
+            novice=(
+                "A long job has finished and given back its processors. "
+                "Jobs that were waiting can start if they fit, and a job "
+                "that was stopped earlier picks up from the progress it "
+                "had saved. The table of jobs has a column for how long "
+                "each one waited, which shows what the afternoon cost."
+            ),
+            expert="Capacity returns. Pending work starts; evicted work resumes from its checkpoint.",
+        ),
+    ),
+    "close": (
+        "End of day: the ledger",
+        L(
+            standard=(
+                "The day's ledger. Useful GPU-hours are the work that was "
+                "done and kept, idle GPU-hours are capacity nobody used, "
+                "and lost GPU-minutes are work an eviction threw away. "
+                "Compare your row of the policy table with the other "
+                "two. Every figure is illustrative."
+            ),
+            novice=(
+                "The day is over and this is the final count. Useful "
+                "hours are work that was done and kept. Idle hours are "
+                "processors that stood free. Lost minutes are work that "
+                "was thrown away when a job was stopped. The table under "
+                "the map puts your rule next to the other two so you can "
+                "compare them. All of the figures are made up to show "
+                "how the rules behave."
+            ),
+            expert="Closing ledger: useful, idle and lost, against the other two policies. Illustrative.",
+        ),
+    ),
+}
+
+
+def simulate_scenario(sc: Scenario) -> list[RunState]:
+    """A learner's scenario as a trace. Pure and deterministic."""
+    quotas = scenario_quotas(sc)
+    runs = {policy: scenario_run(sc, policy) for policy in POLICIES}
+    trace: list[RunState] = []
+    for i, snap in enumerate(runs[sc.policy]):
+        jobs = snap["jobs"]
+        before = runs[sc.policy][i - 1] if i else None
+        over = over_quota_gpus(jobs, quotas)
+        slot_owner = {s: j for j in _holding(jobs) for s in j["slots"]}
+        borrowed_slots = {
+            s for j in _holding(jobs) for s in j["slots"][j["gpus"] - over[j["id"]]:]
+        }
+        mine = _scenario_counters(sc.policy, snap, quotas)
+        label, description = _RUN_COPY[RUN_PHASES[i]]
+        trace.append(RunState(
+            step=i,
+            phase=RUN_PHASES[i],
+            label=label,
+            description=description,
+            active_regions=_active(snap, before),
+            clock=clock(snap["now"]),
+            gpus=[
+                GpuSlot(
+                    index=s,
+                    node_region=_node_region(s),
+                    status=slot_owner[s]["status"] if s in slot_owner else "idle",
+                    job_id=slot_owner[s]["id"] if s in slot_owner else None,
+                    project=slot_owner[s]["project"] if s in slot_owner else None,
+                    over_quota=s in borrowed_slots,
+                )
+                for s in range(POOL_GPUS)
+            ],
+            jobs=[
+                JobState(
+                    id=j["id"], name=j["name"], project=j["project"],
+                    category=j["category"], gpus=j["gpus"], priority=j["priority"],
+                    preemptible=j["preemptible"], status=j["status"],
+                    progress_minutes=j["progress"],
+                    checkpointed_minutes=checkpointed(j["progress"], j["interval"]),
+                    checkpoint_interval_minutes=j["interval"],
+                    lost_gpu_minutes=j["lost"], evictions=j["evictions"],
+                    waited_minutes=j["waited"], entitled=j["entitled"],
+                )
+                for j in jobs
+            ],
+            projects=[
+                ProjectState(
+                    id=p, name=PROJECTS[p][0], region=f"project-{p}",
+                    queue_region=f"queue-{p}", quota=quota,
+                    allocated=_allocated(jobs, p),
+                    within_quota=min(_allocated(jobs, p), quota),
+                    over_quota=max(0, _allocated(jobs, p) - quota),
+                    unused_quota=max(0, quota - _allocated(jobs, p)),
+                    pending_jobs=sum(
+                        j["status"] == "pending" and j["project"] == p for j in jobs
+                    ),
+                )
+                for p, quota in quotas.items()
+            ],
+            pool_gpus=POOL_GPUS,
+            gpus_allocated=mine.gpus_allocated,
+            gpus_idle=mine.gpus_idle,
+            gpus_borrowed=sum(over.values()),
+            jobs_pending=mine.jobs_pending,
+            gpus_terminating=sum(j["gpus"] for j in jobs if j["status"] == "terminating"),
+            gpus_idle_while_jobs_wait=mine.gpus_idle_while_jobs_wait,
+            guarantees_violated=mine.guarantees_violated,
+            owner_wait_minutes=mine.owner_wait_minutes,
+            evictions=mine.evictions,
+            lost_gpu_minutes=mine.lost_gpu_minutes,
+            allocated_gpu_minutes=snap["ledger"]["allocated"],
+            idle_gpu_minutes=snap["ledger"]["idle"],
+            useful_gpu_minutes=mine.useful_gpu_minutes,
+            terminating_gpu_minutes=snap["ledger"]["terminating"],
+            counterfactuals=[
+                _scenario_counters(policy, runs[policy][i], quotas)
+                for policy in POLICIES if policy != sc.policy
+            ],
+            elapsed_minutes=snap["now"],
+            cycle_cost=1,
+            policy=sc.policy,
+        ))
+    return trace
+
+
+def scenario_summary(sc: Scenario) -> RunSummary:
+    """The day's totals for the scenario's own policy."""
+    trace = simulate_scenario(sc)
+    last = trace[-1]
+    quotas = scenario_quotas(sc)
+
+    def waited(project: str) -> int:
+        return sum(j.waited_minutes for j in last.jobs if j.project == project)
+
+    return RunSummary(
+        policy=sc.policy,
+        vision_quota=quotas["vision"],
+        nlp_quota=quotas["nlp"],
+        robotics_quota=quotas["robotics"],
+        workloads_submitted=sum(j.status != "unsubmitted" for j in last.jobs),
+        useful_gpu_minutes=last.useful_gpu_minutes,
+        lost_gpu_minutes=last.lost_gpu_minutes,
+        idle_gpu_minutes=last.idle_gpu_minutes,
+        evictions=last.evictions,
+        owner_wait_minutes=last.owner_wait_minutes,
+        peak_idle_while_jobs_wait=max(s.gpus_idle_while_jobs_wait for s in trace),
+        peak_guarantees_violated=max(s.guarantees_violated for s in trace),
+        vision_wait_minutes=waited("vision"),
+        nlp_wait_minutes=waited("nlp"),
+        robotics_wait_minutes=waited("robotics"),
+        elapsed_minutes=last.elapsed_minutes,
+    )
+
+
+def scenario_pool(sc: Scenario) -> PoolInfo:
+    """The setup as the scenario has it: its quotas and its workloads."""
+    quotas = scenario_quotas(sc)
+    return PoolInfo(
+        name=POOL_INFO.name,
+        pool_gpus=POOL_GPUS,
+        nodes=NODES,
+        gpus_per_node=GPUS_PER_NODE,
+        projects=[
+            ProjectInfo(id=p, name=PROJECTS[p][0], quota=q) for p, q in quotas.items()
+        ],
+        jobs=[
+            j.model_copy(update={"checkpoint_interval_minutes": sc.sweep_checkpoint_minutes})
+            if j.id == SWEEP_ID else j
+            for j in POOL_INFO.jobs if j.id in sc.workloads
+        ],
+        policies=POOL_INFO.policies,
+    )

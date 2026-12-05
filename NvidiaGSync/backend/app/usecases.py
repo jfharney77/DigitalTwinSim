@@ -6,6 +6,7 @@ frame times unless they are labelled as NVIDIA's."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -17,23 +18,59 @@ USE_CASES: list[UseCase] = [
             "past the panel's maximum: the case for a cap and for Pulsar."
         ),
         narrative=[
-            (
-                "This player's game runs between 200 and 400 frames a "
-                "second depending on the scene. Most frames land inside "
-                "the monitor's range, where the display starts its scan "
-                "when the frame arrives: nothing tears and nothing waits. "
-                "The trouble is the top end. A frame that finishes in "
-                "under 2.78 ms arrives while the previous scan is still "
-                "under way, and then the monitor has nothing to wait for."
+            L(
+                standard=(
+                    "This player's game runs between 200 and 400 frames a "
+                    "second depending on the scene. Most frames land inside "
+                    "the monitor's range, where the display starts its scan "
+                    "when the frame arrives: nothing tears and nothing waits. "
+                    "The trouble is the top end. A frame that finishes in "
+                    "under 2.78 ms arrives while the previous scan is still "
+                    "under way, and then the monitor has nothing to wait for."
+                ),
+                novice=(
+                    "This player's game produces between 200 and 400 pictures a "
+                    "second, depending on what is happening in it. Most of them "
+                    "fall within what the monitor can keep up with. For those, "
+                    "the screen begins drawing when the picture arrives, so "
+                    "nothing is torn and nothing waits. The trouble is at the "
+                    "fast end. A picture that is finished in less than 2.78 ms "
+                    "arrives while the screen is still drawing the one before. At "
+                    "that point the monitor has nothing to wait for."
+                ),
+                expert=(
+                    "200 to 400 fps by scene. In range, the scan starts on frame "
+                    "arrival: no tear, no wait. Above it, a frame done in under "
+                    "2.78 ms arrives mid-scan and the display has nothing to wait "
+                    "for."
+                ),
             ),
-            (
-                "So the player caps the frame rate a little below 360. "
-                "Every frame now arrives after the last scan has "
-                "finished and the game stays inside the range. With the "
-                "frame rate held above 90, G-SYNC Pulsar can strobe the "
-                "backlight for every frame, lit for a quarter of each "
-                "frame time, which is the reason to buy this monitor "
-                "instead of an ordinary 360 Hz one."
+            L(
+                standard=(
+                    "So the player caps the frame rate a little below 360. "
+                    "Every frame now arrives after the last scan has "
+                    "finished and the game stays inside the range. With the "
+                    "frame rate held above 90, G-SYNC Pulsar can strobe the "
+                    "backlight for every frame, lit for a quarter of each "
+                    "frame time, which is the reason to buy this monitor "
+                    "instead of an ordinary 360 Hz one."
+                ),
+                novice=(
+                    "So the player sets a limit that holds the game a little "
+                    "below 360 pictures a second. Now every picture arrives after "
+                    "the previous one has been fully drawn, and the game stays "
+                    "within the monitor's range. With the rate kept above 90, "
+                    "G-SYNC Pulsar can flash the backlight for every picture, lit "
+                    "for a quarter of the time each one is on screen. That "
+                    "feature is the reason to buy this monitor and not an "
+                    "ordinary 360 Hz one."
+                ),
+                expert=(
+                    "A cap just under 360 keeps every frame arriving after the "
+                    "last scan. Held above 90 fps, Pulsar strobes every frame at "
+                    "a 25% duty: the reason to buy this monitor over a plain 360 "
+                    "Hz one."
+                ),
             ),
         ],
         config=[
@@ -63,23 +100,58 @@ USE_CASES: list[UseCase] = [
             "minimum, where the display has to repeat frames."
         ),
         narrative=[
-            (
-                "This player turns the settings up and accepts a low "
-                "frame rate. Above the panel's minimum refresh the "
-                "display simply waits for each frame, and a game that "
-                "wanders between 50 and 60 frames a second looks even, "
-                "where on a fixed 60 Hz display with V-SYNC it would "
-                "alternate between frames held for one refresh and "
-                "frames held for two."
+            L(
+                standard=(
+                    "This player turns the settings up and accepts a low "
+                    "frame rate. Above the panel's minimum refresh the "
+                    "display simply waits for each frame, and a game that "
+                    "wanders between 50 and 60 frames a second looks even, "
+                    "where on a fixed 60 Hz display with V-SYNC it would "
+                    "alternate between frames held for one refresh and "
+                    "frames held for two."
+                ),
+                novice=(
+                    "This player turns the picture quality up and accepts that "
+                    "the game will run slowly. As long as the game stays above "
+                    "the slowest rate the panel can manage, the screen simply "
+                    "waits for each picture. A game that drifts between 50 and 60 "
+                    "pictures a second then looks even. On a fixed 60 Hz screen "
+                    "with V-SYNC it would not. Some pictures would stay up for "
+                    "one redraw and some for two, turn and turn about."
+                ),
+                expert=(
+                    "High settings, low frame rate. Above the panel minimum the "
+                    "display waits for each frame, so 50 to 60 fps looks even "
+                    "where fixed 60 Hz with V-SYNC alternates one-refresh and "
+                    "two-refresh holds."
+                ),
             ),
-            (
-                "Below the minimum the display cannot wait any longer "
-                "and scans the previous frame again. That keeps the "
-                "panel refreshed and usually goes unnoticed, but a scan "
-                "cannot be interrupted, so a new frame that arrives "
-                "during a repeat waits for it. In the twin's eight slow "
-                "frames that happens once, for 1.39 ms. Pulsar is off "
-                "here: by default it works from 90 frames a second."
+            L(
+                standard=(
+                    "Below the minimum the display cannot wait any longer "
+                    "and scans the previous frame again. That keeps the "
+                    "panel refreshed and usually goes unnoticed, but a scan "
+                    "cannot be interrupted, so a new frame that arrives "
+                    "during a repeat waits for it. In the twin's eight slow "
+                    "frames that happens once, for 1.39 ms. Pulsar is off "
+                    "here: by default it works from 90 frames a second."
+                ),
+                novice=(
+                    "Below the panel's slowest rate, the screen cannot wait any "
+                    "longer, so it draws the previous picture again. That keeps "
+                    "the panel fresh and usually nobody notices. But a redraw "
+                    "cannot be stopped once it has begun. If a new picture "
+                    "arrives during a repeat, it has to wait for the repeat to "
+                    "finish. Among the twin's eight slow pictures that happens "
+                    "once, for 1.39 ms. Pulsar is off here, because by default it "
+                    "works only from 90 pictures a second upward."
+                ),
+                expert=(
+                    "Below the minimum the previous frame is rescanned. A scan "
+                    "cannot be interrupted, so a frame arriving during a repeat "
+                    "waits: once in the twin's eight slow frames, for 1.39 ms. "
+                    "Pulsar is off below its 90 fps default."
+                ),
             ),
         ],
         config=[
@@ -109,23 +181,58 @@ USE_CASES: list[UseCase] = [
             "the minimum it will validate."
         ),
         narrative=[
-            (
-                "Most monitors that carry a G-SYNC badge are this kind: "
-                "a standard variable-refresh display with no NVIDIA "
-                "hardware in it, which NVIDIA has tested for artifacts "
-                "and for range. NVIDIA's example of an acceptable range "
-                "is 60 to 144 Hz, a ratio of 2.4 to 1. Inside that range "
-                "the idea is exactly the one in the trace: the display "
-                "waits for the GPU."
+            L(
+                standard=(
+                    "Most monitors that carry a G-SYNC badge are this kind: "
+                    "a standard variable-refresh display with no NVIDIA "
+                    "hardware in it, which NVIDIA has tested for artifacts "
+                    "and for range. NVIDIA's example of an acceptable range "
+                    "is 60 to 144 Hz, a ratio of 2.4 to 1. Inside that range "
+                    "the idea is exactly the one in the trace: the display "
+                    "waits for the GPU."
+                ),
+                novice=(
+                    "Most monitors with a G-SYNC label are of this kind. They are "
+                    "ordinary variable-refresh displays with no NVIDIA parts in "
+                    "them, which NVIDIA has tested for picture faults and for "
+                    "their range of rates. NVIDIA's own example of an acceptable "
+                    "range is 60 to 144 redraws a second, a ratio of 2.4 to 1. "
+                    "Within that range, the idea is exactly the one the trace "
+                    "shows. The screen waits for the graphics processor."
+                ),
+                expert=(
+                    "The common case: a standard VRR display without NVIDIA "
+                    "hardware, validated for artifacts and range. NVIDIA's "
+                    "example is 60 to 144 Hz, 2.4 to 1. In range, the display "
+                    "waits for the GPU."
+                ),
             ),
-            (
-                "The range is narrower than the trace's, so the edges "
-                "are closer. A frame slower than 60 a second has to be "
-                "shown twice, and 2.4 to 1 is wide enough that twice any "
-                "rate below 60 still fits under 144. A frame faster than "
-                "144 a second meets the ceiling. The twin's engine takes "
-                "the scan time and the hold time as parameters, and its "
-                "tests run this range as well as the 48 to 360 Hz one."
+            L(
+                standard=(
+                    "The range is narrower than the trace's, so the edges "
+                    "are closer. A frame slower than 60 a second has to be "
+                    "shown twice, and 2.4 to 1 is wide enough that twice any "
+                    "rate below 60 still fits under 144. A frame faster than "
+                    "144 a second meets the ceiling. The twin's engine takes "
+                    "the scan time and the hold time as parameters, and its "
+                    "tests run this range as well as the 48 to 360 Hz one."
+                ),
+                novice=(
+                    "This range is narrower than the one in the trace, so a game "
+                    "reaches its edges sooner. A picture that comes more slowly "
+                    "than 60 a second has to be shown twice. A ratio of 2.4 to 1 "
+                    "is wide enough that double any rate below 60 is still under "
+                    "144. A picture that comes faster than 144 a second runs into "
+                    "the upper limit. The twin's engine can be given any drawing "
+                    "time and any holding time, and its tests run this range as "
+                    "well as the 48 to 360 one."
+                ),
+                expert=(
+                    "Narrower range, closer edges. Below 60 fps each frame is "
+                    "shown twice, and 2.4 to 1 keeps twice any sub-60 rate under "
+                    "144. Above 144 the ceiling applies. Scan and hold times are "
+                    "engine parameters, and the tests run this range too."
+                ),
             ),
         ],
         config=[

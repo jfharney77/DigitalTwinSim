@@ -55,7 +55,7 @@ const TOUR_LAYERS = { "node-a": 1, link: 2, "node-b": 1 };
 const TOUR: Tour = {
   id: "gallery",
   title: "A toy tour",
-  intro: "Three beats over a stand-in map. Click a block to take over; Resume picks up where you left.",
+  intro: "Three beats over a stand-in map, with a question before the last. Click a block to take over; Resume picks up where you left.",
   steps: [
     {
       id: "whole",
@@ -80,6 +80,17 @@ const TOUR: Tour = {
       durationMs: 5000,
       photoId: null,
       audioUrl: null,
+      // Playback stops at the end of this beat and waits; the next beat is
+      // the answer. The first and last beats ask nothing.
+      question: {
+        prompt: "The outer layer is about to peel away. Which block stays lit?",
+        choices: [
+          { text: "Node A", correct: false },
+          { text: "The interconnect", correct: true },
+          { text: "Node B", correct: false },
+        ],
+        explanation: "The interconnect sits one layer further in than the nodes, so it is what the peel leaves lit.",
+      },
     },
     {
       id: "the-link",

@@ -29,6 +29,8 @@ from twinkit.tour import (
     CameraTarget,
     Tour,
     TourPhoto,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -328,6 +330,35 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
             region_ids=[*_GPUS, *_FANS],
             layer_reveal=_SWITCH,
             trace_cursor=3,
+            question=TourQuestion(
+                prompt=L(
+                    novice="The eight GPUs are awake, but each one is still working alone. Next, the switch chips on the board will join them into one group that shares memory. How do you think the GPUs join that group?",
+                    standard="The eight GPUs are awake and still separate devices. When NVSwitch fuses them into one NVLink domain, how do they join it?",
+                    expert="NVSwitch fuses eight GPUs into one NVLink domain. How does membership change?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="One at a time. Each GPU joins when its own links have been tested, so the group grows from one to eight",
+                        standard="One at a time, as each GPU's links finish training, so the domain grows from one to eight",
+                        expert="Incrementally, per GPU, as links train",
+                    )),
+                    TourChoice(text=L(
+                        novice="In two halves. The four GPUs in each row join first, and then the two rows are joined together",
+                        standard="In two groups of four, one per row of the baseboard, which then merge",
+                        expert="Two row-wise groups of four, then merged",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="All together. The count of GPUs in the group jumps from zero to eight in a single step, with no stage in between",
+                        standard="All at once: the GPUs-in-domain counter snaps from zero to eight in one step",
+                        expert="Atomically: counter goes zero to eight",
+                    )),
+                ],
+                explanation=L(
+                    novice="The count of GPUs in the group jumps from zero to eight in one go, so a half-built group never exists. It also never grows after that. The connection runs along copper tracks on a single board. It takes seconds and needs none of the cable testing that the XE9712 rack spends minutes on. And it ends at the wall of the case.",
+                    standard="The counter snaps from zero to eight atomically, so a partial domain never exists, and it never grows again. The fuse is copper traces on one baseboard, with none of the XE9712's cable training, and it ends at the chassis wall.",
+                    expert="Zero to eight atomically; a partial domain never exists and the count never grows. Copper traces on one baseboard, no cable training, ends at the chassis wall.",
+                ),
+            ),
             duration_ms=30_000,
         ),
         TourStep(

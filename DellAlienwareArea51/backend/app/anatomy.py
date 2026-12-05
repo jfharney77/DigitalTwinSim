@@ -20,6 +20,8 @@ fans, which blow room air through it.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .engine import (
     CPU_PPT_W,
     CPU_TDP_W,
@@ -145,187 +147,563 @@ ANATOMY = TowerAnatomy(
             id="filter-front", kind="filter", label="Front filter",
             x=1, y=10, w=3, h=42,
             description=(
-                "A removable, washable dust filter behind the front panel. "
-                "Dell lists three removable filters; the drawing places one "
-                "outside each bank of fans, which is the twin's reading of "
-                "where three filters go on a case with three intake faces. "
-                "In a positive-pressure case the filters are the only way "
-                "in, so they collect all the dust the room offers and need "
-                "cleaning."
+                L(
+                    standard=(
+                        "A removable, washable dust filter behind the front panel. "
+                        "Dell lists three removable filters; the drawing places one "
+                        "outside each bank of fans, which is the twin's reading of "
+                        "where three filters go on a case with three intake faces. "
+                        "In a positive-pressure case the filters are the only way "
+                        "in, so they collect all the dust the room offers and need "
+                        "cleaning."
+                    ),
+                    novice=(
+                        "A dust filter is a fine mesh that lets air "
+                        "through and stops dust. This one sits behind the "
+                        "front panel, and it slides out so it can be "
+                        "washed. Dell says the case has three of them. "
+                        "Dell does not say exactly where, so the drawing "
+                        "puts one in front of each group of fans, which "
+                        "is the twin's own guess. Because every fan in "
+                        "this case blows inward, air can only get in "
+                        "through a filter. That means the filters catch "
+                        "all the dust the room has to offer, and somebody "
+                        "has to clean them."
+                    ),
+                    expert=(
+                        "Removable, washable front filter. Dell lists "
+                        "three; one per intake face is the twin's "
+                        "placement. Under positive pressure the filters "
+                        "are the only inlet, so they take the whole dust "
+                        "load."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="fans-front", kind="fan", label="Front fans · 2 × 180 mm · in",
             x=5, y=10, w=7, h=42,
             description=(
-                "Two 180 mm fans behind the front panel, both intakes. Per "
-                "Dell's description they blow across the graphics card, the "
-                "processor and the memory. A large fan moves a given amount "
-                "of air at a lower speed than a small one, which is where "
-                "most of the noise argument for this case comes from. The "
-                "twin gives the pair an illustrative 220 CFM (cubic feet "
-                "per minute) at full speed; Dell publishes no airflow "
-                "figure. The PhysicsClient simulator uses a desktop tower "
-                "as its control group, the machine with no shared heat "
-                "pipes and no skin-temperature limit; this is what that "
-                "freedom looks like as a case."
+                L(
+                    standard=(
+                        (
+                            "Two 180 mm fans behind the front panel, "
+                            "both intakes. Per Dell's description they "
+                            "blow across the graphics card, the "
+                            "processor and the memory. A large fan "
+                            "moves a given amount of air at a lower "
+                            "speed than a small one, which is where "
+                            "most of the noise argument for this case "
+                            "comes from. The twin gives the pair an "
+                            "illustrative 220 CFM ("
+                            + term(
+                                "CFM",
+                                "cubic feet per minute",
+                            )
+                            + ") at full speed; Dell publishes no "
+                            "airflow figure. The PhysicsClient "
+                            "simulator uses a desktop tower as its "
+                            "control group, the machine with no shared "
+                            "heat pipes and no skin-temperature limit; "
+                            "this is what that freedom looks like as a "
+                            "case."
+                        )
+                    ),
+                    novice=(
+                        "Two large fans, each 180 mm across, sit behind "
+                        "the front panel and blow room air into the case. "
+                        "Dell says this air passes over the graphics "
+                        "card, the processor and the memory. Big fans are "
+                        "the quiet choice. A big fan can turn slowly and "
+                        "still move as much air as a small fan turning "
+                        "fast, and it is speed that makes a fan loud. The "
+                        "twin assumes the two fans together move 220 CFM "
+                        "at full speed. CFM means cubic feet of air per "
+                        "minute. That number is the twin's own example, "
+                        "because Dell publishes no airflow figure. One "
+                        "more note for readers of the PhysicsClient "
+                        "simulator: it uses a desktop tower as its plain "
+                        "comparison machine, the one with no shared heat "
+                        "pipes and no limit on how warm its surface may "
+                        "get. This case is what that freedom looks like "
+                        "when it is built."
+                    ),
+                    expert=(
+                        "Two 180 mm front intakes across the graphics "
+                        "card, processor and memory (Dell). Large "
+                        "diameter, low speed: the noise argument. "
+                        "Illustrative 220 CFM at full speed; Dell "
+                        "publishes none. This is PhysicsClient's control "
+                        "group, a tower with no shared heat pipes and no "
+                        "skin limit."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="filter-top", kind="filter", label="Top filter",
             x=20, y=0.5, w=54, h=3.6,
             description=(
-                "The dust filter under the top panel, outside the top fans. "
-                "Air entering here goes straight through the liquid "
-                "cooler's radiator."
+                L(
+                    standard=(
+                        "The dust filter under the top panel, outside the top fans. "
+                        "Air entering here goes straight through the liquid "
+                        "cooler's radiator."
+                    ),
+                    novice=(
+                        "The dust filter in the roof of the case, sitting "
+                        "above the top fans. Air that comes in here has "
+                        "only one place to go next: down through the "
+                        "radiator, the finned block that cools the liquid "
+                        "coming from the processor."
+                    ),
+                    expert=(
+                        "Top filter, outboard of the roof fans; its air "
+                        "goes straight into the radiator."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="fans-top", kind="fan", label="Top fans · 3 × 120 mm · in",
             x=20, y=5, w=54, h=4,
             description=(
-                "Two or three 120 mm fans in the roof (two with the 240 mm "
-                "liquid cooler, three with the 360 mm one drawn here). In "
-                "most cases a roof radiator's fans are exhausts. Here they "
-                "are intakes: they pull room air down through the radiator "
-                "and into the case. The radiator gets the coolest air "
-                "there is; the price is that the processor's heat is "
-                "released inside the case. Illustrative 120 CFM at full "
-                "speed, less than their size suggests because the radiator "
-                "is in the way."
+                L(
+                    standard=(
+                        "Two or three 120 mm fans in the roof (two with the 240 mm "
+                        "liquid cooler, three with the 360 mm one drawn here). In "
+                        "most cases a roof radiator's fans are exhausts. Here they "
+                        "are intakes: they pull room air down through the radiator "
+                        "and into the case. The radiator gets the coolest air "
+                        "there is; the price is that the processor's heat is "
+                        "released inside the case. Illustrative 120 CFM at full "
+                        "speed, less than their size suggests because the radiator "
+                        "is in the way."
+                    ),
+                    novice=(
+                        "The fans in the roof, each 120 mm across. There "
+                        "are two of them with the smaller 240 mm liquid "
+                        "cooler and three with the 360 mm one drawn here. "
+                        "The liquid cooler's radiator hangs under them. A "
+                        "radiator is a block of thin metal fins that "
+                        "hands heat from a liquid to the air. In most "
+                        "computer cases the roof fans push air out. Here "
+                        "they pull room air in, down through the radiator "
+                        "and into the case. The good side is that the "
+                        "radiator always gets the coolest air available. "
+                        "The cost is that the processor's heat ends up "
+                        "inside the case and has to leave with everything "
+                        "else. The twin assumes 120 CFM (cubic feet per "
+                        "minute) at full speed, as an example. That is "
+                        "low for fans this size, because the radiator "
+                        "stands in their way and slows the air."
+                    ),
+                    expert=(
+                        "Two or three 120 mm roof fans (240 mm or 360 mm "
+                        "cooler; three drawn), set as intakes through the "
+                        "radiator where most cases exhaust. Coolest air "
+                        "to the radiator, processor heat released inside "
+                        "the case. Illustrative 120 CFM at full speed, "
+                        "derated for the radiator."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="radiator", kind="radiator", label="360 mm radiator",
             x=20, y=10, w=54, h=4,
             description=(
-                "The liquid cooler's radiator. A pump circulates coolant "
-                "between a cold plate on the processor and these fins, and "
-                "the top fans blow room air through them. Dell offers "
-                "240 mm and 360 mm coolers and says the chassis has room "
-                "for a 420 mm one fitted by the owner."
+                L(
+                    standard=(
+                        "The liquid cooler's radiator. A pump circulates coolant "
+                        "between a cold plate on the processor and these fins, and "
+                        "the top fans blow room air through them. Dell offers "
+                        "240 mm and 360 mm coolers and says the chassis has room "
+                        "for a 420 mm one fitted by the owner."
+                    ),
+                    novice=(
+                        "The radiator is the part of the liquid cooler "
+                        "that gets rid of the processor's heat. A small "
+                        "pump pushes liquid round a loop. The liquid "
+                        "picks up heat at a metal plate pressed onto the "
+                        "processor, called the cold plate, then flows up "
+                        "to these thin metal fins. The roof fans blow "
+                        "room air through the fins and the heat passes "
+                        "into the air. Dell sells the machine with a 240 "
+                        "mm or a 360 mm cooler. Dell also says there is "
+                        "room for a 420 mm one, but the owner has to fit "
+                        "it."
+                    ),
+                    expert=(
+                        "The liquid cooler's radiator: pumped loop from "
+                        "the processor's cold plate, room air from the "
+                        "top fans. 240 mm or 360 mm from Dell; a 420 mm "
+                        "unit fits as an owner upgrade."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="board", kind="board", label="Board · M.2 drives",
             x=20, y=18, w=22, h=11,
             description=(
-                "The motherboard with its voltage regulators and M.2 "
-                "solid-state drives (three slots, one PCIe Gen5). The "
-                "Area-51 takes a standard-layout board, which matters for "
-                "an owner who wants to replace it later; Dell sells a "
-                "conversion kit for fitting a third-party one. With the "
-                "memory, the fans, the pump and the supply's losses, this "
-                "is the third heat term, the rest: an illustrative 75 W at "
-                "full load."
+                L(
+                    standard=(
+                        "The motherboard with its voltage regulators and M.2 "
+                        "solid-state drives (three slots, one PCIe Gen5). The "
+                        "Area-51 takes a standard-layout board, which matters for "
+                        "an owner who wants to replace it later; Dell sells a "
+                        "conversion kit for fitting a third-party one. With the "
+                        "memory, the fans, the pump and the supply's losses, this "
+                        "is the third heat term, the rest: an illustrative 75 W at "
+                        "full load."
+                    ),
+                    novice=(
+                        "The motherboard is the main circuit board that "
+                        "everything else plugs into. It carries the "
+                        "voltage regulators, which turn the incoming "
+                        "power into the low voltages the chips need, and "
+                        "three M.2 slots for solid-state drives, the "
+                        "small cards the machine stores its files on. One "
+                        "of the three slots is the faster PCIe Gen5 kind. "
+                        "This case takes a motherboard with the standard "
+                        "hole and connector layout. That matters to an "
+                        "owner who wants to swap the board years later, "
+                        "and Dell sells a kit for fitting one from "
+                        "another maker. For the heat sums, the twin puts "
+                        "the board together with the memory, the fans, "
+                        "the pump and the power the supply wastes, and "
+                        "calls it \"the rest\". It is the third source of "
+                        "heat after the graphics card and the processor, "
+                        "an example figure of 75 W when the machine is "
+                        "working flat out."
+                    ),
+                    expert=(
+                        "Standard-layout motherboard with VRMs and three "
+                        "M.2 slots (one PCIe Gen5); Dell sells a "
+                        "conversion kit for third-party boards. With "
+                        "memory, fans, pump and supply losses it is the "
+                        "third heat term, the rest: an illustrative 75 W "
+                        "at full load."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="memory", kind="memory", label="DDR5 × 2",
             x=44, y=18, w=10, h=11,
             description=(
-                "Two DDR5 memory slots, up to 64 GB. Two slots where most "
-                "boards of this size have four is a deliberate choice for "
-                "signal quality at high memory speeds, and a limit an "
-                "owner should know about. The front fans' air crosses the "
-                "modules on its way to the rear."
+                L(
+                    standard=(
+                        "Two DDR5 memory slots, up to 64 GB. Two slots where most "
+                        "boards of this size have four is a deliberate choice for "
+                        "signal quality at high memory speeds, and a limit an "
+                        "owner should know about. The front fans' air crosses the "
+                        "modules on its way to the rear."
+                    ),
+                    novice=(
+                        "Memory is the fast, short-term storage a program "
+                        "works in while it runs. This board has two slots "
+                        "for DDR5 memory modules and takes at most 64 GB. "
+                        "Most boards this size have four slots. Two was "
+                        "chosen on purpose: fewer slots give a cleaner "
+                        "electrical signal, and that lets the memory run "
+                        "at high speeds. It is also a limit worth knowing "
+                        "before buying, because there is no spare slot to "
+                        "add to later. Air from the front fans passes "
+                        "over the modules on its way to the back of the "
+                        "case."
+                    ),
+                    expert=(
+                        "Two DDR5 slots, 64 GB maximum. Two rather than "
+                        "four for signal quality at high memory speeds. "
+                        "In the front fans' stream."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="cpu", kind="cpu", label="Ryzen 7 9850X3D",
             x=56, y=18, w=16, h=11,
             description=(
-                "The processor, under the liquid cooler's cold plate. The "
-                "drawn build has AMD's Ryzen 7 9850X3D: eight Zen 5 cores, "
-                f"sixteen threads, up to 5.6 GHz, a {CPU_TDP_W} W thermal "
-                f"design power (up to {CPU_PPT_W} W at the socket), and "
-                "96 MB of L3 cache. The X3D in the name is 3D V-Cache: an "
-                "extra slab of cache memory bonded to the processor die in "
-                "a stack, so more of a game's working data stays in cache "
-                "and fewer requests go out to main memory. Its heat "
-                "reaches the air at the radiator, not here. The core, "
-                "clock, cache and power figures are taken from search "
-                "summaries of reviews and retail listings; AMD's own page "
-                "and the full reviews could not be opened when this twin "
-                "was written, and the 162 W socket figure is AMD's usual "
-                "1.35 times TDP, not a number read from AMD."
+                L(
+                    standard=(
+                        "The processor, under the liquid cooler's cold plate. The "
+                        "drawn build has AMD's Ryzen 7 9850X3D: eight Zen 5 cores, "
+                        f"sixteen threads, up to 5.6 GHz, a {CPU_TDP_W} W thermal "
+                        f"design power (up to {CPU_PPT_W} W at the socket), and "
+                        "96 MB of L3 cache. The X3D in the name is 3D V-Cache: an "
+                        "extra slab of cache memory bonded to the processor die in "
+                        "a stack, so more of a game's working data stays in cache "
+                        "and fewer requests go out to main memory. Its heat "
+                        "reaches the air at the radiator, not here. The core, "
+                        "clock, cache and power figures are taken from search "
+                        "summaries of reviews and retail listings; AMD's own page "
+                        "and the full reviews could not be opened when this twin "
+                        "was written, and the 162 W socket figure is AMD's usual "
+                        "1.35 times TDP, not a number read from AMD."
+                    ),
+                    novice=(
+                        "The processor is the chip that runs the game's "
+                        "logic. It sits under the cold plate, the metal "
+                        "block where the liquid cooler picks up its heat. "
+                        "The machine drawn here has AMD's Ryzen 7 "
+                        "9850X3D. It has eight cores, which are eight "
+                        "separate processors on one chip, and they can "
+                        "run sixteen threads of work at up to 5.6 GHz. It "
+                        f"is rated at {CPU_TDP_W} W of heat, called its "
+                        "thermal design power, and it can draw up to "
+                        f"{CPU_PPT_W} W at the socket. It also has 96 MB "
+                        "of L3 cache, a small, very fast memory on the "
+                        "chip itself. The X3D in the name stands for 3D "
+                        "V-Cache: an extra slab of cache is bonded on top "
+                        "of the processor in a stack. With more cache, "
+                        "more of what a game is working on stays on the "
+                        "chip, and the processor has to wait for the "
+                        "slower main memory less often. The processor's "
+                        "heat does not enter the air here. The liquid "
+                        "carries it up to the radiator in the roof. A "
+                        "caution about the numbers: the core, speed, "
+                        "cache and power figures come from search "
+                        "summaries of reviews and shop listings, because "
+                        "AMD's own page and the full reviews could not be "
+                        "opened when this twin was written. The 162 W "
+                        "socket figure is AMD's usual rule of 1.35 times "
+                        "the thermal design power, not a number read from "
+                        "AMD."
+                    ),
+                    expert=(
+                        "Ryzen 7 9850X3D under the cold plate: 8 Zen 5 "
+                        f"cores, 16 threads, up to 5.6 GHz, {CPU_TDP_W} W "
+                        f"TDP ({CPU_PPT_W} W PPT), 96 MB L3 with 3D "
+                        "V-Cache. Heat is rejected at the radiator. "
+                        "Figures are from search summaries of reviews and "
+                        "listings, not AMD's page; the PPT is the usual "
+                        "1.35 times TDP."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="gpu", kind="gpu", label=f"GeForce RTX 5090 · up to {GPU_PEAK_W} W",
             x=20, y=33, w=66, h=10,
             description=(
-                "The graphics card, the largest heat source in the case by "
-                f"a wide margin: NVIDIA gives the GeForce RTX 5090 a total "
-                f"graphics power of {GPU_PEAK_W} W. Its own fans take air "
-                "from the stream the bottom and front fans supply and "
-                "release it, heated, into the case, where the pressure "
-                "carries it to the rear. Dell quotes headroom for more "
-                "than 600 W of graphics power in this chassis. The "
-                "Alienware laptop twin shows the other end of the brand: "
-                "there the graphics chip's power is rationed by an adapter "
-                "and a battery, and here it is rationed by nothing but "
-                "air. What the frames look like when they arrive is the "
-                "Alienware OLED monitor twin's subject."
+                L(
+                    standard=(
+                        "The graphics card, the largest heat source in the case by "
+                        f"a wide margin: NVIDIA gives the GeForce RTX 5090 a total "
+                        f"graphics power of {GPU_PEAK_W} W. Its own fans take air "
+                        "from the stream the bottom and front fans supply and "
+                        "release it, heated, into the case, where the pressure "
+                        "carries it to the rear. Dell quotes headroom for more "
+                        "than 600 W of graphics power in this chassis. The "
+                        "Alienware laptop twin shows the other end of the brand: "
+                        "there the graphics chip's power is rationed by an adapter "
+                        "and a battery, and here it is rationed by nothing but "
+                        "air. What the frames look like when they arrive is the "
+                        "Alienware OLED monitor twin's subject."
+                    ),
+                    novice=(
+                        "The graphics card draws the pictures, and it "
+                        "makes far more heat than anything else in the "
+                        "case. NVIDIA says the GeForce RTX 5090 can use "
+                        f"{GPU_PEAK_W} W in total, and nearly all of that "
+                        "turns into heat. The card has its own fans. They "
+                        "take in the cool air that the floor fans and "
+                        "front fans send its way, push it through the "
+                        "card, and let it out, now hot, inside the case. "
+                        "The card does not blow that air out of the back "
+                        "by itself. The higher pressure inside the case "
+                        "carries it to the rear openings. Dell says this "
+                        "case has room to cool more than 600 W of "
+                        "graphics power. Two other twins continue the "
+                        "story. The Alienware laptop twin shows a "
+                        "graphics chip whose power is held back by a "
+                        "power adapter and a battery, where here the only "
+                        "limit is air. The Alienware OLED monitor twin is "
+                        "about what the finished frames look like on the "
+                        "screen."
+                    ),
+                    expert=(
+                        f"GeForce RTX 5090, {GPU_PEAK_W} W total graphics "
+                        "power (NVIDIA), the dominant heat source. Fed by "
+                        "the bottom and front streams, it exhausts into "
+                        "the case and the pressure carries the air "
+                        "rearward. Dell quotes more than 600 W of "
+                        "graphics headroom. See the Alienware laptop twin "
+                        "for adapter-rationed graphics power and the OLED "
+                        "monitor twin for the frames."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="psu", kind="supply", label="ATX12VO supply",
             x=64, y=47, w=24, h=8,
             description=(
-                "The power supply: 850 W (80 PLUS Gold) or 1,500 W (80 "
-                "PLUS Platinum), both ATX12VO, a standard in which the "
-                "supply delivers only 12 volts and the motherboard makes "
-                "the lower voltages. Its conversion losses are heat too "
-                "and are counted in the rest. Its exact position in the "
-                "chassis is drawn schematically. The Pro Max Tower T2 twin "
-                "is the place to read about how a supply's rating bounds "
-                "the graphics card."
+                L(
+                    standard=(
+                        "The power supply: 850 W (80 PLUS Gold) or 1,500 W (80 "
+                        "PLUS Platinum), both ATX12VO, a standard in which the "
+                        "supply delivers only 12 volts and the motherboard makes "
+                        "the lower voltages. Its conversion losses are heat too "
+                        "and are counted in the rest. Its exact position in the "
+                        "chassis is drawn schematically. The Pro Max Tower T2 twin "
+                        "is the place to read about how a supply's rating bounds "
+                        "the graphics card."
+                    ),
+                    novice=(
+                        "The power supply turns mains electricity from "
+                        "the wall into the 12 volts the computer runs on. "
+                        "Dell offers two: one rated 850 W and one rated "
+                        "1,500 W. Their 80 PLUS Gold and 80 PLUS Platinum "
+                        "labels are efficiency grades. Both follow a "
+                        "standard called ATX12VO, in which the supply "
+                        "puts out 12 volts only and the motherboard makes "
+                        "the lower voltages some parts need. No supply is "
+                        "perfect, and the power it loses in converting "
+                        "becomes heat. The twin counts that heat in \"the "
+                        "rest\". The drawing shows roughly where the "
+                        "supply sits, not its exact position. If the "
+                        "question is how a supply's rating limits which "
+                        "graphics card a machine can run, the Pro Max "
+                        "Tower T2 twin is the one to read."
+                    ),
+                    expert=(
+                        "850 W 80 PLUS Gold or 1,500 W 80 PLUS Platinum, "
+                        "both ATX12VO. Conversion losses are counted in "
+                        "the rest. Position schematic. Supply rating "
+                        "versus graphics card: see the Pro Max Tower T2 "
+                        "twin."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="fans-bottom", kind="fan", label="Bottom fans · 2 × 140 mm · in",
             x=20, y=53, w=40, h=5,
             description=(
-                "Two 140 mm fans in the floor of the case, both intakes. "
-                "Per Dell's description they send air up to the graphics "
-                "card, so the hottest part gets air that has passed "
-                "nothing else first. Illustrative 140 CFM at full speed."
+                L(
+                    standard=(
+                        "Two 140 mm fans in the floor of the case, both intakes. "
+                        "Per Dell's description they send air up to the graphics "
+                        "card, so the hottest part gets air that has passed "
+                        "nothing else first. Illustrative 140 CFM at full speed."
+                    ),
+                    novice=(
+                        "Two fans in the floor of the case, each 140 mm "
+                        "across, blowing room air upward. Dell says they "
+                        "aim at the graphics card. That is the hottest "
+                        "part in the machine, so it gets fresh air that "
+                        "has not already been warmed by passing anything "
+                        "else. The twin assumes the pair moves 140 CFM "
+                        "(cubic feet per minute) at full speed, as an "
+                        "example figure."
+                    ),
+                    expert=(
+                        "Two 140 mm floor intakes aimed at the graphics "
+                        "card (Dell): first-pass air for the hottest "
+                        "part. Illustrative 140 CFM at full speed."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="filter-bottom", kind="filter", label="Bottom filter",
             x=20, y=59, w=40, h=3.6,
             description=(
-                "The dust filter under the floor fans. A floor intake sits "
-                "close to the desk or carpet, where the dust is, so this "
-                "filter does the most work of the three."
+                L(
+                    standard=(
+                        "The dust filter under the floor fans. A floor intake sits "
+                        "close to the desk or carpet, where the dust is, so this "
+                        "filter does the most work of the three."
+                    ),
+                    novice=(
+                        "The dust filter under the floor fans. Dust lives "
+                        "low down, on the desk or in the carpet, and the "
+                        "floor fans pull air in from right there. So of "
+                        "the three filters this one catches the most and "
+                        "fills up first."
+                    ),
+                    expert=(
+                        "Bottom filter under the floor fans. Nearest the "
+                        "dust, so the heaviest loaded of the three."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="rear-vent", kind="vent", label="Rear vent · no fan",
             x=94, y=10, w=4, h=22,
             description=(
-                "The main opening at the back of the case, where nearly "
-                "every other tower has an exhaust fan. Here there is a "
-                "grille and nothing behind it. Air leaves because the "
-                "inside is at a higher pressure than the room. A Gizmodo "
-                "reviewer fitted a 120 mm fan here and found no major "
-                "difference in benchmarks or game sessions. The twin sends "
-                "four fifths of the exhaust through this vent, an "
-                "illustrative split."
+                L(
+                    standard=(
+                        "The main opening at the back of the case, where nearly "
+                        "every other tower has an exhaust fan. Here there is a "
+                        "grille and nothing behind it. Air leaves because the "
+                        "inside is at a higher pressure than the room. A Gizmodo "
+                        "reviewer fitted a 120 mm fan here and found no major "
+                        "difference in benchmarks or game sessions. The twin sends "
+                        "four fifths of the exhaust through this vent, an "
+                        "illustrative split."
+                    ),
+                    novice=(
+                        "The large opening at the back of the case. "
+                        "Almost every other tower computer has a fan here "
+                        "that pulls hot air out. This one has a metal "
+                        "grille and no fan behind it. The air leaves "
+                        "anyway. Seven fans are pushing air into a sealed "
+                        "box, so the pressure inside is a little higher "
+                        "than in the room, and air flows out through any "
+                        "opening it is given. A reviewer at Gizmodo "
+                        "fitted a 120 mm fan here to see what would "
+                        "change, and found no major difference in "
+                        "benchmarks or in game sessions. The twin sends "
+                        "four fifths of the outgoing air through this "
+                        "vent. That share is the twin's example, not a "
+                        "measurement."
+                    ),
+                    expert=(
+                        "Main rear opening: a grille and no fan. Exhaust "
+                        "is driven by case pressure. Gizmodo's added 120 "
+                        "mm fan made no major difference. The twin routes "
+                        "four fifths of the exhaust here (illustrative)."
+                    ),
+                )
             ),
         ),
         TowerRegion(
             id="slot-vent", kind="vent", label="Slot vents",
             x=94, y=33, w=4, h=10,
             description=(
-                "The perforated covers beside the graphics card's bracket "
-                "at the back. They are passive openings like the main "
-                "vent, and the nearest way out for air the card has "
-                "heated. Dell says only that heated air is expelled out of "
-                "the back; treating these as a second exit carrying a "
-                "fifth of the flow is the twin's reading."
+                L(
+                    standard=(
+                        "The perforated covers beside the graphics card's bracket "
+                        "at the back. They are passive openings like the main "
+                        "vent, and the nearest way out for air the card has "
+                        "heated. Dell says only that heated air is expelled out of "
+                        "the back; treating these as a second exit carrying a "
+                        "fifth of the flow is the twin's reading."
+                    ),
+                    novice=(
+                        "The covers with small holes in them, next to "
+                        "where the graphics card is screwed to the back "
+                        "of the case. Like the main vent they have no "
+                        "fan. They are simply openings, and they are the "
+                        "closest way out for the air the graphics card "
+                        "has just heated. Dell says only that hot air is "
+                        "pushed out of the back. Counting these covers as "
+                        "a second exit that carries one fifth of the air "
+                        "is the twin's own reading."
+                    ),
+                    expert=(
+                        "Perforated slot covers beside the card's "
+                        "bracket: passive, and the nearest exit for the "
+                        "card's exhaust. A fifth of the flow here is the "
+                        "twin's reading; Dell says only that air leaves "
+                        "at the rear."
+                    ),
+                )
             ),
         ),
     ],

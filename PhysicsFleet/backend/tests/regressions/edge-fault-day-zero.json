@@ -1,0 +1,37 @@
+{
+  "property": "availability-floor",
+  "reason": "one fault at a one-site single-node edge fleet on day 0 charges 1,440 outage minutes (plus 120 for the capacity outage) against a 1,440-minute day: availability_pct is -8.3333 at t_d=0 (engine.py, edge_truck_outage_minutes charged in full on the day the fault lands)",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "nativeedge",
+      "sites": 1,
+      "nodesPerSite": 1,
+      "opsMode": "manual",
+      "ftt": 1,
+      "stacks": 1,
+      "catalog": false,
+      "committedVms": 10,
+      "bufferPct": 0,
+      "demandCurve": "steady",
+      "siteClass": "factory",
+      "twoNodeHa": false,
+      "wanReliable": false,
+      "testGate": false
+    },
+    "workload": {
+      "vmsPerSite": 1,
+      "growthPctMonth": 0,
+      "vmSizeCapacity": 1
+    },
+    "durationD": 10,
+    "events": [
+      {
+        "atD": 0,
+        "action": "node-fault",
+        "value": null
+      }
+    ]
+  }
+}

@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -186,6 +188,90 @@ def build_tour(anatomy: SiteAnatomy) -> Tour:
             layer_reveal=_PLUMBING,
             trace_cursor=2,
             duration_ms=28_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The next step copies the backups from the everyday site into "
+                        "the vault, across the gap between them. Something has to open "
+                        "the connection for that copy. Which side do you think opens "
+                        "it?"
+                    ),
+                    standard=(
+                        "The next beat replicates the backups across the air gap into "
+                        "the vault. Which side opens that connection?"
+                    ),
+                    expert=(
+                        "Replication across the air gap: which side initiates?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The everyday site opens it. When the nightly backup finishes, "
+                            "the backup system there sends the new data across to the vault"
+                        ),
+                        standard=(
+                            "Production: the backup software pushes each night's copy to "
+                            "the vault when the backup completes"
+                        ),
+                        expert=(
+                            "Production pushes after each backup"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "The vault opens it, on the vault's own timetable. It reaches "
+                            "out, pulls the new data in, and closes the connection again"
+                        ),
+                        standard=(
+                            "The vault: it opens the gap on its own schedule and pulls the "
+                            "copy in"
+                        ),
+                        expert=(
+                            "Vault-initiated pull, vault schedule"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Neither side has to. The connection is always on, and the "
+                            "vault protects itself by locking each copy as it arrives"
+                        ),
+                        standard=(
+                            "Neither: the link is always up and the vault relies on locking "
+                            "each copy as it lands"
+                        ),
+                        expert=(
+                            "Always-on link; lock on arrival"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The vault opens the gap, on its own timetable and never on the "
+                        "everyday site's. The vault pulls the data in: the connection "
+                        "is started and controlled from inside the Cyber Recovery "
+                        "vault. So no password stored on the everyday side can open it, "
+                        "even if an attacker has stolen every one. Only the new, "
+                        "never-seen pieces of data cross, so the opening lasts minutes, "
+                        "not days. For the rest of its life the gap is closed."
+                    ),
+                    standard=(
+                        "On the vault's schedule, never production's, the operational "
+                        "air gap opens and Data Domain replication syncs the vault. The "
+                        "vault pulls: the connection is initiated and controlled from "
+                        "inside the Cyber Recovery vault, so no credential stored in "
+                        "production can open it. Only deduplicated unique segments "
+                        "cross, so the window lasts minutes, not days."
+                    ),
+                    expert=(
+                        "Vault-scheduled, vault-initiated pull; no production "
+                        "credential opens it. Uniques only, so a window of minutes; "
+                        "closed otherwise."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -28,6 +28,8 @@ model, so ``PlatformAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     Tour,
     TourResponse,
     TourSource,
@@ -158,6 +160,97 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
         ),
         TourStep(
             id="one-question",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The reading computer now holds its map of where the pieces "
+                        "of the file are. Suppose the metadata server, the part that "
+                        "handed over that map, were switched off and on again in the "
+                        "middle of the big read. What do you think would happen to "
+                        "the read?"
+                    ),
+                    standard=(
+                        "The client holds its layout and the bulk read is about to "
+                        "start. If the metadata server were restarted in the middle "
+                        "of that read, what would happen to the transfer?"
+                    ),
+                    expert=(
+                        "MDS restart mid-read, layout already held: effect on the "
+                        "transfer?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "The read would stop and wait, because every piece of data "
+                            "passes through the metadata server on its way out"
+                        ),
+                        standard=(
+                            "It stalls until the metadata server returns, because the "
+                            "stripes are relayed through it"
+                        ),
+                        expert=(
+                            "Stalls; stripes relay via MDS"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Nothing would happen to it. The reading computer is fetching "
+                            "straight from the data servers, and the metadata server is "
+                            "no longer involved"
+                        ),
+                        standard=(
+                            "It carries on uninterrupted: the client is reading straight "
+                            "from the data servers and the metadata server is out of the "
+                            "path"
+                        ),
+                        expert=(
+                            "Continues; MDS is off the data path"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "The read would have to begin again from the start, because "
+                            "the map is cancelled whenever the metadata server restarts"
+                        ),
+                        standard=(
+                            "It starts over, because the layout is revoked when the "
+                            "metadata server restarts"
+                        ),
+                        expert=(
+                            "Restarts; layout revoked on MDS restart"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The metadata server answers one question, where the pieces "
+                        "of the file are, and then it steps aside. The reading "
+                        "computer already holds the map. It opens a connection to "
+                        "every data server named in the map and pulls its pieces from "
+                        "all of them at the same time. On the picture the metadata "
+                        "block goes dark while all four data servers light up "
+                        "together. Because it is out of the path, it could be "
+                        "restarted in the middle of the read and the transfer would "
+                        "not be interrupted. The speed is the speeds of the data "
+                        "servers added together, not the limit of one controller."
+                    ),
+                    standard=(
+                        "Holding the layout, the client opens a stream to every data "
+                        "server named in it and reads its stripes in parallel. The "
+                        "metadata block goes dark while all four data servers light "
+                        "at once. The metadata server is out of the path and could be "
+                        "restarted mid-read without stopping the transfer, and "
+                        "throughput is the sum of the servers streaming, not the "
+                        "ceiling of one controller."
+                    ),
+                    expert=(
+                        "The client reads all four data servers in parallel from the "
+                        "held layout. MDS is dark, off the path and restartable "
+                        "mid-read; throughput is the sum of the servers."
+                    ),
+                ),
+            ),
             title="One question, answered once",
             script=L(
                 novice=(

@@ -23,6 +23,8 @@ model, so ``ObjectAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -147,6 +149,86 @@ def build_tour(anatomy: ObjectAnatomy) -> Tour:
             layer_reveal=_RESOLVE,
             trace_cursor=1,
             duration_ms=24_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The object's name looks like a folder path, with slashes "
+                        "splitting it into five parts. The store now has to find "
+                        "where the entry for that name belongs. How many look-ups "
+                        "do you think that takes?"
+                    ),
+                    standard=(
+                        "The key looks like a path with five components. How many "
+                        "lookups does the handling node need to find where its "
+                        "entry belongs?"
+                    ),
+                    expert=(
+                        "Five-component key. Lookups to place its entry?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Five, one for each part of the name, the way folders "
+                            "inside folders are opened in turn"
+                        ),
+                        standard=(
+                            "Five, one per component, as a directory tree would "
+                            "take"
+                        ),
+                        expert=(
+                            "Five, one per component"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It depends on how full the bucket is, so more look-ups "
+                            "as more objects are stored"
+                        ),
+                        standard=(
+                            "It depends on how many objects the bucket already "
+                            "holds"
+                        ),
+                        expert=(
+                            "Grows with object count"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "One. The whole name is treated as a single piece of "
+                            "text and hashed once, slashes and all"
+                        ),
+                        standard=(
+                            "One: the whole key is hashed once, slashes included"
+                        ),
+                        expert=(
+                            "One; whole key hashed once"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The name looks like a path and is not one. The server that "
+                        "takes the request treats the whole name as one piece of "
+                        "text. It is hashed once, and the result picks the part of "
+                        "the list of names that the entry belongs in. That is one "
+                        "look-up. A tree of folders would need five for the same "
+                        "name, one for each part. The slashes group nothing: the "
+                        "very next name lands in a different part of the list."
+                    ),
+                    standard=(
+                        "The key is not a path. The whole string is hashed once and "
+                        "the hash names a partition of the object table: one "
+                        "lookup, where a directory tree would take five for the "
+                        "same name. The neighbouring frame lands in a different "
+                        "partition, so the slashes group nothing."
+                    ),
+                    expert=(
+                        "Whole string hashed once to a partition: one lookup "
+                        "against a tree's five. Slashes group nothing."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

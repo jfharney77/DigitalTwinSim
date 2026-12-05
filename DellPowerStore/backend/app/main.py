@@ -7,6 +7,7 @@ from __future__ import annotations
 from fastapi import HTTPException
 
 from twinkit.api import Level, make_app
+from twinkit.ask import mount_ask
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
@@ -29,6 +30,18 @@ from .viz import VIZ
 app = make_app(
     title="PowerStore Inside",
     frontend_port=5175,
+)
+
+# Ask the twin a question (future_enhancements/31): off unless
+# ANTHROPIC_API_KEY is set. The engine is untouched; twinkit.ask does the work.
+mount_ask(
+    app,
+    twin="DellPowerStore",
+    content=lambda level: {
+        "trace": leveled_all(simulate(), level),
+        "anatomy": leveled(ANATOMY, level),
+        "catalog": leveled_all(CATALOG, level),
+    },
 )
 
 

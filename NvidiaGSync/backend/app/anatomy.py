@@ -19,6 +19,8 @@ G-SYNC Pulsar strobes lies directly under it at the same width.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import ChainAnatomy, ChainRegion, SourceLink, Stat
 
@@ -144,199 +146,479 @@ ANATOMY = ChainAnatomy(
         ChainRegion(
             id="game", kind="render", label="Game · GPU render",
             x=4, y=20, w=12, h=24,
-            description=(
-                "The game and the graphics processor (GPU) that renders "
-                "it. Each frame takes as long as its contents demand: an "
-                "explosion, a new area loading or a busy scene takes "
-                "longer than an empty corridor. So frames finish at "
-                "uneven moments that have nothing to do with any display "
-                "clock. In the trace this is a fixed list of 68 render "
-                "times, the same list for all three presentations. The "
-                "times are illustrative. The DellAlienwareArea51 twin in "
-                "this repository is the kind of desktop that sits here; "
-                "it models the tower's airflow, not its frame times."
+            description=L(
+                standard=(
+                    "The game and the graphics processor (GPU) that renders "
+                    "it. Each frame takes as long as its contents demand: an "
+                    "explosion, a new area loading or a busy scene takes "
+                    "longer than an empty corridor. So frames finish at "
+                    "uneven moments that have nothing to do with any display "
+                    "clock. In the trace this is a fixed list of 68 render "
+                    "times, the same list for all three presentations. The "
+                    "times are illustrative. The DellAlienwareArea51 twin in "
+                    "this repository is the kind of desktop that sits here; "
+                    "it models the tower's airflow, not its frame times."
+                ),
+                novice=(
+                    "The game, and the graphics processor, or GPU, that draws its "
+                    "pictures. Each picture is called a frame. A frame takes as "
+                    "long to draw as what is in it demands. An explosion, a new "
+                    "area loading or a crowded scene takes longer than an empty "
+                    "corridor. So frames are finished at uneven moments, and "
+                    "those moments have nothing to do with the steady beat of any "
+                    "screen. In the trace this is a fixed list of 68 drawing "
+                    "times, and the same list is used for all three ways of "
+                    "showing them. The times are examples. The "
+                    "DellAlienwareArea51 twin in this repository is the kind of "
+                    "desktop computer that would sit here. It models how air "
+                    "moves through the case, not how long frames take."
+                ),
+                expert=(
+                    "Game and GPU. Render time follows scene content, so frames "
+                    "finish at uneven moments unrelated to any display clock. In "
+                    "the trace: one fixed list of 68 illustrative render times "
+                    "across all three presentations. DellAlienwareArea51 is the "
+                    "kind of desktop that sits here."
+                ),
             ),
         ),
         ChainRegion(
             id="framebuffer", kind="buffer", label="Frame buffers",
             x=18, y=20, w=10, h=24,
-            description=(
-                "Two buffers in the GPU's memory. The front buffer is the "
-                "frame being sent to the display; the back buffer is the "
-                "one being drawn. When a frame is finished the two are "
-                "swapped, which is called a flip. Everything in this twin "
-                "is about when the flip is allowed to happen. Flip "
-                "mid-scan and the display shows part of each frame: a "
-                "tear. Hold the flip for the next scan and the finished "
-                "frame waits, and the GPU, with nowhere to draw, waits "
-                "too."
+            description=L(
+                standard=(
+                    "Two buffers in the GPU's memory. The front buffer is the "
+                    "frame being sent to the display; the back buffer is the "
+                    "one being drawn. When a frame is finished the two are "
+                    "swapped, which is called a flip. Everything in this twin "
+                    "is about when the flip is allowed to happen. Flip "
+                    "mid-scan and the display shows part of each frame: a "
+                    "tear. Hold the flip for the next scan and the finished "
+                    "frame waits, and the GPU, with nowhere to draw, waits "
+                    "too."
+                ),
+                novice=(
+                    "Two areas in the graphics processor's memory, each holding "
+                    "one picture. The front one holds the picture being sent to "
+                    "the screen. The back one holds the picture being drawn. When "
+                    "a picture is finished the two swap roles, and that swap is "
+                    "called a flip. Everything in this twin comes down to when "
+                    "the flip is allowed to happen. If it happens while the "
+                    "screen is partway through drawing, the screen shows part of "
+                    "each picture, with a visible break called a tear. If the "
+                    "flip is held back until the next redraw, the finished "
+                    "picture waits. The graphics processor has nowhere to draw "
+                    "the next one, so it waits too."
+                ),
+                expert=(
+                    "Front buffer (being sent) and back buffer (being drawn); the "
+                    "swap is a flip. The twin is about when the flip may happen: "
+                    "mid-scan it tears, held for the next scan the frame waits "
+                    "and the GPU with it."
+                ),
             ),
         ),
         ChainRegion(
             id="output", kind="timing", label="Display output · starts the scan",
             x=30, y=20, w=10, h=24,
-            description=(
-                "The GPU's display output, and the only region on the map "
-                "that starts a scan-out. A video signal is a stream of "
-                "lines followed by an idle gap called vertical blanking. "
-                "On a fixed refresh the gap has a fixed length, so scans "
-                "start on a fixed beat. With variable refresh the output "
-                "stretches the gap until the next frame is ready and "
-                "then begins sending it, and the display starts its scan "
-                "when the lines arrive. That is why this region is on "
-                "the GPU's side of the cable: the display waits for the "
-                "GPU. The gap may not be shorter than the panel's "
-                "fastest scan allows or longer than its slowest. The "
-                "blanking mechanism is described from general knowledge: "
-                "VESA's public page says the display matches the GPU's "
-                "rendering rate frame by frame, HDMI's says the source "
-                "waits until the next frame is ready to send it, and "
-                "neither describes the signalling."
+            description=L(
+                standard=(
+                    "The GPU's display output, and the only region on the map "
+                    "that starts a scan-out. A video signal is a stream of "
+                    "lines followed by an idle gap called vertical blanking. "
+                    "On a fixed refresh the gap has a fixed length, so scans "
+                    "start on a fixed beat. With variable refresh the output "
+                    "stretches the gap until the next frame is ready and "
+                    "then begins sending it, and the display starts its scan "
+                    "when the lines arrive. That is why this region is on "
+                    "the GPU's side of the cable: the display waits for the "
+                    "GPU. The gap may not be shorter than the panel's "
+                    "fastest scan allows or longer than its slowest. The "
+                    "blanking mechanism is described from general knowledge: "
+                    "VESA's public page says the display matches the GPU's "
+                    "rendering rate frame by frame, HDMI's says the source "
+                    "waits until the next frame is ready to send it, and "
+                    "neither describes the signalling."
+                ),
+                novice=(
+                    "The socket where the picture leaves the graphics processor. "
+                    "It is the only block on the map that starts a redraw of the "
+                    "screen. A video signal is a stream of lines, one picture's "
+                    "worth, followed by an idle gap called vertical blanking. On "
+                    "a fixed-rate screen the gap is always the same length, so "
+                    "redraws start on a steady beat. With variable refresh, the "
+                    "output makes the gap longer until the next picture is ready, "
+                    "and then begins sending it. The screen starts drawing when "
+                    "the lines arrive. That is why this block is on the "
+                    "computer's side of the cable: the screen waits for the "
+                    "graphics processor. The gap has limits. It cannot be shorter "
+                    "than the panel's fastest redraw allows, or longer than its "
+                    "slowest. This account of the gap comes from general "
+                    "knowledge. The public page of VESA, the standards body, says "
+                    "only that the display matches the GPU's rendering rate frame "
+                    "by frame. The HDMI body's page says the source waits until "
+                    "the next frame is ready to send it. Neither describes the "
+                    "signalling."
+                ),
+                expert=(
+                    "The GPU output: the only region that starts a scan-out. "
+                    "Under VRR it stretches vertical blanking until the next "
+                    "frame is ready, then sends; the display scans as lines "
+                    "arrive. Hence the GPU's side of the cable. The gap is "
+                    "bounded by the panel's fastest and slowest scan. Blanking "
+                    "mechanism from general knowledge: VESA's and HDMI's public "
+                    "pages describe the behaviour, not the signalling."
+                ),
             ),
         ),
         ChainRegion(
             id="policy", kind="policy", label="Driver settings",
             x=18, y=6, w=22, h=10,
-            description=(
-                "The choices made in NVIDIA's driver, drawn above the "
-                "buffers and output they govern. G-SYNC on or off. What "
-                "to do when frames come faster than the panel's maximum: "
-                "V-SYNC on, so each frame waits for the scan to finish, "
-                "or V-SYNC off, so it is shown at once and tears. And a "
-                "frame-rate cap, which keeps a game just under the "
-                "maximum so the question does not arise. The trace "
-                "lights this region on the two steps outside the panel's "
-                "range, where a setting decides the outcome. The V-SYNC "
-                "choice above the range dates from NVIDIA's driver "
-                "353.06 of 31 May 2015: with 'Vertical sync' set to Off, "
-                "G-SYNC is disabled once the frame rate exceeds the "
-                "monitor's maximum, which NVIDIA said would 'reintroduce "
-                "tearing' and improve input latency 'ever so slightly'. "
-                "NVIDIA's latency guide adds that V-SYNC on together "
-                "with Reflex or Ultra Low Latency Mode caps the frame "
-                "rate below the refresh rate automatically."
+            description=L(
+                standard=(
+                    "The choices made in NVIDIA's driver, drawn above the "
+                    "buffers and output they govern. G-SYNC on or off. What "
+                    "to do when frames come faster than the panel's maximum: "
+                    "V-SYNC on, so each frame waits for the scan to finish, "
+                    "or V-SYNC off, so it is shown at once and tears. And a "
+                    "frame-rate cap, which keeps a game just under the "
+                    "maximum so the question does not arise. The trace "
+                    "lights this region on the two steps outside the panel's "
+                    "range, where a setting decides the outcome. The V-SYNC "
+                    "choice above the range dates from NVIDIA's driver "
+                    "353.06 of 31 May 2015: with 'Vertical sync' set to Off, "
+                    "G-SYNC is disabled once the frame rate exceeds the "
+                    "monitor's maximum, which NVIDIA said would 'reintroduce "
+                    "tearing' and improve input latency 'ever so slightly'. "
+                    "NVIDIA's latency guide adds that V-SYNC on together "
+                    "with Reflex or Ultra Low Latency Mode caps the frame "
+                    "rate below the refresh rate automatically."
+                ),
+                novice=(
+                    "The settings chosen in NVIDIA's driver software, drawn above "
+                    "the parts they control. There are three. G-SYNC can be on or "
+                    "off. When pictures come faster than the screen's top rate, "
+                    "V-SYNC can be on, so each picture waits for the redraw to "
+                    "finish, or off, so each is shown at once and tears. And a "
+                    "limit can be set that keeps the game just under the top "
+                    "rate, so the question never comes up. The trace lights this "
+                    "block on the two steps that go outside the panel's range, "
+                    "where a setting decides what happens. The V-SYNC choice "
+                    "above the range dates from NVIDIA's driver version 353.06 of "
+                    "31 May 2015. With 'Vertical sync' set to Off, G-SYNC stops "
+                    "working once the game runs faster than the monitor's top "
+                    "rate. NVIDIA said this would 'reintroduce tearing' and "
+                    "improve input latency 'ever so slightly'. NVIDIA's guide to "
+                    "reducing delay adds that V-SYNC on, together with Reflex or "
+                    "Ultra Low Latency Mode, limits the frame rate to below the "
+                    "refresh rate automatically."
+                ),
+                expert=(
+                    "Driver policy: G-SYNC on or off; above the maximum, V-SYNC "
+                    "on (wait) or off (tear); and a frame cap that avoids the "
+                    "question. Lit on the two out-of-range steps. The above-range "
+                    "V-SYNC choice dates from driver 353.06 (31 May 2015): off "
+                    "disables G-SYNC above the maximum, to 'reintroduce tearing' "
+                    "and improve input latency 'ever so slightly'. V-SYNC on with "
+                    "Reflex or ULLM caps below refresh automatically."
+                ),
             ),
         ),
         ChainRegion(
             id="cable", kind="link", label="DisplayPort · HDMI",
             x=42, y=28, w=10, h=8,
-            description=(
-                "The cable. It carries pixels one line at a time, and "
-                "the blanking gap between frames, in one direction. "
-                "Variable refresh is carried by DisplayPort Adaptive-Sync "
-                "(added to DisplayPort 1.2a in May 2014, VESA) and by "
-                "HDMI's variable refresh rate feature; both work by "
-                "letting the source vary the gap, which is general "
-                "knowledge and not stated on either body's public page. "
-                "On the ASUS Pulsar monitor TFTCentral found 360 Hz over "
-                "DisplayPort and 120 Hz at most over HDMI. The cable is "
-                "the boundary on this map: everything left of it is the "
-                "computer, everything right of it is the monitor."
+            description=L(
+                standard=(
+                    "The cable. It carries pixels one line at a time, and "
+                    "the blanking gap between frames, in one direction. "
+                    "Variable refresh is carried by DisplayPort Adaptive-Sync "
+                    "(added to DisplayPort 1.2a in May 2014, VESA) and by "
+                    "HDMI's variable refresh rate feature; both work by "
+                    "letting the source vary the gap, which is general "
+                    "knowledge and not stated on either body's public page. "
+                    "On the ASUS Pulsar monitor TFTCentral found 360 Hz over "
+                    "DisplayPort and 120 Hz at most over HDMI. The cable is "
+                    "the boundary on this map: everything left of it is the "
+                    "computer, everything right of it is the monitor."
+                ),
+                novice=(
+                    "The cable. It carries the picture one line at a time, and "
+                    "the idle gap between pictures, in one direction only. Two "
+                    "standards carry variable refresh. One is DisplayPort "
+                    "Adaptive-Sync, added to DisplayPort version 1.2a in May 2014 "
+                    "according to VESA. The other is the variable refresh rate "
+                    "feature of HDMI. Both work by letting the sending end change "
+                    "the length of the gap. That is general knowledge, and "
+                    "neither body's public page states it. On the ASUS Pulsar "
+                    "monitor, TFTCentral found 360 redraws a second over "
+                    "DisplayPort and at most 120 over HDMI. On this map the cable "
+                    "is the dividing line. Everything to its left is the computer "
+                    "and everything to its right is the monitor."
+                ),
+                expert=(
+                    "The cable: lines and blanking, one direction. VRR is carried "
+                    "by DisplayPort Adaptive-Sync (DP 1.2a, May 2014, VESA) and "
+                    "HDMI VRR, both by a source-varied gap (general knowledge, "
+                    "not on either body's public page). TFTCentral on the ASUS "
+                    "Pulsar: 360 Hz over DisplayPort, 120 Hz at most over HDMI. "
+                    "The map's boundary between computer and monitor."
+                ),
             ),
         ),
         ChainRegion(
             id="module-2013", kind="history", label="G-SYNC module · 2013",
             x=54, y=6, w=10, h=10,
-            description=(
-                "History, drawn dashed. When G-SYNC launched in 2013 a "
-                "monitor needed a dedicated NVIDIA circuit board in "
-                "place of its ordinary scaler. NVIDIA described monitors "
-                "with its processor as covering 1 Hz to the panel's "
-                "maximum, with variable overdrive, after more than 300 "
-                "tests. In 2015 PC Perspective measured what that meant "
-                "at low frame rates: the module, with a frame buffer of "
-                "its own, re-scanned the panel itself when frames came "
-                "slower than the panel's minimum. On those monitors a "
-                "repeat scan was started on the monitor's side of the "
-                "cable. The module was expensive, as TFTCentral notes, "
-                "and in August 2024 NVIDIA and MediaTek announced that "
-                "its functions would be built into MediaTek's scaler "
-                "chips, which 'eliminates the need for a separate G-SYNC "
-                "module'. No trace step lights this region. Monitors "
-                "with the module still exist and still work."
+            description=L(
+                standard=(
+                    "History, drawn dashed. When G-SYNC launched in 2013 a "
+                    "monitor needed a dedicated NVIDIA circuit board in "
+                    "place of its ordinary scaler. NVIDIA described monitors "
+                    "with its processor as covering 1 Hz to the panel's "
+                    "maximum, with variable overdrive, after more than 300 "
+                    "tests. In 2015 PC Perspective measured what that meant "
+                    "at low frame rates: the module, with a frame buffer of "
+                    "its own, re-scanned the panel itself when frames came "
+                    "slower than the panel's minimum. On those monitors a "
+                    "repeat scan was started on the monitor's side of the "
+                    "cable. The module was expensive, as TFTCentral notes, "
+                    "and in August 2024 NVIDIA and MediaTek announced that "
+                    "its functions would be built into MediaTek's scaler "
+                    "chips, which 'eliminates the need for a separate G-SYNC "
+                    "module'. No trace step lights this region. Monitors "
+                    "with the module still exist and still work."
+                ),
+                novice=(
+                    "This block is history, and is drawn with a dashed outline. "
+                    "When G-SYNC first appeared in 2013, a monitor needed a "
+                    "special NVIDIA circuit board in place of its ordinary scaler "
+                    "chip. NVIDIA described monitors with its processor as able "
+                    "to redraw at any rate from once a second up to the panel's "
+                    "fastest, with variable overdrive, after more than 300 tests. "
+                    "In 2015 the website PC Perspective measured what that meant "
+                    "when a game ran slowly. The board kept its own stored copy "
+                    "of the picture. When new pictures came more slowly than the "
+                    "panel could be left waiting, the board redrew the panel by "
+                    "itself. So on those monitors, a repeat redraw was started on "
+                    "the monitor's side of the cable. The board was expensive, as "
+                    "TFTCentral notes. In August 2024 NVIDIA and MediaTek "
+                    "announced that its functions would be built into MediaTek's "
+                    "scaler chips, which 'eliminates the need for a separate "
+                    "G-SYNC module'. No step of the trace lights this block. "
+                    "Monitors with the board still exist and still work."
+                ),
+                expert=(
+                    "History, dashed. The 2013 module replaced the scaler; NVIDIA "
+                    "described 1 Hz to maximum with variable overdrive after 300+ "
+                    "tests. PC Perspective (2015): with its own frame buffer, the "
+                    "module re-scanned the panel below the minimum, so repeats "
+                    "started on the monitor's side. Expensive (TFTCentral); in "
+                    "August 2024 its functions moved into MediaTek scalers, which "
+                    "'eliminates the need for a separate G-SYNC module'. Never "
+                    "lit. Module monitors still work."
+                ),
             ),
         ),
         ChainRegion(
             id="scaler", kind="scaler", label="Scaler · G-SYNC logic",
             x=54, y=20, w=10, h=24,
-            description=(
-                "The monitor's scaler: the chip that receives the video "
-                "signal and prepares it for the panel. In the monitors "
-                "that went on sale in January 2026 it is a MediaTek "
-                "scaler with NVIDIA's G-SYNC logic inside it. That logic "
-                "includes variable overdrive, which adjusts how hard "
-                "each pixel is driven as the frame time changes, and the "
-                "timing for G-SYNC Pulsar. In a G-SYNC Compatible "
-                "monitor the scaler is an ordinary one that supports "
-                "Adaptive-Sync and has passed NVIDIA's validation. "
-                "Inside the panel's range the scaler does not decide "
-                "when a frame starts; it follows the signal. At low "
-                "frame rates that is less certain. TFTCentral reports "
-                "that these monitors offer the driver a 1 to 360 Hz "
-                "range since firmware 1.1.4 and that the driver no "
-                "longer repeats frames for them; whether the scaler "
-                "then re-scans the panel by itself, as the 2013 module "
-                "was measured doing, is not published."
+            description=L(
+                standard=(
+                    "The monitor's scaler: "
+                    + term(
+                        "scaler",
+                        "the chip that receives the video signal and prepares it "
+                        "for the panel"
+                    )
+                    + (
+                        ". In the monitors that went on sale in January 2026 it is "
+                        "a MediaTek scaler with NVIDIA's G-SYNC logic inside it. "
+                        "That logic includes variable overdrive, which "
+                        + term(
+                            "variable overdrive",
+                            "adjusts how hard each pixel is driven as the frame "
+                            "time changes"
+                        )
+                        + ", and the timing for G-SYNC Pulsar. In a G-SYNC "
+                        "Compatible monitor the scaler is an ordinary one that "
+                        "supports Adaptive-Sync and has passed NVIDIA's "
+                        "validation. Inside the panel's range the scaler does not "
+                        "decide when a frame starts; it follows the signal. At low "
+                        "frame rates that is less certain. TFTCentral reports that "
+                        "these monitors offer the driver a 1 to 360 Hz range since "
+                        "firmware 1.1.4 and that the driver no longer repeats "
+                        "frames for them; whether the scaler then re-scans the "
+                        "panel by itself, as the 2013 module was measured doing, "
+                        "is not published."
+                    )
+                ),
+                novice=(
+                    "The monitor's scaler, the chip that receives the picture "
+                    "signal and gets it ready for the panel. In the monitors that "
+                    "went on sale in January 2026 it is made by MediaTek and has "
+                    "NVIDIA's G-SYNC logic inside it. That logic includes "
+                    "variable overdrive, which changes how hard each pixel is "
+                    "pushed as the time between pictures changes, and the timing "
+                    "for G-SYNC Pulsar. In a G-SYNC Compatible monitor the scaler "
+                    "is an ordinary one that supports the Adaptive-Sync standard "
+                    "and has passed NVIDIA's tests. Within the panel's range, the "
+                    "scaler does not decide when a picture starts. It follows the "
+                    "signal. When a game runs slowly, that is less certain. "
+                    "TFTCentral reports that since update 1.1.4 these monitors "
+                    "tell the driver they can redraw at any rate from 1 to 360 "
+                    "times a second, and that the driver no longer repeats "
+                    "pictures for them. Whether the scaler then redraws the panel "
+                    "by itself, as the 2013 board was measured doing, has not "
+                    "been published."
+                ),
+                expert=(
+                    "The scaler. On the January 2026 monitors, a MediaTek part "
+                    "with G-SYNC logic inside: variable overdrive and Pulsar "
+                    "timing. On G-SYNC Compatible monitors, an ordinary "
+                    "Adaptive-Sync scaler that passed validation. In range it "
+                    "follows the signal. At low rates this is less certain: since "
+                    "firmware 1.1.4 the monitors offer 1 to 360 Hz and the driver "
+                    "no longer repeats frames (TFTCentral); whether the scaler "
+                    "re-scans by itself is unpublished."
+                ),
             ),
         ),
         ChainRegion(
             id="tcon", kind="tcon", label="Timing controller",
             x=66, y=20, w=8, h=24,
-            description=(
-                "The timing controller and the drivers along the panel's "
-                "edge. It writes each frame into the panel line by line, "
-                "top to bottom. A full pass is one scan, and it takes a "
-                "fixed time whatever the frame rate: 2.78 ms at 360 Hz. "
-                "That fixed time is the ceiling of the range. A frame "
-                "that arrives before the pass has finished cannot be "
-                "started; it waits, or it replaces the rest of the pass "
-                "and tears."
+            description=L(
+                standard=(
+                    "The timing controller and the drivers along the panel's "
+                    "edge. It writes each frame into the panel line by line, "
+                    "top to bottom. A full pass is one scan, and it takes a "
+                    "fixed time whatever the frame rate: 2.78 ms at 360 Hz. "
+                    "That fixed time is the ceiling of the range. A frame "
+                    "that arrives before the pass has finished cannot be "
+                    "started; it waits, or it replaces the rest of the pass "
+                    "and tears."
+                ),
+                novice=(
+                    "The timing controller, together with the driver circuits "
+                    "along the edge of the panel. It writes each picture into the "
+                    "panel one line at a time, from top to bottom. One complete "
+                    "pass is called a scan. A scan takes the same time whatever "
+                    "rate the game is running at: 2.78 ms on a 360 Hz panel. That "
+                    "fixed time sets the top of the range. A picture that arrives "
+                    "before the pass has finished cannot be started. Either it "
+                    "waits, or it takes over for the rest of the pass and the "
+                    "screen tears."
+                ),
+                expert=(
+                    "Timing controller and edge drivers: write each frame line by "
+                    "line, top to bottom. One scan takes a fixed 2.78 ms at 360 "
+                    "Hz, which is the range's ceiling. A frame arriving mid-pass "
+                    "waits or tears."
+                ),
             ),
         ),
         ChainRegion(
             id="panel", kind="panel", label="LCD panel",
             x=76, y=6, w=20, h=44,
-            description=(
-                "The liquid-crystal panel. The monitors NVIDIA launched "
-                "G-SYNC Pulsar on are 27-inch, 2560 x 1440 IPS panels "
-                "with a 360 Hz maximum. Between scans each pixel holds "
-                "its value, but not indefinitely: left too long the "
-                "picture drifts and flickers, so the panel has a minimum "
-                "refresh rate as well as a maximum. The twin uses 48 Hz "
-                "as an illustrative floor. It is not these monitors' "
-                "figure: TFTCentral's review of the ASUS model gives a "
-                "variable refresh range of 1 to 360 Hz since firmware "
-                "1.1.4 (75 to 360 Hz on the launch firmware), which is "
-                "what the monitor accepts, and no source gives how long "
-                "the panel itself is left between scans. Those two rates "
-                "are the range inside which "
-                "the display can wait for the GPU. Two other display twins "
-                "in this repository look at different questions: "
-                "DellAlienwareOLED39 at a panel whose pixels make their "
-                "own light, and DellUltraSharp52 at one panel shared by "
-                "four computers."
+            description=L(
+                standard=(
+                    "The liquid-crystal panel. The monitors NVIDIA launched "
+                    "G-SYNC Pulsar on are 27-inch, 2560 x 1440 IPS panels "
+                    "with a 360 Hz maximum. Between scans each pixel holds "
+                    "its value, but not indefinitely: left too long the "
+                    "picture drifts and flickers, so the panel has a minimum "
+                    "refresh rate as well as a maximum. The twin uses 48 Hz "
+                    "as an illustrative floor. It is not these monitors' "
+                    "figure: TFTCentral's review of the ASUS model gives a "
+                    "variable refresh range of 1 to 360 Hz since firmware "
+                    "1.1.4 (75 to 360 Hz on the launch firmware), which is "
+                    "what the monitor accepts, and no source gives how long "
+                    "the panel itself is left between scans. Those two rates "
+                    "are the range inside which "
+                    "the display can wait for the GPU. Two other display twins "
+                    "in this repository look at different questions: "
+                    "DellAlienwareOLED39 at a panel whose pixels make their "
+                    "own light, and DellUltraSharp52 at one panel shared by "
+                    "four computers."
+                ),
+                novice=(
+                    "The liquid-crystal panel, the screen itself. The monitors "
+                    "NVIDIA launched G-SYNC Pulsar on have 27-inch panels of the "
+                    "IPS type, 2560 by 1440 pixels, that can redraw up to 360 "
+                    "times a second. Between redraws each pixel holds its shade, "
+                    "but not for ever. Left too long, the picture drifts and "
+                    "flickers. So a panel has a slowest rate as well as a "
+                    "fastest. The twin uses 48 redraws a second as an example of "
+                    "the slowest. That is not the figure for these monitors. "
+                    "TFTCentral's review of the ASUS model gives a range of 1 to "
+                    "360 since update 1.1.4, and 75 to 360 with the software it "
+                    "launched with. That range is what the monitor will accept "
+                    "from the computer. No source says how long the panel itself "
+                    "is left between redraws. The slowest and fastest rates mark "
+                    "out the range within which the screen can wait for the "
+                    "graphics processor. Two other display twins in this "
+                    "repository look at different questions. DellAlienwareOLED39 "
+                    "covers a panel whose pixels make their own light, and "
+                    "DellUltraSharp52 covers one panel shared by four computers."
+                ),
+                expert=(
+                    "The LCD panel: 27-inch 2560 x 1440 IPS, 360 Hz maximum on "
+                    "the Pulsar launch monitors. Pixels hold between scans but "
+                    "drift if left, so there is a minimum too. The twin's 48 Hz "
+                    "floor is illustrative and not these monitors' figure: "
+                    "TFTCentral gives 1 to 360 Hz since firmware 1.1.4 (75 to 360 "
+                    "at launch) as the accepted range, and the panel's own hold "
+                    "time is unpublished. See DellAlienwareOLED39 and "
+                    "DellUltraSharp52 for other display questions."
+                ),
             ),
         ),
         ChainRegion(
             id="backlight", kind="backlight", label="Backlight · Pulsar strobe",
             x=76, y=52, w=20, h=6,
-            description=(
-                "The backlight behind the panel, drawn under it at the "
-                "same width. Normally it is lit all the time. With "
-                "G-SYNC Pulsar it is dark for most of each frame and "
-                "pulses once the frame has been written: NVIDIA "
-                "describes several horizontal sections pulsed one after "
-                "another from top to bottom, each pulse lasting 25% of "
-                "the frame time, and TFTCentral counts ten sections. "
-                "Because the frame time changes every frame, the pulse "
-                "timing and brightness have to change with it. By "
-                "default it works from 90 frames a second to the "
-                "monitor's maximum (NVIDIA); TFTCentral reports a "
-                "setting that lowers the cut-off to 75. The trace lights "
-                "this region only on "
-                "the Pulsar step. PhysicsDisplay models what a backlight "
-                "costs in watts; DellAlienwareOLED39 models a panel that "
-                "has no backlight to strobe."
+            description=L(
+                standard=(
+                    "The backlight behind the panel, drawn under it at the "
+                    "same width. Normally it is lit all the time. With "
+                    "G-SYNC Pulsar it is dark for most of each frame and "
+                    "pulses once the frame has been written: NVIDIA "
+                    "describes several horizontal sections pulsed one after "
+                    "another from top to bottom, each pulse lasting 25% of "
+                    "the frame time, and TFTCentral counts ten sections. "
+                    "Because the frame time changes every frame, the pulse "
+                    "timing and brightness have to change with it. By "
+                    "default it works from 90 frames a second to the "
+                    "monitor's maximum (NVIDIA); TFTCentral reports a "
+                    "setting that lowers the cut-off to 75. The trace lights "
+                    "this region only on "
+                    "the Pulsar step. PhysicsDisplay models what a backlight "
+                    "costs in watts; DellAlienwareOLED39 models a panel that "
+                    "has no backlight to strobe."
+                ),
+                novice=(
+                    "The light behind the panel, drawn beneath it at the same "
+                    "width. Normally it is on all the time. With G-SYNC Pulsar it "
+                    "is dark for most of the time each picture is on screen, and "
+                    "flashes once the picture has been written. NVIDIA describes "
+                    "several horizontal strips that flash one after another from "
+                    "top to bottom, each flash lasting 25% of the time between "
+                    "pictures. TFTCentral counts ten strips. Because the time "
+                    "between pictures changes with every picture, the timing and "
+                    "brightness of the flashes have to change with it. By default "
+                    "it works from 90 pictures a second up to the monitor's top "
+                    "rate, according to NVIDIA. TFTCentral reports a setting that "
+                    "lowers that starting point to 75. The trace lights this "
+                    "block only on the Pulsar step. PhysicsDisplay models what a "
+                    "backlight costs in watts. DellAlienwareOLED39 models a panel "
+                    "with no backlight to flash."
+                ),
+                expert=(
+                    "The backlight. Under Pulsar it is dark for most of each "
+                    "frame and pulses after the write: sections pulsed top to "
+                    "bottom, each for 25% of frame time (NVIDIA), ten sections "
+                    "(TFTCentral), with timing and brightness tracking the "
+                    "varying frame time. Default 90 fps to maximum (NVIDIA); "
+                    "cut-off adjustable to 75 (TFTCentral). Lit only on the "
+                    "Pulsar step. See PhysicsDisplay and DellAlienwareOLED39."
+                ),
             ),
         ),
     ],

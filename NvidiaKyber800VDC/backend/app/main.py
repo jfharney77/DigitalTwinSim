@@ -119,3 +119,109 @@ from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
 @app.get("/api/counterfactual", response_model=CounterfactualResponse)
 def get_counterfactual(level: int = Level) -> CounterfactualResponse:
     return leveled(COUNTERFACTUAL, level)
+
+
+# --- A reader's own scenario, and the graded labs (docs/LAB_PATTERN.md) ------
+# ``GET /api/powerpath`` above is unchanged. ``POST /api/powerpath`` runs the
+# same ledger on the voltage, efficiencies and busbar power in the body.
+# app/labs.py is pure; this is its HTTP edge, and the only place lab prose is
+# resolved to a reading level. Reference solutions are never served.
+from twinkit.labs import Lab, LabResult  # noqa: E402
+from twinkit.viz import LedgerRowSpec, Viz  # noqa: E402
+
+from .engine import (  # noqa: E402
+    scenario_arithmetic,
+    scenario_ledger,
+    scenario_stages,
+    scenario_summary,
+    simulate_scenario,
+)
+from .labs import LABS, LABS_BY_ID, grade_scenario  # noqa: E402
+from .models import Explain, RunResponse, RunState, Scenario  # noqa: E402
+from .presets import EXPLAINS  # noqa: E402
+from .viz import CHARTS, GRID, HERO_COUNTERS, POWER_LEDGER, SILICON  # noqa: E402
+
+
+def run_viz(scenario: Scenario, trace: list[RunState]) -> Viz:
+    """The default trace's drawing declarations, with the ledger's bands
+    recomputed for the reader's path. No timeline note: the default one
+    names the 800 V bus."""
+    stages = scenario_stages(scenario)
+    per_step = [ledger(s.busbar_watts, stages, scenario.bus_volts) for s in trace]
+    cf_step = [ledger(s.busbar_watts, STAGES_54, CF_BUS_VOLTS) for s in trace]
+
+    def losses(table, steps):
+        return [
+            LedgerRowSpec(
+                source=GRID,
+                sink=f"{stage.label} loss",
+                values=[rows[i].loss_watts for rows in steps],
+            )
+            for i, stage in enumerate(table)
+        ]
+
+    power = POWER_LEDGER.model_copy(update={
+        "label": f"{scenario.bus_volts} V DC, your path",
+        "rows": [
+            LedgerRowSpec(source=GRID, sink=SILICON, field="deliveredWatts"),
+            *losses(stages, per_step),
+        ],
+        "counterfactual_rows": [
+            LedgerRowSpec(
+                source=GRID, sink=SILICON,
+                values=[rows[-1].out_watts for rows in cf_step],
+            ),
+            *losses(STAGES_54, cf_step),
+        ],
+    })
+    # The current chart names the default path's voltage; name the reader's.
+    charts = [
+        c.model_copy(update={"labels": [
+            f"busbar current at {scenario.bus_volts} V, your path",
+            "busbar current at 54 V today",
+        ]})
+        if c.fields == ["busbarAmps", "cfBusbarAmps"] else c
+        for c in CHARTS
+    ]
+    return Viz(hero_counters=HERO_COUNTERS, ledgers=[power], charts=charts)
+
+
+def run_response(scenario: Scenario) -> RunResponse:
+    trace = simulate_scenario(scenario)
+    return RunResponse(
+        trace=trace,
+        viz=run_viz(scenario, trace),
+        ledger=scenario_ledger(scenario),
+        cf_ledger=ledger(scenario.busbar_watts, STAGES_54, CF_BUS_VOLTS),
+        arithmetic=scenario_arithmetic(scenario),
+        intro_title=PATH_INTRO_TITLE,
+        intro=PATH_INTRO,
+        inputs=scenario,
+        summary=scenario_summary(scenario),
+    )
+
+
+@app.post("/api/powerpath", response_model=RunResponse)
+def post_powerpath(scenario: Scenario, level: int = Level) -> RunResponse:
+    """The reader's scenario through the engine's ledger."""
+    return leveled(run_response(scenario), level)
+
+
+@app.get("/api/explain", response_model=list[Explain])
+def get_explain(level: int = Level) -> list[Explain]:
+    """The equations the labs test."""
+    return leveled_all(EXPLAINS, level)
+
+
+@app.get("/api/labs", response_model=list[Lab])
+def get_labs(level: int = Level) -> list[Lab]:
+    """The graded labs: goal, criteria, hints and start scenario."""
+    return leveled_all(LABS, level)
+
+
+@app.post("/api/labs/{lab_id}/grade", response_model=LabResult)
+def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabResult:
+    """Run the reader's scenario through the engine and grade the trace."""
+    if lab_id not in LABS_BY_ID:
+        raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
+    return leveled(grade_scenario(lab_id, scenario), level)

@@ -28,6 +28,8 @@ nodes per system. The trace models the classic two-copy mesh mirror.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import ClusterAnatomy, ClusterRegion, Photo, SourceLink, Stat
 
@@ -44,16 +46,37 @@ POOL_ILLO = Photo(
     credit="Schematic illustration by this project — not a Dell product image",
 )
 
-_NODE_DESC = (
-    "A server contributing its local NVMe drives to the pool. Every node "
-    "in the band is identical in role: it stores a share of every volume, "
-    "serves reads and writes to clients directly, and takes part in any "
-    "rebuild. None of them is a controller and none is a spare. That "
-    "uniformity is what makes the arithmetic work — adding a server adds "
-    "capacity, adds throughput, and adds one more participant to every "
-    "future recovery, all at once. In a hyperconverged deployment this same "
-    "server also runs the applications consuming the storage; in a "
-    "two-layer deployment it does nothing else."
+_NODE_DESC = L(
+    standard=(
+        "A server contributing its local NVMe drives to the pool. Every node "
+        "in the band is identical in role: it stores a share of every volume, "
+        "serves reads and writes to clients directly, and takes part in any "
+        "rebuild. None of them is a controller and none is a spare. That "
+        "uniformity is what makes the arithmetic work — adding a server adds "
+        "capacity, adds throughput, and adds one more participant to every "
+        "future recovery, all at once. In a hyperconverged deployment this same "
+        "server also runs the applications consuming the storage; in a "
+        "two-layer deployment it does nothing else."
+    ),
+    novice=(
+        "One of the servers that lends its own fast flash drives to the shared "
+        "pool. Every server in this row does the same job. It holds a share of "
+        "every volume, it answers the computers that read and write data "
+        "directly, and it joins in whenever the pool has to repair itself. None "
+        "of them is in charge, and none is a spare waiting to be used. Because "
+        "they are all alike, the sums are simple. Adding one server adds storage "
+        "space, adds speed, and adds one more helper for every future repair, all "
+        "at once. In an all-in-one installation the same server also runs the "
+        "applications that use the storage. In a two-layer installation it does "
+        "nothing but storage."
+    ),
+    expert=(
+        "A node contributing local NVMe. All nodes are identical in role: each "
+        "stores a share of every volume, serves clients directly and takes part "
+        "in every rebuild. No controller, no spare. Adding one adds capacity, "
+        "throughput and a rebuild participant. Also runs applications in HCI; "
+        "storage only in two-layer."
+    ),
 )
 
 _NODE_X = [2, 18, 34, 50, 66, 82]
@@ -168,92 +191,216 @@ ANATOMY = ClusterAnatomy(
         ClusterRegion(
             id="clients", kind="client", label="Storage data clients",
             x=2, y=2, w=96, h=9,
-            description=(
-                "The servers consuming storage. Each runs a lightweight "
-                "client that presents pool volumes as ordinary block "
-                "devices to whatever is above — a hypervisor, a database, "
-                "a container platform. The important thing about this "
-                "client is what it knows: it holds the map of which nodes "
-                "hold which chunks, so it issues each read and write "
-                "straight to the servers that can answer it. No request is "
-                "forwarded through an intermediary. That is the mechanical "
-                "reason there is no controller bottleneck here — not that "
-                "the controller is fast, but that the client never talks "
-                "to one."
+            description=L(
+                standard=(
+                    "The servers consuming storage. Each runs a lightweight "
+                    "client that presents pool volumes as ordinary block "
+                    "devices to whatever is above — a hypervisor, a database, "
+                    "a container platform. The important thing about this "
+                    "client is what it knows: it holds the map of which nodes "
+                    "hold which chunks, so it issues each read and write "
+                    "straight to the servers that can answer it. No request is "
+                    "forwarded through an intermediary. That is the mechanical "
+                    "reason there is no controller bottleneck here — not that "
+                    "the controller is fast, but that the client never talks "
+                    "to one."
+                ),
+                novice=(
+                    "These are the servers that use the storage. Each one runs a "
+                    "small piece of client software that makes volumes from the "
+                    "pool look like ordinary disks to whatever runs above it, "
+                    "whether that is a system for running virtual machines, a "
+                    "database, or a platform for containers. What matters about "
+                    "this client is what it knows. It holds the map of which "
+                    "storage servers hold which pieces of data. So it sends every "
+                    "read and write straight to the servers that can answer it. "
+                    "No request is passed through anything in between. That is "
+                    "the real reason nothing central slows this system down. It "
+                    "is not that the controller is fast. The client simply never "
+                    "talks to one."
+                ),
+                expert=(
+                    "Consuming hosts. A lightweight client presents pool volumes "
+                    "as block devices, holds the chunk map and issues each I/O "
+                    "directly to the owning nodes. Nothing is forwarded: no "
+                    "controller bottleneck because the client never talks to a "
+                    "controller."
+                ),
             ),
         ),
         ClusterRegion(
             id="fabric", kind="network", label="IP fabric",
             x=2, y=14, w=96, h=7,
-            description=(
-                "Ordinary IP networking, and the substitution that defines "
-                "the product category. A traditional storage array needs a "
-                "storage-area network — dedicated switches, dedicated "
-                "adapters, a separate skill set. PowerFlex runs its pool "
-                "over the same Ethernet the servers already use. The "
-                "consequence is that the network stops being plumbing and "
-                "becomes part of the storage system's performance "
-                "envelope: every read that crosses the fabric competes "
-                "with everything else on it, so the fabric design is a "
-                "storage design decision. This repo's SN6000 twin is the "
-                "same lesson from the network's side."
+            description=L(
+                standard=(
+                    "Ordinary IP networking, and the substitution that defines "
+                    "the product category. A traditional storage array needs a "
+                    "storage-area network — dedicated switches, dedicated "
+                    "adapters, a separate skill set. PowerFlex runs its pool "
+                    "over the same Ethernet the servers already use. The "
+                    "consequence is that the network stops being plumbing and "
+                    "becomes part of the storage system's performance "
+                    "envelope: every read that crosses the fabric competes "
+                    "with everything else on it, so the fabric design is a "
+                    "storage design decision. This repo's SN6000 twin is the "
+                    "same lesson from the network's side."
+                ),
+                novice=(
+                    "This is ordinary computer networking, the same kind that "
+                    "joins the servers to everything else. Using it is the choice "
+                    "that defines this type of product. A traditional storage "
+                    "system needs a network of its own, with its own switches, "
+                    "its own adapter cards, and staff who know how to run it. "
+                    "PowerFlex runs over the Ethernet the servers already have. "
+                    "As a result, the network is no longer just wiring in the "
+                    "background. It becomes part of what decides how fast the "
+                    "storage is. Every piece of data read across it competes with "
+                    "everything else on the same network, so designing the "
+                    "network is part of designing the storage. This repo's SN6000 "
+                    "twin teaches the same lesson from the network's side."
+                ),
+                expert=(
+                    "Plain IP in place of a dedicated SAN with its own switches, "
+                    "adapters and skills. The fabric becomes part of the storage "
+                    "performance envelope, with every read contending on it, so "
+                    "fabric design is storage design. See the SN6000 twin."
+                ),
             ),
         ),
         *[_node(i + 1, x) for i, x in enumerate(_NODE_X)],
         ClusterRegion(
             id="mdm", kind="coordinator", label="Metadata manager",
             x=2, y=45, w=12, h=8,
-            description=(
-                "The referee, drawn small on purpose. The metadata manager "
-                "keeps the map of which chunks live on which nodes, hands "
-                "that map to clients, notices when a node stops answering, "
-                "and decides what the cluster does about it. What it never "
-                "does is carry data. A read does not pass through it, a "
-                "write does not wait on it, and its throughput is not part "
-                "of anyone's performance calculation. It is genuinely a "
-                "control plane rather than a controller, and the difference "
-                "between those two words is the entire architecture. If "
-                "this block were drawn as large as a node, the diagram "
-                "would be telling you something false."
+            description=L(
+                standard=(
+                    "The referee, drawn small on purpose. The metadata manager "
+                    + term(
+                        "metadata manager",
+                        "keeps the map of which chunks live on which nodes, hands "
+                        "that map to clients, notices when a node stops answering, "
+                        "and decides what the cluster does about it"
+                    )
+                    + ". What it never does is carry data. A read does not pass "
+                    "through it, a write does not wait on it, and its throughput "
+                    "is not part of anyone's performance calculation. It is "
+                    "genuinely a control plane rather than a controller, and the "
+                    "difference between those two words is the entire "
+                    "architecture. If this block were drawn as large as a node, "
+                    "the diagram would be telling you something false."
+                ),
+                novice=(
+                    "This is the referee, and it is drawn small on purpose. It is "
+                    "called the metadata manager. It keeps the map of which "
+                    "pieces of data are on which servers, gives that map to the "
+                    "clients, notices when a server stops answering, and decides "
+                    "what the pool should do about it. What it never does is "
+                    "carry data. Nothing being read passes through it. Nothing "
+                    "being written waits for it. How fast it is plays no part in "
+                    "how fast the storage is. It directs the system without "
+                    "sitting in the path of the data, and that difference is the "
+                    "whole design. If this block were drawn as large as a server, "
+                    "the picture would be telling you something untrue."
+                ),
+                expert=(
+                    "The MDM, drawn small deliberately. Keeps and distributes the "
+                    "chunk map, detects unresponsive nodes and decides the "
+                    "response. Never in the data path: a control plane, not a "
+                    "controller."
+                ),
             ),
         ),
         ClusterRegion(
             id="protection", kind="protection", label="Protection & rebuild engine",
             x=17, y=45, w=40, h=8,
-            description=(
-                "How the pool survives losing hardware. Every chunk exists "
-                "in more than one place — through PowerFlex 4.x as a "
-                "two-copy mesh mirror, which is what this twin models. "
-                "PowerFlex 5.0 (the Ultra release, 2025) replaces the mirror "
-                "with dual-parity erasure coding, 2+2 or 8+2, which stores "
-                "mathematical parity instead of a full second copy: Dell "
-                "states up to 80 percent usable capacity for 8+2, and the "
-                "pool survives two node failures rather than one. The "
-                "part worth watching is the rebuild. Because the lost "
-                "node's data lives in fragments spread over every other "
-                "node, the reconstruction is many-to-many: in a hundred-"
-                "node cluster, a hundred nodes each rebuild a hundredth of "
-                "the loss, in parallel, reading from each other. Compare a "
-                "controller array, where one device reads and one device "
-                "writes for hours while the system sits at reduced "
-                "protection. Fault sets let you tell the software which "
-                "nodes share a rack or a power feed, so it never places "
-                "both copies of anything in the same thing that can fail."
+            description=L(
+                standard=(
+                    "How the pool survives losing hardware. Every chunk exists "
+                    "in more than one place — through PowerFlex 4.x as a "
+                    "two-copy mesh mirror, which is what this twin models. "
+                    "PowerFlex 5.0 (the Ultra release, 2025) replaces the mirror "
+                    "with dual-parity erasure coding, 2+2 or 8+2, which stores "
+                    "mathematical parity instead of a full second copy: Dell "
+                    "states up to 80 percent usable capacity for 8+2, and the "
+                    "pool survives two node failures rather than one. The "
+                    "part worth watching is the rebuild. Because the lost "
+                    "node's data lives in fragments spread over every other "
+                    "node, the reconstruction is many-to-many: in a hundred-"
+                    "node cluster, a hundred nodes each rebuild a hundredth of "
+                    "the loss, in parallel, reading from each other. Compare a "
+                    "controller array, where one device reads and one device "
+                    "writes for hours while the system sits at reduced "
+                    "protection. Fault sets let you tell the software which "
+                    "nodes share a rack or a power feed, so it never places "
+                    "both copies of anything in the same thing that can fail."
+                ),
+                novice=(
+                    "This is how the pool survives the loss of hardware. Every "
+                    "piece of data is kept in more than one place. Up to release "
+                    "4.x, that meant two copies spread across the servers, which "
+                    "is what this twin shows. PowerFlex 5.0, the Ultra release of "
+                    "2025, replaces the second copy with a thriftier method "
+                    "called erasure coding. It stores a smaller amount of extra "
+                    "data worked out from the original, in a scheme called 2+2 or "
+                    "one called 8+2. Dell states that up to 80 percent of the "
+                    "space is usable with 8+2, and the pool survives two servers "
+                    "failing where the older design survived one. The part to "
+                    "watch is the repair. A lost server's data exists as pieces "
+                    "spread over all the others, so every server helps to rebuild "
+                    "it. In a pool of a hundred servers, each of the hundred "
+                    "rebuilds a hundredth of what was lost, all at once, reading "
+                    "from one another. Compare that with a storage system built "
+                    "around a controller, where one device reads and one device "
+                    "writes for hours while the data has less protection than it "
+                    "should. Fault sets let you tell the software which servers "
+                    "share a rack or a power supply, so that it never puts both "
+                    "copies of anything where one failure could take both."
+                ),
+                expert=(
+                    "Through 4.x a two-copy mesh mirror, which the twin models; "
+                    "5.0 (Ultra, 2025) replaces it with dual-parity erasure "
+                    "coding at 2+2 or 8+2, up to 80 percent usable for 8+2 per "
+                    "Dell and tolerant of two node failures. Rebuild is "
+                    "many-to-many: in a hundred-node cluster each node rebuilds a "
+                    "hundredth in parallel, against one reader and one writer for "
+                    "hours on a controller array. Fault sets keep both copies out "
+                    "of one failure domain."
+                ),
             ),
         ),
         ClusterRegion(
             id="mgmt", kind="management", label="Lifecycle & telemetry",
             x=60, y=45, w=38, h=8,
-            description=(
-                "Lifecycle management for a system whose parts are "
-                "ordinary servers. The operation this architecture is "
-                "unusually good at is replacement: add new nodes, let the "
-                "pool rebalance onto them, then remove the old ones — all "
-                "while hosts keep running, without so much as a dropped "
-                "path. A hardware refresh stops being a migration project "
-                "and becomes a background task. Telemetry feeds this "
-                "repo's CloudIQ twin, which is where a slowly failing "
-                "drive in one of two thousand nodes actually gets noticed."
+            description=L(
+                standard=(
+                    "Lifecycle management for a system whose parts are "
+                    "ordinary servers. The operation this architecture is "
+                    "unusually good at is replacement: add new nodes, let the "
+                    "pool rebalance onto them, then remove the old ones — all "
+                    "while hosts keep running, without so much as a dropped "
+                    "path. A hardware refresh stops being a migration project "
+                    "and becomes a background task. Telemetry feeds this "
+                    "repo's CloudIQ twin, which is where a slowly failing "
+                    "drive in one of two thousand nodes actually gets noticed."
+                ),
+                novice=(
+                    "These are the tools for looking after a system whose parts "
+                    "are ordinary servers. The job this design does unusually "
+                    "well is replacing hardware. You add new servers, let the "
+                    "pool spread its data onto them, and then remove the old "
+                    "ones. All the while the computers using the storage keep "
+                    "running and never lose a connection. Replacing ageing "
+                    "hardware is no longer a big project of moving data. It "
+                    "becomes a task that runs in the background. Readings from "
+                    "the pool are sent to the service shown in this repo's "
+                    "CloudIQ twin, which is where a slowly failing drive in one "
+                    "server out of two thousand actually gets noticed."
+                ),
+                expert=(
+                    "Lifecycle management. Replacement is add, rebalance, remove "
+                    "with hosts running and no dropped path, so a refresh is a "
+                    "background task. Telemetry feeds CloudIQ, where a slowly "
+                    "failing drive in one of two thousand nodes gets noticed."
+                ),
             ),
         ),
     ],

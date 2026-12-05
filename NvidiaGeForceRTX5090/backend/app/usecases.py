@@ -9,6 +9,7 @@ prose. Each summary says whether the case is sourced or representative.
 from __future__ import annotations
 
 from .engine import PIN_RATING_A, sense_row, sharing_table
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 #: The sense code each use case runs on, checked against the engine.
@@ -31,12 +32,32 @@ USE_CASES: list[UseCase] = [
             "with its own 16-pin cable: the case the trace plays."
         ),
         narrative=[
-            "The supply has a native 12V-2x6 output with both sense pins "
-            "strapped to ground. The builder seats the card, "
-            "pushes the plug in until the latch clicks and no gap shows, "
-            "and switches on. The card wakes on slot power, reads the "
-            "sense pins, and knows it may take 600 W through the "
-            "connector, 375 W until the driver has loaded.",
+            L(
+                standard=(
+                    "The supply has a native 12V-2x6 output with both sense pins "
+                    "strapped to ground. The builder seats the card, "
+                    "pushes the plug in until the latch clicks and no gap shows, "
+                    "and switches on. The card wakes on slot power, reads the "
+                    "sense pins, and knows it may take 600 W through the "
+                    "connector, 375 W until the driver has loaded."
+                ),
+                novice=(
+                    "The power supply has its own 16-pin output of the current type, "
+                    "12V-2x6. Both of its small sense pins are wired to ground, which "
+                    "is the signal for the full 600 watts. The builder fits the card, "
+                    "pushes the plug in until the latch clicks and no gap shows, and "
+                    "switches on. The card first wakes up on the small amount of "
+                    "power from the slot. It reads the sense pins. It then knows it "
+                    "may take 600 watts through the plug, and only 375 watts until "
+                    "the driver, the software that runs the card, has loaded."
+                ),
+                expert=(
+                    "A native 12V-2x6 output with both sense pins grounded. Plug "
+                    "seated to the latch, no gap. The card wakes on slot power, reads "
+                    "sense, and is permitted 600 W through the connector, 375 W until "
+                    "the driver loads."
+                ),
+            ),
             f"Under a game the card reaches {_FULL.card_watts} W: "
             f"{_FULL.slot_watts} W from the slot and "
             f"{_FULL.connector_watts} W through the connector, "
@@ -79,12 +100,32 @@ USE_CASES: list[UseCase] = [
             "three 8-pin leads and found them capped at 450 W."
         ),
         narrative=[
-            "An older supply has only three spare 8-pin graphics leads, and "
-            "the adapter wants four. In February 2025 ComputerBase tried "
-            "exactly this on two partner RTX 5090 cards, an Asus ROG "
-            "Astral and a Zotac Solid. The cards started and ran, held "
-            "to 450 W, for an average performance loss of 5 percent at "
-            "UHD. On two leads the screen stayed black.",
+            L(
+                standard=(
+                    "An older supply has only three spare 8-pin graphics leads, and "
+                    "the adapter wants four. In February 2025 ComputerBase tried "
+                    "exactly this on two partner RTX 5090 cards, an Asus ROG "
+                    "Astral and a Zotac Solid. The cards started and ran, held "
+                    "to 450 W, for an average performance loss of 5 percent at "
+                    "UHD. On two leads the screen stayed black."
+                ),
+                novice=(
+                    "An older power supply has only three spare 8-pin leads for a "
+                    "graphics card, and the adapter wants four. In February 2025 the "
+                    "German site ComputerBase tried exactly this with two RTX 5090 "
+                    "cards from other makers, an Asus ROG Astral and a Zotac Solid. "
+                    "The cards started and ran, but kept themselves to 450 watts. On "
+                    "average they lost 5 percent of their performance at UHD, the 4K "
+                    "screen resolution. With only two leads connected the screen "
+                    "stayed black."
+                ),
+                expert=(
+                    "Three spare 8-pin leads against an adapter that wants four. "
+                    "ComputerBase, February 2025, on an Asus ROG Astral and a Zotac "
+                    "Solid: the cards ran at a 450 W cap, 5 percent slower on average "
+                    "at UHD. On two leads, a black screen."
+                ),
+            ),
             f"That is the sense code working as intended. Three 150 W "
             f"leads are a 450 W cable, the code says so, and the card "
             f"stays inside it. The engine's row for that code has an "
@@ -93,11 +134,28 @@ USE_CASES: list[UseCase] = [
             f"ignored the code would put {_CAPPED.ignored_connector_watts} "
             f"W through a cable built for 450 W, "
             f"{_CAPPED.ignored_above_limit_watts} W over.",
-            "Two cautions. The tests were on partner cards, and whether "
-            "the Founders Edition and NVIDIA's own adapter behave the same "
-            "way was not found in a source. And a card that works at 450 W "
-            "is still a card NVIDIA specifies with all four leads "
-            "connected.",
+            L(
+                standard=(
+                    "Two cautions. The tests were on partner cards, and whether "
+                    "the Founders Edition and NVIDIA's own adapter behave the same "
+                    "way was not found in a source. And a card that works at 450 W "
+                    "is still a card NVIDIA specifies with all four leads "
+                    "connected."
+                ),
+                novice=(
+                    "Two warnings go with this. First, the tests were done on cards "
+                    "from other makers. No source was found that says whether "
+                    "NVIDIA's own card, the Founders Edition, and NVIDIA's own "
+                    "adapter behave the same way. Second, a card that works at 450 "
+                    "watts is still a card that NVIDIA says should have all four "
+                    "leads connected."
+                ),
+                expert=(
+                    "Two cautions: the tests were on partner cards, with no source "
+                    "for the Founders Edition and NVIDIA's adapter; and NVIDIA still "
+                    "specifies all four leads."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(category_id="sense-code", option_id="open-ground", qty=1,
@@ -124,13 +182,34 @@ USE_CASES: list[UseCase] = [
             "over 22 A in two wires, about 2 A in the others."
         ),
         narrative=[
-            "In February 2025 the engineer and YouTuber der8auer (Roman "
-            "Hartung) examined an RTX 5090 Founders Edition whose "
-            "connector had melted, then tested another Founders Edition "
-            "with a cable that had seen long use. As Hackaday reports his "
-            "measurements, two of the six 12 V wires carried over 22 A "
-            "each while the others carried about 2 A, and the connector at "
-            "the supply end reached 150 °C.",
+            L(
+                standard=(
+                    "In February 2025 the engineer and YouTuber der8auer (Roman "
+                    "Hartung) examined an RTX 5090 Founders Edition whose "
+                    "connector had melted, then tested another Founders Edition "
+                    "with a cable that had seen long use. As Hackaday reports his "
+                    "measurements, two of the six 12 V wires carried over 22 A "
+                    "each while the others carried about 2 A, and the connector at "
+                    "the supply end reached 150 °C."
+                ),
+                novice=(
+                    "In February 2025 the engineer and YouTuber der8auer (Roman "
+                    "Hartung) examined an RTX 5090 Founders Edition whose power plug "
+                    "had melted. He then tested another Founders Edition using a "
+                    "cable that had been in use for a long time. Six wires in the "
+                    "cable carry the 12-volt power, and ideally they share the "
+                    "current equally. As Hackaday reports his measurements, two of "
+                    "those six wires were carrying over 22 amps each, while the "
+                    "others carried about 2 amps. The plug at the power supply's end "
+                    "reached 150 °C."
+                ),
+                expert=(
+                    "February 2025: der8auer examined a melted Founders Edition "
+                    "connector, then tested another card on a long-used cable. Per "
+                    "Hackaday, two of six 12 V wires carried over 22 A each, the rest "
+                    "about 2 A, with 150 °C at the supply-end connector."
+                ),
+            ),
             f"Put that pattern through this twin and nothing moves. The "
             f"sense pins are still both grounded and the limit is still "
             f"600 W. The total is still {_UNEVEN.connector_watts} W, so "
@@ -140,12 +219,32 @@ USE_CASES: list[UseCase] = [
             f"pattern, puts {_UNEVEN.max_pin_amps} A on each of two pins: "
             f"more than twice the {PIN_RATING_A} A rating, at a total the "
             "card regards as normal.",
-            "The card cannot see it because, as the published board "
-            "analyses describe the Founders Edition, the six pins are "
-            "joined before anything measures them. A partner card with a "
-            "shunt per pin would show the imbalance in software. Neither "
-            "kind of card would correct it. The remedy is outside the "
-            "card: a cable in good condition, fully seated.",
+            L(
+                standard=(
+                    "The card cannot see it because, as the published board "
+                    "analyses describe the Founders Edition, the six pins are "
+                    "joined before anything measures them. A partner card with a "
+                    "shunt per pin would show the imbalance in software. Neither "
+                    "kind of card would correct it. The remedy is outside the "
+                    "card: a cable in good condition, fully seated."
+                ),
+                novice=(
+                    "The card cannot see the problem. According to the published "
+                    "studies of the Founders Edition's circuit board, the six power "
+                    "pins are joined together before anything measures the current. "
+                    "So the card only ever knows the total. A card from another maker "
+                    "with a measuring part on each pin would show the uneven sharing "
+                    "in its software. Neither kind of card would fix it. The cure "
+                    "lies outside the card: a cable in good condition, pushed all the "
+                    "way in."
+                ),
+                expert=(
+                    "Invisible to the card: per the board analyses, the six pins "
+                    "merge before any measurement. A per-pin-shunt partner card would "
+                    "report the imbalance; neither design corrects it. The remedy is "
+                    "a sound, fully seated cable."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(category_id="sense-code", option_id="ground-ground", qty=1,

@@ -13,6 +13,8 @@ model of Dell's published AIOps architecture, not an internal system diagram.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import PlatformMap, PlatformRegion, SourceLink, Stat
 
@@ -116,6 +118,11 @@ ANATOMY = PlatformMap(
                     "to the gateway. This is read-only observation; CloudIQ never "
                     "controls the array."
                 ),
+                expert=(
+                    "PowerStore, PowerMax, PowerScale, PowerFlex, PowerVault, Unity XT. "
+                    "Embedded SupportAssist gathers health, capacity, performance, "
+                    "configuration and logs and hands them to the gateway. Read-only."
+                ),
             ),
         ),
         PlatformRegion(
@@ -146,6 +153,10 @@ ANATOMY = PlatformMap(
                     "storage and networking — the point of AIOps is one pane over "
                     "all of it."
                 ),
+                expert=(
+                    "PowerEdge via the OME AIOps plugin, and VxRail. Adds firmware/BIOS "
+                    "levels, component health and utilization to the fleet view."
+                ),
             ),
         ),
         PlatformRegion(
@@ -166,6 +177,10 @@ ANATOMY = PlatformMap(
                     "a small read-only virtual machine (OVA) on site that reaches "
                     "switches with a non-privileged account and, for VMware, "
                     "vCenter with read-only privileges."
+                ),
+                expert=(
+                    "PowerSwitch and Connectrix, polled by the AIOps Collector OVA with "
+                    "a non-privileged account; vCenter read-only."
                 ),
             ),
         ),
@@ -188,6 +203,11 @@ ANATOMY = PlatformMap(
                     "protection telemetry lets CloudIQ watch protection status and "
                     "feed the cybersecurity view — an unprotected or newly "
                     "misconfigured system is itself a risk signal."
+                ),
+                expert=(
+                    "PowerProtect DD and Data Manager. Protection status feeds the "
+                    "cybersecurity view; an unprotected or newly misconfigured system "
+                    "is a risk signal."
                 ),
             ),
         ),
@@ -224,6 +244,14 @@ ANATOMY = PlatformMap(
                     "you can audit and restrict with Dell's Policy Manager; that is "
                     "a support function, not part of AIOps.)"
                 ),
+                expert=(
+                    "SCG, with SupportAssist and the AIOps Collector; successor to "
+                    "SupportAssist Enterprise and SRS. Batches telemetry over outbound "
+                    "mutual TLS on 443; collector to gateway on 9443. All connections "
+                    "are customer-initiated and telemetry is one-way. Remote support "
+                    "rides the same tunnel under Policy Manager and is not part of "
+                    "AIOps."
+                ),
             ),
         ),
         # --- Cloud ingest -------------------------------------------------
@@ -250,6 +278,12 @@ ANATOMY = PlatformMap(
                     "health score span storage, servers, and networking, and what "
                     "gives the anomaly models a fleet-wide baseline to compare "
                     "against."
+                ),
+                expert=(
+                    "Ingest, parse, normalize to a common model, land in a data lake "
+                    "beside history and anonymized installed-base signals. "
+                    "Normalization gives one cross-product Health Score and a "
+                    "fleet-wide baseline."
                 ),
             ),
         ),
@@ -278,14 +312,24 @@ ANATOMY = PlatformMap(
                 ),
                 standard=(
                     "The machine-learning core, and the heaviest stage. It "
-                    "computes each system's Health Score (a 0–100 roll-up of "
-                    "configuration, capacity, performance, and component issues), "
-                    "detects performance anomalies against learned baselines, "
+                    "computes each system's Health Score ("
+                    + term(
+                        "Health Score",
+                        "a 0–100 roll-up of configuration, capacity, performance, "
+                        "and component issues"
+                    )
+                    + "), detects performance anomalies against learned baselines, "
                     "identifies workload contention (the 'noisy neighbor' stealing "
                     "another's performance), and forecasts capacity — projecting "
                     "when a pool will fill and how much reclaimable space is "
                     "trapped. These models run on the fleet-wide data lake, so an "
                     "anomaly is judged against how similar systems normally behave."
+                ),
+                expert=(
+                    "ML core, heaviest stage: Health Score (0 to 100), anomaly "
+                    "detection against learned baselines, noisy-neighbour contention, "
+                    "capacity forecast and reclaimable space, judged against the "
+                    "fleet-wide data lake."
                 ),
             ),
         ),
@@ -315,6 +359,12 @@ ANATOMY = PlatformMap(
                     "encryption setting or an unexpected configuration change "
                     "becomes an alert, not a surprise found during an audit."
                 ),
+                expert=(
+                    "Evaluates each system against a security baseline: "
+                    "misconfiguration, hardening drift, applicable Dell security "
+                    "advisories, possible ransomware incidents (PowerMax first). Same "
+                    "telemetry stream."
+                ),
             ),
         ),
         # --- Insights + assistant (insights out) --------------------------
@@ -342,6 +392,11 @@ ANATOMY = PlatformMap(
                     "dashboards and reports roll the fleet up for an operator or a "
                     "report up for a manager — this is where a human meets the "
                     "platform."
+                ),
+                expert=(
+                    "Browser and mobile application: Health Scores, proactive issues, "
+                    "capacity forecasts, performance impact, cybersecurity findings, "
+                    "energy and carbon trends. Customizable dashboards and reports."
                 ),
             ),
         ),
@@ -374,6 +429,11 @@ ANATOMY = PlatformMap(
                     "your systems' actual state — turning a dashboard reading into "
                     "a next step without opening a support case."
                 ),
+                expert=(
+                    "GenAI assistant, per Dell trained on 133,000+ KB articles, manuals "
+                    "and release notes, with Infrastructure Context Awareness: answers "
+                    "from support knowledge plus the connected systems' state."
+                ),
             ),
         ),
         # --- Actions & integrations ---------------------------------------
@@ -398,6 +458,11 @@ ANATOMY = PlatformMap(
                     "webhooks. This is how an insight leaves CloudIQ and becomes a "
                     "ticket, a message, or an automated remediation, closing the "
                     "loop from telemetry to action."
+                ),
+                expert=(
+                    "Outbound edge: email, mobile push, ITSM (ServiceNow), chat, REST "
+                    "APIs and webhooks. Insight becomes ticket, message or automated "
+                    "remediation."
                 ),
             ),
         ),

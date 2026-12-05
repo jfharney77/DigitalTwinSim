@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   PoolAnatomy,
+  RunResponse,
+  Scenario,
   ScheduleResponse,
   ScenarioInfo,
   UseCase,
@@ -62,5 +64,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// A reader's own scenario through the same scheduler (the labs). Same
+// endpoint as the trace, by POST; the GET above is unchanged.
+export async function runSchedule(scenario: Scenario): Promise<RunResponse> {
+  const r = await apiFetch(url("/schedule"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`schedule ${r.status}`);
   return r.json();
 }

@@ -52,16 +52,35 @@ FABRIC_ILLO = Photo(
     credit="Schematic illustration by this project — not a Dell or Broadcom product image",
 )
 
-_CORE_DESC = (
-    "One of two core routing blades (Brocade's name is CR64-8). Port blades "
-    "do not connect to each other directly: a frame that enters on one blade "
-    "and leaves on another crosses a core blade, over the chassis backplane. "
-    "Both core blades are active at once and traffic is shared between them, "
-    "so losing one halves the blade-to-blade capacity without cutting any "
-    "path. Dell quotes 1.4 microseconds blade to blade, against 460 "
-    "nanoseconds for two ports on the same blade. The core blades also carry "
-    "the 32 inter-chassis link (ICL) connectors that join one director "
-    "directly to another."
+_CORE_DESC = L(
+    standard=(
+        "One of two core routing blades (Brocade's name is CR64-8). Port blades "
+        "do not connect to each other directly: a frame that enters on one blade "
+        "and leaves on another crosses a core blade, over the chassis backplane. "
+        "Both core blades are active at once and traffic is shared between them, "
+        "so losing one halves the blade-to-blade capacity without cutting any "
+        "path. Dell quotes 1.4 microseconds blade to blade, against 460 "
+        "nanoseconds for two ports on the same blade. The core blades also carry "
+        "the 32 inter-chassis link (ICL) connectors that join one director "
+        "directly to another."
+    ),
+    novice=(
+        "One of the two core blades in the middle of the chassis. Port blades "
+        "have no direct connection to each other. Data that arrives on one "
+        "port blade and must leave on another goes through a core blade, by "
+        "way of the wiring board at the back of the chassis. Both core blades "
+        "work all the time and share the traffic. If one fails, the director "
+        "can carry half as much between blades, and no route is cut. Crossing "
+        "a core blade takes a little longer than staying on one port blade. "
+        "The core blades also hold the 32 plugs used to cable one director "
+        "straight to another."
+    ),
+    expert=(
+        "CR64-8, one of two, active/active across the backplane: losing one "
+        "halves blade-to-blade capacity and cuts no path. 1.4 µs blade to "
+        "blade against 460 ns same-blade (Dell). Carries the 32 ICL "
+        "connectors."
+    ),
 )
 
 
@@ -157,103 +176,229 @@ ANATOMY = FabricAnatomy(
         FabricRegion(
             id="svc-login", kind="service", label="Fabric login",
             x=24, y=3, w=16, h=7,
-            description=(
-                "The fabric login server, reached at the well-known address "
-                "FFFFFE. Every device port's first frame goes here: FLOGI "
-                "(fabric login) carries the port's World Wide Name, a 64-bit "
-                "identifier burned into the adapter, and asks to join. The "
-                "reply assigns a 24-bit Fibre Channel address and states how "
-                "many buffer-to-buffer credits each side grants the other. "
-                "Until that reply arrives the port has no address and "
-                "nothing it sends is forwarded."
+            description=L(
+                standard=(
+                    "The fabric login server, reached at the well-known address "
+                    "FFFFFE. Every device port's first frame goes here: FLOGI "
+                    "(fabric login) carries the port's World Wide Name, a 64-bit "
+                    "identifier burned into the adapter, and asks to join. The "
+                    "reply assigns a 24-bit Fibre Channel address and states how "
+                    "many buffer-to-buffer credits each side grants the other. "
+                    "Until that reply arrives the port has no address and "
+                    "nothing it sends is forwarded."
+                ),
+                novice=(
+                    "The service a device talks to first. Every adapter port "
+                    "has a World Wide Name, a 64-bit number fixed to it when "
+                    "it was made. The port sends that name to an address the "
+                    "whole network knows, FFFFFE, and asks to join. The reply "
+                    "gives the port an address of its own and says how many "
+                    "credits each end grants the other, a credit being room "
+                    "for one piece of data. Until that reply comes, the port "
+                    "has no address and nothing it sends goes anywhere."
+                ),
+                expert=(
+                    "Fabric login server at FFFFFE. FLOGI carries the port "
+                    "WWN; the accept assigns the 24-bit FCID and exchanges BB "
+                    "credit. Before it, nothing is forwarded."
+                ),
             ),
         ),
         FabricRegion(
             id="svc-nameserver", kind="service", label="Name server",
             x=42, y=3, w=16, h=7,
-            description=(
-                "The fabric's directory, at the well-known address FFFFFC. "
-                "After fabric login a port logs in here and registers its "
-                "names, its address and the protocols it speaks (SCSI over "
-                "Fibre Channel, NVMe over Fibre Channel, or FICON for a "
-                "mainframe). Hosts then ask it which targets exist. The "
-                "answer is filtered: a host is told only about ports it "
-                "shares a zone with, so a device outside its zones is not "
-                "merely blocked, it is unlisted."
+            description=L(
+                standard=(
+                    "The fabric's directory, at the well-known address FFFFFC. "
+                    "After fabric login a port logs in here and registers its "
+                    "names, its address and the protocols it speaks (SCSI over "
+                    "Fibre Channel, NVMe over Fibre Channel, or FICON for a "
+                    "mainframe). Hosts then ask it which targets exist. The "
+                    "answer is filtered: a host is told only about ports it "
+                    "shares a zone with, so a device outside its zones is not "
+                    "merely blocked, it is unlisted."
+                ),
+                novice=(
+                    "The network's directory. Once a port has joined, it comes "
+                    "here and lists its names, its address and which storage "
+                    "languages it speaks. Servers then ask the directory what "
+                    "storage exists. The answer is cut down to the ports that "
+                    "the asking server shares a zone with, a zone being an "
+                    "administrator's list of devices allowed to talk. A device "
+                    "outside those zones is not shown as blocked. It is simply "
+                    "not on the list."
+                ),
+                expert=(
+                    "Name server at FFFFFC. Ports register names, FCID and "
+                    "FC-4 types (FCP, FC-NVMe, FICON). Queries are "
+                    "zone-filtered: out-of-zone devices are unlisted, not "
+                    "merely blocked."
+                ),
             ),
         ),
         FabricRegion(
             id="svc-zoning", kind="service", label="Zone database",
             x=60, y=3, w=16, h=7,
-            description=(
-                "The active zone set: the list of zones in force. A zone is "
-                "a named group of ports, usually identified by World Wide "
-                "Name, that may talk to one another; two ports with no zone "
-                "in common may not. This twin runs with default zoning set "
-                "to no access, so a device in no zone reaches nothing. The "
-                "database lives on the control processor, but enforcement "
-                "does not: the zone set is compiled into filters in the "
-                "port-blade hardware, which check a frame before it is "
-                "delivered to a zone member and discard it on a mismatch."
+            description=L(
+                standard=(
+                    "The active zone set: the list of zones in force. A zone is "
+                    "a named group of ports, usually identified by World Wide "
+                    "Name, that may talk to one another; two ports with no zone "
+                    "in common may not. This twin runs with default zoning set "
+                    "to no access, so a device in no zone reaches nothing. The "
+                    "database lives on the control processor, but enforcement "
+                    "does not: the zone set is compiled into filters in the "
+                    "port-blade hardware, which check a frame before it is "
+                    "delivered to a zone member and discard it on a mismatch."
+                ),
+                novice=(
+                    "The list of zones now in force. A zone is a named group "
+                    "of ports that may talk to one another, and two ports that "
+                    "share no zone may not. In this twin a device that is in "
+                    "no zone at all reaches nothing. The list is kept on the "
+                    "control processor, but the control processor does not do "
+                    "the checking. The list is turned into filters inside the "
+                    "port blades' chips, and those chips look at each piece of "
+                    "data before delivering it and throw it away if its sender "
+                    "is not allowed."
+                ),
+                expert=(
+                    "The active zone set, default zoning no access. Held on "
+                    "the CP; enforced as filters compiled into port-blade "
+                    "hardware, which discard a frame on a zone mismatch before "
+                    "delivery."
+                ),
             ),
         ),
         FabricRegion(
             id="sannav", kind="manager", label="SANnav",
             x=85, y=3, w=12, h=6,
-            description=(
-                "SANnav Management Portal, Broadcom's management application "
-                "for Brocade fabrics, which Dell sells with Connectrix "
-                "B-Series. It runs on a separate server and reaches the "
-                "director over the control processors' Ethernet management "
-                "ports. This is where an administrator writes zones and "
-                "where the director's health and congestion alerts are "
-                "shown. No storage frame passes through it."
+            description=L(
+                standard=(
+                    "SANnav Management Portal, Broadcom's management application "
+                    "for Brocade fabrics, which Dell sells with Connectrix "
+                    "B-Series. It runs on a separate server and reaches the "
+                    "director over the control processors' Ethernet management "
+                    "ports. This is where an administrator writes zones and "
+                    "where the director's health and congestion alerts are "
+                    "shown. No storage frame passes through it."
+                ),
+                novice=(
+                    "The management program, which runs on a separate server "
+                    "and connects to the director through the control "
+                    "processors' ordinary network sockets. An administrator "
+                    "writes zones here and reads the director's health and "
+                    "congestion warnings here. It is made by Broadcom and sold "
+                    "by Dell with this family of directors. None of the data "
+                    "that servers send to storage passes through it."
+                ),
+                expert=(
+                    "SANnav Management Portal (Broadcom), on a separate "
+                    "server, over the CPs' Ethernet management ports. Zone "
+                    "authoring and health and congestion alerts. Off the data "
+                    "path."
+                ),
             ),
         ),
         # --- control processors ---------------------------------------------
         FabricRegion(
             id="cp-active", kind="control", label="Control processor (active)",
             x=24, y=12, w=25, h=6,
-            description=(
-                "The active control processor blade. It runs Fabric OS, the "
-                "director's operating system, and with it the fabric "
-                "services drawn above: login, the name server and the zone "
-                "database. It does not switch I/O. Frames between devices "
-                "are forwarded by the hardware on the port and core blades, "
-                "which is why the standby can take over, or firmware can be "
-                "upgraded, without interrupting traffic (Dell lists "
-                "non-disruptive firmware activation)."
+            description=L(
+                standard=(
+                    "The active control processor blade. It runs Fabric OS, the "
+                    "director's operating system, and with it the fabric "
+                    "services drawn above: login, the name server and the zone "
+                    "database. It does not switch I/O. Frames between devices "
+                    "are forwarded by the hardware on the port and core blades, "
+                    "which is why the standby can take over, or firmware can be "
+                    "upgraded, without interrupting traffic (Dell lists "
+                    "non-disruptive firmware activation)."
+                ),
+                novice=(
+                    "The control card that is doing the work at the moment. It "
+                    "runs the director's operating system, Fabric OS, and the "
+                    "services drawn above it: login, the directory and the "
+                    "zone list. It does not move any data between devices. "
+                    "Dedicated chips on the port and core blades do that. This "
+                    "is why the spare control card can take over, or the "
+                    "software can be updated, while traffic keeps moving."
+                ),
+                expert=(
+                    "Active CP: Fabric OS and the fabric services. Forwarding "
+                    "is in blade hardware, so failover and firmware activation "
+                    "are non-disruptive (Dell)."
+                ),
             ),
         ),
         FabricRegion(
             id="cp-standby", kind="control", label="Control processor (standby)",
             x=51, y=12, w=25, h=6,
-            description=(
-                "The standby control processor blade, kept in sync with the "
-                "active one and ready to take over. Dell describes the pair "
-                "as redundant active/passive. With two control processors, "
-                "two core blades, redundant power supplies, fans and World "
-                "Wide Name cards, the chassis has no single point of failure, "
-                "which is what separates a director from a fixed switch."
+            description=L(
+                standard=(
+                    "The standby control processor blade, kept in sync with the "
+                    "active one and ready to take over. Dell describes the pair "
+                    "as redundant active/passive. With two control processors, "
+                    "two core blades, redundant power supplies, fans and World "
+                    "Wide Name cards, the chassis has no single point of failure, "
+                    "which is what separates a director from a fixed switch."
+                ),
+                novice=(
+                    "The spare control card. It is kept up to date with the "
+                    "working one and is ready to take over from it. The "
+                    "chassis has two of everything that matters: control "
+                    "cards, core blades, power supplies, fans, and even the "
+                    "cards that hold its own World Wide Names. No single part "
+                    "can stop it by failing. That is the difference between a "
+                    "director and an ordinary fixed switch."
+                ),
+                expert=(
+                    "Standby CP, in sync; Dell calls the pair redundant "
+                    "active/passive. With duplicated cores, PSUs, fans and WWN "
+                    "cards there is no single point of failure."
+                ),
             ),
         ),
         # --- the data path ----------------------------------------------------
         FabricRegion(
             id="blade-hosts", photo=PHOTO_FC_SFP_TRANSCEIVER, kind="portblade", label="Port blade · hosts",
             x=24, y=22, w=10, h=35,
-            description=(
-                "A 48-port 64 Gb/s port blade (Brocade's FC64-48), standing "
-                "for the blades the hosts plug into. Each port negotiates "
-                "its speed with the device (64, 32, 16, 10 or 8 Gb/s), holds "
-                "the receive buffers behind its credits, and holds the "
-                "zoning filters compiled from the zone database. A frame "
-                "addressed to a port its sender is not zoned with is "
-                "discarded by port-blade hardware and never delivered; "
-                "which blade's chip does the check is a platform detail "
-                "this twin does not assert. A real fabric usually mixes "
-                "hosts and storage "
-                "across blades; the two are separated here so the path is "
-                "easy to follow."
+            description=L(
+                standard=(
+                    "A 48-port 64 Gb/s port blade (Brocade's FC64-48), standing "
+                    "for the blades the hosts plug into. Each port negotiates "
+                    "its speed with the device (64, 32, 16, 10 or 8 Gb/s), holds "
+                    "the receive buffers behind its credits, and holds the "
+                    "zoning filters compiled from the zone database. A frame "
+                    "addressed to a port its sender is not zoned with is "
+                    "discarded by port-blade hardware and never delivered; "
+                    "which blade's chip does the check is a platform detail "
+                    "this twin does not assert. A real fabric usually mixes "
+                    "hosts and storage "
+                    "across blades; the two are separated here so the path is "
+                    "easy to follow."
+                ),
+                novice=(
+                    "A card with 48 sockets, standing for the blades that "
+                    "servers plug into. Each socket agrees a speed with the "
+                    "device at the other end, holds the memory that its "
+                    "credits stand for, and holds the filters made from the "
+                    "zone list. Data addressed to a port that its sender "
+                    "shares no zone with is thrown away by the blades' chips "
+                    "and never arrives. Exactly which blade's chip does that "
+                    "check is a detail this twin does not claim to know. A "
+                    "real network usually mixes servers and storage across its "
+                    "blades. They are kept apart here so the path is easy to "
+                    "follow."
+                ),
+                expert=(
+                    "FC64-48 standing for the host-side blades: speed "
+                    "negotiation (64/32/16/10/8G), receive buffers, compiled "
+                    "zone filters. Out-of-zone frames are dropped in "
+                    "port-blade hardware; which blade's ASIC is not asserted. "
+                    "Host and storage blades are separated for legibility "
+                    "only."
+                ),
             ),
         ),
         FabricRegion(
@@ -267,90 +412,208 @@ ANATOMY = FabricAnatomy(
         FabricRegion(
             id="blade-storage", kind="portblade", label="Port blade · storage",
             x=66, y=22, w=10, h=35,
-            description=(
-                "A second 48-port 64 Gb/s port blade, standing for the "
-                "blades the arrays plug into. An array's front-end port is "
-                "one device to the fabric but is shared by every host zoned "
-                "to it, which is where congestion in a storage network "
-                "starts: if one of those hosts stops taking delivery, the "
-                "frames waiting for it use up the buffers this port's "
-                "credits stand for."
+            description=L(
+                standard=(
+                    "A second 48-port 64 Gb/s port blade, standing for the "
+                    "blades the arrays plug into. An array's front-end port is "
+                    "one device to the fabric but is shared by every host zoned "
+                    "to it, which is where congestion in a storage network "
+                    "starts: if one of those hosts stops taking delivery, the "
+                    "frames waiting for it use up the buffers this port's "
+                    "credits stand for."
+                ),
+                novice=(
+                    "A second card with 48 sockets, standing for the blades "
+                    "that storage arrays plug into. One storage port counts as "
+                    "one device on the network, yet every server zoned to it "
+                    "shares it. Congestion in a storage network starts here. "
+                    "If one of those servers stops taking in its data, the "
+                    "data waiting for it uses up the memory that this port's "
+                    "credits stand for, and the other servers have to wait."
+                ),
+                expert=(
+                    "FC64-48 standing for the array-side blades. A target port "
+                    "is shared by every host zoned to it, so one host that "
+                    "stops draining exhausts the buffers behind its credits."
+                ),
             ),
         ),
         # --- hosts (initiators) -----------------------------------------------
         FabricRegion(
             id="host-h1", kind="host", label="Database host",
             x=3, y=23, w=15, h=9,
-            description=(
-                "A database server with a Fibre Channel host bus adapter "
-                "(HBA), the card that plays the part a network card plays on "
-                "Ethernet. In Fibre Channel terms it is an initiator: it "
-                "starts conversations. It is in one zone, db_powermax, with "
-                "the PowerMax port, so that port is the only target the name "
-                "server will tell it about."
+            description=L(
+                standard=(
+                    "A database server with a Fibre Channel host bus adapter "
+                    "(HBA), the card that plays the part a network card plays on "
+                    "Ethernet. In Fibre Channel terms it is an initiator: it "
+                    "starts conversations. It is in one zone, db_powermax, with "
+                    "the PowerMax port, so that port is the only target the name "
+                    "server will tell it about."
+                ),
+                novice=(
+                    "A database server. It reaches the storage network through "
+                    "a host bus adapter, a card that does the job a network "
+                    "card does on an ordinary network. Fibre Channel calls a "
+                    "device like this an initiator, because it is the one that "
+                    "starts conversations. It belongs to one zone, named "
+                    "db_powermax, together with the PowerMax storage port. So "
+                    "that port is the only storage the directory will ever "
+                    "tell it about."
+                ),
+                expert=(
+                    "Database host, an initiator through its FC HBA. One zone, "
+                    "db_powermax, with the PowerMax port: the only target its "
+                    "name-server queries return."
+                ),
             ),
         ),
         FabricRegion(
             id="host-h2", kind="host", label="Virtualization host",
             x=3, y=35, w=15, h=9,
-            description=(
-                "A hypervisor host whose virtual machines keep their disks "
-                "on the PowerStore array. It is in the zone vm_powerstore "
-                "with the PowerStore port. It shares that array port with "
-                "the test host, which matters later: when the test host "
-                "stops returning credits, this host is the one kept waiting."
+            description=L(
+                standard=(
+                    "A hypervisor host whose virtual machines keep their disks "
+                    "on the PowerStore array. It is in the zone vm_powerstore "
+                    "with the PowerStore port. It shares that array port with "
+                    "the test host, which matters later: when the test host "
+                    "stops returning credits, this host is the one kept waiting."
+                ),
+                novice=(
+                    "A server that runs virtual machines and keeps their disks "
+                    "on the PowerStore storage. It is in a zone named "
+                    "vm_powerstore with the PowerStore port. The test server "
+                    "uses that same storage port, and this matters later in "
+                    "the trace. When the test server stops handing credits "
+                    "back, this is the server that is left waiting, though "
+                    "nothing is wrong with it."
+                ),
+                expert=(
+                    "Hypervisor host, zone vm_powerstore. Shares the "
+                    "PowerStore port with the test host, so it is the victim "
+                    "when that host stops returning credits."
+                ),
             ),
         ),
         FabricRegion(
             id="host-h3", kind="host", label="Test host",
             x=3, y=47, w=15, h=9,
-            description=(
-                "A test server, properly cabled, logged in and registered, "
-                "and zoned to the PowerStore port in the zone "
-                "test_powerstore. It plays two parts in the trace. First it "
-                "aims a login at the PowerMax port, which it is not zoned "
-                "with: it is inside the fabric with a valid address, which "
-                "is exactly the position zoning exists to constrain. Later "
-                "it becomes a slow-drain device, one that takes frames more "
-                "slowly than they arrive and so is slow to hand credits back."
+            description=L(
+                standard=(
+                    "A test server, properly cabled, logged in and registered, "
+                    "and zoned to the PowerStore port in the zone "
+                    "test_powerstore. It plays two parts in the trace. First it "
+                    "aims a login at the PowerMax port, which it is not zoned "
+                    "with: it is inside the fabric with a valid address, which "
+                    "is exactly the position zoning exists to constrain. Later "
+                    "it becomes a slow-drain device, one that takes frames more "
+                    "slowly than they arrive and so is slow to hand credits back."
+                ),
+                novice=(
+                    "A test server. It is cabled correctly, has joined the "
+                    "network, is listed in the directory, and is in a zone "
+                    "named test_powerstore with the PowerStore port. It does "
+                    "two things in the trace. First it tries to reach the "
+                    "PowerMax port, which it shares no zone with. It is a "
+                    "proper member of the network with a valid address, and "
+                    "that is exactly the kind of device zones are there to "
+                    "hold back. Later it becomes a slow-drain device: it takes "
+                    "data in more slowly than the data arrives, so it is late "
+                    "handing credits back."
+                ),
+                expert=(
+                    "Test host, logged in and zoned as test_powerstore. In the "
+                    "trace it attempts a PLOGI to the PowerMax port outside "
+                    "its zones, then becomes the slow-drain device."
+                ),
             ),
         ),
         # --- storage (targets) ------------------------------------------------
         FabricRegion(
             id="stor-s1", kind="storage", label="PowerMax port",
             x=82, y=24, w=15, h=14,
-            description=(
-                "A front-end Fibre Channel port on a PowerMax array, a "
-                "target: it answers conversations that initiators start. "
-                "One zone names it, db_powermax, with the database host. The "
-                "same array would take FICON, the mainframe's protocol on "
-                "Fibre Channel, on other ports of this director; the "
-                "PowerMax twin in this repo covers what is behind the port."
+            description=L(
+                standard=(
+                    "A front-end Fibre Channel port on a PowerMax array, a "
+                    "target: it answers conversations that initiators start. "
+                    "One zone names it, db_powermax, with the database host. The "
+                    "same array would take FICON, the mainframe's protocol on "
+                    "Fibre Channel, on other ports of this director; the "
+                    "PowerMax twin in this repo covers what is behind the port."
+                ),
+                novice=(
+                    "A port on a PowerMax storage array that faces the "
+                    "network. Fibre Channel calls it a target, because it "
+                    "answers conversations that servers start. One zone, "
+                    "db_powermax, names it together with the database server. "
+                    "The same array could also serve a mainframe through other "
+                    "ports of this director, using the mainframe's protocol, "
+                    "FICON. The PowerMax twin in this project shows what lies "
+                    "behind the port."
+                ),
+                expert=(
+                    "PowerMax front-end port, a target. One zone, db_powermax. "
+                    "The array would take FICON on other ports of this "
+                    "director; see the PowerMax twin."
+                ),
             ),
         ),
         FabricRegion(
             id="stor-s2", kind="storage", label="PowerStore port",
             x=82, y=41, w=15, h=14,
-            description=(
-                "A front-end Fibre Channel port on a PowerStore appliance. "
-                "Two zones name it, one with the virtualization host and one "
-                "with the test host, so two hosts share this one port and "
-                "its credits. Zones are written per host on purpose: the two "
-                "hosts can each reach the port and cannot reach each other."
+            description=L(
+                standard=(
+                    "A front-end Fibre Channel port on a PowerStore appliance. "
+                    "Two zones name it, one with the virtualization host and one "
+                    "with the test host, so two hosts share this one port and "
+                    "its credits. Zones are written per host on purpose: the two "
+                    "hosts can each reach the port and cannot reach each other."
+                ),
+                novice=(
+                    "A port on a PowerStore storage appliance that faces the "
+                    "network. Two zones name it: one with the virtual machine "
+                    "server and one with the test server. So two servers share "
+                    "this single port and its credits. The zones are written "
+                    "one per server on purpose. Each server can reach the "
+                    "port, and the two servers cannot reach each other."
+                ),
+                expert=(
+                    "PowerStore front-end port in two single-initiator zones. "
+                    "Two hosts share the port and its credits and cannot "
+                    "address each other."
+                ),
             ),
         ),
         # --- chassis ----------------------------------------------------------
         FabricRegion(
             id="power-cooling", kind="chassis", label="Power supplies and fan trays",
             x=24, y=59, w=52, h=5,
-            description=(
-                "Up to four power supplies and three fan trays of two fans "
-                "each, all hot-swappable. Dell's specification sheet says "
-                "two supplies carry the system on 200 to 240 V and four give "
-                "2+2 redundancy, and that the chassis needs five of its six "
-                "fans. Airflow is ordered in either direction, port-side "
-                "intake or port-side exhaust. The chassis ships empty: "
-                "blades, supplies and fans are ordered separately."
+            description=L(
+                standard=(
+                    "Up to four power supplies and three fan trays of two fans "
+                    "each, all hot-swappable. Dell's specification sheet says "
+                    "two supplies carry the system on 200 to 240 V and four give "
+                    "2+2 redundancy, and that the chassis needs five of its six "
+                    "fans. Airflow is ordered in either direction, port-side "
+                    "intake or port-side exhaust. The chassis ships empty: "
+                    "blades, supplies and fans are ordered separately."
+                ),
+                novice=(
+                    "The power supplies and fans, all of which can be replaced "
+                    "while the director runs. There is room for four supplies "
+                    "and for three fan trays with two fans each. Dell's "
+                    "specification sheet says two supplies are enough on the "
+                    "higher wall voltage and four give a full spare pair, and "
+                    "that the chassis needs five of its six fans. The fans can "
+                    "be ordered to blow in either direction. The chassis is "
+                    "delivered empty, and the blades, supplies and fans are "
+                    "bought separately."
+                ),
+                expert=(
+                    "Up to 4 PSUs and 3 two-fan trays, hot-swap. 2 PSUs carry "
+                    "it at 200-240 V, 4 give 2+2; 5 of 6 fans required (Dell). "
+                    "Port-side intake or exhaust. Ships empty."
+                ),
             ),
         ),
     ],

@@ -7,8 +7,13 @@ import {
   fetchFrames,
   fetchScenarios,
   fetchTour,
+  runFrames,
 } from "./api";
-import type { ScenarioInfo } from "./types";
+import type { Explain, RunResponse, Scenario, ScenarioInfo } from "./types";
+import { LabPanel } from "./components/LabPanel";
+import { LabControls } from "./components/LabControls";
+import { fetchExplain, fetchLabs, labFromHash } from "./labs";
+import type { Lab } from "./labs";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -122,7 +127,8 @@ export function App() {
     maxHz: number;
     minHz: number;
     table: FixedRefreshRow[];
-  }>({ maxHz: 360, minHz: 48, table: [] });
+    scanTicks: number;
+  }>({ maxHz: 360, minHz: 48, table: [], scanTicks: 0 });
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -144,6 +150,19 @@ export function App() {
   const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
   const scenarioRef = useRef(scenario);
   scenarioRef.current = scenario;
+  // Graded labs (#labs, #lab=<id>): held by id so a level refetch re-levels.
+  // While a lab is open the trace below is the reader's own scenario, run by
+  // the backend's engine (POST /api/frames), not the fixed one.
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [explains, setExplains] = useState<Explain[]>([]);
+  const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
+  const [labScenario, setLabScenario] = useState<Scenario | null>(null);
+  const [runInfo, setRunInfo] = useState<RunResponse | null>(null);
+  const activeLab = labs.find((l) => l.id === activeLabId) ?? null;
+  const labRun = labsOpen && page !== "tour" ? labScenario : null;
+  const labKey = labRun ? JSON.stringify(labRun) : "";
+  const playedLabKey = useRef("");
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<FramesState[]>([]);
@@ -161,9 +180,13 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchFrames(liveScenario)])
+    Promise.all([
+      fetchAnatomy(),
+      labRun ? runFrames(labRun) : fetchFrames(liveScenario),
+    ])
       .then(([an, po]) => {
         if (stale) return;
+        setRunInfo("summary" in po ? (po as RunResponse) : null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -172,7 +195,25 @@ export function App() {
           maxHz: po.maxRefreshHz,
           minHz: po.minRefreshHz,
           table: po.fixedRefreshTable,
+          scanTicks: po.scanTicks,
         });
+        if (labKey) {
+          // A new lab scenario is a new trace: show its closing totals. A
+          // reading-level refetch of the same scenario leaves the cursor.
+          if (playedLabKey.current !== labKey) {
+            stop();
+            setCursor(po.trace.length - 1);
+          }
+          playedLabKey.current = labKey;
+          appliedFor.current = null;
+          loadedOnce.current = true;
+          return;
+        }
+        if (playedLabKey.current) {
+          // Back from a lab to the fixed trace: start it from the top.
+          playedLabKey.current = "";
+          appliedFor.current = null;
+        }
         if (appliedFor.current !== liveScenario) {
           // Once per scenario: a reading-level refetch must not yank the
           // cursor back, but a new scenario is a new trace and starts from
@@ -192,7 +233,35 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, liveScenario, stop]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario, stop, labKey]);
+
+  useEffect(() => {
+    fetchLabs()
+      .then(setLabs)
+      .catch(() => setLabs([])); // no labs; the trace still plays
+    fetchExplain()
+      .then(setExplains)
+      .catch(() => setExplains([]));
+  }, [level]);
+
+  // Labs: a lab's start scenario becomes the scenario the inputs edit.
+  const loadLabStart = useCallback((lab: Lab) => {
+    setLabScenario(lab.start);
+  }, []);
+  const selectLab = useCallback((lab: Lab) => {
+    window.location.hash = `lab=${lab.id}`;
+  }, []);
+  // Apply a #lab=<id> deep link once the labs arrive.
+  const labHashApplied = useRef(false);
+  useEffect(() => {
+    if (labHashApplied.current || labs.length === 0) return;
+    labHashApplied.current = true;
+    const lab = labs.find((l) => l.id === labFromHash().id);
+    if (lab) loadLabStart(lab);
+  }, [labs, loadLabStart]);
+  const labsRef = useRef<Lab[]>([]);
+  labsRef.current = labs;
 
   useEffect(() => {
     fetchScenarios()
@@ -269,6 +338,17 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      // #labs and #lab=<id> open the labs on the trace page; any other
+      // hash closes them and the fixed trace plays again.
+      const lh = labFromHash();
+      setLabsOpen(lh.open);
+      if (lh.open) {
+        setActiveLabId(lh.id);
+        const lab = labsRef.current.find((l) => l.id === lh.id);
+        if (lab) loadLabStart(lab);
+        else setLabScenario(null);
+        return;
+      }
       if (pageFromHash() === "frames") {
         const nextScenario = scenarioFromHash();
         if (nextScenario !== scenarioRef.current) {
@@ -287,7 +367,7 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [stop, loadLabStart]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -306,8 +386,11 @@ export function App() {
         <h1>NVIDIA G-SYNC</h1>
         <nav className="nav">
           <button
-            className={page === "frames" ? "active" : ""}
-            onClick={() => setPage("frames")}
+            className={page === "frames" && !labsOpen ? "active" : ""}
+            onClick={() => {
+              if (labsOpen) window.location.hash = "";
+              setPage("frames");
+            }}
           >
             The frames
           </button>
@@ -334,6 +417,15 @@ export function App() {
             onClick={() => setPage("tour")}
           >
             Guided tour
+          </button>
+          <button
+            className={labsOpen && page === "frames" ? "active nav-labs" : "nav-labs"}
+            onClick={() => {
+              const open = labsOpen && page === "frames";
+              window.location.hash = open ? "" : activeLabId ? `lab=${activeLabId}` : "labs";
+            }}
+          >
+            Labs
           </button>
         </nav>
         {page === "frames" && (
@@ -415,7 +507,30 @@ export function App() {
 
       {page === "frames" && (
         <>
-          <div className="an-hero">
+          {labsOpen && (
+            <LabPanel
+              labs={labs}
+              lab={activeLab}
+              scenario={labScenario}
+              explains={explains}
+              idleNote="A run with no frames, or one capped to a crawl, passes nothing."
+              controls={
+                labScenario && (
+                  <LabControls
+                    scenario={labScenario}
+                    run={runInfo}
+                    onChange={setLabScenario}
+                  />
+                )
+              }
+              onSelect={selectLab}
+              onLoadStart={loadLabStart}
+              onClose={() => {
+                window.location.hash = "";
+              }}
+            />
+          )}
+          <div className="an-hero" hidden={labsOpen}>
             <h2>{intro?.title ?? ""}</h2>
             <p>{intro?.body ?? ""}</p>
             <button
@@ -477,7 +592,8 @@ export function App() {
 
           <aside className="controls">
             <FrameControls
-              scenarios={scenarios}
+              labRun={labRun !== null}
+              scenarios={labRun ? [] : scenarios}
               scenarioId={scenario}
               onScenario={chooseScenario}
               speed={speed}
@@ -499,6 +615,8 @@ export function App() {
               maxHz={model.maxHz}
               minHz={model.minHz}
               table={model.table}
+              scanTicks={model.scanTicks}
+              labRun={labRun !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

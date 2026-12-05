@@ -28,6 +28,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -252,6 +254,100 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
             layer_reveal=_BOARD,
             trace_cursor=8,
             duration_ms=28_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The switch is now working as a switch. In the next "
+                        "step the power it takes from the wall jumps to about "
+                        "900 watts, from 250 watts a step earlier. Both "
+                        "numbers are illustrative. Where do you think most of "
+                        "that extra power goes?"
+                    ),
+                    standard=(
+                        "The next step is the power peak of the whole trace: "
+                        "about 900 W (illustrative) against 250 W a step "
+                        "earlier. Where does most of the extra power go?"
+                    ),
+                    expert=(
+                        "Next step: about 900 W against 250 W (illustrative). "
+                        "Where does the difference go?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Into the switching chip. It has just started "
+                            "passing traffic on every socket at full speed, "
+                            "and that is heavy work."
+                        ),
+                        standard=(
+                            "Into the switching ASIC, which is now forwarding "
+                            "at wire speed on every port."
+                        ),
+                        expert=(
+                            "The ASIC at line rate."
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Out of the switch altogether. It leaves through "
+                            "the front ports, down the network cables, to "
+                            "power the access points, phones and cameras "
+                            "plugged into them."
+                        ),
+                        standard=(
+                            "Out through the front ports, as PoE to the "
+                            "attached devices."
+                        ),
+                        expert=(
+                            "Out the front ports as PoE."
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Into the switch's own small computer, which is "
+                            "now running a full operating system and working "
+                            "out routes."
+                        ),
+                        standard=(
+                            "Into the control-plane CPU, now running the full "
+                            "network operating system and its routing "
+                            "protocols."
+                        ),
+                        expert=(
+                            "The control-plane CPU and NOS."
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The part of the switch that sends power down the "
+                        "network cables checks each attached device, works out "
+                        "what it needs, and then switches the power on: up to "
+                        "30 W per port, or 90 W on the top model. This is "
+                        "where the access points, phones and cameras turn on, "
+                        "and where the total power jumps. Most of the switch's "
+                        "wattage is not used by the switch. It is the PoE "
+                        "budget leaving through the front ports, which is why "
+                        "the power supplies at the back are sized for the "
+                        "devices and not for the switch."
+                    ),
+                    standard=(
+                        "The Power Sourcing Equipment negotiates with each "
+                        "powered device (detect, classify, then energize) and "
+                        "starts delivering up to 30 W per port under 802.3at, "
+                        "or 90 W under 802.3bt. Total draw jumps because most "
+                        "of the switch's wattage is the PoE budget leaving "
+                        "through the front ports, which is why the rear PSUs "
+                        "are sized to the PoE load."
+                    ),
+                    expert=(
+                        "PSE detect, classify, energize: 30 W (802.3at) or 90 "
+                        "W (802.3bt) per port. The jump is the PoE budget "
+                        "leaving through the front ports."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

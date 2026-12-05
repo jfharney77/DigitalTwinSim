@@ -27,6 +27,8 @@ Windows or the SSD; the engine counts that from this list.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import BoardRegion, LaptopAnatomy, ManagementPath, SourceLink, Stat
 
@@ -133,216 +135,679 @@ ANATOMY = LaptopAnatomy(
             id="it-console", kind="console", label="IT console", zone="outside",
             x=2, y=8, w=15, h=14,
             description=(
-                "The technician's console, in an office or at their own "
-                "home. It talks to the management server, not directly to "
-                "the laptop: a laptop on a home network sits behind the "
-                "router's address translation and cannot be called from "
-                "outside. Dell's own tooling for this is Dell Command | "
-                "Intel vPro Out of Band, a plug-in for Microsoft "
-                "Configuration Manager; Intel's is Endpoint Management "
-                "Assistant. The twin does not model a particular product."
+                L(
+                    standard=(
+                        "The technician's console, in an office or at their own "
+                        "home. It talks to the management server, not directly to "
+                        "the laptop: a laptop on a home network sits behind the "
+                        "router's address translation and cannot be called from "
+                        "outside. Dell's own tooling for this is Dell Command | "
+                        "Intel vPro Out of Band, a plug-in for Microsoft "
+                        "Configuration Manager; Intel's is Endpoint Management "
+                        "Assistant. The twin does not model a particular product."
+                    ),
+                    novice=(
+                        "This is the screen the IT technician works at, "
+                        "in an office or in their own home. It does not "
+                        "connect straight to the laptop. It connects to a "
+                        "management server, and the server passes things "
+                        "on. The reason is that a laptop on a home "
+                        "network cannot be called from the outside. A "
+                        "home router gives all the devices behind it one "
+                        "shared public address, a trick called address "
+                        "translation, and it has no way of knowing which "
+                        "device an incoming call is meant for. Dell's own "
+                        "tool for this work is Dell Command | Intel vPro "
+                        "Out of Band, an add-on for Microsoft "
+                        "Configuration Manager. Intel's is called "
+                        "Endpoint Management Assistant. The twin does not "
+                        "model any one product."
+                    ),
+                    expert=(
+                        "The technician's console. It talks to the "
+                        "management server, never directly to a laptop "
+                        "behind home NAT. Dell's tool is Dell Command | "
+                        "Intel vPro Out of Band for Configuration "
+                        "Manager; Intel's is EMA. No particular product "
+                        "is modelled."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="mgmt-server", kind="server", label="Management server",
             zone="outside", x=2, y=34, w=15, h=14,
             description=(
-                "The server both sides dial into. The in-band agent inside "
-                "Windows checks in here, and so does the management engine, "
-                "over its own outbound TLS tunnel, which it opens only to a server whose certificate it was given. "
-                "Intel calls that tunnel CIRA, Client Initiated Remote "
-                "Access: the laptop's firmware makes the call, so no port "
-                "has to be opened on anyone's home router. The technician's "
-                "commands ride back down the tunnel the firmware opened."
+                L(
+                    standard=(
+                        (
+                            "The server both sides dial into. The "
+                            "in-band agent inside Windows checks in "
+                            "here, and so does the management engine, "
+                            "over its own outbound TLS tunnel, which "
+                            "it opens only to a server whose "
+                            "certificate it was given. Intel calls "
+                            "that tunnel CIRA, Client Initiated Remote "
+                            "Access: "
+                            + term(
+                                "CIRA",
+                                "the laptop's firmware makes the call, "
+                                "so no port has to be opened on anyone's "
+                                "home router",
+                            )
+                            + ". The technician's commands ride back "
+                            "down the tunnel the firmware opened."
+                        )
+                    ),
+                    novice=(
+                        "The management server is the meeting point. Both "
+                        "sides call it, so neither has to be called. The "
+                        "management program inside Windows reports to it. "
+                        "So does the management engine, a small separate "
+                        "computer inside the laptop, which opens its own "
+                        "encrypted connection out to the server. The "
+                        "engine will only open that connection to a "
+                        "server whose certificate, a kind of digital "
+                        "identity card, it was given in advance. Intel "
+                        "calls the connection CIRA, short for Client "
+                        "Initiated Remote Access. The name says what "
+                        "matters: the laptop's firmware makes the call. "
+                        "So nothing needs to be changed on anybody's home "
+                        "router. The technician's commands travel back to "
+                        "the laptop down the connection the firmware "
+                        "opened."
+                    ),
+                    expert=(
+                        "The rendezvous both sides dial. The in-band "
+                        "agent checks in here, and so does the management "
+                        "engine over its own outbound TLS tunnel (CIRA), "
+                        "opened only to a server whose certificate it "
+                        "holds. No inbound port on the home router; "
+                        "commands ride back down the tunnel."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="home-router", kind="network", label="Home router · internet",
             zone="outside", x=21, y=4, w=7, h=56,
             description=(
-                "The worker's home Wi-Fi router and the internet behind it. "
-                "Nothing here is managed by the company. The management "
-                "engine can join this network only because Windows joined "
-                "it first and the Wi-Fi profile (network name and key) was "
-                "synchronized into the firmware. A network the engine holds "
-                "no profile for, or one that wants a web sign-in page such "
-                "as a hotel's, is one it cannot join on its own; the "
-                "second half of that sentence is the twin's reading of how "
-                "firmware without a browser behaves, not an Intel statement."
+                L(
+                    standard=(
+                        "The worker's home Wi-Fi router and the internet behind it. "
+                        "Nothing here is managed by the company. The management "
+                        "engine can join this network only because Windows joined "
+                        "it first and the Wi-Fi profile (network name and key) was "
+                        "synchronized into the firmware. A network the engine holds "
+                        "no profile for, or one that wants a web sign-in page such "
+                        "as a hotel's, is one it cannot join on its own; the "
+                        "second half of that sentence is the twin's reading of how "
+                        "firmware without a browser behaves, not an Intel statement."
+                    ),
+                    novice=(
+                        "The worker's own Wi-Fi router at home, and the "
+                        "internet beyond it. The company controls nothing "
+                        "here. The management engine, the small separate "
+                        "computer inside the laptop, can join this "
+                        "network for one reason only. Windows joined it "
+                        "first, and the network's name and password, "
+                        "together called a Wi-Fi profile, were then "
+                        "copied into the laptop's firmware. If the engine "
+                        "has no profile for a network, it cannot join it. "
+                        "The same goes for a network that makes you sign "
+                        "in on a web page first, such as a hotel's. That "
+                        "second point is the twin's own reasoning about "
+                        "how firmware with no web browser must behave. It "
+                        "is not something Intel has stated."
+                    ),
+                    expert=(
+                        "The home router and the internet behind it, "
+                        "unmanaged. The engine can join only because "
+                        "Windows joined first and the Wi-Fi profile was "
+                        "synchronized into firmware. No profile, or a "
+                        "captive portal, means no join; the "
+                        "captive-portal half is the twin's reading, not "
+                        "an Intel statement."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="wifi", kind="radio", label="Wi-Fi 7 · Intel BE211",
             zone="shared", x=32, y=4, w=9, h=56,
             description=(
-                "The Intel Wi-Fi 7 BE211 card (Dell's spec page), drawn "
-                "spanning both bands because both computers use it. While "
-                "Windows runs, Windows owns the radio and passes management "
-                "traffic down to the engine. When Windows is off, asleep or "
-                "broken, the engine's firmware drives the radio directly, "
-                "and hands it back when the Windows driver loads again "
-                "(Intel's AMT developer guide). Over Wi-Fi the engine "
-                "shares the host's IP address and needs DHCP. This sharing "
-                "is built for Intel's own radio; it is the reason the route "
-                "exists on Wi-Fi and not on the 5G modem."
+                L(
+                    standard=(
+                        "The Intel Wi-Fi 7 BE211 card (Dell's spec page), drawn "
+                        "spanning both bands because both computers use it. While "
+                        "Windows runs, Windows owns the radio and passes management "
+                        "traffic down to the engine. When Windows is off, asleep or "
+                        "broken, the engine's firmware drives the radio directly, "
+                        "and hands it back when the Windows driver loads again "
+                        "(Intel's AMT developer guide). Over Wi-Fi the engine "
+                        "shares the host's IP address and needs DHCP. This sharing "
+                        "is built for Intel's own radio; it is the reason the route "
+                        "exists on Wi-Fi and not on the 5G modem."
+                    ),
+                    novice=(
+                        "The laptop's Wi-Fi card is an Intel Wi-Fi 7 "
+                        "BE211, according to Dell's spec page. It is "
+                        "drawn stretching across two bands of the map "
+                        "because two computers use it: the main one that "
+                        "runs Windows, and the small management engine. "
+                        "While Windows is running, Windows is in charge "
+                        "of the radio and passes management messages down "
+                        "to the engine. When Windows is off, asleep or "
+                        "broken, the engine's own firmware takes over the "
+                        "radio. It gives the radio back when Windows "
+                        "loads its Wi-Fi driver again. This is described "
+                        "in Intel's AMT developer guide. Over Wi-Fi the "
+                        "engine uses the same network address as Windows, "
+                        "and it needs DHCP, the service that hands out "
+                        "addresses automatically. This sharing was built "
+                        "for Intel's own Wi-Fi radio. That is why the "
+                        "engine can be reached over Wi-Fi and cannot be "
+                        "reached over the 5G modem."
+                    ),
+                    expert=(
+                        "Intel Wi-Fi 7 BE211 (Dell), shared by both "
+                        "computers. Windows owns the radio while it runs "
+                        "and passes management traffic down; with Windows "
+                        "off, asleep or broken the engine's firmware "
+                        "drives it and hands it back when the driver "
+                        "loads (Intel's AMT developer guide). Shared host "
+                        "IP, DHCP required. Built for Intel's radio, "
+                        "which is why the route exists on Wi-Fi and not "
+                        "on 5G."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="wwan", kind="wwan", label="5G modem", zone="host",
             x=45, y=4, w=10, h=9,
             description=(
-                "The optional mobile-broadband modem; Dell's page lists an "
-                "optional nanoSIM slot, and trade coverage describes 5G. "
-                "The modem model was not on the page read for this twin. It "
-                "is drawn in the host band only, and no management path "
-                "runs through it: Intel AMT works over wired and wireless "
-                "LAN and has no provision for cellular links (an Intel "
-                "community answer and the Open AMT documentation, as "
-                "reported in search results). In-band management through "
-                "Windows works over 5G like any other traffic. So a laptop "
-                "on cellular alone is manageable while Windows runs and "
-                "unreachable when it does not."
+                L(
+                    standard=(
+                        "The optional mobile-broadband modem; Dell's page lists an "
+                        "optional nanoSIM slot, and trade coverage describes 5G. "
+                        "The modem model was not on the page read for this twin. It "
+                        "is drawn in the host band only, and no management path "
+                        "runs through it: Intel AMT works over wired and wireless "
+                        "LAN and has no provision for cellular links (an Intel "
+                        "community answer and the Open AMT documentation, as "
+                        "reported in search results). In-band management through "
+                        "Windows works over 5G like any other traffic. So a laptop "
+                        "on cellular alone is manageable while Windows runs and "
+                        "unreachable when it does not."
+                    ),
+                    novice=(
+                        "This is the optional modem that connects the "
+                        "laptop to the mobile phone network. Dell's page "
+                        "lists an optional slot for a nanoSIM card, and "
+                        "trade press describes the modem as 5G. The page "
+                        "read for this twin did not give the modem's "
+                        "model. On the map it sits only in the band that "
+                        "belongs to Windows, and no management route "
+                        "passes through it. The reason is that Intel AMT, "
+                        "the management engine's software, works over "
+                        "wired and Wi-Fi networks and has no support for "
+                        "mobile links. That comes from an answer on "
+                        "Intel's community forum and from the Open AMT "
+                        "documentation, both as reported in search "
+                        "results. Ordinary management through Windows "
+                        "does work over 5G, like any other internet "
+                        "traffic. Put the two together: a laptop that has "
+                        "only a mobile connection can be managed while "
+                        "Windows is running, and cannot be reached at all "
+                        "when Windows is not."
+                    ),
+                    expert=(
+                        "Optional WWAN: nanoSIM slot per Dell, 5G per "
+                        "trade coverage, model not on the page read. Host "
+                        "band only. AMT covers wired and wireless LAN "
+                        "with no cellular provision (Intel community "
+                        "answer and Open AMT documentation, via search "
+                        "results). In-band works over 5G; on cellular "
+                        "alone the laptop is unreachable once Windows is "
+                        "down."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="cores", kind="cpu", label="CPU cores", zone="host",
             x=57, y=4, w=11, h=9,
             description=(
-                "The Core Ultra Series 3 (Panther Lake) processor cores. "
-                "Reported options are the Core Ultra 5 335 and Ultra 7 365, "
-                "and the 336H and 366H, all with vPro (Notebookcheck); "
-                "Dell's page describes the 365 as 8 cores, up to 4.8 GHz. "
-                "This is the same silicon family as the DellXPS14 twin, "
-                "which tells its battery story. Here the cores matter for "
-                "what they are not: the management engine is a different, "
-                "much smaller processor, and none of these cores has to "
-                "run for the laptop to be reached."
+                L(
+                    standard=(
+                        "The Core Ultra Series 3 (Panther Lake) processor cores. "
+                        "Reported options are the Core Ultra 5 335 and Ultra 7 365, "
+                        "and the 336H and 366H, all with vPro (Notebookcheck); "
+                        "Dell's page describes the 365 as 8 cores, up to 4.8 GHz. "
+                        "This is the same silicon family as the DellXPS14 twin, "
+                        "which tells its battery story. Here the cores matter for "
+                        "what they are not: the management engine is a different, "
+                        "much smaller processor, and none of these cores has to "
+                        "run for the laptop to be reached."
+                    ),
+                    novice=(
+                        "These are the cores of the laptop's main "
+                        "processor, an Intel Core Ultra Series 3, known "
+                        "by the code name Panther Lake. Notebookcheck "
+                        "reports the choices as the Core Ultra 5 335 and "
+                        "Ultra 7 365, and the 336H and 366H, all with "
+                        "vPro, Intel's set of business features. Dell's "
+                        "page describes the 365 as having 8 cores and "
+                        "running at up to 4.8 GHz. The DellXPS14 twin has "
+                        "the same family of chip and tells the story of "
+                        "its battery life. Here the cores matter for what "
+                        "they are not. The management engine is a "
+                        "different processor, and a much smaller one. Not "
+                        "one of these cores has to be running for IT to "
+                        "reach the laptop."
+                    ),
+                    expert=(
+                        "Core Ultra Series 3 (Panther Lake): 335, 365, "
+                        "336H, 366H, all vPro (Notebookcheck); the 365 is "
+                        "8 cores, up to 4.8 GHz (Dell). Same family as "
+                        "the DellXPS14 twin. The point here: the "
+                        "management engine is not one of these cores, and "
+                        "none need run for the laptop to be reached."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="memory", kind="memory", label="LPDDR5X", zone="host",
             x=70, y=4, w=12, h=9,
             description=(
-                "Soldered LPDDR5X at up to 8533 MT/s, 32 GB in the "
-                "configuration Dell's page listed and up to 64 GB reported "
-                "(Notebookcheck). It is not upgradable, which for a fleet "
-                "means the memory is chosen once at purchase. The "
-                "management engine does not use it; it has its own small "
-                "memory inside the platform controller."
+                L(
+                    standard=(
+                        "Soldered LPDDR5X at up to 8533 MT/s, 32 GB in the "
+                        "configuration Dell's page listed and up to 64 GB reported "
+                        "(Notebookcheck). It is not upgradable, which for a fleet "
+                        "means the memory is chosen once at purchase. The "
+                        "management engine does not use it; it has its own small "
+                        "memory inside the platform controller."
+                    ),
+                    novice=(
+                        "The memory is a type called LPDDR5X, running at "
+                        "up to 8533 MT/s. Dell's page listed a laptop "
+                        "with 32 GB, and Notebookcheck reports up to 64 "
+                        "GB. It is soldered to the board, so it cannot be "
+                        "added to or replaced later. A company buying "
+                        "many laptops gets one chance to choose the "
+                        "amount, on the day it orders. The management "
+                        "engine does not use this memory. It has a small "
+                        "memory of its own, inside the chip it lives in."
+                    ),
+                    expert=(
+                        "Soldered LPDDR5X, up to 8533 MT/s; 32 GB on "
+                        "Dell's page, 64 GB reported (Notebookcheck). "
+                        "Fixed at purchase. The engine has its own memory "
+                        "in the platform controller."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="windows", kind="os", label="Windows + agent", zone="host",
             x=45, y=16, w=22, h=12,
             description=(
-                "Windows 11 Pro and, inside it, the in-band management "
-                "agent: the program that reports inventory, applies policy "
-                "and installs updates. In-band management is the normal "
-                "route and the richer one, and it has one weakness, which "
-                "is this block. When Windows does not start, the agent "
-                "does not start, and every tool that depends on it goes "
-                "silent at exactly the moment it is needed."
+                L(
+                    standard=(
+                        "Windows 11 Pro and, inside it, the in-band management "
+                        "agent: the program that reports inventory, applies policy "
+                        "and installs updates. In-band management is the normal "
+                        "route and the richer one, and it has one weakness, which "
+                        "is this block. When Windows does not start, the agent "
+                        "does not start, and every tool that depends on it goes "
+                        "silent at exactly the moment it is needed."
+                    ),
+                    novice=(
+                        (
+                            "This block is Windows 11 Pro. Inside it "
+                            "runs the management agent, a program that "
+                            "tells IT what is in the laptop, applies "
+                            "the company's rules and installs updates. "
+                            + term(
+                                "in-band management",
+                                "Managing a laptop through a program "
+                                "inside its operating system",
+                            )
+                            + " is called in-band management. It is the "
+                            "normal way and it can do the most. It has "
+                            "one weakness, and the weakness is this "
+                            "block. If Windows does not start, the "
+                            "agent does not start. Every tool that "
+                            "relies on the agent then falls silent, at "
+                            "the exact moment it is needed most."
+                        )
+                    ),
+                    expert=(
+                        "Windows 11 Pro and the in-band agent (inventory, "
+                        "policy, updates). The normal, richer route, with "
+                        "one weakness: no Windows, no agent, and every "
+                        "dependent tool goes silent when it is needed."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="ssd", kind="storage", label="SSD", zone="host",
             x=69, y=16, w=13, h=12,
             description=(
-                "The NVMe SSD (512 GB in the configuration on Dell's page). "
-                "Windows lives here, and so does the Windows Recovery "
-                "Environment (WinRE), a small repair system on its own "
-                "partition. The repair in this twin boots WinRE from this "
-                "disk, so the disk must still work; a dead SSD is beyond "
-                "this trace. Booting a repair image from the network "
-                "instead (Intel's One-Click Recovery over HTTPS) was "
-                "documented as wired-only in the toolkit documentation "
-                "read for this twin, and this laptop has no Ethernet port."
+                L(
+                    standard=(
+                        (
+                            "The NVMe SSD (512 GB in the configuration "
+                            "on Dell's page). Windows lives here, and "
+                            "so does the Windows Recovery Environment "
+                            "(WinRE), "
+                            + term(
+                                "WinRE",
+                                "a small repair system on its own "
+                                "partition",
+                            )
+                            + ". The repair in this twin boots WinRE "
+                            "from this disk, so the disk must still "
+                            "work; a dead SSD is beyond this trace. "
+                            "Booting a repair image from the network "
+                            "instead (Intel's One-Click Recovery over "
+                            "HTTPS) was documented as wired-only in "
+                            "the toolkit documentation read for this "
+                            "twin, and this laptop has no Ethernet "
+                            "port."
+                        )
+                    ),
+                    novice=(
+                        "The SSD is the laptop's storage drive, an NVMe "
+                        "solid-state drive of 512 GB in the laptop on "
+                        "Dell's page. Windows is stored here. So is the "
+                        "Windows Recovery Environment, or WinRE, a small "
+                        "repair system kept in a separate section of the "
+                        "drive. The repair in this twin starts WinRE from "
+                        "this drive. So the drive itself still has to be "
+                        "working. A laptop whose drive has died is beyond "
+                        "what this trace can fix. There is another kind "
+                        "of repair, which starts a repair system fetched "
+                        "over the network. Intel calls it One-Click "
+                        "Recovery over HTTPS. The toolkit documentation "
+                        "read for this twin said that works on a wired "
+                        "network only, and this laptop has no Ethernet "
+                        "socket."
+                    ),
+                    expert=(
+                        "NVMe SSD (512 GB on Dell's page) holding Windows "
+                        "and WinRE on its own partition. The trace boots "
+                        "WinRE from it, so the disk must work. One-Click "
+                        "Recovery over HTTPS was wired-only in the "
+                        "documentation read, and the laptop has no "
+                        "Ethernet port."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="panel", kind="panel", label="Screen · keyboard",
             zone="shared", x=86, y=4, w=12, h=56,
             description=(
-                "The 14-inch panel and the keyboard, drawn spanning both "
-                "bands because the management engine can borrow them. "
-                "AMT's KVM (keyboard, video, mouse) takes its picture from "
-                "the integrated graphics output and injects keystrokes "
-                "below the operating system, so the technician sees the "
-                "firmware setup screen, a boot error or a recovery menu "
-                "exactly as the person at the laptop does. When consent is "
-                "required, the firmware draws a six-digit code on this "
-                "screen that only someone in front of it can read. Launch "
-                "panels were 1920 x 1200 and 2560 x 1600 IPS at 400 nits; "
-                "the tandem OLED Dell lists was reported as not available "
-                "at launch (Notebookcheck, April 2026)."
+                L(
+                    standard=(
+                        "The 14-inch panel and the keyboard, drawn spanning both "
+                        "bands because the management engine can borrow them. "
+                        "AMT's KVM (keyboard, video, mouse) takes its picture from "
+                        "the integrated graphics output and injects keystrokes "
+                        "below the operating system, so the technician sees the "
+                        "firmware setup screen, a boot error or a recovery menu "
+                        "exactly as the person at the laptop does. When consent is "
+                        "required, the firmware draws a six-digit code on this "
+                        "screen that only someone in front of it can read. Launch "
+                        "panels were 1920 x 1200 and 2560 x 1600 IPS at 400 nits; "
+                        "the tandem OLED Dell lists was reported as not available "
+                        "at launch (Notebookcheck, April 2026)."
+                    ),
+                    novice=(
+                        "The 14-inch screen and the keyboard. They are "
+                        "drawn across two bands of the map because the "
+                        "management engine can borrow them. The engine "
+                        "has a feature called KVM, which stands for "
+                        "keyboard, video, mouse. It copies the picture as "
+                        "it leaves the laptop's built-in graphics, and it "
+                        "types keys into the laptop from underneath the "
+                        "operating system. So the technician sees exactly "
+                        "what the person sitting at the laptop sees. That "
+                        "includes the firmware settings screen, an error "
+                        "shown while starting up, and a recovery menu, "
+                        "none of which need Windows to be running. When "
+                        "the company's rules say the user must agree "
+                        "first, the firmware shows a six-digit code on "
+                        "this screen. Only a person in front of the "
+                        "laptop can read it. At launch the screens on "
+                        "offer were IPS panels of 1920 x 1200 and 2560 x "
+                        "1600, both 400 nits bright. Dell also lists a "
+                        "tandem OLED screen, which Notebookcheck reported "
+                        "in April 2026 was not available at launch."
+                    ),
+                    expert=(
+                        "The 14-inch panel and keyboard, shared with the "
+                        "engine. AMT KVM taps the integrated graphics "
+                        "output and injects keystrokes below the OS, so "
+                        "firmware setup, boot errors and recovery menus "
+                        "are visible. The consent code is drawn here by "
+                        "firmware. Launch panels: 1920 x 1200 and 2560 x "
+                        "1600 IPS, 400 nits; the tandem OLED was not "
+                        "available at launch (Notebookcheck, April 2026)."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="csme", kind="me", label="Management engine", zone="standby",
             x=45, y=36, w=17, h=13,
             description=(
-                "The Converged Security and Management Engine (CSME): a "
-                "separate microcontroller inside the platform controller "
-                "with its own firmware, running whenever the laptop has "
-                "standby power. On a vPro machine it runs Intel Active "
-                "Management Technology (AMT). It can ask the embedded "
-                "controller to power the host on, off or through a reset, "
-                "choose what the host boots, read hardware inventory, and "
-                "serve the KVM session. It is lit on every step of the "
-                "trace, the host's state notwithstanding. It is the laptop "
-                "counterpart of the baseboard management controller in the "
-                "DellIDRAC twin, with far less power and far fewer "
-                "interfaces behind it."
+                L(
+                    standard=(
+                        (
+                            "The Converged Security and Management "
+                            "Engine (CSME): "
+                            + term(
+                                "CSME",
+                                "a separate microcontroller inside the "
+                                "platform controller with its own "
+                                "firmware, running whenever the laptop "
+                                "has standby power",
+                            )
+                            + ". On a vPro machine it runs Intel Active "
+                            "Management Technology (AMT). It can ask "
+                            "the embedded controller to power the host "
+                            "on, off or through a reset, choose what "
+                            "the host boots, read hardware inventory, "
+                            "and serve the KVM session. It is lit on "
+                            "every step of the trace, the host's state "
+                            "notwithstanding. It is the laptop "
+                            "counterpart of the baseboard management "
+                            "controller in the DellIDRAC twin, with "
+                            "far less power and far fewer interfaces "
+                            "behind it."
+                        )
+                    ),
+                    novice=(
+                        "CSME stands for Converged Security and "
+                        "Management Engine. It is a separate, very small "
+                        "computer, a microcontroller, built into the chip "
+                        "that connects the laptop's parts together. It "
+                        "has its own software, and it runs whenever the "
+                        "laptop has standby power, the small supply that "
+                        "is there even when the laptop looks switched "
+                        "off. On a vPro laptop it runs Intel Active "
+                        "Management Technology, or AMT. Through AMT it "
+                        "can ask for the main computer to be switched on, "
+                        "switched off or restarted. It can choose what "
+                        "the main computer starts up from. It can list "
+                        "the laptop's hardware. And it can share the "
+                        "screen and keyboard with a technician. It is lit "
+                        "at every step of the trace, whatever state the "
+                        "main computer is in. Servers have a part that "
+                        "does this job, the baseboard management "
+                        "controller shown in the DellIDRAC twin. This is "
+                        "the laptop version, with far less power and far "
+                        "fewer connections behind it."
+                    ),
+                    expert=(
+                        "CSME: a microcontroller in the platform "
+                        "controller with its own firmware, alive on "
+                        "standby power, running AMT on vPro. It asks the "
+                        "EC for power on, off or reset, sets the boot "
+                        "target, reads inventory and serves KVM. Lit on "
+                        "every step. The laptop counterpart of the "
+                        "DellIDRAC twin's BMC, with far less behind it."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="me-flash", kind="flash", label="Firmware flash", zone="standby",
             x=45, y=51, w=17, h=9,
             description=(
-                "The firmware flash chip. Beside the system firmware it "
-                "holds the management engine's code and AMT's own small "
-                "store: its provisioning state, certificates, the Wi-Fi "
-                "profiles it may use, the address of the management server "
-                "and an event log. None of it is on the SSD, so re-imaging "
-                "or replacing the SSD does not unprovision the laptop. "
-                "The sibling DellSafeBIOS twin is about verifying what is "
-                "in this chip."
+                L(
+                    standard=(
+                        "The firmware flash chip. Beside the system firmware it "
+                        "holds the management engine's code and AMT's own small "
+                        "store: its provisioning state, certificates, the Wi-Fi "
+                        "profiles it may use, the address of the management server "
+                        "and an event log. None of it is on the SSD, so re-imaging "
+                        "or replacing the SSD does not unprovision the laptop. "
+                        "The sibling DellSafeBIOS twin is about verifying what is "
+                        "in this chip."
+                    ),
+                    novice=(
+                        "This chip is flash memory that holds firmware, "
+                        "the built-in software the laptop needs before "
+                        "Windows starts. Alongside the laptop's own "
+                        "firmware it holds the management engine's "
+                        "software and a small store of AMT's settings. "
+                        "Those settings are whether AMT has been set up, "
+                        "its certificates, the Wi-Fi networks it is "
+                        "allowed to use, the address of the management "
+                        "server, and a log of events. None of this is on "
+                        "the SSD. So wiping the SSD, or fitting a new "
+                        "one, does not undo the laptop's management "
+                        "setup. The DellSafeBIOS twin is about checking "
+                        "that what is in this chip has not been tampered "
+                        "with."
+                    ),
+                    expert=(
+                        "The firmware flash: system firmware, the "
+                        "engine's code, and AMT's store (provisioning "
+                        "state, certificates, Wi-Fi profiles, server "
+                        "address, event log). Nothing on the SSD, so "
+                        "re-imaging or replacing it does not unprovision. "
+                        "The DellSafeBIOS twin verifies this chip."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="ec", kind="power", label="Embedded controller", zone="standby",
             x=65, y=36, w=17, h=6,
             description=(
-                "The embedded controller, the always-on microcontroller "
-                "behind the power button, the charger and the lid switch. "
-                "A remote power-on ends here: the management engine "
-                "requests it and the same rails come up that a finger on "
-                "the button would bring up."
+                L(
+                    standard=(
+                        "The embedded controller, the always-on microcontroller "
+                        "behind the power button, the charger and the lid switch. "
+                        "A remote power-on ends here: the management engine "
+                        "requests it and the same rails come up that a finger on "
+                        "the button would bring up."
+                    ),
+                    novice=(
+                        "The embedded controller is another small "
+                        "computer that never switches off. It looks after "
+                        "the power button, the charger and the switch "
+                        "that senses the lid closing. When a technician "
+                        "switches the laptop on from far away, this is "
+                        "where the request ends up. The management engine "
+                        "asks, and the embedded controller turns on the "
+                        "same power lines that a finger on the button "
+                        "would turn on."
+                    ),
+                    expert=(
+                        "The embedded controller: always on, behind the "
+                        "power button, charger and lid switch. A remote "
+                        "power-on ends here, raising the same rails a "
+                        "button press would."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="ac-adapter", kind="supply", label="AC adapter", zone="standby",
             x=65, y=46, w=17, h=6,
             description=(
-                "The USB-C power adapter. It is drawn in the always-on band "
-                "because it decides whether that band is on at all when "
-                "the host is off. Intel's power policy for mobile systems "
-                "keeps the management engine awake in the off and "
-                "hibernate states on AC only. Unplugged and switched off, "
-                "the laptop is unreachable until someone plugs it in or "
-                "presses the power button."
+                L(
+                    standard=(
+                        "The USB-C power adapter. It is drawn in the always-on band "
+                        "because it decides whether that band is on at all when "
+                        "the host is off. Intel's power policy for mobile systems "
+                        "keeps the management engine awake in the off and "
+                        "hibernate states on AC only. Unplugged and switched off, "
+                        "the laptop is unreachable until someone plugs it in or "
+                        "presses the power button."
+                    ),
+                    novice=(
+                        "The USB-C charger. It is drawn in the always-on "
+                        "band of the map because, when the laptop is "
+                        "switched off, the charger decides whether that "
+                        "band has any power at all. Intel's power rules "
+                        "for laptops keep the management engine awake "
+                        "only on mains power when the laptop is off or "
+                        "hibernating. So a laptop that is both switched "
+                        "off and unplugged cannot be reached. It stays "
+                        "that way until somebody plugs it in or presses "
+                        "the power button."
+                    ),
+                    expert=(
+                        "USB-C adapter. With the host off or hibernating, "
+                        "Intel's mobile power policy keeps the engine "
+                        "awake on AC only. Off and unplugged means "
+                        "unreachable until plugged in or powered on."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="battery", kind="battery", label="Battery", zone="standby",
             x=65, y=54, w=17, h=6,
             description=(
-                "The battery: 60 Wh, 3-cell in the configuration on Dell's "
-                "page, with a 40 Wh option reported. It runs the whole "
-                "laptop, management engine included, while the host is on. "
-                "It does not keep the engine reachable with the host off; "
-                "that would drain a pack in a bag. It stays dark in this "
-                "trace because the laptop is on its charger throughout."
+                L(
+                    standard=(
+                        "The battery: 60 Wh, 3-cell in the configuration on Dell's "
+                        "page, with a 40 Wh option reported. It runs the whole "
+                        "laptop, management engine included, while the host is on. "
+                        "It does not keep the engine reachable with the host off; "
+                        "that would drain a pack in a bag. It stays dark in this "
+                        "trace because the laptop is on its charger throughout."
+                    ),
+                    novice=(
+                        "The battery is a 60 Wh pack with three cells in "
+                        "the laptop on Dell's page, and a 40 Wh one is "
+                        "also reported. While the laptop is on, the "
+                        "battery runs all of it, the management engine "
+                        "included. When the laptop is off, the battery "
+                        "does not keep the engine awake. If it did, a "
+                        "laptop left in a bag would slowly run itself "
+                        "flat. The battery stays dark in this trace "
+                        "because the laptop is on its charger the whole "
+                        "time."
+                    ),
+                    expert=(
+                        "60 Wh 3-cell (Dell), 40 Wh reported. It runs the "
+                        "engine while the host is on, not with the host "
+                        "off, which would drain a pack in a bag. Dark in "
+                        "the trace: the laptop is on AC throughout."
+                    ),
+                )
             ),
         ),
     ],

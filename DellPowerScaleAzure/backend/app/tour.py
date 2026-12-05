@@ -31,6 +31,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -163,6 +165,97 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
             layer_reveal=_FILESYSTEM,
             trace_cursor=1,
             duration_ms=27_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The rented computers and their disks now exist, and Azure "
+                        "already keeps spare copies of every disk. The file system "
+                        "software, OneFS, is about to start on them. It has its own "
+                        "way of protecting files against failures. How much of the "
+                        "rented disk space do you think will be left for files?"
+                    ),
+                    standard=(
+                        "The virtual machines and managed disks exist, and Azure "
+                        "already stores each disk redundantly. OneFS is about to "
+                        "boot on four nodes. How much of the raw capacity will be "
+                        "usable?"
+                    ),
+                    expert=(
+                        "Four nodes on LRS managed disks, OneFS default protection. "
+                        "Usable share of raw?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Nearly all of it, because OneFS leaves the protecting to "
+                            "Azure's spare copies"
+                        ),
+                        standard=(
+                            "Nearly all of it, because OneFS relies on Azure's disk "
+                            "redundancy"
+                        ),
+                        expert=(
+                            "Nearly all; Azure protects"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "About half of it, because OneFS adds its own protection "
+                            "across the four computers on top of what Azure does"
+                        ),
+                        standard=(
+                            "About half, because OneFS applies +2n across nodes on top "
+                            "of Azure's redundancy"
+                        ),
+                        expert=(
+                            "About half; +2n on top"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "About three quarters, because OneFS sets aside one "
+                            "computer's worth out of four"
+                        ),
+                        standard=(
+                            "About three quarters, with one node's worth of four given "
+                            "to parity"
+                        ),
+                        expert=(
+                            "About three quarters; +1n"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "OneFS is the same software that runs on Dell's physical "
+                        "machines, and it does not know the hardware is gone. So it "
+                        "protects files the way it always does, across the "
+                        "computers, at a level called +2n that survives two of them "
+                        "failing. On four computers that uses about half of the raw "
+                        "space. It sits on top of disks that Azure already keeps "
+                        "spare copies of. The two layers guard against different "
+                        "failures, a lost computer and a lost disk, but the space "
+                        "is paid for twice."
+                    ),
+                    standard=(
+                        "About half is the honest cost of the design. "
+                        "It is the same code the appliances run, and it does not "
+                        "know the hardware is gone. OneFS applies +2n across nodes, "
+                        "about half of raw capacity at four nodes, on disks Azure "
+                        "already keeps redundant. The layers answer different "
+                        "failures, a lost node versus a lost device, but protection "
+                        "is paid twice."
+                    ),
+                    expert=(
+                        "Same OneFS, unaware of the substrate: +2n across nodes, "
+                        "about half of raw at four nodes, above already-redundant "
+                        "disks. Protection paid twice."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

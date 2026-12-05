@@ -25,6 +25,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -253,6 +255,93 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
             layer_reveal=_ARRANGEMENTS,
             trace_cursor=5,
             duration_ms=24_000,
+            # Spec 29: asked after this beat is narrated; the signature beat that
+            # follows is the answer.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Leaf B is about to be restarted to load new software. While it "
+                        "restarts, every cable that runs to it goes dead. Each of the "
+                        "48 servers has joined its two cables, one to each switch, into "
+                        "a single connection called a bond. What do you think happens "
+                        "to those 48 bonds?"
+                    ),
+                    standard=(
+                        "Leaf B is about to reload into its new image, and every link "
+                        "to it will drop. What happens to the 48 server bonds?"
+                    ),
+                    expert=(
+                        "Leaf B reloads: state of the 48 bonds?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "They all go down for a moment, because each server has to set "
+                            "its bond up again with the one switch that is left"
+                        ),
+                        standard=(
+                            "All 48 go down briefly while LACP renegotiates with leaf A, "
+                            "then come back"
+                        ),
+                        expert=(
+                            "All flap; LACP renegotiates with A"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "All 48 stay up. Each one carries on with the single cable it "
+                            "has left, so the rack has half its usual capacity"
+                        ),
+                        standard=(
+                            "All 48 stay up on one member each, at 50% capacity"
+                        ),
+                        expert=(
+                            "All up, one member, 50% capacity"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "All 48 stay up and nothing is lost, because leaf A takes over "
+                            "leaf B's share and the rack keeps its full capacity"
+                        ),
+                        standard=(
+                            "All 48 stay up at full capacity, because leaf A absorbs leaf "
+                            "B's share"
+                        ),
+                        expert=(
+                            "All up, full capacity on A"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Leaf B's server cables, its uplinks and the link between the "
+                        "two switches all drop together. Every bond loses one of its "
+                        "two cables, moves its traffic onto the other, and stays up. "
+                        "The number of bonds down is zero, because one switch is still "
+                        "passing traffic and it answers with the same shared identity. "
+                        "The same restart on a single switch would put 48 servers "
+                        "offline. There is a cost, and the counters show it: one cable "
+                        "per bond, 50% capacity, and data that was in transit on leaf "
+                        "B's cables is lost."
+                    ),
+                    standard=(
+                        "Leaf B's server links, uplinks and the VLTi drop together. "
+                        "Every bond loses one member, rehashes onto the other, and "
+                        "stays up: bonds down is zero, computed from one leaf still "
+                        "forwarding. The same reload on a lone top-of-rack switch would "
+                        "put 48 servers offline. The cost is on the counters too: one "
+                        "member per bond, 50% capacity, and frames in flight on leaf "
+                        "B's links lost."
+                    ),
+                    expert=(
+                        "Every bond drops to one member and rehashes; bonds down is "
+                        "zero. A lone ToR would take 48 servers offline. Cost: 50% "
+                        "capacity and in-flight frames on B lost."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -13,6 +13,7 @@ export function BatchControls({
   onPause,
   onStep,
   onReset,
+  labRun = false,
 }: {
   scenarios: ScenarioInfo[];
   scenarioId: string;
@@ -26,6 +27,8 @@ export function BatchControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // True while the trace is a reader's lab scenario.
+  labRun?: boolean;
 }) {
   return (
     <div className="an-panel">
@@ -72,7 +75,14 @@ export function BatchControls({
         {done ? "✓ " : ""}
         {phaseLabel}
       </div>
-      {scenarios.length > 1 && scenarioId !== scenarios[0].id ? (
+      {labRun ? (
+        <div className="mini" style={{ marginTop: 8 }}>
+          This trace is your lab scenario, computed by the backend from the
+          inputs above. Run plays it back and Step walks one snapshot at a
+          time, one per phase. Each snapshot reads both configurations at
+          the same instant; the clock under Telemetry says when.
+        </div>
+      ) : scenarios.length > 1 && scenarioId !== scenarios[0].id ? (
         <div className="mini" style={{ marginTop: 8 }}>
           This is the failure scenario: a second fixed trace computed by the
           backend. Run only plays it back, and Step walks one step at a

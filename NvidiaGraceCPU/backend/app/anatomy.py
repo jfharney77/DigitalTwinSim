@@ -29,6 +29,8 @@ labelled as not here and never lit by the trace. The side-by-side view
 from __future__ import annotations
 
 from .engine import CF_DIMM_GB, CF_DIMM_SLOTS, CPUS_PER_MODULE, MEMORY_GB
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import NodeAnatomy, NodeRegion, Photo, SourceLink, Stat
 
@@ -60,81 +62,248 @@ NODE_ILLO = Photo(
 )
 
 _FAN_DESC = (
-    "One fan in the wall behind the drive bay, pulling air front to rear "
-    "across the module and out past the power supplies. The fan count and "
-    "the air-cooled layout are this drawing's assumption: Grace servers "
-    "come from several makers in air- and liquid-cooled designs, and the "
-    "trace does not model cooling beyond counting the fans' watts in the "
-    "'rest' column of the ledger. A 500 W module puts its heat in one "
-    "place, processors and memory together, so a single cooler or cold "
-    "plate covers both."
+    L(
+        standard=(
+            "One fan in the wall behind the drive bay, pulling air front to rear "
+            "across the module and out past the power supplies. The fan count and "
+            "the air-cooled layout are this drawing's assumption: Grace servers "
+            "come from several makers in air- and liquid-cooled designs, and the "
+            "trace does not model cooling beyond counting the fans' watts in the "
+            "'rest' column of the ledger. A 500 W module puts its heat in one "
+            "place, processors and memory together, so a single cooler or cold "
+            "plate covers both."
+        ),
+        novice=(
+            "This is one of a row of fans behind the drive bay. The fans "
+            "pull air in at the front of the server, across the processor "
+            "module, and out at the back past the power supplies. The "
+            "number of fans, and the choice to draw a server cooled by air, "
+            "are assumptions made for this drawing. Grace servers are built "
+            "by several companies, some cooled by air and some by liquid. "
+            "The playback does not work out anything about cooling. It only "
+            "counts the electricity the fans use, inside a column of its "
+            "sum called the rest. A module that uses 500 watts puts all its "
+            "heat in one place, because the processors and their memory sit "
+            "together. So one cooler, or one liquid-cooled plate, covers "
+            "both."
+        ),
+        expert=(
+            "One fan in the wall behind the drive bay, front-to-rear across "
+            "the module. Fan count and air cooling are this drawing's "
+            "assumption; cooling is not modelled beyond fan watts in the "
+            "ledger's rest column. A 500 W module concentrates CPU and "
+            "memory heat under one cooler or cold plate."
+        ),
+    )
 )
 
 _MEM_DESC = (
-    "One bank of LPDDR5X memory, fixed to the module beside the processor "
-    "it serves. LPDDR5X (low-power double data rate 5X) is the DRAM "
-    "standard used in phones and thin laptops; NVIDIA supplies it here "
-    "with ECC (error-correcting code) and calls it co-packaged. NVIDIA's "
-    "stated reasons are power and bandwidth: up to 500 GB/s per processor "
-    "in about 16 W, which it puts at one-fifth the power of conventional "
-    "DDR5, and up to 1,024 GB/s for the Superchip at 240 or 480 GB (up to "
-    "768 GB/s at 960 GB). The price is in what is missing. There is no "
-    "slot, so no memory can be added after purchase, and a failed memory "
-    "device cannot be exchanged on its own. NVIDIA's datasheet answers "
-    "the second point with a design claim, that provisioning and error "
-    "detection in the co-packaged memory eliminate the need to service "
-    "or replace failed memory in the field; the trace's fault is the "
-    "case outside that claim. The drawing shows two banks "
-    "per processor to make the position clear; the number of memory "
-    "packages on a real module is not given in the NVIDIA sources this "
-    "twin read."
+    L(
+        standard=(
+            "One bank of LPDDR5X memory, fixed to the module beside the processor "
+            "it serves. LPDDR5X (low-power double data rate 5X) is the DRAM "
+            "standard used in phones and thin laptops; NVIDIA supplies it here "
+            "with ECC (error-correcting code) and calls it co-packaged. NVIDIA's "
+            "stated reasons are power and bandwidth: up to 500 GB/s per processor "
+            "in about 16 W, which it puts at one-fifth the power of conventional "
+            "DDR5, and up to 1,024 GB/s for the Superchip at 240 or 480 GB (up to "
+            "768 GB/s at 960 GB). The price is in what is missing. There is no "
+            "slot, so no memory can be added after purchase, and a failed memory "
+            "device cannot be exchanged on its own. NVIDIA's datasheet answers "
+            "the second point with a design claim, that provisioning and error "
+            "detection in the co-packaged memory eliminate the need to service "
+            "or replace failed memory in the field; the trace's fault is the "
+            "case outside that claim. The drawing shows two banks "
+            "per processor to make the position clear; the number of memory "
+            "packages on a real module is not given in the NVIDIA sources this "
+            "twin read."
+        ),
+        novice=(
+            "This is one block of memory. It is fixed permanently to the "
+            "module, right beside the processor it serves. The memory is a "
+            "type called LPDDR5X, which stands for low-power double data "
+            "rate 5X. It is the kind used in phones and thin laptops. "
+            "NVIDIA supplies it here with error correction (ECC), which "
+            "lets the memory catch and fix small mistakes in stored data, "
+            "and calls the arrangement co-packaged. NVIDIA gives two "
+            "reasons for the choice: it uses little electricity, and it "
+            "moves data fast. NVIDIA states up to 500 gigabytes per second "
+            "for each processor using about 16 watts, which it says is "
+            "one-fifth of the power of the usual server memory, DDR5. For "
+            "the whole module it states up to 1,024 gigabytes per second "
+            "when fitted with 240 or 480 GB, and up to 768 when fitted with "
+            "960 GB. The cost lies in what is missing. There is no slot. So "
+            "no memory can be added after the server is bought, and a "
+            "memory chip that fails cannot be swapped by itself. NVIDIA's "
+            "datasheet answers that second point with a claim about the "
+            "design. It says the memory is set up with spare capacity and "
+            "with ways of detecting errors, so that failed memory never "
+            "needs servicing or replacing in the field. The fault in the "
+            "playback is the case that falls outside that claim. The "
+            "drawing shows two blocks for each processor to make their "
+            "position clear. The NVIDIA sources this twin read do not say "
+            "how many memory packages a real module has."
+        ),
+        expert=(
+            "One bank of co-packaged LPDDR5X with ECC beside its processor. "
+            "NVIDIA: up to 500 GB/s per processor in about 16 W, one-fifth "
+            "the power of conventional DDR5; up to 1,024 GB/s per Superchip "
+            "at 240 or 480 GB, 768 GB/s at 960 GB. No slot: no upgrade, no "
+            "per-device replacement. The datasheet claims provisioning and "
+            "error detection remove the need to service failed memory in "
+            "the field; the trace's fault is the case outside that claim. "
+            "Two banks per processor are drawn for clarity; the real "
+            "package count is not in the sources read."
+        ),
+    )
 )
 
 _PSU_DESC = (
-    "One of two hot-swap power supplies, drawn in the rear corners. A "
-    "supply has a small standby output, live whenever AC is present, and "
-    "a main output that turns on when the node is told to power up. The "
-    "count and position are this drawing's assumption, and conversion "
-    "loss is part of the illustrative 100 W the trace charges to the rest "
-    "of the node. NVIDIA states the module takes a 12 V supply."
+    L(
+        standard=(
+            "One of two hot-swap power supplies, drawn in the rear corners. A "
+            "supply has a small standby output, live whenever AC is present, and "
+            "a main output that turns on when the node is told to power up. The "
+            "count and position are this drawing's assumption, and conversion "
+            "loss is part of the illustrative 100 W the trace charges to the rest "
+            "of the node. NVIDIA states the module takes a 12 V supply."
+        ),
+        novice=(
+            "This is one of two power supplies, drawn in the back corners "
+            "of the server. Either one can be replaced while the server is "
+            "running. A power supply has two outputs. A small one, called "
+            "standby, is live whenever the server is plugged in. The main "
+            "one switches on when the server is told to power up. The "
+            "number of supplies and where they sit are assumptions made for "
+            "this drawing. Some electricity is lost as heat when a supply "
+            "converts it, and the playback counts that loss inside the "
+            "illustrative 100 watts it allows for the rest of the server. "
+            "NVIDIA states that the module takes its power at 12 volts."
+        ),
+        expert=(
+            "One of two hot-swap PSUs: standby output live on AC, main "
+            "output on power-up. Count and position are this drawing's "
+            "assumption; conversion loss sits in the illustrative 100 W "
+            "rest-of-node figure. The module takes 12 V (NVIDIA)."
+        ),
+    )
 )
 
 _RISER_DESC = (
-    "A PCIe riser: a small board that turns connectors on the main board "
-    "into card slots at the rear. NVIDIA states the Superchip offers up "
-    "to eight PCIe Gen 5 x16 interfaces, 128 lanes, which can be split "
-    "into narrower links. How many reach slots, and in what form, is the "
-    "server maker's choice; the two risers here are illustrative."
+    L(
+        standard=(
+            (
+                "A PCIe riser: "
+                + term("riser", "a small board that turns connectors on the main board into card slots at the rear")
+                + ". NVIDIA states the Superchip offers up to eight PCIe Gen 5 "
+                "x16 interfaces, 128 lanes, which can be split into narrower "
+                "links. How many reach slots, and in what form, is the server "
+                "maker's choice; the two risers here are illustrative."
+            )
+        ),
+        novice=(
+            "This is a riser, a small circuit board that turns connectors "
+            "on the main board into slots for add-in cards at the back of "
+            "the server. The cards connect over PCIe, the standard link for "
+            "expansion cards. NVIDIA states that the module offers up to "
+            "eight of the widest PCIe connections, of the fifth generation, "
+            "with 128 lanes in all. Each can be split into several narrower "
+            "connections. How many of them actually reach a slot, and in "
+            "what form, is up to the company that builds the server. The "
+            "two risers shown here are illustrative."
+        ),
+        expert=(
+            "PCIe riser. NVIDIA: up to eight PCIe Gen 5 x16 interfaces, 128 "
+            "lanes, with bifurcation. How many reach slots is the server "
+            "maker's choice; the two risers are illustrative."
+        ),
+    )
 )
 
 _CPU_DESC = (
-    "One of the module's two Grace processors: 72 Arm Neoverse V2 cores, "
-    "each with 64 KB instruction and data caches and 1 MB of second-level "
-    "cache, on a mesh NVIDIA calls the Scalable Coherency Fabric. NVIDIA's "
-    "product page lists 114 MB of shared third-level cache per processor "
-    "(228 MB per Superchip); its 2023 architecture post and datasheet said "
-    "234 MB per Superchip, which is 117 MB each. The two processors on the "
-    "module give 144 cores, which NVIDIA sizes against a two-socket x86 "
-    "server. The processor has no memory channels leaving the module: its "
-    "LPDDR5X sits beside it, drawn here as the two banks on either side. "
-    "At full load the trace charges both processors 468 W together, which "
-    "is NVIDIA's 500 W module figure less the memory watts NVIDIA quotes; "
-    "the subtraction is this twin's."
+    L(
+        standard=(
+            "One of the module's two Grace processors: 72 Arm Neoverse V2 cores, "
+            "each with 64 KB instruction and data caches and 1 MB of second-level "
+            "cache, on a mesh NVIDIA calls the Scalable Coherency Fabric. NVIDIA's "
+            "product page lists 114 MB of shared third-level cache per processor "
+            "(228 MB per Superchip); its 2023 architecture post and datasheet said "
+            "234 MB per Superchip, which is 117 MB each. The two processors on the "
+            "module give 144 cores, which NVIDIA sizes against a two-socket x86 "
+            "server. The processor has no memory channels leaving the module: its "
+            "LPDDR5X sits beside it, drawn here as the two banks on either side. "
+            "At full load the trace charges both processors 468 W together, which "
+            "is NVIDIA's 500 W module figure less the memory watts NVIDIA quotes; "
+            "the subtraction is this twin's."
+        ),
+        novice=(
+            "This is one of the two Grace processors on the module. It has "
+            "72 cores, the units that do the computing, of a design from "
+            "Arm called Neoverse V2. Each core has small, fast stores of "
+            "its own for recently used data, called caches, and all the "
+            "cores are tied together by a grid of connections that NVIDIA "
+            "calls the Scalable Coherency Fabric. NVIDIA's product page "
+            "lists 114 MB of a larger cache shared by all the cores of one "
+            "processor, which makes 228 MB for the module. NVIDIA's "
+            "architecture post of 2023 and its datasheet said 234 MB for "
+            "the module, which would be 117 MB each. The two processors "
+            "together give 144 cores. NVIDIA compares that with a "
+            "conventional server that has two x86 processors. No memory "
+            "connections leave the module. The processor's memory sits "
+            "right beside it, drawn here as the two blocks on either side. "
+            "When working flat out, the playback counts 468 watts for the "
+            "two processors together. That is NVIDIA's figure of 500 watts "
+            "for the module with the memory's watts taken away. The "
+            "subtraction is this twin's own."
+        ),
+        expert=(
+            "One of two Grace processors: 72 Neoverse V2 cores (64 KB L1 I "
+            "and D, 1 MB L2) on the Scalable Coherency Fabric. L3: 114 MB "
+            "per processor on the product page (228 MB per Superchip); the "
+            "2023 architecture post and datasheet said 234 MB per "
+            "Superchip. 144 cores per module, sized against two-socket x86. "
+            "No memory channels leave the module. The trace charges both "
+            "processors 468 W at full load: NVIDIA's 500 W less its quoted "
+            "memory watts, the twin's subtraction."
+        ),
+    )
 )
 
 # The counterfactual's slots, split evenly between the two processors.
 CF_SLOTS_PER_CPU = CF_DIMM_SLOTS // CPUS_PER_MODULE
 
-_GHOST_DESC = (
-    "Not part of this node. The dashed outline marks where memory slots "
-    "would sit if the same node kept its memory in DIMMs: the twin's "
-    f"counterfactual needs {CF_DIMM_SLOTS} DDR5 slots, {CF_SLOTS_PER_CPU} for "
-    f"each processor, to reach the same bandwidth, holding {MEMORY_GB} GB as "
-    f"{CF_DIMM_GB} GB modules. On the Grace module that memory is the "
-    "LPDDR5X beside each processor, so this node has no slot here and the "
-    "trace never lights this outline. The slot count is this twin's "
-    "arithmetic, and the position is illustrative. Open the side-by-side "
-    "view to see the other node drawn."
+_GHOST_DESC = L(
+    standard=(
+        "Not part of this node. The dashed outline marks where memory slots "
+        "would sit if the same node kept its memory in DIMMs: the twin's "
+        f"counterfactual needs {CF_DIMM_SLOTS} DDR5 slots, {CF_SLOTS_PER_CPU} for "
+        f"each processor, to reach the same bandwidth, holding {MEMORY_GB} GB as "
+        f"{CF_DIMM_GB} GB modules. On the Grace module that memory is the "
+        "LPDDR5X beside each processor, so this node has no slot here and the "
+        "trace never lights this outline. The slot count is this twin's "
+        "arithmetic, and the position is illustrative. Open the side-by-side "
+        "view to see the other node drawn."
+    ),
+    novice=(
+        "This is not part of the server. The dashed outline marks the place "
+        "where slots for plug-in memory sticks, called DIMMs, would be if the "
+        "same server kept its memory the usual way. The twin's comparison "
+        f"server needs {CF_DIMM_SLOTS} slots for DDR5 memory, {CF_SLOTS_PER_CPU} for "
+        "each processor, to move data as fast as this one does. They would "
+        f"hold {MEMORY_GB} GB as sticks of {CF_DIMM_GB} GB each. On the Grace "
+        "module that memory is the LPDDR5X fixed beside each processor. So "
+        "this server has no slot here, and the playback never lights this "
+        "outline. The number of slots is this twin's own arithmetic, and "
+        "where they are drawn is illustrative. Open the side-by-side view to "
+        "see the other server drawn."
+    ),
+    expert=(
+        "Not part of this node: where DIMM slots would sit. The "
+        f"counterfactual needs {CF_DIMM_SLOTS} DDR5 slots ({CF_SLOTS_PER_CPU} per "
+        f"processor) for equal bandwidth, {MEMORY_GB} GB as {CF_DIMM_GB} GB modules. "
+        "Never lit. Slot count is the twin's arithmetic; position "
+        "illustrative. See the side-by-side view."
+    ),
 )
 
 ANATOMY = NodeAnatomy(
@@ -269,13 +438,34 @@ ANATOMY = NodeAnatomy(
             id="drive-bay", kind="storage", label="Drive bay",
             x=0, y=0, w=9, h=46,
             description=(
-                "The front drive bay. Which drives a Grace server carries "
-                "is the server maker's choice, and the bay here is "
-                "illustrative: it is drawn because a node needs somewhere "
-                "to boot from, and its watts are part of the 100 W the "
-                "trace charges to the rest of the node. NVMe (Non-Volatile "
-                "Memory Express) drives would attach to the module's PCIe "
-                "lanes like any other device."
+                L(
+                    standard=(
+                        "The front drive bay. Which drives a Grace server carries "
+                        "is the server maker's choice, and the bay here is "
+                        "illustrative: it is drawn because a node needs somewhere "
+                        "to boot from, and its watts are part of the 100 W the "
+                        "trace charges to the rest of the node. NVMe (Non-Volatile "
+                        "Memory Express) drives would attach to the module's PCIe "
+                        "lanes like any other device."
+                    ),
+                    novice=(
+                        "This is the space at the front of the server for storage "
+                        "drives. Which drives a Grace server has is decided by the "
+                        "company that builds the server, so the bay here is "
+                        "illustrative. It is drawn because a server needs something to "
+                        "start up from. The electricity it uses is counted inside the "
+                        "100 watts the playback allows for the rest of the server. Fast "
+                        "solid-state drives of the NVMe kind would connect to the "
+                        "module's PCIe links, the same way any other add-in device "
+                        "does."
+                    ),
+                    expert=(
+                        "Front drive bay, illustrative: the server maker chooses the "
+                        "drives, and its watts are inside the trace's 100 W "
+                        "rest-of-node figure. NVMe would attach to the module's PCIe "
+                        "lanes."
+                    ),
+                )
             ),
         ),
         *[
@@ -303,15 +493,37 @@ ANATOMY = NodeAnatomy(
             id="c2c", kind="c2c", label="NVLink-C2C",
             x=34, y=20, w=12, h=6, on_module=True,
             description=(
-                "NVLink-C2C, NVIDIA's chip-to-chip link, joining the "
-                "module's two processors at 900 GB/s so that they behave "
-                "as one 144-core machine. It is a link between "
-                "processors on the same module, not a memory bus: each "
-                "processor reaches its own LPDDR5X directly. The same "
-                "link family joins a Grace processor to a GPU in "
-                "NVIDIA's Grace Hopper and Grace Blackwell parts (see "
-                "DellProMaxGB300/ and DellPowerEdgeXE9712/); on this "
-                "CPU-only module both ends are processors."
+                L(
+                    standard=(
+                        "NVLink-C2C, NVIDIA's chip-to-chip link, joining the "
+                        "module's two processors at 900 GB/s so that they behave "
+                        "as one 144-core machine. It is a link between "
+                        "processors on the same module, not a memory bus: each "
+                        "processor reaches its own LPDDR5X directly. The same "
+                        "link family joins a Grace processor to a GPU in "
+                        "NVIDIA's Grace Hopper and Grace Blackwell parts (see "
+                        "DellProMaxGB300/ and DellPowerEdgeXE9712/); on this "
+                        "CPU-only module both ends are processors."
+                    ),
+                    novice=(
+                        "This is NVLink-C2C, a link NVIDIA makes for joining one chip "
+                        "directly to another. Here it joins the two processors on the "
+                        "module at 900 gigabytes per second, so that they work together "
+                        "as a single machine with 144 cores. It connects one processor "
+                        "to the other and is not a route to memory. Each processor "
+                        "reaches its own memory directly. The same kind of link joins a "
+                        "Grace processor to a GPU in two other NVIDIA products, Grace "
+                        "Hopper and Grace Blackwell, which appear in the "
+                        "DellProMaxGB300 and DellPowerEdgeXE9712 twins. On this module "
+                        "there is no GPU, and both ends of the link are processors."
+                    ),
+                    expert=(
+                        "NVLink-C2C at 900 GB/s between the module's two processors, "
+                        "making one 144-core machine. A CPU-to-CPU link, not a memory "
+                        "bus. The same link family joins Grace to a GPU in Grace Hopper "
+                        "and Grace Blackwell (DellProMaxGB300/, DellPowerEdgeXE9712/)."
+                    ),
+                )
             ),
         ),
         NodeRegion(
@@ -348,25 +560,64 @@ ANATOMY = NodeAnatomy(
             id="nic", kind="network", label="Network card",
             x=66, y=16.5, w=34, h=6,
             description=(
-                "The node's network card, on the module's PCIe lanes. "
-                "What is fitted depends on the system and the server "
-                "maker. The card here is illustrative, and its watts "
-                "are part of the 100 W the trace charges to the rest of "
-                "the node."
+                L(
+                    standard=(
+                        "The node's network card, on the module's PCIe lanes. "
+                        "What is fitted depends on the system and the server "
+                        "maker. The card here is illustrative, and its watts "
+                        "are part of the 100 W the trace charges to the rest of "
+                        "the node."
+                    ),
+                    novice=(
+                        "This is the server's network card. It connects to the module "
+                        "over PCIe, the standard link for add-in cards. Which card is "
+                        "fitted depends on the system and on the company that builds "
+                        "the server. The card shown here is illustrative. The "
+                        "electricity it uses is counted inside the 100 watts the "
+                        "playback allows for the rest of the server."
+                    ),
+                    expert=(
+                        "The node's NIC on the module's PCIe lanes; illustrative, with "
+                        "its watts inside the 100 W rest-of-node figure."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="bmc", kind="management", label="Management controller",
             x=66, y=23.5, w=34, h=6,
             description=(
-                "The baseboard management controller (BMC): a small "
-                "separate computer that wakes on standby power, lets an "
-                "administrator reach the node remotely, powers it on and "
-                "off, and logs hardware faults, including the "
-                "uncorrectable memory errors that start the trace's "
-                "repair. It belongs to the server maker's board, not to "
-                "the Grace module. The trace charges it 10 W on standby "
-                "(illustrative)."
+                L(
+                    standard=(
+                        "The baseboard management controller (BMC): a small "
+                        "separate computer that wakes on standby power, lets an "
+                        "administrator reach the node remotely, powers it on and "
+                        "off, and logs hardware faults, including the "
+                        "uncorrectable memory errors that start the trace's "
+                        "repair. It belongs to the server maker's board, not to "
+                        "the Grace module. The trace charges it 10 W on standby "
+                        "(illustrative)."
+                    ),
+                    novice=(
+                        "This is the baseboard management controller, or BMC. It is a "
+                        "small, separate computer inside the server. It wakes up as "
+                        "soon as the server is plugged in, on a trickle of standby "
+                        "power. It lets an administrator reach the server from far away "
+                        "and switch it on and off. It also keeps a record of hardware "
+                        "faults. That includes memory errors that cannot be corrected, "
+                        "which are what set off the repair in the playback. The BMC is "
+                        "part of the board made by the server's builder and not part of "
+                        "the Grace module. The playback counts 10 watts for it on "
+                        "standby, an illustrative figure."
+                    ),
+                    expert=(
+                        "BMC: up on standby power, remote access and power control, "
+                        "hardware fault logging, including the uncorrectable memory "
+                        "errors that start the trace's repair. Part of the server "
+                        "maker's board, not the Grace module. 10 W on standby in the "
+                        "trace (illustrative)."
+                    ),
+                )
             ),
         ),
         NodeRegion(
@@ -381,32 +632,85 @@ ANATOMY = NodeAnatomy(
             id="rack-feed", kind="feed", label="Rack feed · 20,000 W budget",
             x=0, y=50, w=24, h=10,
             description=(
-                "The rack's power feed and its budget: the most the rack "
-                "may draw, fixed by breakers and upstream distribution. "
-                "The trace uses 20,000 W, an illustrative figure for an "
-                "air-cooled rack. Every node count in the twin is this "
-                "number divided by a node's full-load watts, rounded "
-                "down, and the trace never lets the rack's total exceed "
-                "it. A rack normally has more mounting positions than "
-                "its feed can power, which is why a design that spends "
-                "fewer watts on memory fits more nodes."
+                L(
+                    standard=(
+                        (
+                            "The rack's power feed and its budget: "
+                            + term("power budget", "the most the rack may draw, fixed by breakers and upstream distribution")
+                            + ". The trace uses 20,000 W, an illustrative figure for an "
+                            "air-cooled rack. Every node count in the twin is this number "
+                            "divided by a node's full-load watts, rounded down, and the "
+                            "trace never lets the rack's total exceed it. A rack normally "
+                            "has more mounting positions than its feed can power, which is "
+                            "why a design that spends fewer watts on memory fits more "
+                            "nodes."
+                        )
+                    ),
+                    novice=(
+                        "This is the supply of electricity to the whole rack, and its "
+                        "limit. The limit is the most power the rack is allowed to "
+                        "draw. It is set by the circuit breakers and by the wiring that "
+                        "feeds the rack. The playback uses 20,000 watts, an "
+                        "illustrative figure for a rack cooled by air. Every count of "
+                        "servers in this twin comes from one sum: that limit, divided "
+                        "by the watts one server uses when working flat out, rounded "
+                        "down. The playback never lets the rack's total go above the "
+                        "limit. A rack usually has more shelf positions than its "
+                        "electricity supply can run. That is why a design that spends "
+                        "fewer watts on memory fits more servers into the rack."
+                    ),
+                    expert=(
+                        "Rack feed and budget, set by breakers and upstream "
+                        "distribution: 20,000 W in the trace (illustrative, "
+                        "air-cooled). Node count is budget over full-load node watts, "
+                        "floored; the total never exceeds it. Racks are power-limited "
+                        "before position-limited, so fewer memory watts means more "
+                        "nodes."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="rack-nodes", kind="rack", label="Nodes in the rack",
             x=26, y=50, w=74, h=10,
             description=(
-                "The rack's nodes, each one the same as the node drawn "
-                "above. The trace racks one, measures it at 600 W under "
-                "full load, and then fills the rack to 33, which draw "
-                "19,800 W. A 34th would take the total to 20,400 W and "
-                "is refused. The counterfactual rack, built from the "
-                "same node with its memory in DIMM slots at 728 W, stops "
-                "at 27. For scale, NVIDIA's announcement of the "
-                "Isambard 3 supercomputer gives 384 Grace CPU Superchips "
-                "in under 270 kW, about 700 W for each including "
-                "everything around it. The twin's rack and node figures "
-                "are illustrative and are not Isambard's."
+                L(
+                    standard=(
+                        "The rack's nodes, each one the same as the node drawn "
+                        "above. The trace racks one, measures it at 600 W under "
+                        "full load, and then fills the rack to 33, which draw "
+                        "19,800 W. A 34th would take the total to 20,400 W and "
+                        "is refused. The counterfactual rack, built from the "
+                        "same node with its memory in DIMM slots at 728 W, stops "
+                        "at 27. For scale, NVIDIA's announcement of the "
+                        "Isambard 3 supercomputer gives 384 Grace CPU Superchips "
+                        "in under 270 kW, about 700 W for each including "
+                        "everything around it. The twin's rack and node figures "
+                        "are illustrative and are not Isambard's."
+                    ),
+                    novice=(
+                        "These are the servers in the rack, called nodes. Each one is "
+                        "the same as the server drawn above. The playback puts one in "
+                        "the rack and measures it at 600 watts when working flat out. "
+                        "Then it fills the rack with 33, which together draw 19,800 "
+                        "watts. A 34th would bring the total to 20,400 watts, over the "
+                        "limit, so it is refused. The comparison rack uses the same "
+                        "server with its memory moved into ordinary plug-in slots. That "
+                        "server draws 728 watts, and the rack stops at 27. For a sense "
+                        "of scale, NVIDIA's announcement of a supercomputer called "
+                        "Isambard 3 gives 384 Grace modules in under 270 kilowatts, "
+                        "about 700 watts for each module together with everything "
+                        "around it. The figures for the twin's rack and server are "
+                        "illustrative and are not Isambard's."
+                    ),
+                    expert=(
+                        "The rack's nodes. One measures 600 W at full load; 33 draw "
+                        "19,800 W; a 34th (20,400 W) is refused. The DIMM "
+                        "counterfactual at 728 W stops at 27. Scale: Isambard 3, 384 "
+                        "Superchips in under 270 kW, about 700 W each all-in (NVIDIA). "
+                        "The twin's figures are illustrative, not Isambard's."
+                    ),
+                )
             ),
         ),
     ],

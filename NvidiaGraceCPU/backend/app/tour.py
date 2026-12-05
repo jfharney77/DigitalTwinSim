@@ -28,6 +28,8 @@ from twinkit.tour import (
     CameraTarget,
     Tour,
     TourPhoto,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -178,6 +180,35 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             region_ids=_MODULE,
             layer_reveal=_ON_THE_MODULE,
             trace_cursor=3,
+            question=TourQuestion(
+                prompt=L(
+                    novice="The server is about to be pushed to full effort, where it draws 600 watts in total. Its memory moves 1,000 gigabytes of data every second. How many of those 600 watts do you think the memory uses?",
+                    standard="The node is about to be driven to full load, 600 W in all, with 1,000 GB/s of memory bandwidth online. How many of those watts does the memory draw?",
+                    expert="Full load, 600 W, 1,000 GB/s. Memory watts?",
+                ),
+                choices=[
+                    TourChoice(correct=True, text=L(
+                        novice="About 32 W, which is roughly one watt in every twenty the server uses",
+                        standard="About 32 W, roughly a twentieth of the node",
+                        expert="32 W of the 600",
+                    )),
+                    TourChoice(text=L(
+                        novice="About 160 W, which is roughly a quarter of everything the server uses",
+                        standard="About 160 W, roughly a quarter of the node",
+                        expert="160 W of the 600",
+                    )),
+                    TourChoice(text=L(
+                        novice="About 300 W, half of the total, the same as the processor cores use",
+                        standard="About 300 W, half the node, level with the cores",
+                        expert="300 W, on par with the cores",
+                    )),
+                ],
+                explanation=L(
+                    novice="At full effort the count closes at 468 watts for the cores, 32 for the memory and 100 for the rest, 600 in all. NVIDIA states about 16 watts for up to 500 gigabytes a second of this memory, and 32 is that figure for two processors. The 160 watts belongs to the comparison server, which has the same memory speed from twenty plug-in slots, counted at the fivefold power NVIDIA claims for ordinary DDR5. That server draws 728 watts. The arithmetic is illustrative.",
+                    standard="At full load the ledger closes at 468 W of cores, 32 of memory and 100 for the rest, 600 in all. NVIDIA's figure is about 16 W for up to 500 GB/s of this memory, and 32 is that for two processors. The 160 W is the counterfactual: the same bandwidth in twenty DIMM slots at the fivefold power NVIDIA claims for conventional DDR5, 728 W for the node. The arithmetic is illustrative.",
+                    expert="Ledger: 468 + 32 + 100 = 600 W. NVIDIA: about 16 W per 500 GB/s, times two processors. 160 W is the DIMM counterfactual (twenty slots, fivefold power, 728 W node). Illustrative arithmetic.",
+                ),
+            ),
             duration_ms=32_000,
         ),
         TourStep(

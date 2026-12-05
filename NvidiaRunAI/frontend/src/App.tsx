@@ -8,7 +8,12 @@ import {
   fetchSchedule,
   fetchScenarios,
   fetchTour,
+  runSchedule,
 } from "./api";
+import { LabPanel } from "./components/LabPanel";
+import { LabControls } from "./components/LabControls";
+import { fetchExplain, fetchLabs, labFromHash } from "./labs";
+import type { Lab } from "./labs";
 import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -22,6 +27,10 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  Explain,
+  RunResponse,
+  RunSummary,
+  Scenario,
   ScenarioInfo,
   PoolAnatomy,
   PoolInfo,
@@ -153,6 +162,50 @@ export function App() {
   // The tour narrates the happy path, so it always plays that trace.
   const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
 
+  // Graded labs (#labs, #lab=<id>): held by id so a level refetch re-levels.
+  // While a lab is open the trace below is the reader's own scenario, run by
+  // the backend's scheduler (POST /api/schedule), not the fixed one.
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [explains, setExplains] = useState<Explain[]>([]);
+  const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
+  const [labScenario, setLabScenario] = useState<Scenario | null>(null);
+  const [runSummary, setRunSummary] = useState<RunSummary | null>(null);
+  // Every workload of the day by name, for the lab's checkboxes: the
+  // longest job list any response has carried.
+  const [allJobs, setAllJobs] = useState<{ id: string; name: string }[]>([]);
+  const activeLab = labs.find((l) => l.id === activeLabId) ?? null;
+  const labRun = labsOpen && page !== "tour" ? labScenario : null;
+  const labKey = labRun ? JSON.stringify(labRun) : "";
+  const playedLabKey = useRef("");
+
+  useEffect(() => {
+    fetchLabs()
+      .then(setLabs)
+      .catch(() => setLabs([])); // no labs; the trace still plays
+    fetchExplain()
+      .then(setExplains)
+      .catch(() => setExplains([]));
+  }, [level]);
+
+  // Labs: a lab's start scenario becomes the scenario the inputs edit.
+  const loadLabStart = useCallback((lab: Lab) => {
+    setLabScenario(lab.start);
+  }, []);
+  const selectLab = useCallback((lab: Lab) => {
+    window.location.hash = `lab=${lab.id}`;
+  }, []);
+  // Apply a #lab=<id> deep link once the labs arrive.
+  const labHashApplied = useRef(false);
+  useEffect(() => {
+    if (labHashApplied.current || labs.length === 0) return;
+    labHashApplied.current = true;
+    const lab = labs.find((l) => l.id === labFromHash().id);
+    if (lab) loadLabStart(lab);
+  }, [labs, loadLabStart]);
+  const labsRef = useRef<Lab[]>([]);
+  labsRef.current = labs;
+
   useEffect(() => {
     fetchScenarios()
       .then(setScenarios)
@@ -180,7 +233,10 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchSchedule(liveScenario)])
+    Promise.all([
+      fetchAnatomy(),
+      labRun ? runSchedule(labRun) : fetchSchedule(liveScenario),
+    ])
       .then(([an, po]) => {
         if (stale) return;
         setAnatomy(an);
@@ -188,6 +244,28 @@ export function App() {
         setViz(po.viz ?? null);
         setPool(po.pool);
         setIntro({ title: po.introTitle, body: po.intro });
+        setRunSummary("summary" in po ? (po as RunResponse).summary : null);
+        setAllJobs((known) => (po.pool.jobs.length > known.length ? po.pool.jobs : known));
+        if (labKey) {
+          // A new lab scenario is a new trace: show its closing ledger. A
+          // reading-level refetch of the same scenario leaves the cursor.
+          if (playedLabKey.current !== labKey) {
+            stop();
+            setCursor(po.trace.length - 1);
+          }
+          playedLabKey.current = labKey;
+          return;
+        }
+        if (playedLabKey.current) {
+          // Back from a lab to a fixed trace: start it from the top.
+          playedLabKey.current = "";
+          if (pageRef.current !== "tour") {
+            stop();
+            setCursor(initialStepFromHash(po.trace) ?? 0);
+          }
+          appliedFor.current = liveScenario;
+          return;
+        }
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
           appliedFor.current = liveScenario;
@@ -202,7 +280,8 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, liveScenario]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario, labKey]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -260,6 +339,17 @@ export function App() {
     const onHash = () => {
       const nextPage = pageFromHash();
       setPage(nextPage);
+      // #labs and #lab=<id> open the labs on the trace page; any other
+      // hash closes them and the fixed trace plays again.
+      const lh = labFromHash();
+      setLabsOpen(lh.open);
+      if (lh.open) {
+        setActiveLabId(lh.id);
+        const lab = labsRef.current.find((l) => l.id === lh.id);
+        if (lab) loadLabStart(lab);
+        else setLabScenario(null);
+        return;
+      }
       if (nextPage === "schedule") {
         const next = scenarioFromHash();
         if (next !== scenarioRef.current) {
@@ -277,7 +367,7 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [stop, loadLabStart]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -299,8 +389,11 @@ export function App() {
         <h1>NVIDIA Run:ai</h1>
         <nav className="nav">
           <button
-            className={page === "schedule" ? "active" : ""}
-            onClick={() => setPage("schedule")}
+            className={page === "schedule" && !labsOpen ? "active" : ""}
+            onClick={() => {
+              if (labsOpen) window.location.hash = "";
+              setPage("schedule");
+            }}
           >
             One day on the pool
           </button>
@@ -327,6 +420,15 @@ export function App() {
             onClick={() => setPage("tour")}
           >
             Guided tour
+          </button>
+          <button
+            className={labsOpen && page === "schedule" ? "active nav-labs" : "nav-labs"}
+            onClick={() => {
+              const open = labsOpen && page === "schedule";
+              window.location.hash = open ? "" : activeLabId ? `lab=${activeLabId}` : "labs";
+            }}
+          >
+            Labs
           </button>
         </nav>
         {page === "schedule" && (
@@ -409,7 +511,32 @@ export function App() {
 
       {page === "schedule" && (
         <>
-          <div className="an-hero">
+          {labsOpen && (
+            <LabPanel
+              labs={labs}
+              lab={activeLab}
+              scenario={labScenario}
+              explains={explains}
+              idleNote="A pool with nothing submitted, or with its work stranded or thrown away, passes nothing."
+              controls={
+                labScenario && (
+                  <LabControls
+                    scenario={labScenario}
+                    summary={runSummary}
+                    policies={pool?.policies ?? []}
+                    jobs={allJobs}
+                    onChange={setLabScenario}
+                  />
+                )
+              }
+              onSelect={selectLab}
+              onLoadStart={loadLabStart}
+              onClose={() => {
+                window.location.hash = "";
+              }}
+            />
+          )}
+          <div className="an-hero" hidden={labsOpen}>
             <h2>{intro?.title ?? ""}</h2>
             <p>{intro?.body ?? ""}</p>
             <button
@@ -464,7 +591,8 @@ export function App() {
 
           <aside className="controls">
             <ScheduleControls
-              scenarios={scenarios}
+              labRun={labRun !== null}
+              scenarios={labRun ? [] : scenarios}
               scenarioId={scenario}
               onScenario={chooseScenario}
               speed={speed}
@@ -483,6 +611,7 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              labRun={labRun !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

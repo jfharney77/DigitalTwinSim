@@ -9,6 +9,7 @@ card)."""
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -21,31 +22,89 @@ USE_CASES: list[UseCase] = [
             "and the one NVIDIA aims Multi Frame Generation at."
         ),
         narrative=[
-            (
-                "Path tracing simulates light by following rays through the "
-                "scene, and at 4K no current card does it at anything near "
-                "240 frames a second. In the twin's illustrative scene the "
-                "renderer reaches 20. The panel has 240 slots a second, so "
-                "220 of them would repeat a frame already shown."
+            L(
+                standard=(
+                    "Path tracing simulates light by following rays through the "
+                    "scene, and at 4K no current card does it at anything near "
+                    "240 frames a second. In the twin's illustrative scene the "
+                    "renderer reaches 20. The panel has 240 slots a second, so "
+                    "220 of them would repeat a frame already shown."
+                ),
+                novice=(
+                    "Path tracing works out the lighting in a scene by following "
+                    "rays of light around it. It is very demanding. On a 4K screen "
+                    "no current graphics card can do it anywhere near 240 times a "
+                    "second. In the twin's illustrative scene the card manages 20 "
+                    "frames a second. The screen refreshes 240 times a second, so "
+                    "in 220 of those refreshes it would have nothing new to show "
+                    "and would repeat a frame it had already shown."
+                ),
+                expert=(
+                    "Path tracing at 4K is nowhere near 240 fps on any current "
+                    "card; the twin's illustrative scene renders at 20. Of the "
+                    "panel's 240 slots a second, 220 would repeat a frame."
+                ),
             ),
-            (
-                "With Performance upscaling the game renders 1920 x 1080 "
-                "at 60 frames a second; Ray Reconstruction denoises and "
-                "reconstructs each frame at 4K; Multi Frame Generation at "
-                "4X fills the other 180 slots. One displayed pixel in 16 "
-                "is rendered. Where the scene gets heavier, Dynamic Multi "
-                "Frame Generation shifts to 6X and the share falls to 1 "
-                "in 24."
+            L(
+                standard=(
+                    "With Performance upscaling the game renders 1920 x 1080 "
+                    "at 60 frames a second; Ray Reconstruction denoises and "
+                    "reconstructs each frame at 4K; Multi Frame Generation at "
+                    "4X fills the other 180 slots. One displayed pixel in 16 "
+                    "is rendered. Where the scene gets heavier, Dynamic Multi "
+                    "Frame Generation shifts to 6X and the share falls to 1 "
+                    "in 24."
+                ),
+                novice=(
+                    "Three parts of DLSS work together to fill the gap. With "
+                    "Performance upscaling the game draws a smaller picture, 1920 "
+                    "x 1080, and can now do that 60 times a second. Ray "
+                    "Reconstruction cleans up the grainy lighting and enlarges "
+                    "each frame to 4K. Multi Frame Generation at 4X creates three "
+                    "frames after each drawn one, which fills the other 180 "
+                    "refreshes. In the end one pixel in 16 on the screen was drawn "
+                    "by the game. Where the scene becomes more demanding, Dynamic "
+                    "Multi Frame Generation shifts up to 6X, and the drawn share "
+                    "falls to 1 pixel in 24."
+                ),
+                expert=(
+                    "Performance upscaling renders 1920 x 1080 at 60 fps; Ray "
+                    "Reconstruction denoises and reconstructs to 4K; 4X Multi "
+                    "Frame Generation fills the other 180 slots. 1 in 16 displayed "
+                    "pixels is rendered, falling to 1 in 24 when Dynamic MFG "
+                    "shifts to 6X in heavier scenes."
+                ),
             ),
-            (
-                "What to check before trusting the number on the frame "
-                "counter: the rendered rate. Motion is shown at 240 a "
-                "second, but the game reads input at 60, or at 40 after "
-                "the shift, and the newest rendered frame waits behind the "
-                "generated ones. For a slow-paced single-player game that "
-                "is usually a good trade. NVIDIA's claims here are 240+ "
-                "FPS path-traced gaming on RTX 50 Series cards and up to "
-                "35% more 4K frame rate from 6X than from 4X."
+            L(
+                standard=(
+                    "What to check before trusting the number on the frame "
+                    "counter: the rendered rate. Motion is shown at 240 a "
+                    "second, but the game reads input at 60, or at 40 after "
+                    "the shift, and the newest rendered frame waits behind the "
+                    "generated ones. For a slow-paced single-player game that "
+                    "is usually a good trade. NVIDIA's claims here are 240+ "
+                    "FPS path-traced gaming on RTX 50 Series cards and up to "
+                    "35% more 4K frame rate from 6X than from 4X."
+                ),
+                novice=(
+                    "Before trusting the number on the frame counter, check how "
+                    "many frames the game itself is drawing. The screen shows "
+                    "movement at 240 frames a second. The game reads the mouse and "
+                    "keyboard only 60 times a second, or 40 after the shift to 6X, "
+                    "and each newly drawn frame waits its turn behind the created "
+                    "ones. For a slow-paced game played alone that is usually a "
+                    "good trade. NVIDIA's claims for this case are path-traced "
+                    "gaming at 240 or more frames a second on RTX 50 Series cards, "
+                    "and up to 35% more frame rate at 4K from 6X than from 4X."
+                ),
+                expert=(
+                    "Check the rendered rate, not the frame counter: motion at 240 "
+                    "fps, input at 60 (40 after the shift), with the newest "
+                    "rendered frame held behind the generated ones. Usually a good "
+                    "trade for slow single-player games. NVIDIA claims 240+ FPS "
+                    "path-traced gaming on RTX 50 Series and up to 35% more 4K "
+                    "frame rate from 6X than 4X."
+                ),
             ),
         ],
         config=[
@@ -85,26 +144,76 @@ USE_CASES: list[UseCase] = [
             "generation off."
         ),
         narrative=[
-            (
-                "In a game decided by who reacts first, the number that "
-                "matters is how often the game reads the mouse and how "
-                "soon the result is on screen. Both follow the rendered "
-                "frame rate. A generated frame improves neither, and "
-                "interpolation holds the newest rendered frame back."
+            L(
+                standard=(
+                    "In a game decided by who reacts first, the number that "
+                    "matters is how often the game reads the mouse and how "
+                    "soon the result is on screen. Both follow the rendered "
+                    "frame rate. A generated frame improves neither, and "
+                    "interpolation holds the newest rendered frame back."
+                ),
+                novice=(
+                    "In a game won by whoever reacts first, two things matter: how "
+                    "often the game reads the mouse, and how soon the result shows "
+                    "on the screen. Both depend on how many frames the game itself "
+                    "draws each second. A created frame helps with neither, "
+                    "because the game did not run to make it. And to fit created "
+                    "frames in between drawn ones (interpolation), the newest "
+                    "drawn frame has to be held back."
+                ),
+                expert=(
+                    "Reaction-time games live on input rate and time to screen, "
+                    "both set by the rendered frame rate. Generated frames improve "
+                    "neither, and interpolation holds back the newest rendered "
+                    "frame."
+                ),
             ),
-            (
-                "Super Resolution is a different matter. It lowers the "
-                "cost of each rendered frame, so the rendered rate goes "
-                "up, and the input rate with it. With Performance "
-                "upscaling alone, one displayed pixel in four is rendered "
-                "and every displayed frame carries a fresh input sample."
+            L(
+                standard=(
+                    "Super Resolution is a different matter. It lowers the "
+                    "cost of each rendered frame, so the rendered rate goes "
+                    "up, and the input rate with it. With Performance "
+                    "upscaling alone, one displayed pixel in four is rendered "
+                    "and every displayed frame carries a fresh input sample."
+                ),
+                novice=(
+                    "Super Resolution is different. It makes each frame cheaper "
+                    "for the game to draw, so the game draws more frames each "
+                    "second and reads the mouse more often too. With Performance "
+                    "upscaling on its own, one pixel in four on the screen is "
+                    "drawn by the game, and every frame shown reflects a fresh "
+                    "reading of the player's input."
+                ),
+                expert=(
+                    "Super Resolution cuts the cost per rendered frame, raising "
+                    "the rendered rate and the input rate with it. Performance "
+                    "alone: 1 in 4 pixels rendered, a fresh input sample in every "
+                    "displayed frame."
+                ),
             ),
-            (
-                "The twin's ledger shows the difference in one row each. "
-                "Performance with generation off: share 1/4, input at the "
-                "displayed rate, hold-back zero. Performance with 4X: "
-                "share 1/16, input at a quarter of the displayed rate, "
-                "hold-back three display intervals."
+            L(
+                standard=(
+                    "The twin's ledger shows the difference in one row each. "
+                    "Performance with generation off: share 1/4, input at the "
+                    "displayed rate, hold-back zero. Performance with 4X: "
+                    "share 1/16, input at a quarter of the displayed rate, "
+                    "hold-back three display intervals."
+                ),
+                novice=(
+                    "The twin's ledger sets the two choices side by side, one row "
+                    "each. Performance upscaling with frame generation off: the "
+                    "game draws a quarter of the pixels, reads input as often as "
+                    "frames are shown, and holds nothing back. Performance "
+                    "upscaling with 4X: the game draws a sixteenth of the pixels, "
+                    "reads input a quarter as often as frames are shown, and holds "
+                    "each drawn frame back for three refreshes of the screen."
+                ),
+                expert=(
+                    "Ledger rows: Performance, generation off: share 1/4, input at "
+                    "displayed rate, zero hold-back. Performance with 4X: share "
+                    "1/16, input at a quarter of displayed rate, hold-back of "
+                    "three display intervals."
+                ),
             ),
         ],
         config=[
@@ -138,28 +247,74 @@ USE_CASES: list[UseCase] = [
             "but no frame generation, and pays more for the newest model."
         ),
         narrative=[
-            (
-                "Not every part of DLSS reaches every card. A GeForce RTX "
-                "30 Series card runs the transformer Super Resolution and "
-                "Ray Reconstruction models, and has no DLSS frame "
-                "generation at any multiplier. The generated column of "
-                "its ledger is always zero."
+            L(
+                standard=(
+                    "Not every part of DLSS reaches every card. A GeForce RTX "
+                    "30 Series card runs the transformer Super Resolution and "
+                    "Ray Reconstruction models, and has no DLSS frame "
+                    "generation at any multiplier. The generated column of "
+                    "its ledger is always zero."
+                ),
+                novice=(
+                    "Not every part of DLSS works on every graphics card. A "
+                    "GeForce RTX 30 Series card can run the transformer networks "
+                    "for Super Resolution and Ray Reconstruction. It cannot create "
+                    "frames with DLSS at any multiplier. In the twin's ledger, its "
+                    "column of generated pixels is always zero."
+                ),
+                expert=(
+                    "RTX 30 Series runs transformer Super Resolution and Ray "
+                    "Reconstruction and no DLSS frame generation at any "
+                    "multiplier: its generated column is always zero."
+                ),
             ),
-            (
-                "It also pays more for the DLSS 4.5 models. NVIDIA says "
-                "the second-generation transformer uses five times the "
-                "compute of the first, that RTX 40 and 50 Series cards "
-                "absorb much of that by running it in FP8, and that RTX "
-                "20 and 30 Series cards, lacking FP8, take a heavier "
-                "performance impact. NVIDIA's suggestion for them is the "
-                "first-generation Model K."
+            L(
+                standard=(
+                    "It also pays more for the DLSS 4.5 models. NVIDIA says "
+                    "the second-generation transformer uses five times the "
+                    "compute of the first, that RTX 40 and 50 Series cards "
+                    "absorb much of that by running it in FP8, and that RTX "
+                    "20 and 30 Series cards, lacking FP8, take a heavier "
+                    "performance impact. NVIDIA's suggestion for them is the "
+                    "first-generation Model K."
+                ),
+                novice=(
+                    "The card also pays a higher price for the DLSS 4.5 networks. "
+                    "NVIDIA says the second-generation transformer does five times "
+                    "the computing of the first. RTX 40 and 50 Series cards take "
+                    "up much of that extra work by running the network in FP8, a "
+                    "compact number format. RTX 20 and 30 Series cards do not have "
+                    "FP8, so the new networks slow them down more. For those cards "
+                    "NVIDIA suggests the first-generation network, Model K."
+                ),
+                expert=(
+                    "The DLSS 4.5 models also cost it more: 5x the compute of the "
+                    "first transformer, largely absorbed by FP8 on RTX 40 and 50 "
+                    "Series, not on RTX 20 and 30 Series. NVIDIA suggests Model K "
+                    "for them."
+                ),
             ),
-            (
-                "This is the cost step of the trace seen from the other "
-                "side. The model's time comes out of the same frame the "
-                "renderer works in, so a model that is too heavy for the "
-                "card can cost more frames than the lower render "
-                "resolution saves."
+            L(
+                standard=(
+                    "This is the cost step of the trace seen from the other "
+                    "side. The model's time comes out of the same frame the "
+                    "renderer works in, so a model that is too heavy for the "
+                    "card can cost more frames than the lower render "
+                    "resolution saves."
+                ),
+                novice=(
+                    "This is the cost step of the trace, seen from the other side. "
+                    "The network does its work in the same slice of time in which "
+                    "the card draws the frame. If the network is too heavy for the "
+                    "card, running it can cost more frames than drawing the "
+                    "smaller picture saves."
+                ),
+                expert=(
+                    "The trace's cost step from the other side: model time comes "
+                    "out of the renderer's frame, so a model too heavy for the "
+                    "card can cost more frames than the lower render resolution "
+                    "saves."
+                ),
             ),
         ],
         config=[

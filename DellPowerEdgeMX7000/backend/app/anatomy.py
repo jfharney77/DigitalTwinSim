@@ -54,79 +54,224 @@ STRIP_Y = LANE_Y[1]
 STRIP_H = LANE_Y[4] + LANE_H - LANE_Y[1]
 
 _PROFILE_DESC = (
-    "The profile attached to this slot. It is not a part you can hold: it "
-    "is a record kept by OpenManage Enterprise Modular (OME-Modular), the "
-    "management software that runs on the chassis's management modules. A "
-    "profile is made from a template, which is a captured server "
-    "configuration: BIOS settings, boot order, network card settings and "
-    "iDRAC settings. When the template is tied to an identity pool, the "
-    "profile also holds virtual MAC addresses (the Ethernet addresses the "
-    "network knows the server by) and virtual WWNs (World Wide Names, the "
-    "equivalent for Fibre Channel storage). Dell's guide says a slot "
-    "profile lets the slot own the profile and its virtual identities, and "
-    "that any server inserted into the slot is guaranteed to get the same "
-    "profile and identities deployed. The map draws it in the slot's lane "
-    "but outside the sled, because it stays when the sled goes."
+    L(
+        standard=(
+            "The profile attached to this slot. It is not a part you can hold: it "
+            "is a record kept by OpenManage Enterprise Modular (OME-Modular), the "
+            "management software that runs on the chassis's management modules. A "
+            "profile is made from a template, which is a captured server "
+            "configuration: BIOS settings, boot order, network card settings and "
+            "iDRAC settings. When the template is tied to an identity pool, the "
+            "profile also holds virtual MAC addresses (the Ethernet addresses the "
+            "network knows the server by) and virtual WWNs (World Wide Names, the "
+            "equivalent for Fibre Channel storage). Dell's guide says a slot "
+            "profile lets the slot own the profile and its virtual identities, and "
+            "that any server inserted into the slot is guaranteed to get the same "
+            "profile and identities deployed. The map draws it in the slot's lane "
+            "but outside the sled, because it stays when the sled goes."
+        ),
+        expert=(
+            "The slot's profile: a record in OME-Modular, not a part. It is "
+            "made from a template (BIOS, boot order, NIC and iDRAC "
+            "settings) and, with an identity pool, holds virtual MACs and "
+            "WWNs. Per Dell's guide the slot owns the profile and its "
+            "identities, and any server inserted gets the same ones "
+            "deployed. Drawn in the lane but outside the sled, because it "
+            "stays when the sled goes."
+        ),
+    )
 )
 
 _SLED_DESC = (
-    "The compute sled seated in this slot: a full server on a tray, with "
-    "its own processors, memory, front drive bays and its own iDRAC "
-    "(integrated Dell Remote Access Controller, the small always-on "
-    "management computer in every PowerEdge server). The single-width "
-    "two-socket sleds are the MX740c, MX750c and MX760c, one per Intel "
-    "generation; the MX840c is a double-width four-socket sled that takes "
-    "two bays. The sled has a service tag and factory-set network "
-    "addresses of its own. With a slot profile deployed, the addresses it "
-    "shows the network are the slot's, not its own. Sleds are pulled and "
-    "seated from the front of a running chassis."
+    L(
+        standard=(
+            "The compute sled seated in this slot: a full server on a tray, with "
+            "its own processors, memory, front drive bays and its own iDRAC "
+            "(integrated Dell Remote Access Controller, the small always-on "
+            "management computer in every PowerEdge server). The single-width "
+            "two-socket sleds are the MX740c, MX750c and MX760c, one per Intel "
+            "generation; the MX840c is a double-width four-socket sled that takes "
+            "two bays. The sled has a service tag and factory-set network "
+            "addresses of its own. With a slot profile deployed, the addresses it "
+            "shows the network are the slot's, not its own. Sleds are pulled and "
+            "seated from the front of a running chassis."
+        ),
+        novice=(
+            "This is the compute sled sitting in this slot. A sled is a "
+            "complete server built on a tray that slides into the chassis. "
+            "It has its own processors, memory and drive bays at the front. "
+            "It also has its own iDRAC, short for integrated Dell Remote "
+            "Access Controller, a small management computer that is always "
+            "on and is found in every PowerEdge server. The sleds that fill "
+            "one bay and hold two processors are the MX740c, MX750c and "
+            "MX760c, one for each generation of Intel processor. The MX840c "
+            "holds four processors and is wide enough to take two bays. "
+            "Each sled has its own service tag, which is Dell's serial "
+            "number for it, and its own network addresses set at the "
+            "factory. Once a slot profile has been applied, though, the "
+            "addresses it shows the network are the slot's and not its own. "
+            "Sleds are pulled out and pushed in from the front while the "
+            "chassis is running."
+        ),
+        expert=(
+            "The compute sled: processors, memory, front drive bays and its "
+            "own iDRAC. Single-width two-socket: MX740c, MX750c, MX760c. "
+            "Double-width four-socket: MX840c. It has its own service tag "
+            "and factory addresses, but with a slot profile deployed it "
+            "presents the slot's. Hot-pluggable from the front."
+        ),
+    )
 )
 
 _MEZZ_DESC = (
-    "The sled's mezzanine cards: small adapter cards at the back of the "
-    "sled whose connectors face the rear of the chassis. A single-width "
-    "sled has two network mezzanine positions, one for Fabric A and one "
-    "for Fabric B, and a smaller mini-mezzanine position for Fabric C, "
-    "which takes a Fibre Channel or SAS host bus adapter. The Fabric A and "
-    "B cards plug straight into the I/O modules: the sled stands vertically, "
-    "the I/O module lies horizontally, and the two meet at a right-angle "
-    "connector Dell calls a direct orthogonal connector. There is no "
-    "circuit board between them."
+    L(
+        standard=(
+            "The sled's mezzanine cards: small adapter cards at the back of the "
+            "sled whose connectors face the rear of the chassis. A single-width "
+            "sled has two network mezzanine positions, one for Fabric A and one "
+            "for Fabric B, and a smaller mini-mezzanine position for Fabric C, "
+            "which takes a Fibre Channel or SAS host bus adapter. The Fabric A and "
+            "B cards plug straight into the I/O modules: the sled stands vertically, "
+            "the I/O module lies horizontally, and the two meet at a right-angle "
+            "connector Dell calls a direct orthogonal connector. There is no "
+            "circuit board between them."
+        ),
+        novice=(
+            "These are the sled's mezzanine cards. They are small adapter "
+            "cards at the back of the sled, with connectors that face the "
+            "rear of the chassis, and they are how the sled reaches the "
+            "networks. A sled that fills one bay has two positions for "
+            "network cards, one for Fabric A and one for Fabric B. A fabric "
+            "here means one set of network connections. There is also a "
+            "smaller position, the mini-mezzanine, for Fabric C. That one "
+            "takes a storage adapter, either Fibre Channel or SAS, of the "
+            "kind called a host bus adapter. The Fabric A and B cards plug "
+            "straight into the I/O modules, the networking units at the "
+            "back. The sled stands upright and the I/O module lies flat, so "
+            "the two meet at a right angle. Dell calls the connector that "
+            "joins them a direct orthogonal connector. There is no circuit "
+            "board between them."
+        ),
+        expert=(
+            "The mezzanine cards. A single-width sled has network positions "
+            "for Fabrics A and B and a mini-mezzanine for Fabric C (Fibre "
+            "Channel or SAS HBA). A and B cards mate with the I/O modules "
+            "through direct orthogonal connectors, with no board between."
+        ),
+    )
 )
 
 _IOM_A_DESC = (
-    "One of the two Fabric A I/O modules (slots A1 and A2), the chassis's "
-    "primary Ethernet fabric. Every sled's Fabric A mezzanine card mates "
-    "directly with both, one port to each, for redundancy. The choices are "
-    "a full switch (the MX9116n Fabric Switching Engine or the MX5108n), a "
-    "Fabric Expander Module (the MX7116n, which has no switch of its own "
-    "and extends an MX9116n in another chassis), or a pass-through module. "
-    "In SmartFabric mode the pair is configured as one fabric from "
-    "OME-Modular, and the VLANs (virtual networks) named in a server "
-    "template are applied to the server-facing ports. Because no midplane "
-    "sits between sled and module, changing the fabric's speed means "
-    "changing the mezzanine cards and the modules, not the chassis; Dell "
-    "and the trade press made that the design's headline claim in 2018."
+    L(
+        standard=(
+            "One of the two Fabric A I/O modules (slots A1 and A2), the chassis's "
+            "primary Ethernet fabric. Every sled's Fabric A mezzanine card mates "
+            "directly with both, one port to each, for redundancy. The choices are "
+            "a full switch (the MX9116n Fabric Switching Engine or the MX5108n), a "
+            "Fabric Expander Module (the MX7116n, which has no switch of its own "
+            "and extends an MX9116n in another chassis), or a pass-through module. "
+            "In SmartFabric mode the pair is configured as one fabric from "
+            "OME-Modular, and the VLANs (virtual networks) named in a server "
+            "template are applied to the server-facing ports. Because no midplane "
+            "sits between sled and module, changing the fabric's speed means "
+            "changing the mezzanine cards and the modules, not the chassis; Dell "
+            "and the trade press made that the design's headline claim in 2018."
+        ),
+        novice=(
+            "This is one of the two I/O modules for Fabric A, in slots A1 "
+            "and A2. Fabric A is the chassis's main Ethernet network. The "
+            "Fabric A card in every sled plugs directly into both modules, "
+            "one port to each, so that one can fail without cutting the "
+            "sled off. There are three kinds of module to choose from. One "
+            "is a full switch: the MX9116n Fabric Switching Engine or the "
+            "MX5108n. Another is a Fabric Expander Module, the MX7116n, "
+            "which has no switch of its own and passes its connections to "
+            "an MX9116n in another chassis. The third is a pass-through "
+            "module. In a mode called SmartFabric, the two modules are set "
+            "up as one network from OME-Modular, the management console. A "
+            "server template, the saved configuration for a kind of server, "
+            "names the VLANs (virtual networks) it needs, and those are "
+            "applied to the ports facing the server. No circuit board, or "
+            "midplane, sits between a sled and a module. So changing the "
+            "network's speed means changing the cards and the modules, and "
+            "the chassis stays. Dell and the trade press made that the "
+            "design's main selling point in 2018."
+        ),
+        expert=(
+            "A Fabric A module (A1, A2), the primary Ethernet fabric; each "
+            "sled's Fabric A card lands one port on each. Options: a switch "
+            "(MX9116n FSE or MX5108n), the MX7116n FEM extending an "
+            "MX9116n elsewhere, or pass-through. In SmartFabric mode the "
+            "pair is one fabric and template VLANs are applied to "
+            "server-facing ports. No midplane, so a speed change means new "
+            "cards and modules, not a chassis."
+        ),
+    )
 )
 
 _IOM_B_DESC = (
-    "One of the two Fabric B I/O module slots (B1 and B2): a second "
-    "Ethernet fabric, connected the same direct way as Fabric A and used "
-    "when a sled needs more network ports than Fabric A gives it. The "
-    "build this twin traces leaves Fabric B unpopulated, so these two "
-    "strips never light. They are drawn because the slots exist, and "
-    "because they share Fabric A's property: nothing stands between them "
-    "and the mezzanine cards."
+    L(
+        standard=(
+            "One of the two Fabric B I/O module slots (B1 and B2): a second "
+            "Ethernet fabric, connected the same direct way as Fabric A and used "
+            "when a sled needs more network ports than Fabric A gives it. The "
+            "build this twin traces leaves Fabric B unpopulated, so these two "
+            "strips never light. They are drawn because the slots exist, and "
+            "because they share Fabric A's property: nothing stands between them "
+            "and the mezzanine cards."
+        ),
+        novice=(
+            "This is one of the two positions for Fabric B modules, B1 and "
+            "B2. Fabric B is a second Ethernet network. It connects to the "
+            "sleds in the same direct way as Fabric A, and it is used when "
+            "a sled needs more network ports than Fabric A provides. The "
+            "setup this twin follows leaves Fabric B empty, so these two "
+            "strips never light up. They are drawn because the positions "
+            "exist in the chassis, and because they share Fabric A's main "
+            "feature: nothing stands between them and the sleds' adapter "
+            "cards."
+        ),
+        expert=(
+            "A Fabric B slot (B1, B2): a second Ethernet fabric, connected "
+            "as directly as Fabric A, for sleds needing more ports. "
+            "Unpopulated in this build, so it never lights. Drawn because "
+            "the slots exist and share the no-midplane property."
+        ),
+    )
 )
 
 _IOM_C_DESC = (
-    "One of the two Fabric C I/O modules (slots C1 and C2), the storage "
-    "fabric. It carries no Ethernet. The choices are the MXG610s Fibre "
-    "Channel switch, which connects sleds to an external storage array, "
-    "and the MX5000s SAS switch, which connects them to MX5016s storage "
-    "sleds in the same chassis. The build traced here uses the Fibre "
-    "Channel pair: each sled boots from a volume on an external array, "
-    "and the array recognises the sled by its WWN."
+    L(
+        standard=(
+            "One of the two Fabric C I/O modules (slots C1 and C2), the storage "
+            "fabric. It carries no Ethernet. The choices are the MXG610s Fibre "
+            "Channel switch, which connects sleds to an external storage array, "
+            "and the MX5000s SAS switch, which connects them to MX5016s storage "
+            "sleds in the same chassis. The build traced here uses the Fibre "
+            "Channel pair: each sled boots from a volume on an external array, "
+            "and the array recognises the sled by its WWN."
+        ),
+        novice=(
+            "This is one of the two I/O modules for Fabric C, in slots C1 "
+            "and C2. Fabric C is for storage and carries no Ethernet. There "
+            "are two kinds of module. The MXG610s is a switch for Fibre "
+            "Channel, a network used only for storage, and it connects the "
+            "sleds to a storage array outside the chassis. The MX5000s is a "
+            "switch for SAS, a common drive connection, and it connects "
+            "the sleds to MX5016s storage sleds, which are trays of drives "
+            "in the same chassis. The setup followed here uses a pair of "
+            "the Fibre Channel switches. Each sled starts up from a disk "
+            "volume on an outside array, and the array recognises the sled "
+            "by its WWN, the unique name of its storage port."
+        ),
+        expert=(
+            "A Fabric C module (C1, C2): storage, no Ethernet. Either the "
+            "MXG610s Fibre Channel switch to an external array or the "
+            "MX5000s SAS switch to MX5016s sleds. This build uses the Fibre "
+            "Channel pair; each sled boots from an array volume and is "
+            "recognised by WWN."
+        ),
+    )
 )
 
 
@@ -258,47 +403,126 @@ ANATOMY = ChassisAnatomy(
             id="mm-1", kind="management", label="MX9002m · 1",
             x=2, y=2, w=14, h=7,
             description=(
-                "The active management module (MX9002m). The chassis has "
-                "two, in the bottom row at the rear, and they are "
-                "redundant: one is active, one is on standby. They run "
-                "OpenManage Enterprise Modular, a web console and API for "
-                "the whole chassis: sleds, I/O modules, fans and power. "
-                "Unlike the C6600 enclosure, which has no console of its "
-                "own, this is a real place to log in. It is also where "
-                "templates, profiles and identity pools live, and it is "
-                "what notices a sled being inserted and starts the "
-                "profile deployment. A lead chassis can manage a group of "
-                "up to 20 chassis from one console."
+                L(
+                    standard=(
+                        "The active management module (MX9002m). The chassis has "
+                        "two, in the bottom row at the rear, and they are "
+                        "redundant: one is active, one is on standby. They run "
+                        "OpenManage Enterprise Modular, a web console and API for "
+                        "the whole chassis: sleds, I/O modules, fans and power. "
+                        "Unlike the C6600 enclosure, which has no console of its "
+                        "own, this is a real place to log in. It is also where "
+                        "templates, profiles and identity pools live, and it is "
+                        "what notices a sled being inserted and starts the "
+                        "profile deployment. A lead chassis can manage a group of "
+                        "up to 20 chassis from one console."
+                    ),
+                    novice=(
+                        "This is the management module that is currently in charge. Its "
+                        "model name is MX9002m. The chassis has two of them, in the "
+                        "bottom row at the back, so that one can cover for the other: "
+                        "one is active and one waits on standby. They run OpenManage "
+                        "Enterprise Modular, a website and a programming interface "
+                        "(API) for controlling the whole chassis: its sleds, I/O "
+                        "modules, fans and power. The C6600 enclosure has no console of "
+                        "its own, but this chassis gives you a real place to log in. "
+                        "The templates, profiles and identity pools, which are the "
+                        "saved server configurations and the stock of addresses they "
+                        "draw on, are kept here too. This module is also what notices a "
+                        "sled being pushed in and starts applying the slot's profile "
+                        "to it. One chassis acting as lead can manage a group of up to "
+                        "20 chassis from a single console."
+                    ),
+                    expert=(
+                        "The active MX9002m; a redundant active/standby pair sits in "
+                        "the rear bottom row. Runs OME-Modular, the console and API for "
+                        "sleds, I/O modules, fans and power. Templates, profiles and "
+                        "identity pools live here, and it detects insertion and starts "
+                        "profile deployment. A lead chassis manages a group of up to "
+                        "20."
+                    ),
+                )
             ),
         ),
         ChassisRegion(
             id="mm-2", kind="management", label="MX9002m · 2",
             x=17, y=2, w=14, h=7,
             description=(
-                "The standby management module. It holds a synchronised "
-                "copy of what the active one knows, including the "
-                "profiles and the identity reservations, and takes over "
-                "if the active module fails. Losing a management module "
-                "does not stop the sleds: they keep running. That they "
-                "also keep their addresses, because the identities were "
-                "written into each sled when its profile was deployed, "
-                "is this twin's reading and not a line from Dell's guide."
+                L(
+                    standard=(
+                        "The standby management module. It holds a synchronised "
+                        "copy of what the active one knows, including the "
+                        "profiles and the identity reservations, and takes over "
+                        "if the active module fails. Losing a management module "
+                        "does not stop the sleds: they keep running. That they "
+                        "also keep their addresses, because the identities were "
+                        "written into each sled when its profile was deployed, "
+                        "is this twin's reading and not a line from Dell's guide."
+                    ),
+                    novice=(
+                        "This is the management module that waits in reserve. It keeps "
+                        "an up-to-date copy of everything the active one knows, "
+                        "including the profiles and the record of which addresses are "
+                        "set aside for which slot. If the active module fails, this one "
+                        "takes over. Losing a management module does not stop the "
+                        "sleds. They keep running. This twin also reads it that they "
+                        "keep their addresses, because the addresses were written into "
+                        "each sled when its profile was applied. That last point is "
+                        "this twin's own reading and is not a line from Dell's guide."
+                    ),
+                    expert=(
+                        "The standby module: a synchronised copy of profiles and "
+                        "identity reservations, taking over on failure. Sleds keep "
+                        "running through a module loss. That they also keep their "
+                        "addresses, written in at deployment, is this twin's reading "
+                        "and not Dell's text."
+                    ),
+                )
             ),
         ),
         ChassisRegion(
             id="identity-pool", kind="pool", label="Identity pool",
             x=33, y=2, w=14, h=7,
             description=(
-                "The identity pool: ranges of virtual MAC addresses, "
-                "Fibre Channel WWNs and, if used, iSCSI and FCoE "
-                "identities, defined once by an administrator in "
-                "OME-Modular. When a profile is made from a template tied "
-                "to the pool, the profile reserves the identities it "
-                "needs. The reservation belongs to the profile, and with "
-                "a slot profile, to the slot. It is not returned when the "
-                "sled is pulled; it is returned only when the profile is "
-                "detached. The addresses this twin shows are illustrative "
-                "and use a locally administered range."
+                L(
+                    standard=(
+                        "The identity pool: ranges of virtual MAC addresses, "
+                        "Fibre Channel WWNs and, if used, iSCSI and FCoE "
+                        "identities, defined once by an administrator in "
+                        "OME-Modular. When a profile is made from a template tied "
+                        "to the pool, the profile reserves the identities it "
+                        "needs. The reservation belongs to the profile, and with "
+                        "a slot profile, to the slot. It is not returned when the "
+                        "sled is pulled; it is returned only when the profile is "
+                        "detached. The addresses this twin shows are illustrative "
+                        "and use a locally administered range."
+                    ),
+                    novice=(
+                        "The identity pool is a stock of addresses that an "
+                        "administrator sets up once in OME-Modular, the chassis's "
+                        "management console. It holds ranges of virtual MAC addresses, "
+                        "which are Ethernet addresses chosen by the administrator in "
+                        "place of the factory ones. It holds WWNs, the matching "
+                        "addresses for Fibre Channel storage. And, if they are used, it "
+                        "holds addresses for two other storage methods, iSCSI and "
+                        "FCoE. When a profile is made from a template that is tied to "
+                        "the pool, the profile sets aside the addresses it needs. Those "
+                        "addresses belong to the profile, and when the profile is "
+                        "attached to a slot, they belong to the slot. Pulling the sled "
+                        "out does not return them to the pool. They go back only when "
+                        "the profile is detached. The addresses shown in this twin are "
+                        "examples. They come from a range reserved for addresses that "
+                        "organisations assign themselves."
+                    ),
+                    expert=(
+                        "The identity pool: ranges of virtual MACs, FC WWNs and, if "
+                        "used, iSCSI and FCoE identities, defined once in OME-Modular. "
+                        "A pool-bound profile reserves what it needs; the reservation "
+                        "belongs to the profile, hence the slot, and is released only "
+                        "on detach, not on a pull. Addresses shown are illustrative, "
+                        "from a locally administered range."
+                    ),
+                )
             ),
         ),
         *[r for idx in SLOTS for r in _lane(idx)],
@@ -346,27 +570,70 @@ ANATOMY = ChassisAnatomy(
             id="fans", kind="cooling", label="Nine shared fans",
             x=2, y=57, w=46, h=5,
             description=(
-                "The chassis's nine hot-swap fans, folded into one block: "
-                "five at the rear that cool the sleds and four at the "
-                "front that cool the I/O and management modules. No sled "
-                "has fans of its own. The consequences of sharing them, "
-                "including one busy sled raising fan power for all eight, "
-                "are the subject of the PhysicsMX7000 app and are not "
-                "repeated here. In this trace the fans run on every step "
-                "and matter in one way: pulling a sled does not stop them."
+                L(
+                    standard=(
+                        "The chassis's nine hot-swap fans, folded into one block: "
+                        "five at the rear that cool the sleds and four at the "
+                        "front that cool the I/O and management modules. No sled "
+                        "has fans of its own. The consequences of sharing them, "
+                        "including one busy sled raising fan power for all eight, "
+                        "are the subject of the PhysicsMX7000 app and are not "
+                        "repeated here. In this trace the fans run on every step "
+                        "and matter in one way: pulling a sled does not stop them."
+                    ),
+                    novice=(
+                        "The chassis has nine fans, drawn here as one block. Each can "
+                        "be replaced while the chassis is running, which is called "
+                        "hot-swap. Five at the back cool the sleds, and four at the "
+                        "front cool the I/O and management modules. No sled has fans of "
+                        "its own. Sharing fans has consequences. For example, one busy "
+                        "sled raises the power spent on fans for all eight. The "
+                        "PhysicsMX7000 app covers those, and they are not repeated "
+                        "here. In this trace the fans run on every step, and they "
+                        "matter in one way: pulling a sled out does not stop them."
+                    ),
+                    expert=(
+                        "Nine hot-swap fans as one block: five rear for the sleds, four "
+                        "front for the I/O and management modules. Sleds have none. "
+                        "Shared-fan effects are in PhysicsMX7000. Here they run on "
+                        "every step, and a sled pull does not stop them."
+                    ),
+                )
             ),
         ),
         ChassisRegion(
             id="psus", kind="power", label="Six pooled power supplies",
             x=50, y=57, w=48, h=5,
             description=(
-                "Up to six 3,000 W hot-swap power supplies, pooled: none "
-                "belongs to a sled, and all of them feed the main "
-                "distribution board. How many are needed, and which "
-                "redundancy policy survives the loss of a supply or of a "
-                "whole feed, is arithmetic the PhysicsMX7000 app runs "
-                "live. Here they are on throughout. A sled swap is done "
-                "with the chassis powered."
+                L(
+                    standard=(
+                        "Up to six 3,000 W hot-swap power supplies, pooled: none "
+                        "belongs to a sled, and all of them feed the main "
+                        "distribution board. How many are needed, and which "
+                        "redundancy policy survives the loss of a supply or of a "
+                        "whole feed, is arithmetic the PhysicsMX7000 app runs "
+                        "live. Here they are on throughout. A sled swap is done "
+                        "with the chassis powered."
+                    ),
+                    novice=(
+                        "The chassis takes up to six power supplies of 3,000 watts "
+                        "each, and each can be replaced while the chassis runs. They "
+                        "are pooled. None of them belongs to a particular sled. All of "
+                        "them feed the main distribution board, the part that carries "
+                        "power to everything in the chassis. How many supplies are "
+                        "needed, and which backup arrangement keeps things running if "
+                        "one supply or a whole incoming power feed is lost, is "
+                        "arithmetic the PhysicsMX7000 app works through live. In this "
+                        "twin they are simply on the whole time. A sled is swapped with "
+                        "the chassis powered on."
+                    ),
+                    expert=(
+                        "Up to six pooled 3,000 W hot-swap supplies feeding the main "
+                        "distribution board. Sizing and redundancy policy are worked in "
+                        "PhysicsMX7000. Here they are on throughout; sleds are swapped "
+                        "with the chassis powered."
+                    ),
+                )
             ),
         ),
     ],

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { DEFAULT_SCENARIO, SCENARIO_IDS, fetchAnatomy, fetchPowerPath, fetchScenarios, fetchTour, fetchCounterfactual } from "./api";
+import { DEFAULT_SCENARIO, SCENARIO_IDS, fetchAnatomy, fetchPowerPath, fetchScenarios, fetchTour, fetchCounterfactual, runPowerPath } from "./api";
+import { LabPanel } from "./components/LabPanel";
+import { LabControls } from "./components/LabControls";
+import { fetchExplain, fetchLabs, labFromHash } from "./labs";
+import type { Lab } from "./labs";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -17,7 +21,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ScenarioInfo } from "./types";
+import type { Explain, RunResponse, RunSummary, Scenario, ScenarioInfo } from "./types";
 import type {
   Arithmetic,
   LedgerRow,
@@ -139,6 +143,20 @@ export function App() {
   // the happy path.
   const appliedFor = useRef<string | null>(null);
   const liveScenario = page === "poweron" ? scenario : DEFAULT_SCENARIO;
+  // Graded labs (#labs, #lab=<id>): held by id so a level refetch re-levels.
+  // While a lab is open the trace below is the reader's own scenario, run by
+  // the backend's ledger (POST /api/powerpath), not the fixed one.
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [explains, setExplains] = useState<Explain[]>([]);
+  const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
+  const [labScenario, setLabScenario] = useState<Scenario | null>(null);
+  const [runSummary, setRunSummary] = useState<RunSummary | null>(null);
+  const activeLab = labs.find((l) => l.id === activeLabId) ?? null;
+  const labsShown = labsOpen && page === "poweron";
+  const labRun = labsShown ? labScenario : null;
+  const labKey = labRun ? JSON.stringify(labRun) : "";
+  const playedLabKey = useRef("");
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<PowerPathState[]>([]);
@@ -155,8 +173,14 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerPath(liveScenario)])
+    let stale = false;
+    Promise.all([
+      fetchAnatomy(),
+      labRun ? runPowerPath(labRun) : fetchPowerPath(liveScenario),
+    ])
       .then(([an, po]) => {
+        if (stale) return;
+        setRunSummary("summary" in po ? (po as RunResponse).summary : null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -167,6 +191,24 @@ export function App() {
           arithmetic: po.arithmetic,
         });
         setScenarioInfo(po.scenario ?? null);
+        if (labKey) {
+          // A new lab scenario is a new trace: show its steady state. A
+          // reading-level refetch of the same scenario leaves the cursor.
+          if (playedLabKey.current !== labKey) {
+            stop();
+            setCursor(po.trace.length - 1);
+          }
+          playedLabKey.current = labKey;
+          return;
+        }
+        if (playedLabKey.current) {
+          // Back from a lab to the fixed trace: start it from the top.
+          playedLabKey.current = "";
+          stop();
+          setCursor(initialStepFromHash(po.trace) ?? 0);
+          appliedFor.current = liveScenario;
+          return;
+        }
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
           appliedFor.current = liveScenario;
@@ -176,7 +218,38 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level, liveScenario]);
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario, labKey, stop]);
+
+  useEffect(() => {
+    fetchLabs()
+      .then(setLabs)
+      .catch(() => setLabs([])); // no labs; the trace still plays
+    fetchExplain()
+      .then(setExplains)
+      .catch(() => setExplains([]));
+  }, [level]);
+
+  // Labs: a lab's start scenario becomes the scenario the inputs edit.
+  const loadLabStart = useCallback((lab: Lab) => {
+    setLabScenario(lab.start);
+  }, []);
+  const selectLab = useCallback((lab: Lab) => {
+    window.location.hash = `lab=${lab.id}`;
+  }, []);
+  // Apply a #lab=<id> deep link once the labs arrive.
+  const labHashApplied = useRef(false);
+  useEffect(() => {
+    if (labHashApplied.current || labs.length === 0) return;
+    labHashApplied.current = true;
+    const lab = labs.find((l) => l.id === labFromHash().id);
+    if (lab) loadLabStart(lab);
+  }, [labs, loadLabStart]);
+  const labsRef = useRef<Lab[]>([]);
+  labsRef.current = labs;
 
   useEffect(() => {
     fetchScenarios()
@@ -251,6 +324,17 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      // #labs and #lab=<id> open the labs on the trace page; any other
+      // hash closes them and the fixed trace plays again.
+      const lh = labFromHash();
+      setLabsOpen(lh.open);
+      if (lh.open) {
+        setActiveLabId(lh.id);
+        const lab = labsRef.current.find((l) => l.id === lh.id);
+        if (lab) loadLabStart(lab);
+        else setLabScenario(null);
+        return;
+      }
       const nextScenario = scenarioFromHash();
       if (nextScenario !== scenarioRef.current) {
         // A new trace: the fetch effect places the cursor when it arrives.
@@ -266,7 +350,7 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [stop, loadLabStart]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -291,6 +375,13 @@ export function App() {
   };
   const failing = page === "poweron" ? scenarioInfo : null;
 
+  // The flow legend names the default path's voltage; a lab run names the
+  // reader's, read from the trace.
+  const flowPaths = (anatomy?.flowPaths ?? []).map((p) =>
+    labRun && p.id === "rack-busbar"
+      ? { ...p, label: `Rack busbar at ${labRun.busVolts} V` }
+      : p,
+  );
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
 
@@ -300,8 +391,11 @@ export function App() {
         <h1>NVIDIA 800 VDC · Kyber</h1>
         <nav className="nav">
           <button
-            className={page === "poweron" || page === "compare" ? "active" : ""}
-            onClick={() => setPage("poweron")}
+            className={(page === "poweron" && !labsOpen) || page === "compare" ? "active" : ""}
+            onClick={() => {
+              if (labsOpen) window.location.hash = "";
+              setPage("poweron");
+            }}
           >
             Power path
           </button>
@@ -328,6 +422,14 @@ export function App() {
             onClick={() => setPage("tour")}
           >
             Guided tour
+          </button>
+          <button
+            className={labsShown ? "active nav-labs" : "nav-labs"}
+            onClick={() => {
+              window.location.hash = labsShown ? "" : activeLabId ? `lab=${activeLabId}` : "labs";
+            }}
+          >
+            Labs
           </button>
         </nav>
         {(page === "poweron" || page === "compare") && (
@@ -408,7 +510,30 @@ export function App() {
 
       {(page === "poweron" || page === "compare") && (
         <>
-          <div className="an-hero">
+          {labsShown && (
+            <LabPanel
+              labs={labs}
+              lab={activeLab}
+              scenario={labScenario}
+              explains={explains}
+              idleNote="A rack that draws nothing delivers nothing, and passes nothing."
+              controls={
+                labScenario && (
+                  <LabControls
+                    scenario={labScenario}
+                    summary={runSummary}
+                    onChange={setLabScenario}
+                  />
+                )
+              }
+              onSelect={selectLab}
+              onLoadStart={loadLabStart}
+              onClose={() => {
+                window.location.hash = "";
+              }}
+            />
+          )}
+          <div className="an-hero" hidden={labsShown}>
             <h2>{failing ? failing.name : (intro?.title ?? "")}</h2>
             <p>{failing ? failing.summary : (intro?.body ?? "")}</p>
             {failing && (
@@ -503,7 +628,7 @@ export function App() {
                   onSelect={setRegionId}
                   overlay={
                     <FlowLayer
-                      paths={anatomy.flowPaths}
+                      paths={flowPaths}
                       state={state}
                       trace={trace}
                       offset={2.5}
@@ -512,7 +637,7 @@ export function App() {
                 />
               )}
               {anatomy && page !== "compare" && (
-                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+                <FlowLegend paths={flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
@@ -528,7 +653,19 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
+              {labRun && (
+                <div className="mini an-hint">
+                  Highlighted blocks are energised at this step of your lab
+                  scenario. The solid path runs at the voltage and stage
+                  efficiencies you set; the dashed blocks and the right-hand
+                  column of the comparison table are the 54 V design at the
+                  same busbar power. The blocks keep the announced design's
+                  names, so the map still says 800 V where your path runs at
+                  the voltage in the telemetry. Every efficiency is
+                  illustrative.
+                </div>
+              )}
+              <div className="mini an-hint" hidden={labRun !== null}>
                 Highlighted blocks are energised at this step. The dashed
                 blocks are the 54 V design's parts, drawn where they would
                 have been; they never light. Watch the comparison table: the
@@ -544,11 +681,13 @@ export function App() {
               cfLedger={ledgers.cfLedger}
               arithmetic={ledgers.arithmetic}
               active={new Set(state?.activeRegions ?? [])}
+              labRun={labRun !== null}
             />
           </div>
 
           <aside className="controls">
             <PathControls
+              labRun={labRun !== null}
               speed={speed}
               running={running}
               done={done}
@@ -565,6 +704,7 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              labRun={labRun !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

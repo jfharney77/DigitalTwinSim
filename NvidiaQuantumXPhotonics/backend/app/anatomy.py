@@ -31,6 +31,8 @@ faceplate column; and the lasers are at the faceplate, not on the package.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import Photo, SourceLink, Stat, SwitchAnatomy, SwitchRegion
 
@@ -83,18 +85,40 @@ LIGHTPATH_ILLO = Photo(
     credit="Schematic illustration by this project — not an NVIDIA product image",
 )
 
-_OSA_DESC = (
-    "One optical sub-assembly (NVIDIA's term), one of six on this ASIC's "
-    "package. It carries three silicon-photonics optical engines, each "
-    "1.6 Tb/s in each direction over eight lanes of 200 Gb/s, so one "
-    "sub-assembly is 4.8 Tb/s, or six 800 Gb/s ports. An engine turns the "
-    "ASIC's electrical bits into light with micro-ring modulators, tiny "
-    "silicon rings that pass or block laser light, and turns arriving light "
-    "back into bits with photodetectors. It has eight fibres out, eight in, "
-    "and two more that bring laser light in. NVIDIA says the sub-assembly "
-    "mates with the package through a socket. No source says it can be "
-    "changed in the field, so the twin treats a failed one as a chassis "
-    "repair. On the Ethernet switches the engines are soldered down."
+_OSA_DESC = L(
+    standard=(
+        "One optical sub-assembly (NVIDIA's term), one of six on this ASIC's "
+        "package. It carries three silicon-photonics optical engines, each "
+        "1.6 Tb/s in each direction over eight lanes of 200 Gb/s, so one "
+        "sub-assembly is 4.8 Tb/s, or six 800 Gb/s ports. An engine turns the "
+        "ASIC's electrical bits into light with micro-ring modulators, tiny "
+        "silicon rings that pass or block laser light, and turns arriving light "
+        "back into bits with photodetectors. It has eight fibres out, eight in, "
+        "and two more that bring laser light in. NVIDIA says the sub-assembly "
+        "mates with the package through a socket. No source says it can be "
+        "changed in the field, so the twin treats a failed one as a chassis "
+        "repair. On the Ethernet switches the engines are soldered down."
+    ),
+    novice=(
+        "One of the six optical units fixed beside this main chip. Each unit "
+        "holds three optical engines, and an engine is the part that changes "
+        "signals between electricity and light. Going out, it uses tiny rings "
+        "of silicon that either pass laser light or block it, and the pattern "
+        "of light and dark is the data. Coming in, light detectors turn the "
+        "arriving light back into electrical signals. One unit carries the "
+        "traffic of six of the switch's ports. NVIDIA says the unit fits into "
+        "the chip package through a socket. No source says it can be replaced "
+        "on site. So this twin treats a failed unit as a repair that needs the "
+        "whole switch taken out."
+    ),
+    expert=(
+        "One of six OSAs on the package: three silicon-photonics engines of "
+        "1.6 Tb/s each way over eight 200 Gb/s lanes, 4.8 Tb/s, six 800 Gb/s "
+        "ports. Micro-ring modulators out, photodetectors in; per engine 8 "
+        "fibres out, 8 in, 2 laser inputs. Socketed (NVIDIA); no field "
+        "replacement is documented, so a fault is treated as a chassis repair. "
+        "Soldered on the Ethernet models."
+    ),
 )
 
 
@@ -193,59 +217,137 @@ ANATOMY = SwitchAnatomy(
         SwitchRegion(
             id="cooling", kind="cooling", label="Liquid loop",
             x=2, y=24, w=14, h=12,
-            description=(
-                "The Q3450-LD is liquid cooled. Lambda's teardown of an "
-                "early unit shows four quick-disconnect coolant connections "
-                "on the rear feeding two internal loops; NVIDIA's hardware "
-                "manual gives the same (four UQD04 ports, two parallel "
-                "loops) and lists two fans as well. NVIDIA gives the "
-                "reason as the onboard silicon photonics: micro-ring "
-                "modulators shift with temperature, so the package is held "
-                "steady. The lasers are kept out of this heat on purpose, "
-                "in modules at the faceplate with their own thermal control."
+            description=L(
+                standard=(
+                    "The Q3450-LD is liquid cooled. Lambda's teardown of an "
+                    "early unit shows four quick-disconnect coolant connections "
+                    "on the rear feeding two internal loops; NVIDIA's hardware "
+                    "manual gives the same (four UQD04 ports, two parallel "
+                    "loops) and lists two fans as well. NVIDIA gives the "
+                    "reason as the onboard silicon photonics: micro-ring "
+                    "modulators shift with temperature, so the package is held "
+                    "steady. The lasers are kept out of this heat on purpose, "
+                    "in modules at the faceplate with their own thermal control."
+                ),
+                novice=(
+                    "The switch is cooled by liquid. Coolant comes in and goes "
+                    "out through four quick-release connections on the back "
+                    "and runs through two loops inside. The switch has two "
+                    "fans as well. NVIDIA gives the reason for liquid as the "
+                    "optical parts on the chip package. The tiny rings that "
+                    "put data onto light change their behaviour with "
+                    "temperature, so the package has to be kept at a steady "
+                    "temperature. The lasers are deliberately kept away from "
+                    "this heat. They are in modules at the front panel that "
+                    "control their own temperature."
+                ),
+                expert=(
+                    "Four UQD04 quick disconnects, two parallel internal "
+                    "loops, two fans (Lambda's teardown; NVIDIA's manual). The "
+                    "reason is the on-package photonics: micro-rings shift "
+                    "with temperature. Lasers sit outside this heat, in "
+                    "faceplate modules with their own thermal control."
+                ),
             ),
         ),
         SwitchRegion(
             id="busbar", kind="power", label="48 V busbar",
             x=2, y=40, w=14, h=8,
-            description=(
-                "Power arrives as 48 V DC from the rack's busbar, not from "
-                "AC supplies in the switch (Lambda). Lambda quotes 3.95 kW "
-                "for this switch against 7.0 kW for a standard one, a "
-                "difference of 3.05 kW. The twin's own optics ledger "
-                "accounts for 1,512 W of that; no source itemises the rest. "
-                "NVIDIA's hardware manual gives this switch's input as 40 "
-                "to 60 V and its maximum as 4.3 kW, and the pluggable "
-                "Q3400-RA's maximum with active cables as 7,000 W."
+            description=L(
+                standard=(
+                    "Power arrives as 48 V DC from the rack's busbar, not from "
+                    "AC supplies in the switch (Lambda). Lambda quotes 3.95 kW "
+                    "for this switch against 7.0 kW for a standard one, a "
+                    "difference of 3.05 kW. The twin's own optics ledger "
+                    "accounts for 1,512 W of that; no source itemises the rest. "
+                    "NVIDIA's hardware manual gives this switch's input as 40 "
+                    "to 60 V and its maximum as 4.3 kW, and the pluggable "
+                    "Q3400-RA's maximum with active cables as 7,000 W."
+                ),
+                novice=(
+                    "Where the switch gets its electricity. Power arrives as "
+                    "direct current from a metal rail in the rack, called a "
+                    "busbar, and the switch has no mains power supplies of its "
+                    "own. Lambda, a company that runs these switches, says one "
+                    "uses 3.95 kilowatts where an ordinary switch uses 7.0. "
+                    "This twin can account for about half of that difference "
+                    "from the optics. No source says where the rest comes "
+                    "from."
+                ),
+                expert=(
+                    "48 V DC from the rack busbar (Lambda). 3.95 kW against "
+                    "7.0 kW, 3.05 kW apart; the twin's optics ledger covers "
+                    "1,512 W and no source itemises the rest. Manual: 40 to 60 "
+                    "V input, 4.3 kW maximum; 7,000 W maximum for the Q3400-RA "
+                    "with active cables."
+                ),
             ),
         ),
         *[_osa(i) for i in range(1, 4)],
         SwitchRegion(
             id="asic", kind="asic", label="Quantum-X800 ASIC",
             x=20, y=24, w=24, h=20,
-            description=(
-                "One Quantum-X800 InfiniBand switch ASIC, 28.8 Tb/s, one of "
-                "four in the chassis. Its SerDes (the serializer circuits "
-                "that drive each high-speed lane) run at 200 Gb/s. In a "
-                "pluggable switch each lane has to drive 14 to 16 inches of "
-                "board to reach a module at the faceplate; NVIDIA puts the "
-                "loss on that path at up to 22 dB. Here the lane crosses the "
-                "package to an optical engine under half an inch away, at "
-                "about 4 dB. The six sub-assemblies are drawn touching the "
-                "ASIC because that distance is the design."
+            description=L(
+                standard=(
+                    "One Quantum-X800 InfiniBand switch ASIC, 28.8 Tb/s, one "
+                    "of four in the chassis. Its SerDes ("
+                    + "the serializer circuits that drive each high-speed lane"
+                    + ") run at 200 Gb/s. In a pluggable switch each lane has "
+                      "to drive 14 to 16 inches of board to reach a module at "
+                      "the faceplate; NVIDIA puts the loss on that path at up "
+                      "to 22 dB. Here the lane crosses the package to an "
+                      "optical engine under half an inch away, at about 4 dB. "
+                      "The six sub-assemblies are drawn touching the ASIC "
+                      "because that distance is the design."
+                ),
+                novice=(
+                    "One of the four main switching chips in the box. It "
+                    "decides where each piece of data goes. It sends data out "
+                    "on very fast electrical lanes. In an ordinary switch, "
+                    "each lane has to push its signal 14 to 16 inches across "
+                    "the circuit board to reach a plug-in module at the front, "
+                    "and the signal loses most of its strength on the way. "
+                    "Here the signal goes less than half an inch, to an "
+                    "optical engine right beside the chip, and loses far less. "
+                    "The six optical units are drawn touching the chip because "
+                    "that short distance is the whole point of the design."
+                ),
+                expert=(
+                    "Quantum-X800 InfiniBand ASIC, 28.8 Tb/s, one of four, 200 "
+                    "Gb/s SerDes. Pluggable path: 14 to 16 inches of board, up "
+                    "to 22 dB (NVIDIA). Here: under half an inch across the "
+                    "package, about 4 dB."
+                ),
             ),
         ),
         *[_osa(i) for i in range(4, 7)],
         SwitchRegion(
             id="data-fiber", kind="fiber", label="Data fibre · 576 lanes",
             x=50, y=15, w=24, h=8,
-            description=(
-                "Fibre inside the chassis, from the optical engines to the "
-                "faceplate. Every lane is its own fibre in each direction: "
-                "576 out and 576 in for the whole switch. Four lanes each "
-                "way share one MPO connector, which makes one 800 Gb/s "
-                "port. This is where a pluggable switch has copper: the "
-                "signal is already light when it leaves the package."
+            description=L(
+                standard=(
+                    "Fibre inside the chassis, from the optical engines to the "
+                    "faceplate. Every lane is its own fibre in each direction: "
+                    "576 out and 576 in for the whole switch. Four lanes each "
+                    "way share one MPO connector, which makes one 800 Gb/s "
+                    "port. This is where a pluggable switch has copper: the "
+                    "signal is already light when it leaves the package."
+                ),
+                novice=(
+                    "Glass fibre inside the box, running from the optical "
+                    "engines to the front panel. Every lane of data has a "
+                    "fibre to itself in each direction. Four lanes each way "
+                    "come together in one connector at the front, and that "
+                    "connector is one port. An ordinary switch has copper "
+                    "wiring in this place. Here the signal is already light "
+                    "when it leaves the chip package."
+                ),
+                expert=(
+                    "Internal fibre, engines to faceplate: one fibre per lane "
+                    "per direction, 576 out and 576 in. Four lanes each way "
+                    "per MPO, one 800 Gb/s port. Fibre where a pluggable "
+                    "switch has copper."
+                ),
             ),
         ),
         SwitchRegion(
@@ -253,40 +355,88 @@ ANATOMY = SwitchAnatomy(
             photo=PHOTO_QUANTUM_X800_OPENED,
             label="Board trace · not built",
             x=46, y=30, w=30, h=6,
-            description=(
-                "The copper that is not there. In a pluggable switch every "
-                "200 Gb/s lane runs 14 to 16 inches across the circuit "
-                "board from the ASIC to a cage at the faceplate (NVIDIA's "
-                "figure), losing up to 22 dB on the way. That loss is why "
-                "each module needs a DSP to rebuild the signal. It is drawn "
-                "dashed, to scale against the gap between this ASIC and its "
-                "engines, and it lights only on the step that compares the "
-                "two electrical paths."
+            description=L(
+                standard=(
+                    "The copper that is not there. In a pluggable switch every "
+                    "200 Gb/s lane runs 14 to 16 inches across the circuit "
+                    "board from the ASIC to a cage at the faceplate (NVIDIA's "
+                    "figure), losing up to 22 dB on the way. That loss is why "
+                    "each module needs a DSP to rebuild the signal. It is drawn "
+                    "dashed, to scale against the gap between this ASIC and its "
+                    "engines, and it lights only on the step that compares the "
+                    "two electrical paths."
+                ),
+                novice=(
+                    "Copper wiring that this switch does not have. In an "
+                    "ordinary switch every fast lane runs 14 to 16 inches "
+                    "across the circuit board, from the main chip to a socket "
+                    "at the front, and loses most of its signal strength on "
+                    "the way. That loss is why each plug-in module needs a "
+                    "special chip to rebuild the signal. The wiring is drawn "
+                    "dashed, at its true length compared with the small gap "
+                    "between this chip and its optical engines. It lights up "
+                    "only on the step that compares the two electrical routes."
+                ),
+                expert=(
+                    "The absent board trace: 14 to 16 inches per 200 Gb/s lane "
+                    "and up to 22 dB (NVIDIA), the reason each module carries "
+                    "a DSP. Dashed, to scale against the ASIC-to-engine gap; "
+                    "lit only on the path-comparison step."
+                ),
             ),
         ),
         SwitchRegion(
             id="laser-fiber", kind="fiber", label="Laser fibre · light in",
             x=50, y=45, w=24, h=6,
-            description=(
-                "Fibre carrying steady, unmodulated laser light from the "
-                "external laser sources back to the optical engines. Each "
-                "engine has two laser inputs, so the whole switch has 144, "
-                "one per laser. The light carries no data on this run. It "
-                "is raw material: the engine's modulators put the bits on "
-                "it."
+            description=L(
+                standard=(
+                    "Fibre carrying steady, unmodulated laser light from the "
+                    "external laser sources back to the optical engines. Each "
+                    "engine has two laser inputs, so the whole switch has 144, "
+                    "one per laser. The light carries no data on this run. It "
+                    "is raw material: the engine's modulators put the bits on "
+                    "it."
+                ),
+                novice=(
+                    "Fibre that carries plain, steady laser light from the "
+                    "laser modules at the front back to the optical engines. "
+                    "On this stretch the light carries no data at all. It is "
+                    "raw material. The engines put the data onto it."
+                ),
+                expert=(
+                    "CW laser light from the ELS to the engines, unmodulated: "
+                    "two inputs per engine, 144 for the switch, one per laser."
+                ),
             ),
         ),
         SwitchRegion(
             id="mpo", kind="faceplate", label="144 × MPO",
             photo=PHOTO_MTP_CONNECTOR,
             x=78, y=13, w=10, h=12,
-            description=(
-                "The faceplate's data ports: 144 MPO connectors, one per "
-                "800 Gb/s port. MPO (multi-fibre push-on) is a passive "
-                "connector that joins a ribbon of fibres at once. It has no "
-                "electronics, no laser and no power draw. The cable plugs "
-                "straight into the switch. On the Q3400-RA, the pluggable "
-                "switch with the same ASIC, this space holds 72 cages."
+            description=L(
+                standard=(
+                    "The faceplate's data ports: 144 MPO connectors, one per "
+                    "800 Gb/s port. MPO (multi-fibre push-on) is "
+                    + term("MPO", "a passive connector that joins a ribbon of fibres at once")
+                    + ". It has no electronics, no laser and no power draw. "
+                      "The cable plugs straight into the switch. On the "
+                      "Q3400-RA, the pluggable switch with the same ASIC, this "
+                      "space holds 72 cages."
+                ),
+                novice=(
+                    "The data sockets on the front of the switch: 144 fibre "
+                    "connectors, one for each port. The connector joins a "
+                    "ribbon of several fibres in one go. It has no electronics "
+                    "and no laser in it, and it uses no power. A cable plugs "
+                    "straight into the switch. The switch with plug-in modules "
+                    "that uses the same main chip has 72 module sockets in "
+                    "this space."
+                ),
+                expert=(
+                    "144 MPO connectors, one per 800 Gb/s port: passive, "
+                    "unpowered, cable direct to the switch. On the Q3400-RA "
+                    "this space holds 72 cages."
+                ),
             ),
         ),
         SwitchRegion(
@@ -294,57 +444,131 @@ ANATOMY = SwitchAnatomy(
             photo=PHOTO_QSFP_OPENED,
             label="72 cages",
             x=78, y=28, w=10, h=10,
-            description=(
-                "The transceivers that are not there. The same 144 ports on "
-                "a Quantum-X800 Q3400-RA are 72 OSFP cages, each taking a "
-                "twin-port 1.6 Tb/s module. Each module holds a DSP, drivers "
-                "and its own lasers, and NVIDIA says such a module uses "
-                "around 30 W, more than half of it in the DSP. They are "
-                "drawn dashed in the faceplate column, where they would "
-                "stand, and light only on the step that counts them."
+            description=L(
+                standard=(
+                    "The transceivers that are not there. The same 144 ports on "
+                    "a Quantum-X800 Q3400-RA are 72 OSFP cages, each taking a "
+                    "twin-port 1.6 Tb/s module. Each module holds a DSP, drivers "
+                    "and its own lasers, and NVIDIA says such a module uses "
+                    "around 30 W, more than half of it in the DSP. They are "
+                    "drawn dashed in the faceplate column, where they would "
+                    "stand, and light only on the step that counts them."
+                ),
+                novice=(
+                    "Plug-in modules that this switch does not have. The "
+                    "switch with plug-in modules that uses the same main chip "
+                    "has 72 sockets for the same 144 ports, each holding a "
+                    "module that serves two ports. Every module contains a "
+                    "chip to rebuild the signal, parts to drive its lasers, "
+                    "and the lasers themselves. NVIDIA says such a module uses "
+                    "about 30 watts, and that the signal-rebuilding chip takes "
+                    "more than half of that. The modules are drawn dashed "
+                    "where they would be, and light up only on the step that "
+                    "counts them."
+                ),
+                expert=(
+                    "The absent transceivers: 72 OSFP cages on a Q3400-RA, "
+                    "twin-port 1.6 Tb/s modules with DSP, drivers and lasers, "
+                    "around 30 W each with more than half in the DSP (NVIDIA). "
+                    "Dashed; lit only on the step that counts them."
+                ),
             ),
         ),
         SwitchRegion(
             id="els-bank", kind="laser", label="18 × ELS",
             x=78, y=42, w=10, h=14,
-            description=(
-                "The external laser sources (ELS): 18 modules in the "
-                "faceplate, eight lasers each, 144 lasers for the whole "
-                "switch. One laser lights four lanes, where a pluggable "
-                "module has a laser per lane; that is NVIDIA's four-times-"
-                "fewer-lasers claim, and the twin's arithmetic agrees. "
-                "Lasers are the part of an optical link most likely to "
-                "fail, so they are the part kept field-replaceable: an ELS "
-                "is replaced at the faceplate with the switch powered, by a "
-                "service procedure in NVIDIA's hardware manual. That manual "
-                "maps each laser to one MPO connector, so one ELS is 32 "
-                "lanes, eight ports."
+            description=L(
+                standard=(
+                    "The external laser sources (ELS): 18 modules in the "
+                    "faceplate, eight lasers each, 144 lasers for the whole "
+                    "switch. One laser lights four lanes, where a pluggable "
+                    "module has a laser per lane; that is NVIDIA's four-times-"
+                    "fewer-lasers claim, and the twin's arithmetic agrees. "
+                    "Lasers are the part of an optical link most likely to "
+                    "fail, so they are the part kept field-replaceable: an ELS "
+                    "is replaced at the faceplate with the switch powered, by a "
+                    "service procedure in NVIDIA's hardware manual. That manual "
+                    "maps each laser to one MPO connector, so one ELS is 32 "
+                    "lanes, eight ports."
+                ),
+                novice=(
+                    "The laser modules in the front panel. There are 18, with "
+                    "eight lasers in each, which makes 144 lasers for the "
+                    "whole switch. One laser supplies four lanes of data, "
+                    "where a plug-in module has one laser for every lane. That "
+                    "is the basis of NVIDIA's claim of four times fewer "
+                    "lasers, and this twin's arithmetic agrees with it. Lasers "
+                    "are the part of an optical link most likely to fail. So "
+                    "they are the part that has been kept replaceable. A laser "
+                    "module is changed at the front panel with the switch "
+                    "still switched on. Each module lights eight ports."
+                ),
+                expert=(
+                    "18 ELS x 8 lasers = 144, one per four lanes against one "
+                    "per lane in a pluggable (NVIDIA's four-times-fewer claim; "
+                    "the twin's arithmetic agrees). The likeliest failure "
+                    "stays a FRU: hot faceplate replacement by the service "
+                    "procedure in NVIDIA's manual. One ELS is 32 lanes, eight "
+                    "ports."
+                ),
             ),
         ),
         SwitchRegion(
             id="far-end", kind="farend", label="Far end",
             x=92, y=13, w=6, h=43,
-            description=(
-                "Everything past the faceplate: the fibre plant, and the "
-                "other end of each link. Between two of these switches both "
-                "ends are co-packaged. At a server the far end is still a "
-                "pluggable transceiver in the network card; The Register "
-                "notes NVIDIA keeps pluggables on its ConnectX-9 adapters. "
-                "The transceiver is deleted from the switch, not from the "
-                "data center."
+            description=L(
+                standard=(
+                    "Everything past the faceplate: the fibre plant, and the "
+                    "other end of each link. Between two of these switches both "
+                    "ends are co-packaged. At a server the far end is still a "
+                    "pluggable transceiver in the network card; The Register "
+                    "notes NVIDIA keeps pluggables on its ConnectX-9 adapters. "
+                    "The transceiver is deleted from the switch, not from the "
+                    "data center."
+                ),
+                novice=(
+                    "Everything beyond the front panel: the building's fibre "
+                    "cabling and the far end of every link. Between two "
+                    "switches of this kind, neither end has a plug-in module. "
+                    "At a server, the far end still has a plug-in module in "
+                    "the server's network card. The plug-in module has been "
+                    "removed from the switch. It has not been removed from the "
+                    "data centre."
+                ),
+                expert=(
+                    "Past the faceplate: fibre plant and far ends. CPO at both "
+                    "ends between two of these switches; a pluggable in the "
+                    "NIC at a server (The Register on ConnectX-9). Deleted "
+                    "from the switch, not from the data center."
+                ),
             ),
         ),
         SwitchRegion(
             id="other-packages", kind="package", label="3 more ASIC packages",
             x=20, y=58, w=24, h=8,
-            description=(
-                "The other three ASIC packages, each like the one drawn "
-                "above: one Quantum-X800 ASIC and six optical "
-                "sub-assemblies. Four packages make 24 sub-assemblies, 72 "
-                "engines and 576 lanes, which is 144 ports of 800 Gb/s. "
-                "Some of each ASIC's capacity links the four together "
-                "inside the chassis; NVIDIA does not publish that internal "
-                "wiring, and the twin does not draw it."
+            description=L(
+                standard=(
+                    "The other three ASIC packages, each like the one drawn "
+                    "above: one Quantum-X800 ASIC and six optical "
+                    "sub-assemblies. Four packages make 24 sub-assemblies, 72 "
+                    "engines and 576 lanes, which is 144 ports of 800 Gb/s. "
+                    "Some of each ASIC's capacity links the four together "
+                    "inside the chassis; NVIDIA does not publish that internal "
+                    "wiring, and the twin does not draw it."
+                ),
+                novice=(
+                    "The other three main chips, each with six optical units "
+                    "of its own, like the one drawn above. Four of these "
+                    "together make up the switch's 144 ports. Some of each "
+                    "chip's capacity is used to connect the four chips to one "
+                    "another inside the box. NVIDIA does not publish how that "
+                    "is wired, and this twin does not draw it."
+                ),
+                expert=(
+                    "Three more packages of one ASIC and six OSAs: 24 OSAs, 72 "
+                    "engines, 576 lanes, 144 x 800 Gb/s. Inter-ASIC wiring is "
+                    "unpublished and not drawn."
+                ),
             ),
         ),
     ],

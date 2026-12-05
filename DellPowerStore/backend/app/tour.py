@@ -27,7 +27,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -238,6 +240,68 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
             layer_reveal=_CANISTER,
             trace_cursor=6,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer. The first wrong choice is the one students
+            # actually predicted (a node-to-node mirror).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Soon other computers will send this box data to keep. "
+                        "Before the box answers that the data is safe, it makes "
+                        "sure the data exists in two places. Where do you think "
+                        "the second copy is kept?"
+                    ),
+                    standard=(
+                        "A write has to survive the loss of either node. Before "
+                        "the array acknowledges it to the host, where does the "
+                        "second copy go?"
+                    ),
+                    expert="Second copy of a host write, before the ack: where?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="In the memory of the other half of the box, sent over the link between them",
+                        standard="Into the partner node's memory, across the interconnect",
+                        expert="Partner node DRAM, via interconnect",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="On a second drive at the front of the box, one that both halves are wired to",
+                        standard="Onto the second drive of a mirrored NVRAM pair in the shared front bay",
+                        expert="Second drive of a shared-bay NVRAM pair",
+                    )),
+                    TourChoice(text=L(
+                        novice="Nowhere yet. The box answers first and makes the second copy afterwards",
+                        standard="Nowhere yet: the write is acknowledged first and copied later",
+                        expert="None; ack first, mirror async",
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The half that receives the data saves it onto two of the "
+                        "special cache drives at the front, a matched pair that "
+                        "always hold the same thing. Both halves of the box are "
+                        "wired to those drives. Only after both drives have the "
+                        "data does the box answer that it is safe. The two copies "
+                        "are outside both halves, so losing a whole half, or "
+                        "losing power, cannot lose them. The link between the "
+                        "halves carries their I-am-alive signals, not the copy."
+                    ),
+                    standard=(
+                        "The node commits the write to both drives of a mirrored "
+                        "NVRAM pair in the shared front bay, which both nodes "
+                        "reach directly, and only then acknowledges it. The "
+                        "copies sit outside either node, so an acknowledged write "
+                        "survives a node failure and a power loss. The "
+                        "interconnect carries heartbeat and coordination; it is "
+                        "not the mirror."
+                    ),
+                    expert=(
+                        "Committed to both drives of a mirrored NVRAM pair in the "
+                        "shared bay, then acked. Copies sit outside either node. "
+                        "Interconnect is heartbeat, not the mirror."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

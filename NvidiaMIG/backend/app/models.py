@@ -196,6 +196,96 @@ class SliceResponse(CamelModel):
     intro: str = ""
 
 
+# --- the lab inputs (future_enhancements/27) ---------------------------------
+
+ProfileName = Literal[
+    "", "1g.10gb", "1g.20gb", "2g.20gb", "3g.40gb", "4g.40gb", "7g.80gb",
+]
+
+
+class Scenario(CamelModel):
+    """What a learner sets: the partition and what each tenant asks for.
+
+    ``profiles`` is the instance to create in each of the map's four lanes,
+    in order of memory-slice position; ``""`` leaves the lane empty. The
+    defaults are the happy path's partition and its running-phase demand.
+    Demand is in units (one hundredth of an SM slice); ``memory_gb`` is the
+    memory each tenant's workload needs to start at all.
+    """
+
+    profiles: list[ProfileName] = Field(
+        default=["2g.20gb", "2g.20gb", "2g.20gb", "1g.20gb"],
+        min_length=4, max_length=4,
+    )
+    demand_units: list[int] = Field(
+        default=[122, 150, 140, 28], min_length=4, max_length=4,
+    )
+    memory_gb: list[int] = Field(
+        default=[16, 16, 16, 16], min_length=4, max_length=4,
+    )
+
+
+class RunState(SliceState):
+    """One step of a learner's run: the same ledger as ``SliceState`` for
+    the partition the scenario asked for."""
+
+    # The profile created in each lane ("" if none) and its size in units.
+    instance_profiles: list[str] = Field(min_length=4, max_length=4)
+    instance_units: list[int] = Field(min_length=4, max_length=4)
+    # Memory-slice position each instance starts at; -1 if not created.
+    instance_starts: list[int] = Field(min_length=4, max_length=4)
+    # Memory each tenant needs, and whether its instance is too small for it.
+    memory_need_gb: list[int] = Field(min_length=4, max_length=4)
+    out_of_memory: list[bool] = Field(min_length=4, max_length=4)
+    # Lanes whose profile could not be created: no legal placement left,
+    # or no SM slices left.
+    placement_errors: int = Field(ge=0)
+    # Demand not delivered, in units, summed over the tenants.
+    unmet_units: int = Field(ge=0)
+    # The tenant the fault step stops: 1 to 4, or 0 if none is running.
+    actor: int = Field(ge=0, le=4)
+
+
+class RunSummary(CamelModel):
+    """A run's totals, read off the serving step and the fault step."""
+
+    instances_created: int
+    placement_errors: int
+    sm_slices_allocated: int
+    memory_slices_allocated: int
+    tenants_asking: int
+    tenants_served: int
+    tenants_out_of_memory: int
+    demand_units: int
+    delivered_units: int
+    unmet_units: int
+    idle_units: int
+    stranded_percent: float
+    cf_delivered_units: int
+    # At the fault step: neighbours that lost work, MIG and time-slicing.
+    neighbours_disturbed: int
+    cf_neighbours_disturbed: int
+
+
+class RunResponse(SliceResponse):
+    """``POST /api/slice``: a learner's partition through the same engine."""
+
+    trace: list[RunState]  # type: ignore[assignment]
+    inputs: Scenario
+    summary: RunSummary
+    # The map redrawn for this partition: same lanes, the chosen profiles.
+    anatomy: GpuAnatomy
+
+
+class Explain(CamelModel):
+    """One equation the labs test, with the prose that explains it."""
+
+    id: str
+    title: str
+    equation: str
+    explanation: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

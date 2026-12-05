@@ -150,6 +150,41 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Cap under the ceiling",
+        "Move the floor",
+        "Fit a narrower panel"
+      ]
+    },
+    {
+      "hash": "#lab=cap-under-the-ceiling",
+      "name": "lab-cap-under-the-ceiling",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls select"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Frames with the backlight strobing"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
     }
   ]
 }

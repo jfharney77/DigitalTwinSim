@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -323,6 +325,35 @@ def build_tour(anatomy: LakehouseAnatomy) -> Tour:
             region_ids=[*_WORKERS],
             layer_reveal=_DATA,
             trace_cursor=7,
+            question=TourQuestion(
+                prompt=L(
+                    novice="All three places have now been read, and the workers are combining what came back. Think about everything stored in those three places put together. How much of it do you think had to travel across the network to the engine to answer this one question?",
+                    standard="Three scans have run: one pruned by metadata, one filtered by its database, one shipped whole. Of all the bytes at rest in the three sources, what share crossed the network to the engine?",
+                    expert="Three scans done. Share of bytes at rest that crossed to the engine?",
+                ),
+                choices=[
+                    TourChoice(correct=True, text=L(
+                        novice="Only a sliver, about 3 parts in every 100: roughly 138 GB out of nearly 5,000 GB stored",
+                        standard="About 3%: roughly 138 GB of the 4,910 GB at rest",
+                        expert="About 3% (138 GB of 4,910 GB)",
+                    )),
+                    TourChoice(text=L(
+                        novice="About two thirds of it, because the CSV files could not filter anything and had to be sent whole",
+                        standard="About 65%, because the CSV source shipped everything",
+                        expert="About 65%, per the CSV scan",
+                    )),
+                    TourChoice(text=L(
+                        novice="All of it. To combine tables from three places, the engine first needs its own complete copy of each one",
+                        standard="All of it: a join across systems needs every table copied to the engine first",
+                        expert="100%: cross-system joins need full copies",
+                    )),
+                ],
+                explanation=L(
+                    novice="The count closes at 138 GB moved out of 4,910 GB stored, which is 2.8%. The figure of 65% is easy to mix up with this. It is the CSV files' share of the bytes that moved, not of everything stored. Nothing was copied into a warehouse beforehand, on any step, so each source is still the only copy of its data.",
+                    standard="The ledger closes at 138 GB crossed out of 4,910 GB at rest, 2.8%. The 65% is the CSV source's share of the bytes moved, not of the bytes at rest. Copied into a warehouse first is 0 on every step, so each source is still the single copy of its data.",
+                    expert="Ledger: 138 GB of 4,910 GB, 2.8%. The 65% is CSV's share of bytes moved, not of bytes at rest. Copied to a warehouse: 0 on every step.",
+                ),
+            ),
             duration_ms=26_000,
         ),
         TourStep(

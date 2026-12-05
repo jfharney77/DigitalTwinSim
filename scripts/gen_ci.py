@@ -10,8 +10,9 @@ Two jobs depend on "every component", and both lists were kept by hand:
 
 Both are generated now. The text between the CI-PYTEST markers is the pytest
 job's shard list; the text between the CI-FRONTENDS markers is the whole
-`build-frontends` job. Everything outside the markers is hand-written and left
-alone.
+`build-frontends` job, with `test-twin-ui` and the `budgets` job that weighs
+what it built (scripts/check_budgets.py). Everything outside the markers is
+hand-written and left alone.
 
     python3 scripts/gen_ci.py                    # rewrite the blocks
     python3 scripts/gen_ci.py --check             # fail if they are stale (CI)
@@ -140,17 +141,48 @@ def frontends_block() -> str:
         "    - test -x node_modules/.bin/vite || npm ci",
         "  script:",
         '    - scripts/build_frontends.sh ${CI_MERGE_REQUEST_DIFF_BASE_SHA:+--changed} --shard "$CI_NODE_INDEX/$CI_NODE_TOTAL"',
+        "  # Only the files the budgets job weighs: every bundle's JS and CSS.",
+        "  artifacts:",
+        "    expire_in: 1 day",
+        "    paths:",
+        '      - "*/frontend/dist/**/*.js"',
+        '      - "*/frontend/dist/**/*.css"',
         "",
         "# The shared components' pure logic (timeline scale, ledger layout, chart",
-        "# sums, hero counter names) under Node's own test runner. It needs no",
-        "# install: the tests import only node: builtins and the package's .ts",
-        "# sources, which Node 24 runs by stripping the types. Locally:",
+        "# sums, hero counter names) under Node's own test runner, then the",
+        "# component tests (TourPlayer, motion, the static fetch layer) under",
+        "# Vitest, which needs the root install. Locally:",
         "# `npm test` in packages/twin-ui.",
         "test-twin-ui:",
         "  stage: validate",
         "  image: node:24",
         "  script:",
+        "    # The DOM half (Vitest, jsdom, Testing Library) needs the root install.",
+        "    - test -x node_modules/.bin/vitest || npm ci",
         "    - cd packages/twin-ui && npm test",
+        "",
+        "# Budgets (budgets.json): the gzip size of each frontend's JS and CSS, from",
+        "# the bundles build-frontends just made, and the size of each trace",
+        "# endpoint's default response, read in-process. Fails when either is over",
+        "# its ceiling, when a component has no row, or when a trace cannot be read.",
+        "# The table is the artifact, kept whether the job passes or fails. On a",
+        "# merge-request pipeline only the changed frontends were built, so a",
+        "# missing dist/ is a note there and a failure everywhere else. Locally:",
+        "# `python3 scripts/check_budgets.py --check` after a build; `--update`",
+        "# rewrites a row when a twin has legitimately grown.",
+        "budgets:",
+        "  stage: validate",
+        "  image: python:3.12",
+        "  needs: [build-frontends]",
+        "  before_script:",
+        '    - pip install -q "fastapi>=0.110" "pydantic>=2.6"',
+        "  script:",
+        "    - python3 scripts/check_budgets.py --check ${CI_MERGE_REQUEST_DIFF_BASE_SHA:+--allow-missing-dist} --report budgets-report.txt",
+        "  artifacts:",
+        "    when: always",
+        "    expose_as: Budgets table",
+        "    paths:",
+        "      - budgets-report.txt",
         FRONTENDS_END,
     ]
     return "\n".join(lines)

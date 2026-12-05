@@ -35,33 +35,118 @@ FABRIC_ILLO = Photo(
 )
 
 _SPINE_DESC = (
-    "A Quantum-X800 spine switch — the Q3400 chassis: 144 ports of "
-    "800 Gb/s across 72 OSFP cages, with SHARP reduction engines in the "
-    "ASIC. NVIDIA ships it air-cooled (Q3400-RA, 4U) and liquid-cooled "
-    "(Q3400-LD); this twin draws the liquid-cooled variant. "
-    "Every leaf connects to every spine, so any two racks are exactly two "
-    "hops apart and the subnet manager can spread routes across the whole "
-    "spine layer. During SHARP collectives the spines are where partial "
-    "sums merge — the switch is part of the calculator, not just the road."
+    L(
+        standard=(
+            "A Quantum-X800 spine switch — the Q3400 chassis: 144 ports of "
+            "800 Gb/s across 72 OSFP cages, with SHARP reduction engines in the "
+            "ASIC. NVIDIA ships it air-cooled (Q3400-RA, 4U) and liquid-cooled "
+            "(Q3400-LD); this twin draws the liquid-cooled variant. "
+            "Every leaf connects to every spine, so any two racks are exactly two "
+            "hops apart and the subnet manager can spread routes across the whole "
+            "spine layer. During SHARP collectives the spines are where partial "
+            "sums merge — the switch is part of the calculator, not just the road."
+        ),
+        novice=(
+            "A switch in the top layer of the network, called a "
+            "spine. A switch is a box that passes data between the "
+            "things plugged into it. This one is the Q3400 model from "
+            "the Quantum-X800 family. It has 144 connections of 800 "
+            "gigabits per second each, in 72 sockets of a type called "
+            "OSFP, and its chip can do arithmetic for AI jobs using a "
+            "feature called SHARP. NVIDIA sells it cooled by air (the "
+            "Q3400-RA, four rack units tall) and cooled by liquid "
+            "(the Q3400-LD). This twin draws the liquid-cooled one. "
+            "Every switch in the layer below is connected to every "
+            "spine. So any two racks are exactly two steps apart, and "
+            "the program that plans the routes can share the traffic "
+            "out over all the spines. When SHARP is in use, the "
+            "spines are where partly added totals are combined. The "
+            "switch is then part of the calculator, and not only the "
+            "road."
+        ),
+        expert=(
+            "Q3400 spine: 144 ports of 800 Gb/s across 72 OSFP cages, "
+            "SHARP engines in the ASIC; Q3400-RA (air, 4U) or "
+            "Q3400-LD (liquid, drawn here). Every leaf reaches every "
+            "spine, so racks are two hops apart and routes spread "
+            "across the spine layer. Under SHARP, partial sums merge "
+            "here."
+        ),
+    )
 )
 
 _LEAF_DESC = (
-    "A leaf switch — top-of-rack for one GPU rack. Downlinks carry each "
-    "node's ConnectX-8 ports; uplinks fan out to every spine. Under SHARP "
-    "the leaf performs the first level of aggregation, adding its rack's "
-    "gradient streams into one partial sum before anything crosses the "
-    "spine layer — the reason raw fabric traffic falls when the switches "
-    "start computing."
+    L(
+        standard=(
+            "A leaf switch — top-of-rack for one GPU rack. Downlinks carry each "
+            "node's ConnectX-8 ports; uplinks fan out to every spine. Under SHARP "
+            "the leaf performs the first level of aggregation, adding its rack's "
+            "gradient streams into one partial sum before anything crosses the "
+            "spine layer — the reason raw fabric traffic falls when the switches "
+            "start computing."
+        ),
+        novice=(
+            "A switch in the lower layer of the network, called a "
+            "leaf. It sits at the top of one rack of machines with "
+            "graphics processors (GPUs) and serves that rack. Its "
+            "downward connections go to the network adapters, of the "
+            "ConnectX-8 type, in each machine. Its upward connections "
+            "go to every switch in the top layer. When the SHARP "
+            "feature is in use, the leaf does the first round of "
+            "adding. It adds together the numbers coming from the "
+            "machines in its own rack, called gradients, into one "
+            "partial total, before anything is sent up to the top "
+            "layer. That is why the amount of data crossing the "
+            "network goes down once the switches start doing "
+            "arithmetic."
+        ),
+        expert=(
+            "Top-of-rack leaf: downlinks to each node's ConnectX-8 "
+            "ports, uplinks to every spine. Under SHARP it does "
+            "first-level aggregation, summing its rack's gradient "
+            "streams before anything crosses the spine layer, which "
+            "is why raw fabric traffic falls."
+        ),
+    )
 )
 
 _ENDPOINT_DESC = (
-    "A GPU rack as the fabric sees it: a set of ConnectX-8 SuperNIC "
-    "endpoints at 800 Gb/s a port — drawn here one port per GPU, the "
-    "densest design — RDMA all the way: remote memory reads and writes "
-    "with no host CPU in the path. At TACC's Horizon these are Dell IRSS "
-    "racks of Grace Blackwell nodes, each node on a full 800 Gb/s link "
-    "per TACC's user guide; inside the node NVLink does the talking, and "
-    "past it every conversation rides these ports."
+    L(
+        standard=(
+            "A GPU rack as the fabric sees it: a set of ConnectX-8 SuperNIC "
+            "endpoints at 800 Gb/s a port — drawn here one port per GPU, the "
+            "densest design — RDMA all the way: remote memory reads and writes "
+            "with no host CPU in the path. At TACC's Horizon these are Dell IRSS "
+            "racks of Grace Blackwell nodes, each node on a full 800 Gb/s link "
+            "per TACC's user guide; inside the node NVLink does the talking, and "
+            "past it every conversation rides these ports."
+        ),
+        novice=(
+            "A rack of machines with graphics processors (GPUs), as "
+            "the network sees it. To the network, the rack is a set "
+            "of adapters, of the ConnectX-8 SuperNIC type, each with "
+            "connections of 800 gigabits per second. The drawing "
+            "shows one connection for every GPU, which is the densest "
+            "way to build it. All of the traffic uses RDMA, remote "
+            "direct memory access. That means one machine reads and "
+            "writes another machine's memory directly, and the main "
+            "processor is not involved along the way. At TACC's "
+            "Horizon supercomputer these racks hold Grace Blackwell "
+            "machines and are assembled by Dell under its IRSS "
+            "program. TACC's user guide says each machine there has a "
+            "full 800 gigabit link. Inside one machine, the GPUs talk "
+            "to each other over NVLink. Every conversation that goes "
+            "beyond the machine travels through these connections."
+        ),
+        expert=(
+            "A GPU rack as endpoints: ConnectX-8 SuperNICs at 800 "
+            "Gb/s a port, drawn one per GPU, RDMA throughout. At "
+            "Horizon these are Dell IRSS Grace Blackwell racks, each "
+            "node on a full 800 Gb/s link per TACC's user guide. "
+            "NVLink inside the node; everything past it rides these "
+            "ports."
+        ),
+    )
 )
 
 
@@ -178,14 +263,37 @@ ANATOMY = FabricAnatomy(
             label=L(standard="UFM / SM", novice="Manager"),
             x=0, y=1, w=8, h=6,
             description=(
-                "The subnet manager — NVIDIA UFM, the fabric's "
-                "centralized brain. It discovers every switch, adapter, "
-                "and cable; computes every forwarding table; installs "
-                "them; and then gets out of the way — no data packet ever "
-                "passes through it, and an SM outage stops management, "
-                "not traffic. It is drawn deliberately small and beside "
-                "the fabric: the most important thing in the fabric's "
-                "life, and the least important thing in a packet's."
+                L(
+                    standard=(
+                        "The subnet manager — NVIDIA UFM, the fabric's "
+                        "centralized brain. It discovers every switch, adapter, "
+                        "and cable; computes every forwarding table; installs "
+                        "them; and then gets out of the way — no data packet ever "
+                        "passes through it, and an SM outage stops management, "
+                        "not traffic. It is drawn deliberately small and beside "
+                        "the fabric: the most important thing in the fabric's "
+                        "life, and the least important thing in a packet's."
+                    ),
+                    novice=(
+                        "The subnet manager, which here is NVIDIA's UFM software. "
+                        "It is the single brain of the network. It finds every "
+                        "switch, every adapter and every cable. It works out the "
+                        "table of routes for every switch and loads them in. Then "
+                        "it gets out of the way. No data ever passes through it. "
+                        "If it stops working, the managing stops, but the data "
+                        "keeps flowing. The drawing makes it small and puts it "
+                        "beside the network on purpose. It is the most important "
+                        "thing in the life of the network, and the least "
+                        "important thing in the life of any one piece of data."
+                    ),
+                    expert=(
+                        "NVIDIA UFM, the centralized subnet manager: discovers "
+                        "every switch, adapter and cable, computes and installs "
+                        "every forwarding table, then leaves the data path. An SM "
+                        "outage stops management, not traffic. Drawn small and "
+                        "beside the fabric deliberately."
+                    ),
+                )
             ),
         ),
         _spine(1, 24),
@@ -198,27 +306,76 @@ ANATOMY = FabricAnatomy(
             id="optics", kind="optics", label="OSFP optics & fibre",
             x=8, y=42, w=64, h=4,
             description=(
-                "The cabling layer: OSFP twin-port transceivers — two "
-                "800 Gb/s ports per cage — and the fibre plant between "
-                "tiers. At "
-                "these rates the optics budget — power, cost, and failure "
-                "rate — is a first-class design constraint; a "
-                "Horizon-scale fabric carries thousands of transceivers, "
-                "and cable health is one of the things UFM watches "
-                "continuously."
+                L(
+                    standard=(
+                        "The cabling layer: OSFP twin-port transceivers — two "
+                        "800 Gb/s ports per cage — and the fibre plant between "
+                        "tiers. At "
+                        "these rates the optics budget — power, cost, and failure "
+                        "rate — is a first-class design constraint; a "
+                        "Horizon-scale fabric carries thousands of transceivers, "
+                        "and cable health is one of the things UFM watches "
+                        "continuously."
+                    ),
+                    novice=(
+                        "The layer of cables. Between the layers of switches, "
+                        "data travels as light through glass fibre. At each end "
+                        "is a plug-in module, called a transceiver, that turns "
+                        "electrical signals into light and back. These are in the "
+                        "OSFP format, and each one carries two connections of 800 "
+                        "gigabits per second. At these speeds the optical parts "
+                        "are a serious matter in the design, because of the "
+                        "electricity they use, what they cost and how often they "
+                        "fail. A network the size of Horizon's has thousands of "
+                        "transceivers. The health of the cables is one of the "
+                        "things the UFM management software watches all the time."
+                    ),
+                    expert=(
+                        "OSFP twin-port transceivers, two 800 Gb/s ports per "
+                        "cage, and the inter-tier fibre plant. Optics power, cost "
+                        "and failure rate are first-class constraints; a "
+                        "Horizon-scale fabric carries thousands, and UFM watches "
+                        "cable health continuously."
+                    ),
+                )
             ),
         ),
         FabricRegion(
             id="cooling", kind="cooling", label="Liquid cooling",
             x=74, y=42, w=22, h=4,
             description=(
-                "The switch silicon's liquid loop. A Q3400 spine moves "
-                "115.2 Tb/s through one chassis. NVIDIA sells it "
-                "air-cooled (Q3400-RA) and liquid-cooled (Q3400-LD); the "
-                "liquid variant, drawn here, cold-plates the ASICs like "
-                "the GPUs they serve — the same plumbing story the IR7000 "
-                "twin tells for the compute racks, extended to the "
-                "network that joins them."
+                L(
+                    standard=(
+                        "The switch silicon's liquid loop. A Q3400 spine moves "
+                        "115.2 Tb/s through one chassis. NVIDIA sells it "
+                        "air-cooled (Q3400-RA) and liquid-cooled (Q3400-LD); the "
+                        "liquid variant, drawn here, cold-plates the ASICs like "
+                        "the GPUs they serve — the same plumbing story the IR7000 "
+                        "twin tells for the compute racks, extended to the "
+                        "network that joins them."
+                    ),
+                    novice=(
+                        "The liquid cooling for the switch chips. One Q3400 "
+                        "switch in the top layer carries 115.2 terabits per "
+                        "second through a single box, and that makes a lot of "
+                        "heat. NVIDIA sells the switch cooled by air (the "
+                        "Q3400-RA) and cooled by liquid (the Q3400-LD). In the "
+                        "liquid version, which is the one drawn here, the switch "
+                        "chips sit against metal plates with coolant flowing "
+                        "through them. That is the same way the graphics "
+                        "processors they serve are cooled. The IR7000 twin tells "
+                        "the story of that plumbing for the racks of computers. "
+                        "Here it reaches the network that joins those racks "
+                        "together."
+                    ),
+                    expert=(
+                        "The switch ASICs' liquid loop. A Q3400 spine moves 115.2 "
+                        "Tb/s; sold as Q3400-RA (air) and Q3400-LD (liquid, drawn "
+                        "here), which cold-plates the ASICs like the GPUs they "
+                        "serve: the IR7000 twin's plumbing extended to the "
+                        "network."
+                    ),
+                )
             ),
         ),
         _endpoint(1, 8),

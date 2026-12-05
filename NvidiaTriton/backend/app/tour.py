@@ -24,7 +24,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -206,6 +208,111 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             layer_reveal=_SCHEDULING,
             trace_cursor=2,
             duration_ms=28_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "A request that arrived alone was just held for 2 "
+                        "milliseconds and then sent on alone. Now requests "
+                        "start arriving steadily, one every millisecond. "
+                        "The batcher again holds the first one for its 2 "
+                        "milliseconds. What do you think leaves for the "
+                        "model when that wait is over?"
+                    ),
+                    standard=(
+                        "A stream begins at one request per millisecond, "
+                        "and the batcher holds the first for the "
+                        "configured 2 ms. What leaves when the delay "
+                        "expires?"
+                    ),
+                    expert=(
+                        "Stream at 1 request/ms, 2 ms delay. What is "
+                        "dispatched at expiry?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The first request alone, just as before. "
+                                "The wait is the same 2 milliseconds, so "
+                                "the result is the same."
+                            ),
+                            standard=(
+                                "The first request alone, as in the last "
+                                "beat: a batch of one."
+                            ),
+                            expert=(
+                                "A batch of one, as before."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "Nothing yet. The batcher keeps waiting "
+                                "until it has collected a full group of "
+                                "eight requests, and only then sends them."
+                            ),
+                            standard=(
+                                "Nothing yet: the batcher keeps holding "
+                                "until it has a full batch of eight."
+                            ),
+                            expert=(
+                                "Nothing: it waits for eight."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "Three requests together as one group. Two "
+                                "more arrive while the first is being "
+                                "held, and all three run in a single pass."
+                            ),
+                            standard=(
+                                "Three requests as one batch: two more "
+                                "arrive inside the window and ride with "
+                                "the first."
+                            ),
+                            expert=(
+                                "Three requests, one batch."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "The batcher holds the first request for 2 "
+                        "milliseconds. Two more arrive during that time, "
+                        "and all three leave together as one group. The "
+                        "model runs once, for 3.5 milliseconds, where it "
+                        "would otherwise have run three times at 2.5 "
+                        "milliseconds each. The saving comes from the "
+                        "fixed part of the cost of a run, which is paid "
+                        "once. The first request waited 2 milliseconds, "
+                        "the second 1, and the third did not wait at all. "
+                        "The batcher does not wait for a full group of "
+                        "eight: when the time is up it sends what it has."
+                    ),
+                    standard=(
+                        "The batcher holds the first for 2 ms, two more "
+                        "arrive inside that window, and all three leave as "
+                        "one batch. One execution of 3.5 ms replaces three "
+                        "of 2.5 ms, because the fixed cost of an execution "
+                        "is paid once. The first request waited 2 ms, the "
+                        "second 1 ms, the third not at all. When the delay "
+                        "expires the batch is sent as it is, not held for "
+                        "eight."
+                    ),
+                    expert=(
+                        "Three arrive inside the 2 ms window and leave as "
+                        "one batch: one 3.5 ms execution replaces three of "
+                        "2.5 ms, fixed cost paid once. Waits of 2, 1 and 0 "
+                        "ms. On expiry the batch goes as is."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id="waits-to-ride-together",

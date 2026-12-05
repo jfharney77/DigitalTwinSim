@@ -97,17 +97,52 @@ def _server_regions(side: str) -> list[PathRegion]:
             label=f"Application {name} (user space)",
             x=x(4, 34), y=_USER_Y, w=34, h=_USER_H,
             description=(
-                f"The {role} server's application: a training or inference "
-                f"process in user space, the unprivileged part of the "
-                f"machine where ordinary programs run. It asks the kernel to "
-                f"set the connection up, and after that it drives the "
-                f"adapter itself. To move data it writes a small work "
-                f"request into a queue the adapter reads, and it learns the "
-                f"result by reading a completion queue. Both queues are "
-                f"memory the kernel mapped into the process during setup, "
-                f"so neither action is a system call. The application "
-                f"handles descriptions of the data. The data never passes "
-                f"through it."
+                L(
+                    standard=(
+                        f"The {role} server's application: a training or inference "
+                        f"process in user space, the unprivileged part of the "
+                        f"machine where ordinary programs run. It asks the kernel to "
+                        f"set the connection up, and after that it drives the "
+                        f"adapter itself. To move data it writes a small work "
+                        f"request into a queue the adapter reads, and it learns the "
+                        f"result by reading a completion queue. Both queues are "
+                        f"memory the kernel mapped into the process during setup, "
+                        f"so neither action is a system call. The application "
+                        f"handles descriptions of the data. The data never passes "
+                        f"through it."
+                    ),
+                    novice=(
+                        f"This is the program running on the {role} "
+                        "server, a program that trains an AI model or "
+                        "uses one to answer requests. It runs in user "
+                        "space. That is the ordinary, unprivileged part "
+                        "of a computer where normal programs live, as "
+                        "opposed to the kernel, the protected core of the "
+                        "operating system. The program asks the kernel to "
+                        "set the connection up. After that it works the "
+                        "network adapter by itself. To move data, it "
+                        "writes a short note, called a work request, into "
+                        "a queue that the adapter reads. To find out what "
+                        "happened, it reads a second queue, the "
+                        "completion queue. Both queues are pieces of "
+                        "memory that the kernel made visible to the "
+                        "program during setup. So neither writing the "
+                        "note nor reading the result needs a system call, "
+                        "which is the slow step of asking the kernel to "
+                        "do something. The program only ever handles "
+                        "descriptions of the data: where it is and how "
+                        "big it is. The data itself never passes through "
+                        "the program."
+                    ),
+                    expert=(
+                        f"The {role} server's user-space application. The "
+                        "kernel sets the connection up; after that the "
+                        "application posts work requests to a queue the "
+                        "adapter reads and polls a completion queue, both "
+                        "mapped into the process, so neither is a system "
+                        "call. It handles descriptors, never payload."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -116,14 +151,41 @@ def _server_regions(side: str) -> list[PathRegion]:
             label="Host RAM",
             x=x(4, 10), y=_KERNEL_Y, w=10, h=_KERNEL_H,
             description=(
-                f"Server {name}'s system memory, the DDR beside the host "
-                f"processors. A socket transfer of a GPU buffer stages the "
-                f"bytes here: the GPU's contents are first copied into a "
-                f"buffer in host RAM, because the socket interface takes a "
-                f"pointer to host memory. With GPUDirect RDMA the adapter "
-                f"reads and writes GPU memory directly, so this block is "
-                f"never lit in the trace. It is drawn because the socket "
-                f"path on the same map has to pass through it."
+                L(
+                    standard=(
+                        f"Server {name}'s system memory, the DDR beside the host "
+                        f"processors. A socket transfer of a GPU buffer stages the "
+                        f"bytes here: the GPU's contents are first copied into a "
+                        f"buffer in host RAM, because the socket interface takes a "
+                        f"pointer to host memory. With GPUDirect RDMA the adapter "
+                        f"reads and writes GPU memory directly, so this block is "
+                        f"never lit in the trace. It is drawn because the socket "
+                        f"path on the same map has to pass through it."
+                    ),
+                    novice=(
+                        f"This is server {name}'s main memory, the "
+                        "ordinary DDR memory beside its processors. When "
+                        "a block of data held on a GPU is sent the "
+                        "ordinary way, through a socket, the data has to "
+                        "stop here first. The socket interface, the usual "
+                        "way programs send data over a network, only "
+                        "accepts data that sits in main memory. So the "
+                        "contents of the GPU are first copied into a "
+                        "holding area here. With GPUDirect RDMA the "
+                        "adapter reads and writes the GPU's memory "
+                        "directly, and this block is never lit in the "
+                        "trace. It is drawn on the map because the socket "
+                        "route has to pass through it."
+                    ),
+                    expert=(
+                        f"Server {name}'s DDR. A socket transfer of a GPU "
+                        "buffer stages here, since sockets take a host "
+                        "pointer. With GPUDirect RDMA the adapter "
+                        "addresses GPU memory directly, so this is never "
+                        "lit in the trace; it is drawn for the socket "
+                        "path."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -132,14 +194,44 @@ def _server_regions(side: str) -> list[PathRegion]:
             label="TCP/IP stack",
             x=x(15, 11), y=_KERNEL_Y, w=11, h=_KERNEL_H,
             description=(
-                f"Server {name}'s kernel network stack and its socket "
-                f"buffers. On a socket, every message enters the kernel "
-                f"through a system call (send on one server, recv on the "
-                f"other), and the kernel copies the payload between the "
-                f"application's buffer and its own socket buffer before the "
-                f"adapter sees it. RDMA does the transport's work, ordering, "
-                f"acknowledgement and retransmission, in the adapter "
-                f"instead, so this block is never lit in the trace either."
+                L(
+                    standard=(
+                        f"Server {name}'s kernel network stack and its socket "
+                        f"buffers. On a socket, every message enters the kernel "
+                        f"through a system call (send on one server, recv on the "
+                        f"other), and the kernel copies the payload between the "
+                        f"application's buffer and its own socket buffer before the "
+                        f"adapter sees it. RDMA does the transport's work, ordering, "
+                        f"acknowledgement and retransmission, in the adapter "
+                        f"instead, so this block is never lit in the trace either."
+                    ),
+                    novice=(
+                        f"This is the part of server {name}'s kernel that "
+                        "handles ordinary network traffic, along with the "
+                        "holding areas it keeps for sockets. The kernel "
+                        "is the protected core of the operating system. "
+                        "On a socket, every message has to go into the "
+                        "kernel through a system call, a request that is "
+                        "slow compared with ordinary work. The sending "
+                        "server calls send and the receiving server calls "
+                        "recv. Each time, the kernel copies the data "
+                        "between the program's own memory and the "
+                        "kernel's holding area before the adapter ever "
+                        "sees it. A network transport also has duties: "
+                        "keeping data in order, confirming that it "
+                        "arrived, and sending again whatever was lost. "
+                        "With RDMA the adapter does all of that itself. "
+                        "So this block is never lit in the trace either."
+                    ),
+                    expert=(
+                        f"Server {name}'s kernel network stack and socket "
+                        "buffers. Sockets cost a system call per message "
+                        "(send, recv) and a copy between application and "
+                        "socket buffer. RDMA moves ordering, "
+                        "acknowledgement and retransmission into the "
+                        "adapter, so this is never lit either."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -148,17 +240,55 @@ def _server_regions(side: str) -> list[PathRegion]:
             label="RDMA control",
             x=x(27, 11), y=_KERNEL_Y, w=11, h=_KERNEL_H,
             description=(
-                f"Server {name}'s kernel RDMA subsystem and the adapter's "
-                f"kernel driver: the control path. This is the kernel work "
-                f"RDMA does not remove. It opens the device, creates the "
-                f"protection domain, the completion queue and the queue "
-                f"pair, pins the memory to be transferred so its physical "
-                f"address cannot change, and gives the adapter a translation "
-                f"table for it. For GPU memory the pinning is done with the "
-                f"GPU driver (through the kernel's dma-buf sharing "
-                f"interface, or NVIDIA's older nvidia-peermem module). It "
-                f"is lit during setup and teardown and dark while data "
-                f"moves. Server {far} has the same block doing the same job."
+                L(
+                    standard=(
+                        f"Server {name}'s kernel RDMA subsystem and the adapter's "
+                        f"kernel driver: the control path. This is the kernel work "
+                        f"RDMA does not remove. It opens the device, creates the "
+                        f"protection domain, the completion queue and the queue "
+                        f"pair, pins the memory to be transferred so its physical "
+                        f"address cannot change, and gives the adapter a translation "
+                        f"table for it. For GPU memory the pinning is done with the "
+                        f"GPU driver (through the kernel's dma-buf sharing "
+                        f"interface, or NVIDIA's older nvidia-peermem module). It "
+                        f"is lit during setup and teardown and dark while data "
+                        f"moves. Server {far} has the same block doing the same job."
+                    ),
+                    novice=(
+                        f"This is the part of server {name}'s kernel that "
+                        "sets RDMA up, together with the adapter's "
+                        "driver, the kernel's own program for talking to "
+                        "the adapter. It is called the control path, and "
+                        "it is the kernel work that RDMA does not take "
+                        "away. It opens the adapter. It creates the "
+                        "objects the connection needs, named the "
+                        "protection domain, the completion queue and the "
+                        "queue pair. It pins the memory that is going to "
+                        "be sent. Pinning means fixing the memory in "
+                        "place so that its physical address cannot change "
+                        "while the adapter is using it. Then it gives the "
+                        "adapter a table for finding that memory. When "
+                        "the memory belongs to a GPU, the pinning is done "
+                        "together with the GPU's driver. That goes "
+                        "through the kernel's standard way of sharing "
+                        "memory between drivers, called dma-buf, or "
+                        "through an older NVIDIA module called "
+                        "nvidia-peermem. This block is lit while the "
+                        "connection is being set up and while it is being "
+                        "taken down. It is dark while data moves. Server "
+                        f"{far} has the same block doing the same job."
+                    ),
+                    expert=(
+                        f"Server {name}'s kernel RDMA subsystem and "
+                        "adapter driver: the control path RDMA keeps. "
+                        "Opens the device, creates the PD, CQ and QP, "
+                        "pins the memory and hands the adapter its "
+                        "translation table; for GPU memory via the GPU "
+                        "driver (dma-buf, or legacy nvidia-peermem). Lit "
+                        "in setup and teardown, dark in the data phase. "
+                        f"Mirrored on server {far}."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -167,19 +297,51 @@ def _server_regions(side: str) -> list[PathRegion]:
             label="GPU memory",
             x=x(4, 13), y=_DATA_Y, w=13, h=_DATA_H,
             description=(
-                f"The GPU's own memory on server {name}, "
-                + (
-                    "holding the tensor to be sent. "
-                    if side == "a"
-                    else "where the tensor is to arrive. "
+                L(
+                    standard=(
+                        f"The GPU's own memory on server {name}, "
+                        + (
+                            "holding the tensor to be sent. "
+                            if side == "a"
+                            else "where the tensor is to arrive. "
+                        )
+                        + "Before any byte moves, the region holding the tensor is "
+                        "pinned and registered with the adapter, which then holds "
+                        "the bus addresses it needs to reach those pages over PCIe "
+                        "by direct memory access (DMA). NVIDIA calls this GPUDirect "
+                        "RDMA. Pinned memory is the honest cost: it cannot be "
+                        "paged, moved or handed to another job until it is "
+                        "deregistered."
+                    ),
+                    novice=(
+                        f"This is the GPU's own memory on server {name}, "
+                        f"{'which holds the tensor that is going to be sent' if side == 'a' else 'where the tensor is going to arrive'}. "
+                        "A tensor is a large block of numbers, the form "
+                        "in which AI work keeps its data. Before a single "
+                        "byte moves, the part of memory that holds the "
+                        "tensor is pinned, which means fixed in place, "
+                        "and registered with the network adapter. The "
+                        "adapter then has the addresses it needs to reach "
+                        "that memory directly across PCIe, the wiring "
+                        "that connects the parts inside a server. "
+                        "Reaching memory directly like this is called "
+                        "direct memory access, or DMA, and NVIDIA's name "
+                        "for doing it with GPU memory is GPUDirect RDMA. "
+                        "Pinned memory is the honest cost of the method. "
+                        "Until it is released again, the system cannot "
+                        "move it, cannot swap it out, and cannot give it "
+                        "to another job."
+                    ),
+                    expert=(
+                        f"GPU memory on server {name}, "
+                        f"{'the source of the tensor' if side == 'a' else 'the destination of the tensor'}. "
+                        "The region is pinned and registered first, "
+                        "giving the adapter bus addresses for DMA over "
+                        "PCIe: GPUDirect RDMA. The cost is pinned memory, "
+                        "which cannot be paged, moved or reassigned until "
+                        "deregistered."
+                    ),
                 )
-                + "Before any byte moves, the region holding the tensor is "
-                "pinned and registered with the adapter, which then holds "
-                "the bus addresses it needs to reach those pages over PCIe "
-                "by direct memory access (DMA). NVIDIA calls this GPUDirect "
-                "RDMA. Pinned memory is the honest cost: it cannot be "
-                "paged, moved or handed to another job until it is "
-                "deregistered."
             ),
         ),
         PathRegion(
@@ -188,17 +350,52 @@ def _server_regions(side: str) -> list[PathRegion]:
             label="PCIe",
             x=x(18.5, 6), y=_DATA_Y, w=6, h=_DATA_H,
             description=(
-                f"The PCI Express link between the GPU and the adapter on "
-                f"server {name}. The ConnectX-8 connects through a PCIe "
-                f"Gen6 x16 edge connector (64 GT/s per lane, per NVIDIA's "
-                f"user manual), and the adapter's DMA reads and writes of "
-                f"GPU memory travel here as peer-to-peer traffic between "
-                f"two PCIe devices, without the host processor handling the "
-                f"payload. NVIDIA's GPUDirect RDMA guide states the main "
-                f"limitation: the GPU and the adapter must share the same "
-                f"upstream PCIe root complex, and a path through PCIe "
-                f"switches only performs best. How that is arranged "
-                f"depends on the server."
+                L(
+                    standard=(
+                        f"The PCI Express link between the GPU and the adapter on "
+                        f"server {name}. The ConnectX-8 connects through a PCIe "
+                        f"Gen6 x16 edge connector (64 GT/s per lane, per NVIDIA's "
+                        f"user manual), and the adapter's DMA reads and writes of "
+                        f"GPU memory travel here as peer-to-peer traffic between "
+                        f"two PCIe devices, without the host processor handling the "
+                        f"payload. NVIDIA's GPUDirect RDMA guide states the main "
+                        f"limitation: the GPU and the adapter must share the same "
+                        f"upstream PCIe root complex, and a path through PCIe "
+                        f"switches only performs best. How that is arranged "
+                        f"depends on the server."
+                    ),
+                    novice=(
+                        "PCI Express, or PCIe, is the wiring that "
+                        "connects the parts inside a server. This is the "
+                        "PCIe link between the GPU and the network "
+                        f"adapter on server {name}. The ConnectX-8 plugs "
+                        "in through an edge connector with sixteen lanes "
+                        "of the Gen6 version of PCIe, each lane running "
+                        "at 64 GT/s according to NVIDIA's user manual. "
+                        "When the adapter reads or writes the GPU's "
+                        "memory, the data travels along here straight "
+                        "from one device to the other. This is called "
+                        "peer-to-peer traffic, and the server's main "
+                        "processor does not handle the data at all. "
+                        "NVIDIA's GPUDirect RDMA guide states the main "
+                        "limit. The GPU and the adapter have to hang off "
+                        "the same root complex, the point where PCIe "
+                        "meets the processor. And the guide says the best "
+                        "performance comes only when the route between "
+                        "them runs purely through PCIe switches. How that "
+                        "is arranged depends on the server."
+                    ),
+                    expert=(
+                        "The PCIe link between GPU and adapter on server "
+                        f"{name}: Gen6 x16, 64 GT/s per lane (NVIDIA's "
+                        "user manual). The adapter's DMA to GPU memory "
+                        "crosses as peer-to-peer traffic with no host "
+                        "processor in the payload path. Per NVIDIA's "
+                        "GPUDirect RDMA guide both devices must share an "
+                        "upstream root complex, and only a switch-only "
+                        "path performs best. Server-dependent."
+                    ),
+                )
             ),
         ),
         PathRegion(
@@ -207,16 +404,49 @@ def _server_regions(side: str) -> list[PathRegion]:
             label="ConnectX-8",
             x=x(26, 12), y=_DATA_Y, w=12, h=_DATA_H,
             description=(
-                f"Server {name}'s ConnectX-8 SuperNIC. It carries up to "
-                f"800 Gb/s of InfiniBand or Ethernet, and it implements the "
-                f"RDMA transport in hardware: it reads work requests from "
-                f"the queue the application writes, fetches the payload "
-                f"from registered memory by DMA, packetizes it, and handles "
-                f"acknowledgement and retransmission itself. On the "
-                f"receiving side it checks each arriving packet against the "
-                f"registration (the key and the bounds) and writes the "
-                f"payload straight to its destination. It does the work "
-                f"the kernel's TCP stack does on a socket."
+                L(
+                    standard=(
+                        f"Server {name}'s ConnectX-8 SuperNIC. It carries up to "
+                        f"800 Gb/s of InfiniBand or Ethernet, and it implements the "
+                        f"RDMA transport in hardware: it reads work requests from "
+                        f"the queue the application writes, fetches the payload "
+                        f"from registered memory by DMA, packetizes it, and handles "
+                        f"acknowledgement and retransmission itself. On the "
+                        f"receiving side it checks each arriving packet against the "
+                        f"registration (the key and the bounds) and writes the "
+                        f"payload straight to its destination. It does the work "
+                        f"the kernel's TCP stack does on a socket."
+                    ),
+                    novice=(
+                        f"This is server {name}'s ConnectX-8, a network "
+                        "adapter that NVIDIA calls a SuperNIC. It carries "
+                        "up to 800 Gb/s over either of two kinds of "
+                        "network, InfiniBand or Ethernet. What makes it "
+                        "special is that the RDMA transport is built into "
+                        "its hardware. It reads the work requests from "
+                        "the queue the program writes to. It fetches the "
+                        "data straight from the registered memory. It "
+                        "cuts the data into packets, and it deals with "
+                        "confirming arrival and sending lost packets "
+                        "again, all without help. On the receiving side "
+                        "it checks every packet that arrives against the "
+                        "registration, making sure the key is right and "
+                        "the address is inside the permitted range. Then "
+                        "it writes the data straight to where it is meant "
+                        "to go. In short, it does the work that the "
+                        "kernel's TCP network stack does for a socket."
+                    ),
+                    expert=(
+                        f"Server {name}'s ConnectX-8 SuperNIC: up to 800 "
+                        "Gb/s InfiniBand or Ethernet, RDMA transport in "
+                        "hardware. It consumes work requests, fetches "
+                        "payload from registered memory by DMA, "
+                        "packetizes, and handles ACKs and retransmission. "
+                        "On receive it checks key and bounds and writes "
+                        "straight to the destination. The kernel TCP "
+                        "stack's job, done in the adapter."
+                    ),
+                )
             ),
         ),
     ]
@@ -232,15 +462,45 @@ _REGIONS = (
             label="800 Gb/s link",
             x=40, y=_DATA_Y, w=20, h=_DATA_H,
             description=(
-                "The link between the two adapters: one 800 Gb/s InfiniBand "
-                "XDR connection in this twin, standing for the cables and "
-                "whatever switches sit between the servers (a Quantum-X800 "
-                "InfiniBand fabric, or Spectrum-X Ethernet at 2 × 400 Gb/s "
-                "with RoCE, which is RDMA carried over Ethernet). RDMA "
-                "needs the fabric not to drop packets under load; how each "
-                "fabric arranges that is the subject of the "
-                "DellQuantumX800/ and DellPowerSwitchSN6000/ twins. It is "
-                "the only block that belongs to neither server."
+                L(
+                    standard=(
+                        "The link between the two adapters: one 800 Gb/s InfiniBand "
+                        "XDR connection in this twin, standing for the cables and "
+                        "whatever switches sit between the servers (a Quantum-X800 "
+                        "InfiniBand fabric, or Spectrum-X Ethernet at 2 × 400 Gb/s "
+                        "with RoCE, which is RDMA carried over Ethernet). RDMA "
+                        "needs the fabric not to drop packets under load; how each "
+                        "fabric arranges that is the subject of the "
+                        "DellQuantumX800/ and DellPowerSwitchSN6000/ twins. It is "
+                        "the only block that belongs to neither server."
+                    ),
+                    novice=(
+                        "This is the link between the two adapters. In "
+                        "this twin it is a single InfiniBand connection "
+                        "of the XDR generation, running at 800 Gb/s. It "
+                        "stands for the cables and for whatever switches "
+                        "sit between the two servers. Those might be a "
+                        "Quantum-X800 InfiniBand network. Or they might "
+                        "be a Spectrum-X Ethernet network running two "
+                        "connections of 400 Gb/s with RoCE, which is RDMA "
+                        "carried over Ethernet. RDMA depends on the "
+                        "network not throwing packets away when it gets "
+                        "busy. Each kind of network arranges that "
+                        "differently, and that is the subject of the "
+                        "DellQuantumX800/ and DellPowerSwitchSN6000/ "
+                        "twins. This is the only block on the map that "
+                        "belongs to neither server."
+                    ),
+                    expert=(
+                        "The link: one 800 Gb/s InfiniBand XDR connection "
+                        "here, standing for cables and switches "
+                        "(Quantum-X800, or Spectrum-X Ethernet at 2 × 400 "
+                        "Gb/s with RoCE). RDMA needs a fabric that does "
+                        "not drop under load; see the DellQuantumX800/ "
+                        "and DellPowerSwitchSN6000/ twins. The only block "
+                        "belonging to neither server."
+                    ),
+                )
             ),
         )
     ]
@@ -255,9 +515,28 @@ RDMA_PATH = DataPath(
         "gpu-mem-a", "pcie-a", "nic-a", "wire", "nic-b", "pcie-b", "gpu-mem-b",
     ],
     description=(
-        "GPU memory, PCIe, adapter, link, adapter, PCIe, GPU memory. The "
-        "bytes stay in the hardware row. They are never written into host "
-        "RAM and no system call is made per message."
+        L(
+            standard=(
+                "GPU memory, PCIe, adapter, link, adapter, PCIe, GPU memory. The "
+                "bytes stay in the hardware row. They are never written into host "
+                "RAM and no system call is made per message."
+            ),
+            novice=(
+                "The route the data takes with RDMA: out of the GPU's "
+                "memory, across PCIe to the adapter, over the link to the "
+                "other adapter, across PCIe again, and into the other "
+                "GPU's memory. On the map the bytes never leave the "
+                "bottom row, the hardware. They are never written into "
+                "the server's main memory. And the program never has to "
+                "make a system call, a request to the operating system's "
+                "kernel, for a message."
+            ),
+            expert=(
+                "GPU memory, PCIe, adapter, link, adapter, PCIe, GPU "
+                "memory. Hardware row only: no host RAM, no per-message "
+                "system call."
+            ),
+        )
     ),
 )
 
@@ -270,14 +549,41 @@ SOCKET_PATH = DataPath(
         "nic-b", "tcp-stack-b", "host-ram-b", "pcie-b", "gpu-mem-b",
     ],
     description=(
-        "The same transfer through send and recv. The GPU buffer is copied "
-        "into host RAM, the kernel copies it into a socket buffer, and the "
-        "adapter sends it. On the far server the adapter writes it into a "
-        "kernel buffer, the kernel copies it into the application's buffer "
-        "in host RAM, and that is copied into the GPU. Each byte is written "
-        "into host memory four times and each message costs two system "
-        "calls. This is the plain socket path; zero-copy socket options "
-        "exist and shorten it, and the twin does not model them."
+        L(
+            standard=(
+                "The same transfer through send and recv. The GPU buffer is copied "
+                "into host RAM, the kernel copies it into a socket buffer, and the "
+                "adapter sends it. On the far server the adapter writes it into a "
+                "kernel buffer, the kernel copies it into the application's buffer "
+                "in host RAM, and that is copied into the GPU. Each byte is written "
+                "into host memory four times and each message costs two system "
+                "calls. This is the plain socket path; zero-copy socket options "
+                "exist and shorten it, and the twin does not model them."
+            ),
+            novice=(
+                "The same transfer done the ordinary way, with the socket "
+                "calls send and recv. First the data in the GPU is copied "
+                "into the server's main memory. Then the kernel, the core "
+                "of the operating system, copies it into its own holding "
+                "area for the socket, and the adapter sends it. On the "
+                "far server the adapter writes it into a holding area in "
+                "the kernel. The kernel copies it into the program's "
+                "memory, and from there it is copied into the GPU. Count "
+                "it up: every byte is written into main memory four "
+                "times, and every message costs two system calls, one on "
+                "each server. This is the plain socket route. There are "
+                "socket options that avoid some of the copying and make "
+                "the route shorter. The twin does not model them."
+            ),
+            expert=(
+                "The same transfer via send and recv: GPU to host RAM, to "
+                "socket buffer, to adapter; then kernel buffer, "
+                "application buffer in host RAM, GPU. Four host-memory "
+                "writes per byte and two system calls per message. Plain "
+                "sockets only; zero-copy options exist and are not "
+                "modelled."
+            ),
+        )
     ),
 )
 

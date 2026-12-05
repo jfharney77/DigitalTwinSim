@@ -21,6 +21,8 @@ and there is no region, and no region kind, for a link between sockets.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import NodeAnatomy, NodeRegion, Photo, SourceLink, Stat
 
@@ -40,52 +42,155 @@ NODE_ILLO = Photo(
 #: the figure Techzine reports from Intel's Hot Chips 2026 presentation.
 CHANNELS_PER_BANK = 4
 
-_FAN_DESC = (
-    "One fan in the wall behind the drive bay, pulling air front to rear "
-    "across the drives, the memory, the processor and out past the power "
-    "supplies. Dell has not published the R9810's fan count or whether a "
-    "liquid-cooled build exists; six fans is this drawing's stand-in, "
-    "borrowed from the R770. Dell says only that the 18th generation "
-    "comes in air- and liquid-cooled designs. One processor does not mean "
-    "a cool server: a single socket carrying up to 192 cores concentrates "
-    "its heat in one place instead of two."
+_FAN_DESC = L(
+    standard=(
+        "One fan in the wall behind the drive bay, pulling air front to rear "
+        "across the drives, the memory, the processor and out past the power "
+        "supplies. Dell has not published the R9810's fan count or whether a "
+        "liquid-cooled build exists; six fans is this drawing's stand-in, "
+        "borrowed from the R770. Dell says only that the 18th generation "
+        "comes in air- and liquid-cooled designs. One processor does not mean "
+        "a cool server: a single socket carrying up to 192 cores concentrates "
+        "its heat in one place instead of two."
+    ),
+    novice=(
+        "One of the fans in the row behind the drive bay. The fans pull "
+        "air in at the front of the server and push it across the "
+        "drives, the memory and the processor, and out at the back past "
+        "the power supplies. Dell has not published how many fans the "
+        "R9810 has, or whether there is a version cooled by liquid. The "
+        "six fans here are a stand-in copied from the R770. Dell says "
+        "only that its 18th generation of servers comes in air-cooled "
+        "and liquid-cooled designs. Having one processor does not make "
+        "a server run cool. A single processor with up to 192 cores "
+        "gives off all its heat in one spot, where a server with two "
+        "processors spreads its heat over two."
+    ),
+    expert=(
+        "Fan wall behind the drive bay, front-to-rear airflow. Fan "
+        "count and any liquid-cooled build are unpublished; six is a "
+        "stand-in from the R770. One socket of up to 192 cores "
+        "concentrates the heat in one place."
+    ),
 )
 
-_DIMM_DESC = (
-    "One of four banks of memory, drawn as four channels each: sixteen "
-    "channels in all, every one wired to the same processor. A memory "
-    "channel is an independent path between the processor and its memory "
-    "modules; more channels means more data can move at once. Techzine "
-    "reports that Intel described Diamond Rapids at Hot Chips 2026 with 16 "
-    "channels at 12,800 MT/s (megatransfers per second), and Dell's press "
-    "release gives the R9810 the same 12,800 MT/s, which it says is double "
-    "its 17th-generation servers. For comparison, the two-socket R770 also "
-    "has sixteen channels, but eight belong to each processor, at up to "
-    "6,400 MT/s. Dell has not published how many module slots the R9810 "
-    "has, what module type reaches that speed, or its maximum capacity; "
-    "the 1,024 GB in the trace is illustrative."
+_DIMM_DESC = L(
+    standard=(
+        "One of four banks of memory, drawn as four channels each: sixteen "
+        "channels in all, every one wired to the same processor. A memory "
+        "channel is "
+        + term(
+            "memory channel",
+            "an independent path between the processor and its memory "
+            "modules",
+        )
+        + "; more channels means more data can move at once. Techzine "
+        "reports that Intel described Diamond Rapids at Hot Chips 2026 with 16 "
+        "channels at 12,800 MT/s (megatransfers per second), and Dell's press "
+        "release gives the R9810 the same 12,800 MT/s, which it says is double "
+        "its 17th-generation servers. For comparison, the two-socket R770 also "
+        "has sixteen channels, but eight belong to each processor, at up to "
+        "6,400 MT/s. Dell has not published how many module slots the R9810 "
+        "has, what module type reaches that speed, or its maximum capacity; "
+        "the 1,024 GB in the trace is illustrative."
+    ),
+    novice=(
+        "One of four groups of memory. Each group is drawn as four "
+        "channels, which makes sixteen channels in all, and every one "
+        "is wired to the same processor. A memory channel is an "
+        "independent path between the processor and its memory modules. "
+        "With more channels, more data can move at the same moment. "
+        "Techzine reports that Intel described the Diamond Rapids "
+        "processor at the Hot Chips 2026 conference as having 16 "
+        "channels at 12,800 MT/s (megatransfers per second, a measure "
+        "of memory speed). Dell's press release gives the R9810 the "
+        "same 12,800 MT/s and says that is double the speed of its "
+        "17th-generation servers. For comparison, the R770 also has "
+        "sixteen channels, but it has two processors and eight channels "
+        "belong to each, at up to 6,400 MT/s. Dell has not published "
+        "how many module slots the R9810 has, what kind of module "
+        "reaches that speed, or the most memory it can hold. The 1,024 "
+        "GB in the trace is an example."
+    ),
+    expert=(
+        "One of four banks of four channels: sixteen, all on one "
+        "processor. Techzine (Hot Chips 2026): 16 channels at 12,800 "
+        "MT/s; Dell states the same rate, double 17G. The 2S R770 has 8 "
+        "per processor at up to 6,400 MT/s. Slot count, module type and "
+        "maximum capacity unpublished; 1,024 GB is illustrative."
+    ),
 )
 
-_PSU_DESC = (
-    "One of two hot-swap power supplies, drawn in the rear corners as on "
-    "the R770. A supply has a small standby output, live whenever AC is "
-    "present, and a main output that turns on when the server is told to "
-    "power up. Dell has not published the R9810's supply ratings or "
-    "count; two is the usual redundant pair and is this drawing's "
-    "assumption, and every wattage in the trace is illustrative."
+_PSU_DESC = L(
+    standard=(
+        "One of two hot-swap power supplies, drawn in the rear corners as on "
+        "the R770. A supply has a small standby output, live whenever AC is "
+        "present, and a main output that turns on when the server is told to "
+        "power up. Dell has not published the R9810's supply ratings or "
+        "count; two is the usual redundant pair and is this drawing's "
+        "assumption, and every wattage in the trace is illustrative."
+    ),
+    novice=(
+        "One of two power supplies, drawn in the back corners as they "
+        "are on the R770. Hot-swap means one can be pulled out and "
+        "replaced while the server keeps running on the other. Each "
+        "supply has two outputs. A small standby output is on whenever "
+        "the server is plugged in, and it keeps the management "
+        "controller awake. The main output comes on only when the "
+        "server is told to start. Dell has not published how many "
+        "supplies the R9810 has or how powerful they are. This drawing "
+        "assumes the usual pair, where either one can run the server "
+        "alone. Every wattage in the trace is an example."
+    ),
+    expert=(
+        "One of two hot-swap supplies, placed as on the R770: standby "
+        "output live on AC, main output on power-up. Ratings and count "
+        "unpublished; a redundant pair is assumed and every wattage is "
+        "illustrative."
+    ),
 )
 
-_RISER_DESC = (
-    "A PCIe riser: a small board that turns connectors on the main board "
-    "into card slots at the rear. Dell's one line on the subject is that "
-    "the R9810 comes 'with PCIe expansion'; slot counts and PCIe "
-    "generation are unpublished. Techzine reports Intel describing 128 "
-    "lanes of PCIe Gen6 on the processor. What the twin shows is "
-    "structural and does not depend on those numbers: with one socket, "
-    "every lane starts at the same processor, so no card is nearer to one "
-    "half of the cores than the other. In a two-socket server each slot "
-    "belongs to one socket, and a thread on the other socket reaches the "
-    "card across the inter-socket link."
+_RISER_DESC = L(
+    standard=(
+        "A PCIe riser: "
+        + term(
+            "PCIe riser",
+            "a small board that turns connectors on the main board "
+            "into card slots at the rear",
+        )
+        + ". Dell's one line on the subject is that "
+        "the R9810 comes 'with PCIe expansion'; slot counts and PCIe "
+        "generation are unpublished. Techzine reports Intel describing 128 "
+        "lanes of PCIe Gen6 on the processor. What the twin shows is "
+        "structural and does not depend on those numbers: with one socket, "
+        "every lane starts at the same processor, so no card is nearer to one "
+        "half of the cores than the other. In a two-socket server each slot "
+        "belongs to one socket, and a thread on the other socket reaches the "
+        "card across the inter-socket link."
+    ),
+    novice=(
+        "A PCIe riser is a small board that turns connectors on the "
+        "main board into slots at the back of the server, where add-in "
+        "cards plug in. PCIe is the standard connection those cards "
+        "use. The only thing Dell has said is that the R9810 comes "
+        "'with PCIe expansion'. It has not published the number of "
+        "slots or the PCIe version. Techzine reports that Intel "
+        "described the processor as having 128 lanes of PCIe Gen6, "
+        "where a lane is one data path. What this twin shows does not "
+        "depend on those numbers. With one socket, every lane starts at "
+        "the same processor, so no card is closer to one half of the "
+        "cores than to the other half. In a server with two sockets, "
+        "each slot is wired to one of them. A program running on the "
+        "other processor can reach the card only across the link "
+        "between the two."
+    ),
+    expert=(
+        "PCIe riser: board connectors to rear slots. Dell says only "
+        "'with PCIe expansion'; slot count and generation unpublished. "
+        "Techzine reports 128 lanes of Gen6. Structurally, every lane "
+        "roots at the one processor; on 2S each slot belongs to a "
+        "socket."
+    ),
 )
 
 ANATOMY = NodeAnatomy(
@@ -197,16 +302,37 @@ ANATOMY = NodeAnatomy(
         NodeRegion(
             id="drive-bay", kind="storage", label="Drive bay",
             x=0, y=0, w=9, h=46,
-            description=(
-                "The front drive bay and its backplane. Dell has published "
-                "nothing about the R9810's drive options: not the count, "
-                "the form factor or the interface. The bay is drawn "
-                "because a 2U server has one, and the trace lights it when "
-                "the firmware finds the drives. Like every other PCIe "
-                "device in this server, NVMe (Non-Volatile Memory Express) "
-                "drives would attach to the one processor, so storage "
-                "interrupts and the threads that handle them are always on "
-                "the same socket as the data they copy."
+            description=L(
+                standard=(
+                    "The front drive bay and its backplane. Dell has published "
+                    "nothing about the R9810's drive options: not the count, "
+                    "the form factor or the interface. The bay is drawn "
+                    "because a 2U server has one, and the trace lights it when "
+                    "the firmware finds the drives. Like every other PCIe "
+                    "device in this server, NVMe (Non-Volatile Memory Express) "
+                    "drives would attach to the one processor, so storage "
+                    "interrupts and the threads that handle them are always on "
+                    "the same socket as the data they copy."
+                ),
+                novice=(
+                    "The bay at the front that holds the drives, and the board "
+                    "behind it that they plug into. Dell has published nothing "
+                    "about the R9810's drives: not how many, not their shape and "
+                    "not how they connect. The bay is drawn because every server of "
+                    "this height has one, and the trace lights it up when the "
+                    "firmware finds the drives. NVMe (Non-Volatile Memory Express) "
+                    "drives are fast solid-state drives that connect over PCIe, the "
+                    "same connection add-in cards use. Like every other PCIe device "
+                    "in this server, they would be wired to the one processor. So "
+                    "the programs that handle the drives always run on the same "
+                    "processor as the data they are copying."
+                ),
+                expert=(
+                    "Front bay and backplane. Count, form factor and interface "
+                    "unpublished; drawn because a 2U server has one. NVMe attaches "
+                    "over PCIe to the one processor, so storage interrupts and "
+                    "their threads are always local to the data."
+                ),
             ),
         ),
         *[
@@ -228,24 +354,56 @@ ANATOMY = NodeAnatomy(
         NodeRegion(
             id="cpu", kind="cpu", label="Diamond Rapids · the one socket",
             x=27, y=14.5, w=22, h=17,
-            description=(
-                "The server's only processor socket, built for the Intel "
-                "server processor codenamed Diamond Rapids. Dell's press "
-                "release says the processor uses P-cores (performance "
-                "cores) and scales to 192 of them, against 128 per socket "
-                "for the previous generation, Granite Rapids. Techzine "
-                "reports that Intel's Hot Chips 2026 talk described up to "
-                "256 cores for the family, so the two figures differ; the "
-                "twin uses Dell's, since it is Dell's statement about this "
-                "server. For scale, the two-socket R770 tops out at 86 "
-                "P-cores per processor, 172 in the box. The socket is "
-                "drawn on the chassis centre line, where a two-socket "
-                "board has the space between its processors and the link "
-                "that joins them. Here there is nothing to join. The "
-                "socket's pin count, the processor's power draw and its "
-                "launch date are not published by Dell or confirmed by "
-                "Intel in the sources this twin read; press leaks suggest "
-                "a very large socket and about 500 W."
+            description=L(
+                standard=(
+                    "The server's only processor socket, built for the Intel "
+                    "server processor codenamed Diamond Rapids. Dell's press "
+                    "release says the processor uses P-cores (performance "
+                    "cores) and scales to 192 of them, against 128 per socket "
+                    "for the previous generation, Granite Rapids. Techzine "
+                    "reports that Intel's Hot Chips 2026 talk described up to "
+                    "256 cores for the family, so the two figures differ; the "
+                    "twin uses Dell's, since it is Dell's statement about this "
+                    "server. For scale, the two-socket R770 tops out at 86 "
+                    "P-cores per processor, 172 in the box. The socket is "
+                    "drawn on the chassis centre line, where a two-socket "
+                    "board has the space between its processors and the link "
+                    "that joins them. Here there is nothing to join. The "
+                    "socket's pin count, the processor's power draw and its "
+                    "launch date are not published by Dell or confirmed by "
+                    "Intel in the sources this twin read; press leaks suggest "
+                    "a very large socket and about 500 W."
+                ),
+                novice=(
+                    "This is the server's only processor socket, the seat on the "
+                    "main board that holds the processor. It is made for the Intel "
+                    "server processor with the code name Diamond Rapids. Dell's "
+                    "press release says the processor uses P-cores (performance "
+                    "cores, Intel's full-speed cores) and has up to 192 of them. "
+                    "The previous generation, Granite Rapids, had up to 128 in each "
+                    "socket. Techzine reports that Intel's talk at Hot Chips 2026 "
+                    "described up to 256 cores for this family of processors, so "
+                    "the two figures do not match. The twin uses Dell's figure, "
+                    "because it is Dell's statement about this server. For a sense "
+                    "of scale, the R770 has two sockets with up to 86 P-cores in "
+                    "each, 172 in the whole server. The socket is drawn on the "
+                    "centre line of the case. On a board with two sockets, that is "
+                    "where the gap between the processors is, along with the link "
+                    "that joins them. Here there is nothing to join. Dell has not "
+                    "published the number of pins in the socket, the power the "
+                    "processor draws or the date it goes on sale, and Intel has not "
+                    "confirmed them in any source this twin read. Press leaks "
+                    "suggest a very large socket and about 500 W."
+                ),
+                expert=(
+                    "The only socket, for Intel Diamond Rapids. Dell: P-cores, up "
+                    "to 192 against Granite Rapids' 128 per socket. Techzine "
+                    "reports up to 256 for the family from Hot Chips 2026; the twin "
+                    "uses Dell's. R770 for scale: 86 P-cores per processor, 172 per "
+                    "box. Drawn on the centre line, where a 2S board has its "
+                    "inter-socket link. Pin count, power and launch date "
+                    "unconfirmed; leaks suggest about 500 W."
+                ),
             ),
         ),
         NodeRegion(
@@ -267,17 +425,40 @@ ANATOMY = NodeAnatomy(
         NodeRegion(
             id="ocp-nic", kind="network", label="OCP NIC 3.0",
             x=64, y=16, w=36, h=4.5,
-            description=(
-                "A network card in the Open Compute Project's NIC 3.0 "
-                "form factor, the small hot-pluggable card Dell's current "
-                "servers use for their main network ports. That the "
-                "R9810 has one is this drawing's assumption from the "
-                "R770; Dell has not said. A network card is where "
-                "socket count shows up most in practice. On a two-socket "
-                "server the card belongs to one socket, and packets "
-                "handled by threads on the other cross the link twice. "
-                "Administrators pin network threads to the card's socket "
-                "to avoid it. With one socket there is nothing to pin."
+            description=L(
+                standard=(
+                    "A network card in the Open Compute Project's NIC 3.0 "
+                    "form factor, the small hot-pluggable card Dell's current "
+                    "servers use for their main network ports. That the "
+                    "R9810 has one is this drawing's assumption from the "
+                    "R770; Dell has not said. A network card is where "
+                    "socket count shows up most in practice. On a two-socket "
+                    "server the card belongs to one socket, and packets "
+                    "handled by threads on the other cross the link twice. "
+                    "Administrators pin network threads to the card's socket "
+                    "to avoid it. With one socket there is nothing to pin."
+                ),
+                novice=(
+                    "A network card built to a shared standard called OCP NIC 3.0, "
+                    "from the Open Compute Project. It is the small card, "
+                    "replaceable while the server is running, that Dell's current "
+                    "servers use for their main network ports. That the R9810 has "
+                    "one is an assumption this drawing takes from the R770. Dell "
+                    "has not said. A network card is where the number of sockets is "
+                    "noticed most often in real use. In a server with two sockets "
+                    "the card is wired to one of them. When a program on the other "
+                    "processor handles network traffic, each packet of data crosses "
+                    "the link between the processors on the way in and again on the "
+                    "way out. Administrators avoid that by tying the network "
+                    "programs to the processor the card is wired to. With one "
+                    "socket there is nothing to tie."
+                ),
+                expert=(
+                    "OCP NIC 3.0, assumed from the R770; Dell has not said. On 2S "
+                    "the card belongs to one socket and packets handled on the "
+                    "other cross the link twice, hence pinning. With one socket "
+                    "there is nothing to pin."
+                ),
             ),
         ),
         NodeRegion(
@@ -295,20 +476,45 @@ ANATOMY = NodeAnatomy(
         NodeRegion(
             id="idrac", kind="management", label="iDRAC",
             x=64, y=26, w=36, h=4.5,
-            description=(
-                "The management controller: a small separate computer "
-                "that wakes on standby power, lets an administrator "
-                "reach the server remotely, and powers the main system on "
-                "and off. Dell calls its controllers iDRAC (integrated "
-                "Dell Remote Access Controller). The 17th-generation "
-                "R770 carries iDRAC10 on a separate card, and that "
-                "server's twin is about what the card does before the "
-                "host gets power. Dell has not said which version the "
-                "18th generation uses or whether it is a separate card; "
-                "Impress Cloud Watch reports that resistance to attack by "
-                "quantum computers is among the generation's stated "
-                "security features. This twin draws the controller and "
-                "leaves its story to the R770's."
+            description=L(
+                standard=(
+                    "The management controller: a small separate computer "
+                    "that wakes on standby power, lets an administrator "
+                    "reach the server remotely, and powers the main system on "
+                    "and off. Dell calls its controllers iDRAC (integrated "
+                    "Dell Remote Access Controller). The 17th-generation "
+                    "R770 carries iDRAC10 on a separate card, and that "
+                    "server's twin is about what the card does before the "
+                    "host gets power. Dell has not said which version the "
+                    "18th generation uses or whether it is a separate card; "
+                    "Impress Cloud Watch reports that resistance to attack by "
+                    "quantum computers is among the generation's stated "
+                    "security features. This twin draws the controller and "
+                    "leaves its story to the R770's."
+                ),
+                novice=(
+                    "The management controller is a small, separate computer inside "
+                    "the server. It wakes up as soon as the server is plugged in, "
+                    "before the main system is switched on. It lets an "
+                    "administrator reach the server from far away, and it is what "
+                    "turns the main system on and off. Dell calls its controllers "
+                    "iDRAC, short for integrated Dell Remote Access Controller. The "
+                    "17th-generation R770 has version iDRAC10 on a card of its own, "
+                    "and that server's twin is about what the card does before the "
+                    "rest of the server gets power. Dell has not said which version "
+                    "the 18th generation uses or whether it is a separate card. The "
+                    "news site Impress Cloud Watch reports that protection against "
+                    "attack by quantum computers is one of the security features "
+                    "Dell has stated for the generation. This twin draws the "
+                    "controller and leaves its story to the R770 twin."
+                ),
+                expert=(
+                    "Management controller on standby power: remote access and host "
+                    "power control. iDRAC10 on a separate card on the 17G R770, "
+                    "whose twin tells that story. 18G version and packaging "
+                    "unstated; Impress Cloud Watch reports post-quantum resistance "
+                    "among the generation's security features."
+                ),
             ),
         ),
         NodeRegion(

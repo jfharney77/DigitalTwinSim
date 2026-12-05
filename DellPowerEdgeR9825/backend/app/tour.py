@@ -26,6 +26,8 @@ model:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -248,6 +250,84 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_SILICON,
             trace_cursor=6,
             duration_ms=32_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Every one of the thirteen old servers is now empty, and "
+                        "every one is still switched on. The trace keeps a count of "
+                        "old servers that are retired. What do you think that count "
+                        "reads at this moment?"
+                    ),
+                    standard=(
+                        "All thirteen old servers are drained and all are still "
+                        "powered. What does the retired count read right now?"
+                    ),
+                    expert=(
+                        "Thirteen drained, all powered. Retired count now?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Thirteen, because every old server has already handed "
+                            "over all of its work"
+                        ),
+                        standard=(
+                            "Thirteen: every old server is already empty"
+                        ),
+                        expert=(
+                            "13, all empty"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Zero. A server only counts as retired when it is both "
+                            "drained and off, and none is off yet"
+                        ),
+                        standard=(
+                            "Zero: retired means both drained and off, and none is "
+                            "off yet"
+                        ),
+                        expert=(
+                            "0; retired = drained and off"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "One, the server that was emptied first as the trial "
+                            "run before the others"
+                        ),
+                        standard=(
+                            "One: the pilot server, emptied before the waves"
+                        ),
+                        expert=(
+                            "1, the pilot"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The count only includes servers that are both drained and "
+                        "off. Emptying a server is not enough. So it stays at 0 "
+                        "until the old row is switched off, and then goes straight "
+                        "to 13. A second count, of workloads left on a switched-off "
+                        "server, reads 0 the whole way through. Switching off is "
+                        "also the first moment the project uses less electricity "
+                        "than doing nothing would."
+                    ),
+                    standard=(
+                        "Retired counts servers that are both drained and off, so "
+                        "it goes from 0 to 13 when the row is powered off and not a "
+                        "step earlier. Stranded, workloads on a powered-off server, "
+                        "reads 0 throughout. It is also the first step on which the "
+                        "project uses less power than doing nothing."
+                    ),
+                    expert=(
+                        "Retired = drained and off: 0 to 13 at power-off, not "
+                        "before. Stranded 0 throughout."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

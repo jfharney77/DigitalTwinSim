@@ -5,6 +5,7 @@ tests/test_catalog.py). Capacities come from the twin's own arithmetic
 
 from __future__ import annotations
 
+from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 USE_CASES: list[UseCase] = [
@@ -17,24 +18,60 @@ USE_CASES: list[UseCase] = [
             "dropping out."
         ),
         narrative=[
-            (
-                "In a hyperconverged cluster the nodes' local drives are "
-                "pooled over the network, so a node that loses its network "
-                "has also left the storage pool. The VxRail twin draws a "
-                "redundant top-of-rack pair above its four nodes and says "
-                "little more about it. This is that pair. Each node bonds "
-                "one port to each leaf, and the leaves run VLT so the bond "
-                "is an ordinary LACP bond."
+            L(
+                standard=(
+                    "In a hyperconverged cluster the nodes' local drives are "
+                    "pooled over the network, so a node that loses its network "
+                    "has also left the storage pool. The VxRail twin draws a "
+                    "redundant top-of-rack pair above its four nodes and says "
+                    "little more about it. This is that pair. Each node bonds "
+                    "one port to each leaf, and the leaves run VLT so the bond "
+                    "is an ordinary LACP bond."
+                ),
+                novice=(
+                    "A hyperconverged cluster is a group of servers, called nodes, "
+                    "that pool their own drives over the network into one shared "
+                    "store. So a node that loses its network connection has also "
+                    "dropped out of the storage. This repo's VxRail twin draws a pair "
+                    "of switches at the top of the rack above its four nodes and says "
+                    "little more about them. This twin is that pair. Each node runs "
+                    "one cable to each switch and joins the two into a bond. The "
+                    "switches run VLT, Dell's pairing feature, so that the bond is an "
+                    "ordinary one using the standard LACP method."
+                ),
+                expert=(
+                    "In HCI a node off the network has left the storage pool. This is "
+                    "the redundant top-of-rack pair the VxRail twin draws: each node "
+                    "bonds one port to each leaf, and VLT makes that an ordinary LACP "
+                    "bond."
+                ),
             ),
-            (
-                "When the switches need new firmware, the secondary leaf is "
-                "reloaded first. Every node keeps its bond on one member, "
-                "so no node leaves the cluster and the storage layer has "
-                "nothing to rebuild. The cluster does run at half its "
-                "network capacity for the few minutes of the reload and "
-                "the delay-restore timer, so the work is scheduled for a "
-                "quiet period, and the cluster is sized so that half is "
-                "enough."
+            L(
+                standard=(
+                    "When the switches need new firmware, the secondary leaf is "
+                    "reloaded first. Every node keeps its bond on one member, "
+                    "so no node leaves the cluster and the storage layer has "
+                    "nothing to rebuild. The cluster does run at half its "
+                    "network capacity for the few minutes of the reload and "
+                    "the delay-restore timer, so the work is scheduled for a "
+                    "quiet period, and the cluster is sized so that half is "
+                    "enough."
+                ),
+                novice=(
+                    "When the switches need new software, the secondary switch is "
+                    "restarted first. Every node keeps its bond going on the one "
+                    "remaining cable. So no node leaves the cluster, and the storage "
+                    "has nothing to rebuild. The cluster does run at half its network "
+                    "capacity for the few minutes of the restart plus the "
+                    "delay-restore timer that follows it. So the work is planned for "
+                    "a quiet time, and the cluster is sized so that half is enough."
+                ),
+                expert=(
+                    "Secondary reloads first; every bond holds on one member, so no "
+                    "node leaves and nothing rebuilds. Network capacity is halved for "
+                    "the reload plus delay-restore, so schedule it quiet and size for "
+                    "half."
+                ),
             ),
         ],
         config=[
@@ -82,24 +119,59 @@ USE_CASES: list[UseCase] = [
             "more than that."
         ),
         narrative=[
-            (
-                "A PowerStore appliance already has two active/active "
-                "nodes, each able to serve every volume. That protects "
-                "against losing a node. It does nothing if both nodes' "
-                "network ports land on one switch and that switch reloads. "
-                "The leaf pair is the same redundancy idea one layer out: "
-                "two active units, no standby, and a consumer that sees "
-                "one."
+            L(
+                standard=(
+                    "A PowerStore appliance already has two active/active "
+                    "nodes, each able to serve every volume. That protects "
+                    "against losing a node. It does nothing if both nodes' "
+                    "network ports land on one switch and that switch reloads. "
+                    "The leaf pair is the same redundancy idea one layer out: "
+                    "two active units, no standby, and a consumer that sees "
+                    "one."
+                ),
+                novice=(
+                    "A PowerStore storage appliance already has two nodes inside it, "
+                    "both working at once, and each able to serve every volume of "
+                    "storage. That protects against losing a node. It does not help "
+                    "if both nodes' network ports are plugged into one switch and "
+                    "that switch restarts. The pair of leaf switches applies the same "
+                    "idea one layer further out: two units that are both working, "
+                    "none standing idle in reserve, and a user that sees them as one."
+                ),
+                expert=(
+                    "PowerStore's two active/active nodes cover a lost node, not a "
+                    "reloading switch that both nodes' ports land on. The leaf pair "
+                    "is the same idea one layer out: two active units, no standby, "
+                    "one consumer view."
+                ),
             ),
-            (
-                "Each appliance port pair and each host bonds across both "
-                "leaves at 100 GbE. Dell's spec sheet lists priority flow "
-                "control, enhanced transmission selection and routable "
-                "RoCE on this switch for converged storage traffic. "
-                "Storage traffic is steady rather than bursty, so the "
-                "sizing rule matters more here than anywhere: the rack is "
-                "planned to carry its normal load on one leaf's 2,400 Gb/s "
-                "of uplink."
+            L(
+                standard=(
+                    "Each appliance port pair and each host bonds across both "
+                    "leaves at 100 GbE. Dell's spec sheet lists priority flow "
+                    "control, enhanced transmission selection and routable "
+                    "RoCE on this switch for converged storage traffic. "
+                    "Storage traffic is steady rather than bursty, so the "
+                    "sizing rule matters more here than anywhere: the rack is "
+                    "planned to carry its normal load on one leaf's 2,400 Gb/s "
+                    "of uplink."
+                ),
+                novice=(
+                    "Each pair of ports on an appliance, and each server, joins a "
+                    "100-gigabit cable to each of the two switches. Dell's spec sheet "
+                    "lists features on this switch for carrying storage traffic over "
+                    "Ethernet without losing any: priority flow control, enhanced "
+                    "transmission selection and routable RoCE. Storage traffic flows "
+                    "steadily and does not come in bursts, so the sizing rule matters "
+                    "more here than anywhere. The rack is planned so that its normal "
+                    "load fits on one switch's 2,400 gigabits a second of uplink."
+                ),
+                expert=(
+                    "Appliance port pairs and hosts bond across both leaves at 100 "
+                    "GbE; the spec sheet lists PFC, ETS and routable RoCE for "
+                    "converged storage. Storage load is steady, so plan normal load "
+                    "onto one leaf's 2,400 Gb/s of uplink."
+                ),
             ),
         ],
         config=[
@@ -150,24 +222,62 @@ USE_CASES: list[UseCase] = [
             "spines: pairing at the edge, plain routing above it."
         ),
         narrative=[
-            (
-                "Dell's spec sheet names small-scale fabrics as a use for "
-                "this switch, in the leaf role and the spine role. The "
-                "arrangement is a pair of leaves in each rack and a few "
-                "spines above. It is the enterprise counterpart of the AI "
-                "fabrics in the Z9964F and SN6000 twins. Those spend "
-                "their ingenuity on reach and on never dropping a packet "
-                "under congestion. This one spends it on the server's two "
-                "cables."
+            L(
+                standard=(
+                    "Dell's spec sheet names small-scale fabrics as a use for "
+                    "this switch, in the leaf role and the spine role. The "
+                    "arrangement is a pair of leaves in each rack and a few "
+                    "spines above. It is the enterprise counterpart of the AI "
+                    "fabrics in the Z9964F and SN6000 twins. Those spend "
+                    "their ingenuity on reach and on never dropping a packet "
+                    "under congestion. This one spends it on the server's two "
+                    "cables."
+                ),
+                novice=(
+                    "Dell's spec sheet names small networks as a use for this switch, "
+                    "both as a leaf (the switch in each rack) and as a spine (the "
+                    "switch that joins the racks). The arrangement is a pair of "
+                    "leaves in every rack and a few spines above them. It is the "
+                    "everyday business version of the AI networks in this repo's "
+                    "Z9964F and SN6000 twins. Those put their cleverness into "
+                    "reaching huge numbers of machines and never dropping a packet "
+                    "when the network is crowded. This one puts it into the two "
+                    "cables that run to each server."
+                ),
+                expert=(
+                    "Dell's spec sheet lists small-scale fabrics, leaf and spine "
+                    "roles: a leaf pair per rack, a few spines above. The enterprise "
+                    "counterpart of the Z9964F and SN6000 AI fabrics, with the "
+                    "ingenuity spent on the server's two cables."
+                ),
             ),
-            (
-                "The pairing stops at the leaves. Above them every link is "
-                "routed, and the spines treat each leaf as a separate "
-                "router, so a spine can be reloaded with no pairing at "
-                "all: its neighbours route around it. The racks start with "
-                "25 GbE servers in the multi-rate cages and move to "
-                "100 GbE server by server, with the 400 GbE ports broken "
-                "out where the spine count calls for more, slower uplinks."
+            L(
+                standard=(
+                    "The pairing stops at the leaves. Above them every link is "
+                    "routed, and the spines treat each leaf as a separate "
+                    "router, so a spine can be reloaded with no pairing at "
+                    "all: its neighbours route around it. The racks start with "
+                    "25 GbE servers in the multi-rate cages and move to "
+                    "100 GbE server by server, with the 400 GbE ports broken "
+                    "out where the spine count calls for more, slower uplinks."
+                ),
+                novice=(
+                    "The pairing goes no higher than the leaves. Above them, every "
+                    "link is a routed link, and the spine switches treat each leaf as "
+                    "a separate router. So a spine can be restarted with no pairing "
+                    "at all; its neighbours simply send traffic another way. The "
+                    "racks begin with 25-gigabit servers in the sockets that accept "
+                    "several speeds, and move to 100 gigabits one server at a time. "
+                    "Where the number of spines calls for more uplinks at lower "
+                    "speed, the 400-gigabit ports are split with breakout cables."
+                ),
+                expert=(
+                    "Pairing stops at the leaves; above, links are routed and each "
+                    "leaf is a separate router, so a spine reloads with no pairing. "
+                    "Racks start at 25 GbE in the multi-rate cages, move to 100 GbE "
+                    "per server, and break out 400 GbE ports where spine count "
+                    "requires."
+                ),
             ),
         ],
         config=[

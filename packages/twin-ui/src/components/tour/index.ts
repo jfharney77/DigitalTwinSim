@@ -5,5 +5,8 @@
 export { TourPlayer } from "./TourPlayer";
 export type { TourPlayerProps } from "./TourPlayer";
 export { useCameraTween, useReducedMotion, makeRegionLook } from "./motion";
+export { TourQuestionPanel } from "./TourQuestionPanel";
+export type { TourQuestionPanelProps } from "./TourQuestionPanel";
+export { correctIndex, holdsForQuestion, questionOf, spokenAnswer, spokenQuestion, verdict } from "./question";
 export { speak, silence, speechSupported } from "./narration";
 export type * from "./types";

@@ -16,8 +16,10 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export function LedgerTable({ state, pool }: { state: ScheduleState; pool: PoolInfo }) {
+  // The fixed traces follow Run:ai's policy; a lab run names its own.
+  const followed = state.policy ?? "reclaim";
   const mine: PolicyCounters = {
-    policy: "reclaim",
+    policy: followed,
     gpusAllocated: state.gpusAllocated,
     gpusIdle: state.gpusIdle,
     jobsPending: state.jobsPending,
@@ -57,7 +59,7 @@ export function LedgerTable({ state, pool }: { state: ScheduleState; pool: PoolI
         </thead>
         <tbody>
           {rows.map((c) => (
-            <tr key={c.policy} className={c.policy === "reclaim" ? "fleet-this" : ""}>
+            <tr key={c.policy} className={c.policy === followed ? "fleet-this" : ""}>
               <th scope="row">{name(c.policy)}</th>
               <td>
                 {c.gpusAllocated} / {c.gpusIdle}
@@ -81,7 +83,8 @@ export function LedgerTable({ state, pool }: { state: ScheduleState; pool: PoolI
 
       <table className="fleet-table job-table" style={{ marginTop: 18 }}>
         <caption>
-          The workloads at this step under Run:ai's policy. Saved is the work
+          The workloads at this step under{" "}
+          {state.policy ? "the policy this run follows" : "Run:ai's policy"}. Saved is the work
           a checkpoint holds; a workload that is evicted keeps only that.
         </caption>
         <thead>

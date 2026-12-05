@@ -93,7 +93,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Run:ai · one pool of GPUs, three projects, no fences",
+        "NVIDIA Run:ai \u00b7 one pool of GPUs, three projects, no fences",
         "Sources"
       ]
     },
@@ -160,6 +160,42 @@
       "play": {
         "click": "button:text-is('Show the photo')",
         "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Lose less at the reclaim",
+        "Draw the best fence",
+        "A guarantee without a fence"
+      ]
+    },
+    {
+      "hash": "#lab=lose-less-at-the-reclaim",
+      "name": "lab-lose-less-at-the-reclaim",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls input",
+        ".fleet-table"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "End of day: the ledger"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
         "times": 1
       }
     }

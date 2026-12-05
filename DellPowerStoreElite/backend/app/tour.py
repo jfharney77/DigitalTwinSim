@@ -26,6 +26,8 @@ model, so ``ChassisAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -165,6 +167,87 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
             layer_reveal=_CANISTER,
             trace_cursor=2,
             duration_ms=28_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The new system is about to join the cluster that the older "
+                        "system belongs to. The older system is busy serving other "
+                        "computers. What do you think happens to that service while "
+                        "the new one joins?"
+                    ),
+                    standard=(
+                        "The Elite is about to join the cluster the "
+                        "prior-generation array is serving hosts from. What happens "
+                        "to that service during the join?"
+                    ),
+                    expert=(
+                        "Elite joins a serving cluster. Host I/O during the join?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "Nothing stops. Joining is a membership operation, a "
+                            "change to who is in the group, and no data has to move "
+                            "for it"
+                        ),
+                        standard=(
+                            "Nothing pauses: a join is a membership operation, not "
+                            "a data operation"
+                        ),
+                        expert=(
+                            "No pause; join is a membership operation"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It stops for a short while, as the computers work out "
+                            "their routes to the storage again"
+                        ),
+                        standard=(
+                            "A brief pause while host paths are renegotiated"
+                        ),
+                        expert=(
+                            "Brief pause for path renegotiation"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It stops until all the data has been copied over to "
+                            "the new system, which has to happen first"
+                        ),
+                        standard=(
+                            "It waits until the volumes have been copied to the "
+                            "Elite first"
+                        ),
+                        expert=(
+                            "Blocked until volumes are copied"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The new system joins the running cluster once, and nothing "
+                        "pauses. Joining is a membership operation: it changes "
+                        "which systems belong to the cluster, and it moves no data. "
+                        "The older system keeps serving the same computers over the "
+                        "same routes, so the downtime count stays at zero. What "
+                        "does change is the total space available, because the new "
+                        "system's drives arrive with it."
+                    ),
+                    standard=(
+                        "The Elite joins the existing cluster live. Nothing pauses, "
+                        "because a join is a membership operation, not a data "
+                        "operation: the prior array keeps serving hosts through the "
+                        "same paths and downtime stays at zero. Effective capacity "
+                        "jumps as the Elite's E3 pool arrives."
+                    ),
+                    expert=(
+                        "Live join. A membership operation, not a data operation: "
+                        "same host paths, zero downtime; capacity jumps."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

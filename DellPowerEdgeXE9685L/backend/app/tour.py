@@ -28,7 +28,9 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
     TourPhoto,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -316,6 +318,107 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
             layer_reveal=_COLD_PLATES,
             trace_cursor=6,
             duration_ms=24_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Switching on the network cards added heat only to "
+                        "the air, so the share of the server's heat "
+                        "carried away by liquid just fell to about 62%. "
+                        "Now a job arrives and every one of the eight GPUs "
+                        "goes to its full 1,000 watts. What do you think "
+                        "happens to the liquid's share?"
+                    ),
+                    standard=(
+                        "The liquid share has just fallen to about 62%. A "
+                        "job now takes each GPU to 1,000 W. Where does the "
+                        "share go?"
+                    ),
+                    expert=(
+                        "With the liquid share at about 62%, the GPUs go "
+                        "to 1,000 W each. Then?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "It falls further. A server working harder "
+                                "gets hotter everywhere, and the fans have "
+                                "to take more of the load."
+                            ),
+                            standard=(
+                                "It falls further: more load means more "
+                                "heat for the fans to carry."
+                            ),
+                            expert=(
+                                "Falls: more air heat."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "It rises to about 70%. The GPUs sit under "
+                                "cold plates, so nearly all of the new "
+                                "heat goes into the liquid."
+                            ),
+                            standard=(
+                                "It rises to about 70%: the GPUs are "
+                                "cold-plated, so the added heat goes to "
+                                "the loop."
+                            ),
+                            expert=(
+                                "Rises to about 70%."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "It goes to 100%. Once the GPUs are at "
+                                "full power they are the only heat that "
+                                "matters, and they are cooled by liquid."
+                            ),
+                            standard=(
+                                "It reaches 100%: at full load the GPUs "
+                                "are all the heat that counts."
+                            ),
+                            expert=(
+                                "Reaches 100%."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "The eight GPUs, the two processors and the chips "
+                        "that link the GPUs all sit under cold plates. At "
+                        "full load they send 9,100 watts into the liquid, "
+                        "out of the 12,980 watts the server uses in this "
+                        "illustration. That is 70.1%, next to the 70% that "
+                        "Dell's specification sheet states. The other "
+                        "3,880 watts still leaves as hot air, from the "
+                        "parts that have no cold plate. The liquid and air "
+                        "amounts add up exactly to what the server uses, "
+                        "on every step."
+                    ),
+                    standard=(
+                        "Everything between the coolant bands, the eight "
+                        "GPUs, two processors and NVLink switches, sends "
+                        "9,100 W into the loop at full load. That is 70.1% "
+                        "of the 12,980 W draw, against the 70% capture "
+                        "Dell's spec sheet states. The other 3,880 W "
+                        "leaves in air. Liquid plus air equals the draw on "
+                        "every step of the trace, exactly."
+                    ),
+                    expert=(
+                        "9,100 W of 12,980 W goes to the loop: 70.1% "
+                        "against Dell's stated 70%. 3,880 W stays in air; "
+                        "liquid plus air equals the draw exactly."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -5,7 +5,9 @@ tests/test_catalog.py). Switch counts come from the twin's own arithmetic
 
 from __future__ import annotations
 
+from twinkit.glossary import term
 from .models import Stat, UseCase, UseCaseItem
+from .leveling import L
 
 USE_CASES: list[UseCase] = [
     UseCase(
@@ -18,21 +20,68 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "The target is the size of cluster Dell and Broadcom name "
-                "for this chip: past 100,000 accelerators. Each GPU carries "
-                "an 800 Gb/s NIC, split into four 200 Gb/s ports, and each "
-                "port joins a different plane. Each plane is the fabric this "
-                "twin's trace builds: 512 leaves, 256 spines, 131,072 "
-                "endpoint ports. Four planes is 3,072 switches for up to "
-                "131,072 GPUs at 800 Gb/s each (illustrative sizing)."
+                L(
+                    standard=(
+                        "The target is the size of cluster Dell and Broadcom name "
+                        "for this chip: past 100,000 accelerators. Each GPU carries "
+                        "an 800 Gb/s NIC, split into four 200 Gb/s ports, and each "
+                        "port joins a different plane. Each plane is the fabric this "
+                        "twin's trace builds: 512 leaves, 256 spines, 131,072 "
+                        "endpoint ports. Four planes is 3,072 switches for up to "
+                        "131,072 GPUs at 800 Gb/s each (illustrative sizing)."
+                    ),
+                    novice=(
+                        "The goal is a cluster of the size Dell and Broadcom name for "
+                        "this chip: more than 100,000 AI accelerators. Each GPU has a "
+                        "network card of 800 gigabits per second, divided into four "
+                        "ports of 200 gigabits per second. Each port joins a different "
+                        "copy of the network, called a plane. Each plane is the network "
+                        "that the trace in this twin builds. It has 512 leaves, the "
+                        "switches that devices plug into, and 256 spines, the switches "
+                        "that join the leaves together, and it offers 131,072 ports for "
+                        "devices. Four planes come to 3,072 switches, for up to "
+                        "131,072 GPUs at 800 gigabits per second each. These sizes are "
+                        "an illustration."
+                    ),
+                    expert=(
+                        "The cluster Dell and Broadcom name for this chip: past 100,000 "
+                        "accelerators. Each 800 Gb/s NIC splits into four 200 Gb/s "
+                        "ports, one per plane; each plane is the trace's fabric of 512 "
+                        "leaves, 256 spines and 131,072 endpoint ports. Four planes: "
+                        "3,072 switches for up to 131,072 GPUs at 800 Gb/s "
+                        "(illustrative sizing)."
+                    ),
+                )
             ),
             (
-                "The same cluster on 51.2 Tb/s switches at 200 Gb/s would "
-                "need three tiers in every plane: 2,560 switches per plane, "
-                "10,240 in all, and five-hop worst-case paths. The design "
-                "question is rarely the switch's speed. It is whether the "
-                "cluster fits under k squared over 2, and at radix 512 this "
-                "one does."
+                L(
+                    standard=(
+                        "The same cluster on 51.2 Tb/s switches at 200 Gb/s would "
+                        "need three tiers in every plane: 2,560 switches per plane, "
+                        "10,240 in all, and five-hop worst-case paths. The design "
+                        "question is rarely the switch's speed. It is whether the "
+                        "cluster fits under k squared over 2, and at radix 512 this "
+                        "one does."
+                    ),
+                    novice=(
+                        "Now build the same cluster from the previous generation of "
+                        "switches, which carry 51.2 terabits per second and so have "
+                        "half as many ports at 200 gigabits per second. Every plane "
+                        "would need three layers of switches. That is 2,560 switches in "
+                        "each plane and 10,240 altogether, and in the worst case data "
+                        "would pass through five switches on its way. The question that "
+                        "decides the design is rarely how fast the switch is. It is "
+                        "whether the cluster fits under a limit: the number of ports on "
+                        "the switch (k), squared, divided by two. With 512 ports, this "
+                        "cluster fits."
+                    ),
+                    expert=(
+                        "On 51.2 Tb/s switches at 200 Gb/s every plane needs three "
+                        "tiers: 2,560 switches per plane, 10,240 in all, five-hop worst "
+                        "case. The question is whether the cluster fits under k "
+                        "squared over 2; at radix 512 it does."
+                    ),
+                )
             ),
         ],
         config=[
@@ -80,20 +129,63 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "Most enterprises do not build 100,000-GPU clusters. The "
-                "radix still matters to them, because it sets how far a "
-                "fabric can grow before its shape has to change. A company "
-                "starting with 4,096 GPUs on 200 Gb/s ports needs 16 leaves "
-                "and 8 spines of Z9964F-ON. It can grow to 131,072 endpoints "
-                "by adding leaves and spines, without ever adding a third "
-                "tier."
+                L(
+                    standard=(
+                        "Most enterprises do not build 100,000-GPU clusters. The "
+                        "radix still matters to them, because it sets how far a "
+                        "fabric can grow before its shape has to change. A company "
+                        "starting with 4,096 GPUs on 200 Gb/s ports needs 16 leaves "
+                        "and 8 spines of Z9964F-ON. It can grow to 131,072 endpoints "
+                        "by adding leaves and spines, without ever adding a third "
+                        "tier."
+                    ),
+                    novice=(
+                        (
+                            "Most companies do not build clusters of 100,000 GPUs. "
+                            + term("radix", "The number of ports on a switch")
+                            + ", its radix, still matters to them, because it decides how "
+                            "far a network can grow before its shape has to change. A "
+                            "company that starts with 4,096 GPUs on ports of 200 gigabits "
+                            "per second needs 16 leaves and 8 spines of the Z9964F-ON. A "
+                            "leaf is a switch the GPUs plug into, and a spine is a "
+                            "switch that joins the leaves. From there the company can "
+                            "grow to 131,072 device ports by adding leaves and spines. It "
+                            "never has to add a third layer."
+                        )
+                    ),
+                    expert=(
+                        "Radix sets how far a fabric grows before its shape changes. "
+                        "4,096 GPUs at 200 Gb/s need 16 leaves and 8 spines of "
+                        "Z9964F-ON, and growth to 131,072 endpoints is by adding leaves "
+                        "and spines with no third tier."
+                    ),
+                )
             ),
             (
-                "The same start on 51.2 Tb/s switches reaches its two-tier "
-                "ceiling at 32,768. A fabric that grows past that on "
-                "lower-radix switches does not grow; it is rebuilt with a "
-                "super-spine layer, re-cabled and re-validated. Headroom in "
-                "the tier count is the real purchase here."
+                L(
+                    standard=(
+                        "The same start on 51.2 Tb/s switches reaches its two-tier "
+                        "ceiling at 32,768. A fabric that grows past that on "
+                        "lower-radix switches does not grow; it is rebuilt with a "
+                        "super-spine layer, re-cabled and re-validated. Headroom in "
+                        "the tier count is the real purchase here."
+                    ),
+                    novice=(
+                        "The same starting point on the previous generation of "
+                        "switches, at 51.2 terabits per second, hits the limit of a "
+                        "two-layer network at 32,768 devices. A network that needs to "
+                        "go beyond its limit on switches with fewer ports does not "
+                        "simply grow. It has to be rebuilt with an extra layer on top, "
+                        "called a super-spine. The cables are laid again and everything "
+                        "is tested again. What the company is really buying here is "
+                        "room to grow without adding a layer."
+                    ),
+                    expert=(
+                        "On 51.2 Tb/s switches the two-tier ceiling is 32,768. Past it "
+                        "the fabric is rebuilt with a super-spine layer, re-cabled and "
+                        "re-validated. Headroom in tier count is the purchase."
+                    ),
+                )
             ),
         ],
         config=[
@@ -136,19 +228,59 @@ USE_CASES: list[UseCase] = [
         ),
         narrative=[
             (
-                "A cluster that grew past 32,768 endpoints on 51.2 Tb/s "
-                "switches is running three tiers: 1,280 switches at 65,536 "
-                "endpoints, five-hop worst-case paths, and three full sets "
-                "of links. Rebuilt on Z9964F-ON at the same 200 Gb/s per "
-                "endpoint, the same cluster needs 256 leaves and 128 "
-                "spines, 384 switches in two tiers."
+                L(
+                    standard=(
+                        "A cluster that grew past 32,768 endpoints on 51.2 Tb/s "
+                        "switches is running three tiers: 1,280 switches at 65,536 "
+                        "endpoints, five-hop worst-case paths, and three full sets "
+                        "of links. Rebuilt on Z9964F-ON at the same 200 Gb/s per "
+                        "endpoint, the same cluster needs 256 leaves and 128 "
+                        "spines, 384 switches in two tiers."
+                    ),
+                    novice=(
+                        "Picture a cluster built on the previous generation of "
+                        "switches, at 51.2 terabits per second, that has grown past "
+                        "32,768 devices. It now runs three layers of switches. At "
+                        "65,536 devices that is 1,280 switches. In the worst case data "
+                        "passes through five switches on its way, and there are three "
+                        "complete sets of links. Rebuilt on the Z9964F-ON, with the "
+                        "same 200 gigabits per second for each device, the same cluster "
+                        "needs 256 leaves, the switches devices plug into, and 128 "
+                        "spines, the switches that join the leaves. That is 384 "
+                        "switches in two layers."
+                    ),
+                    expert=(
+                        "Past 32,768 endpoints on 51.2 Tb/s switches means three tiers: "
+                        "1,280 switches at 65,536 endpoints, five-hop worst case, "
+                        "three link sets. On Z9964F-ON at the same 200 Gb/s: 256 leaves "
+                        "and 128 spines, 384 switches in two tiers."
+                    ),
+                )
             ),
             (
-                "The switch count falls by 70% and a whole set of links "
-                "disappears, but a migration is a project, not a playback "
-                "step: this is an illustrative sizing of the end state, and "
-                "the transition plan (plane by plane, draining traffic) is "
-                "the operator's to design."
+                L(
+                    standard=(
+                        "The switch count falls by 70% and a whole set of links "
+                        "disappears, but a migration is a project, not a playback "
+                        "step: this is an illustrative sizing of the end state, and "
+                        "the transition plan (plane by plane, draining traffic) is "
+                        "the operator's to design."
+                    ),
+                    novice=(
+                        "The number of switches drops by 70%, and one complete set of "
+                        "links goes away. But moving a running cluster from one network "
+                        "to another is a project. It is not a step you can simply play "
+                        "through here. What this shows is an illustration of the sizes "
+                        "at the end. The plan for getting there, one plane at a time "
+                        "and steering traffic away from each part before it is changed, "
+                        "is for the operator to design."
+                    ),
+                    expert=(
+                        "Switch count falls 70% and one link set disappears. This is an "
+                        "illustrative end-state sizing; the migration plan (plane by "
+                        "plane, draining traffic) is the operator's."
+                    ),
+                )
             ),
         ],
         config=[

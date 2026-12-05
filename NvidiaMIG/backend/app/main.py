@@ -90,3 +90,64 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# --- A reader's own partition, and the graded labs (docs/LAB_PATTERN.md) -----
+# ``GET /api/slice`` above is unchanged. ``POST /api/slice`` runs the same
+# allocation rules on the partition and demand in the body. app/labs.py is
+# pure; this is its HTTP edge, and the only place lab prose is resolved to a
+# reading level. Reference solutions are never served.
+from twinkit.labs import Lab, LabResult  # noqa: E402
+from twinkit.viz import Viz  # noqa: E402
+
+from .engine import (  # noqa: E402
+    scenario_anatomy,
+    scenario_summary,
+    simulate_scenario,
+)
+from .labs import LABS, LABS_BY_ID, grade_scenario  # noqa: E402
+from .models import Explain, RunResponse, Scenario  # noqa: E402
+from .presets import EXPLAINS  # noqa: E402
+from .viz import HERO_COUNTERS  # noqa: E402
+
+# The same hero counter as the default trace. No timeline note: which step
+# is longest depends on what the reader configured.
+RUN_VIZ = Viz(hero_counters=HERO_COUNTERS)
+
+
+def run_response(scenario: Scenario) -> RunResponse:
+    return RunResponse(
+        trace=simulate_scenario(scenario),
+        viz=RUN_VIZ,
+        intro_title=SLICE_INTRO_TITLE,
+        intro=SLICE_INTRO,
+        inputs=scenario,
+        summary=scenario_summary(scenario),
+        anatomy=scenario_anatomy(scenario),
+    )
+
+
+@app.post("/api/slice", response_model=RunResponse)
+def post_slice(scenario: Scenario, level: int = Level) -> RunResponse:
+    """The reader's partition through the engine's allocation rules."""
+    return leveled(run_response(scenario), level)
+
+
+@app.get("/api/explain", response_model=list[Explain])
+def get_explain(level: int = Level) -> list[Explain]:
+    """The equations the labs test."""
+    return leveled_all(EXPLAINS, level)
+
+
+@app.get("/api/labs", response_model=list[Lab])
+def get_labs(level: int = Level) -> list[Lab]:
+    """The graded labs: goal, criteria, hints and start scenario."""
+    return leveled_all(LABS, level)
+
+
+@app.post("/api/labs/{lab_id}/grade", response_model=LabResult)
+def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabResult:
+    """Run the reader's partition through the engine and grade the trace."""
+    if lab_id not in LABS_BY_ID:
+        raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
+    return leveled(grade_scenario(lab_id, scenario), level)

@@ -27,6 +27,8 @@ model, so ``SubsystemMap`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -369,6 +371,104 @@ def build_tour(anatomy: SubsystemMap) -> Tour:
             layer_reveal=_TRUST,
             trace_cursor=9,
             duration_ms=26_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The small management computer has finished "
+                        "starting up, and the server it lives in has "
+                        "still never been switched on. Nobody is logged "
+                        "in and nobody has asked it for anything. What do "
+                        "you think it does now?"
+                    ),
+                    standard=(
+                        "Bring-up is about to finish with the host still "
+                        "off and no administrator connected. What does "
+                        "the management plane do next?"
+                    ),
+                    expert=(
+                        "Bring-up done, host off, no session. What does "
+                        "the BMC do?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It goes to sleep to save power, and wakes up "
+                            "again when somebody opens its web page"
+                        ),
+                        standard=(
+                            "It idles in a low-power sleep until an "
+                            "administrator connects to the web console"
+                        ),
+                        expert=(
+                            "Sleeps until a session opens"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It keeps watching. It reads the sensors, "
+                            "keeps its logs and holds its network "
+                            "connections open for a command, for as long "
+                            "as the server is plugged in"
+                        ),
+                        standard=(
+                            "It keeps watching: it samples sensors, keeps "
+                            "the logs and holds its interfaces open for a "
+                            "command, for as long as the server is "
+                            "plugged in"
+                        ),
+                        expert=(
+                            "Steady-state watch: sensors, logs, "
+                            "interfaces open, while AC is present"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It switches the server on by itself, because "
+                            "there is nothing for it to look after until "
+                            "the server is running"
+                        ),
+                        standard=(
+                            "It powers the host on, because there is "
+                            "nothing to monitor until the main rails are "
+                            "up"
+                        ),
+                        expert=(
+                            "Powers the host on to have something to "
+                            "monitor"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Watching is what the management computer does "
+                        "for ever after. It reads every sensor over its "
+                        "side wiring into the server, keeps its logs, and "
+                        "holds the web page, Redfish and virtual media "
+                        "open in case an administrator sends a command. "
+                        "The server itself has never been switched on, "
+                        "and the management computer has used only a few "
+                        "watts the whole time. It never stops while the "
+                        "server is plugged in."
+                    ),
+                    standard=(
+                        "The management plane settles into what it does "
+                        "forever after: watching. It samples sensors over "
+                        "the sideband buses, keeps the logs and holds the "
+                        "web console, Redfish and virtual media open for "
+                        "a command. The host has never powered on, and it "
+                        "never stops while the server is plugged in."
+                    ),
+                    expert=(
+                        "Steady state is the out-of-band watch: sensors, "
+                        "logs, web console, Redfish and virtual media "
+                        "held open, host never powered, running while AC "
+                        "is present."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

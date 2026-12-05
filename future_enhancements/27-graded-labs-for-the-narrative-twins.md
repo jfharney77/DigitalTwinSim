@@ -2,7 +2,7 @@
 
 - **Category:** Teaching
 - **Effort:** large (several weeks)
-- **Status:** proposed
+- **Status:** built 2026-12-05 on the five named twins — NvidiaTriton, NvidiaRunAI, NvidiaMIG, NvidiaKyber800VDC and NvidiaGSync take inputs through a `POST` on the trace endpoint and carry three graded labs each (`#labs`, `twinkit/labs.py` unchanged; the default `GET` is byte-identical). The course has four lab stops, not five, because MIG and Run:ai share a module and a module carries one. Kyber's efficiency budget and G-SYNC's ranges are exercise rules and say so.
 
 ## Problem
 

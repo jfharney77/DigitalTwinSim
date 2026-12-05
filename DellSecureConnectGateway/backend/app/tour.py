@@ -31,6 +31,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -270,6 +272,91 @@ def build_tour(anatomy: GatewayMap) -> Tour:
             layer_reveal=_MECHANISM,
             trace_cursor=8,
             duration_ms=30_000,
+            # Asked when this beat's narration ends; the signature beat that
+            # follows is the answer (spec 29).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The customer has said yes, so a Dell engineer may now work on "
+                        "the server from a distance. A connection has to be made through "
+                        "the customer's firewall, the barrier between its network and the "
+                        "internet. Who do you think makes that connection?"
+                    ),
+                    standard=(
+                        "The session is approved. Something now has to connect the "
+                        "engineer to the device across the customer's firewall. Who opens "
+                        "that connection?"
+                    ),
+                    expert=(
+                        "Approved session: who initiates across the firewall?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Dell's server connects in to the gateway, through an opening the "
+                            "firewall makes for sessions that were approved"
+                        ),
+                        standard=(
+                            "Dell's relay connects in to the gateway, through a rule the "
+                            "firewall opens for approved sessions"
+                        ),
+                        expert=(
+                            "Relay connects inbound on a session rule"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "The gateway connects out to a relay server at Dell, and the "
+                            "engineer joins it there"
+                        ),
+                        standard=(
+                            "The gateway connects out to Dell's relay, and the engineer meets "
+                            "it there"
+                        ),
+                        expert=(
+                            "Gateway dials out to the GAS; engineer joins there"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "The engineer's computer connects straight to the server, using a "
+                            "password that works for one session"
+                        ),
+                        standard=(
+                            "The engineer's machine connects directly to the device with a "
+                            "one-time credential"
+                        ),
+                        expert=(
+                            "Engineer connects direct with a one-time credential"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The gateway makes the connection, going outward on port 443 to "
+                        "the relay server Dell named, and gives the session's ID. The "
+                        "engineer's computer connects to the same server with the same "
+                        "ID, and the server joins the two. Dell states that the gateway "
+                        "always starts the connection and that Dell's systems can never "
+                        "start one going in. The count of connections coming in from Dell "
+                        "stays at zero."
+                    ),
+                    standard=(
+                        "The gateway's remote access proxy opens a mutually authenticated "
+                        "WebSocket out to the assigned Global Access Server on port 443, "
+                        "quoting the session ID. The engineer connects to the same server "
+                        "with the same ID and the server joins them. Dell states the "
+                        "connection is always initiated by the gateway; inbound "
+                        "connections from Dell reads zero."
+                    ),
+                    expert=(
+                        "Gateway opens an mTLS WebSocket out to the assigned GAS on 443 "
+                        "with the session ID; the engineer joins there. Always "
+                        "gateway-initiated; inbound from Dell: zero."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

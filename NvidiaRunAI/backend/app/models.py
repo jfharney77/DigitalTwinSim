@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -302,6 +302,106 @@ class ScheduleResponse(CamelModel):
     # in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+# --- the lab inputs (future_enhancements/27) ---------------------------------
+
+#: The eight workloads of the day's demand, by id (``engine._DEMAND``).
+WORKLOAD_IDS = (
+    "v-serve", "n-notebooks", "r-sim", "v-train",
+    "v-sweep", "r-policy", "r-explore", "n-finetune",
+)
+
+# Phases of a reader's run. They name the time of day, not what the
+# scheduler did, because that depends on what the reader configured.
+RunPhase = Literal[
+    "open",      # the day opens: quotas declared, nothing submitted
+    "morning",   # the first workloads are submitted
+    "midday",    # more arrive than the quotas cover; the pool fills
+    "request",   # an afternoon request arrives to a full pool
+    "settled",   # one minute later: what the scheduler did about it
+    "evening",   # the first long training has finished
+    "close",     # the day's ledger
+]
+
+
+class Scenario(CamelModel):
+    """What a learner sets: the policy, the quotas, one checkpoint interval
+    and which of the day's workloads are submitted.
+
+    The defaults are the happy path's own day, so ``Scenario()`` is the day
+    ``GET /api/schedule`` plays. Robotics' quota is not an input: quotas
+    must add up to the pool, so it is whatever Vision and NLP leave.
+    """
+
+    policy: PolicyId = "reclaim"
+    vision_quota: int = Field(12, ge=0, le=32)
+    nlp_quota: int = Field(12, ge=0, le=32)
+    # Minutes between the Vision sweep's checkpoints.
+    sweep_checkpoint_minutes: int = Field(45, ge=15, le=120)
+    workloads: list[str] = Field(default_factory=lambda: list(WORKLOAD_IDS))
+
+    @model_validator(mode="after")
+    def _fits_the_pool(self) -> "Scenario":
+        if self.vision_quota + self.nlp_quota > 32:
+            raise ValueError("Vision's and NLP's quotas add up to more than the pool of 32")
+        unknown = [w for w in self.workloads if w not in WORKLOAD_IDS]
+        if unknown or len(set(self.workloads)) != len(self.workloads):
+            raise ValueError(f"workloads must be distinct ids from {WORKLOAD_IDS}")
+        return self
+
+
+class RunState(ScheduleState):
+    """One step of a learner's run. The same tables and ledgers as
+    ``ScheduleState``; under a static partition or with reclaim off the two
+    counters that exist to be 0 on the happy path can count, so they may."""
+
+    phase: RunPhase  # type: ignore[assignment]
+    gpus_idle_while_jobs_wait: int = Field(ge=0)
+    guarantees_violated: int = Field(ge=0)
+    # The policy this run follows; the other two ride as counterfactuals.
+    policy: PolicyId
+
+
+class RunSummary(CamelModel):
+    """The run's totals at the end of the day, read off the same tables."""
+
+    policy: PolicyId
+    vision_quota: int
+    nlp_quota: int
+    robotics_quota: int
+    workloads_submitted: int
+    useful_gpu_minutes: int
+    lost_gpu_minutes: int
+    idle_gpu_minutes: int
+    evictions: int
+    owner_wait_minutes: int
+    # The largest value either hero counter reached on any step.
+    peak_idle_while_jobs_wait: int
+    peak_guarantees_violated: int
+    # Minutes each project's workloads spent pending, summed.
+    vision_wait_minutes: int
+    nlp_wait_minutes: int
+    robotics_wait_minutes: int
+    elapsed_minutes: int
+
+
+class RunResponse(ScheduleResponse):
+    """``POST /api/schedule``: a learner's scenario run by the same
+    scheduler, in the same shape as the default trace."""
+
+    trace: list[RunState]  # type: ignore[assignment]
+    inputs: Scenario
+    summary: RunSummary
+
+
+class Explain(CamelModel):
+    """One equation the labs test, with the prose that explains it."""
+
+    id: str
+    title: str
+    equation: str
+    explanation: str
 
 
 class CatalogOption(CamelModel):

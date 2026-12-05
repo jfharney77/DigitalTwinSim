@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -201,6 +203,35 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
             region_ids=["control-plane", "asset-inventory", "policy-engine"],
             layer_reveal=_GOVERNED,
             trace_cursor=4,
+            question=TourQuestion(
+                prompt=L(
+                    novice="The backup rules have been written down as one policy, but nothing has acted on them yet. The copies will need a space of their own on the storage half of the product. Who do you think makes that space?",
+                    standard="The policy is written and not yet acted on. Its copies need a storage unit on the Data Domain half. Who creates it?",
+                    expert="Policy defined. Who creates its storage unit?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="A storage administrator makes it on a separate storage screen, and then types its address and login details into the backup software",
+                        standard="A storage administrator creates it in the storage console, then enters its address and credentials into the policy side",
+                        expert="A storage admin, in the storage console, then credentials are entered",
+                    )),
+                    TourChoice(text=L(
+                        novice="Nobody makes it yet. The space only appears later, when the first backup job runs and has data to put there",
+                        standard="Nobody yet: it is created when the first backup job runs and has data to write",
+                        expert="Deferred to the first backup job",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="Nobody has to. Saving the policy creates its storage unit by default, with the limits and the lock that the policy asked for",
+                        standard="Saving the policy creates its storage unit by default, with the retention lock the policy asked for",
+                        expert="Saving the policy creates its storage unit by default",
+                    )),
+                ],
+                explanation=L(
+                    novice="Saving the policy creates its storage unit by default, although an existing one can be chosen. The unit comes with its size limits, its cap on simultaneous jobs and the lock the policy asked for. Both halves of the product light up, and the only thing between them is the control plane. With two separate products this is the first gap everyone meets. An account for the backup software is made on the storage, and its address and login details are typed into the backup software by hand. Here the count of manual hand-offs is 0, and for the two-product way it is 2.",
+                    standard="Saving the policy creates its storage unit by default (an existing unit can be chosen), with quotas, stream limits and the retention lock the policy asked for. Both engines are lit and only the control plane is between them. On separately deployed products a DD Boost user is created on the Data Domain and its address and credentials are entered into Data Manager. manualHandoffs is 0; the counterfactual is at 2.",
+                    expert="Created by default on save (an existing unit can be chosen): quotas, stream limits, requested retention lock. Two-product seam: DD Boost user on the Data Domain, credentials into Data Manager. manualHandoffs 0, counterfactual 2.",
+                ),
+            ),
             duration_ms=22_000,
         ),
         TourStep(

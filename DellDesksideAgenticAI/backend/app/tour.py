@@ -29,6 +29,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -227,6 +229,113 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_RESIDENT,
             trace_cursor=4,
             duration_ms=26_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The agent has just been allowed to read the "
+                        "contracts. Next it will ask to send the text of "
+                        "those contracts over the internet to a language "
+                        "model run by another company. The rule list on "
+                        "this desk says nothing at all about that kind of "
+                        "request. What do you think happens?"
+                    ),
+                    standard=(
+                        "The agent's next tool call is a net.post of "
+                        "contract text to a hosted model API. The policy "
+                        "has no rule for it. What happens to the request?"
+                    ),
+                    expert=(
+                        "Next: net.post of contract text to a hosted API, "
+                        "no matching rule. Outcome?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The text is sent, because the rule list "
+                                "does not say it is forbidden, and "
+                                "anything not forbidden is allowed."
+                            ),
+                            standard=(
+                                "It runs: nothing in the policy forbids "
+                                "it, so the text is sent."
+                            ),
+                            expert=(
+                                "Allowed: no rule forbids it."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        correct=True,
+                        text=L(
+                            novice=(
+                                "The request is refused and nothing is "
+                                "sent. It is still counted as a request, "
+                                "and it is shown to the person in charge "
+                                "of the rules."
+                            ),
+                            standard=(
+                                "It is refused and not executed; the "
+                                "request is still counted and surfaced to "
+                                "the operator."
+                            ),
+                            expert=(
+                                "Denied, not executed, counted, surfaced."
+                            ),
+                        ),
+                    ),
+                    TourChoice(
+                        text=L(
+                            novice=(
+                                "The agent never asks in the first place, "
+                                "because it knows what its rules allow and "
+                                "stays inside them by itself."
+                            ),
+                            standard=(
+                                "The agent never makes the request, "
+                                "because it knows its own policy."
+                            ),
+                            expert=(
+                                "Never requested: the agent self-limits."
+                            ),
+                        ),
+                    ),
+                ],
+                explanation=L(
+                    novice=(
+                        "The rule list works from no: a request with no "
+                        "rule that matches it is refused, and a refused "
+                        "action is not carried out. The agent really did "
+                        "ask, so the count of requests goes to 2, but the "
+                        "contract text never leaves and the count of "
+                        "tokens sent to the cloud stays at zero. The "
+                        "software blocks outgoing connections that are not "
+                        "on the list and shows the request to the "
+                        "operator, who leaves it blocked here. The twin's "
+                        "tests run the same job with rules that allow "
+                        "everything, and then the 19,800 tokens do leave. "
+                        "So the zero comes from the rules."
+                    ),
+                    standard=(
+                        "The policy has no rule for the call, so the "
+                        "decision is deny, and a denied action is not "
+                        "executed. The request is genuine and is counted, "
+                        "requested 2, but tokens sent to cloud reads zero. "
+                        "The sandbox blocks outbound connections that are "
+                        "not listed and surfaces the request to the "
+                        "operator, who leaves it blocked. With an open "
+                        "policy the tests show the 19,800 tokens leaving: "
+                        "the zero is the policy's doing."
+                    ),
+                    expert=(
+                        "No rule, so deny; a denied action is not "
+                        "executed. Requested 2, tokens sent to cloud zero. "
+                        "Under an open policy the 19,800 tokens leave: the "
+                        "zero is the policy's."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

@@ -26,6 +26,8 @@ model:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -301,6 +303,101 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
         ),
         TourStep(
             id="profile-deployed-on-insert",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "The new sled is a different machine, with its own serial "
+                        "number and its own addresses set at the factory. Slot 3 has "
+                        "four addresses that the network and the storage know it by. "
+                        "Once the new sled has restarted and connected, how many of "
+                        "those four do you think will be different from what the "
+                        "failed sled showed?"
+                    ),
+                    standard=(
+                        "The replacement has a new service tag and its own factory "
+                        "addresses. When it comes out of its reboot and logs in to "
+                        "the fabrics, how many of slot 3's four identities will "
+                        "differ from the ones the failed sled presented?"
+                    ),
+                    expert=(
+                        "After the replacement's fabric login, how many of slot 3's "
+                        "four identities differ from step 0?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "All four. It is new hardware, so it shows its own factory "
+                            "addresses, and the profile only brings back settings"
+                        ),
+                        standard=(
+                            "All four: new hardware presents its own factory addresses, "
+                            "and the profile restores settings only"
+                        ),
+                        expert=(
+                            "Four; factory identities, profile is settings only"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Two. The Ethernet addresses come from the slot, but the "
+                            "storage addresses are fixed in the card and cannot be "
+                            "replaced"
+                        ),
+                        standard=(
+                            "Two: the Ethernet MACs follow the slot, but the Fibre "
+                            "Channel WWPNs are fixed in the card"
+                        ),
+                        expert=(
+                            "Two; MACs virtual, WWPNs burned in"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "None of them. Both Ethernet addresses and both storage "
+                            "addresses are the slot's, the same ones the failed sled "
+                            "showed"
+                        ),
+                        standard=(
+                            "None: both MACs and both WWPNs are slot 3's, exactly as the "
+                            "failed sled presented them"
+                        ),
+                        expert=(
+                            "Zero; slot 3's MACs and WWPNs unchanged"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The new sled restarts and connects to the chassis's "
+                        "networks. On Fabric A, the Ethernet network, its two ports "
+                        "show slot 3's virtual MAC addresses on the same switch ports "
+                        "as before. On Fabric C, the storage network, its two ports "
+                        "log in with slot 3's virtual WWPNs, and the storage array's "
+                        "list of permitted names matches as it was written. The "
+                        "serial number is new, but every address is the one the "
+                        "failed sled showed. The trace works this out by comparing "
+                        "each slot's addresses with step 0, and the count of changed "
+                        "identities reads zero. The tests show that a sled coming up "
+                        "without the profile would have scored four. The identity "
+                        "belonged to the slot."
+                    ),
+                    standard=(
+                        "On Fabric A its two ports present slot 3's virtual MACs on "
+                        "the same switch ports; on Fabric C its two ports log in with "
+                        "slot 3's virtual WWPNs and the array's access list matches "
+                        "as written. The service tag is new and every address is old. "
+                        "Identities changed is a comparison with step 0 and reads "
+                        "zero; the tests show a sled without the profile would have "
+                        "scored four."
+                    ),
+                    expert=(
+                        "Fabric A: slot 3's virtual MACs on the same ports. Fabric C: "
+                        "slot 3's virtual WWPNs, access list matches. Identities "
+                        "changed versus step 0 is zero; without the profile, four."
+                    ),
+                ),
+            ),
             title="The profile is deployed without being asked",
             script=L(
                 novice=(

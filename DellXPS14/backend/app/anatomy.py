@@ -24,21 +24,68 @@ from .leveling import L
 from .models import BoardRegion, LaptopAnatomy, SourceLink, Stat
 
 _PCORE_DESC = (
-    "One of the four Cougar Cove P-cores (performance cores), the big cores. "
-    "Each clocks up to 4.8 GHz on the Core Ultra X7 358H (Intel) and is the "
-    "fastest single thread in the machine, and the most expensive to keep "
-    "awake. They sit on the ring bus with the E-cores and the 18 MB L3. In "
-    "this twin they are awake in exactly two places, the boot and the "
-    "compile burst, and power-gated everywhere else."
+    L(
+        standard=(
+            "One of the four Cougar Cove P-cores (performance cores), the big cores. "
+            "Each clocks up to 4.8 GHz on the Core Ultra X7 358H (Intel) and is the "
+            "fastest single thread in the machine, and the most expensive to keep "
+            "awake. They sit on the ring bus with the E-cores and the 18 MB L3. In "
+            "this twin they are awake in exactly two places, the boot and the "
+            "compile burst, and power-gated everywhere else."
+        ),
+        novice=(
+            "This is one of the four P-cores, or performance cores. They "
+            "are the big cores, of a design Intel calls Cougar Cove. On the "
+            "Core Ultra X7 358H each one runs at up to 4.8 GHz, according "
+            "to Intel. A P-core runs a single task faster than anything "
+            "else in the laptop, and it also costs the most power to keep "
+            "awake. The P-cores are attached to the ring bus, a shared "
+            "connection, along with the efficient cores and the 18 "
+            "megabytes of shared fast memory called the L3 cache. In this "
+            "twin they are awake at exactly two points: when the laptop "
+            "starts up, and during the burst of work when software is being "
+            "built (the compile). Everywhere else their power is switched "
+            "off."
+        ),
+        expert=(
+            "One of four Cougar Cove P-cores: up to 4.8 GHz on the X7 358H "
+            "(Intel), the fastest single thread and the costliest to keep "
+            "awake, on the ring with the E-cores and the 18 MB L3. Awake "
+            "only in the boot and the compile burst; power-gated otherwise."
+        ),
+    )
 )
 
 _ECLUSTER_DESC = (
-    "A cluster of four Darkmont E-cores (efficient cores), up to 3.5 GHz on "
-    "the X7 358H (Intel). The 358H has two such clusters, eight E-cores in "
-    "all; the Core Ultra 7 355 and Ultra 5 325 have none. E-cores share the "
-    "ring and the L3 with the P-cores, so waking them wakes the ring too. "
-    "Thread Director sends work here when it outgrows the low-power island, "
-    "and to the P-cores when it outgrows these."
+    L(
+        standard=(
+            "A cluster of four Darkmont E-cores (efficient cores), up to 3.5 GHz on "
+            "the X7 358H (Intel). The 358H has two such clusters, eight E-cores in "
+            "all; the Core Ultra 7 355 and Ultra 5 325 have none. E-cores share the "
+            "ring and the L3 with the P-cores, so waking them wakes the ring too. "
+            "Thread Director sends work here when it outgrows the low-power island, "
+            "and to the P-cores when it outgrows these."
+        ),
+        novice=(
+            "This is a group of four E-cores, or efficient cores, of a "
+            "design Intel calls Darkmont. They are middle-sized cores and "
+            "run at up to 3.5 GHz on the X7 358H, according to Intel. That "
+            "chip has two such groups, so eight E-cores in all. The Core "
+            "Ultra 7 355 and Ultra 5 325 have none. The E-cores share the "
+            "ring bus and the L3 cache with the performance cores, so "
+            "waking them also wakes the ring. Thread Director, which helps "
+            "Windows place each task, sends work here when it becomes too "
+            "much for the low-power island. It sends work on to the "
+            "performance cores when it becomes too much for these."
+        ),
+        expert=(
+            "A cluster of four Darkmont E-cores, up to 3.5 GHz on the X7 "
+            "358H (Intel), which has two; the 355 and 325 have none. They "
+            "share the ring and L3 with the P-cores, so waking them wakes "
+            "the ring. Thread Director's step between the island and the "
+            "P-cores."
+        ),
+    )
 )
 
 
@@ -142,142 +189,387 @@ ANATOMY = LaptopAnatomy(
             id="ring-l3", kind="ring", label="Ring bus + 18 MB L3",
             tile="compute", x=4, y=15, w=51, h=4,
             description=(
-                "The ring bus and the shared L3 cache that the P-cores and "
-                "E-cores sit on: 18 MB on the X7 358H (Intel). It is drawn "
-                "spanning every big core and touching none of the island, "
-                "because the LP E-cores are not connected to it. That is "
-                "what lets the ring and the L3 be powered down while the "
-                "island carries light work: nothing the island needs lives "
-                "on them. In the trace this strip lights only when a P-core "
-                "or E-core is awake."
+                L(
+                    standard=(
+                        "The ring bus and the shared L3 cache that the P-cores and "
+                        "E-cores sit on: 18 MB on the X7 358H (Intel). It is drawn "
+                        "spanning every big core and touching none of the island, "
+                        "because the LP E-cores are not connected to it. That is "
+                        "what lets the ring and the L3 be powered down while the "
+                        "island carries light work: nothing the island needs lives "
+                        "on them. In the trace this strip lights only when a P-core "
+                        "or E-core is awake."
+                    ),
+                    novice=(
+                        "This is the ring bus together with the L3 cache. The ring bus "
+                        "is the connection that links the big performance cores and the "
+                        "efficient cores. The L3 cache is a store of fast working "
+                        "memory that those cores share, 18 megabytes on the X7 358H "
+                        "according to Intel. On the map it stretches across every one "
+                        "of the larger cores and touches none of the low-power island, "
+                        "because the island's cores are not connected to it. That is "
+                        "what allows the ring and the L3 to be switched off while the "
+                        "island handles light work. Nothing the island needs is kept on "
+                        "them. In the trace this strip lights up only when a "
+                        "performance core or an efficient core is awake."
+                    ),
+                    expert=(
+                        "The ring bus and shared L3 of the P- and E-cores: 18 MB on the "
+                        "X7 358H (Intel). It spans every big core and none of the "
+                        "island, since the LP E-cores are off it, so ring and L3 can "
+                        "power down under light work. Lit only when a P-core or E-core "
+                        "is awake."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="lp-island", kind="lpcore", label="Low-power island",
             tile="compute", x=4, y=23, w=14, h=9,
             description=(
-                "The low-power island: four Darkmont LP E-cores (up to "
-                "3.3 GHz on the 358H) sharing their own L2 cache, on the "
-                "compute tile but off the ring. They reach memory through "
-                "the memory-side cache beside them. Thread Director lands "
-                "new work here first and escalates to the E-cores and then "
-                "the P-cores only when the work outgrows the island. In this "
-                "twin the island carries the desktop, the video call, the "
-                "streaming playback and the overnight standby wake-ups, "
-                "which is to say most of the day."
+                L(
+                    standard=(
+                        "The low-power island: four Darkmont LP E-cores (up to "
+                        "3.3 GHz on the 358H) sharing their own L2 cache, on the "
+                        "compute tile but off the ring. They reach memory through "
+                        "the memory-side cache beside them. Thread Director lands "
+                        "new work here first and escalates to the E-cores and then "
+                        "the P-cores only when the work outgrows the island. In this "
+                        "twin the island carries the desktop, the video call, the "
+                        "streaming playback and the overnight standby wake-ups, "
+                        "which is to say most of the day."
+                    ),
+                    novice=(
+                        "This is the low-power island. It is a group of four small "
+                        "cores, of a design Intel calls Darkmont LP E-cores, which "
+                        "reach up to 3.3 GHz on the 358H chip. They share a store of "
+                        "fast working memory of their own, called an L2 cache. They are "
+                        "on the same piece of silicon as the other cores, the compute "
+                        "tile, but they are not attached to the ring that connects "
+                        "those cores. They reach the laptop's main memory through the "
+                        "memory-side cache next to them. Intel's Thread Director, which "
+                        "helps Windows decide where each task should run, puts new "
+                        "work here first. It moves the work up to the efficient cores, "
+                        "and then to the performance cores, only when the work is too "
+                        "much for the island. In this twin the island handles the "
+                        "desktop, the video call, the streaming film and the brief "
+                        "wake-ups during the night's sleep. That is most of the day."
+                    ),
+                    expert=(
+                        "The low-power island: four Darkmont LP E-cores (to 3.3 GHz on "
+                        "the 358H) with their own L2, on the compute tile but off the "
+                        "ring, reaching memory through the memory-side cache. Thread "
+                        "Director lands work here first and escalates to E-cores, then "
+                        "P-cores. Here it carries the desktop, the call, streaming and "
+                        "standby wake-ups: most of the day."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="msc", kind="cache", label="Memory-side cache", tile="compute",
             x=20, y=23, w=12, h=9,
             description=(
-                "An 8 MB memory-side cache on the compute tile, in front of "
-                "the memory controller. It caches traffic for everything "
-                "that reads memory (the island, the big cores, the NPU, the "
-                "GPU, the media and display engines), so a light workload "
-                "can often be served without waking the DRAM as often. It "
-                "is how the island gets a cache without the ring's L3."
+                L(
+                    standard=(
+                        "An 8 MB memory-side cache on the compute tile, in front of "
+                        "the memory controller. It caches traffic for everything "
+                        "that reads memory (the island, the big cores, the NPU, the "
+                        "GPU, the media and display engines), so a light workload "
+                        "can often be served without waking the DRAM as often. It "
+                        "is how the island gets a cache without the ring's L3."
+                    ),
+                    novice=(
+                        "This is the memory-side cache. A cache is a small store of "
+                        "fast memory that keeps recently used data close by. This one "
+                        "holds 8 megabytes and sits on the compute tile, just in front "
+                        "of the part that talks to the laptop's main memory. It serves "
+                        "everything that reads memory: the island, the larger cores, "
+                        "the AI unit (NPU), the graphics, and the engines for video and "
+                        "display. Because of it, light work can often be done without "
+                        "waking the main memory as often. It is also how the island "
+                        "gets a cache to use without the L3 cache on the ring."
+                    ),
+                    expert=(
+                        "An 8 MB memory-side cache ahead of the memory controller, "
+                        "serving every memory client (island, big cores, NPU, GPU, "
+                        "media and display engines), so light work wakes the DRAM less. "
+                        "It gives the island a cache without the ring's L3."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="npu", kind="npu", label="NPU 5", tile="compute",
             x=34, y=23, w=10, h=9,
             description=(
-                "The neural processing unit, NPU 5, rated at 50 TOPS INT8 "
-                "(Intel). It is a block built for the multiply-and-add "
-                "arithmetic of small neural networks. In the video-call "
-                "step it runs the camera effects (background blur, framing, "
-                "noise suppression), so that work never wakes a P-core or "
-                "the graphics tile."
+                L(
+                    standard=(
+                        "The neural processing unit, NPU 5, rated at 50 TOPS INT8 "
+                        "(Intel). It is a block built for the multiply-and-add "
+                        "arithmetic of small neural networks. In the video-call "
+                        "step it runs the camera effects (background blur, framing, "
+                        "noise suppression), so that work never wakes a P-core or "
+                        "the graphics tile."
+                    ),
+                    novice=(
+                        "This is the neural processing unit, called NPU 5. It is a part "
+                        "of the chip made for the multiplying and adding that small "
+                        "neural networks, the building blocks of AI features, are made "
+                        "of. Intel rates it at 50 TOPS, or 50 trillion operations per "
+                        "second, measured with a simple number format called INT8. In "
+                        "the video-call step it runs the camera effects: blurring the "
+                        "background, keeping the person in frame, and removing noise "
+                        "from the sound. Because the NPU does that work, it never wakes "
+                        "one of the big performance cores or the graphics tile."
+                    ),
+                    expert=(
+                        "NPU 5, 50 TOPS INT8 (Intel). In the video-call step it runs "
+                        "background blur, framing and noise suppression, so that work "
+                        "never wakes a P-core or the graphics tile."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="media", kind="media", label="Media · ISP",
             tile="compute", x=46, y=23, w=9, h=9,
             description=(
-                "The fixed-function engines: video decode and encode, the "
-                "display engine that scans frames out to the panel, and the "
-                "image signal processor that turns the webcam's raw sensor "
-                "data into a picture. Fixed-function hardware does one job "
-                "at a fraction of the energy a general-purpose core would "
-                "spend, which is why a film plays on the island without the "
-                "cores doing the decoding."
+                L(
+                    standard=(
+                        "The fixed-function engines: video decode and encode, the "
+                        "display engine that scans frames out to the panel, and the "
+                        "image signal processor that turns the webcam's raw sensor "
+                        "data into a picture. Fixed-function hardware does one job "
+                        "at a fraction of the energy a general-purpose core would "
+                        "spend, which is why a film plays on the island without the "
+                        "cores doing the decoding."
+                    ),
+                    novice=(
+                        "These are the fixed-function engines, parts of the chip that "
+                        "are each built to do one job only. One unpacks and packs video "
+                        "(decode and encode). One is the display engine, which sends "
+                        "each finished picture out to the screen. One is the image "
+                        "signal processor, which turns the raw signal from the webcam's "
+                        "sensor into a proper picture. Hardware built for one job does "
+                        "it with a small fraction of the energy that a general-purpose "
+                        "core would use. That is why a film can play while the laptop "
+                        "stays on the low-power island. The cores are not the ones "
+                        "unpacking the video."
+                    ),
+                    expert=(
+                        "Fixed-function engines: video decode and encode, the display "
+                        "engine, and the ISP. Each does its job at a fraction of a "
+                        "general-purpose core's energy, which is why a film plays on "
+                        "the island."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="gpu-tile", kind="gpu", label="Arc graphics", tile="gpu",
             x=63, y=4, w=14, h=13,
             description=(
-                "The graphics tile: Intel Arc B390 with 12 Xe3 cores on the "
-                "X7 358H, or Intel Graphics with 4 Xe3 cores on the Core "
-                "Ultra 7 355 and Ultra 5 325 (Intel). It is a separate tile "
-                "from the compute tile. The twin lights it only at boot; a "
-                "desktop, a call and a film do not need it, because the "
-                "display and media engines live on the compute tile."
+                L(
+                    standard=(
+                        "The graphics tile: Intel Arc B390 with 12 Xe3 cores on the "
+                        "X7 358H, or Intel Graphics with 4 Xe3 cores on the Core "
+                        "Ultra 7 355 and Ultra 5 325 (Intel). It is a separate tile "
+                        "from the compute tile. The twin lights it only at boot; a "
+                        "desktop, a call and a film do not need it, because the "
+                        "display and media engines live on the compute tile."
+                    ),
+                    novice=(
+                        "This is the graphics tile, the piece of silicon that draws "
+                        "demanding pictures such as games and 3D. On the X7 358H it is "
+                        "the Intel Arc B390, with 12 graphics cores of the Xe3 type. On "
+                        "the Core Ultra 7 355 and the Ultra 5 325 it is Intel "
+                        "Graphics, with 4 Xe3 cores. The figures are Intel's. It is a "
+                        "separate piece of silicon from the compute tile, where the "
+                        "processor cores are. The twin lights it only during start-up. "
+                        "Showing a desktop, running a video call and playing a film do "
+                        "not need it, because the display and video engines are on the "
+                        "compute tile."
+                    ),
+                    expert=(
+                        "The graphics tile: Arc B390 with 12 Xe3 cores on the X7 358H, "
+                        "Intel Graphics with 4 on the 355 and 325 (Intel). Separate "
+                        "from the compute tile and lit only at boot; desktop, call and "
+                        "film use the display and media engines on the compute tile."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="pct", kind="io", label="Platform I/O",
             tile="platform", x=63, y=23, w=14, h=9,
             description=(
-                "The platform controller tile: the I/O. Wi-Fi 7, Bluetooth, "
-                "Thunderbolt 4 (the XPS 14 has three Thunderbolt 4 USB-C "
-                "ports, per Dell), PCIe to the SSD. It stays partly awake "
-                "through Modern Standby, because a laptop that keeps its "
-                "Wi-Fi association overnight can fetch mail and updates "
-                "while the lid is shut."
+                L(
+                    standard=(
+                        "The platform controller tile: the I/O. Wi-Fi 7, Bluetooth, "
+                        "Thunderbolt 4 (the XPS 14 has three Thunderbolt 4 USB-C "
+                        "ports, per Dell), PCIe to the SSD. It stays partly awake "
+                        "through Modern Standby, because a laptop that keeps its "
+                        "Wi-Fi association overnight can fetch mail and updates "
+                        "while the lid is shut."
+                    ),
+                    novice=(
+                        "This is the platform controller tile. It handles the laptop's "
+                        "connections to everything outside the processor: Wi-Fi 7, "
+                        "Bluetooth, Thunderbolt 4 (Dell says the XPS 14 has three "
+                        "Thunderbolt 4 sockets of the USB-C shape), and PCIe, the link "
+                        "to the solid-state drive. It stays partly awake during Modern "
+                        "Standby, the connected kind of sleep in Windows. A laptop that "
+                        "stays joined to the Wi-Fi network overnight can fetch mail "
+                        "and updates while its lid is shut."
+                    ),
+                    expert=(
+                        "The platform controller tile: Wi-Fi 7, Bluetooth, Thunderbolt "
+                        "4 (three USB-C ports, per Dell), PCIe to the SSD. Partly awake "
+                        "through Modern Standby to keep the Wi-Fi association."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="lpddr5x", kind="memory", label="LPDDR5X", x=81, y=4, w=17, h=28,
             description=(
-                "Soldered LPDDR5X memory on the board beside the package: "
-                "16 GB at 7467 MT/s in the base configuration, 32 or 64 GB "
-                "at up to 9600 MT/s above it (Dell, via Windows Central). "
-                "Unlike Lunar Lake, Panther Lake does not put the memory on "
-                "the package, so it is drawn outside the tiles. LPDDR is "
-                "the low-power memory family: it can drop into self-refresh "
-                "between accesses, which matters a great deal during idle "
-                "and standby."
+                L(
+                    standard=(
+                        "Soldered LPDDR5X memory on the board beside the package: "
+                        "16 GB at 7467 MT/s in the base configuration, 32 or 64 GB "
+                        "at up to 9600 MT/s above it (Dell, via Windows Central). "
+                        "Unlike Lunar Lake, Panther Lake does not put the memory on "
+                        "the package, so it is drawn outside the tiles. LPDDR is "
+                        "the low-power memory family: it can drop into self-refresh "
+                        "between accesses, which matters a great deal during idle "
+                        "and standby."
+                    ),
+                    novice=(
+                        "This is the laptop's main memory. It is a low-power kind "
+                        "called LPDDR5X, and it is soldered onto the main board next to "
+                        "the processor, so it cannot be replaced. The basic "
+                        "configuration has 16 gigabytes running at 7467 MT/s, a measure "
+                        "of memory speed. Above that there are 32 or 64 gigabytes at "
+                        "up to 9600 MT/s. The figures are Dell's, as reported by "
+                        "Windows Central. Intel's earlier chip, Lunar Lake, had its "
+                        "memory inside the processor's own package. Panther Lake, the "
+                        "chip here, does not, so the memory is drawn outside the tiles. "
+                        "This kind of memory can drop into a resting state, called "
+                        "self-refresh, between uses. That matters a great deal when the "
+                        "laptop is idle or asleep."
+                    ),
+                    expert=(
+                        "Soldered LPDDR5X beside the package: 16 GB at 7467 MT/s base, "
+                        "32 or 64 GB at up to 9600 MT/s (Dell, via Windows Central). "
+                        "Unlike Lunar Lake, Panther Lake has no on-package memory, so "
+                        "it is drawn outside the tiles. Self-refresh between accesses "
+                        "matters in idle and standby."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="battery", kind="battery", label="Battery · 70 Wh", x=2, y=38,
             w=58, h=24,
             description=(
-                "The 70 Wh, 3-cell lithium-ion pack (Dell's spec page; some "
-                "reviews print 69 Wh). A watt-hour is one watt for one hour, "
-                "so runtime is simple division: 70 Wh at 3.5 W lasts 20 "
-                "hours, and at 50 W it lasts 1.4 hours. The pack is the "
-                "largest thing in the drawing because it is the fixed "
-                "budget the whole day is spent against; the cores decide "
-                "how fast it is spent."
+                L(
+                    standard=(
+                        "The 70 Wh, 3-cell lithium-ion pack (Dell's spec page; some "
+                        "reviews print 69 Wh). A watt-hour is one watt for one hour, "
+                        "so runtime is simple division: 70 Wh at 3.5 W lasts 20 "
+                        "hours, and at 50 W it lasts 1.4 hours. The pack is the "
+                        "largest thing in the drawing because it is the fixed "
+                        "budget the whole day is spent against; the cores decide "
+                        "how fast it is spent."
+                    ),
+                    novice=(
+                        "This is the battery. It is a lithium-ion pack made of 3 cells, "
+                        "and it holds 70 watt-hours according to Dell's specification "
+                        "page (some reviews print 69). A watt-hour is one watt used for "
+                        "one hour. So working out how long it lasts is simple "
+                        "division. 70 watt-hours used at 3.5 watts lasts 20 hours. Used "
+                        "at 50 watts, it lasts 1.4 hours. The battery is the biggest "
+                        "thing in the drawing because it is the fixed amount the whole "
+                        "day has to be paid for out of. The cores decide how quickly it "
+                        "is spent."
+                    ),
+                    expert=(
+                        "The 70 Wh, 3-cell pack (Dell; some reviews print 69 Wh). 70 Wh "
+                        "is 20 hours at 3.5 W and 1.4 hours at 50 W. It is the fixed "
+                        "budget; the cores set the spend rate."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="panel", kind="display", label="Panel · LCD or tandem OLED",
             x=63, y=37, w=35, h=8,
             description=(
-                "The screen, drawn as a strip because it lives in the lid: "
-                "a 14-inch FHD+ (1920 x 1200) LCD at up to 500 nits with a "
-                "1 to 120 Hz variable refresh rate, or a 2.8K tandem OLED "
-                "(Dell). Tandem OLED stacks two emitting layers so each "
-                "works less hard for the same brightness. At light loads "
-                "the panel, not the processor, is often the largest single "
-                "consumer, which is why the twin's platform watts outweigh "
-                "the package watts in every light phase."
+                L(
+                    standard=(
+                        "The screen, drawn as a strip because it lives in the lid: "
+                        "a 14-inch FHD+ (1920 x 1200) LCD at up to 500 nits with a "
+                        "1 to 120 Hz variable refresh rate, or a 2.8K tandem OLED "
+                        "(Dell). Tandem OLED stacks two emitting layers so each "
+                        "works less hard for the same brightness. At light loads "
+                        "the panel, not the processor, is often the largest single "
+                        "consumer, which is why the twin's platform watts outweigh "
+                        "the package watts in every light phase."
+                    ),
+                    novice=(
+                        "This is the screen. It is drawn as a strip because it is "
+                        "really in the lid. There are two choices, according to Dell. "
+                        "One is a 14-inch LCD with 1920 by 1200 dots (called FHD+), up "
+                        "to 500 nits of brightness, that can redraw anywhere from once "
+                        "to 120 times a second depending on what is happening on "
+                        "screen. The other is a tandem OLED with more dots (2.8K). A "
+                        "tandem OLED has two light-making layers stacked together, so "
+                        "each one works less hard for the same brightness. During light "
+                        "work the screen is often the single biggest user of power, "
+                        "ahead of the processor. That is why, in every light stretch of "
+                        "this twin, the power for the screen and the rest of the "
+                        "laptop is larger than the power for the processor chip."
+                    ),
+                    expert=(
+                        "The panel: a 14-inch FHD+ (1920 x 1200) LCD to 500 nits with 1 "
+                        "to 120 Hz variable refresh, or a 2.8K tandem OLED (Dell). At "
+                        "light load the panel is often the largest consumer, so "
+                        "platform watts outweigh package watts in every light phase."
+                    ),
+                )
             ),
         ),
         BoardRegion(
             id="ec", kind="power", label="EC + regulators", x=63, y=48, w=16,
             h=14,
             description=(
-                "The embedded controller (a small always-on microcontroller "
-                "that watches the lid, the keyboard, the battery and the "
-                "fans) and the voltage regulators that feed each power "
-                "domain of the SoC. Separate rails are what make power "
-                "gating possible: a cluster whose rail is off draws nothing "
-                "at all, not merely less."
+                L(
+                    standard=(
+                        "The embedded controller (a small always-on microcontroller "
+                        "that watches the lid, the keyboard, the battery and the "
+                        "fans) and the voltage regulators that feed each power "
+                        "domain of the SoC. Separate rails are what make power "
+                        "gating possible: a cluster whose rail is off draws nothing "
+                        "at all, not merely less."
+                    ),
+                    novice=(
+                        "This is the embedded controller, together with the voltage "
+                        "regulators. The embedded controller is a small chip that is "
+                        "always on. It watches the lid, the keyboard, the battery and "
+                        "the fans. The voltage regulators supply electricity to each "
+                        "separate section of the processor chip, and each section has "
+                        "its own supply line, called a rail. Separate rails are what "
+                        "make it possible to switch a section off completely, which is "
+                        "called power gating. A group of cores whose rail is off uses "
+                        "no power at all. It does not merely use less."
+                    ),
+                    expert=(
+                        "The EC and the voltage regulators feeding each SoC power "
+                        "domain. Separate rails enable power gating: a cluster whose "
+                        "rail is off draws nothing."
+                    ),
+                )
             ),
         ),
         BoardRegion(

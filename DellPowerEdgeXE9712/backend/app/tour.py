@@ -27,6 +27,8 @@ model, so ``RackAnatomy`` is unchanged:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourPhoto,
@@ -265,6 +267,89 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
         ),
         TourStep(
             id="fabric-training",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "More than a thousand links between the GPUs are being tuned, "
+                        "all at the same time, and they finish at different moments. "
+                        "A counter shows how many of the 72 GPUs have joined the "
+                        "shared group, called the domain. How do you think that "
+                        "counter will move?"
+                    ),
+                    standard=(
+                        "The 1,296 links train in parallel and finish at different "
+                        "times. How will the GPUs-in-domain counter move from 0 to "
+                        "72?"
+                    ),
+                    expert=(
+                        "Links train in parallel. Shape of gpusInDomain from 0 to 72?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "It climbs steadily, one GPU at a time, as each GPU's own "
+                            "links finish being tuned"
+                        ),
+                        standard=(
+                            "It climbs GPU by GPU, as each GPU's 18 links finish training"
+                        ),
+                        expert=(
+                            "Per GPU, as its 18 links train"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "It climbs four at a time, as each tray of four GPUs comes "
+                            "ready and joins the group"
+                        ),
+                        standard=(
+                            "It climbs tray by tray, four GPUs at a time, as each tray's "
+                            "links come up"
+                        ),
+                        expert=(
+                            "Per tray, four at a time"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It stays at 0 until the very last link is ready, and then "
+                            "jumps to 72 in a single step"
+                        ),
+                        standard=(
+                            "It stays at 0 until the last link trains, then goes to 72 in "
+                            "one step"
+                        ),
+                        expert=(
+                            "0 until all trained, then 72 atomically"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Once every link is tuned, the fabric manager joins all of "
+                        "them into a single domain in which every GPU can reach every "
+                        "other. The counter of GPUs in the domain goes from 0 to 72 "
+                        "in one step. Engineers call that atomic: it happens all at "
+                        "once or not at all, and a half-built domain never exists. "
+                        "From that moment all 72 GPUs can read and write one "
+                        "another's memory. Software still sees 72 GPUs on 18 hosts, "
+                        "and NVIDIA markets the domain as one enormous GPU."
+                    ),
+                    standard=(
+                        "The fabric manager stitches every trained link into a single "
+                        "all-to-all NVLink domain. The GPUs-in-domain counter goes "
+                        "from 0 to 72 in one step: the fuse is atomic, and no partial "
+                        "domain ever exists. Software still sees 72 GPUs on 18 "
+                        "hosts; NVIDIA markets the domain as one enormous GPU."
+                    ),
+                    expert=(
+                        "The fabric manager fuses all trained links into one "
+                        "all-to-all domain: 0 to 72 in one step, atomic, no partial "
+                        "domain."
+                    ),
+                ),
+            ),
             title="Five thousand cables, every link trained",
             script=L(
                 novice=(

@@ -24,6 +24,8 @@ Layers (region id -> layer) ride with the tour rather than on the anatomy:
 from __future__ import annotations
 
 from twinkit.tour import (
+    TourChoice,
+    TourQuestion,
     CameraTarget,
     Tour,
     TourResponse,
@@ -208,6 +210,87 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
             layer_reveal=_SUPERCHIP,
             trace_cursor=3,
             duration_ms=28_000,
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "A model of about 480 GB is about to be loaded, and on this "
+                        "machine no part of it has to be copied from one memory to "
+                        "the other. Does that mean loading it will be quick? What "
+                        "do you expect?"
+                    ),
+                    standard=(
+                        "A ~480 GB model is about to be mapped with no "
+                        "host-to-device copy. Does that make the load a short "
+                        "stage?"
+                    ),
+                    expert=(
+                        "~480 GB map, zero explicit copies. Short stage?"
+                    ),
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice=(
+                            "Yes. With nothing to copy between the two memories, "
+                            "the model is ready almost at once"
+                        ),
+                        standard=(
+                            "Yes: with no copy to make, the load is nearly instant"
+                        ),
+                        expert=(
+                            "Yes, near instant"
+                        ),
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "No. The model still has to be read from NVMe once, off "
+                            "the drives, and that makes this the longest stage"
+                        ),
+                        standard=(
+                            "No: the model is still read from NVMe once, and that "
+                            "makes it the longest stage"
+                        ),
+                        expert=(
+                            "No; read from NVMe once, longest stage"
+                        ),
+                    )),
+                    TourChoice(text=L(
+                        novice=(
+                            "Partly. Only the share that goes into the fast memory "
+                            "is read now, and the rest stays on the drives until it "
+                            "is used"
+                        ),
+                        standard=(
+                            "Partly: only the HBM share is read now, and the rest "
+                            "stays on disk until used"
+                        ),
+                        expert=(
+                            "Partly; LPDDR5X share read lazily"
+                        ),
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The whole model is read from NVMe once, off the drives, "
+                        "and laid out across the one shared memory: 220 GB in the "
+                        "fast pool and 260 GB in the large one. No copy from one "
+                        "memory to the other happens, now or later. But reading it "
+                        "off the drives still takes time, and this is the longest "
+                        "stage. The shared memory removes the copy that would "
+                        "follow the read. It never removes the read."
+                    ),
+                    standard=(
+                        "The model is read from NVMe once and mapped into one "
+                        "address space: 220 GB in HBM3e, 260 GB in LPDDR5X, with no "
+                        "explicit host-to-device copy now or later. It is still the "
+                        "longest stage: coherence removes the copy after the read, "
+                        "never the read."
+                    ),
+                    expert=(
+                        "All of it is read from NVMe once and mapped 220/260 GB. "
+                        "Longest stage: coherence removes the copy, never the read."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id=SIGNATURE_STEP_ID,

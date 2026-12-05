@@ -229,3 +229,50 @@ def test_region_photos_are_the_tours_photos():
         photo = by_url[r.photo.url]
         assert (r.photo.caption, r.photo.credit) == (photo.caption, photo.credit), r.id
         assert r.id in PHOTO_REGIONS[photo.id], r.id
+
+
+def _asking():
+    asking = [s for s in TOUR.steps if s.question is not None]
+    assert len(asking) == 1, [s.id for s in asking]
+    return asking[0]
+
+
+def test_the_question_sits_on_the_beat_before_the_signature_step():
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index(_asking().id) == ids.index(SIGNATURE_STEP_ID) - 1
+
+
+def test_the_question_is_authored_at_one_three_and_five():
+    reg = registry()
+    q = _asking().question
+    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+        variants = reg.get(text)
+        assert variants is not None, f"not wrapped in L(): {text!r}"
+        assert {1, 3, 5} <= set(variants), (text, sorted(variants))
+        assert len(variants[1]) > len(variants[5]), text
+
+
+def test_the_endpoint_serves_the_question_at_every_level():
+    client = TestClient(api)
+    step_id = _asking().id
+    seen = {}
+    for level in LEVELS:
+        steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
+        asking = [s for s in steps if s["question"] is not None]
+        assert [s["id"] for s in asking] == [step_id]
+        q = asking[0]["question"]
+        assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
+        seen[level] = q
+    assert seen[3]["prompt"] == _asking().question.prompt
+    assert seen[1] != seen[3] != seen[5]
+
+
+def test_the_correct_choice_is_the_ledger_total_the_trace_reaches():
+    q = _asking().question
+    right = next(c for c in q.choices if c.correct)
+    assert "48,000" in right.text
+    state = simulate()[STEPS[SIGNATURE_STEP_ID].trace_cursor]
+    assert "48,000 µs against a 50,000 µs period" in state.description
+    assert "The offloaded ledger stands at 54,000 µs" in state.description
+    assert 48_000 < PERIOD_US == 50_000
+    assert "48,000" in q.explanation and "54,000" in q.explanation

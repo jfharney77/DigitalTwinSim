@@ -757,6 +757,111 @@ def _(kit):
     tour_call(kit, photo_regions=None)
 
 
+# Questions inside a tour (spec 29). The fixture question is built here, on a
+# step of the real tour, so these cases do not depend on what the twin asks.
+
+from twinkit.tour import TourChoice, TourQuestion  # noqa: E402
+
+QUESTION = TourQuestion(
+    prompt="Where is the second copy kept?",
+    choices=[
+        TourChoice(text="On the other node"),
+        TourChoice(text="On a mirrored pair in the shared bay", correct=True),
+        TourChoice(text="Nowhere until later"),
+    ],
+    explanation="Both copies sit on drives outside either node.",
+)
+NO_QUESTIONS = [s.model_copy(update={"question": None}) for s in PS_STEPS]
+
+
+def asked(index: int = MID, **update: Any) -> list[Any]:
+    """The real tour with exactly one question, on step ``index``."""
+    return edit(NO_QUESTIONS, index, question=QUESTION.model_copy(update=update))
+
+
+def choices(*flags: bool) -> list[Any]:
+    return [TourChoice(text=f"Choice {i}", correct=flag) for i, flag in enumerate(flags)]
+
+
+@passes("assert_tour_invariants", "a tour with no question at all")
+def _(kit):
+    tour_call(kit, tour_response(NO_QUESTIONS))
+
+
+@passes("assert_tour_invariants", "a question with one correct choice on a middle step")
+def _(kit):
+    tour_call(kit, tour_response(asked()))
+
+
+@passes("assert_tour_invariants", "a question may sit on the first step")
+def _(kit):
+    tour_call(kit, tour_response(asked(0)))
+
+
+@breaks("assert_tour_invariants", "the last step carries no question", "the last step carries a question")
+def _(kit):
+    tour_call(kit, tour_response(asked(len(PS_STEPS) - 1)))
+
+
+@breaks("assert_tour_invariants", "a question has a prompt", "question has an empty prompt")
+def _(kit):
+    tour_call(kit, tour_response(asked(prompt="  ")))
+
+
+@breaks("assert_tour_invariants", "a question has an explanation", "question has an empty explanation")
+def _(kit):
+    tour_call(kit, tour_response(asked(explanation="")))
+
+
+@breaks("assert_tour_invariants", "a question has at least two choices", "it needs two to four")
+def _(kit):
+    tour_call(kit, tour_response(asked(choices=choices(True))))
+
+
+@breaks("assert_tour_invariants", "a question has at most four choices", "it needs two to four")
+def _(kit):
+    tour_call(kit, tour_response(asked(choices=choices(True, False, False, False, False))))
+
+
+@breaks("assert_tour_invariants", "no choice is empty", "question has an empty choice")
+def _(kit):
+    blank = [*choices(True, False), TourChoice(text=" ")]
+    tour_call(kit, tour_response(asked(choices=blank)))
+
+
+@breaks("assert_tour_invariants", "no choice is offered twice", "question repeats a choice")
+def _(kit):
+    twice = [*choices(True, False), TourChoice(text="Choice 1")]
+    tour_call(kit, tour_response(asked(choices=twice)))
+
+
+@breaks("assert_tour_invariants", "a question has a correct choice", "question has 0 correct choices")
+def _(kit):
+    tour_call(kit, tour_response(asked(choices=choices(False, False, False))))
+
+
+@breaks("assert_tour_invariants", "a question has only one correct choice", "question has 2 correct choices")
+def _(kit):
+    tour_call(kit, tour_response(asked(choices=choices(True, False, True))))
+
+
+@breaks("assert_tour_invariants", "a question carries no thinking time", "thinking time is never part")
+def _(kit):
+    class TimedQuestion(TourQuestion):
+        think_ms: int = 30_000
+
+    timed = TimedQuestion(**{k: getattr(QUESTION, k) for k in ("prompt", "choices", "explanation")})
+    tour_call(kit, tour_response(edit(NO_QUESTIONS, MID, question=timed)))
+
+
+@passes("assert_tour_invariants", "a question leaves the tour's length alone")
+def _(kit):
+    # Six minutes exactly is the upper bound: a question on top of it still passes.
+    scale = kit.TOUR_MAX_MS / sum(s.duration_ms for s in NO_QUESTIONS)
+    steps = [s.model_copy(update={"duration_ms": int(s.duration_ms * scale)}) for s in asked()]
+    tour_call(kit, tour_response(steps))
+
+
 @passes("assert_tour_invariants", "a tour that shows no photo needs no photo_regions")
 def _(kit):
     steps = [s.model_copy(update={"photo_id": None}) for s in PS_STEPS]

@@ -26,6 +26,8 @@ from __future__ import annotations
 from twinkit.tour import (
     CameraTarget,
     Tour,
+    TourChoice,
+    TourQuestion,
     TourResponse,
     TourSource,
     TourStep,
@@ -194,6 +196,35 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
             region_ids=["pc-b", "video-b", "usb-b", "dp-1", "usbc-up-1"],
             layer_reveal=_DESK,
             trace_cursor=4,
+            question=TourQuestion(
+                prompt=L(
+                    novice="Two more computers are about to be plugged in, making four, and the screen will be divided between them, two across and two down. What do you think each computer gets to draw on?",
+                    standard="Laptop C and mini PC D are about to connect, and the panel will be cut two by two. What does each of the four computers get?",
+                    expert="Four sources, panel cut two by two. What does each get?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="A full 4K picture each. The monitor has so many dots that a quarter of it is still a 4K screen",
+                        standard="A 4K desktop each: a quarter of a 6K panel is still a 4K screen",
+                        expert="4K each; a quarter of 6K is still 4K",
+                    )),
+                    TourChoice(text=L(
+                        novice="The whole screen's worth of dots each. Every computer draws the full picture and the monitor shrinks it to fit a quarter",
+                        standard="The full 6144 x 2560 each, scaled down by the monitor into its quarter",
+                        expert="Full 6144 x 2560 each, downscaled",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="A quarter of the screen's dots each, 3072 across by 1280 down, which is like a 26-inch monitor and less than a 4K one",
+                        standard="A quarter of the panel each: 3072 x 1280, about a 26-inch screen and not a 4K one",
+                        expert="3072 x 1280 each, a quarter of the panel",
+                    )),
+                ],
+                explanation=L(
+                    novice="Each computer is told that its screen is now 3072 by 1280 dots, and it draws exactly that. Four of those rectangles hold 3,932,160 dots each, which adds up to 15,728,640, exactly the whole screen. Sharing the screen does not create any dots. So each computer has something like a 26-inch monitor, and not a 4K one.",
+                    standard="Each region is 3072 x 1280, and 4 x 3,932,160 = 15,728,640, the panel exactly. Sharing creates no pixels, so each computer has about a 26-inch screen and not a 4K one. Every computer is told it now drives 3072 x 1280, so nothing is scaled.",
+                    expert="4 x 3,932,160 = 15,728,640, the panel exactly. Sharing creates no pixels: about 26 inches each, not 4K, drawn natively.",
+                ),
+            ),
             duration_ms=30_000,
         ),
         TourStep(

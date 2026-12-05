@@ -23,6 +23,8 @@ PCIe slot sits in that band or on any GPU's path to its port.
 
 from __future__ import annotations
 
+from twinkit.glossary import term
+
 from .leveling import L
 from .models import BoardLink, NodeAnatomy, NodeRegion, Photo, SourceLink, Stat
 
@@ -51,45 +53,150 @@ _ROW_PITCH = 4.3
 _ROW_H = 3.9
 
 _GPU_DESC = (
-    "One of the eight NVIDIA Blackwell Ultra GPUs on the HGX B300 baseboard. "
-    "Each is an SXM module (NVIDIA's socketed form factor for HGX boards, "
-    "not a PCIe card). Dell lists each at 270 GB of HBM3E (high-bandwidth "
-    "memory stacked beside the GPU die) and 1,100 W, and this chassis cools "
-    "all eight with air alone. Inside the tray the GPU reaches its seven "
-    "siblings through the NVLink switches; to reach GPUs in other servers "
-    "it uses the ConnectX-8 SuperNIC that sits on the same board, a few "
-    "centimetres away, and never a card in a host slot."
+    L(
+        standard=(
+            "One of the eight NVIDIA Blackwell Ultra GPUs on the HGX B300 baseboard. "
+            "Each is an SXM module (NVIDIA's socketed form factor for HGX boards, "
+            "not a PCIe card). Dell lists each at 270 GB of HBM3E (high-bandwidth "
+            "memory stacked beside the GPU die) and 1,100 W, and this chassis cools "
+            "all eight with air alone. Inside the tray the GPU reaches its seven "
+            "siblings through the NVLink switches; to reach GPUs in other servers "
+            "it uses the ConnectX-8 SuperNIC that sits on the same board, a few "
+            "centimetres away, and never a card in a host slot."
+        ),
+        novice=(
+            "One of the eight graphics processors (GPUs) on the HGX "
+            "B300 board. They are NVIDIA's Blackwell Ultra model, and "
+            "they are the chips that do the AI work. Each is a module "
+            "that plugs into a socket on the board, in a shape NVIDIA "
+            "calls SXM. It is not a card that goes in a slot. Dell "
+            "lists each one at 270 GB of HBM3E, a very fast kind of "
+            "memory stacked right beside the chip, and at 1,100 "
+            "watts. This server cools all eight using nothing but "
+            "air. A GPU talks to the other seven in the tray through "
+            "the NVLink switch chips. To talk to GPUs in other "
+            "servers it uses its own network adapter, the ConnectX-8 "
+            "SuperNIC, which sits on the same board a few centimetres "
+            "away. It never uses a card in one of the host's slots "
+            "for that."
+        ),
+        expert=(
+            "One of eight Blackwell Ultra SXM modules on the HGX B300 "
+            "baseboard: 270 GB HBM3E and 1,100 W each (Dell), "
+            "air-cooled. NVLink to its seven siblings; off-server "
+            "through the on-board ConnectX-8, never a host slot."
+        ),
+    )
 )
 
 _NIC_DESC = (
-    "One of the eight NVIDIA ConnectX-8 SuperNICs, and the reason for this "
-    "twin. A SuperNIC is a network adapter built for GPU-to-GPU traffic: it "
-    "does RDMA (remote direct memory access, moving data between machines "
-    "without the host CPU touching it). On the previous generation this "
-    "part was a card in a PCIe slot. On HGX B300, NVIDIA's reference "
-    "architecture says the ConnectX-8 is integrated onto the baseboard at "
-    "one per GPU, each up to 800 Gb/s. It arrives, powers on and is "
-    "serviced with the GPU tray."
+    L(
+        standard=(
+            "One of the eight NVIDIA ConnectX-8 SuperNICs, and the "
+            "reason for this twin. A SuperNIC is "
+            + term("SuperNIC", "a network adapter built for GPU-to-GPU traffic")
+            + ": it does RDMA (remote direct memory access, moving data "
+            "between machines without the host CPU touching it). On "
+            "the previous generation this part was a card in a PCIe "
+            "slot. On HGX B300, NVIDIA's reference architecture says "
+            "the ConnectX-8 is integrated onto the baseboard at one "
+            "per GPU, each up to 800 Gb/s. It arrives, powers on and "
+            "is serviced with the GPU tray."
+        ),
+        novice=(
+            "One of the eight ConnectX-8 SuperNICs, and the reason "
+            "this twin exists. A SuperNIC is a network adapter made "
+            "for traffic between graphics processors (GPUs) in "
+            "different servers. It uses RDMA, remote direct memory "
+            "access, which moves data from one machine to another "
+            "without the main processor handling it. In the "
+            "generation before this one, the adapter was a separate "
+            "card pushed into a slot. NVIDIA's reference "
+            "architecture, its recommended design, says that on the "
+            "HGX B300 the ConnectX-8 is built onto the board itself, "
+            "one for each GPU, and each can carry up to 800 gigabits "
+            "per second. So it is delivered with the GPU tray, gets "
+            "its power with the GPU tray, and is repaired with the "
+            "GPU tray."
+        ),
+        expert=(
+            "One of eight ConnectX-8 SuperNICs (RDMA). Formerly a "
+            "PCIe card; on HGX B300 NVIDIA's reference architecture "
+            "integrates it on the baseboard, one per GPU, up to 800 "
+            "Gb/s. It ships, powers on and is serviced with the GPU "
+            "tray."
+        ),
+    )
 )
 
 _PORT_DESC = (
-    "One of the eight OSFP cages (OSFP is the pluggable optical-module "
-    "format used for 400 and 800 Gb/s links). Dell's specification lists "
-    "'Embedded OSFP: 8 x CX8' as the default on a B300 build. The cable to "
-    "the leaf switch plugs in here, so this GPU's traffic to the rest of "
-    "the cluster leaves from the GPU tray. The drawing puts the cage at the "
-    "tray's edge; which face of the chassis it opens on is not stated in "
-    "the sources this twin opened."
+    L(
+        standard=(
+            "One of the eight OSFP cages (OSFP is "
+            + term("OSFP", "the pluggable optical-module format used for 400 and 800 Gb/s links")
+            + "). Dell's specification lists 'Embedded OSFP: 8 x CX8' as "
+            "the default on a B300 build. The cable to the leaf switch "
+            "plugs in here, so this GPU's traffic to the rest of the "
+            "cluster leaves from the GPU tray. The drawing puts the "
+            "cage at the tray's edge; which face of the chassis it "
+            "opens on is not stated in the sources this twin opened."
+        ),
+        novice=(
+            "One of the eight sockets where a network cable plugs in. "
+            "The socket is a metal cage in a format called OSFP, "
+            "which takes plug-in optical modules for links of 400 and "
+            "800 gigabits per second. Dell's specification lists "
+            "\"Embedded OSFP: 8 x CX8\" as standard on a B300 server. "
+            "The cable to the network switch goes in here. So this "
+            "GPU's traffic to the rest of the cluster leaves the "
+            "server from the GPU tray itself. The drawing places the "
+            "cage at the edge of the tray. The sources this twin "
+            "opened do not say which face of the server the cage "
+            "actually opens on."
+        ),
+        expert=(
+            "One of eight OSFP cages; Dell lists 'Embedded OSFP: 8 x "
+            "CX8' as the B300 default. The leaf cable lands here, so "
+            "scale-out traffic leaves from the GPU tray. Which "
+            "chassis face it opens on is not stated in the sources "
+            "opened."
+        ),
+    )
 )
 
 _SLOT_DESC = (
-    "One of the four PCIe Gen5 x16 card slots a B300 build has (full "
-    "height, half length, up to 150 W each, by Dell's specification). The "
-    "B200 build of the same chassis lists up to twelve: these four plus "
-    "eight 75 W slots. Eight slots fewer, eight on-board ports more. With "
-    "GPU networking on the GPU board, what goes here is the rest: storage "
-    "networking, a DPU (data processing unit) for the north-south network, "
-    "or nothing."
+    L(
+        standard=(
+            "One of the four PCIe Gen5 x16 card slots a B300 build has (full "
+            "height, half length, up to 150 W each, by Dell's specification). The "
+            "B200 build of the same chassis lists up to twelve: these four plus "
+            "eight 75 W slots. Eight slots fewer, eight on-board ports more. With "
+            "GPU networking on the GPU board, what goes here is the rest: storage "
+            "networking, a DPU (data processing unit) for the north-south network, "
+            "or nothing."
+        ),
+        novice=(
+            "One of the four slots for add-in cards that a B300 "
+            "server has. By Dell's specification each is a "
+            "full-height, half-length slot using the fast PCIe Gen5 "
+            "connection at its widest size (x16), and can supply up "
+            "to 150 watts. The B200 version of the same server lists "
+            "up to twelve slots: these four, plus eight that supply "
+            "75 watts. So the B300 has eight fewer slots and eight "
+            "more built-in network ports. Because the network for the "
+            "graphics processors is on the GPU board, these slots are "
+            "for everything else. That could be a card for the "
+            "storage network, or a DPU (data processing unit) for the "
+            "network that faces the outside world. Or a slot can be "
+            "left empty."
+        ),
+        expert=(
+            "One of four PCIe Gen5 x16 FHHL slots, up to 150 W "
+            "(Dell). B200 lists up to twelve: these plus eight at 75 "
+            "W. Eight slots fewer, eight on-board ports more. For "
+            "storage networking, a DPU for north-south, or nothing."
+        ),
+    )
 )
 
 
@@ -232,51 +339,144 @@ ANATOMY = NodeAnatomy(
             id="nvme-bay", kind="storage", label="NVMe bay",
             x=0, y=HOST_Y0, w=8, h=HOST_Y1 - HOST_Y0,
             description=(
-                "The front drive bay: up to sixteen E3.S NVMe drives or up to "
-                "ten U.2 NVMe drives (Dell's specification), directly attached "
-                "with no RAID controller, plus a BOSS-N1 module (Boot "
-                "Optimized Storage Subsystem: two mirrored M.2 drives) for the "
-                "operating system. Model weights and checkpoints stage here "
-                "on their way into GPU memory; in a cluster the bulk of the "
-                "data lives on external storage."
+                L(
+                    standard=(
+                        "The front drive bay: up to sixteen E3.S NVMe drives or up to "
+                        "ten U.2 NVMe drives (Dell's specification), directly attached "
+                        "with no RAID controller, plus a BOSS-N1 module (Boot "
+                        "Optimized Storage Subsystem: two mirrored M.2 drives) for the "
+                        "operating system. Model weights and checkpoints stage here "
+                        "on their way into GPU memory; in a cluster the bulk of the "
+                        "data lives on external storage."
+                    ),
+                    novice=(
+                        "The bay at the front for storage drives. By Dell's "
+                        "specification it holds up to sixteen flash drives of the "
+                        "E3.S shape, or up to ten of the U.2 shape. They connect "
+                        "straight to the host, with no RAID controller card in "
+                        "between. There is also a BOSS-N1 module (Boot Optimized "
+                        "Storage Subsystem), which is two small M.2 drives kept "
+                        "as copies of each other, for the operating system. A "
+                        "model's trained values (its weights) and saved copies of "
+                        "its progress (checkpoints) wait here on their way into "
+                        "the memory of the graphics processors. In a cluster of "
+                        "servers, most of the data is kept on separate storage "
+                        "outside."
+                    ),
+                    expert=(
+                        "Up to sixteen E3.S or ten U.2 NVMe drives (Dell), "
+                        "direct-attached, plus a BOSS-N1 M.2 mirror for the OS. "
+                        "Stages weights and checkpoints into GPU memory; bulk "
+                        "data is on external storage."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="cpu-fans", kind="airflow", label="CPU fans",
             x=10, y=HOST_Y0, w=6, h=HOST_Y1 - HOST_Y0,
             description=(
-                "The five CPU fans. Dell lists them as cold swap, meaning the "
-                "server must be powered down to replace one. They cool the "
-                "host: the two Xeon 6, 32 memory modules, drives and cards. "
-                "They start with the host, before the GPU tray has power."
+                L(
+                    standard=(
+                        "The five CPU fans. Dell lists them as cold swap, meaning the "
+                        "server must be powered down to replace one. They cool the "
+                        "host: the two Xeon 6, 32 memory modules, drives and cards. "
+                        "They start with the host, before the GPU tray has power."
+                    ),
+                    novice=(
+                        "The five fans that cool the host part of the server: its "
+                        "two Xeon 6 processors, 32 memory modules, drives and "
+                        "add-in cards. Dell lists them as cold swap. That means "
+                        "the server has to be switched off before one can be "
+                        "replaced. They start when the host starts, which is "
+                        "before the tray of graphics processors has been given "
+                        "power."
+                    ),
+                    expert=(
+                        "Five CPU fans, cold swap (Dell). Cool the host: two Xeon "
+                        "6, 32 DIMMs, drives and cards. Start with the host, "
+                        "before the GPU tray has power."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="host-cpus", kind="compute", label="2× Xeon 6 + 32 DIMM",
             x=18, y=HOST_Y0, w=36, h=HOST_Y1 - HOST_Y0,
             description=(
-                "The x86 host: two Intel Xeon 6 processors, up to 86 cores "
-                "each, and 32 DDR5 RDIMM slots at up to 6,400 MT/s, 4 TB at "
-                "most (Dell's specification). The host boots the operating "
-                "system, stages data into GPU memory and launches work. "
-                "NVIDIA's reference architecture gives the baseboard eight "
-                "PCIe Gen5 x16 links to the host. GPU-to-GPU traffic does "
-                "not pass through here: inside the tray it rides NVLink, and "
-                "beyond the server it leaves through the on-board SuperNICs."
+                L(
+                    standard=(
+                        "The x86 host: two Intel Xeon 6 processors, up to 86 cores "
+                        "each, and 32 DDR5 RDIMM slots at up to 6,400 MT/s, 4 TB at "
+                        "most (Dell's specification). The host boots the operating "
+                        "system, stages data into GPU memory and launches work. "
+                        "NVIDIA's reference architecture gives the baseboard eight "
+                        "PCIe Gen5 x16 links to the host. GPU-to-GPU traffic does "
+                        "not pass through here: inside the tray it rides NVLink, and "
+                        "beyond the server it leaves through the on-board SuperNICs."
+                    ),
+                    novice=(
+                        "The host is the ordinary computer inside the server, of "
+                        "the common x86 type. By Dell's specification it has two "
+                        "Intel Xeon 6 processors with up to 86 cores each, and 32 "
+                        "slots for DDR5 memory modules running at up to 6,400 "
+                        "MT/s (a measure of memory speed), for 4 TB at most. The "
+                        "host starts the operating system, moves data into the "
+                        "memory of the graphics processors (GPUs), and starts "
+                        "work running. NVIDIA's reference architecture gives the "
+                        "GPU board eight wide, fast PCIe connections to the host. "
+                        "Traffic from one GPU to another does not come through "
+                        "here at all. Inside the tray it travels over NVLink. "
+                        "Beyond the server it leaves through the network adapters "
+                        "on the GPU board."
+                    ),
+                    expert=(
+                        "Two Xeon 6, up to 86 cores each; 32 DDR5 RDIMM slots at "
+                        "up to 6,400 MT/s, 4 TB max (Dell). Eight PCIe Gen5 x16 "
+                        "links to the baseboard per NVIDIA's reference "
+                        "architecture. GPU-to-GPU traffic bypasses the host: "
+                        "NVLink in the tray, on-board SuperNICs beyond it."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="idrac", kind="management", label="iDRAC10",
             x=56, y=HOST_Y0, w=12, h=HOST_Y1 - HOST_Y0,
             description=(
-                "The iDRAC10 (integrated Dell Remote Access Controller), the "
-                "server's BMC (baseboard management controller): a small "
-                "always-on computer with its own Ethernet ports that wakes on "
-                "standby power, sequences the power-on, reads every "
-                "temperature sensor and sets every fan speed. In an "
-                "air-cooled server at this power, the fan loop it runs is "
-                "what keeps the GPUs inside their limits. This repo has a "
-                "whole twin about its iDRAC9 predecessor."
+                L(
+                    standard=(
+                        "The iDRAC10 (integrated Dell Remote Access Controller), the "
+                        "server's BMC (baseboard management controller): a small "
+                        "always-on computer with its own Ethernet ports that wakes on "
+                        "standby power, sequences the power-on, reads every "
+                        "temperature sensor and sets every fan speed. In an "
+                        "air-cooled server at this power, the fan loop it runs is "
+                        "what keeps the GPUs inside their limits. This repo has a "
+                        "whole twin about its iDRAC9 predecessor."
+                    ),
+                    novice=(
+                        "The iDRAC10, integrated Dell Remote Access Controller. "
+                        "It is a small separate computer inside the server, a "
+                        "kind of device generally called a baseboard management "
+                        "controller or BMC. It is always on. It has its own "
+                        "network sockets and wakes as soon as the server has "
+                        "standby power from the mains. It switches the server's "
+                        "parts on in the right order, reads every temperature "
+                        "sensor and sets the speed of every fan. In a server this "
+                        "powerful that is cooled only by air, that control of the "
+                        "fans is what keeps the graphics processors within their "
+                        "temperature limits. This repo has a whole twin about the "
+                        "version before it, the iDRAC9."
+                    ),
+                    expert=(
+                        "iDRAC10, the BMC: always-on, own Ethernet ports, wakes "
+                        "on standby power, sequences power-on, reads every sensor "
+                        "and sets every fan. At this power in air, its fan loop "
+                        "keeps the GPUs inside limits. The iDRAC9 has its own "
+                        "twin in this repo."
+                    ),
+                )
             ),
         ),
         *[_slot(i) for i in range(1, 5)],
@@ -284,33 +484,91 @@ ANATOMY = NodeAnatomy(
             id="gpu-fans-a", kind="airflow", label="GPU fans A",
             x=0, y=24, w=8, h=11,
             description=(
-                "Five of the fifteen GPU fans, drawn as one of three banks. "
-                "Dell lists all fifteen as hot swap: one can be replaced "
-                "while the server runs. They push air through the heatsinks "
-                "of eight 1,100 W GPUs, about 8.8 kW in one tray, and through "
-                "the NVLink switches and SuperNICs that share the board."
+                L(
+                    standard=(
+                        "Five of the fifteen GPU fans, drawn as one of three banks. "
+                        "Dell lists all fifteen as hot swap: one can be replaced "
+                        "while the server runs. They push air through the heatsinks "
+                        "of eight 1,100 W GPUs, about 8.8 kW in one tray, and through "
+                        "the NVLink switches and SuperNICs that share the board."
+                    ),
+                    novice=(
+                        "Five of the fifteen fans that cool the graphics "
+                        "processors (GPUs). The drawing shows the fifteen as "
+                        "three groups, and this is one. Dell lists all fifteen as "
+                        "hot swap, which means one can be replaced while the "
+                        "server is running. Together they push air through the "
+                        "metal cooling fins on eight GPUs of 1,100 watts each. "
+                        "That is about 8.8 kilowatts of heat in a single tray. "
+                        "The same air also cools the NVLink switch chips and the "
+                        "network adapters that share the board."
+                    ),
+                    expert=(
+                        "Five of fifteen GPU fans, one of three banks, all hot "
+                        "swap (Dell). They cool eight 1,100 W GPUs, about 8.8 kW "
+                        "in one tray, plus the NVLink switches and SuperNICs."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="gpu-fans-b", kind="airflow", label="GPU fans B",
             x=0, y=35.5, w=8, h=11,
             description=(
-                "Five more of the fifteen GPU fans. Watch the three banks in "
-                "playback: they are lit one step before the GPUs, and on "
-                "every step after it. Air is the only coolant in this "
-                "chassis, so airflow is a condition of the GPUs having power "
-                "at all."
+                L(
+                    standard=(
+                        "Five more of the fifteen GPU fans. Watch the three banks in "
+                        "playback: they are lit one step before the GPUs, and on "
+                        "every step after it. Air is the only coolant in this "
+                        "chassis, so airflow is a condition of the GPUs having power "
+                        "at all."
+                    ),
+                    novice=(
+                        "Five more of the fifteen fans for the graphics "
+                        "processors (GPUs). When you play the sequence, watch the "
+                        "three groups of fans. They light up one step before the "
+                        "GPUs do, and they stay lit on every step after that. "
+                        "This server has nothing but air to cool it. So the GPUs "
+                        "are only given power at all if the air is already "
+                        "moving."
+                    ),
+                    expert=(
+                        "Five more GPU fans. In playback the three banks light "
+                        "one step before the GPUs and stay lit: with air as the "
+                        "only coolant, airflow is a precondition of GPU power."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="gpu-fans-c", kind="airflow", label="GPU fans C",
             x=0, y=47, w=8, h=11,
             description=(
-                "The last five GPU fans. The fan power shown in the counters "
-                "is illustrative: Dell publishes how many fans there are, not "
-                "what they draw. Fan power rises with roughly the cube of "
-                "speed, which is why the fan share of the server's power is "
-                "largest exactly when the GPUs are busiest."
+                L(
+                    standard=(
+                        "The last five GPU fans. The fan power shown in the counters "
+                        "is illustrative: Dell publishes how many fans there are, not "
+                        "what they draw. Fan power rises with roughly the cube of "
+                        "speed, which is why the fan share of the server's power is "
+                        "largest exactly when the GPUs are busiest."
+                    ),
+                    novice=(
+                        "The last five fans for the graphics processors. The fan "
+                        "power shown in the counters is illustrative. Dell "
+                        "publishes how many fans there are, and does not publish "
+                        "how much power they use. The power a fan uses rises with "
+                        "roughly the cube of its speed, so doubling the speed "
+                        "takes about eight times the power. That is why the fans "
+                        "take their largest share of the server's power at "
+                        "exactly the moment the graphics processors are busiest."
+                    ),
+                    expert=(
+                        "Last five GPU fans. Counter fan power is illustrative; "
+                        "Dell publishes the count, not the draw. Power goes with "
+                        "roughly the cube of speed, so fan share peaks with GPU "
+                        "load."
+                    ),
+                )
             ),
         ),
         *[_gpu(i) for i in range(1, 9)],
@@ -318,14 +576,37 @@ ANATOMY = NodeAnatomy(
             id="nvswitch", kind="nvswitch", label="NVLink switches",
             x=61, y=TRAY_Y0, w=6, h=TRAY_Y1 - TRAY_Y0,
             description=(
-                "The NVLink switch chips on the HGX baseboard. NVLink is "
-                "NVIDIA's GPU-to-GPU interconnect; this is its fifth "
-                "generation, at 1.8 TB/s per GPU and 14.4 TB/s across the "
-                "eight (NVIDIA's figures). The switches join the eight GPUs "
-                "into one domain in which any GPU reaches any other at full "
-                "rate. That domain is eight GPUs wide and stays that wide: "
-                "the XE9680 twin is about that boundary. Everything past it "
-                "goes out through the SuperNICs to the right."
+                L(
+                    standard=(
+                        "The NVLink switch chips on the HGX baseboard. NVLink is "
+                        "NVIDIA's GPU-to-GPU interconnect; this is its fifth "
+                        "generation, at 1.8 TB/s per GPU and 14.4 TB/s across the "
+                        "eight (NVIDIA's figures). The switches join the eight GPUs "
+                        "into one domain in which any GPU reaches any other at full "
+                        "rate. That domain is eight GPUs wide and stays that wide: "
+                        "the XE9680 twin is about that boundary. Everything past it "
+                        "goes out through the SuperNICs to the right."
+                    ),
+                    novice=(
+                        "The NVLink switch chips on the HGX board. NVLink is "
+                        "NVIDIA's own connection for linking one graphics "
+                        "processor (GPU) directly to another, and this is its "
+                        "fifth version. By NVIDIA's figures it carries 1.8 "
+                        "terabytes per second for each GPU, and 14.4 across all "
+                        "eight. The switches join the eight GPUs into one group "
+                        "in which any GPU can reach any other at full speed. The "
+                        "group is eight GPUs and it stays eight. The XE9680 twin "
+                        "in this repo is about that boundary. Anything that has "
+                        "to go further leaves through the network adapters drawn "
+                        "to the right."
+                    ),
+                    expert=(
+                        "NVLink 5 switch chips: 1.8 TB/s per GPU, 14.4 TB/s "
+                        "across eight (NVIDIA). One any-to-any domain, eight GPUs "
+                        "wide and no wider; see the XE9680 twin. Everything past "
+                        "it exits through the SuperNICs."
+                    ),
+                )
             ),
         ),
         *[_nic(i) for i in range(1, 9)],
@@ -334,25 +615,71 @@ ANATOMY = NodeAnatomy(
             id="psu-a", kind="power", label="PSUs 1–6",
             x=0, y=61, w=49, h=8,
             description=(
-                "Six of the twelve power supplies. Dell lists twelve 3,200 W "
-                "Titanium supplies, hot swap and redundant, for 200 to 240 V "
-                "AC or 240 V DC. Titanium is the highest 80 PLUS efficiency "
-                "grade. This twin draws them as two banks of six, one per "
-                "power feed; the six-plus-six split comes from reseller "
-                "listings the twin did not open, so treat it as an "
-                "assumption. One bank is 19.2 kW, more than the server's "
-                "illustrative full load."
+                L(
+                    standard=(
+                        "Six of the twelve power supplies. Dell lists twelve 3,200 W "
+                        "Titanium supplies, hot swap and redundant, for 200 to 240 V "
+                        "AC or 240 V DC. Titanium is the highest 80 PLUS efficiency "
+                        "grade. This twin draws them as two banks of six, one per "
+                        "power feed; the six-plus-six split comes from reseller "
+                        "listings the twin did not open, so treat it as an "
+                        "assumption. One bank is 19.2 kW, more than the server's "
+                        "illustrative full load."
+                    ),
+                    novice=(
+                        "Six of the server's twelve power supplies. Dell lists "
+                        "twelve supplies of 3,200 watts each. They can be "
+                        "replaced while the server runs, there are more of them "
+                        "than the server needs, and they accept 200 to 240 volts "
+                        "of alternating current or 240 volts of direct current. "
+                        "Titanium is the highest efficiency grade in the 80 PLUS "
+                        "scheme. This twin draws them as two groups of six, one "
+                        "group for each of two power feeds. That six-and-six "
+                        "split comes from reseller listings that the twin did not "
+                        "open, so treat it as an assumption. One group can "
+                        "deliver 19.2 kilowatts, which is more than the server's "
+                        "illustrative full load."
+                    ),
+                    expert=(
+                        "Six of twelve 3,200 W Titanium supplies, hot swap and "
+                        "redundant, 200 to 240 V AC or 240 V DC (Dell). The "
+                        "two-banks-of-six drawing is an assumption from reseller "
+                        "listings not opened. One bank is 19.2 kW, above the "
+                        "illustrative full load."
+                    ),
+                )
             ),
         ),
         NodeRegion(
             id="psu-b", kind="power", label="PSUs 7–12",
             x=51, y=61, w=49, h=8,
             description=(
-                "The other six power supplies. If the two banks are fed from "
-                "separate circuits, either can carry the server alone: the "
-                "trace's peak draw stays under one bank's 19.2 kW, and a "
-                "test checks that. The XE9780L has no supplies of its own; "
-                "it takes DC from a rack power shelf."
+                L(
+                    standard=(
+                        "The other six power supplies. If the two banks are fed from "
+                        "separate circuits, either can carry the server alone: the "
+                        "trace's peak draw stays under one bank's 19.2 kW, and a "
+                        "test checks that. The XE9780L has no supplies of its own; "
+                        "it takes DC from a rack power shelf."
+                    ),
+                    novice=(
+                        "The other six power supplies. If the two groups are "
+                        "connected to separate electrical circuits, either group "
+                        "can run the whole server alone. The most power the "
+                        "server draws at any point in the sequence stays below "
+                        "the 19.2 kilowatts one group can give, and one of this "
+                        "twin's automated tests checks that. The liquid-cooled "
+                        "XE9780L is different. It has no power supplies of its "
+                        "own and takes direct current from a power shelf in the "
+                        "rack."
+                    ),
+                    expert=(
+                        "The other six. On separate circuits either bank carries "
+                        "the server: trace peak stays under 19.2 kW, and a test "
+                        "checks it. The XE9780L has no supplies and takes DC from "
+                        "a rack shelf."
+                    ),
+                )
             ),
         ),
     ],
