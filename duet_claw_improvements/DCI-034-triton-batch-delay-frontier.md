@@ -133,3 +133,9 @@ most of the guesswork.
 
 - 2026-12-04: Proposed. Sweep run against the twin's `run_schedule` while
   writing the spec.
+- 2026-12-05 04:00 ET check: still Proposed. `bf67a14` added the Triton
+  failure scenario (`overflow.py`, a full queue refusing requests), a
+  batching-off counterfactual map (`counterfactual.py`) and hero counters in
+  `viz.py`. None sweeps the batch delay; the frontier remains unbuilt. The
+  sweep should run on the default route only, so the scenario's pinned digest
+  is unaffected.

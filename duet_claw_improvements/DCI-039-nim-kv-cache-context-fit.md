@@ -172,3 +172,12 @@ and copy at each reading level.
   (classify, estimate, the KV docstring), its tests' pins,
   `sources.json` (`NIM_MAX_MODEL_LEN` cited), `GPU/spec_26`, DCI-034 and
   `future_enhancements/`. Numbers computed in this session.
+- 2026-12-05 04:00 ET check: still Proposed. `bf67a14` added the
+  `no-profile-fits` failure scenario (`NvidiaNIM/backend/app/nofit.py`),
+  built from the engine's `estimate_gb`, so it inherits the flat
+  `KV_CACHE_GB = 20`, and its happy path is now pinned by digest in
+  `tests/test_scenarios.py`. Building this item changes `estimate_gb`, so it
+  must either keep the default context's 20 GB exactly (the spec's existing
+  pins) or re-pin the scenario's digest on purpose; its docstring already
+  says NIM does not shorten the context by itself, which this item makes
+  quantitative.
