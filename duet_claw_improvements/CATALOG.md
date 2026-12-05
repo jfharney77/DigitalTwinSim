@@ -34,6 +34,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-041 | Draw the two busbars' copper to scale in NvidiaKyber800VDC's PathView | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-041-kyber-busbar-cross-section.md) |
 | DCI-046 | Draw the rebuild's reads on PhysicsME5's ArrayView: RAID 6 reads every drive, RAID 10 reads one | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-046-me5-rebuild-read-fan-in.md) |
 | DCI-051 | Draw today's bytes through PhysicsDataDomain's PipelineView: the stream narrows where dedupe and compression remove it | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-051-datadomain-pipeline-byte-stream.md) |
+| DCI-056 | Draw the copies and the air gap on PhysicsResilience's ResilienceView: which copies are still clean, and when the gate opens | Visual | P1 | Proposed | M | 2026-12-05 | [spec](DCI-056-resilience-copy-shelf-and-gap-gate.md) |
 | DCI-012 | Synchronous-training pace model: the slowest GPU sets the step | Intelligence | P1 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-04 | [spec](DCI-012-sync-training-pace-model.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | P1 | Proposed | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-025 | Golden trace digests: a refactor cannot quietly change a twin's story | Other | P2 | In progress | L | 2026-12-04 | [spec](DCI-025-golden-trace-digests.md) |
@@ -45,6 +46,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-043 | Energy storage on the 800 V bus: a training job's power swing, and how much capacitor, supercapacitor and battery keeps it off the grid | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-043-dc-bus-storage-power-swing.md) |
 | DCI-048 | ECMP collisions from first principles: the fabric's three imbalance guesses become balls in bins | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-048-ecmp-collisions-from-first-principles.md) |
 | DCI-053 | The fingerprint index from first principles: summary vector, locality cache and fragmentation replace PhysicsDataDomain's ingest knee | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-053-datadomain-fingerprint-index-model.md) |
+| DCI-058 | Which DIMM to replace: DRAM fault modes read from correctable-error addresses, and the odds of an uncorrectable error | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-058-dram-fault-modes-and-ue-risk.md) |
 | DCI-013 | Spinning fans, loaded PSUs and wake rings on the PowerMax chassis view | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-013-powermax-live-fans-and-psus.md) |
 | DCI-014 | Operand fetch counter on the A and B panels | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-014-operand-fetch-counter.md) |
 | DCI-010 | Air heat field and on-map throttle margins for the R760 thermal map | Visual | P2 | Proposed | M | 2026-12-04 | [spec](DCI-010-r760-heat-field.md) |
@@ -71,11 +73,14 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-037 | PowerEdge XE7740 twin: eight 600 W cards or sixteen 75 W ones, in one air-cooled 4U box | New product | P2 | Proposed | L | 2026-12-05 | [spec](DCI-037-poweredge-xe7740-twin.md) |
 | DCI-042 | PowerEdge R6725 twin: two 500 W processors in 1U, and the processor decides whether the box needs liquid | New product | P2 | Proposed | L | 2026-12-05 | [spec](DCI-042-poweredge-r6725-twin.md) |
 | DCI-047 | PowerScale H710 and A310 twin: the same sixty disks, half the processor, and the file keeps its path | New product | P2 | Proposed | L | 2026-12-05 | [spec](DCI-047-powerscale-h710-a310-twin.md) |
+| DCI-057 | PowerEdge HS5610 twin: a cloud-scale 1U server you service from the cold aisle, and the one step that still sends you round the back | New product | P2 | Proposed | L | 2026-12-05 | [spec](DCI-057-poweredge-hs5610-cold-aisle-service-twin.md) |
 | DCI-015 | Same product, same number: a cross-twin fact consistency check | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-015-cross-twin-fact-check.md) |
 | DCI-020 | Settle the eight NVIDIA traces their own sources undercut | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-020-nvidia-trace-verdicts.md) |
 | DCI-030 | Units that check themselves: dimensional analysis for the physics engines | Other | P2 | Proposed | L | 2026-12-04 | [spec](DCI-030-physics-units-check.md) |
 | DCI-035 | A contrast check for text drawn on the diagrams' own fills | Other | P2 | Proposed | M | 2026-12-04 | [spec](DCI-035-svg-label-contrast-check.md) |
 | DCI-050 | Which lessons hinge on a guess: a sensitivity sweep over every estimated constant | Other | P2 | Proposed | L | 2026-12-05 | [spec](DCI-050-estimate-sensitivity-sweep.md) |
+| DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Proposed | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
+| DCI-059 | Which tour questions mislead a class: first answers in the progress file, with difficulty, discrimination and the winning wrong answer | Other | P2 | Proposed | L | 2026-12-05 | [spec](DCI-059-tour-question-item-analysis.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
 
@@ -117,6 +122,10 @@ waits on it any more.
 - **DCI-051:** add `todays_unique_logical_tb` and `todays_stranded_tb` to
   the PhysicsDataDomain engine with the four byte identities as tests, then
   draw the narrowing bands on `PipelineView`'s arrows.
+- **DCI-056:** emit `repo_shelf`, `vault_shelf` and `next_sync_in_h` from
+  the lists PhysicsResilience's engine already keeps, with the four count
+  and age invariants, then draw the shelves and the gate in
+  `ResilienceView`.
 - **DCI-012:** write the pace math up as `PhysicsCompute/spec_pace.md` and get
   it reviewed; the `mean_clamp` throughput line is the bug it fixes.
 - **DCI-002:** settle the R6715's maximum memory from Dell's documents, then
@@ -147,6 +156,9 @@ P2 items, in table order:
 - **DCI-053:** write `PhysicsDataDomain/spec_index.md` with the SISL
   derivation and the FAST 2008 figures re-checked, then `index_model.py`
   pinned to the spec's miss-rate table.
+- **DCI-058:** write `DellIDRAC/spec_memfault.md` with the DDR5 device
+  organisation, each platform's ECC coverage and the field-study rates
+  cited, then `memfault.py` pinned to the spec's three tables.
 - **DCI-013:** add the fan and PSU drawing to PowerMax's `ChassisView.tsx`
   behind an optional prop.
 - **DCI-014:** confirm which GPU engine states are operand loads, then write
@@ -199,6 +211,9 @@ P2 items, in table order:
   re-read its environmental and PSU pages, then scaffold from the R7725 twin.
 - **DCI-047:** read the H710 and A310 spec sheets to settle the cache SSDs'
   role, the form factor and the PSUs, then scaffold from `DellPowerScale/`.
+- **DCI-057:** re-read the HS5610 product page live (PCIe, PSUs,
+  dimensions), its thermal restrictions page and the Open Server Manager
+  guide, then scaffold with `scripts/new_twin.py`.
 - **DCI-015:** build the product vocabulary and write `scripts/scan_facts.py`.
 - **DCI-020:** draft `docs/NVIDIA_TRACE_DECISIONS.md` and ask John for the
   eight verdicts.
@@ -208,10 +223,60 @@ P2 items, in table order:
   a filled shape, then write the WCAG helper with its test vectors.
 - **DCI-050:** write `override()` in `twinkit/testing.py`, then
   `scripts/sensitivity.py` over the eighteen lab twins.
+- **DCI-060:** keep each step's figures in `AskContext` with the prompt
+  bytes unchanged, then the classifier with the four-sentence `DellIR7000`
+  fixture.
+- **DCI-059:** write `tourAnswers.ts` (first answer wins, question hash)
+  with its Vitest cases, then the progress-file field.
 - **DCI-001:** write the die RC derivation with sources and have it checked.
 - **DCI-008:** write the MTTDL derivation document with its parameter sources.
 
 ## Status notes
+
+- **2026-12-05 16:00 ET slot, twelfth batch (DCI-056 to DCI-060).** This
+  slot's scheduled run could not start, so this run was started separately.
+  Carry-over check first: `main` has not moved (head 651374e).
+  `add-ai-factory-twins` moved to `dd881af` (John, "The last ten specs:
+  labs, glossary, tour questions, progress, ask, levels, tests": future
+  enhancements 27 to 32, 38 to 40 and 50, 667 files). Searched it for every
+  open item's named functions and files and read the parts nearest the
+  open items: the Triton lab "spare-the-lone-request" lets the reader set
+  the batch delay on one fixed arrival script, with no sweep or
+  recommendation, so DCI-034 stays Proposed; the MIG lab
+  "stranded-by-memory" is about one memory-heavy tenant, not request order
+  or NVIDIA's supported layouts, so DCI-049 stays Proposed; the Kyber labs
+  leave `PathView` untouched (DCI-041); spec 38's Hypothesis property tests
+  check engine identities, not which lessons hinge on estimated constants
+  (DCI-050); the glossary checks that no term is defined two ways, not
+  that product figures agree across twins (DCI-015); `check_budgets.py`
+  limits bundle and trace sizes and is not a trace digest (DCI-025 stays In
+  progress at `bf67a14`'s scope). Nothing is newly Implemented, In progress
+  or Suspended. John's recent messages in the channel ask whether the items
+  are built and where to build them; they approve, suspend, decline or
+  reprioritise none, so nothing else moved. DCI-003 stays first. DCI-056
+  goes in at P1 after DCI-051: three fields projected from lists the engine
+  already keeps, plus a drawing on one map. New items checked against the
+  code: DCI-056, `ResilienceView.tsx` paints copy blocks with the load
+  colour and a count while the engine holds per-copy `(timestamp, clean)`
+  lists it never emits. DCI-057, the HS5610 is named nowhere on either
+  branch; confirmed on dell.com the same day (product page "PowerEdge
+  HS5610 cloud scale server" with Contact Sales, refreshed 10/02/2026, read
+  from a stored copy; the InfoHub cold-aisle blind-mate rail article, read
+  verbatim, whose install step 3 still sends the technician to the hot
+  aisle; the manual's thermal restrictions page, read only as a summary and
+  marked to re-read). The spec forbids inventing the cold-aisle build's
+  network cabling or any iDRAC9 versus OpenBMC difference. The MX7000's
+  Dynamic Power Supply Engagement was considered for an item and dropped:
+  Dell documents it for the M1000e and VRTX, and no MX7000 page confirming
+  it was found. DCI-058, no CE, fault-mode, post-package-repair or CE-to-UE
+  model exists on either branch; the overlap probabilities were checked
+  against a seeded Monte Carlo, and both risk tables and the posterior table
+  were computed while writing the spec, with illustrative rates the spec
+  requires replacing with field-study figures. DCI-059, `TourPlayer` keeps
+  tour answers in component state only and the progress file carries none.
+  DCI-060, `check_answer` checks citation ids and the word "illustrative"
+  but never the quoted number; the worked example uses `DellIR7000`'s
+  default trace, run while writing the spec.
 
 - **2026-12-05 12:00 ET slot, eleventh batch (DCI-051 to DCI-055).** This
   slot's scheduled run could not start, so this run was started separately.
