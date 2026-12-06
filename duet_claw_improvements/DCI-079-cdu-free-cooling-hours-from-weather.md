@@ -1,0 +1,174 @@
+# DCI-079 Free-cooling hours in PhysicsCDU: how warm the facility water may be decides how many hours a year the chiller can stay off
+
+- **Category:** Intelligence
+- **Priority:** P2
+- **Status:** Proposed
+- **Effort:** L
+- **Added:** 2026-12-06
+
+## Summary
+
+PhysicsCDU teaches that warm facility water is cheap ("40 °C water costs
+nothing"), but `facility_supply_c` is a number the reader types. Where that
+water comes from, and what each degree is worth over a year, is outside the
+twin; its README lists "water-side economizer dynamics" under "What we
+don't model". This item adds a year view: a dry cooler makes facility water
+at the outdoor temperature plus an approach, a chiller trims whatever the
+dry cooler cannot reach, and a year of hourly temperatures turns the CDU's
+required facility supply into chiller-off hours and chiller energy. The
+same slider the reader already moves now has a price tag measured in
+hours.
+
+## Motivation
+
+The CDU lessons stop at the plate heat exchanger. A facility manager's
+question is the next one: "If I run 32 °C water instead of 17 °C, what do I
+save?" The answer is a distribution question (how many hours of the year
+are warm enough to need the chiller), which a single-tick twin cannot show.
+A bin-hour model is the standard way to answer it, small enough to compute
+in the request, and it reuses the CDU's own approach temperatures so the
+two lessons connect: every kelvin of approach the reader wins inside the
+CDU becomes hours outside it.
+
+## Current state
+
+On `add-ai-factory-twins` at `8a5be8a`:
+
+- `PhysicsCDU/backend/app/models.py`: `Environment.facility_supply_c`
+  (8 to 45 °C), `dew_point_c`, `facility_flow_pct`; events
+  `set-facility-supply`, `set-dew-point`, `set-facility-flow-cap`.
+  `SimState` carries the exchanger's cold-end and hot-end gaps, heat into
+  facility water, and `dew_margin_c`.
+- `PhysicsCDU/backend/app/hx.py`: the counterflow exchanger (DCI-018).
+- `PhysicsCDU/README.md`: "What we don't model: … water-side economizer
+  dynamics …".
+- No weather data, bin hours, chiller or dry-cooler model exists on either
+  branch (searched "economizer", "free cooling", "wet bulb", "bin hours",
+  2026-12-06; "economizer" appears only in that README line and in
+  `App.tsx`'s matching text).
+
+## Proposed design
+
+### Physics, per outdoor-temperature bin
+
+For each 1 K bin of outdoor dry-bulb `T_db` with `h` hours a year:
+
+1. **Dry cooler.** It can deliver facility water at
+   `T_dc = T_db + A_dc`, where `A_dc` is its approach at the current heat
+   (an estimated constant at design load, scaled by load fraction to the
+   power 0.8 as a stand-in for ε-NTU behaviour, labelled as such).
+2. **Requirement.** The CDU needs facility supply at or below
+   `T_req`: the reader's `facility_supply_c` setpoint, or, in "derived"
+   mode, the warmest facility supply at which the CDU still meets its
+   coolant setpoint with the exchanger's current cold-end gap
+   (`T_req = coolant_supply_setpoint − cold_end_gap`).
+3. **Chiller trim.** If `T_dc ≤ T_req`, the chiller is off (the economizer
+   carries everything). Otherwise, in series trim, the chiller removes the
+   fraction `min(1, (T_dc − T_req) / ΔT_fw)` of the heat, where `ΔT_fw` is
+   the facility-water rise across the exchanger that the twin already
+   computes.
+4. **Chiller power.** `W = Q_chiller / COP`, with
+   `COP = η_c · T_evap / (T_cond − T_evap)` (temperatures in K,
+   `T_evap = T_req − 2 K`, `T_cond = T_db + 5 K`, Carnot fraction η_c an
+   estimate, floor on the lift to keep COP finite).
+5. **Dew point.** Facility water below the room dew point condenses; the
+   twin's existing `dew_margin_c` check applies to `min(T_dc, T_req)` per
+   bin, and bins where it fails are counted, so a cold setpoint in humid
+   weather shows its cost twice.
+
+Summary outputs per year: `chiller_off_h`, `trim_h`, `full_chiller_h`,
+`chiller_mwh`, `dew_risk_h`, and the curve of `chiller_off_h` against
+`T_req` from 10 °C to 45 °C so the reader sees the knee.
+
+### Worked example (synthetic climate, computed while writing this spec)
+
+A made-up climate, not a city: a normal distribution of hourly dry-bulb,
+mean 12 °C and standard deviation 8 K, binned to 1 K over 8,760 hours;
+1 MW of heat; `A_dc` = 6 K; `ΔT_fw` = 10 K; η_c = 0.5.
+
+| Facility supply needed | Chiller off | Chiller on (trim or full) | Chiller energy |
+|---|---|---|---|
+| 17 °C | 4,162 h (47.5 %) | 4,598 h | 203 MWh |
+| 25 °C | 7,234 h (82.6 %) | 1,526 h | 38 MWh |
+| 32 °C | 8,454 h (96.5 %) | 306 h | 5 MWh |
+| 40 °C | 8,738 h (99.8 %) | 21 h | under 1 MWh |
+
+The test suite pins this table as the synthetic case. Real cities come
+from real data (below), never from a distribution like this one.
+
+### Climate data
+
+- Ship a small derived file `PhysicsCDU/backend/app/climate_bins.json`:
+  1 K dry-bulb bins (and, if available, coincident mean dew point per bin)
+  for three or four contrasting cities, generated by
+  `tools/make_climate_bins.py` from a cited public hourly dataset (for
+  example a typical-meteorological-year file from a national weather or
+  energy laboratory source). The script, the source URL, the station and
+  the licence go in the JSON header; the twin shows the station and
+  source beside the chart.
+- Nothing in this spec gives real city numbers; they come only from the
+  script's output.
+
+### Engine and UI
+
+- New pure module `PhysicsCDU/backend/app/economizer.py` with
+  `year_bins(bins, heat_kw, t_req_c, approach_k, rise_k, eta_c) ->
+  EconomizerYear`; the trace is unchanged. The `Summary` gains an optional
+  `economizer` block when the request asks for it (same pattern as GPU's
+  `Summary.waves`, DCI-024).
+- Frontend: a "Year" card under the instruments: a step chart of chiller-off
+  hours against facility supply temperature, a marker at the current
+  setpoint, and three numbers (off hours, chiller MWh, dew-risk hours). A
+  city picker lists the shipped stations.
+
+## Implementation steps
+
+1. Choose the dataset and stations; write `tools/make_climate_bins.py` and
+   its test (bins sum to 8,760 or 8,784 hours; no gaps between min and
+   max); commit the derived JSON with its source header.
+2. Cite sources for the estimates: a dry-cooler approach range and a chiller
+   Carnot-fraction range from a published guide; mark both as estimates in
+   `constants.py`.
+3. Write `economizer.py` with tests: off hours nondecreasing in `T_req`;
+   chiller energy nonincreasing in `T_req`; zero heat gives zero energy;
+   the synthetic table pinned.
+4. Add the `economizer` summary block and the "derived" `T_req` mode tied
+   to the exchanger's cold-end gap.
+5. Year card and city picker in the frontend; tour step "what 15 kelvin of
+   water is worth"; units check (DCI-030) and sensitivity sweep (DCI-050)
+   entries for `A_dc` and η_c.
+6. Update the README's "What we don't model" line: economizer hours are
+   modelled; economizer dynamics (valve transitions, freeze protection,
+   glycol in the dry cooler) still are not.
+
+## Acceptance criteria
+
+- With the synthetic climate, the four table rows reproduce exactly.
+- For every shipped station, `chiller_off_h` rises monotonically with the
+  facility supply temperature and reaches 8,760 (or 8,784) hours once
+  `T_req − A_dc` exceeds the station's warmest bin.
+- Moving `facility_supply_c` in the CDU twin moves the year card's marker
+  and numbers, and the station's source is shown beside the chart.
+- No real-city figure appears anywhere except as output of the cited data.
+
+## Effort estimate with reasoning
+
+**L (1 to 2 days).** The bin arithmetic is small, but the data work
+(choosing a source, licence, a reproducible derivation script), sourcing
+two estimates, tying `T_req` to the exchanger's gap, and a new chart card
+with a tour step add up to more than a day.
+
+## Risks
+
+- A bin model ignores thermal mass and switching; it answers "how many
+  hours", not "what happens at 14:00". The card says so.
+- Dry coolers with adiabatic assist depend on wet-bulb, not dry-bulb; v1
+  models a plain dry cooler and names adiabatic assist as the follow-up.
+- A typical-year file is not a hot year; the card labels the result as a
+  typical year.
+
+## Status history
+
+- 2026-12-06: Proposed. `PhysicsCDU`'s `models.py`, `README.md` and the
+  module list read on `add-ai-factory-twins` at `8a5be8a`; the synthetic
+  table computed with a short script while writing the spec.
