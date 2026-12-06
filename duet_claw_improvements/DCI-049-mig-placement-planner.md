@@ -1,8 +1,8 @@
 # DCI-049 A MIG placement planner: which tenant mixes fit, and the request order that strands a GPU
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -142,3 +142,4 @@ transcribing and citing NVIDIA's supported list and the panel.
 
 - 2026-12-05: Proposed. Enumeration and worked cases computed under the
   twin's own `PROFILES` and `PLACEMENTS` while writing the spec.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `NvidiaMIG/backend/app/planner.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: The stranding shown is first-fit's, not necessarily the driver's.

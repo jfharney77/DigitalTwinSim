@@ -1,8 +1,8 @@
 # DCI-028 Thermal-cycling fatigue: how a training job's stalls wear the GPU's solder
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-04
 
@@ -274,3 +274,4 @@ long derivation and verification passes.
 - 2026-12-04: Proposed. Closed form, rainflow and worked numbers computed
   while writing the spec.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsCompute/backend/app/fatigue.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Liquid helps 4 to 8 times, not 10 to 40. No lab (three-lab pin).

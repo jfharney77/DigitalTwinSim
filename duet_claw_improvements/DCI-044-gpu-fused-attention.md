@@ -1,8 +1,8 @@
 # DCI-044 Fused attention in the GPU twin: the score matrix that never leaves the chip, and when that actually saves traffic
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -179,3 +179,4 @@ field and its sources, and the UI for the running statistics.
 ## Status history
 
 - 2026-12-05: Proposed. Traffic table computed while writing the spec.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `GPU/backend/app/attention.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: No lesson-tour stop.

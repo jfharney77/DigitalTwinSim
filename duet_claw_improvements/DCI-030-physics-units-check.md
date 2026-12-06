@@ -1,8 +1,8 @@
 # DCI-030 Units that check themselves: dimensional analysis for the physics engines
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -164,3 +164,4 @@ twin by twin keeps each change reviewable.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `twinkit/units.py`, each physics app's `tests/test_units.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Units are declared in tests, engines are not edited. Nine dimensional errors found, listed below.

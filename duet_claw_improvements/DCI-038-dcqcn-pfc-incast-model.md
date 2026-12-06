@@ -1,8 +1,8 @@
 # DCI-038 DCQCN and PFC: a fluid model that says when incast pauses the fabric
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-05
 
@@ -318,3 +318,4 @@ re-derive.
   `future_enhancements/` and DCI-021 and DCI-033. The table was computed in
   this session with a discrete per-CNP simulation and an Euler integration of
   the fluid equations.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsFabric/backend/app/rocecc.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built; default traces changed. Differs from this spec or still missing: Closed form is 10.5% off at two senders. Buffer, cable and response time are estimates.

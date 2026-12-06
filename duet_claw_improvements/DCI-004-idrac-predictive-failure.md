@@ -1,8 +1,8 @@
 # DCI-004 Predictive fan and PSU failure in iDRAC
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -94,3 +94,4 @@ sourcing take most of the second day.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellIDRAC/backend/app/prognostics.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Detector is illustrative; a real meter could not resolve the drift it detects. No tour for the scenario.

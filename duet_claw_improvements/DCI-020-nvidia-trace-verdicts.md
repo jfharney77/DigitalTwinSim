@@ -1,8 +1,8 @@
 # DCI-020 Settle the eight NVIDIA traces their own sources undercut
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -120,3 +120,4 @@ on John.
 
 - 2026-12-04: Proposed.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `docs/NVIDIA_TRACE_DECISIONS.md`, each twin's `trace_decision.json`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built, verdicts await the owner. Differs from this spec or still missing: Six rebuilt (Jetson Thor, Reflex, ConnectX-8, DLSS, BlueField-3, Vera Rubin), two relabelled (G-SYNC, Grace). Each verdict is the spec's suggestion, carried out. The eight verdicts are the spec's suggestions, carried out, and still await John's confirmation.

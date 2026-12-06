@@ -1,8 +1,8 @@
 # DCI-054 Who pays for PhysicsMX7000's fans: the shared fan watts billed to the sleds that caused them
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -145,3 +145,4 @@ and the tests.
 
 - 2026-12-05: Proposed. Table computed from the twin's own constants and
   formulas on `add-ai-factory-twins` (head `bf67a14`).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsMX7000/backend/app/fanbill.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built.

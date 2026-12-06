@@ -1,8 +1,8 @@
 # DCI-026 Phasor rose and neutral current in PhysicsRackPower's PhaseMeters
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-04
 
@@ -139,3 +139,4 @@ lab question. No new physics beyond the formula.
 
 - 2026-12-04: Proposed.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. It changed `PhaseMeters.tsx` only to use the shared swatch class; the rose can now be drawn.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsRackPower/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: A fourth lab is written and tested but held back (`HELD_LABS`) because the course cites a three-lab test.

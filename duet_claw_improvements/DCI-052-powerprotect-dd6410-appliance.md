@@ -1,8 +1,8 @@
 # DCI-052 PowerProtect Data Domain DD6410 in PhysicsDataDomain: the licence fills before the disks do
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -183,3 +183,4 @@ frontend app, anatomy or tour is needed.
 
 - 2026-12-05: Proposed. DD6410 confirmed on dell.com the same day;
   not modeled on `main` or `add-ai-factory-twins` (head `bf67a14`).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsDataDomain/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Ingest ceiling is an estimate. Datasheet not opened (403).

@@ -1,8 +1,8 @@
 # DCI-018 A real counterflow heat exchanger for PhysicsCDU, and the lessons re-derived on it
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-04
 
@@ -287,3 +287,4 @@ that produces it.
 
 - 2026-12-04: Proposed.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsCDU/backend/app/hx.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built; default traces changed. Differs from this spec or still missing: No 50 C range. The warm-water lesson is now 40 C plus a starved facility branch. Lab 2 renamed.

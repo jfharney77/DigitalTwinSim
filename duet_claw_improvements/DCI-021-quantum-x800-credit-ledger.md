@@ -1,8 +1,8 @@
 # DCI-021 Draw the credit ledger on the Quantum-X800 fabric map
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-04
 
@@ -151,3 +151,4 @@ per-phase values in the engine, and about 100 lines of SVG. No new physics.
   a five-line change to `FabricView.tsx`; there is still no per-link state
   and no ledger drawn on the links. The new chart is the whole-fabric total
   this item's per-link ledger should sum to.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellQuantumX800/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built.

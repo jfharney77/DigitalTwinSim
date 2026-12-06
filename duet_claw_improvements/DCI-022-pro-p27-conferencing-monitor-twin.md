@@ -1,8 +1,8 @@
 # DCI-022 Dell Pro P 27 Conferencing Monitor (P2726DEB) twin: the call lives in the monitor
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -161,3 +161,4 @@ twin's illustrative wattages.
 ## Status history
 
 - 2026-12-04: Proposed. Confirmed on dell.com the same day.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellProP27Conferencing/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: "Devices follow the USB switch" is the twin's reading. User guide read as a translation on a mirror.

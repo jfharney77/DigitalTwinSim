@@ -1,8 +1,8 @@
 # DCI-034 What the Triton batch delay actually buys: GPU time per request against p99
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-04
 
@@ -139,3 +139,4 @@ most of the guesswork.
   `viz.py`. None sweeps the batch delay; the frontier remains unbuilt. The
   sweep should run on the default route only, so the scenario's pinned digest
   is unaffected.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `NvidiaTriton/backend/app/frontier.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Chart is local SVG.

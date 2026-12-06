@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** In progress
 - **Effort:** XL, deep reasoning (about 500k to 1M tokens of derivation and verification)
 - **Added:** 2026-12-04
 
@@ -99,3 +99,4 @@ implementation and review.
 
 - 2026-12-04: Proposed. Rebuilt from a scheduled run that could not save its
   files.
+- 2026-12-06 00:00 ET check: **In progress** after John's `8a5be8a` on `add-ai-factory-twins`. Partly built: `PhysicsME5/backend/app/durability.py` and `MODEL.md` exist; still missing the shared `twinkit/durability.py`, the PowerScale protection explorer and cross-node erasure coding. Next step: lift ME5's `durability.py` into `twinkit/durability.py` with its tests, then build the PowerScale explorer on it.

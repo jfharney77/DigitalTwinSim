@@ -1,8 +1,8 @@
 # DCI-010 Air heat field and on-map throttle margins for the R760 thermal map
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-04
 
@@ -91,3 +91,4 @@ CFD.
   files. Narrowed after the code check: per-region colouring and margin bars
   already exist.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. It edited `ThermalChassisView.tsx` and the twin's styles; build on that version.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerEdgeR760Thermal/backend/app/airfield.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: "Last column equals exhaust" holds as a flow-weighted average.

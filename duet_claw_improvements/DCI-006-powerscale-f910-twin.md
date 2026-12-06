@@ -1,8 +1,8 @@
 # DCI-006 PowerScale F910 twin: a denser node that cannot join the old pool
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -110,3 +110,4 @@ the time.
 
 - 2026-12-04: Proposed. Rebuilt from a scheduled run that could not save its
   files.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerScaleF910/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: "F600 and F910 cannot share a pool" is inferred from Dell naming only the F900 as compatible. Spec sheet not opened (403).

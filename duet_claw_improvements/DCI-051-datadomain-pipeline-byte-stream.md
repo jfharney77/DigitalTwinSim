@@ -1,8 +1,8 @@
 # DCI-051 Draw today's bytes through PhysicsDataDomain's PipelineView: the stream narrows where dedupe and compression remove it
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -140,3 +140,4 @@ dependency. The only judgement call is the minimum band width.
 
 - 2026-12-05: Proposed. Checked against `PipelineView.tsx` and
   `engine.py` on `add-ai-factory-twins` (head `bf67a14`).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsDataDomain/frontend/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built.

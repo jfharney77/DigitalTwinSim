@@ -1,8 +1,8 @@
 # DCI-037 PowerEdge XE7740 twin: eight 600 W cards or sixteen 75 W ones, in one air-cooled 4U box
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -177,3 +177,4 @@ two GPU populations cleanly.
   in `DellPowerEdgeXE9685L` only. Confirmed on dell.com the same day (US
   product page refreshed 2026-12-02, showing Contact Sales; spec sheet May
   2025; installation manual).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerEdgeXE7740/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Spec sheet not opened (403).

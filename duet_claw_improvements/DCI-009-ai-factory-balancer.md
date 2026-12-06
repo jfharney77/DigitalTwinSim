@@ -1,8 +1,8 @@
 # DCI-009 AI factory balancer for idle GPUs
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -86,3 +86,4 @@ clear step narrative, and the guard around labs.
 
 - 2026-12-04: Proposed. Rebuilt from a scheduled run that could not save its
   files.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsAIFactory/backend/app/balance.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Hidden while labs are open.

@@ -1,8 +1,8 @@
 # DCI-043 Energy storage on the 800 V bus: a model of a training job's power swing, and how much capacitor, supercapacitor and battery keeps it off the grid
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-05
 
@@ -295,3 +295,4 @@ paper for the band edges and the swing range.
 
 - 2026-12-05: Proposed. Tables computed while writing the spec (closed forms
   and a 0.1 ms / 1 ms Euler simulation).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `NvidiaKyber800VDC/backend/app/swing.py`, `MODEL_SWING.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: In the Kyber backend, not `twinkit`. One NVIDIA figure not re-read.

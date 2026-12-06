@@ -1,8 +1,8 @@
 # DCI-042 PowerEdge R6725 twin: two 500 W processors in 1U, and the processor you pick decides whether the box needs liquid
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -191,3 +191,4 @@ table-driven verdicts, the 1U anatomy and the course stop.
 ## Status history
 
 - 2026-12-05: Proposed. Confirmed on dell.com the same day.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerEdgeR6725/`, `VERIFICATION.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Dell's tables disagree in 16 cells; two sold processors have no thermal row and are refused. No course stop.

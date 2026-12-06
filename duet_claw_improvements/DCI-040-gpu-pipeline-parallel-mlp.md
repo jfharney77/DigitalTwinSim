@@ -1,8 +1,8 @@
 # DCI-040 Pipeline-parallel training step on two dies: microbatches, the bubble and the slow stage
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -193,3 +193,4 @@ equality test will take the most care.
   and implementation notes), `models.py`'s validator, `mlp.py`,
   `GanttStrip.tsx`, DCI-012, DCI-024 and DCI-029. The idealized speedups are
   computed from the stage split above.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `GPU/backend/app/pipeline.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: No smoke route (a browser script checks it). No tour stop.

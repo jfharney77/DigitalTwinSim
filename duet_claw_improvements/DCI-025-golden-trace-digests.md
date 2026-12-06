@@ -1,8 +1,8 @@
 # DCI-025 Golden trace digests: a refactor cannot quietly change a twin's story
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -148,3 +148,4 @@ tests.
   `_digest` helpers into one `twinkit.golden.digest()` with a fixed
   canonical form, re-pin those twins with it (their digests change once, on
   purpose), then build `golden.py` on top.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `twinkit/golden.py`, `scripts/golden.py`, `<C>/backend/tests/golden.json`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: `compose` is not recorded (its tests are laid out differently). Stores live per component, not in a root folder.

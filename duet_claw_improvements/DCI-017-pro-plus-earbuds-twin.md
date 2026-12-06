@@ -1,8 +1,8 @@
 # DCI-017 Dell Pro Plus Earbuds (EB525) twin: one pair of ears, eight hosts
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -160,3 +160,4 @@ specifications need a document read first.
 
 - 2026-12-04: Proposed. Confirmed on dell.com the same day.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellProPlusEarbuds/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Audio hand-over order is the twin's model. One marketing claim left out (source gone).

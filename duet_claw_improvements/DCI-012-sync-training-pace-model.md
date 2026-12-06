@@ -1,8 +1,8 @@
 # DCI-012 Synchronous-training pace model: the slowest GPU sets the step
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens)
 - **Added:** 2026-12-04
 
@@ -228,3 +228,4 @@ re-deriving every pinned lab number the change moves.
 
 - 2026-12-04: Proposed.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsCompute/backend/app/pace.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built, opt-in. Differs from this spec or still missing: Default stays the independent model. Steering costs 0.8 to 1.5% with jitter. Compose coupling to Fabric not wired.

@@ -1,8 +1,8 @@
 # DCI-016 Draw the roofline in the GPU twin's Counters panel
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-04
 
@@ -134,3 +134,4 @@ maths is already in `analyze()`; the work is layout and keeping the axes stable.
 
 - 2026-12-04: Proposed.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted. twin-ui now has chart components (`packages/twin-ui/src/components/charts/`, from `future_enhancements/24`); draw the roofline with them.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `GPU/frontend/src/components/RooflineChart.tsx`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: No "measured" dashed roof: the profiles carry no figure to convert honestly.

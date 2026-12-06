@@ -1,8 +1,8 @@
 # DCI-023 Flash write amplification: why a full array writes slower and wears faster
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-04
 
@@ -283,3 +283,4 @@ pass, not typing.
 
 - 2026-12-04: Proposed. Numbers in §2, §3 and §5 were computed while writing
   this spec.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsStorage/backend/app/flash.py`, `spec_flash_wear.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built, opt-in. Differs from this spec or still missing: Skewed writes left out.

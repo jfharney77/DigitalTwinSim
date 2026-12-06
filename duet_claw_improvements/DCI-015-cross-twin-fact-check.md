@@ -1,8 +1,8 @@
 # DCI-015 Same product, same number: a cross-twin fact consistency check
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -111,3 +111,4 @@ resolving the first round of real disagreements with sources.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `scripts/scan_facts.py`, `scripts/facts.json`, `docs/FACT_SCAN.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Facts are registered in a data file, not with a `fact()` wrapper. 18 registered; open findings listed below.

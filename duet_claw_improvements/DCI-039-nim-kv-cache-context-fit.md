@@ -1,8 +1,8 @@
 # DCI-039 NIM's KV cache from tokens: how much shorter "a shorter context" is
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -181,3 +181,4 @@ and copy at each reading level.
   pins) or re-pin the scenario's digest on purpose; its docstring already
   says NIM does not shorten the context by itself, which this item makes
   quantitative.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `NvidiaNIM/backend/app/context.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Model shape is illustrative, not a named NIM.
