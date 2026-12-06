@@ -16,7 +16,11 @@ XE9712_FULL = {
     "workload": {"gpuPct": 100, "cpuPct": 40},
     "durationS": 900,
 }
-WARM_WATER = {"events": [{"atS": 200, "action": "set-facility-supply", "value": 29}]}
+# 40 °C is the warmest facility water Dell states the C7000 accepts; on its own
+# it is absorbed (PhysicsCDU's counterflow exchanger, DCI-018). The starved
+# facility branch at 300 s is what binds.
+WARM_WATER = {"events": [{"atS": 200, "action": "set-facility-supply", "value": 40},
+                         {"atS": 300, "action": "set-facility-flow-cap", "value": 18}]}
 
 EXASCALE = {
     "config": {"product": "exascale", "units": 32, "drivesPerUnit": 12, "driveTb": 15.36,
@@ -163,7 +167,8 @@ _add(Chain(
                "PhysicsFabric": GRAY_TO_THE_END, "PhysicsCompute": XE9712_FULL, "PhysicsCDU": {}},
     links=_FED_LINKS + (Link("c8", "PhysicsCompute", "PhysicsAIFactory", {
         "racks_per_cdu": 2, "storage_racks": 1,
-        "warm_water": {"facilitySupplyC": 29, "atS": 120, "fromH": 480, "toH": 721}}),),
+        "warm_water": {"facilitySupplyC": 40, "atS": 120, "facilityFlowPct": 18, "flowAtS": 300,
+                       "fromH": 480, "toH": 721}}),),
     closed=True,
 ))
 

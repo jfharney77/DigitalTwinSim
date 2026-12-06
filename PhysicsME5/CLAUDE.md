@@ -56,8 +56,8 @@ Key points beyond the R760Thermal pattern:
   units + source; drive IOPS/rebuild rates/controller ceiling are
   estimates and say so; Dell's 640K-IOPS launch claim (via TechTarget,
   not a spec-sheet line) is carried halved per controller.
-- Reading levels 1/3/5 authored on the overview, all five guided
-  scenarios, and all four explain entries (leveling.py byte-identical to
+- Reading levels 1/3/5 authored on the overview, all six guided
+  scenarios, and every explain entry (leveling.py byte-identical to
   the shared mechanism; resolution in `main.py` only).
 - Copy spells out storage vocabulary (IOPS, RAID levels, hot spare,
   write-through, rebuild window, active-active) on first use;
@@ -65,3 +65,15 @@ Key points beyond the R760Thermal pattern:
   PowerMax twins (the machinery this sim omits on purpose), PowerFlex
   (the no-controller counterargument), PowerProtect (where backups go
   when the window loses).
+- **Rebuild fan-in (DCI-046).** `SimState.rebuild_target` /
+  `rebuild_replaces` / `rebuild_reads` name the running rebuild's drives;
+  `engine.rebuild_read_set` and `mirror_partner` decide them (parity reads
+  every survivor, a mirror reads its partner; pairing by position is a
+  convention). The engine tracks `members` / `missing` / `replaces`, so one
+  failure can never be rebuilt twice: a fresh drive nobody is waiting for
+  becomes a spare. `ArrayView` draws the lines and the caption under the map.
+- **Durability (DCI-008).** `app/durability.py` is a pure Markov-chain
+  solver (subtraction-free state elimination); `engine.durability_of(cfg)`
+  fills `Summary.durability`. Read `MODEL.md` before touching a rate. The
+  exposure index is kept beside it. `tests/test_trace_pins.py` pins every
+  pre-existing trace over its old fields; new fields are additions.

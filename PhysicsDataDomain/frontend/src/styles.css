@@ -606,3 +606,29 @@ select:hover {
 .flow-mid line { animation: flowdash 1.5s linear infinite; }
 .flow-fast line { animation: flowdash 0.6s linear infinite; }
 @keyframes flowdash { to { stroke-dashoffset: -9; } }
+
+/* Today's bytes on the pipeline map (DCI-051): widths ease between days and
+   snap under reduced motion. */
+.flow-band-line {
+  transition: stroke-width 300ms ease;
+}
+.flow-band-rect {
+  transition: width 300ms ease, x 300ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-band-line,
+  .flow-band-rect {
+    transition: none;
+  }
+}
+
+.est-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 10px;
+  color: var(--txt-dim);
+  vertical-align: 1px;
+}

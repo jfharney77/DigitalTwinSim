@@ -50,10 +50,79 @@ and the playback clock lives in the frontend.
 3. **Entropy as a smoke alarm** — ransomware at day 40; the alarm beats
    the capacity trend-break by weeks (asserted in
    `test_acceptance_entropy_alarm_fires_before_capacity_notices`).
-4. **The fingerprint-index knee** — the entry appliance runs out of
-   index RAM before it runs out of disk; ingest degrades past the knee.
+4. **The index is on disk, and the disk gets slower** (id `index-knee`,
+   kept for deep links): on the DD3410 the nightly ingest time grows about
+   3.5 times between day 2 and day 60 with no change in RAM, because the
+   image fragments across more days of log and the Summary Vector thins.
 5. **Retention is the ratio's engine** — the ratio climbs for exactly as
    many days as you keep generations, then GC starts and it plateaus.
+6. **The licence fills before the disks do** (`licence-bump`): a DD6410
+   licensed at 24 TBu on its 40 TBu hardware warns on day 24; a key on day
+   26 raises the licence to 40 TBu with nothing installed.
+7. **Past the licence, a shelf has to arrive** (`installed-ceiling`): the
+   80 TBu tier fully licensed reaches its disks on day 70; a shelf ordered on
+   day 60 with a 21-day lead arrives on day 81, so the store is full from day
+   70 to day 81. Ordered on day 49 it would have arrived in time.
+
+## The model (DCI-051, DCI-052, DCI-053)
+
+The derivations are in [`MODEL.md`](MODEL.md). In short:
+
+- **Ingest** is the lowest of three ceilings: the drives' random reads over
+  the reads each chunk costs, the sequential write rate over what is novel,
+  and Dell's published maximum with DD Boost. Reads per chunk follow the
+  published Data Domain design (Zhu, Li and Patterson, FAST 2008): a Bloom
+  filter (the Summary Vector) clears most novel chunks, a cache of container
+  metadata catches most duplicates, and the full index is on disk. The
+  cache misses more as today's unchanged data spreads over containers
+  written on many different days, and the filter's false positives rise as
+  unique chunks accumulate. The cache miss formula is checked against a
+  seeded simulation (within 5 %).
+- **Today's bytes** are drawn on the pipeline map as one band that narrows
+  at DD Boost (dedupe) and again at the chunker (compression), with the
+  factors written underneath; old versions peel off inside the store and
+  cleaning's reclaimed bytes leave it.
+- **Licensed capacity** (DD6410 only): the store is full at the licence,
+  the installed disks set how far a key can raise it, and a shelf raises
+  that ceiling when it arrives.
+
+### Invariants (tests)
+
+- Capacity conservation every day; the ratio is the ledger's quotient.
+- The capacity, entropy and alarm numbers of every earlier scenario are
+  pinned by digest (`test_capacity_ledger_is_byte_identical_to_before`):
+  DCI-051/052/053 moved no alarm day, capacity notice day or store-full day.
+- `novel ≤ unique ≤ logical` every day; all three equal under host
+  encryption; unique equals novel at entropy 100 with no encryption.
+- Ingest is the lowest ceiling that exists that day, and the trace names it.
+- The engine's miss rate is the closed form `m_∞` on a constant-rate run.
+- At 3 %/day and 90-day retention the disk ceiling falls by at least 1.5 ×
+  from day 2 to day 91 on every hard-drive appliance, and so does the
+  backup window wherever the disks bind on both days.
+- The licence is a whole number of 4 TBu steps, at least 12 TBu, never above
+  the installed ceiling; a key past it is refused and logged.
+
+### Sourced, estimated, unpublished
+
+- **Sourced**: chunk size, container size, descriptor size, the Summary
+  Vector's hash count and the order of checks (FAST 2008); every appliance's
+  usable capacity and DD Boost maximum (Dell family spec sheet); the
+  DD6410's licence step, minimum, six hardware tiers, drive counts and
+  256 GB memory (Dell product page and the InfoHub article carrying white
+  paper H04492.1, read 2026-12-05).
+- **Estimated** (flagged in the constants table and badged "est." in the
+  UI): drive counts for the DD3410, DD9910 and DD9910F, random reads per
+  drive, sequential write rates, index RAM and its even split between filter
+  and cache, the 1 MiB change region, the 21-day shelf lead time, and the
+  DD6410's DD Boost maximum (no throughput is printed on the pages read).
+- **Where Dell's sources disagree** on the DD6410 the app picks no side:
+  logical capacity 19.2 PB (product page) against 16.6 PB (datasheet);
+  Cloud Tier 768 TB (page, datasheet) against 512 TBu (white paper);
+  reduction 75:1 (white paper) against 65x (datasheet). 19.2 PB ÷ 256 TB =
+  75 and 16.6 PB ÷ 256 TB ≈ 65: one capacity at two reduction claims.
+- **Unpublished**: Data Domain's current cache and prefetch policies; the
+  model is SISL as published in 2008, with no cleaning defragmentation, so
+  its fragmentation is an upper bound.
 
 ## What we don't model
 
@@ -77,8 +146,9 @@ compress); only session-keyed encryption defeats deduplication itself.
 
 Appliance usable capacities are the maxima in Dell's PowerProtect Data
 Domain family spec sheet (DD3410 40 TB, DD9910 2.1 PB, all-flash DD9910F
-1.1 PB; checked September 2026); base ingest, index RAM, chunk size, the compression
-curve, and the knee slope are estimates — every constant in
+1.1 PB; checked September 2026); the DD6410 is sourced as listed above.
+Drive counts, index RAM, the compression curve and the disk rates are
+estimates. Every constant in
 `backend/app/constants.py` carries units and a `source` field, and
 estimates say so.
 
@@ -93,6 +163,6 @@ in the browser on the static build.
 
 | Lab | Difficulty | Lesson |
 |---|---|---|
-| `branch-box-memory` | 1 | On the DD3410 the fingerprint index outgrows its RAM long before the disks reach 85%, so RAM sets the longest retention. |
-| `encrypted-tenant` | 2 | Under host-side encryption, stored data is retention × full size and the index sets ingest, so the box with more index RAM beats the faster one. |
+| `branch-box-memory` | 1 | On the DD3410 the nightly ingest time passes 4 hours long before the disks reach 85%: more retention leaves more unique chunks behind the same Summary Vector, so its false positives set the longest retention. |
+| `encrypted-tenant` | 2 | Under host-side encryption every chunk is novel and only the Summary Vector's false positives reach disk. On hard drives they set the window; on the all-flash box they do not, and capacity is the limit left. |
 | `late-alarm` | 3 | Heavy honest churn dilutes slow ransomware, the entropy alarm fires about 52 days late, and retention has to outlast that dwell time. |

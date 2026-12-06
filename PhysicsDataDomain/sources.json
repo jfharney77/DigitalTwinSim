@@ -12,6 +12,47 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-dd6410",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "DD6410 12 to 256 TBu Active Tier, up to 512 TBu Cloud Tier, raised in 4 TBu increments with a licence",
+   "Table 3: six storage configurations (80/160/256/352/448/544 TB raw; 40/80/120/160/200/256 TBu), ES120 shelves of twelve 8 TB HDDs",
+   "256 GB DDR5 the only supported memory configuration; two 16-core 5416S CPUs; no HA or controller upgrade; 75:1 reduction from Dell testing, December 2025"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/power-protect-dd6410",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "DD6410 usable 12 TB to 256 TB, up to 768 TB with Cloud Tier, logical up to 19.2 PB, 2U, 4 SSDs and 20 HDDs"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "DD6410 logical up to 16.6 PB at up to 65x deduplication (as recorded in DCI-052; HTTP 403 on 2026-12-05)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-spec-sheet.pdf",
   "label": null,
   "publisher": "delltechnologies.com",
@@ -27,9 +68,14 @@
   "url": "https://www.usenix.org/legacy/event/fast08/tech/full_papers/zhu/zhu.pdf",
   "label": null,
   "publisher": "usenix.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "8 KB average segment; 4 MB container holding about 1K segments at 2:1 compression; 64-byte segment descriptor (section 4.2)",
+   "Summary Vector m/n about 8 with k around 4 or 5 (section 4.1)",
+   "Order of checks: segment cache, Summary Vector, on-disk index, then container metadata into the cache (section 4.4)",
+   "A random disk access may take 10 ms (section 1)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/constants.py"

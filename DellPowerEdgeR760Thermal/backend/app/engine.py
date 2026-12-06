@@ -31,6 +31,7 @@ relationships and orders of magnitude, not CFD.
 
 from __future__ import annotations
 
+from .airfield import AirInputs
 from .constants import PSU_EFFICIENCY_CURVE, value as C
 from .leveling import L
 from .models import (
@@ -108,6 +109,21 @@ def _airflow_kgps(cfg: ServerConfig, env: Environment, rpm_pct: float,
 
 
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
+    trace, log, summary, _ = _simulate(scenario)
+    return trace, log, summary
+
+
+def simulate_air(scenario: Scenario) -> tuple[list[SimState], list[AirInputs]]:
+    """The trace plus, per tick, what the illustrative air field needs:
+    the released heat of each source, the mass flow and the dead fans
+    (see airfield.py). The trace is the one ``simulate`` returns."""
+    trace, _, _, air = _simulate(scenario)
+    return trace, air
+
+
+def _simulate(
+    scenario: Scenario,
+) -> tuple[list[SimState], list[LogEntry], Summary, list[AirInputs]]:
     cfg = scenario.config
     env = scenario.environment.model_copy()
     wl: Workload = scenario.workload.model_copy()
@@ -141,6 +157,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     t_drive = env.inlet_c
 
     trace: list[SimState] = []
+    air: list[AirInputs] = []
     log: list[LogEntry] = []
     ei = 0
     peak_dc = peak_ac = 0.0
@@ -340,6 +357,21 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 gpu_rel + io_w * board_rel / max(board_w, 1e-9)
             ) / (m_b * cp)
             exhaust = inlet_eff + air_heat / (m_dot * cp)
+            # Where those released watts sit on the map, for the
+            # illustrative air field. The parts sum to air_heat.
+            board_frac = board_rel / max(board_w, 1e-9)
+            two = cfg.sockets == 2
+            air_heat_by_source = {
+                "backplane": drive_rel,
+                "fans": fan_w * board_frac,
+                "dimm-a": dimm_w * board_frac / (2 if two else 1),
+                "dimm-b": dimm_w * board_frac / 2 if two else 0.0,
+                "cpu1": cpu_rel / (2 if two else 1),
+                "cpu2": cpu_rel / 2 if two else 0.0,
+                "gpu-riser": gpu_rel,
+                "ocp": io_w * board_frac,
+                "planar": plat_w * board_frac,
+            }
 
             # --- Fan controller (proportional, spec §5.3) ----------------
             err = t_cpu - C("cpu_target_c")
@@ -420,6 +452,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             cfm = 0.0
             m_dot = 0.0
             air_heat = 0.0
+            air_heat_by_source = {}
             board_rel = 0.0
             boosting = False
             front_out = lane_b_out = inlet_eff
@@ -457,6 +490,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             "psu-b": round(exhaust if cfg.psu_count == 2 else inlet_eff, 1),
         }
 
+        air.append(AirInputs(
+            powered_on=powered_on,
+            inlet_c=inlet_eff,
+            m_dot=m_dot,
+            dead_fans=tuple(sorted(dead_fans)),
+            heat_w=air_heat_by_source,
+        ))
         trace.append(SimState(
             t=t,
             powered_on=powered_on,
@@ -501,4 +541,4 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         shutdown=not last.powered_on,
         shutdown_reason=shutdown_reason,
     )
-    return trace, log, summary
+    return trace, log, summary, air

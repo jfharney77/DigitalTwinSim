@@ -102,9 +102,10 @@
   "label": "NVIDIA: Grace CPU Superchip datasheet, October 2023, archived copy of a reseller mirror (co-packaged memory's provisioning and error detection eliminate the need to service or replace failed memory in the field; 500 W module; 234 MB L3)",
   "publisher": "nvidia.com (via web.archive.org copy of amax.com)",
   "howRead": "mirror",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
-   "PDF text (mutool) of NVIDIA's October 2023 datasheet, from an Internet Archive capture of a reseller mirror. \"The co-packaged memory employs a novel provisioning and error-detection technique, which eliminates the need to service or replace failed memory in the field\": contradicts the premise of the trace's fault, now stated in the fault and swap steps, tour, catalog and anatomy. Also \"500W module (CPU + memory)\", L3 234MB, \"twice the performance per watt of the latest conventional x86-64 platforms\", \"Preliminary Product Specifications\""
+   "PDF text (mutool) of NVIDIA's October 2023 datasheet, from an Internet Archive capture of a reseller mirror. \"The co-packaged memory employs a novel provisioning and error-detection technique, which eliminates the need to service or replace failed memory in the field\": contradicts the premise of the trace's fault, now stated in the fault and swap steps, tour, catalog and anatomy. Also \"500W module (CPU + memory)\", L3 234MB, \"twice the performance per watt of the latest conventional x86-64 platforms\", \"Preliminary Product Specifications\"",
+   "Re-read 2026-12-05 for DCI-020 (PDF text, mutool): the sentence is unchanged. It is the basis of the relabel verdict in trace_decision.json; quoted in the trace page's premise note served by GET /api/watts"
   ],
   "citedIn": [
    "README.md",

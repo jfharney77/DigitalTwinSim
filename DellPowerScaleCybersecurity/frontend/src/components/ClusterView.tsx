@@ -17,7 +17,7 @@ const KIND_STYLE = kindStyles(KINDS);
 // Brighter fills for regions currently carrying activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
-const DENIED = "#e0553d"; // the error colour: a cut path, a locked account
+const DENIED = "#f07a64"; // the error colour: a cut path, a locked account (5.7:1 on a denied region, DCI-035)
 
 export function ClusterView({
   anatomy,
@@ -368,14 +368,14 @@ export function ClusterView({
 
       {anatomy.regions.map(renderRegion)}
 
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         DATA PATH ↓ identities, shares, cluster — the detector reads beside it
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

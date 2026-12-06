@@ -1,6 +1,19 @@
 import type { DeviceMap, DeviceRegion, SimState } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
+
 // The device interior, painted as a thermal map on a fixed 15–105 °C
 // scale (same color-blind-safe ramp as the R760 thermal twin). The skin
 // zone gets its own annotation because its limit (46 °C) sits far below
@@ -109,6 +122,7 @@ export function DeviceView({
         const isSkin = r.kind === "skin";
         const skinHot = isSkin && temp >= SKIN_CAP - 1;
         const fill = tempColor(temp);
+        const ink = inkFor(fill);
         const len = r.label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.42, (r.w - 1.4) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.4) / (len * 0.62));
@@ -136,7 +150,7 @@ export function DeviceView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.4)}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={Math.max(hSize, 1.0)}
                 fontWeight={600}
                 letterSpacing={0.1}
@@ -149,7 +163,7 @@ export function DeviceView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={vSize}
                 fontWeight={600}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
@@ -162,7 +176,7 @@ export function DeviceView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={1.7}
                 fontWeight={700}
               >
@@ -196,13 +210,13 @@ export function DeviceView({
             </g>
           );
         })()}
-        <text x={MARGIN} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           {T_MIN} °C
         </text>
-        <text x={MARGIN + 62} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN + 62} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           {T_MAX} °C
         </text>
-        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           service view · click a zone for its story
         </text>
       </g>

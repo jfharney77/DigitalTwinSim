@@ -146,21 +146,7 @@ CATALOG: list[CatalogCategory] = [
                     "NVIDIA's Isaac GR00T models pair a vision-language "
                     "backbone (System 2 in the GR00T N1 paper) with a "
                     "diffusion-transformer action head (System 1) that "
-                    "emits a chunk of 16 future actions per inference in "
-                    "four denoising steps (GR00T N1 paper; N1.6 keeps the "
-                    "horizon of 16, and the current N1.7 raises it to 40). "
-                    "The twin's 41 ms is not NVIDIA's figure. An "
-                    "independent developer posted GR00T N1.6 at 41 to "
-                    "45 ms per inference on Jetson AGX Thor on NVIDIA's "
-                    "developer forum, measured with FlashRT, his own "
-                    "engine of hand-written CUDA kernels, which publishes "
-                    "the split the trace uses: about 15 ms of backbone and "
-                    "26 ms of action head. NVIDIA's own Isaac-GR00T "
-                    "repository reports 92 ms (10.9 Hz) for N1.6 on Thor "
-                    "with TensorRT, too slow for the twin's 20 Hz loop, "
-                    "and for N1.7 76.8 ms with TensorRT or 35.6 ms (about "
-                    "28 Hz) with TensorRT and mixed NVFP4 quantization, "
-                    "both in MAXN. NVIDIA's launch blog lists GR00T N1.5 "
+                    "emits a chunk of future actions per inference in four denoising steps: 16 in the GR00T N1 paper and in N1.6, 40 in the current N1.7. The trace uses NVIDIA's own timing for N1.7 on Jetson AGX Thor, from its Jetson AI Lab recipe: a 13.6 ms backbone, a 17.2 ms action head and 39.9 ms end to end (25.1 Hz) with TensorRT optimized and mixed NVFP4 quantization, in MAXN on JetPack 7.2 with one camera. That is the fastest configuration NVIDIA publishes for Thor and the only kind that fits the twin's 20 Hz loop. The same recipe gives about 44 ms with FP8 and about 81 ms with unquantized TensorRT, NVIDIA's deployment guide gives 76.8 ms with TensorRT and 35.6 ms with mixed NVFP4 in a separate two-camera measurement (about 28 Hz), and its N1.6 table gives 92 ms (10.9 Hz). Until 5 December 2026 the trace used an independent developer's 41 ms for N1.6, measured with FlashRT, his own engine of hand-written CUDA kernels; that trace is still selectable as the scenario named for it. NVIDIA's launch blog lists GR00T N1.5 "
                     "at 2.74 times its Jetson AGX Orin throughput."
                 ),
             ),
@@ -522,10 +508,7 @@ CATALOG: list[CatalogCategory] = [
                 name="Whole GPU to the policy",
                 summary="The simplest arrangement, and the one the trace assumes.",
                 details=(
-                    "One model, one GPU. The 41 ms of inference in the "
-                    "trace (a third-party engine's figure) assumes nothing "
-                    "else is competing for the GPU "
-                    "during the reason and act stages."
+                    "One model, one GPU. The 39.9 ms of inference in the trace (NVIDIA's batch-1 benchmark figure) assumes nothing else is competing for the GPU during the reason and act stages."
                 ),
             ),
         ],
@@ -557,8 +540,7 @@ CATALOG: list[CatalogCategory] = [
                     "NVIDIA's own benchmark tables for the module were "
                     "nonetheless run in MAXN. In the twin's "
                     "ledger the module peaks at 118 W and averages about "
-                    "103 W over the cycle, both illustrative, and the "
-                    "20 Hz loop fits with 2,000 µs to spare."
+                    "102 W over the cycle, both illustrative, and the 20 Hz loop fits with 3,100 µs to spare. The 39.9 ms of inference the trace uses is NVIDIA's MAXN measurement, taken with clocks pinned by jetson_clocks."
                 ),
             ),
             CatalogOption(
@@ -574,14 +556,13 @@ CATALOG: list[CatalogCategory] = [
                     "NVIDIA's table contradicts that: with a GPU clock "
                     "about 12 percent lower, GPU-bound inference would "
                     "take longer in this mode, and the trace has only "
-                    "2,000 µs of slack. The source of the 41 ms does not "
-                    "say which mode it was measured in."
+                    "3,100 µs of slack. NVIDIA measured the trace's 39.9 ms in MAXN and publishes no figure for this mode."
                 ),
             ),
             CatalogOption(
                 id="custom-cap",
                 name="A lower mode or a custom cap",
-                summary="90W, 70W, or a custom cap down to 40 W. The loop slows: about 13.5 Hz at 70 W in the twin's model.",
+                summary="90W, 70W, or a custom cap down to 40 W. The loop slows: about 13.9 Hz at 70 W in the twin's model.",
                 details=(
                     "NVIDIA states a 40 to 130 W range. Since JetPack 7.1 "
                     "Jetson Linux ships 90W and 70W modes for the T5000, "
@@ -592,9 +573,7 @@ CATALOG: list[CatalogCategory] = [
                     "crudely: a stage that would draw "
                     "more than the cap takes proportionally longer, "
                     "spending the same energy. On that model the work per "
-                    "cycle grows from 48,000 µs to 73,886 µs at 70 W and "
-                    "126,963 µs at 40 W, so the highest loop rate falls "
-                    "from 20 Hz to about 13.5 Hz and about 7.9 Hz. Those "
+                    "cycle grows from 46,900 µs to 72,006 µs at 70 W and 123,673 µs at 40 W, so the highest loop rate falls from 20 Hz to about 13.9 Hz and about 8.1 Hz. Those "
                     "figures are arithmetic on illustrative inputs, not "
                     "measurements, and not NVIDIA's."
                 ),
@@ -707,13 +686,7 @@ CATALOG: list[CatalogCategory] = [
                             "The alternative the twin computes beside the real "
                             "ledger: compress the images (3,000 µs), cross a "
                             "30,000 µs wireless round trip, run the model on a "
-                            "remote GPU in 13,000 µs, and unpack the reply "
-                            "(1,000 µs). The total is 54,000 µs against a "
-                            "50,000 µs period. It fits only when the round trip "
-                            "is 26,000 µs or less. The 13 ms is rounded from an "
-                            "independent developer's figures for a desktop RTX "
-                            "5090 (12.53 and 13.08 ms, his own engine); "
-                            "the link and codec figures are illustrative."
+                            "remote GPU in 24,700 µs, and unpack the reply (1,000 µs). The total is 65,700 µs against a 50,000 µs period. It fits only when the round trip is 14,300 µs or less. The 24.7 ms is NVIDIA's published figure for the same GR00T N1.7 model on an RTX PRO 6000 Blackwell Server Edition with TensorRT; the link and codec figures are illustrative."
                         ),
                         novice=(
                             "This is the alternative that the twin works out next to the "
@@ -721,24 +694,13 @@ CATALOG: list[CatalogCategory] = [
                             "somewhere else. The camera pictures are compressed, which "
                             "takes 3,000 microseconds. They cross a wireless link and the "
                             "answer comes back, a round trip of 30,000 microseconds. The "
-                            "model runs on the distant graphics processor in 13,000 "
-                            "microseconds. And the reply is unpacked in 1,000 microseconds. "
-                            "The total is 54,000 microseconds, and the cycle only has "
-                            "50,000. It fits only if the round trip takes 26,000 "
-                            "microseconds or less. The 13 milliseconds for the distant "
-                            "graphics processor is rounded from an independent developer's "
-                            "figures for a desktop RTX 5090 card, 12.53 and 13.08 "
-                            "milliseconds, measured with his own software. The figures for "
+                            "model runs on the distant graphics processor in 24,700 microseconds. And the reply is unpacked in 1,000 microseconds. The total is 65,700 microseconds, and the cycle only has 50,000. It fits only if the round trip takes 14,300 microseconds or less. The 24.7 milliseconds for the distant graphics processor is NVIDIA's own published figure for the same model on one of its server graphics cards, the RTX PRO 6000 Blackwell Server Edition. The figures for "
                             "the wireless link and for compressing and unpacking are "
                             "illustrative."
                         ),
                         expert=(
                             "The counterfactual: compress (3,000 µs), 30,000 µs wireless "
-                            "round trip, 13,000 µs on a remote GPU, unpack (1,000 µs). "
-                            "54,000 µs against a 50,000 µs period; it fits only at a round "
-                            "trip of 26,000 µs or less. The 13 ms is rounded from an "
-                            "independent developer's RTX 5090 figures (12.53 and 13.08 ms, "
-                            "his own engine); link and codec figures are illustrative."
+                            "round trip, 24,700 µs on a remote GPU, unpack (1,000 µs). 65,700 µs against a 50,000 µs period; it fits only at a round trip of 14,300 µs or less. The 24.7 ms is NVIDIA's N1.7 figure for an RTX PRO 6000 Blackwell Server Edition (TensorRT); link and codec figures are illustrative."
                         ),
                     )
                 ),

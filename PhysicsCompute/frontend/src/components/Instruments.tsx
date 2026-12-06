@@ -21,6 +21,12 @@ function substituted(id: string, s: SimState): string {
       return `(${fmtW(s.fanPowerW)} + ${fmtW(s.pumpPowerW)}) / IT = ${s.coolingOverheadPct.toFixed(1)}%`;
     case "power-chain":
       return `${fmtW(s.gpuPowerW)} GPU of ${fmtW(s.dcPowerW)} DC → ${fmtW(s.acPowerW)} at the wall (PSU ${(100 * s.psuEfficiency).toFixed(1)}%)`;
+    case "pace":
+      return s.paceByPosition.length
+        ? `slowest alone ${(100 * Math.min(...s.paceByPosition)).toFixed(1)}% · sync ${(100 * s.paceSync).toFixed(1)}% · independent ${(100 * s.paceIndependent).toFixed(1)}% · ${s.barrierWaitW.toFixed(0)} W waiting`
+        : "no GPU running";
+    case "solder-wear":
+      return `${s.fatigueClosedRef.toFixed(2)} closed + ${s.fatigueOpenRef.toFixed(2)} open reference cycles so far · hottest GPU ${s.gpuTempHotC.toFixed(1)} °C`;
     case "redfish":
       return `open the iDRAC tab — this state, as Redfish JSON`;
     default:
@@ -134,6 +140,8 @@ export function Instruments({
           {s ? s.gpuHoursWasted.toFixed(2) : "—"}
         </span>
       </div>
+      <Info id="pace" />
+      <Info id="solder-wear" />
       <Info id="redfish" />
       <div className="mini" style={{ marginTop: 6 }}>
         A proxy model, not a benchmark. Tokens/s is a throughput proxy;

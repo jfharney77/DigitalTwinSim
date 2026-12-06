@@ -222,6 +222,39 @@
    "phoneBarReason": "tw-controls-bar on the playback button row; smoke --mobile passed"
   },
   {
+   "twin": "DellPowerEdgeR570",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
+   "twin": "DellPowerEdgeR6715",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
+   "twin": "DellPowerEdgeR6725",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
    "twin": "DellPowerEdgeR760",
    "viz": "adopted",
    "vizReason": "per-step series: server power in watts and fan speed in percent; no ledger that sums, so charts only",
@@ -266,6 +299,17 @@
    "phoneBarReason": "tw-controls-bar on the Run/Step/Reset row; smoke --mobile passed (44 px, tapped)"
   },
   {
+   "twin": "DellPowerEdgeR960",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
    "twin": "DellPowerEdgeR9810",
    "viz": "adopted",
    "vizReason": "two zero hero counters each beside the two-socket count from the trace's cf fields, and charts; no ledger (local accesses are not a trace field)",
@@ -288,6 +332,17 @@
    "phoneBarReason": "tw-controls-bar on the playback button row; smoke --mobile passed"
   },
   {
+   "twin": "DellPowerEdgeT160",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "adopted",
+   "flowReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
    "twin": "DellPowerEdgeT560",
    "viz": "adopted",
    "vizReason": "two ledgers that close on every step (wallWatts = supply A + supply B; dcWatts = standby + host + peripherals), a stacked chart of the supplies and five series",
@@ -297,6 +352,17 @@
    "flowReason": "the two power cords, each with its own trace field (supplyAWatts, supplyBWatts); cord A stops when it is pulled",
    "phoneBar": "adopted",
    "phoneBarReason": "tw-controls-bar added to the Run/Step/Reset row in the twin's own controls component; smoke --mobile passed"
+  },
+  {
+   "twin": "DellPowerEdgeXE7740",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
   },
   {
    "twin": "DellPowerEdgeXE8812",
@@ -475,6 +541,28 @@
    "phoneBarReason": "class tw-controls-bar on the playback button row; smoke --mobile passed with .tw-controls-bar visible"
   },
   {
+   "twin": "DellPowerScaleF910",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
+   "twin": "DellPowerScaleH710",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
    "twin": "DellPowerScaleMetadataIQ",
    "viz": "adopted",
    "vizReason": "per-step series (entries, documents, lag, batches, ms); the index lags by design so no ledger sums",
@@ -638,6 +726,28 @@
    "flowReason": "Six power lines, each reading its own trace field: wallWatts into the inlet, dcWatts onto the 12 V rail, then cpuWatts, restWatts and gpuWatts (one flow on two lines, slot and auxiliary cables); lines run beside labels, checked by a test.",
    "phoneBar": "adopted",
    "phoneBarReason": "class tw-controls-bar on the playback button row; smoke --mobile passed with .tw-controls-bar visible"
+  },
+  {
+   "twin": "DellProP27Conferencing",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
+   "twin": "DellProPlusEarbuds",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
   },
   {
    "twin": "DellProPrecision5",

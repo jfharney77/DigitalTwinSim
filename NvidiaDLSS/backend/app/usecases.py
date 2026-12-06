@@ -47,30 +47,34 @@ USE_CASES: list[UseCase] = [
             ),
             L(
                 standard=(
-                    "With Performance upscaling the game renders 1920 x 1080 "
-                    "at 60 frames a second; Ray Reconstruction denoises and "
-                    "reconstructs each frame at 4K; Multi Frame Generation at "
-                    "4X fills the other 180 slots. One displayed pixel in 16 "
-                    "is rendered. Where the scene gets heavier, Dynamic Multi "
+                    "With Performance upscaling the game renders 1920 x 1080; "
+                    "Ray Reconstruction denoises and reconstructs each frame "
+                    "at 4K; Multi Frame Generation at 4X adds three frames "
+                    "for each. At NVIDIA's published model costs for a "
+                    "GeForce RTX 5090 the trace's second holds 59 rendered "
+                    "frames and 177 generated ones, 236 of the 240 slots. "
+                    "One displayed pixel in 16 is rendered. Where the scene gets heavier, Dynamic Multi "
                     "Frame Generation shifts to 6X and the share falls to 1 "
                     "in 24."
                 ),
                 novice=(
                     "Three parts of DLSS work together to fill the gap. With "
                     "Performance upscaling the game draws a smaller picture, 1920 "
-                    "x 1080, and can now do that 60 times a second. Ray "
+                    "x 1080, which is much quicker to draw. Ray "
                     "Reconstruction cleans up the grainy lighting and enlarges "
                     "each frame to 4K. Multi Frame Generation at 4X creates three "
-                    "frames after each drawn one, which fills the other 180 "
-                    "refreshes. In the end one pixel in 16 on the screen was drawn "
+                    "frames after each drawn one. The networks take time too, the "
+                    "time NVIDIA publishes for its fastest card, so in the twin's "
+                    "second the game draws 59 frames and 177 are created: 236 of "
+                    "the 240 refreshes get a new frame. In the end one pixel in 16 on the screen was drawn "
                     "by the game. Where the scene becomes more demanding, Dynamic "
                     "Multi Frame Generation shifts up to 6X, and the drawn share "
                     "falls to 1 pixel in 24."
                 ),
                 expert=(
-                    "Performance upscaling renders 1920 x 1080 at 60 fps; Ray "
+                    "Performance upscaling renders 1920 x 1080 at 59 fps; Ray "
                     "Reconstruction denoises and reconstructs to 4K; 4X Multi "
-                    "Frame Generation fills the other 180 slots. 1 in 16 displayed "
+                    "Frame Generation adds 177 frames (236 of 240 slots). 1 in 16 displayed "
                     "pixels is rendered, falling to 1 in 24 when Dynamic MFG "
                     "shifts to 6X in heavier scenes."
                 ),
@@ -78,8 +82,8 @@ USE_CASES: list[UseCase] = [
             L(
                 standard=(
                     "What to check before trusting the number on the frame "
-                    "counter: the rendered rate. Motion is shown at 240 a "
-                    "second, but the game reads input at 60, or at 40 after "
+                    "counter: the rendered rate. Motion is shown at 236 a "
+                    "second, but the game reads input at 59, or at 38 after "
                     "the shift, and the newest rendered frame waits behind the "
                     "generated ones. For a slow-paced single-player game that "
                     "is usually a good trade. NVIDIA's claims here are 240+ "
@@ -89,8 +93,8 @@ USE_CASES: list[UseCase] = [
                 novice=(
                     "Before trusting the number on the frame counter, check how "
                     "many frames the game itself is drawing. The screen shows "
-                    "movement at 240 frames a second. The game reads the mouse and "
-                    "keyboard only 60 times a second, or 40 after the shift to 6X, "
+                    "movement at 236 frames a second. The game reads the mouse and "
+                    "keyboard only 59 times a second, or 38 after the shift to 6X, "
                     "and each newly drawn frame waits its turn behind the created "
                     "ones. For a slow-paced game played alone that is usually a "
                     "good trade. NVIDIA's claims for this case are path-traced "
@@ -98,8 +102,8 @@ USE_CASES: list[UseCase] = [
                     "and up to 35% more frame rate at 4K from 6X than from 4X."
                 ),
                 expert=(
-                    "Check the rendered rate, not the frame counter: motion at 240 "
-                    "fps, input at 60 (40 after the shift), with the newest "
+                    "Check the rendered rate, not the frame counter: motion at 236 "
+                    "fps, input at 59 (38 after the shift), with the newest "
                     "rendered frame held behind the generated ones. Usually a good "
                     "trade for slow single-player games. NVIDIA claims 240+ FPS "
                     "path-traced gaming on RTX 50 Series and up to 35% more 4K "
@@ -117,7 +121,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="ray-reconstruction", option_id="rr-on", qty=1,
                         rationale="Path tracing at a few rays per pixel needs denoising."),
             UseCaseItem(category_id="frame-generation", option_id="mfg-dynamic", qty=1,
-                        rationale="Holds 240 Hz as the scene's cost changes, between 4X and 6X here."),
+                        rationale="Raises the multiplier towards 240 Hz as the scene's cost changes, to 6X here."),
             UseCaseItem(category_id="pacing", option_id="flip-metering", qty=1,
                         rationale="Spaces the generated frames into the panel's slots."),
             UseCaseItem(category_id="latency", option_id="reflex", qty=1,
@@ -128,11 +132,11 @@ USE_CASES: list[UseCase] = [
                         rationale="1,990,656,000 pixels a second to fill."),
         ],
         outcomes=[
-            Stat(label="Displayed", value="240 frames a second, 1,990,656,000 pixels"),
+            Stat(label="Displayed", value="236 frames a second at 4X, 1,957,478,400 pixels; the panel has room for 240"),
             Stat(label="Rendered share at 4X", value="1 pixel in 16 (exact)"),
             Stat(label="Rendered share at 6X", value="1 pixel in 24 (exact)"),
-            Stat(label="Input read", value="60 times a second at 4X, 40 at 6X (illustrative scene)"),
-            Stat(label="Against native rendering", value="12 times the frame rate from 16 times the pixels (illustrative)"),
+            Stat(label="Input read", value="59 times a second at 4X, 38 at 6X (illustrative scene, NVIDIA's model costs)"),
+            Stat(label="Against native rendering", value="11.8 times the frame rate from 16 times the pixels (illustrative scene)"),
         ],
     ),
     UseCase(

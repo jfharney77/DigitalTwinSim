@@ -191,3 +191,15 @@ def test_api_serves_labs_and_grades_without_leaking_solutions():
     assert all("measured" in c and "explainId" in c for c in out["criteria"])
 
     assert client.post("/api/labs/nope/grade", json=ref).status_code == 404
+
+
+def test_the_pace_controls_cannot_move_a_grade():
+    """Labs are graded on the original ledger (labs.original_ledger)."""
+    from app.labs import LABS, grade_scenario
+    from app.models import Scenario
+
+    for lab in LABS:
+        start = Scenario.model_validate(lab.start)
+        paced = start.model_copy(update={"workload": start.workload.model_copy(update={
+            "parallelism": "sync_training", "jitter_pct": 5.0, "pace_steering": True})})
+        assert grade_scenario(lab.id, paced) == grade_scenario(lab.id, start)

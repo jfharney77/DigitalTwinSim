@@ -7,24 +7,40 @@ happens when the loop can't keep up. Same purity rule as every twin in
 this repo: no FastAPI, no IO, no timers, no randomness — the frontend
 owns the playback clock, and each ``SimState`` is plain data.
 
-The identity that holds by construction and is asserted in the tests, in
+The identities that hold by construction and are asserted in the tests, in
 the house style of the IR7000 heat balance:
 
-* **Both loops carry the same heat, every tick**: the IT heat equals
-  ṁ·cp·ΔT on the secondary loop and ṁ·cp·ΔT on the primary loop. A
-  CDU is a device for making those three numbers equal; the trace never
-  lets them drift apart.
+* **The rack loop carries the IT heat, every tick**: IT heat equals ṁ·cp·ΔT
+  on the secondary loop.
+* **The facility loop carries it away, less what the coolant is storing**:
+  ṁ·cp·ΔT on the primary loop equals the heat crossing the exchanger, and
+  IT heat = exchanger heat + ``storage_kw``, where the storage term is the
+  loop inventory's heat capacity times the rate its temperature is changing.
+  At steady state storage is zero and the three numbers are equal, which is
+  what a CDU is for.
+* **The exchanger obeys its own rate equation, every tick**: the heat that
+  crosses equals UA × the log-mean temperature difference of the four
+  temperatures the trace reports.
 
-Simplifications, stated honestly: heat transport is quasi-static (the
-return temperatures are derived exactly from the current heat and flows;
-only the supply temperature and silicon carry first-order lags), pump
-heat is not added to the coolant, and the heat exchanger is a UA ×
-flow-factor lump rather than an NTU integration. Correct relationships
-and orders of magnitude, not CFD.
+The heat exchanger is a counterflow effectiveness-NTU model (``hx.py``)
+whose conductance depends on both flows and on fouling. A control valve on
+the facility side throttles facility water to hold the coolant supply at
+max(setpoint, dew point + margin); when the valve is wide open and the supply
+still runs warm, the supply floats above the setpoint by the exchanger's
+approach. ``PhysicsCDU/MODEL.md`` has the derivation and its limits.
+
+Simplifications, stated honestly: the coolant inventory is one well-mixed
+volume downstream of the exchanger (its temperature is the supply
+temperature), transport around the loop is instant, the valve controller is
+ideal (it takes whatever position puts the supply on target at the next tick,
+if any position can), pump heat is not added to the coolant, and the
+condensation guard lifts the supply at once without being charged to the
+ledger. Correct relationships and orders of magnitude, not CFD.
 """
 
 from __future__ import annotations
 
+from . import hx
 from .constants import value as C
 from .models import (
     LogEntry,
@@ -55,6 +71,49 @@ def pump_flow_lpm(pumps_alive: int, setpoint_lpm: float) -> tuple[float, float]:
     return flow, speed
 
 
+def chip_resistance(flow_lpm: float) -> float:
+    """Cold-plate resistance (K per kW of bank heat) at this loop flow.
+
+    r = r₀·[f + (1 − f)·(flow₀/flow)^m]: a conduction share f (die, thermal
+    interface, plate base) that flow cannot touch, and a convective share
+    that follows the coolant's film coefficient in the plate channels.
+    """
+    r0 = C("r_chip_k_per_kw")
+    f = C("r_chip_conduction_fraction")
+    if flow_lpm <= 0:
+        return r0
+    ratio = C("flow_nominal_lpm") / flow_lpm
+    return r0 * (f + (1.0 - f) * ratio ** C("r_chip_flow_exponent"))
+
+
+def loop_heat_capacity() -> float:
+    """kJ/K of everything that must warm for the supply to warm: the coolant
+    inventory and the exchanger's plate pack."""
+    return (C("loop_volume_l") * C("rho_pg25") * C("cp_pg25")
+            + C("hx_metal_kg") * C("c_steel"))
+
+
+def facility_design_rate() -> float:
+    """kW/K the facility branch carries with the valve wide open: the rated
+    heat at the design temperature rise."""
+    return C("hx_rated_kw") / C("fac_design_dt_c")
+
+
+def exchanger_ua(flow_lpm: float, c_p: float, fouling_pct: float) -> float:
+    """UA (kW/K) at this coolant flow, facility capacity rate and fouling.
+    Fouling is entered as a percentage of the clean design resistance."""
+    ua0 = C("hx_ua0_kw_per_k")
+    return hx.conductance(
+        ua0,
+        flow_lpm / C("flow_nominal_lpm"),
+        c_p / facility_design_rate(),
+        split=(C("hx_split_secondary"), C("hx_split_primary"),
+               C("hx_split_wall")),
+        exponent=C("hx_film_exponent"),
+        fouling_k_per_kw=fouling_pct / 100.0 / ua0,
+    )
+
+
 def bank_heat_kw(util_frac: float, cap: float) -> float:
     """One tray bank's liquid heat at the given utilization and IRC cap."""
     idle = C("group_idle_fraction")
@@ -68,15 +127,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     min_supply = float(cfg.min_supply_c)
     events = sorted(scenario.events, key=lambda e: e.at_s)
 
-    ua = C("hx_ua_kw_per_k")
-    ff_exp = C("flow_ff_exponent")
-    flow_nom = C("flow_nominal_lpm")
     cp_pg = C("cp_pg25")
     rho_pg = C("rho_pg25")
     cp_w = C("cp_water")
     rho_w = C("rho_water")
-    design_dt = C("fac_design_dt_c")
-    r_chip = C("r_chip_k_per_kw")
+    c_p_design = facility_design_rate()
+    m_loop = loop_heat_capacity()
+    flow_cap_pct = float(env.facility_flow_pct)
+    fouling_pct = float(env.hx_fouling_pct)
     dew_margin = C("dew_margin_c")
     target = C("chip_target_c")
     trip_c = C("chip_trip_c")
@@ -94,6 +152,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     chip = supply
     was_capping = False
     floor_was_active = False
+    valve_was_saturated = False
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -133,6 +192,22 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     t=t, severity="info",
                     message=f"Minimum-supply setpoint now {ev.value:g} °C",
                 ))
+            elif ev.action == "set-facility-flow-cap" and ev.value is not None:
+                new = max(10.0, min(100.0, ev.value))
+                log.append(LogEntry(
+                    t=t, severity="warning" if new < flow_cap_pct else "info",
+                    message="Facility branch can now deliver at most "
+                            f"{new:g}% of its design flow",
+                ))
+                flow_cap_pct = new
+            elif ev.action == "set-fouling" and ev.value is not None:
+                new = max(0.0, min(400.0, ev.value))
+                log.append(LogEntry(
+                    t=t, severity="warning" if new > fouling_pct else "info",
+                    message="Heat-exchanger fouling now adds "
+                            f"{new:g}% to its clean resistance",
+                ))
+                fouling_pct = new
             elif ev.action == "fail-pump" and ev.index is not None:
                 if 0 <= ev.index < cfg.pumps and ev.index not in dead_pumps:
                     dead_pumps.add(ev.index)
@@ -184,44 +259,93 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         n_present = sum(present)
         q_it = sum(bank_heat_kw(util, cap) for _ in online)
 
-        # --- Heat exchanger & supply temperature ---------------------------
-        floor_c = max(min_supply, env.dew_point_c + dew_margin)
+        # --- Condensation guard (instant, and before anything is read) ----
+        dew_floor = env.dew_point_c + dew_margin
+        target_c = max(min_supply, dew_floor)
+        supply = min(max(supply, dew_floor), SUPPLY_RUNAWAY_C)
+
+        # --- Heat exchanger and the facility valve -------------------------
+        c_s = m_dot_sec * cp_pg                      # kW/K, rack loop
+        c_p_avail = c_p_design * flow_cap_pct / 100.0  # kW/K, valve wide open
+
+        def rate_at(c_p: float, _flow: float = flow, _c_s: float = c_s,
+                    _foul: float = fouling_pct) -> float:
+            return hx.transfer_rate(_c_s, c_p, exchanger_ua(_flow, c_p, _foul))
+
         if flow > 0:
-            ff = (flow / flow_nom) ** ff_exp
-            emergent = env.facility_supply_c + q_it / (ua * ff)
+            sec_ret = supply + q_it / c_s
+            drive = sec_ret - env.facility_supply_c   # K between the inlets
+            g_open = rate_at(c_p_avail)
+            # Where the supply settles with the valve wide open, and so the
+            # coldest supply this exchanger can hold at this heat.
+            approach_open = q_it * (1.0 / g_open - 1.0 / c_s)
+            supply_ss = min(max(env.facility_supply_c + approach_open,
+                                target_c), SUPPLY_RUNAWAY_C)
+            # Heat the valve wants across the plates: the IT heat, plus
+            # whatever puts the inventory on target by the next tick.
+            q_want = q_it + m_loop * (supply - target_c) / DT
+            if drive <= 0.0 or q_want <= 0.0:
+                c_p, saturated, q_hx = 0.0, False, 0.0
+            else:
+                c_p, saturated = hx.solve_primary(
+                    q_want / drive, c_s, c_p_avail, rate_at)
+                q_hx = rate_at(c_p) * drive
+            hx_out = sec_ret - q_hx / c_s
+            storage = q_it - q_hx
+            next_supply = supply + storage * DT / m_loop
         else:
-            emergent = SUPPLY_RUNAWAY_C if q_it > 0 else env.facility_supply_c
-        supply_ss = min(max(emergent, floor_c), SUPPLY_RUNAWAY_C)
-        supply += (supply_ss - supply) * DT / C("tau_loop_s")
-        # The mixing valve is instantaneous: the condensation floor holds
-        # on every tick, not just at steady state.
-        supply = max(supply, env.dew_point_c + dew_margin)
-        floor_active = floor_c > emergent + 0.01
+            # No coolant moving: nothing reaches the exchanger. The plates
+            # and whatever coolant sits in them head for the runaway limit.
+            sec_ret = supply
+            hx_out = supply
+            c_p, saturated, q_hx = 0.0, False, 0.0
+            storage = q_it
+            supply_ss = SUPPLY_RUNAWAY_C if q_it > 0 else supply
+            tau0 = m_loop / (C("flow_nominal_lpm") / 60.0 * rho_pg * cp_pg)
+            next_supply = supply + (supply_ss - supply) * DT / tau0
+
+        ua_now = exchanger_ua(flow, c_p, fouling_pct) if c_p > 0 else 0.0
+        c_min = min(c_s, c_p)
+        ntu = ua_now / c_min if c_min > 0 else 0.0
+        eps = (hx.effectiveness(ntu, c_min / max(c_s, c_p))
+               if c_min > 0 else 0.0)
+        fac_dt = q_hx / c_p if c_p > 0 else 0.0
+        fac_ret = env.facility_supply_c + fac_dt
+        fac_flow_lpm = c_p / cp_w / rho_w * 60.0
+        valve_pct = 100.0 * c_p / c_p_design
+
+        # The valve is "holding" when it is throttled to keep the supply up
+        # at the target; the log says which of the two floors it is holding.
+        floor_active = flow > 0 and q_it > 0 and not saturated
         if floor_active and not floor_was_active:
+            reason = ("condensation guard" if dew_floor >= min_supply
+                      else "supply setpoint")
             log.append(LogEntry(
                 t=t, severity="info",
-                message="Mixing valve holding supply at the floor "
-                        f"({floor_c:g} °C) — condensation guard",
+                message="Facility valve throttling to hold supply at "
+                        f"{target_c:g} °C ({reason})",
             ))
         floor_was_active = floor_active
-
-        # --- Loop temperatures (returns derived exactly from Q and flow) ---
-        if m_dot_sec > 0:
-            sec_ret = supply + q_it / (m_dot_sec * cp_pg)
-        else:
-            sec_ret = supply
-        if q_it > 0:
-            m_dot_fac = q_it / (cp_w * design_dt)
-            fac_ret = env.facility_supply_c + design_dt
-        else:
-            m_dot_fac = 0.0
-            fac_ret = env.facility_supply_c
-        fac_flow_lpm = m_dot_fac / rho_w * 60.0
+        if saturated and not valve_was_saturated:
+            falls_short = supply_ss > target_c + 0.01
+            log.append(LogEntry(
+                t=t, severity="warning" if falls_short else "info",
+                message=(
+                    "Facility valve wide open. The exchanger cannot hold "
+                    f"{target_c:g} °C at this heat: supply is heading for "
+                    f"{supply_ss:.1f} °C"
+                    if falls_short else
+                    "Facility valve wide open, pulling the supply down to "
+                    f"{target_c:g} °C"
+                ),
+            ))
+        valve_was_saturated = saturated
 
         # --- Silicon ---------------------------------------------------------
+        r_chip = chip_resistance(flow)
         if online and m_dot_sec > 0:
             q_bank = q_it / len(online)
-            chip_ss = supply + q_it / (2.0 * m_dot_sec * cp_pg) + q_bank * r_chip
+            chip_ss = supply + q_it / (2.0 * c_s) + q_bank * r_chip
         elif online:
             chip_ss = SUPPLY_RUNAWAY_C
         else:
@@ -289,7 +413,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             "facility-plant": round(env.facility_supply_c, 1),
             "pipe-fac-supply": round(env.facility_supply_c, 1),
             "pipe-fac-return": round(fac_ret, 1),
-            "hx": round((env.facility_supply_c + supply) / 2.0, 1),
+            "hx": round((env.facility_supply_c + fac_ret + sec_ret + hx_out) / 4.0, 1),
             "irc": 28.0,
             **{f"pump-{i}": round(AMBIENT_C if (i in dead_pumps or i >= cfg.pumps)
                                   else sec_ret + 1.0, 1)
@@ -307,7 +431,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         trace.append(SimState(
             t=t,
             it_load_kw=round(q_it, 2),
-            heat_removed_kw=round(q_it, 2),
+            heat_removed_kw=round(q_hx, 2),
+            storage_kw=round(storage, 2),
+            it_to_facility_kw=round(min(q_it, q_hx), 2),
+            storage_in_kw=round(max(storage, 0.0), 2),
+            storage_out_kw=round(max(-storage, 0.0), 2),
             hx_load_pct=round(100.0 * q_it / C("hx_rated_kw"), 1),
             fac_supply_c=round(env.facility_supply_c, 2),
             fac_return_c=round(fac_ret, 2),
@@ -315,7 +443,18 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             sec_supply_c=round(supply, 2),
             sec_return_c=round(sec_ret, 2),
             sec_flow_lpm=round(flow, 1),
-            approach_c=round(supply - env.facility_supply_c, 2),
+            hx_out_c=round(hx_out, 2),
+            approach_c=round(hx_out - env.facility_supply_c, 2),
+            hot_end_gap_c=round(sec_ret - fac_ret, 2),
+            fac_dt_c=round(fac_dt, 2),
+            fac_valve_pct=round(valve_pct, 1),
+            fac_valve_saturated=saturated,
+            fac_flow_cap_pct=round(flow_cap_pct, 1),
+            fouling_pct=round(fouling_pct, 1),
+            ua_kw_per_k=round(ua_now, 3),
+            hx_ntu=round(ntu, 3),
+            hx_effectiveness=round(eps, 4),
+            r_chip_k_per_kw=round(r_chip, 4),
             sec_supply_steady_c=round(supply_ss, 2),
             pump_speed_pct=round(100.0 * speed, 1),
             pumps_alive=pumps_alive,
@@ -336,6 +475,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             floor_active=floor_active,
             region_temps=region_temps,
         ))
+        supply = next_supply
 
     last = trace[-1]
     summary = Summary(

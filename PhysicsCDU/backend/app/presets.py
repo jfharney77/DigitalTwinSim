@@ -35,9 +35,9 @@ CONFIG_PRESETS = [
     ConfigPreset(id="standard", name="Standard", config=STANDARD,
                  blurb="5 banks (~200 kW), N+1 pumps — the balanced build."),
     ConfigPreset(id="full-rack", name="Full rack", config=FULL_RACK,
-                 blurb="6 banks (~240 kW) — past the 220 kW class; fits on cool water, caps on warm."),
+                 blurb="6 banks (~240 kW) — past the 220 kW class; the facility valve has room for it on any water up to 45 °C."),
     ConfigPreset(id="no-spare", name="No spare pump", config=NO_SPARE,
-                 blurb="5 banks on N pumps — one failure spends the warm-day margin."),
+                 blurb="5 banks on N pumps — one failure costs about 6 K of silicon margin."),
     ConfigPreset(id="uncoordinated", name="Uncoordinated", config=PANIC,
                  blurb="Full rack with the IRC's policy switched off — every tray for itself."),
 ]
@@ -56,6 +56,14 @@ WORKLOAD_PRESETS = [
 
 # --- Guided scenarios ---------------------------------------------------------
 
+# The warm day both policies run: 40 °C water (the warmest Dell states the
+# C7000 accepts) is absorbed; a facility branch starved to 18% of its design
+# flow on top of it is not.
+_WARM_DAY = [
+    SimEvent(at_s=420, action="set-facility-supply", value=40),
+    SimEvent(at_s=780, action="set-facility-flow-cap", value=18),
+]
+
 GUIDED_SCENARIOS = [
     GuidedScenario(
         id="size-the-cdu",
@@ -65,54 +73,60 @@ GUIDED_SCENARIOS = [
                 novice=(
                     "The rack starts half full and gains a bank of "
                     "computers every three minutes. Each bank adds about "
-                    "40 kW of heat, and each time the loop runs a little "
-                    "warmer: the chips climb by about six and a half "
-                    "degrees per bank. Watch for the controller to step "
-                    "in when the sixth bank arrives. It does not. The "
-                    "chips settle near 77 °C, still about eight degrees "
-                    "under the 85 °C the controller aims for, even though "
-                    "the rack now makes more heat than the 220 kW printed "
-                    "on the cooling box. The lesson is that the box's "
-                    "limit is not one number. It depends on how cold the "
-                    "building's water is, and on this cool 17-degree "
-                    "water there is room to spare. The eight degrees left "
-                    "over are the rack's whole allowance for a warm day."
+                    "40 kW of heat. Watch two things. The chips barely "
+                    "move: they warm by less than one degree per bank and "
+                    "settle near 57 °C, a long way under the 85 °C the "
+                    "controller aims for. What does move is the valve on "
+                    "the building's water. The cooling box holds the "
+                    "liquid going to the rack at a steady 32 °C, and it "
+                    "does that by letting through only as much building "
+                    "water as it needs. With three banks the valve is "
+                    "about a sixth open. With all six it is under a third "
+                    "open, even though the rack now makes more heat than "
+                    "the 220 kW printed on the box. The lesson is that "
+                    "the room left in a cooling box shows up in how far "
+                    "its valve is open, long before any temperature "
+                    "changes."
                 ),
                 standard=(
                     "Banks land at t=180, 360, and 540, taking the rack "
                     "from 3 to 6 (~240 kW worst case against a 220 kW-"
-                    "class CDU). Watch the chain: each bank raises the "
-                    "approach (heat Q divided by UA, the exchanger's "
-                    "heat-transfer capacity), the approach raises the "
-                    "coolant supply, the supply raises the silicon — "
-                    "about 6.6 K per bank, linearly. The sixth bank does "
-                    "not bind: silicon settles near 76.6 °C, 8.4 K under "
-                    "the IRC's 85 °C target, and the cap gauge stays at "
-                    "100% with the exchanger at 109% of its class. "
-                    "Capacity here is whatever the facility water leaves: "
-                    "every kelvin of warmer water takes a kelvin off that "
-                    "margin, so the same six banks start capping at about "
-                    "26 °C water and settle near the nameplate at 30 °C. "
-                    "Earlier versions of this model capped at the sixth "
-                    "bank because they tripped silicon at 65 °C, a figure "
-                    "below any published limit."
+                    "class CDU). The coolant supply does not move: the "
+                    "facility valve throttles to hold it at the 32 °C "
+                    "setpoint, so each bank shows up as valve travel, "
+                    "17% → 21% → 25% → 29% of design flow, and as a "
+                    "warmer facility return (about 39.6 °C at six banks, "
+                    "a 22.6 K rise on a trickle of water). Silicon gains "
+                    "only the extra half loop rise, about 0.9 K per bank, "
+                    "and settles near 57.4 °C, 27.6 K under the IRC's "
+                    "85 °C target, with the exchanger at 109% of its "
+                    "class. The valve is the capacity gauge. Wide open on "
+                    "this heat the exchanger's approach is 3.3 K, so the "
+                    "32 °C setpoint holds on facility water up to about "
+                    "28.7 °C; warmer than that the supply floats 3.3 K "
+                    "above the water, and even 45 °C water leaves silicon "
+                    "at 73.6 °C. Until December 2026 this model's "
+                    "exchanger was ten times too weak and the sixth bank "
+                    "looked like the limit."
                 ),
                 expert=(
-                    "+40 kW at 180/360/540. Chip rises ≈6.6 K per bank "
-                    "via approach + ΔT/2 + R_th·q; six banks settle "
-                    "76.6 °C, 8.4 K under target, cap = 1 at 109% of "
-                    "class. Capacity is a function of T_fac: binding "
-                    "starts ≈25.6 °C, ≈219 kW at 30 °C."
+                    "+40 kW at 180/360/540. Supply pinned at 32 °C by the "
+                    "primary valve: 17/21/25/29% of design flow, ΔT_fac "
+                    "22.6 K at 6 banks. Chip +0.9 K per bank (ΔT/2 only), "
+                    "57.4 °C, 27.6 K under target at 109% of class. Valve "
+                    "saturates at T_fac ≈ 28.7 °C (a_open 3.3 K); 73.6 °C "
+                    "on W45."
                 ),
             ),
         ],
-        question="With all six banks running, how many kelvin of silicon margin are left under the IRC's 85 °C target?",
+        question="With all six banks running, how far open is the facility valve, and how many kelvin of silicon margin are left under the IRC's 85 °C target?",
         answer=(
-            "About 8.4 K. Silicon settles near 76.6 °C with all six "
-            "banks moving 240 kW and the caps at 100%. Every kelvin of "
-            "warmer facility water takes one kelvin off that margin, so "
-            "the rack would start capping on water of about 26 °C. The "
-            "figures are this model's."
+            "About 29% of design flow, and about 27.6 K. Silicon settles "
+            "near 57.4 °C with all six banks moving 240 kW, the caps at "
+            "100% and the coolant supply held at 32 °C. The valve would "
+            "be wide open on facility water of about 28.7 °C; from there "
+            "the supply rides 3.3 K above the water. The figures are "
+            "this model's."
         ),
         scenario=Scenario(
             config=HALF_RACK, workload=FULL_TILT, environment=Environment(),
@@ -131,74 +145,75 @@ GUIDED_SCENARIOS = [
             L(
                 novice=(
                     "For the first few minutes nothing is wrong: the rack "
-                    "has just been switched on, and the temperatures you "
-                    "see racing up are everything warming to its normal "
-                    "running level, with the chips near 77 °C. Seven "
-                    "minutes in, the building's water arrives six degrees "
-                    "warmer — say a heat wave. Every temperature "
-                    "downstream shifts up by the same six degrees, the "
-                    "chips reach about 83 °C, and that is all. The "
-                    "controller aims to keep them under 85 °C, so it does "
-                    "nothing and the rack keeps its full speed. Then, "
-                    "thirteen minutes in, the building's cooling plant "
-                    "fails and the water climbs to 30 °C. Now the chips "
-                    "do not have the room. Watch the controller respond: "
-                    "it trims every bank's power a little, together, and "
-                    "the whole rack glides down to what the warm water "
-                    "can carry. Every computer stays up. None shuts "
-                    "itself off. The cost is about a tenth of the rack's "
+                    "has just been switched on, and the chips warm to "
+                    "their normal running level near 57 °C. Seven minutes "
+                    "in, the building's water arrives much warmer, 40 °C "
+                    "instead of 17 °C. That is the warmest water this "
+                    "cooling box is sold for. The valve on the building "
+                    "water opens all the way, the liquid going to the "
+                    "rack warms to about 43 °C, and the chips reach about "
+                    "69 °C. That is all. Warm water on its own is not a "
+                    "problem. Then, thirteen minutes in, something else "
+                    "goes wrong: the building can only deliver about a "
+                    "fifth of the water this box was promised. Now the "
+                    "little water that does arrive leaves very hot, the "
+                    "rack's liquid climbs past 60 °C, and the chips head "
+                    "for their limit. Watch the controller respond: it "
+                    "trims every bank's power a little, together, and the "
+                    "whole rack settles at what the trickle of water can "
+                    "carry. Every computer stays up. None shuts itself "
+                    "off. The cost is about a seventh of the rack's "
                     "speed, paid evenly."
                 ),
                 standard=(
                     "A full six-bank rack (~240 kW) on a 220 kW-class "
-                    "CDU, started cold. The first minutes are warm-up: "
-                    "coolant supply and silicon climb to their running "
-                    "temperatures, silicon near 76.6 °C with the caps at "
-                    "100%. At t=420 the facility supply steps 17 → 23 °C. "
-                    "The chain reacts in order — facility supply, then "
-                    "coolant supply (one loop time-constant, about a "
-                    "minute, behind), then silicon — and stops at "
-                    "82.6 °C, 2.4 K under the IRC (Integrated Rack "
-                    "Controller) target of 85 °C. Six degrees of warm "
-                    "water are absorbed; nothing is shed. At t=780 the "
-                    "supply steps again, to 30 °C. This time the silicon "
-                    "meets the target near t=822 and the IRC shaves the "
-                    "caps until the heat matches the water: they settle "
-                    "near 91%, about 219 kW, spread across every bank. "
-                    "Zero trips; the banks-online chart never moves. "
-                    "Compare this run against 'Warm water day (panic)' — "
-                    "same physics, opposite policy."
+                    "CDU, started cold; silicon settles near 57.4 °C with "
+                    "the supply held at 32 °C. At t=420 the facility "
+                    "supply steps 17 → 40 °C, the warmest water Dell "
+                    "states the C7000 accepts. The valve goes wide open, "
+                    "the supply floats up to 43.3 °C (a 3.3 K approach) "
+                    "and silicon stops at 68.6 °C, 16.4 K under the IRC "
+                    "(Integrated Rack Controller) target of 85 °C. "
+                    "Twenty-three degrees of warmer water are absorbed; "
+                    "nothing is shed. At t=780 the facility branch is "
+                    "starved to 18% of its design flow. The water that "
+                    "does arrive now leaves 31 K warmer, the approach "
+                    "climbs toward 23 K, and the loop's 200 litres take "
+                    "minutes to follow. Silicon meets the target near "
+                    "t=946 and the IRC shaves the caps until the heat "
+                    "matches the water: they settle near 86%, about "
+                    "206 kW, spread across every bank. Zero trips; the "
+                    "banks-online chart never moves. Compare this run "
+                    "against 'Warm water day (panic)': same physics, "
+                    "opposite policy."
                 ),
                 expert=(
-                    "6 banks, cold start, 76.6 °C at cap = 1. T_fac +6 K "
-                    "at t=420 → 82.6 °C, absorbed (target 85). T_fac → "
-                    "30 °C at t=780: supply lags τ≈60 s, chip meets "
-                    "target ≈t=822, caps settle ≈91% (≈219 kW) uniformly. "
-                    "Trips = 0. Diff against the uncoordinated run: same "
-                    "plant, different controller, different day."
+                    "6 banks, 57.4 °C at cap = 1, supply on setpoint. "
+                    "T_fac → 40 °C at t=420: valve saturates, a = 3.3 K, "
+                    "chip 68.6 °C, absorbed. Branch → 18% of design flow "
+                    "at t=780: C_p = 6.6 kW/K becomes C_min, ε 0.955, "
+                    "a → 23.5 K, τ = M/(ε·C_min) ≈ 2 min. Chip meets "
+                    "target ≈t=946, caps settle ≈86% (≈206 kW) "
+                    "uniformly. Trips = 0."
                 ),
             ),
         ],
         question=(
             "Read 'heat moved' just before t+780 s and again at the end: "
-            "how many kilowatts did the 30 °C water cost this rack, and "
-            "how many did the first six degrees cost?"
+            "how many kilowatts did the starved branch cost this rack, "
+            "and how many did the 40 °C water cost?"
         ),
         answer=(
-            "About 21 kW, and nothing. Heat moved holds at 240 kW "
-            "through the step to 23 °C, where silicon reaches 82.6 °C "
-            "and stops short of the 85 °C target. After the step to "
-            "30 °C it settles near 219 kW with all six banks online. "
-            "That is about half of one 40 kW bank. The figures are this "
-            "model's, not measurements."
+            "About 34 kW, and nothing. Heat moved holds at 240 kW "
+            "through the step to 40 °C water, where silicon reaches "
+            "68.6 °C and stops well short of the 85 °C target. After the "
+            "branch is starved to 18% of its design flow it settles near "
+            "206 kW with all six banks online. That is less than one "
+            "40 kW bank. The figures are this model's, not measurements."
         ),
         scenario=Scenario(
             config=FULL_RACK, workload=FULL_TILT, environment=Environment(),
-            duration_s=1500,
-            events=[
-                SimEvent(at_s=420, action="set-facility-supply", value=23),
-                SimEvent(at_s=780, action="set-facility-supply", value=30),
-            ],
+            duration_s=2100, events=_WARM_DAY,
         ),
     ),
     GuidedScenario(
@@ -207,82 +222,84 @@ GUIDED_SCENARIOS = [
         narration=[
             L(
                 novice=(
-                    "The same warm-water afternoon — the rack warms up "
-                    "for a few minutes, the building's water turns six "
-                    "degrees warmer at the seven-minute mark, and then "
-                    "climbs to 30 °C at thirteen minutes. This time the "
-                    "rack controller is switched off (its speed-limit "
-                    "readout says 'off'), and each bank of computers "
-                    "protects only itself. The first six degrees pass "
-                    "exactly as before: the chips reach about 83 °C and "
-                    "nothing happens, because nothing needed a "
-                    "controller yet. The 30 °C water is different. The "
-                    "chips warm past their 87 °C safety line, and one "
-                    "bank shuts itself off. The loop is slow, so the "
-                    "others stay hot for a while — and a second bank "
-                    "shuts off five seconds later, even though the first "
-                    "had already freed more heat than the water "
-                    "required. When it's over, more computers are dark "
-                    "than the warm water ever asked for. One caution: in "
-                    "this model a bank has only two states, full speed "
-                    "or off. Real computers also slow themselves down "
-                    "before they shut off, so read this run as the worst "
-                    "case."
+                    "The same afternoon: the rack warms up, the "
+                    "building's water turns to 40 °C at the seven-minute "
+                    "mark, and at thirteen minutes the building can only "
+                    "deliver about a fifth of the water it promised. "
+                    "This time the rack controller is switched off (its "
+                    "speed-limit readout says 'off'), and each bank of "
+                    "computers protects only itself. The warm water "
+                    "passes exactly as before: the chips reach about "
+                    "69 °C and nothing happens, because nothing needed a "
+                    "controller yet. The shortage of water is different. "
+                    "The chips warm past their 87 °C safety line, and one "
+                    "bank shuts itself off. The loop holds a lot of hot "
+                    "liquid and cools slowly, so the others stay hot for "
+                    "a while, and a second bank shuts off five seconds "
+                    "later, then a third. When it is over, half the rack "
+                    "is dark, where slowing everything by a seventh "
+                    "would have been enough. One caution: in this model a "
+                    "bank has only two states, full speed or off. Real "
+                    "computers also slow themselves down before they "
+                    "shut off, so read this run as the worst case."
                 ),
                 standard=(
-                    "Identical to the coordinated run — six banks, 17 → "
-                    "23 °C at t=420, then 30 °C at t=780 — but the IRC's "
-                    "policy is off, so the cap readout shows 'off' and "
-                    "every bank rides its own firmware trip at 87 °C. "
-                    "The first step is the same non-event: silicon stops "
-                    "at 82.6 °C and the two runs are identical to that "
-                    "point. After the second step the silicon crosses "
-                    "the trip line and the first bank latches off near "
-                    "t=862; the loop's 60 s time constant keeps the "
-                    "survivors hot after the heat dropped, so the next "
-                    "bank's trip timer keeps running and it follows at "
-                    "t=867. All banks share one silicon reading here, so "
-                    "the 5 s spacing between trips is a modeled stand-in "
-                    "for position and part-to-part spread, not something "
-                    "the map can show. At the end compare 'energy "
-                    "delivered' and 'banks online' with the coordinated "
-                    "run: about 86 kWh against 96 kWh. Read it as the "
-                    "worst case. Tray protection here is trip-only; real "
-                    "trays throttle their own clocks before a hard trip, "
-                    "so an uncoordinated rack in practice slows unevenly "
-                    "and late rather than always cascading. What the run "
-                    "does show is the mechanism: loop lag makes "
+                    "Identical to the coordinated run: six banks, 17 → "
+                    "40 °C water at t=420, the facility branch starved "
+                    "to 18% of design flow at t=780. The IRC's policy is "
+                    "off, so the cap readout shows 'off' and every bank "
+                    "rides its own firmware trip at 87 °C. The warm "
+                    "water is the same non-event: silicon stops at "
+                    "68.6 °C and the two runs are identical to that "
+                    "point. After the branch starves, the silicon "
+                    "crosses the trip line and the first bank latches "
+                    "off near t=989. Dropping a bank takes its heat off "
+                    "the loop at once, but the 200 litres of coolant are "
+                    "still hot and the starved exchanger drains them "
+                    "slowly, so the survivors stay above the trip line "
+                    "and their timers keep running: the second bank "
+                    "follows at t=994 and the third at t=999. All banks "
+                    "share one silicon reading here, so the 5 s spacing "
+                    "between trips is a modeled stand-in for position "
+                    "and part-to-part spread, not something the map can "
+                    "show. At the end compare 'energy delivered' and "
+                    "'banks online' with the coordinated run: about "
+                    "103 kWh against 130 kWh. Read it as the worst case. "
+                    "Tray protection here is trip-only; real trays "
+                    "throttle their own clocks before a hard trip, so an "
+                    "uncoordinated rack in practice slows unevenly and "
+                    "late rather than always cascading. What the run "
+                    "does show is the mechanism: stored heat makes "
                     "independent protection over-correct."
                 ),
                 expert=(
-                    "Same disturbance, no coordination. +6 K absorbed "
-                    "identically (82.6 °C < 87 °C trip). After T_fac → "
-                    "30 °C: first trip at the sustain threshold (t≈862); "
-                    "τ_loop keeps survivors above trip → the imposed 5 s "
-                    "stagger takes a second bank, 80 kW shed against the "
-                    "≈21 kW the step required. Delivered ≈86 vs ≈96 kWh. "
+                    "Same disturbance, no coordination. 40 °C water "
+                    "absorbed identically (68.6 °C < 87 °C trip). After "
+                    "the branch starves: first trip at the sustain "
+                    "threshold (t≈989); a trip removes ΔT/2 at once but "
+                    "the inventory relaxes with τ ≈ 2 min, so the "
+                    "imposed 5 s stagger takes a second and a third "
+                    "bank, 120 kW shed against the ≈34 kW the starved "
+                    "branch required. Delivered ≈103 vs ≈130 kWh. "
                     "Caveat: trip-only tray protection, no local "
-                    "throttling modeled — a worst case, not a proof."
+                    "throttling modeled. A worst case, not a proof."
                 ),
             ),
         ],
-        question="How many banks tripped — and how many did the heat actually require?",
+        question="How many banks tripped, and how much heat did the starved branch actually require the rack to shed?",
         answer=(
-            "Two banks tripped, taking 80 kW offline, and none of them "
-            "on the first six degrees. In the coordinated run the same "
-            "30 °C water cost about 21 kW, about half of one 40 kW bank, "
-            "so the cascade shed nearly four times what the heat "
-            "required. Energy delivered by the end: about 86 kWh here "
-            "against about 96 kWh coordinated. The figures are this "
-            "model's, and the trip-only trays make this the worst case."
+            "Three banks tripped, taking 120 kW offline, and none of "
+            "them on the 40 °C water alone. In the coordinated run the "
+            "same starved branch cost about 34 kW, less than one 40 kW "
+            "bank, so the cascade shed about three and a half times "
+            "what the heat required. Energy delivered by the end: about "
+            "103 kWh here against about 130 kWh coordinated. The "
+            "figures are this model's, and the trip-only trays make "
+            "this the worst case."
         ),
         scenario=Scenario(
             config=PANIC, workload=FULL_TILT, environment=Environment(),
-            duration_s=1500,
-            events=[
-                SimEvent(at_s=420, action="set-facility-supply", value=23),
-                SimEvent(at_s=780, action="set-facility-supply", value=30),
-            ],
+            duration_s=2100, events=_WARM_DAY,
         ),
     ),
     GuidedScenario(
@@ -302,25 +319,28 @@ GUIDED_SCENARIOS = [
                 standard=(
                     "N+1 pumps at ~200 kW; pump 1 fails at t=300. The "
                     "survivors ramp to 100% and deliver ~97% of the "
-                    "flow setpoint — parallel pumps on a shared system "
+                    "flow setpoint: parallel pumps on a shared system "
                     "curve overlap, so two pumps were always most of "
-                    "the flow. The approach widens a fraction of a "
-                    "kelvin, the silicon barely moves, and the caps "
-                    "never engage. Now run 'No spare pump' and watch "
-                    "the same failure with N instead of N+1."
+                    "the flow. The loop rise widens by 0.3 K, the "
+                    "silicon moves 0.3 K, and the caps never engage. "
+                    "The price is on the pump-power row: two pumps flat "
+                    "out draw 6.0 kW where three at part speed drew "
+                    "4.5. Now run 'No spare pump' and watch the same "
+                    "failure with N instead of N+1."
                 ),
                 expert=(
                     "3→2 pumps at t=300: Q(2)/setpoint ≈ 0.97 "
-                    "(k^0.65 overlap), ff barely moves, chip Δ < 1 K, "
-                    "cap = 1 throughout. Redundancy = a boring "
-                    "failure."
+                    "(k^0.65 overlap), chip Δ ≈ 0.3 K, cap = 1 "
+                    "throughout, pump power 4.5 → 6.0 kW. Redundancy = "
+                    "a boring failure."
                 ),
             ),
         ],
         question="How much flow did the failure actually cost, in percent?",
         answer=(
             "About 3%. Coolant flow goes from 340 L/min to about "
-            "330 L/min, and the caps stay at 100%."
+            "330 L/min, silicon moves about 0.3 K, and the caps stay at "
+            "100%."
         ),
         scenario=Scenario(
             config=STANDARD, workload=FULL_TILT, environment=Environment(),
@@ -334,56 +354,136 @@ GUIDED_SCENARIOS = [
         narration=[
             L(
                 novice=(
-                    "The same failure as before — one pump dies at five "
-                    "minutes — but this loop only had two to begin "
-                    "with. Now the single survivor can push barely "
-                    "sixty percent of the flow, the coolant crosses the "
-                    "heat exchanger too slowly and comes out warmer, "
-                    "and the rack's chips climb about twelve degrees, "
-                    "to about 82 °C. The controller aims for 85 °C, so "
-                    "it lets the rack keep its full speed, with less "
-                    "than three degrees to spare. Nothing was lost "
-                    "today. What the missing pump cost is the "
-                    "allowance for a warm day: on building water only "
-                    "three degrees warmer, the same failure makes the "
-                    "controller slow everything down. The difference "
-                    "between this run and the last one is one purchase "
-                    "order."
+                    "The same failure as before, one pump dying at five "
+                    "minutes, but this loop only had two to begin with. "
+                    "Now the single survivor can push barely sixty "
+                    "percent of the flow. Less liquid has to carry the "
+                    "same heat, so it comes back from the rack much "
+                    "hotter, and the slower flow also cools the chips "
+                    "less well where it touches them. The chips climb "
+                    "about six degrees, to about 63 °C. The controller "
+                    "aims for 85 °C, so the rack keeps its full speed "
+                    "with plenty to spare. One thing is worth noticing: "
+                    "the heat exchanger is not what got worse. It "
+                    "actually copes more easily with a small hot stream, "
+                    "and its valve closes a little. The harm is all on "
+                    "the rack's side of the box. Nothing was lost today. "
+                    "What the missing pump cost is six degrees of "
+                    "allowance for the day something else goes wrong "
+                    "too."
                 ),
                 standard=(
                     "Two pumps (N), ~200 kW; pump 1 fails at t=300. One "
-                    "pump alone pushes ~62% of the setpoint, the flow "
-                    "factor degrades the heat exchanger, and the "
-                    "silicon settles about 12 K hotter, near 82.4 °C. "
-                    "That is 2.6 K under the IRC's 85 °C target, so on "
-                    "17 °C water the caps do not engage. The N+1 run "
-                    "moved 0.8 K on the same failure. The derate is "
-                    "real but deferred: facility water of about 20 °C "
-                    "puts this failure over the target, and on "
-                    "23 °C water the caps settle near 94%. Capacity "
-                    "planning for pumps, in one A/B."
+                    "pump alone pushes 210 L/min, about 62% of the "
+                    "setpoint. The silicon settles about 6.2 K hotter, "
+                    "near 63.0 °C, 22 K under the IRC's 85 °C target, "
+                    "so the caps do not engage. The N+1 run moved 0.3 K "
+                    "on the same failure. Read where the 6.2 K comes "
+                    "from: the loop rise widens from 9.2 K to 14.5 K "
+                    "(half of that lands on the mean bank) and the cold "
+                    "plate's resistance climbs from 0.505 to 0.594 K/kW "
+                    "as its channels slow down. The exchanger is not "
+                    "the culprit: with less coolant crossing it the "
+                    "effectiveness rises, the wide-open approach falls "
+                    "from 2.7 K to 1.9 K, and the facility valve closes "
+                    "from 25% to 21%. On 40 °C water the same failure "
+                    "leaves silicon at 72.8 °C. Capacity planning for "
+                    "pumps, in one A/B: a spare buys margin, and margin "
+                    "is what a second fault spends."
                 ),
                 expert=(
-                    "2→1 pump: flow ≈ 0.62·setpoint, ff = 0.75 → "
-                    "approach +9 K, ΔT/2 +3 K → chip 82.4 °C, 2.6 K "
-                    "under target, cap = 1 on W17. Margin spent, not "
-                    "compute; binds above T_fac ≈ 19.9 °C. N vs N+1, "
-                    "priced in kelvin."
+                    "2→1 pump: flow ≈ 0.62·setpoint. ΔT/2 +2.6 K, "
+                    "R_th 0.505 → 0.594 K/kW (+3.6 K at 40 kW) → chip "
+                    "63.0 °C, 22 K under target, cap = 1. ε rises and "
+                    "a_open falls 2.7 → 1.9 K: the loss is rack-side, "
+                    "not in the exchanger. 72.8 °C on 40 °C water."
                 ),
             ),
         ],
-        question="How many kelvin of silicon margin does the lone pump leave under the IRC's 85 °C target?",
+        question="The lone pump makes the silicon about 6 K hotter. Which parts of the chain supply those kelvin, and which part gets better?",
         answer=(
-            "About 2.6 K. Silicon settles near 82.4 °C, up from about "
-            "70.6 °C before the failure, and the caps stay at 100%. The "
-            "one surviving pump delivers 210 L/min, about 62% of the "
-            "setpoint. On facility water of about 20 °C or warmer the same "
-            "failure would make the IRC cap."
+            "The loop rise and the cold plate. Silicon settles near "
+            "63.0 °C, up from about 56.8 °C before the failure, and the "
+            "caps stay at 100%. The one surviving pump delivers "
+            "210 L/min, about 62% of the setpoint, so the loop rise "
+            "widens from 9.2 K to 14.5 K and the cold plate's resistance "
+            "rises from 0.505 to 0.594 K/kW. The heat exchanger gets "
+            "better: its facility valve closes from about 25% to 21% "
+            "for the same heat."
         ),
         scenario=Scenario(
             config=NO_SPARE, workload=FULL_TILT, environment=Environment(),
             duration_s=700,
             events=[SimEvent(at_s=300, action="fail-pump", index=0)],
+        ),
+    ),
+    GuidedScenario(
+        id="fouled-exchanger",
+        title="A fouling exchanger",
+        narration=[
+            L(
+                novice=(
+                    "Over months, scale and slime build up on the metal "
+                    "plates inside the heat exchanger, and heat crosses "
+                    "them less easily. This run squeezes those months "
+                    "into minutes: every five minutes the plates get "
+                    "dirtier. Watch the temperature of the liquid going "
+                    "to the rack. For the first two steps it does not "
+                    "move at all, and neither do the chips. The cooling "
+                    "box hides the problem by opening its valve wider "
+                    "and using more of the building's water: from under "
+                    "a third open, to about four tenths, to about seven "
+                    "tenths. On the third step the valve reaches fully "
+                    "open, there is nothing left to give, and only then "
+                    "does the rack's liquid start to warm. The lesson: "
+                    "if you only watch temperatures you find out last. "
+                    "The valve told you months earlier."
+                ),
+                standard=(
+                    "Six banks on 17 °C water, with fouling added to "
+                    "the exchanger in steps: +100% of its clean "
+                    "resistance at t=300, +200% at t=600, +300% at "
+                    "t=900. The first two steps change nothing a "
+                    "thermometer on the rack side can see. Supply stays "
+                    "at 32 °C and silicon at 57.4 °C, because the "
+                    "facility valve opens to compensate, 29% → 40% → "
+                    "71% of design flow, and the facility return cools "
+                    "from 39.6 °C to 26.2 °C as more water does the same "
+                    "job. Effectiveness falls from 0.88 to 0.42 while "
+                    "the setpoint holds. At +300% the valve is wide "
+                    "open and the supply drifts up to about 35.3 °C. "
+                    "A fouled exchanger spends the valve's travel before "
+                    "it spends a single kelvin, so valve position and "
+                    "facility return temperature are the early "
+                    "readings. The fouling percentages are illustrative "
+                    "steps, not a measured fouling rate."
+                ),
+                expert=(
+                    "R_f = 1×, 2×, 3× the clean 1/UA₀ at 300/600/900 s. "
+                    "UA 31.6 → 20.3 → 15.3 kW/K at the throttled flows; "
+                    "valve 29 → 40 → 71%, supply pinned at 32 °C, "
+                    "ε 0.88 → 0.42. Saturates at 3×: UA 11.8, "
+                    "a = 18.3 K, supply 35.3 °C. Fouling consumes "
+                    "control authority first."
+                ),
+            ),
+        ],
+        question="How far does the facility valve travel before the coolant supply moves at all?",
+        answer=(
+            "From about 29% to fully open. Through the first two "
+            "fouling steps the supply holds at 32 °C while the valve "
+            "opens to about 40% and then 71% of design flow. Only at "
+            "the third step, with the valve at 100%, does the supply "
+            "rise, to about 35.3 °C. The fouling steps are illustrative."
+        ),
+        scenario=Scenario(
+            config=FULL_RACK, workload=FULL_TILT, environment=Environment(),
+            duration_s=1500,
+            events=[
+                SimEvent(at_s=300, action="set-fouling", value=100),
+                SimEvent(at_s=600, action="set-fouling", value=200),
+                SimEvent(at_s=900, action="set-fouling", value=300),
+            ],
         ),
     ),
     GuidedScenario(
@@ -405,23 +505,29 @@ GUIDED_SCENARIOS = [
                     "the operator, owns the bottom of this loop."
                 ),
                 standard=(
-                    "One bank at 10% utilization: the emergent supply "
-                    "would sit near the facility's 17 °C, but the "
-                    "mixing valve floors it at the 32 °C setpoint. At "
-                    "t=200 the setpoint drops to 24 °C — legal, dew "
-                    "point is 20 — and the supply follows. At t=400 the "
-                    "dew point climbs to 23 °C and the floor becomes "
-                    "dew + 2 = 25 °C: the valve overrides the setpoint, "
-                    "the dew-margin strip chart pins at 2 K, and the "
-                    "log says why. Condensation is the constraint "
-                    "liquid cooling newcomers forget; the floor is "
-                    "always max(setpoint, dew + margin)."
+                    "One bank at 10% utilization on 17 °C water. A real "
+                    "exchanger could deliver coolant within a fraction "
+                    "of a kelvin of that water, so the CDU has to "
+                    "choose not to: the facility valve sits about 1% "
+                    "open and holds the supply at the 32 °C setpoint. "
+                    "At t=200 the setpoint drops to 24 °C (legal, the "
+                    "dew point is 20). The valve swings wide open and "
+                    "the loop's 200 litres cool to 24 °C in about 35 s. "
+                    "At t=400 the dew point climbs to 23 °C and the "
+                    "floor becomes dew + 2 = 25 °C: the guard overrides "
+                    "the setpoint at once, the dew-margin strip chart "
+                    "pins at 2 K, and the valve closes a little to hold "
+                    "it. Condensation is the constraint liquid cooling "
+                    "newcomers forget; the floor is always max(setpoint, "
+                    "dew + margin)."
                 ),
                 expert=(
-                    "Idle bank: supply = floor, not T_fac. Setpoint "
-                    "32→24 at t=200 (dew 20, legal); dew →23 at t=400 "
-                    "→ floor = dew+2 = 25 overrides. Margin chart pins "
-                    "at 2 K. Floor = max(setpoint, dew+2), always."
+                    "Idle bank: valve ≈1% open, supply = floor, not "
+                    "T_fac + a. Setpoint 32→24 at t=200 (dew 20, "
+                    "legal): valve saturates ≈35 s to pull the "
+                    "inventory down. Dew →23 at t=400 → floor = dew+2 "
+                    "= 25 overrides. Floor = max(setpoint, dew+2), "
+                    "always."
                 ),
             ),
         ],
@@ -445,58 +551,72 @@ GUIDED_SCENARIOS = [
 
 # --- Explain-mode entries ------------------------------------------------------
 
+EQ_APPROACH = "approach = Q × (1/(ε × C_min) − 1/C_s)"
+EQ_LOOP = "ΔT = Q / (ṁ × cp)"
+EQ_PUMP = "Q_max(k) = Q₁ × k^0.65 · P_pump = k × P_max × speed³"
+EQ_CHIP = "T_chip = T_supply + ΔT/2 + q_bank × R_th(flow)"
+EQ_DEW = "T_supply ≥ max(setpoint, dew point + 2 K)"
+
 EXPLAINS = [
     Explain(
         id="approach",
         title="Approach temperature",
-        equation="T_supply = T_facility + Q / (UA × (flow/nominal)^0.6)",
-        inputs=["facility supply", "heat", "flow", "coolant supply"],
+        equation=EQ_APPROACH,
+        inputs=["facility supply", "facility flow", "heat", "coolant flow", "coolant supply"],
         explanation=L(
             novice=(
-                "A heat exchanger is a wall between two liquids, and "
-                "pushing heat through a wall needs a temperature "
-                "difference. So the rack's coolant always comes out "
-                "warmer than the building water going in — by more "
-                "when there's more heat, and by more when the flow is "
-                "weak. That gap is called the approach, and it is the "
-                "toll every CDU charges. One warning: this model's gap "
-                "is far wider than a real unit's, about 30 degrees at "
-                "full load where real ones manage 2 to 5. So the "
-                "coolant here runs hotter than a real rack's would on "
-                "the same building water."
+                "A heat exchanger is a wall between two liquids flowing "
+                "in opposite directions, and pushing heat through a "
+                "wall needs a temperature difference. So the rack's "
+                "liquid always leaves a little warmer than the building "
+                "water arriving. That gap is called the approach. With "
+                "the building-water valve fully open it is small, about "
+                "3 degrees at full load, which is why a rack can run on "
+                "warm water at all. Most of the time the gap you see is "
+                "bigger than that on purpose: the cooling box closes "
+                "its valve part way so the rack's liquid stays at the "
+                "temperature it was asked for instead of getting as "
+                "cold as it could. The gap only becomes a problem when "
+                "the valve is fully open and still not enough, which "
+                "happens when too little building water arrives or the "
+                "plates inside are dirty."
             ),
             standard=(
-                "The approach is the gap the heat exchanger needs to "
-                "move Q kilowatts: Q divided by its conductance (UA, "
-                "the exchanger's heat-transfer capacity in kW per "
-                "kelvin), degraded when flow falls below nominal. The "
-                "readout is coolant supply minus facility supply, and "
-                "the supply lags by about a minute, so it matches the "
-                "equation only once the loop has settled. This model's "
-                "exchanger is loose: about 30 K at rated load, where a "
-                "real plate exchanger runs 2–5 K, so its coolant supply "
-                "(about 51 °C for a full rack on 17 °C water) is hotter "
-                "than the 45 °C NVIDIA quotes as its warm-water limit. "
-                "The approach is why the "
-                "rack's coolant can never match the facility water, "
-                "and why a warm-water facility design spends silicon "
-                "margin: every kelvin of facility supply and every "
-                "kelvin of approach lands on the chips unchanged."
+                "The approach is the exchanger's cold-end gap: coolant "
+                "leaving minus facility water arriving. The exchanger "
+                "is a counterflow effectiveness-NTU model. C_s and C_p "
+                "are the two streams' capacity rates (mass flow × "
+                "specific heat), C_min the smaller, and ε the "
+                "effectiveness, which depends on the conductance UA and "
+                "both flows. Calibrated to 3.0 K at the design point "
+                "(220 kW, 340 L/min, facility branch wide open), the "
+                "middle of the 2–5 K real units are specified at. Two "
+                "readings matter. With the valve throttled the approach "
+                "is whatever keeps the supply on its setpoint, 15 K on "
+                "17 °C water, and it is a choice, not a limit. With the "
+                "valve wide open it is the least the exchanger can do, "
+                "and supply = facility + approach. It grows with heat, "
+                "grows fast when the facility branch is starved (the "
+                "water side becomes C_min and its own temperature rise "
+                "is the limit) and grows with fouling. It shrinks a "
+                "little when coolant flow falls, because a small hot "
+                "stream is easier to cool."
             ),
             expert=(
-                "Approach = Q/(UA·ff), ff = (flow/nom)^0.6. Lumped UA "
-                "stands in for the NTU integral. Facility + approach "
-                "= supply at steady state (τ≈60 s); additive to the "
-                "die. UA = 7 kW/K is ~10× loose (≈31 K at rating vs "
-                "2–5 K real); with an 87 °C trip the class no longer "
-                "binds on W17 (first cap ≈25.6 °C). Don't size from it."
+                "Counterflow ε-NTU: a = Q(1/(ε·C_min) − 1/C_s), "
+                "1/UA = (1/UA₀)[0.55(ṁs₀/ṁs)^0.65 + 0.40(ṁp₀/ṁp)^0.65 "
+                "+ 0.05] + R_f, UA₀ = 47.3 kW/K (3.0 K at 220 kW, "
+                "C_s 22.4, C_p 36.7 kW/K; = Q/LMTD). Valve throttles "
+                "C_p to hold setpoint; a_open applies only when "
+                "saturated. Starved branch: C_p = C_min, a ≥ Q/C_p − "
+                "Q/C_s."
             ),
         ),
     ),
     Explain(
         id="loop-dt",
         title="Loop temperature rise",
-        equation="ΔT = Q / (ṁ × cp)",
+        equation=EQ_LOOP,
         inputs=["heat", "flow", "supply", "return"],
         explanation=L(
             novice=(
@@ -504,30 +624,40 @@ EXPLAINS = [
                 "amount: the heat added, divided by how much liquid is "
                 "flowing and how much heat that liquid can hold. Less "
                 "flow or more heat means a hotter return pipe. The "
-                "same one-line rule runs the building side too — and "
-                "the two sides must always carry the same total heat."
+                "same one-line rule runs the building side too. Once "
+                "things have settled the two sides carry the same "
+                "heat. While the rack's liquid is still warming up or "
+                "cooling down, the difference between them is exactly "
+                "the heat going into, or coming out of, the liquid "
+                "itself."
             ),
             standard=(
                 "Return = supply + Q/(ṁ·cp), where ṁ·cp is mass flow "
-                "times the liquid's specific heat, on both loops, every "
-                "tick — the IR7000 twin's identity with coolant in "
-                "place of air. The engine derives both return "
-                "temperatures from the same Q, so the two loops carry "
-                "equal heat by construction, and the tests assert it. "
-                "A CDU is a device for making three numbers equal: IT "
-                "heat, rack-side ṁ·cp·ΔT, facility-side ṁ·cp·ΔT."
+                "times the liquid's specific heat. On the rack loop Q "
+                "is the IT heat on every tick. On the facility loop Q "
+                "is the heat crossing the exchanger, and the two differ "
+                "by what the coolant inventory is storing: IT heat = "
+                "exchanger heat + M·dT/dt, with M the heat capacity of "
+                "200 litres of coolant and the plate pack (810 kJ/K). "
+                "At steady state the storage term is zero and a CDU "
+                "does what it is for, making three numbers equal: IT "
+                "heat, rack-side ṁ·cp·ΔT, facility-side ṁ·cp·ΔT. The "
+                "tests assert the closed ledger on every tick. The "
+                "facility rise is not fixed: the valve throttles flow, "
+                "so cold water leaves with a large rise on a small flow."
             ),
             expert=(
-                "Q = ṁ₂cp₂ΔT₂ = ṁ₁cp₁ΔT₁ per tick, asserted. PG25 "
-                "cp 3.8, water 4.186 kJ/kg·K; primary valve holds "
-                "ΔT₁ = 6 K by modulating ṁ₁."
+                "Q_IT = ṁ₂cp₂ΔT₂ per tick; ṁ₁cp₁ΔT₁ = Q_hx = Q_IT − "
+                "M·dT_s/dt, M = 810 kJ/K; all asserted. PG25 cp 3.8, "
+                "water 4.186 kJ/kg·K. ΔT₁ floats with the valve; the "
+                "branch is sized for 6 K at 220 kW wide open."
             ),
         ),
     ),
     Explain(
         id="pump-flow",
         title="Pump flow & power",
-        equation="Q_max(k) = Q₁ × k^0.65 · P_pump = k × P_max × speed³",
+        equation=EQ_PUMP,
         inputs=["pumps alive", "flow", "pump speed", "pump power"],
         explanation=L(
             novice=(
@@ -543,23 +673,26 @@ EXPLAINS = [
                 "Parallel pumps share one system curve: delivered flow "
                 "scales like k^0.65, so 3 pumps ≈ 2× one pump, and the "
                 "controller normally runs N+1 pumps at partial speed. "
-                "A failure makes survivors ramp — and because power "
-                "goes with speed cubed, the ramp is expensive per "
-                "L/min. The flow factor then feeds the heat exchanger: "
-                "hydraulics and heat transfer are one chain."
+                "A failure makes survivors ramp, and because power "
+                "goes with speed cubed the ramp is expensive per "
+                "L/min. Flow then feeds three places at once: the loop "
+                "rise, the cold plate's convective resistance, and the "
+                "coolant-side film in the exchanger. Hydraulics and "
+                "heat transfer are one chain."
             ),
             expert=(
                 "Pump∩system: Q(k) ∝ k^0.65 (lumped), speed = "
                 "setpoint/Q_max(k) clamped, P = k·P_max·s³. Affinity "
-                "laws; ff couples flow into UA."
+                "laws; flow enters ΔT, R_th and the secondary film "
+                "term of UA."
             ),
         ),
     ),
     Explain(
         id="chip-temp",
         title="Silicon temperature",
-        equation="T_chip = T_supply + ΔT/2 + q_bank × R_th",
-        inputs=["coolant supply", "loop rise", "bank heat", "silicon temp"],
+        equation=EQ_CHIP,
+        inputs=["coolant supply", "loop rise", "bank heat", "coolant flow", "silicon temp"],
         explanation=L(
             novice=(
                 "A chip under a cold plate runs warmer than the "
@@ -567,64 +700,78 @@ EXPLAINS = [
                 "crosses the rack (the average bank sees about half "
                 "that rise), and the cold plate and the paste under it "
                 "add the biggest step, about 20 degrees at full power. "
-                "Add the supply temperature and "
-                "that's the chip. Everything upstream — the building "
-                "water, the heat exchanger's toll, the pumps' flow — "
-                "shows up in this one number."
+                "That last step grows when the coolant slows down, "
+                "because slow liquid picks heat off the metal less "
+                "well. Add the supply temperature and that's the chip. "
+                "Everything upstream, the building water, the heat "
+                "exchanger's gap and the pumps' flow, shows up in this "
+                "one number."
             ),
             standard=(
                 "The chain's last link: supply + half the loop rise "
                 "(the mean bank position) + the cold plate's R_th "
-                "times the bank's heat: 0.5 K/kW, so 20 K at a full "
-                "40 kW bank, an estimate inside the 9–31 K that "
-                "published cold-plate figures give a 1 kW-class GPU. "
-                "The IRC targets 85 °C and trays trip at 87 °C, also "
+                "times the bank's heat. R_th is 0.5 K/kW at the "
+                "nominal 340 L/min, so 20 K at a full 40 kW bank, an "
+                "estimate inside the 9–31 K that published cold-plate "
+                "figures give a 1 kW-class GPU. Six tenths of it is "
+                "conduction through die, interface and plate base and "
+                "does not care about flow; the rest is convection in "
+                "the plate's channels and goes like flow^−0.8, so one "
+                "pump at 210 L/min raises R_th to 0.594. The IRC "
+                "targets 85 °C and trays trip at 87 °C, also "
                 "estimates, chosen inside the 83–95 °C that secondary "
-                "sources quote; NVIDIA publishes no limit. It's why "
-                "the IRC can steer "
-                "silicon with any of three levers — facility water, "
-                "flow, or power caps — and why this twin's warm-water "
-                "day is really a chip-temperature story told from the "
-                "building's side."
+                "sources quote; NVIDIA publishes no limit. With a "
+                "realistic exchanger this last link is the largest "
+                "term in the chain, which is where the industry puts "
+                "it."
             ),
             expert=(
-                "T_die ≈ T_sup + Q/(2ṁcp) + R_th·q_bank, first-order "
-                "lag τ=15 s. Additive chain: T_fac + approach + ΔT/2 "
-                "+ R_th·q. R_th = 0.5 K/kW-bank (20 K at 40 kW; "
-                "published 9–31 K per kW-chip), target 85, trip 87 "
-                "(published 83–95). Three levers, one number."
+                "T_die ≈ T_sup + Q/(2ṁcp) + R_th(flow)·q_bank, "
+                "first-order lag τ=15 s. R_th = 0.5·[0.6 + "
+                "0.4·(340/flow)^0.8] K/kW-bank (published 9–31 K per "
+                "kW-chip), target 85, trip 87 (published 83–95). At "
+                "rating: 3 K approach + 4.9 K half rise + 20 K plate."
             ),
         ),
     ),
     Explain(
         id="dew-floor",
         title="The condensation floor",
-        equation="T_supply ≥ max(setpoint, dew point + 2 K)",
+        equation=EQ_DEW,
         inputs=["dew point", "setpoint", "coolant supply", "dew margin"],
         explanation=L(
             novice=(
                 "Anything colder than the room's dew point sweats — "
                 "the cold-drink effect. Inside a rack, that sweat is "
                 "water on live electronics. So the CDU has a hard "
-                "floor: its mixing valve blends warm return coolant "
-                "into the supply so the pipes never get cold enough to "
-                "condense, no matter what an operator asks for. On a "
-                "humid day, the room sets your coolant temperature."
+                "floor: it lets through less of the building's cold "
+                "water so the pipes never get cold enough to condense, "
+                "no matter what an operator asks for. A real heat "
+                "exchanger is good enough to chill the rack's liquid "
+                "almost to the building water's temperature, so this "
+                "floor is in use most of the time. On a humid day, the "
+                "room sets your coolant temperature."
             ),
             standard=(
-                "The mixing valve enforces supply ≥ dew point + "
-                "margin on every tick — an instantaneous constraint, "
-                "not a controller chasing one. The operator's minimum-"
-                "supply setpoint only matters while it's above the "
-                "dew floor; when humidity rises, the floor rises "
-                "through it and the log says so. Colder is not "
-                "always available, which surprises people used to "
-                "air."
+                "The CDU holds supply ≥ dew point + margin on every "
+                "tick. In ordinary running the facility valve does it, "
+                "throttling until the supply sits at max(setpoint, dew "
+                "+ 2 K); if the dew point jumps, the guard lifts the "
+                "supply at once rather than waiting for the loop to "
+                "warm. With a 3 K exchanger the floor matters more "
+                "than it used to: on 17 °C water an unthrottled full "
+                "rack would be supplied at about 20 °C, inside reach "
+                "of a humid room's dew point. The operator's setpoint "
+                "only matters while it is above the dew floor; when "
+                "humidity rises, the floor rises through it and the "
+                "log says so. Colder is not always available, which "
+                "surprises people used to air."
             ),
             expert=(
-                "Hard constraint: T_sup = max(emergent, setpoint, "
-                "dew+2), applied post-lag. Humidity moves the binding "
-                "term; operator setpoint is advisory below it."
+                "T_sup target = max(setpoint, dew+2), held by the "
+                "primary valve; dew+2 also enforced as an instant "
+                "clamp. With a_open ≈ 3 K the valve is throttled on "
+                "any facility water below target − a_open."
             ),
         ),
     ),

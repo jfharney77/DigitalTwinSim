@@ -1,6 +1,6 @@
 """The narrated tour of the Multi-Instance GPU twin: pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: eight beats
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats
 that move a camera across the GPU map, peel it from the shared parts down to
 the memory and then the compute of each instance, pin the trace at the
 moments that carry the story, and narrate each one. The frontend player owns
@@ -214,6 +214,58 @@ def build_tour(anatomy: GpuAnatomy) -> Tour:
             layer_reveal=_COMPUTE,
             trace_cursor=3,
             duration_ms=32_000,
+        ),
+        TourStep(
+            id="seven-free-and-still-no",
+            title="Seven slices free, and still no",
+            script=L(
+                novice=(
+                    "Look at where each block of memory starts. That is "
+                    "not a free choice. Every profile, meaning every "
+                    "allowed size of instance, may start only at certain "
+                    "of the eight positions. One of the larger profiles, "
+                    "4g.40gb, which takes half the memory, may start "
+                    "only at position 0. So picture this chip empty, with "
+                    "one small 1g.10gb instance sitting at position 0. "
+                    "Seven of the eight pieces of memory are free. Ask "
+                    "for a 4g.40gb, which needs four, and the answer is "
+                    "still no: its one starting place is taken. Put the "
+                    "small instance at position 6 instead and both fit. "
+                    "NVIDIA's guide says that creating and destroying "
+                    "instances in different places can leave the free "
+                    "space in pieces. In its own example NVIDIA's driver "
+                    "puts a small instance at position 6. The first page "
+                    "has a panel, Try a layout, where you can try any mix "
+                    "both ways."
+                ),
+                standard=(
+                    "Each memory block starts where its profile is "
+                    "allowed to: 2g.20gb at position 0, 2 or 4, and "
+                    "1g.20gb at 0, 2, 4 or 6. The 4g.40gb profile may "
+                    "start only at position 0. So picture this GPU empty "
+                    "except for one 1g.10gb instance at position 0. Seven "
+                    "of eight memory slices are free, and a request for "
+                    "4g.40gb is still refused, because its only start is "
+                    "taken. With the small instance at position 6, both "
+                    "fit. NVIDIA's guide says that as instances are "
+                    "created and destroyed at different locations, "
+                    "fragmentation can occur, and its A100 example shows "
+                    "the driver itself placing a 1g instance at position "
+                    "6. Try a layout, on the first page, runs any mix "
+                    "both ways."
+                ),
+                expert=(
+                    "Starts are fixed per profile; 4g.40gb only at 0. One "
+                    "1g.10gb at 0 leaves 7/8 memory slices free and "
+                    "4g.40gb refused; at 6, both fit. NVIDIA's A100 "
+                    "example places the 1g at 6. See Try a layout."
+                ),
+            ),
+            camera=frame(*_MEMS, pad=2.0),
+            region_ids=[*_MEMS],
+            layer_reveal=_COMPUTE,
+            trace_cursor=3,
+            duration_ms=30_000,
         ),
         TourStep(
             id="a-small-gpu-of-its-own",

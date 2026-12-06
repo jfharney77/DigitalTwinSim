@@ -86,6 +86,40 @@ export interface Summary {
   ewasteKg: number;
   tcoUsd: number;
   gotSecondLife: boolean;
+  // DCI-055, circular design only: null and [] for telecom.
+  breakevenSaving?: number | null;
+  refreshCurve?: RefreshPoint[];
+  replacement?: Replacement | null;
+}
+
+export interface RefreshPoint {
+  years: number;
+  kg: number;
+  devices: number;
+}
+
+// Keep or replace, in carbon only. Mirrors backend/app/models.py.
+export interface Replacement {
+  embodiedKg: number;
+  useKgPerYear: number;
+  paybackYears: number;
+  maxSavingKg: number;
+  breakevenSaving: number;
+  canPayBack: boolean;
+  embodiedLowKg: number;
+  embodiedHighKg: number;
+  breakevenSavingLow: number;
+  breakevenSavingHigh: number;
+  verdictRestsOnEstimate: boolean;
+  secondLifeOdds: number;
+  displacedKg: number;
+  breakevenSavingDisplaced: number;
+  canPayBackDisplaced: boolean;
+  efficiencyGainPerYear: number;
+  efficiencyGainEstimated: boolean;
+  horizonYears: number;
+  bestRefreshYears: number;
+  bestRefreshKg: number;
 }
 
 export interface SimResponse {

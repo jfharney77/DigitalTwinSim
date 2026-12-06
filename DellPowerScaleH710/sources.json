@@ -1,0 +1,130 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/the-smarter-data-strategy-is-a-tiered-data-strategy/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "H710, H7100, A310 and A3100 announced on 25 June 2025 (the anatomy's year)",
+   "Tiering described as moving data across flash, hybrid and archive"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-platform-update",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Previous generation (H700, A300): four compute modules per chassis, 'up to two SSDs for L3 cache'",
+   "Not used for any H710 or A310 fact"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/storage-tiering-with-dell-powerscale-smartpools",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Node pools group nodes of one equivalence class; four nodes or one chassis minimum for chassis-based hardware",
+   "File pool policies match on path, name, type, size, modified, create, metadata-change and access time; first matching rule applies",
+   "File pool tiering does 'not involve file stubbing or other file system modifications'; data stays available during the job",
+   "The file pool policy job defaults to daily at 10 p.m.",
+   "L3 cache is enabled by default on any new node pool containing SSDs and consumes all the pool's SSDs",
+   "Only the first 100,000 characters of the web edition were read"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerscale-a310",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "60 HDD drives (3.5 in.) per chassis; HDD drives per node: 15; nodes per chassis: 4",
+   "HDD sizes 2, 4, 8, 12, 16, 20, 24 TB; chassis 120 TB up to 1.4 PB",
+   "1 to 63 chassis, 4 to 252 nodes, 120 TB to 75 PB",
+   "Single Socket Intel 3408U (1.8GHz, 8C); 96 GB",
+   "Cache SSDs 800GB, 1.6TB, 3.2TB, 7.68 TB; 1 or 2 by HDD size and count; use not stated",
+   "Front end 2 x 100 GbE or 2 x 25GbE; back end 2 InfiniBand QDR, 2 x 100 GbE or 2 x 25GbE",
+   "OneFS 9.11.0.0 or later; SmartPools and CloudPools; SmartDedupe up to 35 percent",
+   "Height 17.8 cm / 7 in; 'a 4U rackmountable chassis'; CFF PSU 1100W Gen3 (Optimus), count not stated",
+   "No throughput figure on the page"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerscale-f910",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "24x2.5-inch NVMe SSD drives per node; sizes include 7.68 TB",
+   "2 Intel Xeon CPUs, 2.6GHz/24C; 512 GB",
+   "Dual port 100G front end; minimum cluster size 3 nodes"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerscale-h710",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "60 HDD drives (3.5 in.) per chassis; HDD drives per node: 15",
+   "HDD sizes 2, 4, 8, 12, 16, 20, 24 TB; chassis 120 TB up to 1.4 PB",
+   "1 to 63 chassis, 4 to 252 nodes, 120 TB to 75 PB",
+   "Singe Socket Intel 5416S (2GHz / 16C) 150W TDP [sic]; 192 GB",
+   "Cache SSDs 800GB, 1.6TB, 3.2TB, 7.68 TB; 1 or 2 by HDD size and count; use not stated",
+   "Front end 2 x 100 GbE or 2 x 25GbE; back end 2 InfiniBand QDR, 2 x 100 GbE or 2 x 25GbE",
+   "OneFS 9.11.0.0 or later; SmartPools and CloudPools",
+   "Height 17.8 cm / 7 in; CFF PSU 1800W Gen3 (Atlas), count not stated",
+   "No throughput figure on the page"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/h16071-ss-powerscale-hybrid-nodes.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/h16072-ss-powerscale-archive-nodes.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

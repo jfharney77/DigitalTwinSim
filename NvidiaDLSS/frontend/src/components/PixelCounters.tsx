@@ -12,10 +12,10 @@ const PHASE_LABEL: Record<PixelPhase, string> = {
   latency: "cost: latency",
   cost: "cost: GPU time and memory",
   shift: "shifted to 6X",
-  steady: "60 rendered, 4X",
-  heavier: "48 rendered, 5X",
-  ceiling: "40 rendered, 6X",
-  starved: "30 rendered, panel short",
+  steady: "Dynamic mode, panel full",
+  heavier: "heavier, panel still full",
+  ceiling: "last multiplier, panel short",
+  starved: "panel far short",
 };
 
 function n(v: number): string {
@@ -79,9 +79,9 @@ export function PixelCounters({
           </span>
         </div>
         <div className="stat">
-          <span>refresh slots per frame</span>
+          <span>frames for the panel's refresh slots</span>
           <span>
-            {state ? `${state.slotsPerFrame} of ${state.displaySlots} a second` : "—"}
+            {state ? `${state.framesOut} for ${state.displaySlots} a second` : "—"}
           </span>
         </div>
         <div className="stat">
@@ -117,7 +117,7 @@ export function PixelCounters({
           <span>newest rendered frame held back</span>
           <span>
             {state
-              ? `${state.holdBackIntervals} slots · ${state.holdBackMs} ms`
+              ? `${state.holdBackIntervals} frame intervals · ${state.holdBackMs} ms`
               : "—"}
           </span>
         </div>
@@ -147,9 +147,14 @@ export function PixelCounters({
           240 Hz, and the three kinds of pixel always sum to what is
           displayed. NVIDIA states the 1 in 16 for DLSS 4 as 15 of every 16
           pixels generated, and the 1 in 24 for DLSS 4.5 as 23 of every 24.
-          The frame rates of the scene and every GPU millisecond are
-          illustrative; the video memory is NVIDIA's approximate 4K figure
-          from its programming guides. NVIDIA documents that the rendered
+          The Super Resolution and frame generation times are the GeForce
+          RTX 5090 rows at 4K in NVIDIA's programming guides, and at those
+          costs the scene fits fewer rendered frames than the panel's 240
+          slots need; the frames it is short are counted above. NVIDIA
+          publishes generation times for 2X and 4X only, so the 5X and 6X
+          times are this twin's straight line through those two. The
+          scene's render time is illustrative; the video memory is NVIDIA's
+          approximate 4K figure from its programming guides. NVIDIA documents that the rendered
           frame is held back behind the generated ones; the hold-back in
           milliseconds is this twin's arithmetic, not a figure from NVIDIA.
         </div>
@@ -193,7 +198,8 @@ export function PixelCounters({
             Every row fills the same 240 slots and sums to 1,990,656,000
             displayed pixels. The rendered frame rate each row needs is 240
             divided by its multiplier; whether a card reaches it is not in
-            this table. Shares are exact; the hold-back is the twin's
+            this table, and at NVIDIA's model costs the trace beside it
+            falls a few frames short. Shares are exact; the hold-back is the twin's
             arithmetic.
           </div>
         </div>

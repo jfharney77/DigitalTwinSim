@@ -112,3 +112,32 @@ what a restart does. The statement that the vLLM engine refuses to start when
 its KV cache cannot hold the configured context length is from general
 knowledge of that open-source project and was not checked against a source
 in this pass.
+
+## Context arithmetic (DCI-039, added 2026-12-05)
+
+| Claim | Outcome | Date | URL actually read | What it settles |
+|---|---|---|---|---|
+| The KV cache block is 16 tokens, "vLLM's default" | confirmed for 0.32.0, corrected in general | 2026-12-05 | https://raw.githubusercontent.com/vllm-project/vllm/v0.32.0/vllm/config/cache.py (whole file, read as source) | `DEFAULT_BLOCK_SIZE: ClassVar[int] = 16`, applied when `block_size` is None. The same line reads 16 at the other tags checked (v0.18.0, v0.22.0, v0.26.0, v0.28.0, v0.30.0, v0.33.0). At v0.11.0 and v0.14.0 the field had no static default. |
+| The same, for the newest vLLM | corrected | 2026-12-05 | https://raw.githubusercontent.com/vllm-project/vllm/v0.34.0/vllm/config/cache.py | `DEFAULT_BLOCK_SIZE: ClassVar[int] = 64`. So the copy attributes 16 to vLLM 0.32.0 and says 0.34.0 changed it. |
+| `NIM_MAX_MODEL_LEN` overrides the context length | confirmed | 2026-12-05 | https://docs.nvidia.com/nim/large-language-models/2.1.6/reference/environment-variables.md (summarising fetch) | "Overrides the maximum sequence length (context window) for the model." Default: "None (uses model's default from config)". The page names no KV cache variable. |
+
+Not checked in this pass, and relied on from the 2026-11-25 pass: that NIM
+2.1.6 ships vLLM 0.32.0 (release notes), and that NIM does not reduce the
+context length by itself (Troubleshooting GPU memory errors). Not documented
+on any page read: whether a NIM image sets vLLM's block size, and how NIM's
+own memory estimate sizes the KV cache. The twin does not claim NIM uses this
+formula.
+
+The model shape (48 layers, 8 KV heads, head dimension 128), the 102,400-token
+context and the 8,192-token reference length are illustrative and labelled
+"illustrative, not a named NIM" beside the numbers. The formula itself is the
+definition of a key-value cache and needs no source: one key and one value
+vector per layer and per KV head for each token.
+
+DCI-039's worked table was recomputed by hand and reproduces exactly (81,376;
+233,968; 152,576; 162,752 with fp8 KV; 0/2/1 at full context; 9/28/18 at
+8,192). One of its acceptance criteria does not hold for every conceivable
+host, only for the hosts the twin plays: because the classes compare whole
+gigabytes with the cache rounded to 20, a 54 GB GPU is "compatible" at
+101,712 tokens, and a 31 to 34 GB GPU is "low memory" at 0 tokens. Both are
+pinned in `tests/test_context.py`. No number that existed before changed.

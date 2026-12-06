@@ -40,8 +40,9 @@ ANATOMY = PipelineMap(
         plain=(
             "The DDOS ingest path, left to right: streams → DD Boost "
             "(client-side dedupe: only novel segments cross the wire) → "
-            "variable-length chunker → fingerprint index (RAM-resident "
-            "sample, the ingest bottleneck when it outgrows memory) → "
+            "variable-length chunker → fingerprint index (on disk, behind "
+            "a filter and a cache in memory that keep most lookups off the "
+            "disks) → "
             "compressed container store → cleaning. The dedupe ratio is "
             "emergent: it falls out of change rate, retention, and "
             "entropy. Encrypted or high-entropy data defeats both "
@@ -53,13 +54,15 @@ ANATOMY = PipelineMap(
             "part of the dedupe to the client, so mostly-novel data is "
             "what crosses the wire); the segmenter cuts variable-length "
             "chunks (~8 KB average) so that shifted data still lines up; "
-            "the fingerprint index decides novel-or-seen — the one lookup "
-            "whose RAM residency sets ingest speed; novel chunks are "
+            "the fingerprint index decides novel-or-seen. The index itself "
+            "is on disk; a Bloom filter and a cache of container metadata "
+            "in RAM keep most lookups from reaching it, and the ones that "
+            "do reach it set ingest speed; novel chunks are "
             "locally compressed and packed into containers; cleaning "
             "reclaims chunks no retained generation references. Every "
             "instrument in this app is a property of this path: the "
             "dedupe ratio is logical ÷ physical of the store, the ingest "
-            "knee is the index outgrowing RAM, and the entropy alarm is "
+            "time is the disk reads those lookups still cost, and the entropy alarm is "
             "the chunker noticing that today's changed data reads as "
             "random — which is what ransomware's writes look like, the "
             "same physics the Cyber Detect twin reads from the other "
@@ -67,8 +70,9 @@ ANATOMY = PipelineMap(
         ),
         technical=(
             "Analytic model of the DDOS path: variable-length segmenting "
-            "(µ ≈ 8 KB), fingerprint lookup with a RAM-resident sample "
-            "(SISL-style; pressure = index/RAM knees ingest), lz on novel "
+            "(µ ≈ 8 KB), fingerprint lookup through a Summary Vector and "
+            "a locality-preserved cache over an on-disk index (SISL, FAST "
+            "2008; reads per chunk = ν·f + (1−ν)·2m), lz on novel "
             "segments (cf = f(entropy)), container store with metadata "
             "overhead, retention-driven GC. Ledger identity per day: "
             "physical(t) = physical(t−1) + novel − reclaimed; ratio = "
@@ -78,7 +82,7 @@ ANATOMY = PipelineMap(
         expert=(
             "Stream → Boost → segmenter → fingerprint index → containers "
             "→ GC. Ratio = Σ logical / ledger physical; novelty analytic; "
-            "cf(entropy); knee at index > RAM. Ciphertext: novelty → 1, "
+            "cf(entropy); ingest = min(disk, write, CPU). Ciphertext: novelty → 1, "
             "cf → 1. The alarm is d(entropy of deltas), not capacity."
         ),
     ),
@@ -120,12 +124,15 @@ ANATOMY = PipelineMap(
             id="index", kind="index", label="Fingerprint index",
             x=48, y=2, w=22, h=20,
             description=(
-                "Every unique chunk's fingerprint, sampled into RAM. This "
-                "lookup — seen or novel? — happens for every chunk of "
-                "every backup, which makes its RAM residency the ingest "
-                "throughput's governor: once the index outgrows memory, "
-                "lookups spill and ingest degrades past a knee. Watch "
-                "this region heat up as unique data accumulates."
+                "Every unique chunk's fingerprint, kept on disk. The "
+                "lookup (seen or novel?) happens for every chunk of every "
+                "backup, so two structures in memory keep it off the "
+                "disks: a Bloom filter that clears most new chunks and a "
+                "cache that loads a whole container's fingerprints at "
+                "once. This region's activity is the share of the drives' "
+                "random reads the remaining lookups use. It heats up as "
+                "the filter fills and as the image fragments across more "
+                "days of log."
             ),
         ),
         PipelineRegion(

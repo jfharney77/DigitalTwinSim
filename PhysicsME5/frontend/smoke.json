@@ -14,7 +14,10 @@
         "k asked",
         "TB usable",
         "Configuration rules",
-        "RAID write penalty"
+        "RAID write penalty",
+        "time to data loss (model)",
+        "chance of loss in 5 years",
+        "not a Dell durability figure"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -47,11 +50,36 @@
       "svg": true,
       "visible": [
         ".scenario-narration",
-        ".scenario-list button.active"
+        ".scenario-list button.active",
+        ".rebuild-caption"
       ],
       "text": [
         "One 20 TB NL-SAS member fails",
         "Write penalty at this level: ×6",
+        "k asked",
+        "RAID 6 rebuild reads 10 drives × 20 TB to write 1 × 20 TB",
+        "The same 11 drives at each RAID level",
+        "reads 9 drives end to end and meets a sector it cannot read"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=mirror-rebuild",
+      "name": "scenario-mirror-rebuild",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active",
+        ".rebuild-caption"
+      ],
+      "text": [
+        "A member fails at t+5 min on a RAID 10 group",
+        "RAID 10 rebuild reads 1 drive × 2 TB to write 1 × 2 TB",
+        "mirror partner, slot 5",
         "k asked"
       ],
       "play": {

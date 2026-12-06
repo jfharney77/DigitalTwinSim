@@ -36,6 +36,23 @@ steady-state heat balance (ΔT = DC/(ṁ·cp)), grid-survives-feed-loss vs
 N+1-does-not, the noisy-neighbor tax, storage-follows-owner, engine
 purity (AST-checked), and the constants table's honesty rule.
 
+## The fan bill
+
+The fan watts are shared, so the simulator also says who caused them. Each
+sled has a standalone need (the rpm that would hold it alone at the
+controller's target), and the fan watts are split by the Shapley value of
+the airport game: each step up in fan power is shared equally by the sleds
+whose need reaches it. In the worked case (eight dual-250 W sleds, one at
+100 % and seven at 30 %, 25 °C inlet) the fans draw 315.7 W, the busy sled's
+share is 312.9 W and each quiet sled's is 0.4 W; splitting by sled power
+would bill the busy sled 80.6 W and each quiet one 33.6 W. Guided scenario
+`fan-bill` ("The noisy neighbour's bill") plays it, and Instruments shows
+both splits with a toggle. The trace carries `sledFanNeedPct`,
+`sledFanBillW` and `sledFanBillByPowerW`; the summary carries `fanBillWh`
+and `fanBillByPowerWh`. The bill is this simulator's allocation, not a
+measurement and not a Dell billing method. Derivation, checks and limits:
+[`MODEL.md`](MODEL.md).
+
 ## Run it
 
 ```

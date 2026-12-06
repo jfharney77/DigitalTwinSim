@@ -18,6 +18,7 @@ from .anatomy import ANATOMIES, DieAnatomy
 from .engine import (
     analyze,
     attach_energy,
+    roofline_points,
     effective_tile_size,
     resolve_dims,
     simulate,
@@ -29,12 +30,24 @@ from .live import LiveState, ProbeEvent, SessionSummary, replay, summarize
 from .live_store import HUB, SessionInfo, load_events, load_recording
 from .remap import remap_events
 from .tour import LessonTour, build_tour
+from .tune import autotune
+from .pipeline import simulate_pipeline
 
 TOURS_DIR = Path(__file__).resolve().parent.parent / "tours" / "lessons"
-from .llm import analyze_llm, mac_total_decode, mac_total_prefill, simulate_llm
+from .llm import analyze_llm, llm_mac_total, simulate_llm, with_attention
+from .spec_decode import simulate_speculative
+from .thermal import analyze_thermal
 from .matrices import make_operands
 from .mlp import MATMULS_PER_STEP, analyze_mlp, simulate_mlp
-from .models import CamelModel, GpuProfile, SimulateRequest, SimulateResponse
+from .models import (
+    CamelModel,
+    GpuProfile,
+    SimulateRequest,
+    SimulateResponse,
+    Summary,
+    TuneResult,
+    Workload,
+)
 from .profiles import DEFAULT_PROFILE, DEVICE_MATCHES, PROFILES
 
 app = make_app(
@@ -418,6 +431,56 @@ def live_trace(
     return TraceResponse(session_id=session_id, trace=window, total=total)
 
 
+def _with_roofline(summary: Summary, profile: GpuProfile, workload: Workload) -> Summary:
+    """DCI-016: attach the tile-size sweep when the request asked for it.
+
+    mlp_step and llm_decode prefill charge every matmul the engine's ordinary
+    per-op bytes, so their intensity at a tile size is the plain matmul's and
+    the sweep applies unchanged. llm_decode's decode accounting reads the KV
+    cache once per token whatever T is, so tile size does not move its dot and
+    it gets no sweep (the chart draws the per-token dots instead)."""
+    if not workload.roofline:
+        return summary
+    if workload.kind == "llm_decode" and not workload.prefill:
+        return summary
+    return summary.model_copy(
+        update={"tile_points": roofline_points(profile, workload)}
+    )
+
+
+def _with_thermal(summary: Summary, profile: GpuProfile, workload: Workload) -> Summary:
+    """DCI-001: the die's temperature over a long run of this kernel. The
+    trace is untouched: throttling changes time and energy, never the math."""
+    if not workload.thermal or profile.thermal is None:
+        return summary
+    return summary.model_copy(
+        update={"thermal": analyze_thermal(profile, workload, summary)}
+    )
+
+
+def _single_op_free(summary: Summary) -> Summary:
+    """DCI-024: the wave read-out describes one matmul on one die. A chained
+    workload's summary is assembled from per-op analyses, so drop it there
+    rather than show one op's waves as the whole run's."""
+    if summary.waves is None:
+        return summary
+    return summary.model_copy(update={"waves": None})
+
+
+@app.post("/api/tune", response_model=TuneResult)
+def post_tune(req: SimulateRequest) -> TuneResult:
+    """DCI-005: search tile size x double buffering x execution for one
+    matmul on one die. Same body as /api/simulate."""
+    if req.profile.total_cores() < 1:
+        raise HTTPException(status_code=422, detail="profile has no cores")
+    if req.workload.kind != "matmul":
+        raise HTTPException(
+            status_code=422,
+            detail="the tuner searches a single matmul; set kind to matmul",
+        )
+    return autotune(req.profile, req.workload)
+
+
 @app.post("/api/simulate", response_model=SimulateResponse)
 def post_simulate(req: SimulateRequest) -> SimulateResponse:
     profile, workload = req.profile, req.workload
@@ -461,6 +524,30 @@ def post_simulate(req: SimulateRequest) -> SimulateResponse:
     m_dim, k_dim, n = resolve_dims(workload)
     tile_size = effective_tile_size(max(m_dim, k_dim, n), workload.tile_size)
 
+    if workload.kind == "mlp_step" and workload.pipeline is not None:
+        # DCI-040: layer 1 on die 0, layer 2 on die 1 (the link was checked
+        # above). The headline figures are one die's; the pipeline read-out
+        # carries the two-die schedule.
+        trace, info, pinfo, _weights = simulate_pipeline(profile, workload)
+        single = workload.model_copy(update={"gpus": 1, "pipeline": None,
+                                             "microbatches": 1})
+        summary = _single_op_free(attach_energy(analyze_mlp(profile, single), trace))
+        return SimulateResponse(
+            profile=profile,
+            workload=workload,
+            total_cores=total_cores,
+            mac_total=workload.steps * MATMULS_PER_STEP * workload.n ** 3,
+            m=m_dim,
+            k=k_dim,
+            n=n,
+            tile_size=tile_size,
+            summary=summary.model_copy(update={"pipeline": pinfo}),
+            a=[],
+            b=[],
+            trace=trace,
+            mlp=info,
+        )
+
     if workload.kind == "mlp_step":
         trace, info = simulate_mlp(profile, workload)
         first = info.ops[0]
@@ -473,34 +560,68 @@ def post_simulate(req: SimulateRequest) -> SimulateResponse:
             k=k_dim,
             n=n,
             tile_size=tile_size,
-            summary=attach_energy(analyze_mlp(profile, workload), trace),
+            summary=_with_roofline(
+                _single_op_free(attach_energy(analyze_mlp(profile, workload), trace)),
+                profile, workload,
+            ),
             a=first.a or [],
             b=first.b or [],
             trace=trace,
             mlp=info,
         )
 
-    if workload.kind == "llm_decode":
-        trace, info = simulate_llm(profile, workload)
-        first = next(op for op in info.ops if op.kind == "matmul")
+    if workload.kind == "llm_decode" and workload.speculative_k:
+        # DCI-045: draft k, verify k+1 in one pass, keep the agreed prefix.
+        trace, info, spec, fields = simulate_speculative(profile, workload)
+        base = analyze_llm(profile, workload)
+        fields["regime"] = (
+            "memory" if fields["arithmetic_intensity"] < base.ridge_point else "compute"
+        )
+        summary = _single_op_free(attach_energy(
+            base.model_copy(update=fields), trace,
+        )).model_copy(update={"speculative": spec})
         return SimulateResponse(
             profile=profile,
             workload=workload,
             total_cores=total_cores,
-            mac_total=mac_total_prefill(n, workload.steps)
-            if workload.prefill
-            else mac_total_decode(n, workload.kv_len, workload.steps),
+            mac_total=trace[-1].mac_total,
             m=m_dim,
             k=k_dim,
             n=n,
             tile_size=tile_size,
-            summary=attach_energy(analyze_llm(profile, workload), trace),
+            summary=summary,
+            a=[],
+            b=[],
+            trace=trace,
+            llm=info,
+        )
+
+    if workload.kind == "llm_decode":
+        trace, info = simulate_llm(profile, workload)
+        first = next(op for op in info.ops if op.kind == "matmul")  # Q = X·Wq
+        return SimulateResponse(
+            profile=profile,
+            workload=workload,
+            total_cores=total_cores,
+            mac_total=llm_mac_total(workload),  # DCI-044: fused decode skips padding
+            m=m_dim,
+            k=k_dim,
+            n=n,
+            tile_size=tile_size,
+            summary=with_attention(_with_roofline(
+                _single_op_free(attach_energy(analyze_llm(profile, workload), trace)),
+                profile, workload,
+            ), profile, workload),
             a=first.a or [],
             b=first.b or [],
             trace=trace,
             llm=info,
         )
 
+    if workload.thermal and profile.thermal is None:
+        raise HTTPException(
+            status_code=422, detail=f"{profile.name} has no thermal model"
+        )
     trace = simulate(profile, workload)
     a, b = make_operands(workload.n, workload.seed, m=workload.m, k=workload.k_dim)
     return SimulateResponse(
@@ -512,7 +633,9 @@ def post_simulate(req: SimulateRequest) -> SimulateResponse:
         k=k_dim,
         n=n,
         tile_size=tile_size,
-        summary=attach_energy(analyze(profile, workload), trace),
+        summary=_with_thermal(_with_roofline(
+            attach_energy(analyze(profile, workload), trace), profile, workload
+        ), profile, workload),
         a=a,
         b=b,
         trace=trace,

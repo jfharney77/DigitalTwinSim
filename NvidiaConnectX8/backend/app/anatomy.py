@@ -616,9 +616,9 @@ ANATOMY = PathAnatomy(
             "card on the other writes directly into the other GPU's memory. "
             "The map shows both servers. The bottom row is the route the "
             "data takes. The kernel sits in the row above, off that route. "
-            "The honest cost is the paperwork: locking memory takes longer "
-            "than the transfer in this example, and locked memory cannot "
-            "be used for anything else."
+            "The honest cost is the paperwork: locking memory needs the "
+            "kernel every time it is done, so programs do it once, and "
+            "locked memory cannot be used for anything else."
         ),
         plain=(
             "The ConnectX-8 SuperNIC is NVIDIA's 800 Gb/s network adapter "
@@ -634,8 +634,9 @@ ANATOMY = PathAnatomy(
             "adapter directly and the adapter reads and writes GPU memory "
             "over PCIe, which NVIDIA calls GPUDirect RDMA. The map draws "
             "the RDMA route as the bottom row and puts the kernel and host "
-            "RAM above it. The cost is the setup, which is the longest "
-            "stage here, and pinned memory that stays reserved."
+            "RAM above it. The cost is the setup, 26 kernel calls that "
+            "are worth making once and not per message, and pinned memory "
+            "that stays reserved."
         ),
         standard=(
             "The ConnectX-8 SuperNIC is NVIDIA's 800 Gb/s adapter for AI "
@@ -659,8 +660,11 @@ ANATOMY = PathAnatomy(
             "the socket route as a counterfactual, and the trace counts "
             "both: zero writes into host memory and zero system calls per "
             "message, against four and two. The honest cost is setup. "
-            "Registration is the longest stage, it takes longer than the "
-            "transfer it enables in this example, and pinned memory is "
+            "Registration is the operation NVIDIA calls expensive, "
+            "\"taking up to milliseconds\" per pin, and tells applications "
+            "to cache; the trace gives it 8 ms, the twin's choice inside "
+            "that bound, against 640 ms for the transfer. It is paid per "
+            "call and not per byte, and pinned memory is "
             "unavailable to anything else until it is released."
         ),
         technical=(
@@ -678,8 +682,9 @@ ANATOMY = PathAnatomy(
             "map: RDMA path = the hardware row, 0 host-memory writes and 0 "
             "syscalls per message; plain socket path = 4 host-memory "
             "writes (D2H copy, user-to-skb copy, NIC DMA into skb, "
-            "skb-to-user copy) and 2 syscalls. Registration is the unique "
-            "longest stage and exceeds the transfer time; reuse of the "
+            "skb-to-user copy) and 2 syscalls. Registration is 8 ms "
+            "(the twin's value inside NVIDIA's \"up to milliseconds\" per "
+            "pin), below the 640 ms transfer; reuse of the "
             "registration costs no further kernel call. Timings, tensor "
             "size and message size are illustrative."
         ),
@@ -688,7 +693,7 @@ ANATOMY = PathAnatomy(
             "tensor GPU-to-GPU via RC RDMA write + GPUDirect: kernel for "
             "PD/CQ/QP/MR and QP state only; data path is hardware row, 0 "
             "host-memory writes, 0 syscalls/message vs socket 4 and 2. "
-            "Registration is max dwell. Timings illustrative."
+            "Registration 8 ms, inside NVIDIA's bound. Timings illustrative."
         ),
     ),
     photo=PATH_ILLO,
@@ -698,7 +703,7 @@ ANATOMY = PathAnatomy(
         Stat(label="Maximum speed", value="800 Gb/s, InfiniBand or Ethernet (NVIDIA)"),
         Stat(label="Port options", value="1 × 800 Gb/s InfiniBand XDR, or 2 × 400 Gb/s (C8180); 2 × QSFP112 at 400 GbE (C8240)"),
         Stat(label="Host interface", value="PCIe Gen6 x16 edge connector, 64 GT/s; the device has up to 48 lanes and an integrated PCIe switch (NVIDIA)"),
-        Stat(label="NVIDIA's published pinning cost", value="\"up to milliseconds\" per pin, no region size given; the trace's 1.5 s for 64 GB is illustrative and far above it"),
+        Stat(label="NVIDIA's published pinning cost", value="\"up to milliseconds\" per pin: a bound, not a figure, and no region size given. The trace's 8 ms is the twin's choice inside it"),
         Stat(label="RDMA path in this twin", value="0 writes into host RAM, 0 system calls per message (computed from the map)"),
         Stat(label="Socket path on the same map", value="4 writes into host RAM, 2 system calls per message (plain send and recv)"),
         Stat(label="Tensor, message size, timings", value="64 GB, 1 GB, milliseconds: illustrative"),
@@ -788,7 +793,7 @@ TRANSFER_INTRO = L(
         "from the graphics chip in one to the graphics chip in the other. "
         "First the operating system does its paperwork on both machines: it "
         "locks the memory in place and tells each network card where to "
-        "find it. That is the slow part. Then the operating system steps "
+        "find it. That part needs the operating system. Then the operating system steps "
         "aside and the two cards move the data between themselves, straight "
         "from one chip's memory to the other's. Watch two counters stay at "
         "zero: how many times the data is copied through ordinary memory, "
@@ -804,9 +809,9 @@ TRANSFER_INTRO = L(
         "adapter and the adapters move the bytes over an 800 Gb/s link. "
         "Host-memory copies and system calls per message both read zero "
         "while data moves. The counters beside them show what a plain TCP "
-        "socket would have done, counted from the same map. Setup is the "
-        "longest stage, and a second tensor shows why it is worth paying "
-        "once."
+        "socket would have done, counted from the same map. Setup is 26 "
+        "requests to the kernel, and a second tensor shows why they are "
+        "made once."
     ),
     standard=(
         "One 64 GB tensor (illustrative) goes from GPU memory on server A "
@@ -818,9 +823,10 @@ TRANSFER_INTRO = L(
         "kernelCrossingsPerMessage are zero on every step, computed from "
         "the path drawn on the map, while the socket counterfactual, "
         "computed from the other path on the same map, reads four and two. "
-        "The honest cost is registration, the longest stage, longer here "
-        "than the transfer itself. The second tensor reuses it and costs "
-        "no kernel call at all."
+        "The honest cost is registration, which NVIDIA calls expensive "
+        "(\"up to milliseconds\" per pin; 8 ms here, the twin's choice "
+        "inside that bound) and says to cache. The second tensor reuses "
+        "it and costs no kernel call at all."
     ),
     technical=(
         "Open (PD, CQ, QP), register 64 GB of GPU memory per side, connect "

@@ -34,15 +34,20 @@
  },
  {
   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/h100-profiles-v1.png",
-  "label": null,
+  "label": "NVIDIA MIG User Guide: H100 profile diagram (the supported configurations, by SM slice)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
-   "NVIDIA's H100 profile diagram lists 19 supported configurations by SM slice; config 12 is 2 + 2 + 2 + 1. It does not distinguish 1g.10gb from 1g.20gb"
+   "NVIDIA's H100 profile diagram lists 19 supported configurations by SM slice; config 12 is 2 + 2 + 2 + 1. It does not distinguish 1g.10gb from 1g.20gb",
+   "re-read as an image on 2026-12-05 and transcribed row by row into anatomy.SUPPORTED: 7; 4+3; 4+2+1; 4+1+1+1; 3+3; 3+2+1; 3+1+1+1; 2+2+3; 2+1+1+3; 1+1+2+3; 1+1+1+1+3; 2+2+2+1; 2+1+1+2+1; 1+1+2+2+1; 2+1+1+1+1+1; 1+1+2+1+1+1; 1+1+1+1+2+1; 1+1+1+1+1+2; 1x7",
+   "the diagram's columns are the seven compute slices (GPC Slice #0 to #6), not memory slices; configs 5, 6 and 7 draw the last compute slice grey",
+   "config 18 draws its 2g instance in compute slices 5 and 6, a position with no left-to-right counterpart in the A100 placements listing (2g at 0, 2, 4)"
   ],
   "citedIn": [
-   "README.md"
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/plan_view.py"
   ]
  },
  {
@@ -50,15 +55,18 @@
   "label": "NVIDIA MIG User Guide: concepts (memory slice, SM slice, GPU engine, GPU instance, compute instance)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "memory slice is roughly one eighth of memory capacity and bandwidth, with its controllers and cache; SM slice is roughly one seventh of the SMs in MIG mode",
    "definitions of GPU engine, GPU instance and compute instance; compute instances share the parent's memory and engines",
    "A100-40GB described as 8x5GB memory slices and 7 SM slices",
-   "concurrency table: MIG max partitions 7, MPS 48, MIG reconfigure 'When Idle'"
+   "concurrency table: MIG max partitions 7, MPS 48, MIG reconfigure 'When Idle'",
+   "verbatim: 'As GPU Instances are created and destroyed at different locations, fragmentation can occur, and the physical position of one GPU Instance will play a role in which other GPU Instances can be instantiated next to it'",
+   "verbatim: 'multiple GIs can be created from a mix and match of these profiles, so long as enough slices are available to satisfy the request'; the restriction on combining a (4 memory, 4 compute) with a (4 memory, 3 compute) profile ended with driver R510"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/plan_view.py"
   ]
  },
  {
@@ -83,17 +91,22 @@
   "label": "NVIDIA MIG User Guide: getting started (enabling MIG, placements listing, persistence, utilization reporting)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "nvidia-smi -mig 1, mig -lgip, -lgipp, -cgi and -C commands",
    "Hopper and later: no GPU reset to enable MIG mode, mode not persistent across reboot",
    "enabling MIG mode is not sufficient without GPU instances; MIG devices are not persistent across reboots",
    "A100-40GB placements: 1g.5gb {0..6}:1, 1g.10gb {0,2,4,6}:2, 2g.10gb {0,2,4}:2, 3g.20gb {0,4}:4, 4g.20gb {0}:4, 7g.40gb {0}:8; 98 SMs for the whole A100, 14 per slice",
    "DCGM v3 or later recommended for monitoring MIG devices; the N/A utilization note is scoped to Ampere GPUs (A100 or A30)",
-   "H100 80GB HBM3 example: 3g.40gb shows 60 SMs and 40,448 MiB; GPU power cap shown as 700 W"
+   "H100 80GB HBM3 example: 3g.40gb shows 60 SMs and 40,448 MiB; GPU power cap shown as 700 W",
+   "verbatim: 'If a mixed geometry of the profiles is specified by the user, then the NVIDIA driver chooses the placement of the various profiles'",
+   "A100-40GB example 1: nvidia-smi mig -cgi 19,14,5 (1g, 2g, 4g in that order) succeeds and -lgi lists the 1g at 6:1, the 2g at 4:2 and the 4g at 0:4",
+   "A100-40GB example 2: -cgi 19,19,14,9 fails on the 3g with 'Insufficient Resources', described as a known issue with the APIs; -cgi 9,19,14,19 succeeds with the 3g at 4:4, the 2g at 2:2 and the 1g instances at 0:1 and 1:1",
+   "no statement was found that nvidia-smi or the driver uses a lowest-position-first rule; the examples show it does not (re-read as raw page text on 2026-12-05)"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/plan_view.py"
   ]
  },
  {
@@ -131,14 +144,16 @@
   "label": "NVIDIA MIG User Guide: supported MIG profiles (H100 80 GB table: fractions, engines, instances available)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "H100 80 GB table: 1g.10gb 1/8 memory, 1/7 SM, 1/8 L2, 1 CE, 7 instances; 1g.20gb 1/4, 1/7, 1/8, 1 CE, 4; 2g.20gb 2/8, 2/7, 2/8, 2 CE, 3; 3g.40gb 4/8, 3/7, 4/8, 3 CE, 2; 4g.40gb 4/8, 4/7, 4/8, 4 CE, 1; 7g.80gb full, 7/7, full, 8 CE, 1",
    "H100 NVDEC and JPEG counts equal the SM-slice count; OFA only on 1g.10gb+me (one instance) and 7g.80gb",
-   "smallest B300 profile is 1g.34gb; +gfx and +me profile definitions"
+   "smallest B300 profile is 1g.34gb; +gfx and +me profile definitions",
+   "the page gives the H100's supported combinations only as the diagram 'Profiles on H100'; there is no enumerated list in text (re-read as raw page text on 2026-12-05)"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/plan_view.py"
   ]
  },
  {

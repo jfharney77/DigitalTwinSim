@@ -1,6 +1,19 @@
 import type { SimState, SystemMap, SystemRegion } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
+
 // The system map painted by temperature. Fixed 15–105 °C scale, same
 // color-blind-safe ramp as the rest of the physics suite; the coolant
 // throttle line (65 °C) is marked on the legend for the rack view.
@@ -206,6 +219,7 @@ export function SystemView({
         const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.0;
         // A halo in the region's own color knocks out bezel lines behind the text.
         const halo = { stroke: tempColor(temp), strokeWidth: 0.6, paintOrder: "stroke" as const };
+        const ink = inkFor(tempColor(temp));
         return (
           <g key={r.id}>
             {showLabel && !showVLabel && (
@@ -213,7 +227,7 @@ export function SystemView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.4)}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 {...halo}
                 fontSize={Math.max(hSize, 1.0)}
                 fontWeight={600}
@@ -227,7 +241,7 @@ export function SystemView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 {...halo}
                 fontSize={vSize}
                 fontWeight={600}
@@ -241,7 +255,7 @@ export function SystemView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 {...halo}
                 fontSize={1.7}
                 fontWeight={700}
@@ -275,13 +289,13 @@ export function SystemView({
             </g>
           );
         })()}
-        <text x={MARGIN} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           {T_MIN} °C
         </text>
-        <text x={MARGIN + 62} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN + 62} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           {T_MAX} °C
         </text>
-        <text x={W - MARGIN} y={isRack ? H + 9.4 : H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={W - MARGIN} y={isRack ? H + 9.4 : H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           {isRack ? "front elevation (bezels are illustration) · click a zone" : "top-down, FRONT left · click a zone"}
         </text>
       </g>

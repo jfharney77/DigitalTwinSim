@@ -241,7 +241,12 @@ def simulate() -> list[WattsState]:
                     "how many watts each one draws. The strip along the "
                     "bottom of the drawing is the rack. The large drawing "
                     "above it is one server, opened up, with nothing in "
-                    "the rack yet. Every counter reads zero."
+                    "the rack yet. Every counter reads zero. One warning "
+                    "before it starts: near the end, one server's memory "
+                    "breaks and the whole processor board is replaced. "
+                    "That repair is a what-if this project made up. "
+                    "NVIDIA says this memory is built so that it never "
+                    "needs to be repaired or replaced on site."
                 ),
                 plain=(
                     "The rack is empty and has a power budget of 20,000 W "
@@ -252,7 +257,10 @@ def simulate() -> list[WattsState]:
                     "next server would break the budget. The strip at the "
                     "bottom is the rack and its feed; the drawing above "
                     "is one node, seen from the top. Nothing is racked "
-                    "and every counter reads zero."
+                    "and every counter reads zero. The memory fault and "
+                    "module swap near the end are the twin's what-if, not "
+                    "a reported event: NVIDIA's datasheet says failed "
+                    "memory on this module needs no service in the field."
                 ),
                 standard=(
                     "The rack is empty. Its power feed is budgeted at "
@@ -269,7 +277,10 @@ def simulate() -> list[WattsState]:
                     "slots, filled against the same budget. The strip at "
                     "the bottom of the map is the rack; the floorplan "
                     "above is one node. Nothing is racked and every "
-                    "counter reads zero."
+                    "counter reads zero. The memory fault and module swap "
+                    "near the end are the twin's what-if, not a reported "
+                    "event: NVIDIA's datasheet says failed memory on this "
+                    "module needs no service in the field."
                 ),
                 technical=(
                     "Empty rack, 20,000 W budget (illustrative, "
@@ -278,9 +289,15 @@ def simulate() -> list[WattsState]:
                     "trace measures one node's ledger (cores + memory + "
                     "rest), fills the rack, and carries a same-cores "
                     "DIMM counterfactual against the same budget. "
-                    "nodesRacked 0."
+                    "nodesRacked 0. Later fault and swap: a what-if "
+                    "against NVIDIA's datasheet claim of no field memory "
+                    "service."
                 ),
-                expert="Empty rack, 20 kW budget (illustrative). Nothing racked. All zero.",
+                expert=(
+                    "Empty rack, 20 kW budget (illustrative). Nothing racked. "
+                    "All zero. Fault and swap later: what-if; NVIDIA claims "
+                    "no field memory service."
+                ),
             ),
             active_regions=[],
             elapsed_seconds=0,

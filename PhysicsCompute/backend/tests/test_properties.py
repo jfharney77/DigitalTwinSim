@@ -136,12 +136,9 @@ def check_every_tick(scenario: Scenario) -> None:
     air_share = C("residual_air_fraction")
 
     assert_tick_clock(trace, clock="t", duration=scenario.duration_s)
-    # region_temps is signed because the air-cooled maps paint the DIMM bank
-    # at CPU temperature minus 20 K, which is below zero Celsius for a cold
-    # CPU at a 15 °C inlet (see the xfail below: it is also below the inlet
-    # air). Every other number is an amount or a reading at or above the
-    # 15 °C / 17 °C model minima.
-    assert_no_negatives(trace, clock="t", signed=("region_temps",))
+    # Every number is an amount or a reading at or above the 15 °C / 17 °C
+    # model minima.
+    assert_no_negatives(trace, clock="t")
     assert_monotone(trace, ["gpu_hours_wasted"], clock="t")
 
     # Replay the one dial the ledger needs and the trace does not carry.
@@ -307,17 +304,9 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
     check_every_tick(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: on the tick the system powers off, the engine "
-        "reports base_power_w as 0 while dc_power_w still includes the base "
-        "load, so the component powers do not sum to the total on that one "
-        "tick. Saved as regressions/power-off-tick-drops-base.json. The "
-        "engine is not this test's to change."
-    ),
-)
+# Finding 2026-12-05, fixed the same day with the pace model: the engine
+# reported base_power_w as 0 on the tick the system powers off. Saved as
+# regressions/power-off-tick-drops-base.json, which now passes.
 @KNOWN_FINDING
 @given(TRIPPING)
 def test_power_balance_holds_on_the_power_off_tick(scenario):
@@ -325,17 +314,9 @@ def test_power_balance_holds_on_the_power_off_tick(scenario):
     check_power_off_tick_balances(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: the XE7745 and XE9680 maps paint the DIMM bank "
-        "at CPU temperature minus 20 K with no floor, so from a cold start "
-        "it reads below the inlet air (and below 0 °C at a 15 °C inlet). "
-        "Saved as regressions/dimm-colder-than-inlet.json. The engine is not "
-        "this test's to change."
-    ),
-)
+# Finding 2026-12-05, fixed the same day: the DIMM bank was painted at CPU
+# temperature minus 20 K with no floor. It is now floored at the inlet. Saved
+# as regressions/dimm-colder-than-inlet.json, which now passes.
 @KNOWN_FINDING
 @given(AIR_NO_EVENTS)
 def test_no_region_is_colder_than_the_inlet_air(scenario):
@@ -387,3 +368,28 @@ def test_saved_region_below_inlet_regressions(payload):
 @pytest.mark.parametrize("payload", regression_params(__file__, "accepted-runs"))
 def test_saved_accepted_runs_regressions(payload):
     simulate(Scenario.model_validate(payload))
+
+
+# Found 2026-12-05 by test_anything_the_model_accepts_runs (in a root run,
+# before generation was made independent of import order): the model took a
+# negative SXM TDP and PSU capacity, the silicon ran below absolute zero and
+# the fatigue model raised OverflowError / ZeroDivisionError. The fields now
+# carry a floor of zero, so the payload is refused at the edge instead.
+NEGATIVE_TDP = {
+    "config": {"product": "xe9680", "cpuTdpW": 0, "pcieGpus": 0, "pcieGpuTdpW": 0,
+               "psuCapacityW": -5308, "sxmGpuTdpW": -38477, "nics": 10, "trays": 1,
+               "shelfCapacityKw": 0, "manifoldCapacityLpm": 0, "coolantSupplyC": 17.0,
+               "coolantFlowLpm": 30},
+    "workload": {"gpuPct": 5, "cpuPct": 0, "dataFeedPct": 5},
+    "environment": {"inletC": 15.0},
+    "durationS": 30,
+}
+
+
+def test_a_negative_tdp_or_capacity_is_refused():
+    assert_rejected(Scenario, NEGATIVE_TDP, "negative sxmGpuTdpW and psuCapacityW")
+    assert CLIENT.post("/api/simulate", json=NEGATIVE_TDP).status_code == 422
+    # The same machine with the signs removed runs.
+    fixed = {**NEGATIVE_TDP, "config": {**NEGATIVE_TDP["config"],
+                                       "psuCapacityW": 5308, "sxmGpuTdpW": 38477}}
+    simulate(Scenario.model_validate(fixed))

@@ -21,6 +21,11 @@ engine, plus the iDRAC closer:
   `/Chassis/…/Thermal` payload (`Oem.Dell.Simulated: true`) — swap the
   simulator for hardware behind the same query and you have the twin.
 
+- **Pace and solder wear** (`MODEL.md`): an optional synchronous-training
+  ledger where the slowest GPU sets the step (DCI-012), and a comparative
+  solder-joint wear counter on every run (DCI-028), both with derivations,
+  checks and limits written down.
+
 ## Run
 
 ```

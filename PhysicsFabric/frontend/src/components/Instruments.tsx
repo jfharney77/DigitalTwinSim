@@ -12,9 +12,19 @@ function substituted(id: string, s: SimState): string {
     case "queue-delay":
       return `${s.latencyUs.toFixed(1)} µs at worst link ${s.worstLinkPct.toFixed(0)}%`;
     case "ecmp":
-      return `worst ${s.worstLinkPct.toFixed(0)}% vs mean ${s.meanLinkPct.toFixed(0)}%`;
+      return s.ecmp
+        ? `F = ${s.ecmp.flowsPerGroup}, S = ${s.ecmp.linksPerGroup}, ${s.ecmp.groups} groups: E[max] ${s.ecmp.worstLinkFlows.toFixed(2)} ÷ ${s.ecmp.fairFlows.toFixed(2)} → worst ${s.worstLinkPct.toFixed(0)}% vs mean ${s.meanLinkPct.toFixed(0)}%`
+        : `worst ${s.worstLinkPct.toFixed(0)}% vs mean ${s.meanLinkPct.toFixed(0)}%`;
     case "lossless":
       return `drops ${s.droppedPps.toFixed(0)} pps · pauses ${s.pauseEventsS.toFixed(0)}/s · stalls ${s.stallUsPerS.toFixed(0)} µs/s`;
+    case "gray-failure":
+      return s.linkHealth
+        ? `margin ${s.linkHealth.marginDb.toFixed(2)} dB · affected flows −${s.affectedFlowPenaltyPct.toFixed(1)}% · fabric −${s.goodputPenaltyPct.toFixed(1)}%`
+        : "no gray link in this run";
+    case "dcqcn":
+      return s.pfc
+        ? `PFC after ${s.pfc.sendersUntilPause ?? "more than " + s.pfc.maxSenders} senders · XOFF ${(s.pfc.xoffKb / 1000).toFixed(2)} MB`
+        : "";
     case "optics-power":
       return `${s.opticsPowerW.toFixed(0)} W optics vs ${s.asicPowerW.toFixed(0)} W ASIC`;
     default:
@@ -70,7 +80,7 @@ export function Instruments({
         <div className={`mini ${s.statusAllGreen ? "rule-ok" : "rule-error"}`}>
           {s.statusAllGreen ? "● ALL GREEN (says the fabric)" : "■ FAULT VISIBLE"}
           {s.goodputPenaltyPct > 0 && s.statusAllGreen && (
-            <span> — and yet useful traffic is down {s.goodputPenaltyPct.toFixed(0)}% fabric-wide</span>
+            <span> — and yet useful traffic is down {s.goodputPenaltyPct.toFixed(1)}% fabric-wide</span>
           )}
         </div>
       )}
@@ -89,19 +99,57 @@ export function Instruments({
       <div className="stat">
         <span title="Flow completion time: how long one 64 MB transfer takes">FCT (64 MB)</span>
         <span>
-          {s ? `${s.fctMs.toFixed(1)} ms` : "—"}
+          {s ? `${s.fctMs.toFixed(2)} ms` : "—"}
           {s && baselineFctMs !== null && s.goodputPenaltyPct > 0 && (
-            <span className="mini"> (was {baselineFctMs.toFixed(1)} ms)</span>
+            <span className="mini"> (was {baselineFctMs.toFixed(2)} ms)</span>
           )}
         </span>
       </div>
       <Info id="queue-delay" />
-      {s && s.affectedFlowPenaltyPct > 0 && (
-        <div className="stat"><span>affected flows (useful traffic)</span><span>−{s.affectedFlowPenaltyPct.toFixed(0)}%</span></div>
+      {s && s.ecmp && (
+        <div className="stat ecmp-readout">
+          <span title="Static ECMP: flows hashed onto equal-cost links, worst link in the fabric">hash collisions</span>
+          <span>
+            {s.ecmp.flowsPerGroup} flows on {s.ecmp.linksPerGroup} links: worst{" "}
+            {s.ecmp.worstLinkFlows.toFixed(1)} vs fair {s.ecmp.fairFlows.toFixed(1)}
+            {s.ecmp.adaptive ? ` · adaptive leaves +${(100 * s.ecmp.imbalance).toFixed(1)}%` : ` · +${(100 * s.ecmp.imbalanceStatic).toFixed(0)}%`}
+          </span>
+        </div>
       )}
+      {s && s.affectedFlowPenaltyPct > 0 && (
+        <div className="stat"><span>affected flows (useful traffic)</span><span>−{s.affectedFlowPenaltyPct.toFixed(1)}%</span></div>
+      )}
+      {s && s.linkHealth && <Info id="gray-failure" />}
       <div className="stat"><span>drops (switch-reported)</span><span>{s ? `${s.droppedPps.toFixed(0)} pps` : "—"}</span></div>
       <div className="stat"><span>pauses · stalls</span><span>{s ? `${s.pauseEventsS.toFixed(0)}/s · ${s.stallUsPerS.toFixed(0)} µs/s` : "—"}</span></div>
       <Info id="lossless" />
+      {s && s.pfc && (
+        <>
+          <div className="stat">
+            <span title="Synchronized senders into one receiver before PFC fires, on this build">senders until pause</span>
+            <span>
+              {s.pfc.sendersUntilPause === null
+                ? `none up to ${s.pfc.maxSenders}`
+                : `${s.pfc.sendersUntilPause}`}
+            </span>
+          </div>
+          {s.episode && (
+            <div className="mini dcqcn-episode">
+              Burst of {s.episode.senders}: peak queue {(s.episode.peakQueueKb / 1000).toFixed(1)} MB
+              after {s.episode.reactionCuts} rate cuts, {(s.episode.perPortKb / 1000).toFixed(2)} MB per
+              ingress port against XOFF {(s.episode.xoffKb / 1000).toFixed(2)} MB.{" "}
+              {s.episode.pfcFired
+                ? `PFC paused ${s.episode.portsPaused} ports for ${s.episode.pauseUs.toFixed(0)} µs.`
+                : "PFC did not fire; DCQCN held the excess at the senders."}
+            </div>
+          )}
+          <div className="mini">
+            Each extra sender adds about {(s.pfc.perSenderKb / 1000).toFixed(1)} MB to the peak.
+            The {s.pfc.sharedBufferMb} MB shared buffer is an illustrative estimate.
+          </div>
+          <Info id="dcqcn" />
+        </>
+      )}
       {product === "x800" && (
         <div className="stat"><span>all-reduce rate</span><span>{s ? fmtG(s.allreduceGbps) : "—"}</span></div>
       )}

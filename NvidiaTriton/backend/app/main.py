@@ -196,3 +196,25 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# --- What the batch delay buys (duet_claw_improvements/DCI-034) ---------------
+# A sweep of the engine's scheduler over generated arrivals, in
+# app/frontier.py. It is not a trace and takes no scenario: ``GET /api/batch``
+# and both of its traces are untouched. The sweep is a pure function of
+# constants, so it is computed once, on the first request.
+from functools import lru_cache  # noqa: E402
+
+from .frontier import frontier_response  # noqa: E402
+from .models import FrontierResponse  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def _frontier() -> FrontierResponse:
+    return frontier_response()
+
+
+@app.get("/api/frontier", response_model=FrontierResponse)
+def get_frontier(level: int = Level) -> FrontierResponse:
+    """GPU time per request against p99, per request rate and queue delay."""
+    return leveled(_frontier(), level)

@@ -33,9 +33,9 @@ CATALOG: list[CatalogCategory] = [
                     standard=(
                         "With the GPU as the slower side, the CPU runs ahead and "
                         "finished frames wait in the render queue. In the twin's "
-                        "model the click's frame is blocked for 5 ms and queued "
+                        "model the click's frame is blocked for 6 ms and queued "
                         "for 10 ms, and click to photons is 40 ms. This is the "
-                        "counterfactual ledger in the trace."
+                        "counterfactual run in the trace."
                     ),
                     novice=(
                         "A game's picture is made in two steps. The main processor (CPU) "
@@ -44,15 +44,15 @@ CATALOG: list[CatalogCategory] = [
                         "ahead. Frames it has finished have to wait in a line, called the "
                         "render queue, until the GPU is free. Your click is inside one of "
                         "those waiting frames. In the twin's model the click's frame is "
-                        "held up for 5 milliseconds trying to get into the line and then "
+                        "held up for 6 milliseconds trying to get into the line and then "
                         "waits 10 milliseconds in it, and the time from click to light on "
                         "the screen is 40 milliseconds. This is the 'what if Reflex were "
                         "off' column in the trace."
                     ),
                     expert=(
                         "GPU-bound and unpaced, the CPU runs ahead and frames wait in the "
-                        "render queue: 5 ms blocked, 10 ms queued, 40 ms click to photons "
-                        "in the model. The trace's counterfactual ledger."
+                        "render queue: 6 ms blocked, 10 ms queued, 40 ms click to photons "
+                        "in the model. The trace's counterfactual run."
                     ),
                 ),
             ),
@@ -66,8 +66,8 @@ CATALOG: list[CatalogCategory] = [
                         "submitting work to the GPU just in time and effectively "
                         "eliminating the render queue; starting the CPU work "
                         "later also lets input be sampled closer to submission. "
-                        "In the twin's model the queue line is 0 ms and click to "
-                        "photons is 25 ms, at the same 100 frames per second. "
+                        "In the twin's model the queue wait is 0 ms and click to "
+                        "photons is 23.5 ms, at the same 100 frames per second. "
                         "NVIDIA's own figure is an average 50% lower PC latency "
                         "in top competitive games. NVIDIA's SDK guide puts the "
                         "sleep at the start of the frame loop, before input is "
@@ -82,7 +82,7 @@ CATALOG: list[CatalogCategory] = [
                         "waiting frames, the render queue. Because the CPU starts later, "
                         "it also reads the mouse later, closer to the moment the frame is "
                         "handed over, so your click is fresher. In the twin's model the "
-                        "queue line is 0 milliseconds and click to light is 25 "
+                        "queue wait is 0 milliseconds and click to light is 23.5 "
                         "milliseconds, at the same 100 frames a second. NVIDIA's own "
                         "figure is 50% lower PC latency on average in top competitive "
                         "games. NVIDIA's guide for game developers puts the wait at the "
@@ -93,7 +93,7 @@ CATALOG: list[CatalogCategory] = [
                     expert=(
                         "NVIDIA: paces the CPU to submit just in time, effectively "
                         "eliminating the render queue, and samples input closer to "
-                        "submission. Model: queue 0 ms, 25 ms click to photons at the "
+                        "submission. Model: queue 0 ms, 23.5 ms click to photons at the "
                         "same 100 fps. NVIDIA's figure: average 50% lower PC latency. The "
                         "SDK sleeps at frame start before input; its checklist allows up "
                         "to 4% frame-rate cost, the model none."
@@ -149,7 +149,7 @@ CATALOG: list[CatalogCategory] = [
                 name="Off",
                 summary="The driver lets the game queue frames.",
                 details=(
-                    "The default behaviour the counterfactual ledger models, "
+                    "The default behaviour the counterfactual run models, "
                     "with one frame waiting in the render queue. Real queue "
                     "depths vary by game and driver; one is the twin's "
                     "choice. The example in NVIDIA's launch post lets the "
@@ -171,7 +171,7 @@ CATALOG: list[CatalogCategory] = [
                         "the queueing of command buffers, and still exerts "
                         "backpressure on the application's threads. The twin "
                         "models it as a queue of depth 0: the "
-                        "10 ms queue wait goes, the 5 ms blocked in the driver "
+                        "10 ms queue wait goes, the 6 ms blocked in the driver "
                         "stays, and click to photons is 30 ms."
                     ),
                     novice=(
@@ -185,7 +185,7 @@ CATALOG: list[CatalogCategory] = [
                         "NVIDIA's guide for developers explains that the Ultra setting "
                         "works by blocking the game at the moment it hands over a frame. "
                         "The twin models it as a line with no frames waiting. The "
-                        "10-millisecond wait in the line goes, the 5 milliseconds spent "
+                        "10-millisecond wait in the line goes, the 6 milliseconds spent "
                         "blocked in the driver stays, and click to light is 30 "
                         "milliseconds."
                     ),
@@ -194,7 +194,7 @@ CATALOG: list[CatalogCategory] = [
                         "queue but not CPU back pressure. The SDK guide: Present-block "
                         "based, minimizes command-buffer queueing, still exerts "
                         "backpressure. Modelled as queue depth 0: the 10 ms queue wait "
-                        "goes, 5 ms blocked stays, 30 ms click to photons."
+                        "goes, 6 ms blocked stays, 30 ms click to photons."
                     ),
                 ),
             ),
@@ -217,25 +217,25 @@ CATALOG: list[CatalogCategory] = [
                 summary="The CPU finishes early; a queue can form.",
                 details=L(
                     standard=(
-                        "The trace: 5 ms of CPU work against 10 ms of GPU work. "
+                        "The trace: a CPU side that spans 4 ms against 10 ms of GPU work. "
                         "High resolutions and heavy graphics settings push a "
                         "game this way. This is where Reflex Low Latency has "
-                        "something to remove: 15 ms in the model."
+                        "something to remove: 16.5 ms in the model."
                     ),
                     novice=(
                         "'GPU-bound' means the graphics processor is the slower of the "
                         "PC's two processors, so it sets the pace. In the trace, the main "
-                        "processor needs 5 milliseconds for each frame and the graphics "
+                        "processor needs 4 milliseconds for each frame and the graphics "
                         "processor needs 10. A high screen resolution and heavy picture "
                         "settings push a game this way. The main processor finishes "
                         "early, so finished frames can pile up waiting. This is the case "
-                        "where Reflex has something to take away: 15 milliseconds in the "
+                        "where Reflex has something to take away: 16.5 milliseconds in the "
                         "model."
                     ),
                     expert=(
-                        "The trace: 5 ms CPU against 10 ms GPU, as high resolution and "
+                        "The trace: 4 ms CPU span against 10 ms GPU, as high resolution and "
                         "heavy settings produce. Here Reflex Low Latency has something to "
-                        "remove: 15 ms in the model."
+                        "remove: 16.5 ms in the model."
                     ),
                 ),
             ),
@@ -344,7 +344,7 @@ CATALOG: list[CatalogCategory] = [
         id="peripheral",
         name="Mouse",
         blurb=(
-            "Peripheral latency is the first line of the ledger: the switch, "
+            "Peripheral latency is the first stage on the timeline: the switch, "
             "the mouse's microcontroller and the wait for the next USB "
             "report."
         ),
@@ -368,7 +368,7 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     "Arithmetic only: the average poll wait would fall from "
                     "0.5 ms to about 0.06 ms, a saving of under half a "
-                    "millisecond on a 25 ms ledger. Not modelled in the "
+                    "millisecond on a 23.5 ms click. Not modelled in the "
                     "trace."
                 ),
             ),
@@ -378,7 +378,7 @@ CATALOG: list[CatalogCategory] = [
         id="display",
         name="Display",
         blurb=(
-            "The last two lines of the ledger: scanning the frame out and "
+            "The last two stages on the timeline: scanning the frame out and "
             "the panel showing it."
         ),
         limits="Outside what Reflex Low Latency can change",
@@ -536,8 +536,10 @@ CATALOG: list[CatalogCategory] = [
                         "submission, graphics driver, render queue and GPU "
                         "render. They cover neither the mouse nor the display. "
                         "The SDK guide warns that the marked regions overlap, "
-                        "so their sum is not an accurate total; the twin's "
-                        "ledger has no overlap, which is a simplification. The "
+                        "so their sum is not an accurate total. The twin's "
+                        "trace follows that: stages overlap and latency is read "
+                        "as an interval, 23.5 ms against a 25 ms stage sum; the "
+                        "overlap amounts are the twin's, not NVIDIA's. The "
                         "SDK's PC Latency Stats work on any vendor's GPU; the "
                         "low-latency mode is NVIDIA-only."
                     ),
@@ -549,7 +551,9 @@ CATALOG: list[CatalogCategory] = [
                         "mouse nor the monitor, because software in the game cannot see "
                         "those. The guide warns that the measured steps overlap in time, "
                         "so adding them up does not give an accurate total. The twin's "
-                        "ledger has no overlap, which is a simplification. The latency "
+                        "trace does the same: its steps overlap, and the click's delay "
+                        "is read from a clock (23.5 milliseconds) and not added up (25). "
+                        "How much the steps overlap is the twin's own figure. The latency "
                         "statistics work on a graphics card from any maker. The "
                         "low-latency mode itself works only on NVIDIA cards."
                     ),
@@ -557,7 +561,7 @@ CATALOG: list[CatalogCategory] = [
                         "Per-stage PC latency from the SDK: input, simulation, render "
                         "submission, driver, render queue, GPU render; neither mouse nor "
                         "display. Marked regions overlap, so their sum is not an accurate "
-                        "total; the twin's ledger has no overlap. PC Latency Stats are "
+                        "total; the trace models overlap (23.5 ms vs 25 ms summed). PC Latency Stats are "
                         "vendor-neutral; the low-latency mode is NVIDIA-only."
                     ),
                 ),
@@ -571,8 +575,8 @@ CATALOG: list[CatalogCategory] = [
                         "NVIDIA: built into compatible G-SYNC displays, it "
                         "detects clicks from Reflex-compatible mice and "
                         "measures the time for the resulting pixels to change "
-                        "on screen. This is the end-to-end figure the trace's "
-                        "ledger sums to."
+                        "on screen. This is the end-to-end interval the trace "
+                        "reads off its clock, not a sum of stage times."
                     ),
                     novice=(
                         "Reflex Analyzer is a measuring tool built into some monitors. "
@@ -580,12 +584,12 @@ CATALOG: list[CatalogCategory] = [
                         "notices a click from a mouse that supports Reflex and measures "
                         "how long it takes for the pixels on screen to change as a "
                         "result. That is the whole journey from click to light, the same "
-                        "end-to-end figure that the trace's ledger adds up to."
+                        "end-to-end figure that the trace reads from its clock."
                     ),
                     expert=(
                         "NVIDIA: built into compatible G-SYNC displays, timing clicks "
                         "from Reflex-compatible mice against the resulting pixel change. "
-                        "The end-to-end figure the ledger sums to."
+                        "The end-to-end interval the trace reports."
                     ),
                 ),
             ),
@@ -628,7 +632,7 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="companions",
         name="What Reflex is paired with",
-        blurb="Reflex removes waiting; these change other lines of the same ledger.",
+        blurb="Reflex removes waiting; these change other stages of the same timeline.",
         limits="Cross-references to sibling twins; none is modelled here",
         region_ids=["gpu", "scanout", "panel"],
         options=[

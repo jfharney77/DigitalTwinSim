@@ -169,7 +169,7 @@ export function PipelineView({
           <text
             x={b.x0 + MARGIN - ZONE_PAD + 0.6}
             y={b.y0 + MARGIN - ZONE_PAD - 0.5}
-            fill="#5a6b82"
+            fill="#8494aa"
             fontSize={1.2}
             letterSpacing={0.2}
           >
@@ -264,14 +264,14 @@ export function PipelineView({
         );
       })}
       {overlay}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         GAME AND INPUT — read once per rendered frame
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

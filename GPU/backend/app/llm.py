@@ -22,9 +22,30 @@ from __future__ import annotations
 
 import math
 
-from .engine import analyze, effective_macs_per_cycle, simulate
+from .attention import (
+    ILLUSTRATIVE_SMEM_BYTES,
+    REFERENCE_SMEM,
+    SCALE_DTYPE_BYTES,
+    SCALE_HEAD_DIM,
+    SCALE_SEQ_LENS,
+    attention_bytes,
+    footprints,
+    online_softmax_attention,
+    scale_row,
+)
+from .engine import (
+    analyze,
+    effective_macs_per_cycle,
+    effective_tile_size,
+    simulate,
+    tensor_multiplier,
+)
 from .matrices import MatrixF, make_llm_data
 from .models import (
+    AttentionInfo,
+    AttentionScale,
+    CoreState,
+    FusedBlock,
     GpuProfile,
     LlmInfo,
     MlpOp,
@@ -34,6 +55,8 @@ from .models import (
     dtype_bytes,
     state_power_watts,
 )
+
+__all__ = ["online_softmax_attention"]  # DCI-044: re-exported for llm callers
 
 WEIGHT_MATMULS = 6  # Q/K/V projections, O, MLP up, MLP down
 POINTWISE_OPS = 5  # cache append, softmax, residual+norm, gelu, residual
@@ -70,6 +93,36 @@ def mac_total_decode(n: int, kv_len: int, steps: int) -> int:
 
 def mac_total_prefill(n: int, steps: int) -> int:
     return steps * PREFILL_MATMULS * n**3
+
+
+# --- DCI-044: fused attention -------------------------------------------------
+FUSED_OPS_PER_TOKEN = WEIGHT_MATMULS + 1 + POINTWISE_OPS - 1  # softmax folds in
+
+
+def fused_block_sizes(workload: Workload) -> tuple[int, int]:
+    """(B_r, B_c) the toy trace draws. The toy's on-chip block is the tile
+    size T (spec_03: a tile fits by construction), so the tile slider plays
+    the part on-chip memory plays at real sizes. Decode draws all N streams
+    as one query block over the (drawn-shared) cache; the books count each
+    stream as its own single query row."""
+    n = workload.n
+    t = effective_tile_size(n, workload.tile_size)
+    return (n if not workload.prefill else t), t
+
+
+def mac_total_decode_fused(n: int, kv_len: int, steps: int) -> int:
+    """The fused op multiplies only the true cache rows (no square padding):
+    Σ_t 6N³ + 2·N·S_t·N, the same MACs analyze_llm's decode books count."""
+    return sum(6 * n**3 + 2 * n * n * (kv_len + t) for t in range(1, steps + 1))
+
+
+def llm_mac_total(workload: Workload) -> int:
+    n, steps = workload.n, workload.steps
+    if workload.prefill:
+        return mac_total_prefill(n, steps)
+    if workload.attention == "fused":
+        return mac_total_decode_fused(n, workload.kv_len, steps)
+    return mac_total_decode(n, workload.kv_len, steps)
 
 
 # --- tiny pure-python matrix math (rectangular-capable) -----------------------
@@ -185,10 +238,11 @@ def simulate_llm(
     prefill = workload.prefill
     db = dtype_bytes(workload.dtype)
     total_cores = profile.total_cores()
-    grand_total = (
-        mac_total_prefill(n, steps) if prefill else mac_total_decode(n, kv0, steps)
-    )
-    if prefill:
+    fused = workload.attention == "fused"  # DCI-044
+    grand_total = llm_mac_total(workload)
+    if fused:
+        op_count = steps * FUSED_OPS_PER_TOKEN
+    elif prefill:
         op_count = steps * (PREFILL_MATMULS + POINTWISE_OPS)
     else:
         op_count = sum(ops_for_token(kv0 + t, n) for t in range(1, steps + 1))
@@ -237,6 +291,95 @@ def simulate_llm(
             }))
         mac_offset += n**3
 
+    fused_blocks: list[FusedBlock] = []
+    cores_per_sm = profile.cores_per_sm.rows * profile.cores_per_sm.cols
+    num_sms = max(1, total_cores // cores_per_sm)
+    bpc = profile.bandwidth.bytes_per_cycle
+    mma = tensor_multiplier(profile, workload) is not None
+    compute_label: CoreState = "mma" if mma else "computing"
+
+    def fused_state(phase: str, k: int, r0: int, r1: int, d: int,
+                    label: CoreState, *, block: int, k_tile: int | None,
+                    cost: int, op_index: int) -> SimState:
+        """One state of the fused op. The query block's output O_i (rows
+        r0..r1 by d) lives on one SM, chosen by its block index as spec_03
+        assigns tiles; tensor mode lights the whole SM (spec_23)."""
+        cs: list[CoreState] = ["idle"] * total_cores
+        sm = block % num_sms
+        active: set[int] = set()
+        if label == "mma":
+            active = set(range(sm * cores_per_sm, (sm + 1) * cores_per_sm))
+        else:
+            for li in range(r1 - r0):
+                for j in range(d):
+                    active.add(sm * cores_per_sm + (li * d + j) % cores_per_sm)
+        for c in active:
+            cs[c] = label
+        loading = phase == "load"
+        return SimState(
+            cycle=cycle, phase=phase, k=k,  # type: ignore[arg-type]
+            mac_done=mac_offset, mac_total=grand_total,
+            mem_active=phase in ("load", "writeback"),
+            core_state=cs, active_cores=len(active),
+            utilization=len(active) / total_cores if total_cores else 0.0,
+            tile_row=block, tile_col=0, k_tile=k_tile,
+            stalled=loading, cycle_cost=cost,
+            op_index=op_index, op_count=op_count,
+            op_name=ops[op_index].name, step_index=token_idx,
+            mma=(label == "mma"), ranks_per_step=(d if label == "mma" else None),
+            power_watts=state_power_watts(
+                profile.power, bpc, active_cores=len(active), stalled=loading,
+                mem_active=phase in ("load", "writeback"), prefetching=False,
+            ),
+        )
+
+    def add_fused(q: MatrixF, kmat: MatrixF, vmat: MatrixF,
+                  b_r: int, b_c: int) -> MatrixF:
+        """DCI-044: the fused attention op. Per query block i: LOAD Q_i, then
+        per key block j a LOAD of K_j and V_j and one compute state for
+        S_ij, the online-softmax update and P~·V_j; then WRITE O_i. No state
+        writes S or P: they never leave the chip."""
+        nonlocal cycle, mac_offset
+        op_index = len(ops)
+        ops.append(MlpOp(name="attention (fused)", kind="fused",
+                         a=_rounded(q), b=_rounded(kmat),
+                         a_label="Q", b_label="K", c_label="A"))
+        out, blocks = online_softmax_attention(q, kmat, vmat, b_r, b_c)
+        d = len(q[0])
+        nk = len(kmat)
+        by_rows: dict[tuple[int, int], list[dict]] = {}
+        for blk in blocks:
+            by_rows.setdefault(blk["rows"], []).append(blk)
+        for qi, ((r0, r1), row_blocks) in enumerate(by_rows.items()):
+            cycle += 1
+            q_cost = max(1, math.ceil((r1 - r0) * d * db / bpc))
+            trace.append(fused_state("load", 0, r0, r1, d, "loading", block=qi,
+                                     k_tile=None, cost=q_cost, op_index=op_index))
+            for kj, blk in enumerate(row_blocks):
+                c0, c1 = blk["cols"]
+                cycle += 1
+                kv_cost = max(1, math.ceil(2 * (c1 - c0) * d * db / bpc))
+                trace.append(fused_state("load", c0, r0, r1, d, "loading",
+                                         block=qi, k_tile=kj, cost=kv_cost,
+                                         op_index=op_index))
+                cycle += 1
+                mac_offset += 2 * (r1 - r0) * (c1 - c0) * d
+                trace.append(fused_state("compute", c1, r0, r1, d, compute_label,
+                                         block=qi, k_tile=kj, cost=1,
+                                         op_index=op_index))
+                fused_blocks.append(FusedBlock(
+                    op_index=op_index, state_index=len(trace) - 1,
+                    row0=r0, row1=r1, col0=c0, col1=c1,
+                    m=[round(x, 3) for x in blk["m"]],
+                    l=[round(x, 3) for x in blk["l"]],
+                    o=[[round(x, 3) for x in row] for row in blk["o"]],
+                ))
+            cycle += 1
+            trace.append(fused_state("writeback", nk, r0, r1, d, "wrote",
+                                     block=qi, k_tile=None, cost=1,
+                                     op_index=op_index))
+        return out
+
     def add_pointwise(name: str) -> None:
         nonlocal cycle
         op_index = len(ops)
@@ -280,6 +423,21 @@ def simulate_llm(
             v_cache.extend([list(r) for r in v_new])
             add_pointwise("cache append")
             s_len = len(k_cache)
+        if fused:
+            # DCI-044: a5-a7 become one op; S and P never reach memory.
+            if not prefill:
+                k_cache.append(list(k_new[0]))
+                v_cache.append(list(v_new[0]))
+                add_pointwise("cache append")
+                s_len = len(k_cache)
+            kk, vv = (k_new, v_new) if prefill else (k_cache, v_cache)
+            b_r, b_c = fused_block_sizes(workload)
+            a_mat = add_fused(q, kk, vv, b_r, b_c)
+            p = softmax_rows(scale_m(matmul(q, transpose(kk)), inv_sqrt))
+            intensities.append(
+                n / (2 * db) if prefill else llm_intensity(n, s_len, db)
+            )
+        elif prefill:
             # a5–a7: attention over the current block only — one ordinary
             # square matmul each, full reuse. This is the whole contrast.
             scores = scale_m(matmul(q, transpose(k_new)), inv_sqrt)
@@ -345,6 +503,7 @@ def simulate_llm(
         intensity=intensities,
         softmax_row=softmax_row,
         prefill=prefill,
+        fused_blocks=fused_blocks if fused else None,
     )
     return trace, info
 
@@ -395,3 +554,69 @@ def analyze_llm(profile: GpuProfile, workload: Workload) -> Summary:
         "serial_cycles": load_cycles + compute_cycles,
         "pipelined_cycles": first_load + max(compute_cycles, load_cycles - first_load),
     })
+
+
+def attention_info(profile: GpuProfile, workload: Workload) -> AttentionInfo:
+    """DCI-044: the two attention kernels' memory books.
+
+    For this run (the toy's on-chip block is the tile size T): prefill is one
+    head of N tokens at d = N per step; decode is N streams, each one query
+    row against its own S_t-row cache (the books do not share caches, as
+    analyze_llm's decode books do not). At real sizes: one fp16 head with
+    d = 128 on this die's on-chip memory, beside the spec's reference
+    capacities. The headline Summary keeps spec_26's matmul accounting in
+    both modes; this is the side-by-side ledger."""
+    n = workload.n
+    b = dtype_bytes(workload.dtype)
+    t = effective_tile_size(n, workload.tile_size)
+    unfused = fused = 0
+    if workload.prefill:
+        b_r, b_c = t, t
+        nk_last = n
+        un1, fu1 = attention_bytes(n, n, n, b, b_r)
+        unfused, fused = un1 * workload.steps, fu1 * workload.steps
+        f_un, f_fu = footprints(n, n, n, b, b_r, b_c)
+        query_blocks = -(-n // b_r)
+    else:
+        b_r, b_c = 1, t
+        nk_last = workload.kv_len + workload.steps
+        for step in range(1, workload.steps + 1):
+            un1, fu1 = attention_bytes(1, workload.kv_len + step, n, b, 1)
+            unfused += n * un1
+            fused += n * fu1
+        f_un = math.ceil(b * n * nk_last)  # every stream's score row at once
+        f_fu = footprints(1, nk_last, n, b, b_r, b_c)[1]
+        query_blocks = 1
+    smem = profile.smem_bytes_per_sm or ILLUSTRATIVE_SMEM_BYTES
+    rows = [
+        AttentionScale(**scale_row(s, SCALE_HEAD_DIM, SCALE_DTYPE_BYTES, smem),
+                       this_die=True)
+        for s in SCALE_SEQ_LENS
+    ] + [
+        AttentionScale(**scale_row(SCALE_SEQ_LENS[0], SCALE_HEAD_DIM,
+                                   SCALE_DTYPE_BYTES, m), this_die=False)
+        for m in REFERENCE_SMEM
+    ]
+    return AttentionInfo(
+        mode=workload.attention,
+        block_rows=b_r,
+        block_cols=b_c,
+        query_blocks=query_blocks,
+        key_blocks=-(-nk_last // b_c),
+        unfused_bytes=unfused,
+        fused_bytes=fused,
+        footprint_unfused=f_un,
+        footprint_fused=f_fu,
+        smem_bytes_per_sm=smem,
+        smem_sourced=profile.smem_bytes_per_sm is not None,
+        scale=rows,
+    )
+
+
+def with_attention(summary: Summary, profile: GpuProfile, workload: Workload) -> Summary:
+    """Attach the books when the run is fused or the request asked."""
+    if workload.kind != "llm_decode" or not (
+        workload.attention == "fused" or workload.attention_books
+    ):
+        return summary
+    return summary.model_copy(update={"attention": attention_info(profile, workload)})

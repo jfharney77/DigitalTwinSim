@@ -93,6 +93,22 @@ IDLE = Workload()
 TRAINING = Workload(gpu_pct=100, cpu_pct=50, data_feed_pct=100)
 STARVED = Workload(gpu_pct=100, cpu_pct=50, data_feed_pct=30)
 INFERENCE = Workload(gpu_pct=60, cpu_pct=30, data_feed_pct=100)
+# Fed training with a barrier at the end of every step (MODEL.md).
+SYNC_TRAINING = TRAINING.model_copy(update={"parallelism": "sync_training"})
+
+# A checkpoint pause: the GPUs go idle while the job writes its state.
+CHECKPOINT_PAUSE = Workload(gpu_pct=0, cpu_pct=50, data_feed_pct=100)
+
+
+def checkpoint_events(period_s: int, pause_s: int, duration_s: int) -> list[SimEvent]:
+    """A ``pause_s`` checkpoint at the end of every ``period_s`` of training."""
+    events: list[SimEvent] = []
+    for k in range(duration_s // period_s):
+        at = (k + 1) * period_s - pause_s
+        events.append(SimEvent(at_s=at, action="set-workload", workload=CHECKPOINT_PAUSE))
+        events.append(SimEvent(at_s=at + pause_s, action="set-workload", workload=TRAINING))
+    return events
+
 
 WORKLOAD_PRESETS = [
     WorkloadPreset(id="idle", name="Idle", workload=IDLE),
@@ -288,6 +304,185 @@ GUIDED_SCENARIOS = [
         compare_preset_id="xe9680-b200",
     ),
     GuidedScenario(
+        id="slowest-sets-the-step",
+        title="The slowest GPU sets the step",
+        narration=[
+            L(
+                novice=(
+                    "Eight graphics cards train one model together. After "
+                    "every small piece of work they stop and compare notes, "
+                    "and nobody can start the next piece until the last "
+                    "card has finished. The card in the warmest seat has "
+                    "been slowed a little to keep it from overheating, so "
+                    "the other seven finish early and wait for it, every "
+                    "time. Look at the pace strip: seven bars reach the "
+                    "top, one stops short, and the line across all of them "
+                    "sits at the short one. Halfway through, the machine "
+                    "is told to slow the seven fast cards to match. The "
+                    "work done per second does not change at all. The "
+                    "power drops, because waiting was costing electricity."
+                ),
+                standard=(
+                    "The full XE7745 at a 30 °C inlet, now running "
+                    "synchronous training: every step ends at a barrier, "
+                    "so the step takes as long as the slowest GPU. The two "
+                    "rear seats settle at power clamps of 0.95 and 0.90. "
+                    "The mean of the eight GPUs' own rates stays at 99.5%, "
+                    "but the job runs at 97.1%, the rear seat's pace, and "
+                    "the six front GPUs spend the difference busy-waiting. "
+                    "At t=450 s pace steering caps every GPU to the "
+                    "slowest clock. Tokens per second hold at 932, and DC "
+                    "power falls by about 350 W."
+                ),
+                expert=(
+                    "Sync training, 8× 600 W @ 30 °C: pace = slowest seat "
+                    "(97.1%) vs 99.5% mean. Steering at t=450: tokens "
+                    "unchanged, about 350 W less DC, zero barrier wait."
+                ),
+            ),
+        ],
+        question="When steering turns on, which number moves and which does not?",
+        scenario=Scenario(
+            config=XE7745_8GPU, workload=SYNC_TRAINING,
+            environment=Environment(inlet_c=30),
+            duration_s=900,
+            events=[SimEvent(
+                at_s=450, action="set-workload",
+                workload=SYNC_TRAINING.model_copy(update={"pace_steering": True}),
+            )],
+        ),
+    ),
+    GuidedScenario(
+        id="jitter-grows-with-gpus",
+        title="More GPUs, a worse straggler",
+        narration=[
+            L(
+                novice=(
+                    "No two runs of the same piece of work take exactly "
+                    "the same time. Here every card is healthy and cool, "
+                    "but each one's time wobbles by a few percent from "
+                    "step to step. The group still has to wait for "
+                    "whichever card happens to be last this time. With "
+                    "eight cards the unlucky one is a little late. With "
+                    "seventy-two there is almost always one that is very "
+                    "late. Compare the two machines in the A/B panel: the "
+                    "big rack loses a larger share of its speed to "
+                    "waiting, although nothing in it is broken."
+                ),
+                standard=(
+                    "The XE9712 rack in synchronous training with 3% "
+                    "step-time jitter and no throttling anywhere. The "
+                    "expected slowest of 72 GPUs is later than the "
+                    "expected slowest of 8, so the rack runs at 93.3% of "
+                    "its jitter-free pace where the XE9680 beside it runs "
+                    "at 95.9%. The barrier wait is drawn as watts. The "
+                    "expected maximum is computed by quadrature, so the "
+                    "trace is the same on every run."
+                ),
+                expert=(
+                    "σ = 3%, sync: E[max] of 72 vs 8 normals. Pace 93.3% "
+                    "vs 95.9%; grows like σ·sqrt(2 ln N). Deterministic "
+                    "quadrature, no sampling."
+                ),
+            ),
+        ],
+        question="Nothing is throttled. Where did seven percent of the rack's pace go?",
+        scenario=Scenario(
+            config=XE9712_FULL,
+            workload=SYNC_TRAINING.model_copy(update={"jitter_pct": 3.0}),
+            environment=Environment(),
+            duration_s=300,
+        ),
+        compare_preset_id="xe9680-b200",
+    ),
+    GuidedScenario(
+        id="checkpoint-every-10-min",
+        title="Checkpoint every 10 minutes",
+        narration=[
+            L(
+                novice=(
+                    "Training jobs stop now and then to save their work, "
+                    "which is called a checkpoint. Here the eight GPUs of "
+                    "an air-cooled XE9680 stop for one minute in every ten. "
+                    "Each stop lets the chips cool from about 88 °C to "
+                    "about 38 °C, and each restart heats them again. The "
+                    "tiny solder balls that join each chip to its board "
+                    "stretch a little every time, and that wears them out "
+                    "slowly. Watch the Solder wear card. The A/B panel "
+                    "runs the same job on the water-cooled rack: its chips "
+                    "swing about half as far and peak cooler, so its solder "
+                    "wears several times more slowly. The number is a "
+                    "comparison between runs, not a prediction of when "
+                    "anything breaks."
+                ),
+                standard=(
+                    "An XE9680 with 1,000 W GPUs pauses for 60 s every 10 "
+                    "minutes. Each pause swings the GPU about 50 K, from "
+                    "88 °C to 38 °C, and the rainflow count finds one full "
+                    "cycle per checkpoint. Weighted by the Norris-Landzberg "
+                    "law for SAC solder, the hour is worth about 93 "
+                    "reference cycles per day. The A/B panel runs the same "
+                    "job on the liquid-cooled XE9712: a 26 K swing peaking "
+                    "at 62 °C, about 12 reference cycles per day, 7.6 "
+                    "times less. The liquid swing is not the cold plate "
+                    "alone: when all 72 GPUs pause, the loop's return "
+                    "water cools too. Comparative solder-joint wear only, "
+                    "never a lifetime."
+                ),
+                expert=(
+                    "XE9680 B200, 60 s pause per 600 s: ΔT ≈ 50 K at "
+                    "88 °C peak, 6 cycles/h, ≈ 93 ref cycles/day (SAC). "
+                    "XE9712: 26 K at 62 °C, ≈ 12. Ratio 7.6× (4.1× SnPb)."
+                ),
+            ),
+        ],
+        question="The liquid rack swings about half as far as the air server. Why does its solder wear about seven times more slowly, not two?",
+        scenario=Scenario(
+            config=XE9680_B200, workload=TRAINING, environment=Environment(),
+            duration_s=3600, events=checkpoint_events(600, 60, 3600),
+        ),
+        compare_preset_id="xe9712",
+    ),
+    GuidedScenario(
+        id="checkpoint-every-30-min",
+        title="Checkpoint every 30 minutes",
+        narration=[
+            L(
+                novice=(
+                    "The same air-cooled server and the same one-minute "
+                    "stop, but the job now saves its work every half hour "
+                    "instead of every ten minutes. Each stop is just as "
+                    "deep as before: the chips still cool by about 50 °C. "
+                    "There are only a third as many of them, though, so "
+                    "the solder wears about a third as fast. Saving less "
+                    "often has a price elsewhere: if the job crashes, more "
+                    "work is lost since the last save."
+                ),
+                standard=(
+                    "The XE9680 with 1,000 W GPUs, still pausing 60 s per "
+                    "checkpoint, now every 30 minutes over two hours. Each "
+                    "cycle is the same 50 K swing, but there are a third "
+                    "as many, so wear falls from about 93 to about 34 "
+                    "reference cycles per day, 2.7 times less. Not quite "
+                    "three, because the law charges a slower cycle a "
+                    "little more each (the frequency term). Checkpointing "
+                    "less often loses more work on a crash; PhysicsAIFactory "
+                    "prices that side."
+                ),
+                expert=(
+                    "Same 50 K / 88 °C cycle, 2 per hour instead of 6: "
+                    "≈ 34 vs ≈ 93 ref cycles/day, 2.7× (f^m with m = 0.136)."
+                ),
+            ),
+        ],
+        question="The checkpoints are three times rarer. Why does the wear fall by less than three?",
+        scenario=Scenario(
+            config=XE9680_B200, workload=TRAINING, environment=Environment(),
+            duration_s=7200, events=checkpoint_events(1800, 60, 7200),
+        ),
+        compare_preset_id="xe9712",
+    ),
+    GuidedScenario(
         id="populate",
         title="Populate the rack",
         narration=[
@@ -472,6 +667,82 @@ EXPLAINS = [
                 "tok ∝ eff-util; P has idle floor → starved GPUs are "
                 "max-cost/min-output. ∫(demand − delivered)·N dt = the "
                 "storage architect's bill."
+            ),
+        ),
+    ),
+    Explain(
+        id="pace",
+        title="The slowest GPU sets the step",
+        equation="clock = clamp^(1/2.5);  step = 0.7/clock + 0.3;  sync pace = 1 / E[slowest step]",
+        inputs=["power clamp", "clock", "step time", "sync pace", "barrier wait"],
+        explanation=L(
+            novice=(
+                "When cards train one model together, each step is a "
+                "group task: everyone waits for the last one. So one "
+                "slowed card slows them all, and the others burn power "
+                "while they wait. A card that has its power cut by a "
+                "fifth loses much less than a fifth of its speed, which "
+                "is why a small cut is cheap. Slowing the fast cards to "
+                "match the slow one changes nothing about the speed and "
+                "saves the power they spent waiting. These are estimates "
+                "from a simple model, not measurements of a real job."
+            ),
+            standard=(
+                "A power clamp becomes a clock through power ∝ clock^2.5, "
+                "and 30% of a step is memory-bound and does not stretch. "
+                "Independent replicas run at the mean of their own "
+                "rates. Synchronous training runs at one over the "
+                "expected time of the slowest GPU, and the others "
+                "busy-wait at the stall power fraction. The independent "
+                "mode keeps this app's original ledger, where throughput "
+                "follows the power clamp directly, so compare sync pace "
+                "with independent pace on the strip, not tokens per "
+                "second across the two modes. The exponent and the "
+                "memory share are estimates."
+            ),
+            expert=(
+                "φ = c^(1/α), α = 2.5; t = t0[(1−m)/φ + m], m = 0.3; "
+                "pace_sync = t0/E[max], quadrature over the slowest "
+                "GPU's ±8σ. Wait power = stall fraction. Independent "
+                "mode = legacy ledger (α = 1, m = 0)."
+            ),
+        ),
+    ),
+    Explain(
+        id="solder-wear",
+        title="Solder wear",
+        equation="wear = Σ w (ΔT/45 K)^n (1/f)^m exp[(Ea/k)(1/358 K − 1/T_peak)]",
+        inputs=["hottest GPU temperature", "swings counted", "largest swing", "wear per day"],
+        explanation=L(
+            novice=(
+                "A GPU chip sits on hundreds of tiny solder balls. When the "
+                "chip heats up and cools down, the chip and the board grow "
+                "and shrink by different amounts, and the solder between "
+                "them is bent a little each time. Big swings bend it much "
+                "more than small ones, and hot peaks make it worse. The "
+                "counter finds every swing in the hottest GPU's "
+                "temperature, weighs each one, and adds them up. The answer "
+                "is in reference cycles: one reference cycle is a 45 °C "
+                "swing up to 85 °C, once a day. It compares runs. It does "
+                "not say when a GPU will fail, and solder is only one of "
+                "many ways a GPU wears out."
+            ),
+            standard=(
+                "The hottest GPU's temperature is rainflow-counted (ASTM "
+                "E1049) after the cold-start warm-up, and each cycle is "
+                "weighed against a reference cycle (45 K swing, 85 °C peak, "
+                "once a day) with the Norris-Landzberg law and added by "
+                "Miner's rule. One frequency, cycles per day of the run, "
+                "applies to every cycle. Two published parameter sets: SAC "
+                "(Pan et al. 2005: n 2.65, m 0.136, Ea/k 2185 K) and "
+                "tin-lead (Norris and Landzberg 1969: n 1.9, m 1/3, Ea/k "
+                "1414 K). The joint swings less than the junction the twin "
+                "reports. Comparative, solder joints only, never a lifetime."
+            ),
+            expert=(
+                "Rainflow (4-point, 0.5 K gate) on T_hot after warm-up; "
+                "D = Σ w (ΔT/ΔT_ref)^n (f_ref/f)^m exp[Ea/k (1/T_ref − "
+                "1/T_max)], Miner. Junction ΔT, not joint. Comparative."
             ),
         ),
     ),

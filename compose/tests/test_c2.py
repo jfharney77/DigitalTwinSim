@@ -23,12 +23,14 @@ def test_closed_loop_converges_and_is_deterministic():
     # Re-pinned November 2026. This loop used to settle in at most 12 passes
     # with a monotone residual, because PhysicsCDU capped at a 63 °C silicon
     # target and the damped cap was the only thing coming back. With that
-    # target at 85 °C the CDU never caps on this 29 °C day; the rack's own
-    # 65 °C coolant-return throttle acts instead. It is bang-bang, so the
-    # settled run is a sawtooth, the residual rings on the way down, and the
-    # loop takes 26 passes.
+    # target at 85 °C the CDU never caps; the rack's own 65 °C coolant-return
+    # throttle acts instead. It is bang-bang, so the settled run is a
+    # sawtooth and the residual rings on the way down. Re-pinned December
+    # 2026 (PhysicsCDU's counterflow exchanger, DCI-018): 40 °C water alone
+    # is absorbed, so the preset day also starves the facility branch to 18%
+    # at 300 s, and the loop takes 16 passes.
     assert first.converged and 1 < first.iterations <= K.value("fixed_point_max_iter")
-    assert first.iterations == 26
+    assert first.iterations == 16
     assert first.residual_history[-1] < 0.005
     # It rings, but inside a shrinking envelope: each third of the history
     # peaks lower than the one before.
@@ -68,13 +70,16 @@ def test_uncoordinated_policy_trips_restrict_the_right_trays():
     """C2 turns a tripped CDU bank into restricted trays. Since November 2026
     the closed loop cannot reach a trip on its own (see the next test), so the
     mapping is exercised on a CDU run that does trip: six banks flat out,
-    uncoordinated, on 30 °C facility water."""
+    uncoordinated, on 40 °C facility water with the facility branch starved
+    to 18% of its design flow (40 °C water alone is absorbed since PhysicsCDU's
+    December 2026 exchanger)."""
     from compose.couplings import c2_cdu_caps_to_compute as c2
     from compose.runner import run_engine
 
     cdu = run_engine("PhysicsCDU", {
         "config": {"trayGroups": 6, "policy": "uncoordinated"},
-        "events": [{"atS": 200, "action": "set-facility-supply", "value": 30}],
+        "events": [{"atS": 200, "action": "set-facility-supply", "value": 40},
+                   {"atS": 300, "action": "set-facility-flow-cap", "value": 18}],
     })
     tripped = [i for i, status in enumerate(cdu.trace[-1].bank_status) if status == "tripped"]
     assert len(tripped) >= 2, "the panic run trips banks"

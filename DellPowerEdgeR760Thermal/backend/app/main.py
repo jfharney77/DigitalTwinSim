@@ -9,11 +9,15 @@ from __future__ import annotations
 
 from twinkit.api import Level, make_app
 
+from . import airfield
 from .anatomy import ANATOMY
-from .constants import CONSTANTS, PSU_CURVE_SOURCE, PSU_EFFICIENCY_CURVE
-from .engine import simulate
-from .leveling import leveled, leveled_all
+from .constants import CONSTANTS, PSU_CURVE_SOURCE, PSU_EFFICIENCY_CURVE, value as C
+from .engine import simulate, simulate_air
+from .leveling import L, leveled, leveled_all
 from .models import (
+    AirFieldResponse,
+    AirFrame,
+    AirKernel,
     ChassisMap,
     ConfigPreset,
     Explain,
@@ -99,6 +103,98 @@ def get_simulate(level: int = Level) -> SimResponse:
     from .presets import BALANCED, DATABASE
 
     return _run(Scenario(config=BALANCED, workload=DATABASE), level)
+
+
+AIR_GEOMETRY = airfield.geometry(
+    [(r.id, r.kind, r.x, r.y, r.w, r.h) for r in ANATOMY.regions],
+    ANATOMY.width, ANATOMY.height,
+)
+
+AIR_LABEL = L(
+    novice=(
+        "Illustrative air temperature: a rough picture of how the air warms "
+        "as it passes the parts, not a measurement"
+    ),
+    standard="Illustrative air temperature",
+    expert="Air temperature (illustrative)",
+)
+
+AIR_NOTE = L(
+    novice=(
+        "This picture shows roughly where the air gets warm on its way from "
+        "the cold front of the server to the hot back. It spreads the heat "
+        "the simulator has already worked out across lanes of air, one pair "
+        "of lanes behind each fan. A lane behind a dead fan gets less air, "
+        "so it warms more. It is a simple sketch for teaching. It is not a "
+        "full airflow simulation, and it does not change any temperature in "
+        "the instruments."
+    ),
+    standard=(
+        "The field spreads the heat the engine has released over lanes of "
+        "air, two behind each fan. A lane behind a dead fan carries less "
+        "air and warms more. The flow-weighted average at the rear equals "
+        "the exhaust reading. It illustrates; it is not CFD and it does not "
+        "feed back into component temperatures."
+    ),
+    expert=(
+        "Lane-wise advection of released heat with weak lateral mixing; "
+        "energy-conserving per column, mean rear cell equals exhaust. "
+        "Illustrative, no feedback to the engine."
+    ),
+)
+
+
+@app.post("/api/airfield", response_model=AirFieldResponse)
+def post_airfield(scenario: Scenario, level: int = Level) -> AirFieldResponse:
+    """The illustrative air temperature field for a scenario (airfield.py):
+    one set of shapes per dead-fan set, and per tick the inlet and each
+    source's fully mixed rise. Kept off /api/simulate so that response is
+    unchanged."""
+    _, inputs = simulate_air(scenario)
+    cp = C("air_cp")
+    dead_share = C("air_dead_lane_flow_fraction")
+    mix = C("air_lateral_mix_fraction")
+    ntu = C("air_heatsink_ntu")
+    flow_n = C("heatsink_flow_exponent")
+    kernels: list[AirKernel] = []
+    index: dict[tuple[int, ...], int] = {}
+    frames: list[AirFrame] = []
+    for t, inp in enumerate(inputs):
+        if inp.dead_fans not in index:
+            index[inp.dead_fans] = len(kernels)
+            sh = airfield.shapes(
+                AIR_GEOMETRY, inp.dead_fans, dead_share, mix,
+                ntu=ntu, flow_exponent=flow_n,
+            )
+            kernels.append(AirKernel(
+                dead_fans=list(inp.dead_fans),
+                flow_shares=[
+                    round(v, 5) for v in
+                    airfield.flow_shares(AIR_GEOMETRY, inp.dead_fans, dead_share)
+                ],
+                shapes=[
+                    [round(v, 4) for row in sh[s] for v in row]
+                    for s in airfield.SOURCES
+                ],
+            ))
+        frames.append(AirFrame(
+            t=t,
+            kernel=index[inp.dead_fans],
+            inlet_c=round(inp.inlet_c, 2),
+            rise_k=[round(v, 4) for v in airfield.rises(inp, cp)],
+        ))
+    return leveled(AirFieldResponse(
+        label=AIR_LABEL,
+        note=AIR_NOTE,
+        cols=airfield.COLS,
+        rows=airfield.ROWS,
+        width=ANATOMY.width,
+        height=ANATOMY.height,
+        sources=list(airfield.SOURCES),
+        row_fan=airfield.row_fans(AIR_GEOMETRY),
+        kernels=kernels,
+        frames=frames,
+    ), level)
 
 
 @app.get("/api/labs", response_model=list[Lab])

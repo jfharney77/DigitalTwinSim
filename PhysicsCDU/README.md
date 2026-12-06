@@ -10,32 +10,39 @@ pure engine, playback clock in the frontend).
 temperatures runs through it —
 
 ```
-facility supply  +  approach (Q / UA·flowfactor)   =  coolant supply
+facility supply  +  approach (counterflow ε-NTU)  ≤  coolant supply
 coolant supply   +  loop rise (Q / ṁ·cp)           =  coolant return
 coolant supply   +  ½·rise + cold-plate R_th·q     =  silicon
 ```
 
-Both loops carry the same heat on every tick (`ṁ·cp·ΔT` primary =
-IT heat = `ṁ·cp·ΔT` secondary) — asserted in the tests, the IR7000
-twin's identity with two liquids instead of air. The test rebuilds each
+The first line is an inequality because a valve on the facility side
+throttles the water to hold the coolant supply at its setpoint; only with
+that valve wide open does the supply ride the exchanger's approach (about
+3 K at rated load). The heat ledger closes on every tick: IT heat =
+`ṁ·cp·ΔT` secondary = heat across the exchanger + heat stored in the
+coolant, and `ṁ·cp·ΔT` primary = heat across the exchanger. Once settled,
+the three numbers are equal; that is the IR7000 twin's identity with two
+liquids instead of air. The test rebuilds each
 side from the trace's reported flows and temperatures with hand-written
 fluid properties, and a companion test nudges each engine term by 1%
 and requires the balance to fail (see "What changed in November 2026").
 Above the loop sits the **Integrated Rack Controller** and the twin's
-argument: when the facility water gets warm enough to matter, a
+argument: when the facility water cannot carry the heat, a
 coordinated policy caps every tray bank a little, together (zero
 trips), while uncoordinated tray-level panic becomes a staggered
-cascade that sheds more compute than the physics required — the loop's
-60 s thermal lag keeps survivors hot after the first trip, so the
+cascade that sheds more compute than the physics required: the
+coolant's stored heat keeps survivors hot after the first trip, so the
 cascade overshoots. Delivered kilowatt-hours, compared across the two
-runs, is the IRC's reason to exist. "Warm enough to matter" is about
-28 °C for a full rack in this model: a 17 → 23 °C day is absorbed by
-either policy with 2.4 K of silicon margin left.
+runs, is the IRC's reason to exist. With a realistic exchanger warm water
+alone never gets there (a full rack on 40 °C water runs at 68.6 °C); a
+facility branch starved to 18% of its design flow on top of it does.
 
 Also modeled: pump hydraulics (parallel pumps add flow like k^0.65;
 power goes with speed³; N+1 vs N priced by one A/B), the heat
-exchanger's approach temperature, and the **dew-point floor** — the
-mixing valve holds coolant supply ≥ dew point + 2 K on every tick,
+counterflow heat exchanger (effectiveness-NTU, conductance depending on
+both flows and on fouling; derivation in [`MODEL.md`](MODEL.md)), and the
+**dew-point floor**: the CDU holds coolant supply ≥ dew point + 2 K on
+every tick,
 because condensation on a live cold plate is a worse day than warm
 silicon. On a humid afternoon the room, not the operator, owns the
 bottom of the loop.
@@ -58,13 +65,15 @@ bottom of the loop.
 
 ## Guided scenarios
 
-Size the CDU (six banks fit on 17 °C water with 8.4 K of silicon
-margin; capacity is what the facility water leaves) · Warm water day,
-coordinated (17 → 23 °C absorbed, then 30 °C shed gracefully: caps near
-91%) · Warm water day, panic (the same water: two banks trip, 80 kW
-shed where about 21 kW was required) · One pump down on N+1 (a boring
-failure) · No spare pump (the failure spends 12 K of margin and no
-compute on 17 °C water; it caps from about 20 °C) · The dew-point
+Size the CDU (supply held at 32 °C; each bank shows as facility-valve
+travel, 17 → 29% of design flow, and silicon settles at 57.4 °C) ·
+Warm water day, coordinated (40 °C water absorbed at 68.6 °C, then a
+facility branch starved to 18%: caps near 86%, about 206 kW, zero trips)
+· Warm water day, panic (the same afternoon: three banks trip, 120 kW
+shed where about 34 kW was required) · One pump down on N+1 (a boring
+failure) · No spare pump (6.2 K of silicon margin, taken by the loop rise
+and the cold plate; the exchanger gets better) · A fouling exchanger (the
+valve spends its travel before the supply moves a kelvin) · The dew-point
 floor (the room sets your supply temperature).
 
 ## Companions in this repo
@@ -86,7 +95,8 @@ announced November 2025, available December 2025 — and received a new
 release at the same event. Public detail is press-release depth. The
 sourced figures are the 220 kW capacity class and the 40 °C inlet
 limit, both Dell's own claims; nearly every physics
-constant (UA, pump curves, cold-plate resistance, time constants,
+constant (exchanger conductance and flow law, pump curves, cold-plate
+resistance, loop volume,
 trip thresholds) is an **estimate and labeled so** in
 `backend/app/constants.py`, each with units and a source field, served
 over `/api/constants` so the UI can badge estimate-derived readouts.
@@ -140,15 +150,35 @@ shows, and what the copy was rewritten to say:
   the chiller-trip lab the coordinated run delivers about 236
   kW-compute and the best fixed derate about 233.
 
-Still wrong, and not changed here: the heat exchanger's approach is
-about 30 K at rated load where a real unit runs 2–5 K. That is now the
-reason the model's coolant supply is 51 °C for a full rack on 17 °C
-water, above the 45 °C NVIDIA quotes as its warm-water limit, and why
-its facility-temperature thresholds (26, 28, 30 °C) should not be read
-as a real C7000's.
+Still wrong after November, and fixed in December 2026 (below): the heat
+exchanger's approach was about 30 K at rated load where a real unit runs
+2–5 K, so every facility-temperature threshold above (26, 28, 30 °C) was
+an artefact of it.
 
-**What we don't model:** NTU heat-exchanger integration, pump heat into
-the coolant, filter fouling, glycol aging, water-side economizer
+## What changed in December 2026 (DCI-018)
+
+The exchanger lump `approach = Q / (UA·ff)` with UA = 7 kW/K is replaced
+by a counterflow effectiveness-NTU model calibrated to a 3.0 K approach at
+the rated point (UA₀ = 47.3 kW/K, an estimate; its flow law reproduces a
+published Delta CDU rating table to 0.25 K). The facility valve now holds
+the coolant supply at its setpoint, the cold plate's resistance follows
+flow, and the loop lag is the stored heat of 200 L of coolant and the plate
+pack rather than a free 60 s constant. [`MODEL.md`](MODEL.md) has the
+derivation, the checks, a before-and-after table and the list of lessons
+that moved. Every default trace changed. The short version:
+
+- Warm water alone is no longer a lesson: 40 °C water costs nothing. The
+  coordinated-versus-cascade comparison now runs on 40 °C water plus a
+  starved facility branch.
+- Losing a pump lowers the approach. The six kelvin it costs come from the
+  loop rise and the cold plate.
+- Capacity shows up as facility-valve travel long before it shows up as a
+  temperature, and fouling spends that travel first.
+- The dew-point floor binds in ordinary operation: a 3 K exchanger on
+  17 °C water could deliver coolant at 20 °C.
+
+**What we don't model:** temperature-dependent PG25 properties, valve
+dynamics, pump heat into the coolant, a fouling rate, glycol aging, water-side economizer
 dynamics, leak events (Dell's headline IRC claim is leak detection and
 response in seconds — a story about sensing, not thermodynamics), and CFD anywhere.
 Correct relationships and orders of magnitude, not a P&ID.
@@ -163,9 +193,9 @@ idle, zero for a tripped bank. Every constraint is measured from the trace.
 
 | Lab | Difficulty | The lesson |
 |---|---|---|
-| `full-rack-lean-pumps` | 1 | On 27 °C water, flow clears the cap, and the cube law prices it: 365 L/min does what 400 does for 5.6 kW instead of 7.3. |
-| `ride-the-chiller-trip` | 2 | A chiller trip to 32 °C: panic trips three banks; coordinated capping pays only while the water is warm (about 236 kW-compute) and narrowly beats the best static derate (about 233). |
-| `pump-down-warm-day` | 3 | On 30 °C water the spare pump makes it possible, the lower setpoint makes it affordable, and spreading load over six banks (84%, about 202) beats five (96%, 192). |
+| `full-rack-lean-pumps` | 1 | On 40 °C water through an exchanger fouled +340%, flow clears the cap and the cube law prices it: 370 L/min does what 400 does for 5.8 kW instead of 7.3. |
+| `ride-the-flow-loss` | 2 | The facility branch drops to 10% for 400 s: panic trips three banks; a fixed derate tops out near 230; coordinated capping gives 236, and pre-cooling the loop's 810 kJ/K (setpoint 20 °C) gives 238. |
+| `pump-down-warm-day` | 3 | On the same fouled 40 °C loop the spare pump makes it possible, a 285 L/min setpoint makes it affordable, and spreading load over six banks (94%, about 226) beats five flat out (200). |
 
 Reference solutions and named gaming attempts stay server-side and are pinned
 in `backend/tests/test_labs.py`. On the hosted static site grading runs in the

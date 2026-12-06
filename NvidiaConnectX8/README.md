@@ -31,11 +31,32 @@ The idea is carried three ways:
 - **Signature tour step** `kernel-leaves-the-data-path`, whose
   `trace_cursor` is the first transfer step.
 
-The honest cost is setup. Registration is the unique longest stage and takes
-longer than the transfer it enables (1,600 ms of setup against 640 ms on the
-wire, illustrative), pinned memory is unavailable to anything else until
-released, and for a small payload a socket finishes first. The `reuse` step
-shows the other half: a second tensor that costs no kernel call.
+The honest cost is setup, and it is a cost in kernel calls and pinned
+memory, not in time. Registration is the operation NVIDIA's GPUDirect RDMA
+guide calls expensive, "taking up to milliseconds", and tells applications
+to do once and cache. The trace gives it 8 ms, so setup is 108 ms against
+640 ms on the wire. Pinned memory is unavailable to anything else until
+released, and for a single message of about a gigabyte or less a socket
+finishes first. The `reuse` step shows the other half: a second tensor that
+costs no kernel call.
+
+**Trace decision, 5 December 2026 (DCI-020): rebuilt.** Until then the trace
+registered in 1,500 ms and taught that registration was the longest stage
+and outlasted the transfer. NVIDIA's one published statement does not
+support that, so the figure and the claim were removed. See
+`trace_decision.json`, `VERIFICATION.md` and
+`../docs/NVIDIA_TRACE_DECISIONS.md`.
+
+Why 8 ms. NVIDIA gives a bound and no figure: "Pinning GPU device memory in
+BAR is an expensive operation, taking up to milliseconds", with no region
+size and no GPU named. Read literally, "milliseconds" means less than ten;
+had NVIDIA meant tens or hundreds it would have said so. The twin takes the
+upper end of that reading, 8 ms, for the whole register step on each server
+(the pin, the adapter's translation table and the keys), so the stage is as
+costly as the source allows and no costlier. It is not a measurement and
+the register step, the tour, the catalog and the anatomy page say so. Any
+value from 1 to 9 ms would leave every lesson of the trace unchanged; a
+test (`test_trace_decision.py`) holds the trace inside the bound.
 
 ## Layout and commands
 
@@ -81,9 +102,11 @@ reuses the registration.
 - `controlPathKernelCalls` grows by exactly the ledger's listed calls in
   each control phase (8, 10, 16, then 26 at teardown) and by nothing
   elsewhere.
-- Registration is the unique longest stage; setup takes longer than the
-  transfer; memory is pinned before any byte moves and released at
-  teardown; the queue pair only moves forward and data needs
+- Registration is 8 ms, inside NVIDIA's bound, and the whole setup (108 ms)
+  is shorter than the transfer; the unique longest stage is the reuse step,
+  one whole tensor in one step. (Before 5 December 2026: registration was
+  the longest stage and setup took longer than the transfer.) Memory is
+  pinned before any byte moves and released at teardown; the queue pair only moves forward and data needs
   ready-to-send.
 - Reuse adds exactly its transfer time and no kernel call.
 - Payload ledger: `payloadDeliveredGb == messagesCompleted × 1 GB`,
@@ -93,7 +116,12 @@ reuses the registration.
   800 Gb/s.
 - Moving data lights the whole RDMA path and the sending application only.
 - The socket comparison includes RDMA's setup, and a small payload goes
-  the other way.
+  the other way (break-even about 1.2 GB: one 1 GB message loses, 2 GB
+  wins).
+
+`test_trace_decision.py`: reads `trace_decision.json` and holds the served
+trace to the decided figures (8 ms, 108 ms, 749 ms), to NVIDIA's bound, and
+to copy that says whose figure the 8 ms is.
 
 `test_anatomy.py`
 
@@ -112,7 +140,8 @@ reuses the registration.
 `test_tour.py`: the shared tour invariants, the signature step pinned to the
 transfer step by label and by counters, the counterfactual beat as the only
 one that lights host RAM and the TCP/IP stack, registration given its own
-beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
+beat that says whose figure the 8 ms is, the longest stage (reuse) given
+its beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
 
 `test_catalog.py`, `test_leveling.py`: as in every twin.
 
@@ -201,7 +230,10 @@ beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
 **Illustrative (labelled in the copy)**
 
 - The 64 GB tensor, the 1 GB message size, and every duration: 40 ms open,
-  1,500 ms registration, 60 ms connect, 300 ms teardown.
+  8 ms registration (inside NVIDIA's "up to milliseconds"; the value is the
+  twin's), 60 ms connect, 300 ms teardown. The 40 and 60 ms are not sourced
+  at all, so the trace does not claim that opening or connecting costs more
+  than pinning; NVIDIA's guide singles out pinning as the expensive call.
 - The 10 GB/s host copy rate behind the socket path's 6.4 s.
 - Transfer time ignores headers and acknowledgements.
 
@@ -223,17 +255,18 @@ beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
   not in the 8 / 10 / 16 / 26, and the connect step now says so. The first
   build said the exchange went "through the RDMA connection manager" and
   counted three calls, which did not agree with each other.
-- The 1,500 ms registration time. NVIDIA's only published statement is
-  "up to milliseconds" per pin, with no region size, so the documentation
-  does not support a figure of this size and may contradict it for GPU
-  memory. The trace keeps it as an illustration (no sourced figure for a
-  64 GB region exists to replace it), and the register step, the tour and
-  the anatomy page now say whose figure it is. That registration is the
-  longest stage, and longer than the transfer, is therefore the twin's
-  illustration and not a documented property.
-- That 64 GB of one GPU's memory can be pinned at once: NVIDIA's guide
-  says the limit is the GPU's BAR size and gives no figure for current
-  data center GPUs.
+- The exact registration time, 8 ms, within NVIDIA's published bound of
+  "up to milliseconds" per pin (no region size). See "Why 8 ms" above. The
+  earlier 1,500 ms, and the claims built on it (longest stage, longer than
+  the transfer), were removed on 5 December 2026.
+- That 64 GB of one GPU's memory can be pinned at once, as one region.
+  NVIDIA's guide says "The maximum BAR size available for GPUDirect RDMA
+  differs from GPU to GPU", gives 256 MB as the smallest on Kepler-class
+  GPUs, and says "On some Tesla-class GPUs a large BAR feature is enabled,
+  e.g. BAR1 size is set to 16GB or larger". It names no figure for a
+  current data center GPU, so 64 GB is an assumption, labelled as one in
+  the register step and the catalog. The `registration-fails` scenario
+  plays the other case, an illustrative 32 GB limit.
 - Completion by polling, a second small `SEND` to notify the receiver, and
   one x16 PCIe link per server with the GPU and adapter as peers.
 

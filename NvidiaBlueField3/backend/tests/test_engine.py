@@ -30,7 +30,11 @@ from app.engine import (
     HOST_CORES,
     HOST_PRIVILEGES,
     HOST_SIDE,
+    BOOT_LABEL,
+    LOCKDOWN_LABEL,
     LONGEST_LABEL,
+    POWER_CYCLE_LABEL,
+    POWER_CYCLE_MS,
     MANAGEMENT_CHANNELS,
     POLICY_RULES,
     QUARANTINED_PACKETS,
@@ -87,8 +91,10 @@ def test_engine_is_pure():
     assert_engine_is_pure(engine_module, also_ban=("random",))
 
 
-def test_the_trace_is_thirteen_steps():
-    assert len(simulate()) == 13
+def test_the_trace_is_fourteen_steps():
+    """Thirteen until 5 December 2026 (DCI-020), when the power cycle NVIDIA
+    requires after the restriction became a step of its own."""
+    assert len(simulate()) == 14
 
 
 # --- hero counter one: where the infrastructure runs ------------------------
@@ -233,7 +239,10 @@ def test_the_lockdown_step_is_what_makes_the_difference():
     """Adjudicate the trace's own attempts against the mode of the step just
     before lockdown: the answer is not zero."""
     trace = simulate()
-    lock = next(s for s in trace if s.phase == "lockdown")
+    command, lock = [s for s in trace if s.phase == "lockdown"]
+    # The command sets the restriction; the power cycle puts it in force.
+    assert command.label == LOCKDOWN_LABEL and command.dpu_mode == "dpu"
+    assert lock.label == POWER_CYCLE_LABEL and lock.step == command.step + 1
     before = trace[lock.step - 1]
     assert before.dpu_mode == "dpu" and lock.dpu_mode == "zero-trust"
     assert policy_changes(attempts_under(before.dpu_mode)) == 3
@@ -272,8 +281,8 @@ def test_the_policy_version_is_a_ledger_of_who_changed_it():
     trace = simulate()
     for s in trace:
         assert s.policy_version == s.policy_changes_from_operator + s.policy_changes_from_host
-    assert [s.policy_version for s in trace] == [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2]
-    assert trace[4].policy_rules == POLICY_RULES and trace[10].policy_rules == QUARANTINE_RULES
+    assert [s.policy_version for s in trace] == [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2]
+    assert trace[5].policy_rules == POLICY_RULES and trace[11].policy_rules == QUARANTINE_RULES
     # the rules do not move during the attack
     attack = [s for s in trace if s.phase == "compromise"]
     assert len(attack) == 2
@@ -312,7 +321,7 @@ def test_the_operators_changes_arrive_on_the_out_of_band_path():
         assert {"operator-control", "oob-port", "dpu-os", "hw-pipeline"} <= set(s.active_regions)
     assert not set(changes[0].active_regions) & HOST_SIDE
     assert changes[1].host_hostile and changes[1].quarantined
-    assert [s.quarantined for s in trace] == [False] * 10 + [True] * 3
+    assert [s.quarantined for s in trace] == [False] * 11 + [True] * 3
 
 
 def test_the_host_is_handed_over_with_the_boot_volume_served_by_the_dpu():
@@ -424,15 +433,26 @@ def test_hostility_is_never_undone_and_starts_after_the_fast_path():
 # --- the honest cost ------------------------------------------------------------
 
 
-def test_booting_the_second_computer_is_the_longest_stage():
-    """Unique max cycleCost and the longest stretch of time: the DPU's own
-    boot, which the host has to wait for."""
+def test_the_power_cycle_is_the_longest_stage_and_is_the_boot_paid_again():
+    """Unique max cycleCost and the longest stretch of time: the power cycle
+    NVIDIA requires after the restriction, which the host has to wait for.
+    Its duration is not a new figure: it is the twin's two start-up stages
+    over again (NVIDIA publishes none)."""
     trace = simulate()
     costs = [s.cycle_cost for s in trace]
     longest = max(costs)
     assert costs.count(longest) == 1
     s = trace[costs.index(longest)]
-    assert s.label == LONGEST_LABEL and s.phase == "dpuboot" and not s.host_powered
+    assert s.label == LONGEST_LABEL == POWER_CYCLE_LABEL
+    assert s.phase == "lockdown" and not s.host_powered and s.dpu_up
+    boot = [x for x in trace if x.phase == "dpuboot"]
+    assert boot[-1].label == BOOT_LABEL
+    assert s.elapsed_ms - trace[s.step - 1].elapsed_ms == POWER_CYCLE_MS == sum(
+        x.elapsed_ms - trace[x.step - 1].elapsed_ms for x in boot
+    ) == 240_000
+    # the restart relights the card's own computer and nothing of the host's
+    assert {"dpu-bmc", "arm-cores", "dpu-os"} <= set(s.active_regions)
+    assert not set(s.active_regions) & HOST_SIDE
     assert s.elapsed_ms - trace[s.step - 1].elapsed_ms == max(
         b.elapsed_ms - a.elapsed_ms for a, b in zip(trace, trace[1:])
     )
@@ -446,14 +466,25 @@ def test_booting_the_second_computer_is_the_longest_stage():
 
 def test_the_lockdown_step_says_the_restriction_needs_a_restart_at_every_level():
     """NVIDIA: "For the configuration to take effect, Arm and NIC components
-    must undergo a reset. Power cycle is recommended." The trace does not
-    draw that restart, so every register has to say it exists."""
-    s = next(x for x in simulate() if x.phase == "lockdown")
+    must undergo a reset. Power cycle is recommended." Since DCI-020 the
+    trace draws that restart as the next step; the command step still has to
+    say at every register that it is not enough alone."""
+    s, cycle = [x for x in simulate() if x.phase == "lockdown"]
     for level in LEVELS:
         text = leveled(s, level).description.lower()
         assert "restart" in text or "reset" in text or "power cycle" in text, level
-    assert "power cycle" in s.description and "does not draw" in s.description
+    assert "power cycle" in s.description and "does not draw" not in s.description
     assert "host-trusted" in s.description
+    assert "not drawn" not in " ".join(leveled(s, lv).description for lv in LEVELS)
+    # the power-cycle step quotes NVIDIA and labels its own duration
+    assert "must undergo a reset. Power cycle is recommended." in cycle.description
+    for level in LEVELS:
+        text = leveled(cycle, level).description
+        assert "power" in text.lower(), level
+        assert "longest" in text.lower(), level
+    for level in (1, 2, 3, 4):
+        text = leveled(cycle, level).description
+        assert "NVIDIA" in text and ("twin's" in text or "illustrative" in text), level
 
 
 def test_the_unrestricted_modes_are_labelled_host_trusted_with_the_twins_reading():
@@ -518,7 +549,7 @@ def test_bluefield_4_is_described_as_announced():
 
 def test_illustrative_figures_are_labelled_in_the_copy():
     trace = simulate()
-    for i in (0, 1, 2, 4, 5, 6, 7, 9, 10):
+    for i in (0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11):
         assert "illustrative" in trace[i].description, i
 
 

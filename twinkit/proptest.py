@@ -62,6 +62,34 @@ from hypothesis.errors import InvalidArgument
 from hypothesis import strategies as st
 from pydantic import BaseModel, ValidationError
 
+
+def _no_local_constants() -> None:
+    """Make generation independent of what else the interpreter imported.
+
+    Hypothesis (6.131+) mixes literals scraped from every first-party module
+    in ``sys.modules`` into its numeric draws, about one draw in twenty. Which
+    modules are loaded depends on which tests ran first (one app's suite
+    alone, the root run with forty ``app`` packages, ``twinkit.units`` pulled
+    in by a units test), so the same derandomised property generated
+    different scenarios in different runs: ``facilitySupplyC`` came out 10.0
+    alone and 9.5 after ``test_units.py``. Hypothesis has no setting for it,
+    so its private hook is replaced by an empty pool; if a later version
+    moves the hook this does nothing and the order dependence returns.
+    """
+    try:
+        from hypothesis.internal.conjecture import providers as _providers
+        from hypothesis.internal.constants_ast import Constants as _Constants
+    except ImportError:  # pragma: no cover
+        return
+    if not hasattr(_providers, "_get_local_constants"):  # pragma: no cover
+        return
+    empty = _Constants()
+    _providers._get_local_constants = lambda: empty
+    _providers.CONSTANTS_CACHE.cache.clear()
+
+
+_no_local_constants()
+
 __all__ = [
     "UnboundedField",
     "property_settings",

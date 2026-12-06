@@ -124,7 +124,7 @@ export function MonitorView({
                 stroke={selected === "backlight" ? "#3f8cff" : "#232a38"}
                 strokeWidth={0.4} />
           <text x={backlight.x + 2} y={backlight.y + backlight.h / 2 + 1}
-                fontSize={2.4} fill="#8fa3c0"
+                fontSize={2.4} fill="#d5e0ef"
                 fontFamily="ui-monospace, monospace">
             {isMiniled
               ? `BACKLIGHT — 2,000 ZONES (drawn 200, 10× scale) · ${state?.zonesLit ?? 0} lit`

@@ -62,10 +62,78 @@ PROTOCOLS = ["proto-nfs", "proto-smb", "proto-s3", "proto-hdfs"]
 SERVING_PHASES = {"serve", "fill", "addnode", "rebalance", "served"}
 
 
+# Share of each node's distance from the cluster mean that one rebalance
+# state closes. Illustrative: the trace has one rebalance state, drawn
+# halfway through the job, so the gauges show the levelling in progress.
+REBALANCE_FRACTION = 0.5
+
+# Per-node figures are rounded to this many decimals of a terabyte (1 GB).
+NODE_TB_DECIMALS = 3
+
+
+def _node_fill(states: list[NamespaceState]) -> list[NamespaceState]:
+    """Give every state its per-node fill, derived from the cluster figures
+    the state already carries. Nothing else in a state is touched.
+
+    Cluster used TB is ``capacity_tb * used_percent / 100`` and the per-node
+    values always sum to it. Every node has the same capacity,
+    ``capacity_tb / nodes``. Three rules, by what the state says:
+
+    * a node that joined at this state reads 0, and the nodes already in
+      the cluster keep what they held;
+    * while ``rebalancing``, each node closes ``REBALANCE_FRACTION`` of its
+      distance to the cluster mean, so the fullest-minus-emptiest spread
+      can only shrink;
+    * otherwise OneFS has the data spread evenly over the live nodes.
+
+    Before the cluster forms (``nodes == 0``) both dicts are empty.
+    """
+    out: list[NamespaceState] = []
+    prev: dict[str, float] = {}
+    for s in states:
+        live = ALL_NODES[: s.nodes]
+        if not live:
+            out.append(s)
+            prev = {}
+            continue
+        total = s.capacity_tb * s.used_percent / 100
+        mean = total / len(live)
+        joined = [n for n in live if n not in prev]
+        prev_total = sum(prev.values())
+        if prev and (joined or s.rebalancing) and prev_total > 0:
+            # Carry the previous distribution forward, scaled to this
+            # state's total (in this trace the scale is exactly 1).
+            scale = total / prev_total
+            held = {n: prev.get(n, 0.0) * scale for n in live}
+            if s.rebalancing:
+                held = {
+                    n: v + REBALANCE_FRACTION * (mean - v)
+                    for n, v in held.items()
+                }
+        else:
+            held = {n: mean for n in live}
+        used = {n: round(v, NODE_TB_DECIMALS) for n, v in held.items()}
+        capacity = {
+            n: round(s.capacity_tb / len(live), NODE_TB_DECIMALS) for n in live
+        }
+        out.append(
+            s.model_copy(
+                update={"node_used_tb": used, "node_capacity_tb": capacity}
+            )
+        )
+        prev = used
+    return out
+
+
 def simulate() -> list[NamespaceState]:
     """A cluster's life: formed, striped, serving, outgrown, expanded,
     rebalanced, and serving again at larger scale — one namespace
     throughout."""
+    return _node_fill(_states())
+
+
+def _states() -> list[NamespaceState]:
+    """The eight states as authored, before the per-node fill is derived."""
     return [
         NamespaceState(
             step=0,

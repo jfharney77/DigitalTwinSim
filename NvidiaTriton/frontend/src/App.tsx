@@ -17,6 +17,7 @@ import type { Lab } from "./labs";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { FrontierPage } from "./components/FrontierPage";
 import { PipelineView } from "./components/PipelineView";
 import { BatchControls } from "./components/BatchControls";
 import { BatchCounters } from "./components/BatchCounters";
@@ -44,7 +45,14 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "batch" | "anatomy" | "components" | "usecases" | "tour" | "compare";
+type Page =
+  | "batch"
+  | "anatomy"
+  | "components"
+  | "usecases"
+  | "tour"
+  | "compare"
+  | "frontier";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -53,6 +61,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
   if (h.startsWith("#compare")) return "compare";
+  if (h.startsWith("#frontier")) return "frontier";
   return "batch";
 }
 
@@ -63,6 +72,7 @@ const PAGE_HASH: Record<Page, string> = {
   usecases: "usecases",
   tour: "tour",
   compare: "compare",
+  frontier: "frontier",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -136,7 +146,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare|frontier)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -444,6 +454,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "frontier" ? "active" : ""}
+            onClick={() => setPage("frontier")}
+          >
+            Delay frontier
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -471,6 +487,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "frontier" && <FrontierPage />}
 
       {page === "tour" && (
         <div className="tour-page">

@@ -853,3 +853,63 @@ WATTS_INTRO = L(
         "Illustrative numbers."
     ),
 )
+
+
+# --- the trace's premise, said up front (DCI-020 verdict: relabel) ----------
+# The fault and swap steps are a what-if. NVIDIA's datasheet says the case
+# should not arise, so the page says so above the fold and under the hero
+# counter, not only inside the two steps. See trace_decision.json.
+PREMISE_SOURCE = next(
+    s for s in ANATOMY.sources if "NVIDIA_Grace_CPU_Superchip_Datasheet" in s.url
+)
+
+PREMISE_TITLE = L(
+    novice="The broken-memory part of this story is a what-if",
+    standard="The memory fault and the module swap are the twin's what-if",
+    expert="Fault and swap: counterfactual to NVIDIA's claim",
+)
+
+PREMISE = L(
+    novice=(
+        "Near the end, one server's memory breaks and the whole processor "
+        "board is replaced. Nobody has reported that happening. This "
+        "project made it up as a what-if, to show what the design would cost if a repair "
+        "were ever needed. NVIDIA says the opposite: its datasheet says the "
+        "memory is built so that failed memory does not need to be "
+        "serviced or replaced on site. NVIDIA does not say what happens if "
+        "that is not enough, and this project could not check the claim "
+        "either way. Treat the fault, the swap and their times as a "
+        "question asked of the design, not as a record of what these "
+        "servers do."
+    ),
+    standard=(
+        "Steps 8 and 9 play a memory fault that costs the whole module. "
+        "That is a what-if, not a reported event. NVIDIA's datasheet says "
+        "the co-packaged memory \"employs a novel provisioning and "
+        "error-detection technique, which eliminates the need to service "
+        "or replace failed memory in the field\". The trace takes the case "
+        "that claim does not cover; NVIDIA describes no such case and no "
+        "field procedure, and the twin could not test the claim. The "
+        "fault, the swap and the 120 minutes are illustrative."
+    ),
+    expert=(
+        "Fault and module swap are a what-if against NVIDIA's datasheet "
+        "(\"eliminates the need to service or replace failed memory in the "
+        "field\"). Not a reported event; times illustrative."
+    ),
+)
+
+# One line, shown directly under the hero counter.
+HERO_CAPTION = L(
+    novice=(
+        "Zero slots saves power. The repair shown near the end is a "
+        "what-if this project made up: NVIDIA says this memory never needs "
+        "repair on site."
+    ),
+    standard=(
+        "Zero slots is the saving. The module swap later in the trace is "
+        "the twin's what-if; NVIDIA's datasheet says failed memory needs "
+        "no field service."
+    ),
+    expert="0 slots: the saving. Swap is a what-if; NVIDIA claims no field memory service.",
+)

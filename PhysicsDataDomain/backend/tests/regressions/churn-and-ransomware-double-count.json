@@ -2,7 +2,7 @@
   "property": "novel-within-logical",
   "reason": "churn and ransomware are both charged against the same clean data on one day (engine.py: churn_logical + newly_logical), so todaysNovelPhysicalTb exceeds todaysLogicalTb: 1.005 TB novel from a 1 TB backup",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "appliance": "dd3410",
     "dataset": {
@@ -26,5 +26,6 @@
         "value": 100.0
       }
     ]
-  }
+  },
+  "fixed": "2026-12-05: churn is capped at the clean data ransomware leaves (engine.py); the fixture stays as a regression"
 }

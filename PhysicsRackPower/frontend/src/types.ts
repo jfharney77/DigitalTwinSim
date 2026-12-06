@@ -74,6 +74,9 @@ export interface SimState {
   phaseCPct: number;
   trippedPhases: Phase[];
   imbalancePct: number;
+  // Fundamental current in the shared neutral. Optional: a response from
+  // before the field existed has none, and the meters then draw no rose.
+  neutralAmps?: number;
   pduInputW: number;
   acInputW: number;
   batteryOutputW: number;

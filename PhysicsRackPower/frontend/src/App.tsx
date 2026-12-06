@@ -468,8 +468,9 @@ export function App() {
           <div className="mini footnote">
             What we don't model: inrush and transfer-time gaps (the few milliseconds a
             line-interactive UPS takes to switch — APC quotes 6 ms typical,
-            10 ms maximum), harmonics and true
-            three-phase vector math, PDU metering electronics (~5 W),
+            10 ms maximum), harmonics (including the triplen currents that
+            add in the neutral), loads with different power factors, PDU
+            metering electronics (~5 W),
             battery internal resistance under load, and depth-of-discharge
             limits. Fade rates and trip curves are estimates — every
             constant carries a source tag in the backend's constants table.
@@ -478,7 +479,12 @@ export function App() {
 
         {/* Right — meters, UPS, environment, charts */}
         <div className="thermal-col">
-          <PhaseMeters state={state} explains={explains} explainOn={explainOn} />
+          <PhaseMeters
+            state={state}
+            explains={explains}
+            explainOn={explainOn}
+            breakerAmps={config.breakerAmps}
+          />
           <UpsPanel
             state={state}
             summary={result?.summary ?? null}

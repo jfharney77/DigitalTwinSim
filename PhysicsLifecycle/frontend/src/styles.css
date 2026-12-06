@@ -646,3 +646,18 @@ select:hover {
 /* The 300px column cannot spare 128px for a label: the selects were
    truncating their own options ("Circular De…"). */
 .cfg-label { flex-basis: 84px; }
+
+/* Keep or replace (DCI-055): the carbon break-even and the refresh table. */
+.replace-panel p { font-size: 12px; line-height: 1.5; color: var(--dell-text); margin: 0 0 8px; }
+.replace-panel .replace-verdict { font-size: 14px; font-weight: 500; }
+.replace-panel .replace-note { color: var(--dell-muted); }
+.replace-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 4px 0 8px; }
+.replace-table caption { text-align: left; color: var(--dell-text); font-weight: 500; padding-bottom: 4px; }
+.replace-table th { text-align: left; font-weight: 400; color: var(--dell-muted); padding: 2px 6px 2px 0; white-space: nowrap; }
+.replace-table td { padding: 2px 0; color: var(--dell-text); }
+.replace-table td.replace-kg { text-align: right; white-space: nowrap; padding-left: 6px; font-variant-numeric: tabular-nums; }
+.replace-table td.replace-bar-cell { width: 100%; }
+.replace-bar { height: 8px; border-radius: 2px; background: var(--dell-muted); min-width: 2px; }
+.replace-table tr.replace-best .replace-bar { background: var(--dell-blue); }
+.replace-table tr.replace-best th,
+.replace-table tr.replace-best td { color: var(--dell-text); font-weight: 600; }

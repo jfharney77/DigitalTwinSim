@@ -7,8 +7,6 @@ export type RegionKind =
   | "compute"
   | "network"
   | "dpu"
-  | "storage"
-  | "management"
   | "power"
   | "liquid"
   | "rackpower"
@@ -48,7 +46,7 @@ export interface Connection {
   target: string;
   carrier: "electrical" | "fluid";
   media: Medium[];
-  // internal: a module to the midplane or coolant rail. edge: tray to rack.
+  // internal: a module to the manifold and midplane assembly. edge: tray to rack.
   scope: "internal" | "edge";
   // How the Vera Rubin (midplane) design makes the join.
   join: "blindmate" | "cable" | "hose";
@@ -84,7 +82,6 @@ export interface TrayAnatomy {
 export type AssemblePhase =
   | "kit"
   | "midplane"
-  | "power"
   | "compute"
   | "frontbays"
   | "test"
@@ -125,6 +122,7 @@ export interface AssembleState {
   cfServiceSeconds: number;
   matesDisturbed: number;
   cfCablesDisturbed: number;
+  cfHosesDisturbed?: number;
   trayTested: boolean;
   trayInRack: boolean;
   trayServing: boolean;

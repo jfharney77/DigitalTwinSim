@@ -154,7 +154,10 @@ as full sentences.
 Cross-references: `DellPowerStore/` (mirrored NVRAM, the array-scale version
 of this promise), `DellPowerMax/` (vault to flash), `PhysicsME5/` (RAID write
 penalty and write-through), `DellPowerEdgeR770/` (the server this lives in),
-`DellIDRAC/` (which reports the pack's health).
+`DellIDRAC/` (which reports the pack's health), `DellPowerEdgeR6725/` (another
+host in Dell's support matrix) and `DellPowerEdgeR570/` (a server the matrix says
+the H975i is not supported in). These two are here rather than in
+`backend/app/catalog.py`, whose prose `tests/golden.json` pins.
 
 ## Photos
 

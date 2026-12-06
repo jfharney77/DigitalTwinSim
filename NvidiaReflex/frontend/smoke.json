@@ -12,7 +12,8 @@
         "Telemetry",
         "A GPU-bound game, before the click",
         "waiting in render queue",
-        "Same click, other settings"
+        "Same click, other settings",
+        "not the stage times added together"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -29,7 +30,8 @@
       ],
       "text": [
         "The hand-off \u2014 no queue to wait in",
-        "The click's ledger"
+        "The click's timeline",
+        "stage times added so far"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -45,7 +47,9 @@
         ".phase"
       ],
       "text": [
-        "Photons \u2014 the ledger closes at 25 ms"
+        "Photons: 23.5 ms after the click",
+        "23.5 ms",
+        "9.5 to 10.5"
       ]
     },
     {

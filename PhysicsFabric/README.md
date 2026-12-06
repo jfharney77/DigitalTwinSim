@@ -13,17 +13,27 @@ latency/loss** (the storage app's 1/(1−ρ) knee, per link).
   PSUs and 713–813 W on one; the sim's 740 W default is illustrative);
   an uplink failure is a ~2 s rapid-STP-class outage (estimate) and
   then a survivor at doubled ρ.
-- **SN6000 AI Ethernet** — static-ECMP hash collisions (worst link up
-  to +85% over fair share) vs Spectrum-X adaptive routing (~15%
-  residual); lossless RoCE swaps drops for spreading pauses; the optics
+- **SN6000 AI Ethernet** — static-ECMP hash collisions, the exact
+  expected most-loaded link for the fabric's flow and spine counts (DCI-048:
+  about 2x fair share for one elephant per endpoint on four spines, about
+  1.1x for an all-to-all; more spines make a few elephants worse), vs
+  Spectrum-X adaptive routing (at most S/(8F) left); lossless RoCE swaps drops for DCQCN throttling, and PFC
+  pauses only when a synchronized burst outruns DCQCN's once-per-50 µs
+  reaction (DCI-038: on the preset, from 9 senders a receiver, with an
+  illustrative 64 MB buffer; `MODEL.md`); the optics
   ledger (18 W pluggable vs 6 W CPO per port — estimates; Dell's
   datasheet claims 5x better power efficiency for CPO) rivals the ASIC at scale.
 - **Quantum-X800 InfiniBand** — lossless *by construction*: drops are
   structurally zero on every step (tested under stress, not at idle);
   congestion is sender stall-µs; SHARP makes the link-bytes and
   all-reduce-rate counters cross.
-- **Gray failure** — the adversarial scenario: 0.1% silent loss leaves
-  every status light green while FCT triples; both halves asserted.
+- **Gray failure** — the adversarial scenario, and since DCI-033 a margin
+  dial: the sick link gets an SNR margin against the FEC threshold, and the
+  PAM4 error rate, the RS(544,514) codeword failure probability, the frame
+  loss and the goodput after go-back-N or selective repeat all follow
+  (`MODEL.md`). At the default −1.11 dB the link loses 0.1% of frames and
+  its flows 11% of goodput; 0.14 dB lower they lose 41%. Every status light
+  stays green; the FEC counters in the Link health panel do not.
 
 ## Run
 
@@ -54,7 +64,7 @@ is a criterion measured from the trace. Scores and rates are illustrative.
 |---|---|---|
 | `elephants-on-a-budget` | 1 | A hash collision is a placement problem: adaptive routing and co-packaged optics fix it inside 8,000 W, and buying spines does not. |
 | `non-blocking-minus-one` | 2 | Size oversubscription on the surviving spines: 1:1 as built is not 1:1 after a loss, so spread the endpoints over more leaves. |
-| `collectives-past-a-liar` | 3 | SHARP makes the all-reduce target reachable on twelve switches, and a gray failure taxes 35% ÷ leaves with every light green, so offer headroom. |
+| `collectives-past-a-liar` | 3 | SHARP makes the all-reduce target reachable on twelve switches, and a gray failure taxes about 11% ÷ leaves with every light green, so offer headroom. |
 
 The labs cite two Explain entries added for them, `sharp` and `gray-failure`
 (appended at the end of `presets.py`). In a static build the grade route runs

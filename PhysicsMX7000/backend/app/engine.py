@@ -33,6 +33,13 @@ the steady-state heat balance ΔT = DC/(ṁ·cp).
 from __future__ import annotations
 
 from .constants import PSU_EFFICIENCY_CURVE, value as C
+from .fanbill import (
+    airport_shapley,
+    fan_power,
+    scale_to,
+    split_by_power,
+    standalone_need,
+)
 from .models import (
     ChassisConfig,
     Environment,
@@ -140,6 +147,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     trace: list[SimState] = []
     log: list[LogEntry] = []
     ei = 0
+    # Fan bill (fanbill.py): an allocation of fan_w, read-only on the physics.
+    bill_ws = [0.0] * SLED_COUNT
+    bill_by_power_ws = [0.0] * SLED_COUNT
     peak_dc = peak_ac = 0.0
     throttle_seconds = 0
     shutdown_reason = ""
@@ -313,6 +323,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * C("air_density")
             m_slot = m_dot / SLED_COUNT
 
+            # Fan bill: each sled's standalone need on this tick, from the
+            # same steady-state terms the temperature loop below uses.
+            m_slot_full = (
+                C("fan_cfm") * alive_fans * C("cfm_to_m3s") * C("air_density")
+                / SLED_COUNT
+            )
+            needs: list[float | None] = [None] * SLED_COUNT
+
             for i, sled in enumerate(sleds):
                 if sled.kind == "compute":
                     air = env.inlet_c + sled_w[i] / (m_slot * cp)
@@ -324,14 +342,33 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     ) * clamps[i] * chassis_clamp
                     t_ss = air + cpu_per_socket * C("sled_r_th")
                     tau = C("sled_tau")
+                    rise = cpu_per_socket * C("sled_r_th")
                 elif sled.kind == "storage":
                     air = env.inlet_c + sled_w[i] / (m_slot * cp)
                     t_ss = air + C("storage_rise_c")
                     tau = C("storage_tau")
+                    rise = C("storage_rise_c")
                 else:
                     t_ss = env.inlet_c
                     tau = C("sled_tau")
+                    rise = 0.0
+                needs[i] = standalone_need(
+                    sled.kind, sled_w[i], rise, env.inlet_c,
+                    target_c=C("sled_target_c"), air_cp=cp,
+                    slot_mass_flow_full=m_slot_full, floor_pct=floor,
+                )
                 t_sled[i] += (t_ss - t_sled[i]) * DT / tau
+
+            shares = airport_shapley(
+                needs, lambda r: fan_power(r, alive_fans, C("fan_pmax_w"))
+            )
+            if sum(shares) <= 0.0:
+                # No fan alive to price the needs with: nothing to split
+                # by need, so occupied bays would split equally (and the
+                # fan watts are zero anyway).
+                shares = [0.0 if d is None else 1.0 for d in needs]
+            bill = scale_to(fan_w, shares)
+            bill_by_power = split_by_power(fan_w, sled_w)
 
             exhaust = env.inlet_c + dc / (m_dot * cp)
 
@@ -391,6 +428,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             exhaust = env.inlet_c
             hottest = -1
             rpm = 0.0
+            needs = [None] * SLED_COUNT
+            bill = [0.0] * SLED_COUNT
+            bill_by_power = [0.0] * SLED_COUNT
             for i in range(SLED_COUNT):
                 t_sled[i] += (env.inlet_c - t_sled[i]) * DT / C("sled_tau")
 
@@ -400,6 +440,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             throttle_seconds += 1
         peak_dc = max(peak_dc, dc)
         peak_ac = max(peak_ac, ac)
+        for i in range(SLED_COUNT):
+            bill_ws[i] += bill[i] * DT
+            bill_by_power_ws[i] += bill_by_power[i] * DT
 
         # Region temperatures for the chassis coloring (ids from anatomy.py).
         region_temps: dict[str, float] = {}
@@ -449,6 +492,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             delta_t_c=round(exhaust - env.inlet_c, 2),
             chassis_capped=chassis_clamp < 1.0,
             region_temps=region_temps,
+            sled_fan_need_pct=[
+                0.0 if d is None else round(d, 1) for d in needs
+            ],
+            sled_fan_bill_w=[round(b, 3) for b in bill],
+            sled_fan_bill_by_power_w=[round(b, 3) for b in bill_by_power],
         ))
 
     last = trace[-1]
@@ -461,5 +509,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         throttle_seconds=throttle_seconds,
         shutdown=not last.powered_on,
         shutdown_reason=shutdown_reason,
+        fan_bill_wh=[round(x / 3600.0, 3) for x in bill_ws],
+        fan_bill_by_power_wh=[round(x / 3600.0, 3) for x in bill_by_power_ws],
     )
     return trace, log, summary

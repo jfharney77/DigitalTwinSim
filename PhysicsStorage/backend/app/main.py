@@ -11,6 +11,7 @@ from twinkit.labs import Lab, LabResult
 from .anatomy import MAPS
 from .constants import CONSTANTS
 from .engine import simulate
+from .flash_view import flash_readout
 from .labs import LABS, LABS_BY_ID, grade_scenario
 from .media import MEDIA
 from .leveling import leveled, leveled_all
@@ -89,6 +90,7 @@ def _run(scenario: Scenario) -> SimResponse:
         trace=trace,
         log=log,
         summary=summary,
+        flash=flash_readout(scenario),
     )
 
 

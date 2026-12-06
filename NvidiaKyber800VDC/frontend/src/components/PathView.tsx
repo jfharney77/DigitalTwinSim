@@ -1,4 +1,6 @@
 import type { PathAnatomy, PathRegion, RegionKind, Zone } from "../types";
+import { BusbarCrossSection } from "./BusbarCrossSection";
+import type { CrossSectionBlock, CrossSectionState } from "../crossSection";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven power-path renderer: draws whatever regions the backend sends,
@@ -52,6 +54,7 @@ export function PathView({
   regionLook,
   overlay,
   captions,
+  crossSection,
 }: {
   anatomy: PathAnatomy;
   active?: Set<string>;
@@ -71,6 +74,14 @@ export function PathView({
   // The two orientation captions under the map. The compare view passes the
   // counterfactual's; without them the map prints its own, as before.
   captions?: string[];
+  // The two busbars' copper cut across and drawn to scale, under the map
+  // (DCI-041). The tour and the compare view leave it out.
+  crossSection?: {
+    state: CrossSectionState;
+    block: CrossSectionBlock;
+    step: number;
+    labRun?: boolean;
+  } | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -236,6 +247,7 @@ export function PathView({
   };
 
   return (
+    <>
     <MapFrame map={a11yMap}>
     <svg
       {...a11yMap.svgProps}
@@ -271,7 +283,7 @@ export function PathView({
             <text
               x={box.x + 1}
               y={MARGIN + 6.2}
-              fill="#5a6b82"
+              fill="#8494aa"
               fontSize={1.6}
               letterSpacing={0.3}
             >
@@ -296,14 +308,14 @@ export function PathView({
       {anatomy.regions.filter((r) => r.kind !== "ghost").map(drawRegion)}
       {overlay}
       {/* Orientation: the megawatt travels left to right. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         {captions?.[0] ?? "GRID — AC in"}
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >
@@ -311,5 +323,7 @@ export function PathView({
       </text>
     </svg>
     </MapFrame>
+    {crossSection && <BusbarCrossSection {...crossSection} />}
+    </>
   );
 }

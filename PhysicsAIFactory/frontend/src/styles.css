@@ -679,3 +679,40 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
 .fed-panel .btnrow { margin-bottom: 8px; }
 .fed-divergence { margin-top: 6px; }
 .fed-divergence b { color: var(--dell-text); font-weight: 500; }
+
+/* --- Factory map: coupling gauges and the rack grid (DCI-031) ---
+   Diagram-side tokens only: the map is dark in both page themes. */
+.factory-plate { pointer-events: none; }
+.rack rect { stroke: var(--die); stroke-width: 0.2; }
+.rack-empty rect { fill: var(--sm-idle); }
+.rack-down rect { fill: var(--die); stroke: var(--txt-dim); stroke-width: 0.25; }
+.rack-down line { stroke: var(--txt-dim); stroke-width: 0.25; }
+.cg-stub { stroke: var(--wire); stroke-width: 0.5; }
+.cg-plate { fill: var(--die); stroke: var(--wire); stroke-width: 0.25; }
+.cg-track { fill: var(--sm-edge); }
+.cg-fill { fill: var(--txt); }
+.cg-hatch-bg { fill: var(--die); }
+.cg-hatch-line { stroke: var(--alarm); stroke-width: 0.5; }
+.cg-cap { fill: var(--txt-dim); }
+.cg-cap.cg-alarm { fill: var(--alarm); }
+.cg-label { fill: var(--txt); }
+.cg-inactive .cg-label { fill: var(--txt-dim); }
+.app.dell .factory-readout { margin: 6px 0 0; }
+/* One number per gauge, and none of the spelled-out ones on a phone: the
+   readout under the map carries them there. */
+@media (max-width: 600px) {
+  .cg-l1 .cg-label,
+  .cg-l1 .cg-label-plate { display: none; }
+}
+
+/* --- The balancer (DCI-009). Page chrome: theme tokens only. --- */
+.balance-panel .btnrow { margin: 8px 0; }
+.balance-headline { font-size: 13px; color: var(--dell-text); margin: 8px 0; }
+.balance-steps { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.balance-step { border: 1px solid var(--dell-border); border-radius: 3px; padding: 6px 8px; background: var(--dell-surface); }
+.balance-step p { margin: 4px 0 0; }
+.balance-step-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; }
+.balance-constraint { color: var(--dell-text); font-weight: 500; }
+.balance-move { color: var(--dell-muted); overflow-wrap: anywhere; }
+.balance-note, .balance-stale { color: var(--dell-muted); }
+.balance-figures { margin: 4px 0 8px; }

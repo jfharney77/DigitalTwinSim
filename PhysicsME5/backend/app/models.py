@@ -160,12 +160,64 @@ class SimState(CamelModel):
     # in the anatomy (asserted in tests). States: ok | failed | rebuilding
     # | spare | empty | offline | degraded.
     region_states: dict[str, str]
+    # The running rebuild, as region ids (DCI-046). ``rebuild_target`` is the
+    # drive being written; ``rebuild_replaces`` is the slot the lost member
+    # sat in (the same id when a fresh drive rebuilds in place); and
+    # ``rebuild_reads`` is every drive the rebuild reads, in slot order:
+    # all surviving members for RAID 5 and 6, the one mirror partner for
+    # RAID 1 and 10. None / empty whenever no rebuild is running.
+    rebuild_target: str | None = None
+    rebuild_replaces: str | None = None
+    rebuild_reads: list[str] = Field(default_factory=list)
 
 
 class LogEntry(CamelModel):
     t: int
     severity: Literal["info", "warning", "critical"]
     message: str
+
+
+class DurabilityOption(CamelModel):
+    """The same drives and group size at another RAID level, for comparison."""
+
+    raid_level: RaidLevel
+    usable_tb: float
+    mttdl_years: float
+    mttdl_years_no_ure: float
+    p_loss_5y: float
+
+
+class Durability(CamelModel):
+    """What the Markov model in ``durability.py`` says about this build
+    (DCI-008). A property of the configuration, not of the run: it does not
+    change from tick to tick. Every figure is the model's illustration, not
+    a Dell durability figure; ``MODEL.md`` lists what it leaves out.
+
+    Two MTTDL figures bracket the answer. ``mttdl_years`` treats the drive
+    datasheet's unrecoverable-read-error ceiling as the real rate, which is
+    pessimistic; ``mttdl_years_no_ure`` ignores unreadable sectors, which is
+    optimistic."""
+
+    raid_level: RaidLevel
+    members: int
+    afr_pct: float                  # annualized drive failure rate used
+    bits_per_error: float           # one unreadable sector per this many bits
+    repair_hours: float             # mean time from failure to redundancy back
+    waits_for_drive: bool           # no hot spare: repair includes the wait
+    drives_read: int                # drives an unprotected rebuild must read
+    p_ure_per_rebuild: float        # chance that read hits an unreadable sector
+    mttdl_years: float
+    mttdl_years_no_ure: float
+    mttdl_years_correlated: float   # failures `correlated_factor` times likelier mid-rebuild
+    correlated_factor: float
+    p_loss_1y: float
+    p_loss_5y: float
+    p_loss_1y_no_ure: float
+    p_loss_5y_no_ure: float
+    ure_share: float                # share of losses that are the URE path
+    dominant: Literal["ure", "failure"]
+    dominant_text: str              # the dominant loss path, in words
+    alternatives: list[DurabilityOption] = Field(default_factory=list)
 
 
 class Summary(CamelModel):
@@ -176,6 +228,9 @@ class Summary(CamelModel):
     data_lost: bool
     offline_reason: str = ""
     usable_tb: float
+    # None only for a group the durability model cannot describe (too few
+    # members for its RAID level, or an odd mirror count).
+    durability: Durability | None = None
 
 
 class SimResponse(CamelModel):

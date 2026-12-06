@@ -1101,8 +1101,8 @@ window.COURSE = {
        "title": "Warm water day (coordinated)",
        "label": "Warm water day (coordinated)",
        "how": {
-        "standard": "The run starts at ×1 and nothing binds for the first thirteen minutes of model time, so pick a faster speed — but pause before t+780 if you want the before reading, since at ×60 that moment passes between frames and there is no scrubber. The water warms twice. At t+420 s the facility supply steps 17 → 23 °C; the silicon follows it up six kelvin, to about 82.6 °C, and stops under the controller's 85 °C target, so the cap stays at 100% and heat moved stays at 240 kW. That step is in the run to show the margin, not the event. At t+780 s the supply steps again, to 30 °C, and this is the one that binds. One thing looks like an event and is not: the facility row reads supply → return, where the return is the supply plus the exchanger's 6 K design rise, so 17.0 → 23.0 °C before t+420 is normal. When the run settles, read banks online and heat moved, then run the other scenario and compare.",
-        "novice": "The run starts slowly and nothing goes wrong for the first thirteen minutes of model time, so pick a faster speed — but pause before the thirteen-minute mark if you want to read the before figure, because at the fastest speed that moment slips past and you cannot go back. The building's water warms twice. Seven minutes in it gets six degrees warmer; the chips warm by the same six degrees, to about 83 °C, and that is all, because the controller only steps in at 85 °C. Thirteen minutes in the water climbs to 30 °C, and this time something has to give. One thing looks like the event and is not: the building-water row shows two temperatures, the water going in and the same water coming back six degrees warmer, so 17.0 → 23.0 °C at the start is the quiet state. When it settles, read two rows: banks online and heat moved. Then run the other link and compare."
+        "standard": "The run starts at ×1 and nothing binds for the first thirteen minutes of model time, so pick a faster speed, but pause before t+780 if you want the before reading: at ×60 that moment passes between frames and there is no scrubber. Two things happen. At t+420 s the facility supply steps 17 → 40 °C, the warmest water Dell states the C7000 accepts. The valve opens wide, the coolant supply floats to about 43.3 °C and the silicon stops at about 68.6 °C, well under the controller's 85 °C target, so the cap stays at 100% and heat moved stays at 240 kW. That step is in the run to show the margin, not the event. At t+780 s the facility branch is starved to 18% of its design flow, and this is the one that binds. One thing looks like an event and is not: the facility row reads supply → return, and the valve throttles the water to hold the coolant supply at 32 °C, so the rise floats. A trickle of 17 °C water coming back at 39.6 °C before t+420 is the quiet state. When the run settles, read banks online and heat moved, then run the other scenario and compare.",
+        "novice": "The run starts slowly and nothing goes wrong for the first thirteen minutes of model time, so pick a faster speed, but pause before the thirteen-minute mark if you want to read the before figure: at the fastest speed that moment slips past and you cannot go back. Two things happen. Seven minutes in, the building's water jumps from 17 °C to 40 °C. The valve opens all the way and the chips warm to about 69 °C, and that is all, because the controller only steps in at 85 °C. Thirteen minutes in, the building can deliver only about a fifth of the water it promised, and this time something has to give. One thing looks like the event and is not: the building-water row shows the water going in and the same water coming back. At the start the valve lets only a little water through, so it comes back much warmer (17.0 → 39.6 °C), and that is the quiet state. When it settles, read two rows: banks online and heat moved. Then run the other link and compare."
        }
       },
       {
@@ -1116,25 +1116,25 @@ window.COURSE = {
       }
      ],
      "note": {
-      "standard": "IR7000 showed the balance holding when everything works. This simulator takes a different, newer CDU (the PowerCool C7000, 220 kW class) with its own illustrative constants and six tray banks, so its flows and kilowatts do not match the IR7000 twin's. What it adds is the thermodynamics of the building-water side, which the IR7000 draws but never measures: the facility loop's own flow and temperature rise, the heat exchanger's toll between the two loops, and a rack controller (the IRC) that decides what gives when the water cannot carry the heat. Only one kilowatt figure is on screen, heat moved; the two loops appear as a flow and a temperature rise each, and Explain mode in the top bar writes out the rule tying all three together.",
+      "standard": "IR7000 showed the balance holding when everything works. This simulator takes a different, newer CDU (the PowerCool C7000, 220 kW class) with its own illustrative constants and six tray banks, so its flows and kilowatts do not match the IR7000 twin's. What it adds is the thermodynamics of the building-water side, which the IR7000 draws but never measures: the facility loop's own flow and temperature rise, the heat exchanger's toll between the two loops (a counterflow exchanger with about a 3 K approach at its rating), and a rack controller (the IRC) that decides what gives when the water cannot carry the heat. Only one kilowatt figure is on screen, heat moved; the two loops appear as a flow and a temperature rise each, and Explain mode in the top bar writes out the rule tying all three together.",
       "novice": "The CDU is the pump-and-heat-exchanger box from the rack you just toured. This simulator looks inside a newer one, and its numbers are its own, so they will not match the first model's. What is new is the building's water measured rather than just drawn — how much of it is flowing and how much warmer it leaves — and a controller that decides who slows down when that water gets too warm. Only one reading is in kilowatts (heat moved); each liquid shows instead as a flow and a temperature rise. Explain mode, at the top of the page, says in words how the three fit together."
      }
     }
    ],
    "predict": {
     "q": {
-     "standard": "Building water climbs from 17 °C to 30 °C, and the loop needs about 9% of the rack's load shed to absorb it. In the run with no coordination, where each bank of trays protects only itself, how much does the rack actually shed?",
-     "novice": "The water from the building climbs from 17 °C to 30 °C. To cope, the rack has to give up about a tenth of its work. In the version where each group of computers looks after only itself, how much work does the rack actually lose?"
+     "standard": "Building water climbs from 17 °C to 40 °C and is absorbed. Then the facility branch is starved to 18% of its design flow, and the loop needs about a seventh of the rack's load (about 34 of 240 kW) shed to carry what is left. In the run with no coordination, where each bank of trays protects only itself, how much does the rack actually shed?",
+     "novice": "The building's water warms from 17 °C to 40 °C, and the rack copes. Then the building can send only about a fifth of the water it promised. To cope with that, the rack has to give up about a seventh of its work. In the version where each group of computers looks after only itself, how much work does the rack actually lose?"
     },
     "options": [
-     "About a tenth — what the warm water required",
-     "About a third — far more than the warm water required",
-     "Nothing — they ride it out"
+     "About a seventh, what the starved water required",
+     "About half, far more than the starved water required",
+     "Nothing, they ride it out"
     ],
     "answer": 1,
     "reveal": {
-     "standard": "About a third. Both runs first take a six-degree step, to 23 °C, and ride it out: the silicon stops at about 82.6 °C, under the controller's 85 °C target, and nothing is shed. At 30 °C the coordinated run caps every bank to about 91%, keeps all six online and settles near 219 kW. The uncoordinated run trips two of six banks, five seconds apart, and settles at 160 kW — a third of the work, where about 9% was all the warm water demanded. The loop's lag keeps the survivors hot after the first trip, so the trips cascade. Read the size of that gap as the model's worst case rather than a measurement: in this simulator a bank is either at full speed or tripped off, and the app's own footnote says real trays slow their clocks before a hard trip. Its event log adds that all six banks share one silicon reading here, with trip timers staggered five seconds apart, so bank 1 always goes first. Figures are the app's estimates. An earlier version of this model tripped silicon at 65 °C, below any published limit, and lost half the rack to the six-degree step; with a limit in the published range that step costs nothing.",
-     "novice": "About a third. The first six degrees of warmer water cost nothing in either version: the chips warm up but stay under the controller's limit. At 30 °C it matters. With a controller, everyone slows a little (to about 91%), nothing shuts down, and all six groups stay on. Without one, two of the six shut off one after the other and a third of the work is lost, when slowing down by about a tenth would have been enough. Two cautions the app itself gives: in this model a group is either at full speed or off, while real computers slow themselves down first, and the order the groups fail in is set by the model rather than worked out, so treat the gap as the worst case and the lesson as the shape."
+     "standard": "About half. Both runs first take the step to 40 °C water and ride it out: the valve opens wide, the silicon stops at about 68.6 °C, well under the controller's 85 °C target, and nothing is shed. Warm water alone does not bind in this model. The starved branch does. The coordinated run caps every bank to about 86%, keeps all six online and settles near 206 kW, about 34 kW shed. The uncoordinated run trips three of six banks, five seconds apart (t=989, 994 and 999), and settles at 120 kW: half the work, where about a seventh was all the starved water demanded. The loop's 200 litres stay hot after the first trip and the starved exchanger drains them slowly, so the survivors stay over the trip line and the trips cascade. By the end the coordinated run has delivered about 130 kWh against about 103. Read the size of that gap as the model's worst case rather than a measurement: in this simulator a bank is either at full speed or tripped off, and the app's own footnote says real trays slow their clocks before a hard trip. Its event log adds that all six banks share one silicon reading here, with trip timers staggered five seconds apart, so bank 1 always goes first. Figures are the app's estimates. An earlier version of this model had a heat exchanger with a 31 K approach, about ten times what real units run, and tripped on warm water alone; with a realistic exchanger the lesson needs a starved water supply to appear.",
+     "novice": "About half. The jump to 40 °C water costs nothing in either version: the chips warm to about 69 °C but stay well under the controller's limit. The shortage of water is what matters. With a controller, everyone slows a little (to about 86%), nothing shuts down, and all six groups stay on. Without one, three of the six shut off one after the other and half the work is lost, when slowing down by about a seventh would have been enough. Two cautions the app itself gives: in this model a group is either at full speed or off, while real computers slow themselves down first, and the order the groups fail in is set by the model rather than worked out, so treat the gap as the worst case and the lesson as the shape."
     },
     "cite": [
      "PhysicsCDU/backend/tests/test_engine.py::test_acceptance_warm_water_day_coordinated_sheds_gracefully",
@@ -1184,12 +1184,12 @@ window.COURSE = {
     },
     {
      "q": {
-      "standard": "In the CDU simulator, which three quantities are equal at every step?",
-      "novice": "In the CDU simulator, which three amounts of heat always match?"
+      "standard": "In the CDU simulator, which three quantities are equal once the loop has settled, and what closes the gap while it has not?",
+      "novice": "In the CDU simulator, which three amounts of heat match once things have settled down?"
      },
      "a": {
-      "standard": "The IT heat, the heat the secondary (rack) loop carries, and the heat the primary (facility) loop takes away. Each loop's figure is its flow times the coolant's heat capacity times its temperature rise, and the instruments show both pairs — but they hold the identity in opposite ways: the rack loop runs at a fixed 340 L/min and lets its rise move, while a valve on the facility side holds that loop's rise at its 6 K design figure and moves the flow instead. Watch the facility flow row, not its temperatures, when the load changes.",
-      "novice": "The heat the computers make, the heat the rack's liquid carries, and the heat the building's water takes away. Each liquid's share is how fast it flows times how much warmer it comes back. The two behave differently on screen: the rack's liquid flows at a steady rate and comes back hotter or cooler, while a valve keeps the building's water always six degrees warmer on the way out and changes how much of it flows instead. So when the load moves, watch the building-water flow, not its temperatures."
+      "standard": "The IT heat, the heat the secondary (rack) loop carries, and the heat the primary (facility) loop takes away. Each loop's figure is its flow times the coolant's heat capacity times its temperature rise, and the instruments show both pairs — but they hold the identity in different ways: the rack loop runs at a fixed 340 L/min and lets its rise move, while a valve on the facility side throttles the water to hold the coolant supply at its 32 °C setpoint, so both the facility flow and its rise float. Throttled, a trickle of water leaves 20 K or more warmer; the valve's position is the spare capacity. While the loop is warming or cooling, the exchanger's heat and the IT heat differ by exactly the heat going into or out of the loop's stored inventory, and the simulator checks that sum on every tick.",
+      "novice": "The heat the computers make, the heat the rack's liquid carries, and the heat the building's water takes away. Each liquid's share is how fast it flows times how much warmer it comes back. The two behave differently on screen: the rack's liquid flows at a steady rate and comes back hotter or cooler, while a valve lets in just enough building water to keep the liquid going to the rack at 32 °C. With the valve nearly shut, a small amount of building water comes back much warmer, so both its flow and its temperatures move. How far the valve is open tells you how much spare cooling is left. While the liquid is still warming up or cooling down, the difference is heat being stored in it, and the simulator checks that every second."
      },
      "cite": [
       "PhysicsCDU/backend/tests/test_engine.py::test_heat_balance_both_loops_every_tick"
@@ -1242,8 +1242,8 @@ window.COURSE = {
     "difficulty": 1,
     "label": "Open the lab: Full rack, leanest pumps",
     "goal": {
-     "standard": "A full rack on 27 °C building water, against a CDU near its nameplate: run every bank flat out with no capping and the silicon under the target, then spend as little pump power as you can doing it. The heat identity from this module is what makes it a real trade — the load is pinned by the work floor, so flow is the only free variable left.",
-     "novice": "The rack is full, the building's water is a warm 27 °C, and the cooling unit is near its limit. Keep all the banks running at full speed, with the chips cool enough that nothing gets slowed down — and then use as little electricity in the pumps as you can. Because the heat has to go somewhere, the only thing you can really change is how fast the coolant moves."
+     "standard": "A full rack on 40 °C water through a badly fouled exchanger, against a CDU already wide open: run every bank flat out with no capping and the silicon under the target, then spend as little pump power as you can doing it. The heat identity from this module is what makes it a real trade — the load is pinned by the work floor, so flow is the only free variable left.",
+     "novice": "The rack is full, the building's water is a warm 40 °C, the plates in the heat exchanger are very dirty, and the cooling unit is already doing all it can. Keep all the banks running at full speed, with the chips cool enough that nothing gets slowed down — and then use as little electricity in the pumps as you can. Because the heat has to go somewhere, the only thing you can really change is how fast the coolant moves."
     },
     "lever": {
      "standard": "Pump power goes with speed cubed, so the last few litres a minute are the expensive ones; the approach temperature and half the loop rise are what buying them fixes.",
@@ -1278,21 +1278,21 @@ window.COURSE = {
      "scenario": "warm-water-day",
      "step": -1,
      "field": "heatRemovedKw",
-     "value": 219
+     "value": 206
     },
     {
      "twin": "PhysicsCDU",
      "scenario": "warm-water-panic",
      "step": -1,
      "field": "trips",
-     "value": 2
+     "value": 3
     },
     {
      "twin": "PhysicsCDU",
      "scenario": "warm-water-panic",
      "step": -1,
      "field": "heatRemovedKw",
-     "value": 160
+     "value": 120
     }
    ]
   },
@@ -1968,7 +1968,7 @@ window.COURSE = {
     },
     "cite": [
      "PhysicsStorage/backend/tests/test_labs.py::test_lab_invariants",
-     "PhysicsStorage/backend/tests/test_labs.py::test_there_are_three_labs_of_rising_difficulty"
+     "PhysicsStorage/backend/tests/test_labs.py::test_there_are_four_labs_of_rising_difficulty"
     ]
    },
    "bridge": {
@@ -2097,8 +2097,8 @@ window.COURSE = {
        "title": "Gray failure",
        "label": "Gray failure",
        "how": {
-        "standard": "The app opens as a console. Press Run and watch three readings in Instruments: the status line (ALL GREEN, says the fabric), FCT (64 MB), and affected flows (useful traffic). One link starts losing 0.1% of its packets silently at t=180 s. Compare the fabric-wide number with the affected-flow one before you decide how bad this is.",
-        "novice": "This page opens as a wall of instruments; ignore most of it. Press Run and watch three readings in the Instruments panel: the status line that says ALL GREEN, the line called FCT (how long one transfer takes), and the line called affected flows. Part-way through the run, one cable quietly starts losing one packet in a thousand. Notice that the whole-network figure and the figure for the traffic actually crossing that cable are very different numbers."
+        "standard": "The app opens as a console. Press Run and watch three readings in Instruments: the status line (ALL GREEN, says the fabric), FCT (64 MB), and affected flows (useful traffic). One link starts losing 0.1% of its packets silently at t=180 s, and at t=400 s its margin slips a little further. Compare the fabric-wide number with the affected-flow one before you decide how bad this is.",
+        "novice": "This page opens as a wall of instruments; ignore most of it. Press Run and watch three readings in the Instruments panel: the status line that says ALL GREEN, the line called FCT (how long one transfer takes), and the line called affected flows. Part-way through the run, one cable quietly starts losing one packet in a thousand, and a few minutes later it gets a little worse. Notice that the whole-network figure and the figure for the traffic actually crossing that cable are very different numbers."
        }
       }
      ]
@@ -2159,8 +2159,8 @@ window.COURSE = {
       "novice": "In the live simulator, what do the status lights say after one cable quietly starts losing data — and which of the two traffic numbers tells you how bad it is for the work being done?"
      },
      "a": {
-      "standard": "All green, with the switch-reported drops at zero, while one 64 MB transfer stretches from 0.68 ms to 1.71 ms. Two throughput numbers disagree: fabric-wide delivery is down about 4%, because the sick link is one leaf's share of eight, while goodput on the flows actually crossing it is down 35%. The fabric-wide average is the misleading one here — a collective finishes when its slowest rank does, so 35% is the figure the job feels.",
-      "novice": "Every light stays green and the network still reports zero packets thrown away, while one transfer takes about two and a half times as long (0.68 to 1.71 milliseconds). There are two traffic figures and they disagree. Across the whole network, only about 4% of the traffic is missing, because the bad cable carries one eighth of it. For the traffic that actually crosses that cable, 35% is gone. The second number is the one that matters: the team of processors only moves on when its slowest member has finished."
+      "standard": "All green, with the switch-reported drops at zero, for the whole run. At t=180 s the sick link's margin falls to -1.11 dB and one 64 MB transfer stretches from 0.68 ms to 0.78 ms; at t=400 s the margin slips to -1.25 dB and the same transfer takes 1.21 ms. Two throughput numbers disagree: fabric-wide delivery is down 1.4% and then 5.1%, because the sick link is one leaf's share of eight, while goodput on the flows actually crossing it is down 11.4% and then 40.8%. The fabric-wide average is the misleading one here. A collective finishes when its slowest rank does, so the affected-flow figure is the one the job feels.",
+      "novice": "Every light stays green and the network still reports zero packets thrown away for the whole run. When the cable first goes bad, one transfer takes a little longer (0.68 to 0.78 milliseconds). When it slips a little further, the same transfer takes 1.21 milliseconds, nearly twice the healthy time. There are two traffic figures and they disagree. Across the whole network, only 1.4% and then 5.1% of the traffic is missing, because the bad cable carries one eighth of it. For the traffic that actually crosses that cable, 11.4% and then 40.8% is gone. The second number is the one that matters: the team of processors only moves on when its slowest member has finished."
      },
      "cite": [
       "PhysicsFabric/backend/tests/test_engine.py::test_gray_failure_green_and_wrong"
@@ -2253,9 +2253,31 @@ window.COURSE = {
     {
      "twin": "PhysicsFabric",
      "scenario": "gray-failure",
+     "step": 300,
+     "field": "fctMs",
+     "value": 0.78,
+     "tol": 0.01
+    },
+    {
+     "twin": "PhysicsFabric",
+     "scenario": "gray-failure",
+     "step": 300,
+     "field": "affectedFlowPenaltyPct",
+     "value": 11.4
+    },
+    {
+     "twin": "PhysicsFabric",
+     "scenario": "gray-failure",
+     "step": 300,
+     "field": "goodputPenaltyPct",
+     "value": 1.4
+    },
+    {
+     "twin": "PhysicsFabric",
+     "scenario": "gray-failure",
      "step": -1,
      "field": "fctMs",
-     "value": 1.71,
+     "value": 1.21,
      "tol": 0.01
     },
     {
@@ -2277,14 +2299,14 @@ window.COURSE = {
      "scenario": "gray-failure",
      "step": -1,
      "field": "affectedFlowPenaltyPct",
-     "value": 35
+     "value": 40.8
     },
     {
      "twin": "PhysicsFabric",
      "scenario": "gray-failure",
      "step": -1,
      "field": "goodputPenaltyPct",
-     "value": 4.4
+     "value": 5.1
     }
    ],
    "lab": {
@@ -4681,12 +4703,12 @@ window.COURSE = {
     "difficulty": 1,
     "label": "Open the lab: How long can the branch box remember?",
     "goal": {
-     "standard": "Retention is the ratio's engine, so turn it up — on the entry appliance, protecting a dataset with a modest daily change rate. Get the highest dedupe ratio you can while the store stays under its fill line and the fingerprint index never outgrows its RAM.",
-     "novice": "The longer you keep backups, the better deduplication looks, because each new backup is mostly a copy of yesterday's. So keep as much history as you can — without filling the appliance up, and without the index of what it has seen outgrowing its memory."
+     "standard": "Retention is the ratio's engine, so turn it up — on the entry appliance, protecting a dataset with a modest daily change rate. Get the highest dedupe ratio you can while the store stays under its fill line and no night's ingest takes longer than 4 hours.",
+     "novice": "The longer you keep backups, the better deduplication looks, because each new backup is mostly a copy of yesterday's. So keep as much history as you can, without filling the appliance up, and without any night's backup taking the appliance longer than 4 hours to take in."
     },
     "lever": {
-     "standard": "Physical growth per generation is the novel fraction, so retention buys ratio linearly until either the capacity line or the index RAM binds. Find which binds first.",
-     "novice": "Each extra day of history costs only the part that changed. Push it until either the disk or the memory runs out — then stop just before."
+     "standard": "Physical growth per generation is the novel fraction, so retention buys ratio linearly until either the capacity line or the nightly ingest time binds. Find which binds first.",
+     "novice": "Each extra day of history costs only the part that changed. Push it until either the disk runs out or a night's backup takes too long, then stop just before."
     },
     "how": {
      "standard": "Open the Labs tab in the app, pick this lab, read its goal and constraints, and build the scenario with the controls this module already used. Run and grade replays the same pure engine and scores the trace: every constraint is measured from the trace, not taken on trust, so an idle build cannot pass. Thresholds and scores are illustrative.",
@@ -5596,8 +5618,8 @@ window.COURSE = {
     ],
     "answer": 1,
     "reveal": {
-     "standard": "From the queue. The GPU render line is 10 ms in both columns, and it is the longest stage; Reflex does not touch it. Without Reflex the finished frame is blocked for 5 ms by back pressure and then waits 10 ms in the render queue, 15 ms in which nothing is computed and the click ages. With Reflex the CPU sleeps before it samples input, so the frame is handed over as the GPU comes free: the queue line reads 0 ms and the click reaches photons at 25 ms instead of 40. Both columns run at 100 frames a second. What is sourced: NVIDIA describes Reflex as eliminating the render queue and reducing CPU back pressure. What is the model's: NVIDIA says the latency stages overlap and do not simply add, so a ledger that sums exactly is the twin's; its SDK empties the queue rather than disabling it; and NVIDIA allows a frame-rate cost of up to 4% where the twin holds the rate unchanged.",
-     "novice": "From the waiting line. The drawing itself takes 10 ms with or without Reflex. Without it, the finished work is held up for 5 ms and then waits 10 ms in line for the graphics chip — 15 ms of doing nothing while your click gets older. With Reflex the game pauses first and reads the mouse later, so the work arrives just as the graphics chip is free: the wait reads 0 ms, and the click shows on screen after 25 ms instead of 40. Both versions draw 100 pictures a second. NVIDIA itself says Reflex removes that queue. Three things are the model's simplification: NVIDIA says these delays overlap and do not add up neatly, the queue is emptied and not switched off, and NVIDIA says Reflex can cost up to 4% of frame rate where the model shows none."
+     "standard": "From the queue. The GPU render line is 10 ms in both columns, and it is the longest stage; Reflex does not touch it. Without Reflex the finished frame is blocked for 6 ms by back pressure and then waits 10 ms in the render queue, 16 ms in which nothing is computed and the click ages. With Reflex the CPU sleeps before it samples input, so the frame is handed over as the GPU comes free: the queue line reads 0 ms and the click reaches photons at 23.5 ms on the clock instead of 40. Adding the stage times would give 25 ms, but NVIDIA says the stages overlap and that adding them does not give a correct total, so the twin reads latency off one clock. Both columns run at 100 frames a second. What is sourced: NVIDIA describes Reflex as eliminating the render queue and reducing CPU back pressure, and says the stages overlap. What is the model's: how much they overlap (NVIDIA names which stages, not by how much); its SDK empties the queue rather than disabling it; and NVIDIA allows a frame-rate cost of up to 4% where the twin holds the rate unchanged.",
+     "novice": "From the waiting line. The drawing itself takes 10 ms with or without Reflex. Without it, the finished work is held up for 6 ms and then waits 10 ms in line for the graphics chip. That is 16 ms of doing nothing while your click gets older. With Reflex the game pauses first and reads the mouse later, so the work arrives just as the graphics chip is free: the wait reads 0 ms, and the click shows on screen after 23.5 ms instead of 40. If you added up the time each step takes you would get 25 ms, but some steps start before the one in front has finished, so the clock says 23.5. Both versions draw 100 pictures a second. NVIDIA itself says Reflex removes that queue, and that the steps overlap. Three things are the model's simplification: how much the steps overlap is the model's guess, the queue is emptied and not switched off, and NVIDIA says Reflex can cost up to 4% of frame rate where the model shows none."
     },
     "cite": [
      "NvidiaReflex/backend/tests/test_engine.py::test_the_click_never_waits_in_the_render_queue",
@@ -5608,12 +5630,12 @@ window.COURSE = {
    "checks": [
     {
      "q": {
-      "standard": "Reflex took 15 ms off this click. When does it take nothing off?",
-      "novice": "Reflex saved 15 ms here. When would it save nothing?"
+      "standard": "Reflex took 16.5 ms off this click. When does it take nothing off?",
+      "novice": "Reflex saved 16.5 ms here. When would it save nothing?"
      },
      "a": {
-      "standard": "When the CPU is the bottleneck. Then the GPU is waiting for frames, the render queue is already empty, and there is nothing to move. The twin's test runs that machine and finds the two ledgers equal. In the GPU-bound trace the saving is exactly the hand-off line, 15 ms, and every other stage matches in both columns, the 10 ms render included.",
-      "novice": "When the main chip, not the graphics chip, is the slow part. Then nothing is waiting in line, so there is no wait to remove; the model's test runs that case and the two tables come out the same. In the case you watched, the whole saving is that one 15 ms wait, and every other row is identical."
+      "standard": "When the CPU is the bottleneck. Then the GPU is waiting for frames, the render queue is already empty, and there is nothing to move. The twin's test runs that machine and finds the two ledgers equal. In the GPU-bound trace the saving is the 16 ms hand-off line plus the half millisecond a free GPU gets as a head start on the driver's last packets, 16.5 ms in all; every other stage lasts the same in both columns, the 10 ms render included.",
+      "novice": "When the main chip, not the graphics chip, is the slow part. Then nothing is waiting in line, so there is no wait to remove; the model's test runs that case and the two tables come out the same. In the case you watched, the saving is 16.5 ms: that one 16 ms wait, plus half a millisecond because the graphics chip can start a little early when nothing is in line. Every other step takes the same time in both tables."
      },
      "cite": [
       "NvidiaReflex/backend/tests/test_engine.py::test_reflex_saves_nothing_when_the_cpu_is_the_bottleneck",
@@ -5623,12 +5645,12 @@ window.COURSE = {
     },
     {
      "q": {
-      "standard": "With 4× frame generation the panel shows 240 frames a second. How often is input read, and what share of the displayed pixels was rendered?",
-      "novice": "With DLSS making three extra pictures for each real one, the screen shows 240 pictures a second. How often does the game read your mouse, and how many of the dots on screen did the graphics chip really draw?"
+      "standard": "With 4× frame generation the panel is sent 236 frames a second. How often is input read, and what share of the displayed pixels was rendered?",
+      "novice": "With DLSS making three extra pictures for each real one, the screen shows 236 pictures a second. How often does the game read your mouse, and how many of the dots on screen did the graphics chip really draw?"
      },
      "a": {
-      "standard": "Input is read 60 times a second, once per rendered frame, and 1 pixel in 16 is rendered: a quarter of the pixels in a quarter of the frames. The later rendered frame is also held back 3 display intervals, 12.5 ms, so the generated ones can be shown in order. The fifteen-in-sixteen figure and the hold-back ordering are NVIDIA's own (its frame-generation programming guide). The model run times are the twin's and sit below NVIDIA's published frame-generation cost, and DLSS 5, released in September 2026, is not modelled.",
-      "novice": "60 times a second — once for each picture that was really drawn, not 240. And only 1 dot in 16 was drawn by the graphics chip; the AI model filled in the rest. The real picture is also held back for 12.5 ms so the made-up ones can be shown before it. NVIDIA publishes the 15-out-of-16 figure and the holding back. The model's timings are examples, lower than NVIDIA's own published cost, and the newest DLSS version (DLSS 5) is not in this model."
+      "standard": "Input is read 59 times a second, once per rendered frame, and 1 pixel in 16 is rendered: a quarter of the pixels in a quarter of the frames. The later rendered frame is also held back 3 frame intervals, 12.712 ms, so the generated ones can be shown in order. The fifteen-in-sixteen figure and the hold-back ordering are NVIDIA's own (its frame-generation programming guide). The two model run times are NVIDIA's published figures for a GeForce RTX 5090 at 4K (1.05 ms Super Resolution, 3.32 ms for 4X frame generation); at that cost the second fits 59 rendered frames, so the 240 Hz panel is sent 236 frames. The scene's render time is illustrative, and DLSS 5, released in September 2026, is not modelled.",
+      "novice": "59 times a second: once for each picture that was really drawn, not 236. And only 1 dot in 16 was drawn by the graphics chip; the AI model filled in the rest. The real picture is also held back for about 12.7 ms so the made-up ones can be shown before it. NVIDIA publishes the 15-out-of-16 figure and the holding back. The time the AI models take is NVIDIA's own published figure for its fastest card, and with it the game can draw 59 pictures a second, so the screen gets 236 where it has room for 240. How long the game takes to draw is an example, and the newest DLSS version (DLSS 5) is not in this model."
      },
      "cite": [
       "NvidiaDLSS/backend/tests/test_engine.py::test_input_is_sampled_at_the_rendered_rate_never_the_displayed_rate",
@@ -5642,8 +5664,8 @@ window.COURSE = {
       "novice": "While the frame rate stays inside what the G-SYNC screen can follow, how many pictures tear or have to wait? And what happens when the game runs slower than that?"
      },
      "a": {
-      "standard": "None: torn frames and milliseconds waited for refresh both read 0 on every step, while the fixed-refresh columns beside them do not. Below the floor the display cannot wait any longer and repeats the previous frame — 13 repeat scans for the 8 slow frames — and above the ceiling the old tear-or-wait choice returns for 16 frames. The mechanism is sourced; the numbers are not. The twin's 48 Hz floor is an illustrative panel hold limit: shipped G-SYNC Pulsar monitors are reported with a 1 to 360 Hz range after a firmware update. How repeats are placed is the twin's own rule.",
-      "novice": "None. The counters for torn pictures and for time spent waiting both read 0 all the way through, while the ordinary screens beside it tear or wait. When the game is too slow for the screen to keep waiting, the screen shows the previous picture again — 13 repeats for 8 slow pictures. When the game is too fast, the old choice between tearing and waiting comes back for 16 pictures. How it works is documented. The numbers are examples: the model's lower limit of 48 Hz is made up, and real screens of this kind are reported to follow the game all the way down to 1 Hz."
+      "standard": "None: torn frames and milliseconds waited for refresh both read 0 on every step, while the fixed-refresh columns beside them do not. Below the floor the display cannot wait any longer and repeats the previous frame — 13 repeat scans for the 8 slow frames — and above the ceiling the old tear-or-wait choice returns for 16 frames. The mechanism is sourced; the numbers are not. The twin's panel is its own: Pulsar's 360 Hz ceiling with a 48 Hz minimum, the figure NVIDIA's monitor list gives for 1,053 of 1,258 G-SYNC Compatible monitors. NVIDIA lists the four 360 Hz Pulsar monitors at 1 to 360 Hz. How repeats are placed is the twin's own rule.",
+      "novice": "None. The counters for torn pictures and for time spent waiting both read 0 all the way through, while the ordinary screens beside it tear or wait. When the game is too slow for the screen to keep waiting, the screen shows the previous picture again — 13 repeats for 8 slow pictures. When the game is too fast, the old choice between tearing and waiting comes back for 16 pictures. How it works is documented. The numbers are examples: the model's screen is made up. Its lower limit, 48 Hz, is the one most G-SYNC Compatible screens list, but the Pulsar screens it is modelled on are listed as following the game all the way down to 1 Hz."
      },
      "cite": [
       "NvidiaGSync/backend/tests/test_engine.py::test_hero_counters_are_zero_on_every_step",
@@ -5678,7 +5700,7 @@ window.COURSE = {
      "twin": "NvidiaReflex",
      "step": 6,
      "field": "cf_stage_ms",
-     "value": 15.0
+     "value": 16.0
     },
     {
      "twin": "NvidiaReflex",
@@ -5690,7 +5712,7 @@ window.COURSE = {
      "twin": "NvidiaReflex",
      "step": 6,
      "field": "cf_ms_blocked_by_back_pressure",
-     "value": 5.0
+     "value": 6.0
     },
     {
      "twin": "NvidiaReflex",
@@ -5714,6 +5736,12 @@ window.COURSE = {
      "twin": "NvidiaReflex",
      "step": 9,
      "field": "click_age_ms",
+     "value": 23.5
+    },
+    {
+     "twin": "NvidiaReflex",
+     "step": 9,
+     "field": "stage_sum_ms",
      "value": 25.0
     },
     {
@@ -5744,13 +5772,13 @@ window.COURSE = {
      "twin": "NvidiaDLSS",
      "step": 3,
      "field": "displayed_hz",
-     "value": 240.0
+     "value": 236.0
     },
     {
      "twin": "NvidiaDLSS",
      "step": 3,
      "field": "input_sample_hz",
-     "value": 60.0
+     "value": 59.0
     },
     {
      "twin": "NvidiaDLSS",
@@ -5768,7 +5796,7 @@ window.COURSE = {
      "twin": "NvidiaDLSS",
      "step": 3,
      "field": "hold_back_ms",
-     "value": 12.5
+     "value": 12.712
     },
     {
      "twin": "NvidiaGSync",
@@ -5905,8 +5933,8 @@ window.COURSE = {
      },
      "label": "CPU-bound trace, paused at the hand-off to the GPU",
      "q": {
-      "standard": "Reflex removed the render queue when the GPU was the bottleneck. Now the CPU is the slow part: it needs longer for each frame than the GPU does, and the game runs at 125 frames a second. With Reflex on, how much sooner does the click reach the screen than with Reflex off?",
-      "novice": "Reflex made a click show up sooner when the graphics chip was the slow part, by stopping finished pictures from waiting in a line. In this game the main processor is the slow part, and the game shows 125 pictures a second. With Reflex switched on, how much sooner does your click show on the screen?"
+      "standard": "Reflex removed the render queue when the GPU was the bottleneck. Now the CPU is the slow part: it needs longer for each frame than the GPU does, and the game runs at about 143 frames a second. With Reflex on, how much sooner does the click reach the screen than with Reflex off?",
+      "novice": "Reflex made a click show up sooner when the graphics chip was the slow part, by stopping finished pictures from waiting in a line. In this game the main processor is the slow part, and the game shows about 143 pictures a second. With Reflex switched on, how much sooner does your click show on the screen?"
      },
      "options": [
       "Sooner by about as much as before",
@@ -5915,35 +5943,35 @@ window.COURSE = {
      ],
      "answer": 1,
      "a": {
-      "standard": "No sooner. Click to photons is 21 ms with Reflex on and 21 ms with it off, and the two ledgers match line for line: 13.5 ms at the hand-off in both. Reflex works by making the CPU wait so that no finished frame stands in the render queue. Here the GPU is always ready first, so no frame ever queues: the render-queue wait is 0 ms in both runs on every step, and the Reflex sleep is 0 ms because there is nothing to wait for. The frame rate is 125 fps either way. The precondition was the queue, and without it the feature has nothing to delete. NVIDIA's own table lists no latency reduction when CPU bound; that the saving is exactly zero is this twin's frame-loop model, and NVIDIA's Low Latency Boost, a slight CPU-bound gain, is not modelled. Timings are illustrative.",
-      "novice": "No sooner at all. The click takes 21 thousandths of a second to reach the screen with Reflex on, and 21 with it off. Every line of the sum is the same. Reflex helps by getting rid of a line of finished pictures waiting for the graphics chip. In this game the graphics chip is the fast part and is always waiting for work, so that line never forms, and there is nothing for Reflex to remove. The game shows 125 pictures a second either way. NVIDIA says the same in its own documents: no gain when the processor is the slow part. That the gain is exactly nothing is how this model works it out, and the times are examples."
+      "standard": "No sooner. Click to photons is 19 ms on the clock with Reflex on and 19 ms with it off, and the two runs match stage for stage: 12 ms at the hand-off in both. Reflex works by making the CPU wait so that no finished frame stands in the render queue. Here the GPU is always ready first, so no frame ever queues: the render-queue wait is 0 ms in both runs on every step, and the Reflex sleep is 0 ms because there is nothing to wait for. The frame rate is about 143 fps either way. The precondition was the queue, and without it the feature has nothing to delete. NVIDIA's own table lists no latency reduction when CPU bound; that the saving is exactly zero is this twin's frame-loop model, and NVIDIA's Low Latency Boost, a slight CPU-bound gain, is not modelled. Timings are illustrative.",
+      "novice": "No sooner at all. The click takes 19 thousandths of a second to reach the screen with Reflex on, and 19 with it off. Every step takes the same time in both. Reflex helps by getting rid of a line of finished pictures waiting for the graphics chip. In this game the graphics chip is the fast part and is always waiting for work, so that line never forms, and there is nothing for Reflex to remove. The game shows about 143 pictures a second either way. NVIDIA says the same in its own documents: no gain when the processor is the slow part. That the gain is exactly nothing is how this model works it out, and the times are examples."
      },
      "cite": [
       "NvidiaReflex/backend/tests/test_scenarios.py::test_reflex_removes_nothing_because_there_was_no_queue",
       "NvidiaReflex/backend/tests/test_scenarios.py::test_the_zero_comes_from_the_frame_loop_not_from_this_file",
-      "NvidiaReflex/backend/tests/test_scenarios.py::test_the_ledger_sums_exactly",
+      "NvidiaReflex/backend/tests/test_scenarios.py::test_latency_is_read_off_the_clock_not_summed",
       "NvidiaReflex/backend/tests/test_scenarios.py::test_the_frame_rate_does_not_change"
      ],
      "pins": [
       {
        "step": 9,
        "field": "clickAgeMs",
-       "value": 21.0
+       "value": 19.0
       },
       {
        "step": 9,
        "field": "cfClickAgeMs",
-       "value": 21.0
+       "value": 19.0
       },
       {
        "step": 6,
        "field": "clickAgeMs",
-       "value": 13.5
+       "value": 12.0
       },
       {
        "step": 6,
        "field": "cfClickAgeMs",
-       "value": 13.5
+       "value": 12.0
       },
       {
        "agg": "max",
@@ -5963,12 +5991,12 @@ window.COURSE = {
       {
        "step": 0,
        "field": "framesPerSecond",
-       "value": 125.0
+       "value": 142.85714285714286
       },
       {
        "step": 0,
        "field": "cfFramesPerSecond",
-       "value": 125.0
+       "value": 142.85714285714286
       }
      ]
     },
@@ -5984,18 +6012,18 @@ window.COURSE = {
      },
      "label": "Input-starved trace, paused at the last multiplier",
      "q": {
-      "standard": "The scene gets heavier three times. The rendered rate falls from 60 to 48 to 40 frames a second, and frame generation raises its multiplier from 4X to 5X to 6X so the panel still gets 240 frames. The frame-rate counter has not moved. How often is your input read at 40 rendered frames, and what happens at 30, when 6X is the last multiplier there is?",
-      "novice": "The game gets harder to draw, three times over. It draws 60 pictures a second itself, then 48, then 40, and DLSS makes up more and more of the rest so the screen still shows 240. The number in the corner of the screen has not changed. How often does the game look at your mouse and keyboard now? And what happens when the game can only draw 30?"
+      "standard": "The main trace runs a fixed 4X: 59 rendered frames, 236 on a 240 Hz panel. Turn Dynamic Multi Frame Generation on and the scene gets heavier. The multiplier goes to 5X and then 6X, so the panel gets all 240 frames and the frame-rate counter holds. How often is your input read at 6X on a full panel, and what happens when the scene gets heavier still, with 6X the last multiplier there is?",
+      "novice": "The game draws 59 pictures a second itself and DLSS makes up enough to show 236. Then a setting that picks the number of made-up pictures by itself is switched on, and the game gets harder to draw. DLSS makes up more and more, so the screen shows a full 240 and the number in the corner holds. How often does the game look at your mouse and keyboard now? And what happens when the game gets harder still?"
      },
      "options": [
-      "Input is still read 240 times a second; at 30 the panel still gets 240 frames",
-      "Input is read 40 times a second; at 30 the panel gets 180 frames for its 240 slots",
-      "Input is read 40 times a second; at 30 frame generation switches off"
+      "Input is still read 240 times a second; the panel keeps its 240 frames however heavy the scene",
+      "Input is read 40 times a second; heavier still, the panel gets 228 and then 174 frames for its 240 slots",
+      "Input is read 40 times a second; heavier still, frame generation switches off"
      ],
      "answer": 1,
      "a": {
-      "standard": "Input is read once per rendered frame, so 60, then 48, then 40 times a second while the display holds 240 Hz: a third of the input rate is gone behind an unchanged counter. By the ceiling step 1 pixel in 24 is rendered, and the newest rendered frame is held back 20.833 ms where it was 12.5 ms at the start. At 30 rendered frames 6X gives 180, the panel has 240 slots, and the shortfall is its own ledger row: 497,664,000 pixels. Rendered, upscaled and generated pixels still equal the displayed pixels on every step (pixelsUnaccounted is 0). NVIDIA documents the 5X and 6X modes and that Dynamic Multi Frame Generation changes the multiplier as the game runs; which multiplier it picks at each rate, the hold-back in milliseconds and what a panel does with 180 frames are the twin's reading. Scene costs and frame rates are illustrative.",
-      "novice": "The game looks at your hands once for every picture it draws itself, and never for a picture DLSS made. So it looks 60 times a second, then 48, then 40, while the screen and the number in the corner both still say 240. The game feels slower to respond and nothing on screen tells you why. By this point only 1 dot in every 24 is drawn by the game. When the game can draw only 30, DLSS is already making as many extra pictures as it can, and the screen gets 180 pictures for 240 places. Those missing pictures are counted, not hidden. NVIDIA publishes the modes; exactly when each one is chosen is this model's reading, and the game speeds are examples."
+      "standard": "Input is read once per rendered frame: 59 times a second at the fixed 4X, then 48 at 5X and 40 at 6X while the display shows a full 240 Hz. A third of the input rate is gone behind a counter that went up, from 236 to 240. At 6X 1 pixel in 24 is rendered, and the newest rendered frame is held back 20.833 ms where it was 16.667 ms at 5X. Heavier still, 38 rendered frames at 6X give 228 and then 29 give 174; the panel has 240 slots, and the shortfall is its own ledger row: 99,532,800 pixels, then 547,430,400. Rendered, upscaled and generated pixels still equal the displayed pixels on every step (pixelsUnaccounted is 0). NVIDIA documents the 5X and 6X modes, that Dynamic Multi Frame Generation changes the multiplier as the game runs, and the model run times at 2X and 4X on a GeForce RTX 5090. Which multiplier Dynamic mode picks, the 5X and 6X run times (a straight line through NVIDIA's two figures), the hold-back in milliseconds and what a panel does with 174 frames are the twin's reading. Scene render times are illustrative.",
+      "novice": "The game looks at your hands once for every picture it draws itself, and never for a picture DLSS made. So it looks 59 times a second at first, then 48, then 40, while the screen fills up to 240 and the number in the corner says so. The game feels slower to respond and nothing on screen tells you why. By this point only 1 dot in every 24 is drawn by the game. When the game gets harder still, DLSS is already making as many extra pictures as it can, and the screen gets 228 pictures, and then 174, for 240 places. Those missing pictures are counted, not hidden. NVIDIA publishes the modes and how long its models take; exactly when each mode is chosen is this model's reading, and the game speeds are examples."
      },
      "cite": [
       "NvidiaDLSS/backend/tests/test_scenarios.py::test_input_is_read_once_per_rendered_frame_on_every_step",
@@ -6007,34 +6035,34 @@ window.COURSE = {
       {
        "step": 0,
        "field": "inputSampleHz",
-       "value": 60.0
-      },
-      {
-       "step": 1,
-       "field": "inputSampleHz",
        "value": 48.0
       },
       {
-       "step": 2,
+       "step": 1,
        "field": "inputSampleHz",
        "value": 40.0
       },
       {
+       "step": 2,
+       "field": "inputSampleHz",
+       "value": 38.0
+      },
+      {
        "step": 3,
        "field": "inputSampleHz",
-       "value": 30.0
+       "value": 29.0
       },
       {
        "step": 0,
-       "field": "frameMultiplier",
-       "value": 4
-      },
-      {
-       "step": 1,
        "field": "frameMultiplier",
        "value": 5
       },
       {
+       "step": 1,
+       "field": "frameMultiplier",
+       "value": 6
+      },
+      {
        "step": 2,
        "field": "frameMultiplier",
        "value": 6
@@ -6050,19 +6078,24 @@ window.COURSE = {
        "value": 240.0
       },
       {
-       "step": 2,
+       "step": 1,
        "field": "displayedHz",
        "value": 240.0
       },
       {
+       "step": 2,
+       "field": "displayedHz",
+       "value": 228.0
+      },
+      {
        "step": 3,
        "field": "displayedHz",
-       "value": 180.0
+       "value": 174.0
       },
       {
        "step": 3,
        "field": "framesOut",
-       "value": 180
+       "value": 174
       },
       {
        "step": 3,
@@ -6070,24 +6103,34 @@ window.COURSE = {
        "value": 240
       },
       {
-       "step": 2,
+       "step": 1,
        "field": "renderedShareDen",
        "value": 24
       },
       {
        "step": 0,
        "field": "holdBackMs",
-       "value": 12.5
+       "value": 16.667
       },
       {
-       "step": 2,
+       "step": 1,
        "field": "holdBackMs",
        "value": 20.833
       },
       {
+       "step": 2,
+       "field": "holdBackMs",
+       "value": 21.93
+      },
+      {
+       "step": 2,
+       "field": "pixelsShortOfPanel",
+       "value": 99532800
+      },
+      {
        "step": 3,
        "field": "pixelsShortOfPanel",
-       "value": 497664000
+       "value": 547430400
       },
       {
        "agg": "max",
@@ -7713,7 +7756,7 @@ window.COURSE = {
    },
    "prereqs": [],
    "background": {
-    "standard": "A control loop reads sensors, decides and commands actuators once per period; missing the period is a missed deadline. A vision-language-action model (VLA) is the kind of model that turns camera frames and an instruction into joint targets, here in two parts, a backbone and an action head. Jetson is NVIDIA's embedded module family: AGX Thor for robots, Orin Nano Super as a 25 W developer kit whose power mode is a table of clock and core limits. IGX is the industrial and medical variant with a safety island, a part of the chip that runs apart from the AI stack, and a separate safety microcontroller; a heartbeat is the periodic signal a watcher expects. DRIVE Hyperion is the vehicle reference design with two computers. Fail-operational means staying controlled after a fault; a minimal-risk manoeuvre is the controlled stop that follows. Timings in all four are illustrative, and several sequences are the twins' own models; the answers say which.",
+    "standard": "A control loop reads sensors, decides and commands actuators once per period; missing the period is a missed deadline. A vision-language-action model (VLA) is the kind of model that turns camera frames and an instruction into joint targets, here in two parts, a backbone and an action head. Jetson is NVIDIA's embedded module family: AGX Thor for robots, Orin Nano Super as a 25 W developer kit whose power mode is a table of clock and core limits. IGX is the industrial and medical variant with a safety island, a part of the chip that runs apart from the AI stack, and a separate safety microcontroller; a heartbeat is the periodic signal a watcher expects. DRIVE Hyperion is the vehicle reference design with two computers. Fail-operational means staying controlled after a fault; a minimal-risk manoeuvre is the controlled stop that follows. Most timings in all four are illustrative (Thor's two model stages are NVIDIA's published figures), and several sequences are the twins' own models; the answers say which.",
     "novice": "A control loop is a machine doing the same three things over and over: look, decide, move. It has a fixed time for each round, and running over is called missing a deadline. The AI model here looks at camera pictures and decides how the robot's joints should move. Jetson is NVIDIA's line of small computers that go inside machines: the Thor for robots, and the Orin Nano Super, a small kit that runs on 15 or 25 watts. IGX is a version for factories and hospitals, with a separate small safety part that keeps watch on the main computer by listening for a regular signal called a heartbeat. DRIVE Hyperion is NVIDIA's design for a self-driving car, with two computers. The times in all four models are examples, and some of the sequences are the models' own guesses; the answers say which."
    },
    "objectives": [
@@ -7863,8 +7906,8 @@ window.COURSE = {
    ],
    "predict": {
     "q": {
-     "standard": "A robot's 50 ms control cycle is run two ways: with the model on the robot's own module, or on a remote GPU that runs the model about five times faster. In the twin's ledger the offloaded cycle still finishes later. What does it spend the difference on?",
-     "novice": "A robot has 50 ms for each round of its loop. The AI can run on the robot's own computer, or on a faraway one that is about five times faster. In the model's table the faraway version still finishes later. What does it spend the extra time on?"
+     "standard": "A robot's 50 ms control cycle is run two ways: with the model on the robot's own module, or on a remote GPU that runs the model faster (24.7 ms against 39.9 ms on the module). In the twin's ledger the offloaded cycle still finishes later. What does it spend the difference on?",
+     "novice": "A robot has 50 ms for each round of its loop. The AI can run on the robot's own computer, or on a faraway one that is faster. In the model's table the faraway version still finishes later. What does it spend the extra time on?"
     },
     "options": [
      {
@@ -7882,8 +7925,8 @@ window.COURSE = {
     ],
     "answer": 1,
     "reveal": {
-     "standard": "The two hops. Network hops in the loop reads 0 on the robot and 2 offloaded, and only the inference stages differ between the columns. The remote GPU does its part in about a fifth of the time, but the uplink and downlink around it take the ledger to 54 ms against a 50 ms period, one deadline missed; on the robot the cycle closes at 48 ms with 2 ms of slack. Be careful what that settles. The mechanism is the lesson: a round trip is a fixed cost inside every cycle. The numbers are not NVIDIA's: the 41 ms of on-board inference is one developer's published figure for GR00T N1.6 using a hand-written engine. NVIDIA's own table gives that model 92 ms on Thor, which would not close a 20 Hz loop on board at all, and GR00T N1.7 with mixed NVFP4 precision 35.6 ms, which would. The network times are the twin's.",
-     "novice": "The two network trips. The robot's own loop makes 0 trips; the faraway version makes 2, there and back, and that is the only difference between the two columns. The faraway computer is quicker at the thinking, but with the travel added its round takes 54 ms when only 50 are allowed, so it is late once. On the robot the round takes 48 ms with 2 ms to spare. What this proves is the idea: travel time is paid in every single round, however fast the far computer is. It does not prove the exact numbers. The 41 ms of thinking on the robot is one developer's measurement, not NVIDIA's. NVIDIA's own figures for the same kind of model are 92 ms (too slow for this loop even on the robot) and, for a newer version, 35.6 ms (fast enough)."
+     "standard": "The two hops. Network hops in the loop reads 0 on the robot and 2 offloaded, and only the inference stages differ between the columns. The remote GPU does its part in 24.7 ms against 39.9 ms on the module, but the uplink and downlink around it take the ledger to 65.7 ms against a 50 ms period, one deadline missed; on the robot the cycle closes at 46.9 ms with 3.1 ms of slack. Be careful what that settles. The mechanism is the lesson: a round trip is a fixed cost inside every cycle. Both inference figures are NVIDIA's: 39.9 ms for GR00T N1.7 on Thor with TensorRT and mixed NVFP4 quantization in MAXN (Jetson AI Lab), and 24.7 ms on an RTX PRO 6000 Blackwell Server Edition. The loop closes only on that build: NVIDIA's FP8 build (about 44 ms), plain TensorRT (76.8 to 81 ms) and the older N1.6 (92 ms) would all miss this period on board. The network times and every other stage are the twin's.",
+     "novice": "The two network trips. The robot's own loop makes 0 trips; the faraway version makes 2, there and back, and that is the only difference between the two columns. The faraway computer is quicker at the thinking (24.7 ms against 39.9 ms), but with the travel added its round takes 65.7 ms when only 50 are allowed, so it is late once. On the robot the round takes 46.9 ms with 3.1 ms to spare. What this proves is the idea: travel time is paid in every single round, however fast the far computer is. Both thinking times are NVIDIA's own measurements, for its newest model on its fastest software setting. On NVIDIA's slower settings, or with the older model (92 ms), the thinking alone would not fit in the round, even on the robot. The travel times are the model's own examples."
     },
     "cite": [
      "NvidiaJetsonAGXThor/backend/tests/test_engine.py::test_the_offloaded_loop_takes_two_hops_and_misses",
@@ -7898,8 +7941,8 @@ window.COURSE = {
       "novice": "Which part of the robot's round takes longest? And could the faraway computer ever be fast enough?"
      },
      "a": {
-      "standard": "The action head, 26 ms of the 50, with the backbone before it at 15 ms; the two together are the 41 ms of inference. Offloading fits exactly when the round trip is short enough to leave the remote inference inside the period, and the twin's test finds that boundary rather than asserting that remote always loses. The split between backbone and action head follows the published breakdown the twin cites; the period, the slack and the network model are illustrative.",
-      "novice": "Working out the movements (the action head): 26 ms of the 50. The part before it, understanding the scene, takes 15 ms; together they are the 41 ms of thinking. The faraway computer would be fine if the network trips were short enough, and the model's test finds exactly how short that is — it does not claim faraway always loses. The times are examples."
+      "standard": "The action stage, 26.3 ms of the 50, with the backbone before it at 13.6 ms; the two together are NVIDIA's 39.9 ms end to end. NVIDIA attributes 17.2 ms of the action stage to the action head and leaves the other 9.1 ms of the call unattributed; the twin charges it to the action stage. Offloading fits exactly when the round trip is short enough to leave the remote inference inside the period (here 14.3 ms or less), and the twin's test finds that boundary rather than asserting that remote always loses. The backbone and action-head figures are NVIDIA's; the period, the slack and the network model are illustrative.",
+      "novice": "Working out the movements (the action head): 26.3 ms of the 50. The part before it, understanding the scene, takes 13.6 ms; together they are NVIDIA's 39.9 ms of thinking. NVIDIA names 17.2 ms of the movement part and does not say where the other 9.1 ms goes, so the model counts it there. The faraway computer would be fine if the network trips were short enough, and the model's test finds exactly how short that is: it does not claim faraway always loses. The network times are examples."
      },
      "cite": [
       "NvidiaJetsonAGXThor/backend/tests/test_engine.py::test_on_board_inference_is_the_longest_stage",
@@ -7957,13 +8000,13 @@ window.COURSE = {
      "twin": "NvidiaJetsonAGXThor",
      "step": 3,
      "field": "duration_us",
-     "value": 15000
+     "value": 13600
     },
     {
      "twin": "NvidiaJetsonAGXThor",
      "step": 4,
      "field": "duration_us",
-     "value": 26000
+     "value": 26300
     },
     {
      "twin": "NvidiaJetsonAGXThor",
@@ -7975,13 +8018,13 @@ window.COURSE = {
      "twin": "NvidiaJetsonAGXThor",
      "step": 6,
      "field": "cumulative_us",
-     "value": 48000
+     "value": 46900
     },
     {
      "twin": "NvidiaJetsonAGXThor",
      "step": 6,
      "field": "slack_us",
-     "value": 2000
+     "value": 3100
     },
     {
      "twin": "NvidiaJetsonAGXThor",
@@ -7993,7 +8036,7 @@ window.COURSE = {
      "twin": "NvidiaJetsonAGXThor",
      "step": 7,
      "field": "cf_cumulative_us",
-     "value": 54000
+     "value": 65700
     },
     {
      "twin": "NvidiaJetsonAGXThor",
@@ -8184,8 +8227,8 @@ window.COURSE = {
      },
      "label": "Loop-overrun trace, paused in the action head",
      "q": {
-      "standard": "The loop closed inside one period using one developer's timing for the model. Run the same ledger with NVIDIA's own published stage times on this module: 38,000 µs for the backbone and 49,000 µs for the action head, against the same period. What happens to the cycle?",
-      "novice": "The robot's sense, think and act cycle fitted inside its time limit when we used one developer's measurement of how long the AI model takes. NVIDIA's own published times for that model on this computer are longer. Run the same cycle with NVIDIA's numbers. What happens?"
+      "standard": "The loop closed inside one period with NVIDIA's figure for GR00T N1.7 on its fastest build. Run the same ledger with NVIDIA's published stage times for the older GR00T N1.6 with plain TensorRT on this module: 38,000 µs for the backbone and 49,000 µs for the action head, against the same period. What happens to the cycle?",
+      "novice": "The robot's sense, think and act cycle fitted inside its time limit with NVIDIA's timing for its newest AI model on its fastest setting. NVIDIA's published times for the older model on this computer are much longer. Run the same cycle with those numbers. What happens?"
      },
      "options": [
       "It still fits, with less slack",
@@ -8194,8 +8237,8 @@ window.COURSE = {
      ],
      "answer": 1,
      "a": {
-      "standard": "It overruns. The running total is 91,000 µs when the action head finishes, 41,000 µs past the deadline, and the commands leave 44,000 µs late. deadlinesMissed reads 1 from the stage that crosses the deadline, so nothing is hidden. The work comes to 94,000 µs, the loop waits 6,000 µs for the next tick, and the cycle occupies 100,000 µs, exactly 2 periods: the robot decides on every second tick. The loop still never leaves the robot (0 network hops). Offloading does not rescue it: with NVIDIA's figure for a faster remote GPU the cycle finishes at 72,000 µs, also 1 deadline late, after 2 hops. The stage times are NVIDIA's; the period, the other stages and the rule that an overrunning cycle skips the tick it missed are the twin's reading. This is the figure the main trace avoids, played in full.",
-      "novice": "It runs out of time. The deadline passes while the AI model is still working, and the robot's commands go out late. The model counts that as 1 missed deadline and does not hide it. In all, one trip round the cycle now takes almost two time slots where one was allowed, so the robot makes a decision on every second tick: half as often as planned. The work still all happens on the robot. Sending it to a faster computer elsewhere does not help either: that also finishes late, and adds 2 trips across the network. The model times are NVIDIA's own; the length of the time slot is this model's choice. This is the honest version of the story the main sequence tells."
+      "standard": "It overruns. The running total is 91,000 µs when the action head finishes, 41,000 µs past the deadline, and the commands leave 44,000 µs late. deadlinesMissed reads 1 from the stage that crosses the deadline, so nothing is hidden. The work comes to 94,000 µs, the loop waits 6,000 µs for the next tick, and the cycle occupies 100,000 µs, exactly 2 periods: the robot decides on every second tick. The loop still never leaves the robot (0 network hops). Offloading does not rescue it: with NVIDIA's figure for a faster remote GPU the cycle finishes at 72,000 µs, also 1 deadline late, after 2 hops. The stage times are NVIDIA's; the period, the other stages and the rule that an overrunning cycle skips the tick it missed are the twin's reading. The main trace uses NVIDIA's newer N1.7 figure; this is the older model on the same module, played in full.",
+      "novice": "It runs out of time. The deadline passes while the AI model is still working, and the robot's commands go out late. The model counts that as 1 missed deadline and does not hide it. In all, one trip round the cycle now takes almost two time slots where one was allowed, so the robot makes a decision on every second tick: half as often as planned. The work still all happens on the robot. Sending it to a faster computer elsewhere does not help either: that also finishes late, and adds 2 trips across the network. The model times are NVIDIA's own; the length of the time slot is this model's choice. The main sequence uses NVIDIA's newer model; this is the older one on the same computer."
      },
      "cite": [
       "NvidiaJetsonAGXThor/backend/tests/test_scenarios.py::test_the_time_ledger_sums_exactly",
@@ -8658,11 +8701,11 @@ window.COURSE = {
       {
        "kind": "phase",
        "value": "lockdown",
-       "label": "Tenant trace, as the host's privileges are taken away"
+       "label": "Tenant trace, as Zero Trust mode is set and the card is power cycled"
       },
       {
        "kind": "step",
-       "value": 8,
+       "value": 9,
        "expectPhase": "compromise",
        "label": "Tenant trace, as root on the host tries the card"
       }
@@ -8690,8 +8733,8 @@ window.COURSE = {
     ],
     "answer": 2,
     "reveal": {
-     "standard": "Never. Kernel crossings per message and copies through host memory both read 0, counted from the route the payload takes on the map; the socket route beside it reads 2 and 4, and would have written 256 GB into host memory to deliver 64. The kernel is not absent, it is early: it makes 16 calls to open, register and connect, the count is flat while data moves, and it returns only at teardown. The cost is registration, the longest stage. Its length is the twin's: the trace gives pinning 1.5 seconds where NVIDIA's GPUDirect RDMA guide says only that pinning GPU memory is expensive, “taking up to milliseconds”, and recommends keeping memory pinned between transfers. That it is paid once and reused is the sourced part.",
-     "novice": "Never. The counters for trips into the operating system and for extra copies both read 0. The ordinary route beside it reads 2 trips and 4 copies per message, and would have written 256 GB into the server's memory to deliver 64. The operating system is still needed — but before, not during: it makes 16 calls to set everything up, none while the data moves, and comes back only to tidy up. The cost is the setting-up, especially pinning the memory, which is the longest stage. How long it takes is the model's guess: it shows 1.5 seconds, while NVIDIA's own guide only says pinning is expensive, “up to milliseconds”, and that you should do it once and keep it."
+     "standard": "Never. Kernel crossings per message and copies through host memory both read 0, counted from the route the payload takes on the map; the socket route beside it reads 2 and 4, and would have written 256 GB into host memory to deliver 64. The kernel is not absent, it is early: it makes 16 calls to open, register and connect, the count is flat while data moves, and it returns only at teardown. The cost is registration: a kernel call on each server and memory held pinned. NVIDIA's GPUDirect RDMA guide says pinning GPU memory is expensive, “taking up to milliseconds”, and recommends keeping memory pinned between transfers; the trace's 8 ms is the twin's choice inside that bound. That it is paid once and reused is the sourced part.",
+     "novice": "Never. The counters for trips into the operating system and for extra copies both read 0. The ordinary route beside it reads 2 trips and 4 copies per message, and would have written 256 GB into the server's memory to deliver 64. The operating system is still needed, but before, not during: it makes 16 calls to set everything up, none while the data moves, and comes back only to tidy up. The cost is the setting-up, especially pinning the memory. The model shows 8 milliseconds for it, its own choice inside what NVIDIA's guide says: pinning is expensive, “up to milliseconds”, and that you should do it once and keep it."
     },
     "cite": [
      "NvidiaConnectX8/backend/tests/test_engine.py::test_host_memory_copies_and_kernel_crossings_are_zero_on_every_step",
@@ -8706,12 +8749,12 @@ window.COURSE = {
       "novice": "A second 64 GB is sent over the same connection. How much of the setting-up has to be done again?"
      },
      "a": {
-      "standard": "None: kernel calls stay at 16 while delivered payload goes from 64 to 128 GB. That is why RDMA suits large or repeated transfers and is a poor trade for one small message: in this trace the setup takes longer than the first transfer it enables.",
-      "novice": "None. The count of operating-system calls stays at 16 while the data delivered goes from 64 to 128 GB. That is why this method suits big or repeated transfers and is a bad deal for one small message: here the setting-up takes longer than the first transfer."
+      "standard": "None: kernel calls stay at 16 while delivered payload goes from 64 to 128 GB. That is why RDMA suits large or repeated transfers and is a poor trade for one small message: the setup is 16 kernel calls and 108 ms, which a single message of about a gigabyte or less never earns back.",
+      "novice": "None. The count of operating-system calls stays at 16 while the data delivered goes from 64 to 128 GB. That is why this method suits big or repeated transfers and is a bad deal for one small message: the setting-up is 16 operating-system calls and 108 ms, which one message of about a gigabyte or less never earns back."
      },
      "cite": [
       "NvidiaConnectX8/backend/tests/test_engine.py::test_reuse_pays_no_setup",
-      "NvidiaConnectX8/backend/tests/test_engine.py::test_setup_takes_longer_than_the_transfer_it_enables"
+      "NvidiaConnectX8/backend/tests/test_engine.py::test_registration_is_inside_nvidias_bound_and_shorter_than_the_transfer"
      ]
     },
     {
@@ -8720,8 +8763,8 @@ window.COURSE = {
       "novice": "Someone with full control of the server tries six ways to get at the card and its rules. How many work, and what does that depend on?"
      },
      "a": {
-      "standard": "None: policy changes from the host reads 0 after six attempts, the forbidden traffic is all dropped, and the policy version moves only when the operator changes it over the out-of-band port. It depends on the lockdown step. The card ships in DPU mode, which NVIDIA's own table lists as host-trusted, and the twin's test runs the same attempts in that mode and they succeed. Zero Trust mode is what refuses them, and it is not live when the command returns: NVIDIA documents that it needs a reset, a power cycle for the RShim restriction, and the trace does not draw that restart.",
-      "novice": "None. The counter for rule changes made from the server reads 0 after six tries, the forbidden traffic is all thrown away, and the rules change only when the data center's operator changes them through a separate management connection. It depends on one earlier step: switching the card to Zero Trust mode. The card does not come that way. As shipped, the server is trusted, and the model's test shows the same six tries working. Also, the switch only takes effect after the card is restarted, and the model does not show that restart."
+      "standard": "None: policy changes from the host reads 0 after six attempts, the forbidden traffic is all dropped, and the policy version moves only when the operator changes it over the out-of-band port. It depends on the lockdown step. The card ships in DPU mode, which NVIDIA's own table lists as host-trusted, and the twin's test runs the same attempts in that mode and they succeed. Zero Trust mode is what refuses them, and it is not live when the command returns: NVIDIA documents that it needs a reset, a power cycle for the RShim restriction, and the trace draws that power cycle as its own step, the longest of the trace at the twin's illustrative 240 seconds.",
+      "novice": "None. The counter for rule changes made from the server reads 0 after six tries, the forbidden traffic is all thrown away, and the rules change only when the data center's operator changes them through a separate management connection. It depends on one earlier step: switching the card to Zero Trust mode. The card does not come that way. As shipped, the server is trusted, and the model's test shows the same six tries working. Also, the switch only takes effect after the card is restarted. The model shows that restart as a step of its own: the card is switched off and on, and it is the longest wait in the story, four minutes in this model, a made-up figure."
      },
      "cite": [
       "NvidiaBlueField3/backend/tests/test_engine.py::test_six_attempts_are_made_and_none_changes_the_policy",
@@ -8780,7 +8823,7 @@ window.COURSE = {
      "twin": "NvidiaConnectX8",
      "step": 2,
      "field": "elapsed_ms",
-     "value": 1540
+     "value": 48
     },
     {
      "twin": "NvidiaConnectX8",
@@ -8850,73 +8893,73 @@ window.COURSE = {
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 3,
+     "step": 4,
      "field": "dpu_mode",
      "value": "zero-trust"
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 5,
+     "step": 6,
      "field": "host_cores_for_tenant",
      "value": 64
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 5,
+     "step": 6,
      "field": "dpu_arm_cores_busy",
      "value": 5
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 5,
+     "step": 6,
      "field": "host_cores_spent_on_infrastructure",
      "value": 0
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 8,
+     "step": 9,
      "field": "phase",
      "value": "compromise"
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 9,
+     "step": 10,
      "field": "host_attempts_total",
      "value": 6
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 9,
+     "step": 10,
      "field": "policy_changes_from_host",
      "value": 0
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 9,
+     "step": 10,
      "field": "policy_version",
      "value": 1
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 9,
+     "step": 10,
      "field": "packets_dropped",
      "value": 5000
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 9,
+     "step": 10,
      "field": "packets_forwarded",
      "value": 1000001
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 10,
+     "step": 11,
      "field": "policy_version",
      "value": 2
     },
     {
      "twin": "NvidiaBlueField3",
-     "step": 10,
+     "step": 11,
      "field": "policy_changes_from_operator",
      "value": 2
     }
@@ -9046,42 +9089,42 @@ window.COURSE = {
      ],
      "pins": [
       {
-       "step": 8,
+       "step": 9,
        "field": "dpuMode",
        "value": "dpu"
       },
       {
-       "step": 12,
+       "step": 13,
        "field": "hostAttemptsTotal",
        "value": 6
       },
       {
-       "step": 8,
+       "step": 9,
        "field": "policyChangesFromHost",
        "value": 3
       },
       {
-       "step": 12,
+       "step": 13,
        "field": "policyChangesFromHost",
        "value": 3
       },
       {
-       "step": 12,
+       "step": 13,
        "field": "hostReadsOfDpuState",
        "value": 2
       },
       {
-       "step": 8,
+       "step": 9,
        "field": "policyVersion",
        "value": 4
       },
       {
-       "step": 12,
+       "step": 13,
        "field": "policyVersion",
        "value": 5
       },
       {
-       "step": 12,
+       "step": 13,
        "field": "policyChangesFromOperator",
        "value": 2
       },
@@ -9316,8 +9359,8 @@ window.COURSE = {
       "novice": "A rack limited to 20 kilowatts is filled with Grace servers. How many fit? How many would fit if the memory were ordinary plug-in sticks? And what does a memory fault cost?"
      },
      "a": {
-      "standard": "Thirty-three against 27: on-module memory draws 32 W a node where the DIMM build draws 160 W, so a node is 600 W against 728 W, and a 34th node is refused. The one-fifth memory power is NVIDIA's claim and the node's other watts are illustrative. The cost is in the repair: with 0 DIMM slots the twin replaces the whole module, 480 GB and 144 cores together, in 120 minutes against 20 for one DIMM. That repair is the twin's reading of what an operator would do. NVIDIA's datasheet says the co-packaged memory needs no field service, and the twin quotes it beside the swap.",
-      "novice": "33, against 27. Memory built onto the module uses 32 W per server where plug-in sticks would use 160 W, so each server uses 600 W instead of 728 W; a 34th would go over the limit and is refused. That the built-in memory uses a fifth of the power is NVIDIA's claim; the other watts are examples. The cost shows up when memory fails. With no slots, the model swaps the entire module — 480 GB of memory and 144 processor cores together — taking 120 minutes instead of 20 for one stick. That repair is the model's own reading: NVIDIA's datasheet says this memory needs no servicing in the field, and the model quotes that too."
+      "standard": "Thirty-three against 27: on-module memory draws 32 W a node where the DIMM build draws 160 W, so a node is 600 W against 728 W, and a 34th node is refused. The one-fifth memory power is NVIDIA's claim and the node's other watts are illustrative. The cost is in the repair: with 0 DIMM slots the twin replaces the whole module, 480 GB and 144 cores together, in 120 minutes against 20 for one DIMM. That repair is the twin's what-if, not a reported event. NVIDIA's datasheet says the co-packaged memory needs no field service, and the twin quotes it beside the swap.",
+      "novice": "33, against 27. Memory built onto the module uses 32 W per server where plug-in sticks would use 160 W, so each server uses 600 W instead of 728 W; a 34th would go over the limit and is refused. That the built-in memory uses a fifth of the power is NVIDIA's claim; the other watts are examples. The cost shows up when memory fails. With no slots, the model swaps the entire module — 480 GB of memory and 144 processor cores together — taking 120 minutes instead of 20 for one stick. That repair is a what-if the model made up: NVIDIA's datasheet says this memory needs no servicing in the field, and the model quotes that too."
      },
      "cite": [
       "NvidiaGraceCPU/backend/tests/test_engine.py::test_nodes_within_budget_is_computed_and_maximal_for_both",
@@ -9331,13 +9374,13 @@ window.COURSE = {
       "novice": "How many cables are inside the working shelf? And does that mean the shelf has no cables at all?"
      },
      "a": {
-      "standard": "Zero inside, on every step, counted from the joins of its 16 internal mates; the same modules cabled the older way need 38 cables and 4 hoses. It is not cable-free at its edge: 4 blind mates to the rack and 9 network cables on the faceplate are counted apart. Service shows the gain, 1 mate disturbed against 3 cables. “Cable-free, hose-free and fanless” is NVIDIA's claim. The count of mates is the drawing's: the twin draws eleven single-card front modules, and the example tray in NVIDIA's published MGX specification has three wide front bays, so the internal zero stands and the 16 does not transfer.",
-      "novice": "None inside, at every step: its 16 internal connections are all plug-together joins. The same parts wired the old way would need 38 cables and 4 hoses. But the shelf still has cables at its edge: 4 push-in connections to the rack and 9 network cables on its front, counted separately. Repair shows the benefit: pulling one part disturbs 1 connection instead of 3 cables. “Cable-free” is NVIDIA's own claim. The exact count of 16 belongs to this model's drawing, which shows more and smaller front parts than NVIDIA's published design does."
+      "standard": "Zero inside, on every step, counted from the joins of its 10 internal mates, an IO mate and a liquid mate for each of five modules; the same modules cabled the older way need 10 cables and 10 hoses on the twin's rule, a floor that leaves out power wiring. It is not cable-free at its edge: 4 blind mates to the rack and 9 network cables on the faceplate are counted apart. Service shows the gain: pulling a front bay disturbs 2 mates against 2 cables and 2 hoses, and takes 40 seconds against 980. “Cable-free, hose-free and fanless” is NVIDIA's claim. The part list is the example fanless tray in NVIDIA's MGX 1.2 specification at the Open Compute Project, which does not name Vera Rubin; the times are illustrative.",
+      "novice": "None inside, at every step. Each of the shelf's five modules plugs straight into a board at the back twice, once for signals and once for coolant, so there are 10 plug-together joins and no cables. The same parts wired the old way would need at least 10 cables and 10 hoses. But the shelf still has cables at its edge: 4 push-in connections to the rack and 9 network cables on its front, counted separately. Repair shows the benefit: pulling one front module disturbs 2 joins, where the wired way would mean undoing 2 cables and 2 hoses. “Cable-free” is NVIDIA's own claim. The list of parts follows an example tray in a design document NVIDIA published, which does not name Vera Rubin, and the times are examples."
      },
      "cite": [
       "NvidiaVeraRubinNVL72/backend/tests/test_engine.py::test_no_cable_is_ever_inside_the_tray",
       "NvidiaVeraRubinNVL72/backend/tests/test_engine.py::test_the_edge_is_counted_apart_and_is_not_cable_free",
-      "NvidiaVeraRubinNVL72/backend/tests/test_engine.py::test_service_disturbs_one_mate_and_only_the_failed_module"
+      "NvidiaVeraRubinNVL72/backend/tests/test_engine.py::test_service_disturbs_only_the_failed_module_and_its_two_mates"
      ]
     },
     {
@@ -9503,51 +9546,57 @@ window.COURSE = {
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 8,
+     "step": 7,
      "field": "internal_cables_in_tray",
      "value": 0
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 8,
+     "step": 7,
      "field": "internal_mates",
-     "value": 16
+     "value": 10
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 8,
+     "step": 7,
      "field": "cf_internal_cables",
-     "value": 38
+     "value": 10
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 8,
+     "step": 7,
      "field": "cf_internal_hoses",
-     "value": 4
+     "value": 10
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 8,
+     "step": 7,
      "field": "edge_mates",
      "value": 4
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 8,
+     "step": 7,
      "field": "faceplate_cables",
      "value": 9
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 10,
+     "step": 9,
      "field": "mates_disturbed",
-     "value": 1
+     "value": 2
     },
     {
      "twin": "NvidiaVeraRubinNVL72",
-     "step": 10,
+     "step": 9,
      "field": "cf_cables_disturbed",
-     "value": 3
+     "value": 2
+    },
+    {
+     "twin": "NvidiaVeraRubinNVL72",
+     "step": 9,
+     "field": "cf_hoses_disturbed",
+     "value": 2
     },
     {
      "twin": "NvidiaQuantumXPhotonics",
@@ -9844,18 +9893,18 @@ window.COURSE = {
      },
      "label": "Not-seated trace, paused at the failed mate check",
      "q": {
-      "standard": "Every module in the tray blind-mates to the midplane, so a joint that has not closed cannot be seen. One network card stops a few millimetres short. The whole-tray check runs. What does it find, and what happens to main power?",
-      "novice": "Every part in this tray plugs into a board at the back, where you cannot see the plug meet the socket. One network card is pushed in a few millimetres short. The tray is tested before it is switched on. What does the test find, and is the tray switched on?"
+      "standard": "Every module in the tray blind-mates to the midplane, so a joint that has not closed cannot be seen. One front bay module stops a few millimetres short. The whole-tray check runs. What does it find, and what happens to main power?",
+      "novice": "Every part in this tray plugs into a board at the back, where you cannot see the plug meet the socket. One front module, holding four network cards, is pushed in a few millimetres short. The tray is tested before it is switched on. What does the test find, and is the tray switched on?"
      },
      "options": [
       "It passes: the other mates carry the tray",
-      "It finds 13 of 14 modules, main power is held, and the fix is a reseat",
-      "It finds 13 of 14 modules, and a jumper cable is fitted round the joint"
+      "It finds 4 of 5 modules, main power is held, and the fix is a reseat",
+      "It finds 4 of 5 modules, and a jumper cable is fitted round the joint"
      ],
      "answer": 1,
      "a": {
-      "standard": "The check detects 13 modules of 14 and verifies 15 mates of 16, and fails. Main power is not applied, and the tray is not marked tested, until a check passes. The fix is to push the card home: 40 seconds, where the same reseat in a cabled tray would take 880, then a second full check, 2 in all, with the tray passing at 2,740 seconds on the clock. Nobody runs a cable round the joint, so internalCablesInTray is 0 on every step. The price of blind mating is that the joint you cannot see has to be tested for, and here the test costs far more time than the repair. All of this is illustrative: NVIDIA documents the cable-free tray and has not published how these trays are tested.",
-      "novice": "The test finds 13 of the 14 parts and fails. The tray is not switched on and does not go to the rack until the test passes. The fix takes 40 seconds: push the card all the way in. Then the whole test is run again. Nobody adds a cable to get round the bad connection, so the number of cables inside the tray stays at zero. Hidden plugs save a great deal of wiring, and the cost is that you must test for the connection you cannot see. Here the testing takes much longer than the repair. NVIDIA has not published how it tests these trays, so this whole sequence is an illustration."
+      "standard": "The check detects 4 modules of 5 and verifies 8 mates of 10, and fails. Main power is not applied, and the tray is not marked tested, until a check passes. The fix is to pull the module and seat it again: 40 seconds, where the same reseat in a cabled tray would take 980, then a second full check, 2 in all, with the tray passing at 2,560 seconds on the clock. Nobody runs a cable round the joint, so internalCablesInTray is 0 on every step. The price of blind mating is that the joint you cannot see has to be tested for, and here the test costs far more time than the repair. All of this is illustrative: NVIDIA documents the cable-free tray and has not published how these trays are tested.",
+      "novice": "The test finds 4 of the 5 modules and fails. The tray is not switched on and does not go to the rack until the test passes. The fix takes 40 seconds: pull the module out and push it all the way in. Then the whole test is run again. Nobody adds a cable to get round the bad connection, so the number of cables inside the tray stays at zero. Hidden plugs save a great deal of wiring, and the cost is that you must test for the connection you cannot see. Here the testing takes much longer than the repair. NVIDIA has not published how it tests these trays, so this whole sequence is an illustration."
      },
      "cite": [
       "NvidiaVeraRubinNVL72/backend/tests/test_scenarios.py::test_the_tray_does_not_power_or_leave_the_bench_with_a_mate_missing",
@@ -9866,64 +9915,64 @@ window.COURSE = {
      ],
      "pins": [
       {
-       "step": 5,
+       "step": 4,
        "field": "modulesDetected",
-       "value": 13
+       "value": 4
       },
       {
-       "step": 5,
+       "step": 4,
        "field": "modulesExpected",
-       "value": 14
+       "value": 5
       },
       {
-       "step": 5,
+       "step": 4,
        "field": "matesVerified",
-       "value": 15
+       "value": 8
       },
       {
-       "step": 5,
+       "step": 4,
        "field": "matesExpected",
-       "value": 16
+       "value": 10
       },
       {
-       "step": 5,
+       "step": 4,
        "field": "mainPowerApplied",
        "value": false
       },
       {
-       "step": 7,
+       "step": 6,
        "field": "mainPowerApplied",
        "value": false
       },
       {
-       "step": 7,
+       "step": 6,
        "field": "trayTested",
        "value": false
       },
       {
-       "step": 8,
+       "step": 7,
        "field": "trayTested",
        "value": true
       },
       {
-       "step": 7,
+       "step": 6,
        "field": "serviceSeconds",
        "value": 40
       },
       {
-       "step": 7,
+       "step": 6,
        "field": "cfServiceSeconds",
-       "value": 880
+       "value": 980
       },
       {
-       "step": 8,
+       "step": 7,
        "field": "checksRun",
        "value": 2
       },
       {
-       "step": 8,
+       "step": 7,
        "field": "elapsedSeconds",
-       "value": 2740
+       "value": 2560
       },
       {
        "agg": "max",

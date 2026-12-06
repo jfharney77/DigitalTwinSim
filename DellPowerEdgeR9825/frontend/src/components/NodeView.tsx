@@ -135,7 +135,7 @@ export function NodeView({
                 <text
                   x={o.box.x0 + MARGIN - OUTLINE_PAD}
                   y={o.box.y0 + MARGIN - OUTLINE_PAD - 1}
-                  fill="#5a6b82"
+                  fill="#8494aa"
                   fontSize={1.6}
                   letterSpacing={0.3}
                 >
@@ -222,14 +222,14 @@ export function NodeView({
         );
       })}
       {/* Orientation: the two sides, and the scale note. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         BEFORE — thirteen servers, 26U
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

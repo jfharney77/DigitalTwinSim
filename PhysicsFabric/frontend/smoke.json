@@ -42,7 +42,7 @@
         "devices powered"
       ],
       "play": {
-        "click": "button:text-is('×60')",
+        "click": "button:text-is('\u00d760')",
         "watch": "header .sub",
         "times": 1
       }
@@ -53,14 +53,17 @@
       "svg": true,
       "visible": [
         ".scenario-list button.active",
-        ".scenario-narration"
+        ".scenario-narration",
+        ".ecmp-readout"
       ],
       "text": [
         "Hash collision",
-        "Toggle adaptive"
+        "Toggle adaptive",
+        "hash collisions",
+        "Flows per endpoint"
       ],
       "play": {
-        "click": "button:text-is('×60')",
+        "click": "button:text-is('\u00d760')",
         "watch": "header .sub",
         "times": 1
       }
@@ -85,19 +88,44 @@
       }
     },
     {
+      "hash": "#scenario=lossless-vs-drop",
+      "name": "scenario-lossless-vs-drop",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".dcqcn-episode"
+      ],
+      "text": [
+        "Lossless under incast",
+        "senders until pause",
+        "PFC paused",
+        "Senders per receiver"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".an-panel:has(> h2:text-is('Instruments'))",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=gray-failure",
       "name": "scenario-gray-failure",
       "svg": true,
       "visible": [
         ".scenario-list button.active",
-        ".scenario-narration"
+        ".scenario-narration",
+        ".link-health .cliff-chart"
       ],
       "text": [
         "Gray failure",
-        "Start a gray failure"
+        "Start a gray failure",
+        "Link health",
+        "Gray-link margin",
+        "drain line"
       ],
       "play": {
-        "click": "button:text-is('×60')",
+        "click": "button:text-is('\u00d760')",
         "watch": "header .sub",
         "times": 1
       }

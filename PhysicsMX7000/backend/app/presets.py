@@ -91,6 +91,17 @@ WORKLOAD_PRESETS = [
     WorkloadPreset(id="full", name="All out", workload=FULL),
 ]
 
+# The fan-bill walkthrough (DCI-054's worked case): eight dual-250 W sleds,
+# 16 DIMMs at 50% memory, two local drives at 20%, one sled flat out.
+FAN_BILL_CHASSIS = ChassisConfig(
+    sleds=[_compute(250) for _ in range(8)],
+    psu_count=6, redundancy="grid",
+)
+FAN_BILL_WORKLOAD = Workload(loads=[
+    SledLoad(cpu_pct=100, mem_pct=50, storage_pct=20),
+    *[SledLoad(cpu_pct=30, mem_pct=50, storage_pct=20) for _ in range(7)],
+])
+
 # --- Guided scenarios ----------------------------------------------------------
 
 GUIDED_SCENARIOS = [
@@ -317,6 +328,71 @@ GUIDED_SCENARIOS = [
             duration_s=600,
         ),
     ),
+    GuidedScenario(
+        id="fan-bill",
+        title="The noisy neighbour's bill",
+        narration=[
+            L(
+                novice=(
+                    "Eight teams share this chassis, one sled each. Sled "
+                    "1 runs flat out and the other seven tick along at "
+                    "30%. The fans belong to the whole box, so who should "
+                    "pay for the electricity they use? Look at the fan "
+                    "bill in Instruments. The first way to split it "
+                    "asks what each sled needs: the fan speed that would "
+                    "keep that sled cool if it were the only one that "
+                    "mattered. Seven sleds need only the slowest speed "
+                    "the fans ever run at, so they share that small cost "
+                    "equally with sled 1, and sled 1 alone pays for "
+                    "everything above it. Now press the other button to "
+                    "split the same watts by how much power each sled "
+                    "draws. The quiet sleds suddenly pay far more, for "
+                    "air they never needed. Ten minutes in, sled 2 goes "
+                    "flat out too. The fans do not speed up at all, "
+                    "because they were already fast enough for a sled "
+                    "like that. The two busy sleds now split the bill "
+                    "that sled 1 was paying alone. This split is this "
+                    "simulator's rule, not how Dell bills anyone."
+                ),
+                standard=(
+                    "Eight dual-250 W sleds at a 25 °C inlet: sled 1 at "
+                    "100%, seven at 30%. Each sled has a standalone "
+                    "need, the rpm that would hold it alone at the "
+                    "controller's target. The seven quiet sleds need "
+                    "only the fan floor. The fan bill prices the wall at "
+                    "the largest need and splits each step up in cost "
+                    "equally among the sleds whose need reaches it (the "
+                    "Shapley value of the airport game), so sled 1 pays "
+                    "nearly all of it. Toggle to the split by sled power "
+                    "and the quiet sleds are charged for fans they did "
+                    "not need. At t=600 s sled 2 also goes to 100%: fan "
+                    "watts do not move, and the two busy sleds halve the "
+                    "bill between them. The bill is an allocation of the "
+                    "trace's fan watts by this simulator's rule, not a "
+                    "measurement and not a Dell billing method."
+                ),
+                expert=(
+                    "1×100% + 7×30%, 250 W sockets, 25 °C inlet. Needs: "
+                    "one high, seven at the floor. Airport-game Shapley "
+                    "on F(max need), scaled to the tick's fan watts: the "
+                    "busy sled carries all but the shared floor cost. "
+                    "By-power split overcharges the floor sleds. t=600: "
+                    "second sled to 100%, fan watts flat, bill halves. "
+                    "An allocation, not Dell's method."
+                ),
+            ),
+        ],
+        question="Before and after t=600 s, what does sled 1 pay under each split, and why did the fan watts not change when sled 2 got busy?",
+        scenario=Scenario(
+            config=FAN_BILL_CHASSIS, workload=FAN_BILL_WORKLOAD,
+            environment=Environment(inlet_c=25),
+            duration_s=1200,
+            events=[SimEvent(
+                at_s=600, action="set-sled-load", index=1,
+                load=SledLoad(cpu_pct=100, mem_pct=50, storage_pct=20),
+            )],
+        ),
+    ),
 ]
 
 # --- Explain-mode entries -------------------------------------------------------
@@ -377,6 +453,46 @@ EXPLAINS = [
                 "P-control on max(T)−target; P ∝ rpm³, chassis-scoped. "
                 "One argmax sets everyone's bill. The commons, in two "
                 "terms."
+            ),
+        ),
+    ),
+    Explain(
+        id="fan-bill",
+        title="The fan bill",
+        equation="need_i = 100 × P_i / (cp × (T_target − T_inlet − ΔT_junction,i)) / ṁ_slot(100%);  bill = Shapley of v(S) = P_fan(max need in S), scaled to P_fan",
+        inputs=["sled power", "standalone need", "fan power", "fan bill"],
+        explanation=L(
+            novice=(
+                "The fans are shared, so this simulator works out a fair "
+                "bill for them. First it asks what each sled needs: how "
+                "fast the fans would have to spin to keep that one sled "
+                "at the target temperature if no other sled mattered. "
+                "Then it climbs the fan speed in steps, from the "
+                "smallest need to the largest. The cost of each step is "
+                "shared equally by the sleds that need the fans at least "
+                "that fast. A sled that only needs the slowest speed "
+                "pays only its part of the slowest speed. The other "
+                "button splits the same watts by sled power instead, so "
+                "you can compare. This is the simulator's own rule, not "
+                "a Dell billing method, and it is a way of dividing the "
+                "fan watts, not something a meter reads."
+            ),
+            standard=(
+                "Each sled's standalone need is the rpm that holds it "
+                "alone at target, from the engine's steady-state "
+                "equations. Sort the needs; each step up in fan power is "
+                "split equally among the sleds whose need reaches that "
+                "step. That is the Shapley value of the airport game "
+                "(Littlechild and Owen, 1973), scaled so the shares sum "
+                "to the fan watts this tick drew. It is this simulator's "
+                "allocation, not a measurement and not a Dell billing "
+                "method."
+            ),
+            expert=(
+                "Airport game on standalone needs: sorted increments of "
+                "P_fan, each split among sleds at or above it; scaled to "
+                "the tick. Σ bill = P_fan. An allocation, not Dell's "
+                "method."
             ),
         ),
     ),

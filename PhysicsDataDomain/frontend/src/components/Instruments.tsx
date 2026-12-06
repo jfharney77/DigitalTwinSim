@@ -7,6 +7,27 @@ function fmtTb(tb: number): string {
   return tb >= 1000 ? `${(tb / 1000).toFixed(2)} PB` : `${tb.toFixed(1)} TB`;
 }
 
+function ceiling(g: number | null): string {
+  return g === null ? "none" : g.toFixed(1);
+}
+
+const LIMIT_TEXT: Record<SimState["ingestLimit"], string> = {
+  idle: "no backup today",
+  disk: "disk lookups bind",
+  write: "disk writes bind",
+  cpu: "Dell's DD Boost maximum binds",
+};
+
+// Readouts that rest on estimated constants (drive counts, IOPS, RAM split)
+// carry this badge; the constants table says which.
+function Est() {
+  return (
+    <span className="est-badge" title="Derived from constants this simulator estimates; see the constants table">
+      est.
+    </span>
+  );
+}
+
 function substituted(id: string, s: SimState): string {
   switch (id) {
     case "dedupe-ratio":
@@ -15,10 +36,12 @@ function substituted(id: string, s: SimState): string {
       return `${s.todaysNovelPhysicalTb.toFixed(2)} TB novel of ${s.todaysLogicalTb.toFixed(0)} TB logical today`;
     case "compression":
       return `entropy ${s.streamEntropyPct.toFixed(0)}% on today's changes`;
-    case "index-pressure":
-      return `${s.ingestGbps.toFixed(1)} GB/s at index ${s.indexGb.toFixed(1)} GB (${s.indexPressurePct.toFixed(0)}% over RAM)`;
+    case "index-pressure": {
+      const nu = s.todaysLogicalTb > 0 ? s.todaysUniqueLogicalTb / s.todaysLogicalTb : 0;
+      return `${nu.toFixed(3)} × ${s.filterFpr.toFixed(4)} + ${(1 - nu).toFixed(3)} × 2 × ${s.lpcMissRate.toFixed(5)} = ${s.ioPerChunk.toFixed(5)} reads per chunk`;
+    }
     case "backup-window":
-      return `${s.backupWindowHours.toFixed(2)} h = ${s.todaysLogicalTb.toFixed(0)} TB ÷ ${s.logicalIngestGbps.toFixed(0)} GB/s effective`;
+      return `${s.backupWindowHours.toFixed(2)} h = ${s.todaysLogicalTb.toFixed(0)} TB ÷ min(${ceiling(s.diskCeilingGbps)}, ${ceiling(s.writeCeilingGbps)}, ${s.cpuCeilingGbps.toFixed(1)}) GB/s`;
     default:
       return "";
   }
@@ -92,14 +115,47 @@ export function Instruments({
       </div>
       <Info id="compression" />
       <div className="stat">
-        <span>fingerprint index</span>
+        <span>today: unique / logical</span>
+        <span>{s ? `${s.todaysUniqueLogicalTb.toFixed(2)} / ${s.todaysLogicalTb.toFixed(0)} TB` : "—"}</span>
+      </div>
+      <div className="stat">
+        <span>fingerprint index (on disk)</span>
         <span>{s ? `${s.indexGb.toFixed(1)} GB · ${s.uniqueChunksM.toFixed(0)} M chunks` : "—"}</span>
       </div>
+      <div className="stat">
+        <span>Summary Vector <Est /></span>
+        <span>
+          {s && s.day > 0
+            ? `${s.filterBitsPerChunk.toFixed(1)} bits/chunk · ${(100 * s.filterFpr).toFixed(2)}% false +`
+            : "—"}
+        </span>
+      </div>
+      <div className="stat">
+        <span>cache misses per 1,000 duplicates <Est /></span>
+        <span>{s ? `${(1000 * s.lpcMissRate).toFixed(2)} · ${s.chainDepth} incrementals deep` : "—"}</span>
+      </div>
+      <div className="stat">
+        <span>disk reads per 1,000 chunks <Est /></span>
+        <span className="io-per-chunk">{s ? (1000 * s.ioPerChunk).toFixed(2) : "—"}</span>
+      </div>
+      <Info id="index-pressure" />
+      <div className="stat">
+        <span>logical ingest <Est /></span>
+        <span className="ingest-limit">
+          {s ? `${s.logicalIngestGbps.toFixed(2)} GB/s · ${LIMIT_TEXT[s.ingestLimit]}` : "—"}
+        </span>
+      </div>
+      {s && s.ingestLimit !== "idle" && (
+        <div className="mini">
+          Ceilings today: disk {ceiling(s.diskCeilingGbps)}, write{" "}
+          {ceiling(s.writeCeilingGbps)}, DD Boost {s.cpuCeilingGbps.toFixed(1)} GB/s.
+          The lowest sets the pace.
+        </div>
+      )}
       <div className="stat">
         <span>ingest (physical path)</span>
         <span>{s ? `${s.ingestGbps.toFixed(2)} GB/s` : "—"}</span>
       </div>
-      <Info id="index-pressure" />
       <div className="stat">
         <span>appliance ingest time (source read not modelled)</span>
         <span>{s ? `${s.backupWindowHours.toFixed(2)} h` : "—"}</span>

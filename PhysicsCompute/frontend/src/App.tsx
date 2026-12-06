@@ -14,6 +14,8 @@ import { BuildPanel } from "./components/BuildPanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { Instruments } from "./components/Instruments";
 import { ComparePanel } from "./components/ComparePanel";
+import { PaceStrip } from "./components/PaceStrip";
+import { SolderWear } from "./components/SolderWear";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -37,6 +39,7 @@ import type {
   SystemMap,
   Workload,
   WorkloadPreset,
+  SolderSet,
 } from "./types";
 
 const DEFAULT_CONFIG: SystemConfig = {
@@ -45,7 +48,10 @@ const DEFAULT_CONFIG: SystemConfig = {
   shelfCapacityKw: 132, manifoldCapacityLpm: 200, coolantSupplyC: 25,
   coolantFlowLpm: 120,
 };
-const DEFAULT_WORKLOAD: Workload = { gpuPct: 100, cpuPct: 50, dataFeedPct: 100 };
+const DEFAULT_WORKLOAD: Workload = {
+  gpuPct: 100, cpuPct: 50, dataFeedPct: 100,
+  parallelism: "independent", jitterPct: 0, memBoundFraction: 0.3, paceSteering: false,
+};
 const DEFAULT_ENV: Environment = { inletC: 22 };
 
 const SPEEDS = [1, 10, 60];
@@ -70,7 +76,8 @@ type Page = "sim" | "idrac";
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: positional, power-plant, starved, air-vs-liquid,
-// populate, warm-water, pump-down). Returns null when the hash names no
+// slowest-sets-the-step, jitter-grows-with-gpus, populate, warm-water,
+// pump-down). Returns null when the hash names no
 // scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -114,6 +121,7 @@ return () => window.removeEventListener("hashchange", onHash);
   const [environment, setEnvironment] = useState<Environment>(DEFAULT_ENV);
   const [events, setEvents] = useState<SimEvent[]>([]);
   const [durationS, setDurationS] = useState(900);
+  const [solder, setSolder] = useState<SolderSet>("sac305");
 
   const [result, setResult] = useState<SimResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -162,8 +170,8 @@ return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   const scenario: Scenario = useMemo(
-    () => ({ config, workload, environment, durationS, events }),
-    [config, workload, environment, durationS, events],
+    () => ({ config, workload, environment, durationS, events, solder }),
+    [config, workload, environment, durationS, events, solder],
   );
 
   const debounce = useRef<number | null>(null);
@@ -215,6 +223,19 @@ return () => window.removeEventListener("hashchange", onHash);
     return feed;
   }, [events, workload.dataFeedPct, state?.t]);
 
+  // The same for the pace controls: a set-workload event replaces them.
+  const paceNow = useMemo(() => {
+    let now = { parallelism: workload.parallelism, paceSteering: workload.paceSteering };
+    const t = state?.t ?? 0;
+    for (const e of [...events].sort((x, y) => x.atS - y.atS)) {
+      if (e.atS > t) break;
+      if (e.action === "set-workload" && e.workload) {
+        now = { parallelism: e.workload.parallelism, paceSteering: e.workload.paceSteering };
+      }
+    }
+    return now;
+  }, [events, workload.parallelism, workload.paceSteering, state?.t]);
+
   useEffect(() => {
     if (!running || trace.length === 0) return;
     const id = window.setInterval(() => {
@@ -235,6 +256,7 @@ return () => window.removeEventListener("hashchange", onHash);
     setEnvironment(g.scenario.environment);
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
+    setSolder(g.scenario.solder ?? "sac305");
     // A scenario whose question is read off the A/B panel opens it.
     if (g.comparePresetId) setComparePresetId(g.comparePresetId);
     setCursor(0);
@@ -535,7 +557,18 @@ return () => window.removeEventListener("hashchange", onHash);
               <h2>Workload</h2>
               <div className="btnrow">
                 {workloadPresets.map((w) => (
-                  <button key={w.id} onClick={() => setWorkload(w.workload)}>
+                  <button
+                    key={w.id}
+                    onClick={() =>
+                      // A preset sets the demand dials and leaves the pace controls alone.
+                      setWorkload({
+                        ...workload,
+                        gpuPct: w.workload.gpuPct,
+                        cpuPct: w.workload.cpuPct,
+                        dataFeedPct: w.workload.dataFeedPct,
+                      })
+                    }
+                  >
                     {w.name}
                   </button>
                 ))}
@@ -560,6 +593,44 @@ return () => window.removeEventListener("hashchange", onHash);
                   />
                 </label>
               ))}
+              <label className="field">
+                How the GPUs work together
+                <select
+                  className="pace-mode"
+                  value={workload.parallelism}
+                  onChange={(e) =>
+                    setWorkload({ ...workload, parallelism: e.target.value as Workload["parallelism"] })
+                  }
+                >
+                  <option value="independent">Independent replicas (original ledger)</option>
+                  <option value="sync_training">Synchronous training (waits for the slowest)</option>
+                </select>
+              </label>
+              <label className="field">
+                Step-time jitter {workload.jitterPct}%
+                {paceNow.parallelism !== "sync_training" && " (synchronous training only)"}
+                <input
+                  type="range" min={0} max={15} step={0.5} value={workload.jitterPct}
+                  disabled={workload.parallelism !== "sync_training"}
+                  onChange={(e) => setWorkload({ ...workload, jitterPct: +e.target.value })}
+                />
+              </label>
+              <label className="field pace-steer">
+                <span>
+                  <input
+                    type="checkbox" checked={workload.paceSteering}
+                    disabled={workload.parallelism !== "sync_training"}
+                    onChange={(e) => setWorkload({ ...workload, paceSteering: e.target.checked })}
+                  />{" "}
+                  Steer: cap every GPU to the slowest clock
+                </span>
+              </label>
+              {(paceNow.parallelism !== workload.parallelism || paceNow.paceSteering !== workload.paceSteering) && (
+                <div className="mini feed-now">
+                  now {paceNow.parallelism === "sync_training" ? "synchronous" : "independent"}
+                  {paceNow.paceSteering ? ", steering on" : ", steering off"} (timed event)
+                </div>
+              )}
             </div>
             <div className="an-panel">
               <h2>Environment &amp; faults</h2>
@@ -619,6 +690,10 @@ return () => window.removeEventListener("hashchange", onHash);
                   ...(state && ghostState
                     ? [
                         {
+                          label: "synchronous pace now",
+                          a: 100 * state.paceSync, b: 100 * ghostState.paceSync, unit: "%",
+                        },
+                        {
                           label: "cooling overhead now",
                           a: state.coolingOverheadPct, b: ghostState.coolingOverheadPct,
                           unit: lv(level, "% of the computing power", "% of IT"),
@@ -649,6 +724,20 @@ return () => window.removeEventListener("hashchange", onHash);
               explains={explains}
               explainOn={explainOn}
               liquid={liquid}
+            />
+            <PaceStrip
+              state={state}
+              summary={result?.summary ?? null}
+              sync={paceNow.parallelism === "sync_training"}
+              positionNoun={config.product === "xe7745" ? "slot" : config.product === "xe9680" ? "board" : "tray"}
+            />
+            <SolderWear
+              state={state}
+              ledger={result?.fatigue?.find((l) => l.position === "hot") ?? null}
+              ghostLedger={ghost?.fatigue?.find((l) => l.position === "hot") ?? null}
+              ghostName={configPresets.find((p) => p.id === comparePresetId)?.name ?? "B"}
+              solder={solder}
+              onSolder={setSolder}
             />
             <StripCharts trace={trace} cursor={cursor} liquid={liquid} />
           </div>

@@ -151,3 +151,32 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# --- The placement planner (app/planner.py) ----------------------------------
+# ``GET /api/plan`` is what the "Try a layout" panel shows before anything is
+# asked: the profile table, the worked examples already computed, the scope
+# notes. ``POST /api/plan`` runs a reader's own request list. Both are thin:
+# the rules are in app/planner.py and the payloads in app/plan_view.py, both
+# pure. Nothing here touches the trace.
+from .anatomy import PROFILES  # noqa: E402
+from .models import PlanOptions, PlanRequest, PlanResponse  # noqa: E402
+from .plan_view import PLAN_OPTIONS, plan_response  # noqa: E402
+
+
+@app.get("/api/plan", response_model=PlanOptions)
+def get_plan(level: int = Level) -> PlanOptions:
+    """The planner's profile table, worked examples and scope notes."""
+    return leveled(PLAN_OPTIONS, level)
+
+
+@app.post("/api/plan", response_model=PlanResponse)
+def post_plan(body: PlanRequest, level: int = Level) -> PlanResponse:
+    """First-fit and the exact search on the reader's request list."""
+    unknown = sorted({p for p in body.requests if p not in PROFILES})
+    if unknown:
+        raise HTTPException(
+            status_code=422,
+            detail=f"unknown profile {unknown[0]!r}; see GET /api/plan",
+        )
+    return leveled(plan_response(body.requests), level)

@@ -129,6 +129,48 @@ cleanly: KB 000343194 includes a case that needed AC power removed, and the
 last step of the trace says so. The guided tour still
 narrates the bring-up only; opening it switches the scenario back.
 
+## Scenario: predictive failure (DCI-004)
+
+The third trace is iDRAC's day job: sixty days of a working host in which a
+fan bearing and a power supply wear out. Seeded noise hides the start; a
+rolling ten-day least-squares line projects when each reading reaches its
+limit; when that is seven days away or less on two days running, a warning is
+logged, an alert goes out, a service window is booked and the part is swapped
+before it fails. Every step also carries the same day of a second branch with
+no trend line, which ends with a seized fan (day 40) and an overcurrent trip
+that takes the host down (day 54). The equations, their derivation and what
+they leave out are in [`MODEL.md`](MODEL.md).
+
+- Deep link: `/#scenario=predictive-failure` (`&phase=fan-alert`, `&step=N`).
+  Phases: `baseline → fan-alert → fan-window → psu-watch → psu-alert →
+  psu-window → renewed`.
+- API: `GET /api/bringup?scenario=predictive-failure` adds optional
+  `day`, `health` and `counterfactual` fields to each step and a `prognosis`
+  object (limits, alert, swap and counterfactual failure days) to the
+  response. The other two scenarios never set them.
+- Code: `app/prognostics.py` (wear, noise, detector, the server's heat and
+  power, the seed sweep) and `app/predictive.py` (trace and prose), both pure
+  and AST-checked. Frontend: `components/PrognosisPanel.tsx`, two sensor
+  charts with the fitted line and the projected crossing, and the
+  no-prediction branch beside them, with a table of the readings.
+- Tests: `tests/test_predictive_failure.py` (shared trace invariants, the
+  predictive branch never reaches a hard failure, every alert precedes the
+  projected and the real failure, noise off recovers the exact crossing day,
+  hand calculations, and a 250-seed sweep: at least 95 % detected with at
+  least 3 days' lead, under 5 % false alarms). `tests/test_trace_pin.py` pins
+  the bring-up and rollback traces byte for byte.
+
+Sourced (Dell KB 000178016, KB 000391086, KB 000127944, the iDRAC Telemetry
+Reference Guide and Dell's telemetry streaming article): agent-free monitoring
+of fans and supplies, `RPMReading` every five seconds, the SEL, alerts by
+email, SNMP and remote syslog, telemetry streaming with the Datacenter
+licence, FAN0000 and FAN0001, and that one of two redundant supplies can be
+removed with the server on. Dell's telemetry article places failure
+prediction in analytics tools fed by the stream, not inside iDRAC.
+Illustrative: the wear curves, every threshold value, the efficiency sensor
+and its noise, the detector, the log wording, the load and every day number.
+The guided tour narrates the bring-up only.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

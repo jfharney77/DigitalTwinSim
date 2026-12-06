@@ -150,7 +150,7 @@ export function TimelineView({
           <text
             x={rx(snaps[0])}
             y={axisY + 2.0}
-            fill="#5a6b82"
+            fill="#8494aa"
             fontSize={1.5}
             letterSpacing={0.2}
           >
@@ -160,7 +160,7 @@ export function TimelineView({
             x={rx(snaps[snaps.length - 1]) + snaps[snaps.length - 1].w}
             y={axisY + 2.0}
             textAnchor="end"
-            fill="#5a6b82"
+            fill="#8494aa"
             fontSize={1.5}
             letterSpacing={0.2}
           >
@@ -354,14 +354,14 @@ export function TimelineView({
         );
       })}
       {/* Orientation: what the diagram is actually navigating. */}
-      <text x={MARGIN} y={H + 2.4} fill="#5a6b82" fontSize={1.5} letterSpacing={0.1}>
+      <text x={MARGIN} y={H + 2.4} fill="#8494aa" fontSize={1.5} letterSpacing={0.1}>
         EVIDENCE — middle row, reads the bytes
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.4}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.5}
         letterSpacing={0.1}
       >

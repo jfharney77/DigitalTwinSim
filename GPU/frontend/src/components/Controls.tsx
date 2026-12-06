@@ -1,4 +1,12 @@
-import type { DType, Execution, GpuProfile, WorkloadKind } from "../types";
+import type {
+  AttentionMode,
+  DType,
+  Execution,
+  GpuProfile,
+  SmemLayout,
+  TileOrder,
+  WorkloadKind,
+} from "../types";
 import { totalCores } from "../types";
 import { InfoDot } from "./InfoDot";
 import { Leveled } from "./Leveled";
@@ -20,6 +28,18 @@ export function Controls({
   prefill,
   onKvLen,
   onPrefill,
+  attention,
+  onAttention,
+  specK,
+  onSpecK,
+  thermal,
+  onThermal,
+  thermalSeconds,
+  onThermalSeconds,
+  ambientC,
+  onAmbientC,
+  draftNoise,
+  onDraftNoise,
   tileSize,
   dtype,
   execution,
@@ -38,6 +58,19 @@ export function Controls({
   onDtype,
   onDoubleBuffer,
   onBlockSize,
+  smemLayout,
+  onSmemLayout,
+  l2Blocks,
+  onL2Blocks,
+  tileOrder,
+  onTileOrder,
+  groupRows,
+  onGroupRows,
+  pipeline,
+  onPipeline,
+  microbatches,
+  onMicrobatches,
+  hasLink,
   onSpeed,
   onRun,
   onStep,
@@ -58,6 +91,18 @@ export function Controls({
   prefill: boolean; // spec_26: prompt-block regime instead of decode
   onKvLen: (v: number) => void;
   onPrefill: (v: boolean) => void;
+  attention: AttentionMode; // DCI-044 (llm_decode only)
+  onAttention: (a: AttentionMode) => void;
+  thermal: boolean; // DCI-001
+  onThermal: (v: boolean) => void;
+  thermalSeconds: number;
+  onThermalSeconds: (v: number) => void;
+  ambientC: number | null; // null = the profile's own inlet
+  onAmbientC: (v: number | null) => void;
+  specK: number; // DCI-045: draft length, 0 = off
+  onSpecK: (k: number) => void;
+  draftNoise: number;
+  onDraftNoise: (v: number) => void;
   tileSize: number;
   dtype: DType;
   execution: Execution; // spec_23: "cuda" scalar path or "tensor" MMA path
@@ -76,6 +121,19 @@ export function Controls({
   onDtype: (d: DType) => void;
   onDoubleBuffer: (v: boolean) => void;
   onBlockSize: (b: number) => void;
+  smemLayout: SmemLayout; // DCI-019
+  onSmemLayout: (l: SmemLayout) => void;
+  l2Blocks: number; // DCI-029: 0 = no L2
+  onL2Blocks: (b: number) => void;
+  tileOrder: TileOrder;
+  onTileOrder: (o: TileOrder) => void;
+  groupRows: number;
+  onGroupRows: (g: number) => void;
+  pipeline: "" | "gpipe" | "1f1b"; // DCI-040
+  onPipeline: (p: "" | "gpipe" | "1f1b") => void;
+  microbatches: number;
+  onMicrobatches: (m: number) => void;
+  hasLink: boolean;
   onSpeed: (s: number) => void;
   onRun: () => void;
   onStep: () => void;
@@ -310,6 +368,173 @@ export function Controls({
                 </p>
               </InfoDot>
             </div>
+            <label className="field" style={{ marginTop: 10 }}>
+              <span className="field-head">
+                Attention
+                <InfoDot title="Attention kernel">
+                  <Leveled
+                    novice={
+                      <>
+                        <p>
+                          Attention compares every query with every key. That
+                          makes a table of scores, one per pair, and the
+                          table grows with the square of the text length.
+                        </p>
+                        <p>
+                          <strong>Three ops</strong> writes the whole score
+                          table to memory, reads it back for the softmax,
+                          writes the weights, and reads them again.{" "}
+                          <strong>Fused</strong> works on small blocks that
+                          fit in each SM's scratchpad and keeps a running
+                          maximum and sum per row, so the table never leaves
+                          the chip.
+                        </p>
+                        <p>
+                          The catch: with a small scratchpad the blocks are
+                          small, and every block of queries has to read all
+                          the keys and values again. Then fused moves more
+                          bytes, not fewer. Here the tile size plays the
+                          scratchpad: try tile size 1.
+                        </p>
+                      </>
+                    }
+                    standard={
+                      <>
+                        <p>
+                          <strong>Three ops</strong> computes S = Q·Kᵀ/√d,
+                          writes it, reads it for the softmax, writes P and
+                          reads it for P·V: four N² round trips.
+                        </p>
+                        <p>
+                          <strong>Fused</strong> (the FlashAttention scheme)
+                          streams K and V through on-chip blocks with an
+                          online softmax: a running row maximum m and sum ℓ
+                          rescale what is already summed. S and P never reach
+                          memory, so the footprint drops from N² to the blocks.
+                        </p>
+                        <p>
+                          Traffic is another matter: K and V are re-read once
+                          per query block, so the saving depends on on-chip
+                          memory. The tile size is the toy's block; the
+                          books show real sizes on this die.
+                        </p>
+                      </>
+                    }
+                    expert={
+                      <p>
+                        Fused: B_c = ⌊M/4db⌋, B_r = min(B_c, d); traffic
+                        b(2Nd + 2Nd·⌈N/B_r⌉) against b(4Nd + 4N²), ratio
+                        → 2B_r/d. Footprint O(Nd) against N². Decode (one
+                        query row) saves only the 4S·b S/P round trip.
+                      </p>
+                    }
+                  />
+                </InfoDot>
+              </span>
+              <select
+                className="attention-select"
+                value={attention}
+                onChange={(e) => onAttention(e.target.value as AttentionMode)}
+              >
+                <option value="unfused">Three ops (S, softmax, P·V)</option>
+                <option value="fused">Fused (S stays on chip)</option>
+              </select>
+            </label>
+            {!prefill && attention === "unfused" && (
+              <>
+                <label className="field" style={{ marginTop: 10 }}>
+                  <span className="field-head">
+                    Draft length (speculative decoding)
+                    <InfoDot title="Speculative decoding">
+                      <Leveled
+                        novice={
+                          <>
+                            <p>
+                              Making one token reads every weight for very
+                              little arithmetic, so the arithmetic units mostly
+                              wait. A small, fast draft model guesses the next
+                              few tokens. The big model then checks all the
+                              guesses in one pass, which costs about the same
+                              weight read as making one token.
+                            </p>
+                            <p>
+                              It keeps the guesses it agrees with, up to the
+                              first one it does not, and adds one token of its
+                              own. Good guesses mean several tokens per pass;
+                              bad ones mean wasted drafting. 0 turns it off.
+                            </p>
+                          </>
+                        }
+                        standard={
+                          <>
+                            <p>
+                              A draft proposes k tokens; the target verifies
+                              all k in one k+1-row pass (the same weight read)
+                              and keeps the longest accepted prefix plus one
+                              token of its own. Acceptance uses the rejection
+                              rule min(1, p/q), so the output follows the
+                              target's distribution exactly.
+                            </p>
+                            <p>
+                              With acceptance rate α, a pass yields
+                              (1 − α^(k+1)) / (1 − α) tokens. Longer drafts pay
+                              off only while α is high and the pass stays
+                              memory-bound.
+                            </p>
+                          </>
+                        }
+                        expert={
+                          <p>
+                            S(k) = (1 − α^(k+1)) / ((1 − α)(kc + v(k))), v(k)
+                            from the engine's cost of the k+1-row pass. Draft is
+                            a perturbed copy of the target, c = 0.05
+                            (illustrative). 0 = off.
+                          </p>
+                        }
+                      />
+                    </InfoDot>
+                  </span>
+                  <input
+                    className="spec-k"
+                    type="range"
+                    min={0}
+                    max={8}
+                    value={specK}
+                    onChange={(e) => onSpecK(Number(e.target.value))}
+                  />
+                </label>
+                <div className="mini">
+                  {specK === 0 ? "off: plain decode" : `${specK} draft token${specK > 1 ? "s" : ""} per pass`}
+                </div>
+                {specK > 0 && (
+                  <label className="field" style={{ marginTop: 10 }}>
+                    <span className="field-head">
+                      Draft noise
+                      <InfoDot title="Draft noise">
+                        <p>
+                          The draft is the target network with seeded noise
+                          added to its weights, scaled to each matrix's typical
+                          size. 0 makes the draft identical, so every guess is
+                          accepted. More noise means more rejected guesses.
+                          A perturbed copy is a kinder draft than a real
+                          smaller model.
+                        </p>
+                      </InfoDot>
+                    </span>
+                    <input
+                      className="draft-noise"
+                      type="range"
+                      min={0}
+                      max={2}
+                      step={0.25}
+                      value={draftNoise}
+                      onChange={(e) => onDraftNoise(Number(e.target.value))}
+                    />
+                  </label>
+                )}
+                {specK > 0 && <div className="mini">noise {draftNoise.toFixed(2)}</div>}
+              </>
+            )}
           </>
         )}
         <label className="field" style={{ marginTop: 10 }}>
@@ -434,8 +659,11 @@ export function Controls({
                     </p>
                     <p>
                       One thing this model leaves out: its scratchpad has no size
-                      limit, so the whole-matrix tile always comes out best here.
-                      On real hardware the scratchpad is tiny, the whole matrix
+                      limit, so with double buffering off the whole-matrix tile
+                      always comes out fastest here. With double buffering on, a
+                      smaller tile can win, because the first fetch (the one
+                      nothing can hide) is shorter; the Best setting panel finds
+                      where. On real hardware the scratchpad is tiny, the whole matrix
                       never fits, and the choice is between small tiles and no
                       scratchpad at all, where every number is fetched from
                       device memory each time it is used. That is why real code
@@ -462,7 +690,9 @@ export function Controls({
                     </p>
                     <p>
                       What this model assumes: the scratchpad is unbounded, so
-                      T=N is always the best setting here. On hardware T is capped
+                      with double buffering off T=N is always fastest here; with
+                      it on, a smaller T can win by shortening the unhidden first
+                      load (the Best setting panel searches it). On hardware T is capped
                       by shared-memory size, and the comparison that matters is
                       tiled against untiled-from-device-memory, where every
                       operand is re-read on each use (tour lessons 4 and 5: 6.40
@@ -476,7 +706,9 @@ export function Controls({
                   <p>
                     T×T blocking through SM shared memory. Intensity falls with T
                     (less reuse per loaded value). The model's scratchpad is
-                    unbounded, so T=N is optimal here; on hardware T ≤
+                    unbounded, so T=N is optimal serially; double-buffered, the
+                    optimum is the smallest T whose loads still hide behind
+                    compute, traded against the prologue. On hardware T ≤
                     shared-memory capacity and the baseline is the uncached
                     read-per-operand kernel (tour lessons 4 and 5), not T=N.
                   </p>
@@ -497,6 +729,278 @@ export function Controls({
             ? `T=${n} — whole matrix, no tiling`
             : `T=${tileSize} — stream ${tileSize}×${tileSize} blocks through shared mem`}
         </div>
+        <label className="field" style={{ marginTop: 10 }}>
+          <span className="field-head">
+            Shared-memory layout of the A tile
+            <InfoDot title="shared-memory layout">
+              <Leveled
+                novice={
+                  <>
+                    <p>
+                      The scratchpad (shared memory) is split into 32 banks,
+                      like 32 checkout lanes. Each bank can hand over one
+                      4-byte word per cycle. A warp is 32 threads acting
+                      together; when they all write at once, threads that need
+                      different words from the same bank have to queue.
+                    </p>
+                    <p>
+                      <strong>Row-major</strong> stores the tile the way it is
+                      read: neighbouring threads write neighbouring words, one
+                      per bank, no queue. <strong>Transposed</strong> stores it
+                      turned on its side, a common move to make the reads from
+                      device memory line up. Now neighbouring threads are a
+                      whole row apart, and with 32-wide tiles every one of them
+                      lands in the same bank: the store takes 32 cycles instead
+                      of one.
+                    </p>
+                    <p>
+                      <strong>Padding</strong> adds one unused word to the end
+                      of every row. That shifts each row by one bank, so the
+                      queue disappears. The strip under the die shows the 32
+                      banks and how many words each one is asked for.
+                    </p>
+                    <p>
+                      The trick is made for 32-wide tiles. With smaller tiles a
+                      warp covers several rows, and some queueing can remain; at
+                      T=31 padding makes it worse, because the row length becomes
+                      32.
+                    </p>
+                  </>
+                }
+                standard={
+                  <>
+                    <p>
+                      Shared memory has 32 banks of 4-byte words; a warp's
+                      access takes as many cycles as the most distinct words any
+                      one bank must serve (repeats are a broadcast). For a word
+                      stride s that is gcd(s, 32).
+                    </p>
+                    <p>
+                      Storing the A tile transposed (lane tx writes A_s[tx][ty])
+                      puts consecutive lanes a row apart: stride T. At T=32 that
+                      is a 32-way conflict. One word of padding per row makes the
+                      stride 33, odd, and conflict-free. The strip under the die
+                      shows the worst warp's bank loads; the extra cycles join
+                      each load state, so double buffering hides them only while
+                      compute is longer.
+                    </p>
+                    <p>
+                      The model counts the real 32 addresses, so it also shows
+                      where padding is not the fix: tiles narrower than a warp
+                      span several rows, and T=31 padded becomes stride 32.
+                    </p>
+                  </>
+                }
+                expert={
+                  <p>
+                    32 x 4-byte banks; degree = max distinct words per bank
+                    (gcd(stride, 32) for a strided warp). Only the A-tile store
+                    is charged; B stores and the inner-product reads are clean in
+                    every layout. Padding is one word per row (32/bits
+                    elements). 32-bit access mode only.
+                  </p>
+                }
+              />
+            </InfoDot>
+          </span>
+          <select
+            value={smemLayout}
+            onChange={(e) => onSmemLayout(e.target.value as SmemLayout)}
+          >
+            <option value="row">Row-major (as read)</option>
+            <option value="transposed">Transposed</option>
+            <option value="transposed_padded">Transposed, padded one word</option>
+          </select>
+        </label>
+        {kind === "mlp_step" && hasLink && (
+          <>
+            <label className="field" style={{ marginTop: 10 }}>
+              <span className="field-head">
+                Pipeline across two dies
+                <InfoDot title="the pipeline">
+                  <Leveled
+                    novice={
+                      <>
+                        <p>
+                          Put layer 1 of the network on one die and layer 2 on
+                          the other, and cut the batch into smaller pieces
+                          called microbatches. While die 1 works on piece 1,
+                          die 0 can start piece 2, like two stations on an
+                          assembly line.
+                        </p>
+                        <p>
+                          At the start and the end one die has nothing to do:
+                          that idle time is the bubble. More pieces make the
+                          bubble a smaller share. But layer 2 here has three of
+                          the five multiplies, so die 1 is the slower station,
+                          and the speedup can never pass 5/3, however many
+                          pieces you use.
+                        </p>
+                        <p>
+                          Smaller pieces also cost something: every piece has to
+                          fetch the weights again. Try N=16 with 4
+                          microbatches.
+                        </p>
+                      </>
+                    }
+                    standard={
+                      <>
+                        <p>
+                          Stage 0 (die 0) holds Z1 and dW1; stage 1 (die 1)
+                          holds Z2, dW2 and δ2·W2ᵀ. Activations cross the link
+                          forward and gradients back, once per microbatch.
+                          Gradients accumulate, and each die updates once, so
+                          the weights match the one-die step.
+                        </p>
+                        <p>
+                          With idealized costs the speedup is 5m/(3m+2): the
+                          slower stage, not the die count, caps it at 5/3.
+                          GPipe and 1F1B take the same time with two stages;
+                          1F1B holds at most two microbatches of activations,
+                          GPipe all m. Smaller microbatches reload the weights
+                          more often.
+                        </p>
+                      </>
+                    }
+                    expert={
+                      <p>
+                        Two-stage pipeline, event-driven makespan on engine op
+                        costs, full-duplex link. Idealized speedup 5m/(3m+2);
+                        balanced stages 2m/(m+1), bubble 1/(m+1). Stash: m
+                        (GPipe) vs min(m, 2) (1F1B) microbatches.
+                      </p>
+                    }
+                  />
+                </InfoDot>
+              </span>
+              <select
+                value={pipeline}
+                onChange={(e) => onPipeline(e.target.value as "" | "gpipe" | "1f1b")}
+              >
+                <option value="">Off (one die)</option>
+                <option value="gpipe">GPipe</option>
+                <option value="1f1b">1F1B</option>
+              </select>
+            </label>
+            {pipeline !== "" && (
+              <label className="field" style={{ marginTop: 10 }}>
+                Microbatches
+                <select
+                  value={microbatches}
+                  onChange={(e) => onMicrobatches(Number(e.target.value))}
+                >
+                  {Array.from({ length: n }, (_, i) => i + 1)
+                    .filter((m) => n % m === 0 && n / m >= 2)
+                    .map((m) => (
+                      <option key={m} value={m}>
+                        {m} ({n / m} rows each)
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+          </>
+        )}
+        {kind === "matmul" && (
+          <>
+            <label className="field" style={{ marginTop: 10 }}>
+              <span className="field-head">
+                L2 cache: {l2Blocks === 0 ? "none" : `${l2Blocks} blocks`}
+                <InfoDot title="the L2 cache and tile order">
+                  <Leveled
+                    novice={
+                      <>
+                        <p>
+                          Between device memory and the SMs sits a bigger,
+                          slower cache called L2. If a block of A or B was
+                          fetched recently and is still in L2, the next fetch
+                          comes from L2, four times faster here, and does not
+                          touch device memory at all.
+                        </p>
+                        <p>
+                          A <strong>block</strong> is one tile-sized piece of A
+                          or B. The slider sets how many blocks L2 holds; when
+                          it is full, the block used longest ago is dropped.
+                        </p>
+                        <p>
+                          The <strong>tile order</strong> decides what is still
+                          in the cache. Row by row, every tile row needs all of
+                          B again, and B does not fit, so B comes from memory
+                          every time. <strong>Grouped</strong> works through a
+                          few rows of tiles together, so each piece of B is
+                          reused by those rows while it is still in the cache.
+                          With a cache too small for the group, grouping is
+                          worse.
+                        </p>
+                        <p>
+                          The sizes are made up for this small model; a real L2
+                          holds megabytes.
+                        </p>
+                      </>
+                    }
+                    standard={
+                      <>
+                        <p>
+                          An illustrative LRU L2 measured in operand blocks (an
+                          A or B slice at one tile and k-step). A hit streams at
+                          4x the memory rate and moves no DRAM bytes; a miss
+                          costs what every load cost before. Intensity is then
+                          MACs per DRAM byte, so the roofline point moves.
+                        </p>
+                        <p>
+                          Row-major order re-reads all of B once per tile row
+                          unless B fits. Grouped order (G tile rows at a time,
+                          columns outer) re-reads B once per group, if the cache
+                          holds G A strips and about two B strips. Too small a
+                          cache for the group, and grouping loses.
+                        </p>
+                      </>
+                    }
+                    expert={
+                      <p>
+                        Block-granular LRU, hit = 4x bytes/cycle, serial
+                        traversal. Misses: row nt·nk + nt²·nk; grouped(G)
+                        nt·nk + (nt/G)·nt·nk when (G + 2)·nk blocks fit;
+                        compulsory 2·nt·nk.
+                      </p>
+                    }
+                  />
+                </InfoDot>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={128}
+                step={8}
+                value={l2Blocks}
+                onChange={(e) => onL2Blocks(Number(e.target.value))}
+              />
+            </label>
+            <label className="field" style={{ marginTop: 10 }}>
+              Tile order
+              <select
+                value={tileOrder}
+                onChange={(e) => onTileOrder(e.target.value as TileOrder)}
+              >
+                <option value="row">Row by row</option>
+                <option value="col">Column by column</option>
+                <option value="grouped">Grouped rows</option>
+              </select>
+            </label>
+            {tileOrder === "grouped" && (
+              <label className="field" style={{ marginTop: 10 }}>
+                Rows per group: {groupRows}
+                <input
+                  type="range"
+                  min={1}
+                  max={8}
+                  value={groupRows}
+                  onChange={(e) => onGroupRows(Number(e.target.value))}
+                />
+              </label>
+            )}
+          </>
+        )}
         <label className="field" style={{ marginTop: 10 }}>
           <span className="field-head">
             Block size (threads per block)
@@ -850,6 +1354,88 @@ export function Controls({
         </label>
         <div className="phase">{done ? "✓ " : ""}{phaseLabel}</div>
       </div>
+      {kind === "matmul" && gpus === 1 && selected?.thermal && (
+        <div className="an-panel thermal-controls">
+          <h2>Heat</h2>
+          <div className="field-head">
+            <label className="check">
+              <input
+                type="checkbox"
+                className="thermal-toggle"
+                checked={thermal}
+                onChange={(e) => onThermal(e.target.checked)}
+              />
+              Run this kernel long enough to heat the die
+            </label>
+            <InfoDot title="Die temperature">
+              <Leveled
+                novice={
+                  <>
+                    <p>
+                      A chip turns almost all its power into heat. The heat
+                      has to cross the package and the cooler to reach the
+                      air or water, and that takes seconds to minutes to
+                      settle.
+                    </p>
+                    <p>
+                      Hot silicon also leaks: some current flows even when
+                      nothing is computed, and it grows as the chip warms. If
+                      the die reaches its limit, the chip lowers its clock so
+                      it makes less heat, and the work slows down.
+                    </p>
+                  </>
+                }
+                standard={
+                  <p>
+                    Runs the kernel back to back through a two-node thermal
+                    network (die and package, then heatsink or cold plate),
+                    with leakage that doubles every 25 °C and a governor that
+                    cuts the clock above the limit. Memory-bound kernels run
+                    cool; compute-bound ones heat. The trace does not change,
+                    only time and energy.
+                  </p>
+                }
+                expert={
+                  <p>
+                    C_d Ṫ_d = P(T_d, f) − (T_d − T_s)/R_ds; C_s Ṫ_s = (T_d − T_s)/R_ds
+                    − (T_s − T_a)/R_sa; leakage ∝ 2^(T/25 K); lanes ∝ f³;
+                    backward Euler, 50 ms steps. Constants are estimates.
+                  </p>
+                }
+              />
+            </InfoDot>
+          </div>
+          {thermal && (
+            <>
+              <label className="field" style={{ marginTop: 10 }}>
+                <span className="field-head">
+                  Inlet temperature: {(ambientC ?? selected.thermal.tAmbient).toFixed(0)} °C
+                </span>
+                <input
+                  type="range"
+                  className="thermal-ambient"
+                  min={10}
+                  max={50}
+                  step={1}
+                  value={ambientC ?? selected.thermal.tAmbient}
+                  onChange={(e) => onAmbientC(Number(e.target.value))}
+                />
+              </label>
+              <label className="field" style={{ marginTop: 10 }}>
+                Run length
+                <select
+                  value={thermalSeconds}
+                  onChange={(e) => onThermalSeconds(Number(e.target.value))}
+                >
+                  <option value={60}>1 minute</option>
+                  <option value={300}>5 minutes</option>
+                  <option value={900}>15 minutes</option>
+                </select>
+              </label>
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 }

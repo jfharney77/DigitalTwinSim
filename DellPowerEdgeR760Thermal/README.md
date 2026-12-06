@@ -36,6 +36,10 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8030`. `POST /api/simulate` runs
   a scenario; `GET /api/simulate` runs the default one (for zero-click
   first paint and the CustomerSetup chip enrichment, which expects a GET).
+  `POST /api/airfield` takes the same scenario and returns the illustrative
+  air temperature field drawn under the map (DCI-010); its model, its tested
+  identities and its limits are in [`MODEL.md`](MODEL.md). It never feeds
+  back into the engine, and `/api/simulate` is unchanged by it.
 
 Key invariants (enforced in `backend/tests/` — the spec's §9 acceptance
 criteria as pytest, plus the house-style conservation identities):

@@ -26,13 +26,18 @@
         "workload": {
           "gpuPct": 100,
           "cpuPct": 50,
-          "dataFeedPct": 100
+          "dataFeedPct": 100,
+          "parallelism": "independent",
+          "jitterPct": 0,
+          "memBoundFraction": 0.3,
+          "paceSteering": false
         },
         "environment": {
           "inletC": 22
         },
         "durationS": 900,
-        "events": []
+        "events": [],
+        "solder": "sac305"
       },
       {
         "config": {
@@ -52,13 +57,18 @@
         "workload": {
           "gpuPct": 100,
           "cpuPct": 50,
-          "dataFeedPct": 100
+          "dataFeedPct": 100,
+          "parallelism": "independent",
+          "jitterPct": 0,
+          "memBoundFraction": 0.3,
+          "paceSteering": false
         },
         "environment": {
           "inletC": 30.0
         },
         "durationS": 900,
-        "events": []
+        "events": [],
+        "solder": "sac305"
       },
       {
         "config": {
@@ -78,13 +88,18 @@
         "workload": {
           "gpuPct": 100,
           "cpuPct": 50,
-          "dataFeedPct": 60
+          "dataFeedPct": 60,
+          "parallelism": "independent",
+          "jitterPct": 0,
+          "memBoundFraction": 0.3,
+          "paceSteering": false
         },
         "environment": {
           "inletC": 22
         },
         "durationS": 900,
-        "events": []
+        "events": [],
+        "solder": "sac305"
       },
       {
         "config": {
@@ -104,7 +119,11 @@
         "workload": {
           "gpuPct": 100,
           "cpuPct": 50,
-          "dataFeedPct": 100
+          "dataFeedPct": 100,
+          "parallelism": "independent",
+          "jitterPct": 0,
+          "memBoundFraction": 0.3,
+          "paceSteering": false
         },
         "environment": {
           "inletC": 22
@@ -118,7 +137,8 @@
             "value": 0.75,
             "workload": null
           }
-        ]
+        ],
+        "solder": "sac305"
       }
     ]
   }

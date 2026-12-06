@@ -70,7 +70,10 @@ PULSE_DIVISOR = 4
 
 # --- the twin's own numbers (illustrative) --------------------------------------
 
-#: Slowest rate the panel can be left between scans. Illustrative. It is not
+#: Slowest rate the panel can be left between scans. The pairing with a
+#: 360 Hz Pulsar panel is the twin's own (trace_decision.json, DCI-020:
+#: relabel). A 48 Hz minimum is real elsewhere: NVIDIA's monitor list gives
+#: it for 1,053 of 1,258 G-SYNC Compatible monitors (read 2026-12-05). It is not
 #: the range these monitors report: TFTCentral gives 1 to 360 Hz for the ASUS
 #: model since firmware 1.1.4. The panel's own hold limit is not published.
 MIN_REFRESH_HZ = 48
@@ -332,7 +335,12 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
                 "whenever the work is done, and some frames take longer "
                 "than others. So there are two clocks, and they do not "
                 "agree. The rest of this page shows the same 68 frames "
-                "handled three ways. All the counters are at zero."
+                "handled three ways. All the counters are at zero. The "
+                "monitor here is made up for the lesson: as fast as the "
+                "January 2026 G-SYNC Pulsar monitors, 360 redraws a second, but "
+                "no slower than 48 a second, which is the slowest rate "
+                "NVIDIA lists for most G-SYNC Compatible monitors. The "
+                "real Pulsar monitors are listed as going down to 1."
             ),
             plain=(
                 "Nothing is being rendered. A display normally scans out "
@@ -344,7 +352,10 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
                 "three arrangements: a fixed refresh that shows each frame "
                 "at once, a fixed refresh that makes each frame wait, and "
                 "variable refresh, where the display waits for the frame. "
-                "Every counter is at zero."
+                "Every counter is at zero. The panel is the twin's own: "
+                "a 360 Hz maximum like the January 2026 Pulsar monitors, with the "
+                "48 Hz minimum NVIDIA lists for most G-SYNC Compatible "
+                "monitors. The Pulsar monitors are listed at 1 to 360 Hz."
             ),
             standard=(
                 "Nothing is being rendered yet. A display scans out on its "
@@ -358,19 +369,26 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
                 "variable refresh, which is what G-SYNC is. Time is kept in "
                 "ticks of 1/72,000 s so that a 360 Hz scan is exactly 200 "
                 "ticks and every ledger closes without rounding. All "
-                "counters are zero."
+                "counters are zero. The panel is the twin's own: the 360 "
+                "Hz ceiling of the January 2026 Pulsar monitors with a 48 Hz "
+                "minimum, the figure NVIDIA's monitor list gives for "
+                "1,053 of 1,258 G-SYNC Compatible monitors. The Pulsar "
+                "monitors themselves are listed at 1 to 360 Hz."
             ),
             technical=(
                 "Idle. Display free-runs at 360 Hz (200 ticks of 1/72,000 "
                 "s per scan). 68 frames with fixed render times follow, "
                 "presented by present_tearing (fixed, V-SYNC off), "
                 "present_vsync (fixed, V-SYNC on, double-buffered) and "
-                "present_variable (scan on arrival, range 48 to 360 Hz, "
-                "floor illustrative). Counters zero."
+                "present_variable (scan on arrival, range 48 to 360 Hz). "
+                "The 48 Hz minimum is the common G-SYNC Compatible "
+                "listing (NVIDIA: 1,053 of 1,258), not the Pulsar "
+                "monitors' listed 1 to 360 Hz. Counters zero."
             ),
             expert=(
                 "Idle, 360 Hz free-run. 68 frames, three presentations, "
-                "integer ticks. Counters zero."
+                "integer ticks. Counters zero. Twin's panel, 48 to 360 "
+                "Hz; Pulsar monitors list 1 to 360 Hz."
             ),
         )
     if phase == "matched":

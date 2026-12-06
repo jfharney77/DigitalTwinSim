@@ -1,5 +1,6 @@
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 import { useMemo, useState } from "react";
+import type { LaneHeat } from "../laneHeat";
 import type { CoreState, GpuProfile, SimState } from "../types";
 
 // Geometry constants (px in SVG user units). The viewBox is computed from the
@@ -38,6 +39,7 @@ export function DieView({
   state,
   label = "DIE",
   dimmed = false,
+  heat = null,
 }: {
   profile: GpuProfile;
   state: SimState | null;
@@ -45,6 +47,9 @@ export function DieView({
   // die whose states are not currently playing (and both during exchange).
   label?: string;
   dimmed?: boolean;
+  // DCI-003: lane afterglow, derived from the trace and the cursor by
+  // useLaneHeat. null (the trail is off) draws exactly what was drawn before.
+  heat?: LaneHeat | null;
 }) {
   const { sm, coresPerSM } = profile;
   const coresPerSMCount = coresPerSM.rows * coresPerSM.cols;
@@ -80,6 +85,37 @@ export function DieView({
     // While stalled (waiting on HBM), "loading" cores show the stall color.
     if (stalled && cs === "loading") return "var(--stall)";
     return CORE_FILL[cs];
+  };
+
+  // DCI-003: a lane that is idle now but worked within the trail window gets
+  // an overlay in the colour of what it last did, at an opacity equal to its
+  // heat. The current state always wins: a busy lane gets no overlay.
+  const glowFor = (
+    flatIndex: number,
+    x: number,
+    y: number,
+    size: number,
+    rx: number,
+  ) => {
+    if (!heat) return null;
+    const h = heat.heat[flatIndex] ?? 0;
+    const was = heat.lastState[flatIndex];
+    if (h <= 0 || !was) return null;
+    if ((state?.coreState[flatIndex] ?? "idle") !== "idle") return null;
+    return (
+      <rect
+        key={`glow-${flatIndex}`}
+        className="lane-glow"
+        x={x}
+        y={y}
+        width={size}
+        height={size}
+        rx={rx}
+        fill={CORE_FILL[was]}
+        opacity={h}
+        pointerEvents="none"
+      />
+    );
   };
 
   // Dense mode: aggregate one SM's lanes into {active count, dominant state}.
@@ -196,6 +232,24 @@ export function DieView({
               fill="#16203040"
               stroke="#243042"
             />
+            {/* DCI-003: the most lanes this SM had busy at once in the trail
+                window, fading with how long ago it last worked */}
+            {heat &&
+              (heat.smPeak[idx] ?? 0) > active &&
+              (heat.smHeat[idx] ?? 0) > 0 &&
+              heat.smLastState[idx] && (
+                <rect
+                  className="lane-glow sm-glow"
+                  x={x + 10}
+                  y={y + 28}
+                  width={Math.max(2, (barW * heat.smPeak[idx]) / coresPerSMCount)}
+                  height={14}
+                  rx={3}
+                  fill={CORE_FILL[heat.smLastState[idx]!]}
+                  opacity={heat.smHeat[idx]}
+                  pointerEvents="none"
+                />
+              )}
             {frac > 0 && (
               <rect
                 x={x + 10}
@@ -246,6 +300,14 @@ export function DieView({
                 stroke="#11161f"
               />,
             );
+            const glow = glowFor(
+              flat,
+              cx0 + j * (CS + CGAP),
+              cy0 + i * (CS + CGAP),
+              CS,
+              4,
+            );
+            if (glow) coreRects.push(glow);
           }
         }
         sms.push(
@@ -319,6 +381,14 @@ export function DieView({
             stroke="#11161f"
           />,
         );
+        const glow = glowFor(
+          flat,
+          gx + j * (DETAIL_CS + DETAIL_CGAP),
+          dy + 24 + i * (DETAIL_CS + DETAIL_CGAP),
+          DETAIL_CS,
+          2,
+        );
+        if (glow) cores.push(glow);
       }
     }
     detail = (

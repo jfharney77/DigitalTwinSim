@@ -74,6 +74,11 @@ export function LoopControls({
         {done ? "✓ " : ""}
         {phaseLabel}
       </div>
+      {!failure && current && (
+        <div className="mini basis-note" style={{ marginTop: 8 }}>
+          <strong>{current.name}.</strong> {current.basis}
+        </div>
+      )}
       {failure && current && (
         <div className="mini scenario-note" style={{ marginTop: 8 }}>
           <strong>{current.name}.</strong> {current.summary} Watch:{" "}

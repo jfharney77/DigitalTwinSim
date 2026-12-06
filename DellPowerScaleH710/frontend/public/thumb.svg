@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerScaleH710 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="41.6" y="30.9" width="236.8" height="14.8" rx="2" fill="#e3c24c"/>
+<rect x="41.6" y="85.2" width="74" height="27.1" rx="2" fill="#e3c24c"/>
+<rect x="123" y="85.2" width="74" height="27.1" rx="2" fill="#e3c24c"/>
+<rect x="204.4" y="85.2" width="74" height="27.1" rx="2" fill="#e3c24c"/>
+<rect x="41.6" y="155.5" width="148" height="13.6" rx="2" fill="#87e8a2"/>
+<rect x="41.6" y="129.6" width="74" height="21" rx="2" fill="#a9b1b6"/>
+<rect x="123" y="129.6" width="74" height="21" rx="2" fill="#a9b1b6"/>
+<rect x="204.4" y="129.6" width="74" height="21" rx="2" fill="#a9b1b6"/>
+<rect x="197" y="155.5" width="81.4" height="13.6" rx="2" fill="#d95cbd"/>
+<rect x="41.6" y="66.7" width="74" height="14.8" rx="2" fill="#70bbfb"/>
+<rect x="123" y="66.7" width="74" height="14.8" rx="2" fill="#70bbfb"/>
+<rect x="204.4" y="66.7" width="74" height="14.8" rx="2" fill="#70bbfb"/>
+<rect x="41.6" y="50.7" width="74" height="12.3" rx="2" fill="#e3c24c"/>
+<rect x="123" y="50.7" width="74" height="12.3" rx="2" fill="#e3c24c"/>
+<rect x="204.4" y="50.7" width="74" height="12.3" rx="2" fill="#e3c24c"/>
+<rect x="123" y="116" width="74" height="9.9" rx="2" fill="#a76ff6"/>
+<rect x="204.4" y="116" width="74" height="9.9" rx="2" fill="#a76ff6"/>
+</g>
+</svg>

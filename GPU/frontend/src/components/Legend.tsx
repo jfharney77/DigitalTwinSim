@@ -1,4 +1,11 @@
-export function Legend() {
+export function Legend({
+  trail,
+  onTrail,
+}: {
+  // DCI-003: lane afterglow. Omit both and the legend is what it always was.
+  trail?: boolean;
+  onTrail?: (on: boolean) => void;
+} = {}) {
   // Every color the die can paint, incl. the stall state the legend used to
   // omit (spec_21 #5); titles explain on hover.
   const entries: [string, string, string][] = [
@@ -44,6 +51,24 @@ export function Legend() {
           </div>
         ))}
       </div>
+      {onTrail && (
+        <div className="trail-row">
+          <button
+            type="button"
+            className="trail-toggle"
+            aria-pressed={!!trail}
+            aria-describedby="trail-status"
+            onClick={() => onTrail(!trail)}
+          >
+            Trail
+          </button>
+          <span id="trail-status" className="trail-status">
+            {trail
+              ? "On. A lane keeps a fading glow for a few steps after it finishes."
+              : "Off. The die shows the current step only."}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

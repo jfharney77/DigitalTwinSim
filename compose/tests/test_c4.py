@@ -12,7 +12,11 @@ def test_gray_failure_is_green_in_the_fabric_and_red_in_the_tokens():
     assert_seams(trace)
     ratio_seam, green_seam = trace.seams[0], trace.seams[1]
     assert abs(ratio_seam.lhs - ratio_seam.rhs) <= 0.005 * ratio_seam.rhs
-    assert ratio_seam.rhs < 0.9, "the gray link must actually cost something"
+    # Re-pinned December 2026 (PhysicsFabric DCI-033): at the default -1.11 dB
+    # margin the gray link loses 0.1% of its frames, FCT goes 0.73 -> 0.84 ms
+    # and the step stretches 1.04x. It used to be a flat 35% penalty (0.710).
+    assert ratio_seam.rhs < 0.99, "the gray link must actually cost something"
+    assert abs(ratio_seam.rhs - 0.963696) < 1e-6
     assert green_seam.lhs == green_seam.rhs > 0, "every gray tick read all-green"
     fabric = trace.stages[0].trace
     gray = [row for row in fabric if row["goodputPenaltyPct"] > 0]

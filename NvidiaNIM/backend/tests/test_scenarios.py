@@ -42,17 +42,62 @@ PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 CLIENT = TestClient(api)
 
 # sha256 of the happy-path trace as served, per reading level, taken before
-# the scenario was added (2026-12-04).
+# the scenario was added (2026-12-04). These are the digests of the trace
+# WITHOUT the fields DCI-039 added; they have not been touched.
 HAPPY_SHA256 = {
     1: "af6ea894b5edf35e2e34b1b7ae91942fc2d4c216ecd0e2efb4e0b65eb3c0cec1",
     3: "5f3b6a9fe4780a1b15d965f14177a6c03f53c237fa523b1f5021d05e75f95f22",
     5: "e8e07beeb54c924b83922d64bfe3a047e01ca018d463479fd51eeb75e6cb4b7f",
 }
 
+# The same trace as served today, re-pinned on purpose on 2026-12-05 when
+# DCI-039 added three optional keys (below). Nothing else moved: the test
+# strips those keys and gets the digests above.
+HAPPY_SHA256_WITH_CONTEXT_FIELDS = {
+    1: "c3dcb51fd0a457595ec18c311e967217479c8c0ad720db7f71685673c41fb923",
+    3: "3b31df01184c0503915e233cf889ecb8b06be732d67696b9f681cf1364d6be4a",
+    5: "ef7140b00cd38b3e6534fe2835605c629cd40d8852d754f44e1a60c92b236487",
+}
+
+# The failure trace, before DCI-039 (taken 2026-12-05 from the unedited
+# engine) and as served with the new keys.
+NO_FIT_SHA256 = {
+    1: "a73ce1bcb86747237750b0ac44846a341c842489fbffa4bb8e420de9b9223e55",
+    3: "795726dad3079f6755e03c3380d2baaa93ccb010be0713c25b3e2849a82bac77",
+    5: "f0718706fc1d3657627d0631962fe0a3a7879cd496b0690171dbdb4becad886b",
+}
+NO_FIT_SHA256_WITH_CONTEXT_FIELDS = {
+    1: "2ff960c0fc2f8e068031f8938e09df61028565bc60785ba4bb843dce46669abe",
+    3: "e2bfa1f75f7d76f3193fa56d0a67ee342f3b86109300927aeeb9698c6f92ce93",
+    5: "5f2e0c20defd7ca238f156d4c9ca6bef23462f5bce5cfcf921f8c09e266e001a",
+}
+
+# Everything DCI-039 added to a trace: one key on a step, two on a profile
+# verdict inside it.
+STEP_KEYS_ADDED = {"contextNote"}
+VERDICT_KEYS_ADDED = {"maxContextTokens", "concurrentAtFullContext"}
+
 
 def _digest(trace: list[dict]) -> str:
     blob = json.dumps(trace, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def _without_context_fields(trace: list[dict]) -> list[dict]:
+    """The trace as it was served before DCI-039. Every stripped key must
+    be present on every step and verdict, so a renamed key fails here."""
+    out = []
+    for step in trace:
+        assert STEP_KEYS_ADDED <= set(step), step["step"]
+        kept = {k: v for k, v in step.items() if k not in STEP_KEYS_ADDED}
+        for verdict in step["profiles"]:
+            assert VERDICT_KEYS_ADDED <= set(verdict), step["step"]
+        kept["profiles"] = [
+            {k: v for k, v in verdict.items() if k not in VERDICT_KEYS_ADDED}
+            for verdict in step["profiles"]
+        ]
+        out.append(kept)
+    return out
 
 
 def _at(phase: str):
@@ -63,12 +108,38 @@ def _at(phase: str):
 
 
 def test_the_happy_path_is_byte_identical():
+    """Every value served before DCI-039 is served unchanged: with the
+    three added keys removed the trace hashes to the digests taken on
+    2026-12-04, and with them it hashes to the re-pinned ones."""
     for level, want in HAPPY_SHA256.items():
         body = CLIENT.get(f"/api/startup?level={level}").json()
-        assert _digest(body["trace"]) == want, f"level {level}"
+        assert _digest(_without_context_fields(body["trace"])) == want, f"level {level}"
+        assert _digest(body["trace"]) == HAPPY_SHA256_WITH_CONTEXT_FIELDS[level], f"level {level}"
         assert "scenario" not in body and "ledger" in body
     named = CLIENT.get(f"/api/startup?scenario={DEFAULT.id}").json()
-    assert _digest(named["trace"]) == HAPPY_SHA256[3]
+    assert _digest(_without_context_fields(named["trace"])) == HAPPY_SHA256[3]
+
+
+def test_the_added_keys_are_the_only_difference():
+    """Stripping is not a loophole: the added keys hold only what the
+    context arithmetic computes, and no pre-existing key is among them."""
+    body = CLIENT.get("/api/startup").json()
+    for step in body["trace"]:
+        assert isinstance(step["contextNote"], str)
+        assert (step["contextNote"] != "") == (step["phase"] == "ready")
+        for verdict in step["profiles"]:
+            assert isinstance(verdict["maxContextTokens"], int)
+            assert isinstance(verdict["concurrentAtFullContext"], int)
+    old_step_keys = set(_without_context_fields(body["trace"])[3])
+    assert not old_step_keys & STEP_KEYS_ADDED
+    assert {"description", "label", "profiles", "selectedProfile"} <= old_step_keys
+
+
+def test_the_failure_trace_moved_only_by_the_added_keys():
+    for level, want in NO_FIT_SHA256.items():
+        body = CLIENT.get(f"/api/startup?scenario={SCENARIO_ID}&level={level}").json()
+        assert _digest(_without_context_fields(body["trace"])) == want, f"level {level}"
+        assert _digest(body["trace"]) == NO_FIT_SHA256_WITH_CONTEXT_FIELDS[level], f"level {level}"
 
 
 # --- shared invariants -------------------------------------------------------

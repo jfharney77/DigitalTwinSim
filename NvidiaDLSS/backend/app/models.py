@@ -50,16 +50,16 @@ PixelPhase = Literal[
     "render",    # a quarter of the pixels, plus depth and motion vectors
     "upscale",   # Super Resolution fills each rendered frame out to 4K
     "generate",  # Multi Frame Generation: three more frames per rendered one
-    "pace",      # flip metering spaces 240 frames evenly
-    "display",   # the panel shows them; the ledger closes
+    "pace",      # flip metering spaces the frames evenly
+    "display",   # the panel shows them; the ledger closes on what is shown
     "latency",   # the cost: input is read at the rendered rate
     "cost",      # the cost: GPU time and video memory for the models
     "shift",     # Dynamic Multi Frame Generation moves to 6X in a heavier scene
     # The input-starved failure scenario only (``app/scenarios.py``):
-    "steady",    # 60 rendered frames, 4X: where the happy path's display step stands
-    "heavier",   # the scene gets heavier; 5X holds the panel at 240
-    "ceiling",   # heavier again; 6X, the highest multiplier, still holds 240
-    "starved",   # heavier again; no multiplier is left and the panel goes short
+    "steady",    # Dynamic mode on the happy path's scene: 5X fills the panel from 48
+    "heavier",   # the scene gets heavier; 6X holds the panel at 240
+    "ceiling",   # heavier again; 6X is the highest multiplier and the panel is 12 short
+    "starved",   # heavier again; the panel is 66 frames short
 ]
 
 
@@ -189,13 +189,14 @@ class PixelState(CamelModel):
     # What the input interval would be if every displayed frame were rendered.
     cf_input_interval_ms: float = camel("cfInputIntervalMs", ge=0)
 
-    # GPU time for the second, in microseconds (illustrative):
+    # GPU time for the second, in microseconds. The render time is
+    # illustrative; the two model times are NVIDIA's RTX 5090 figures at 4K:
     #   render_us + upscale_us + generate_us + unspent_us == 1,000,000
     render_us: int = camel("renderUs", ge=0)
     upscale_us: int = camel("upscaleUs", ge=0)
     generate_us: int = camel("generateUs", ge=0)
     unspent_us: int = camel("unspentUs", ge=0)
-    # Video memory held by the models that are running (illustrative).
+    # Video memory held by the models that are running (NVIDIA's 4K figures).
     model_vram_mb: int = camel("modelVramMb", ge=0)
 
     # The counterfactual, computed from the same renderer: the frame rate if

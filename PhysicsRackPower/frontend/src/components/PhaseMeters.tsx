@@ -1,4 +1,5 @@
 import type { Explain, Phase, SimState } from "../types";
+import { PhasorRose } from "./PhasorRose";
 import { PHASE_COLOR } from "./RackView";
 
 // The three phase-balance bar meters with the 80% continuous-load line
@@ -51,14 +52,18 @@ export function PhaseMeters({
   state,
   explains,
   explainOn,
+  breakerAmps,
 }: {
   state: SimState | null;
   explains: Explain[];
   explainOn: boolean;
+  breakerAmps?: number; // from the scenario: the rose's outer ring
 }) {
   const s = state;
   const tripped = new Set(s?.trippedPhases ?? []);
   const ex = (id: string) => explains.find((e) => e.id === id);
+  // An older response carries no neutralAmps: bars as before, no rose.
+  const neutral = s?.neutralAmps;
 
   const Info = ({ id, live }: { id: string; live: string }) => {
     const e = ex(id);
@@ -76,6 +81,8 @@ export function PhaseMeters({
   return (
     <div className="an-panel">
       <h2>Phase balance</h2>
+      <div className="phase-balance-row">
+      <div className="phase-bars">
       <Meter
         phase="A" watts={s?.phaseAW ?? 0} amps={s?.phaseAAmps ?? 0}
         pct={s?.phaseAPct ?? 0} tripped={tripped.has("A")}
@@ -88,10 +95,26 @@ export function PhaseMeters({
         phase="C" watts={s?.phaseCW ?? 0} amps={s?.phaseCAmps ?? 0}
         pct={s?.phaseCPct ?? 0} tripped={tripped.has("C")}
       />
+      </div>
+      {s && neutral !== undefined && (
+        <PhasorRose
+          amps={{ A: s.phaseAAmps, B: s.phaseBAmps, C: s.phaseCAmps }}
+          neutralAmps={neutral}
+          tripped={tripped}
+          breakerAmps={breakerAmps}
+        />
+      )}
+      </div>
       <div className="stat">
         <span>imbalance</span>
         <span>{s ? `${s.imbalancePct.toFixed(0)}%` : "—"}</span>
       </div>
+      {s && neutral !== undefined && (
+        <div className="stat neutral-stat">
+          <span>neutral</span>
+          <span>{neutral.toFixed(1)} A</span>
+        </div>
+      )}
       <Info
         id="imbalance"
         live={
@@ -102,6 +125,18 @@ export function PhaseMeters({
             : ""
         }
       />
+      {neutral !== undefined && (
+        <Info
+          id="neutral-current"
+          live={
+            s
+              ? `phases ${[s.phaseAAmps, s.phaseBAmps, s.phaseCAmps]
+                  .map((i) => i.toFixed(1))
+                  .join(" / ")} A, 120° apart → ${neutral.toFixed(1)} A in the neutral`
+              : ""
+          }
+        />
+      )}
       <Info
         id="phase-current"
         live={
@@ -118,6 +153,14 @@ export function PhaseMeters({
             : ""
         }
       />
+      {s && neutral !== undefined && (
+        <div className="mini">
+          The arrows are the three phase currents, 120° apart, laid tip to
+          tail. The red arrow that closes the gap is the current in the
+          shared neutral wire. The dashed triangle is the same total shared
+          equally. No breaker watches the neutral in this model.
+        </div>
+      )}
       <div className="mini">
         The notch on every bar is the 80% continuous-load line. Yellow past
         the notch, red past the rating — and past the rating the breaker's

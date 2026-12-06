@@ -34,6 +34,7 @@ from twinkit.proptest import (
     assert_tick_clock,
     describe,
     invalid_payloads,
+    known_failures,
     property_settings,
     regression_params,
     scenarios,
@@ -285,7 +286,11 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
 )
 # Generate only: the shrunk example is saved as a fixture, and shrinking an
 # 800-hour run again on every execution costs minutes.
+# The saved fixture runs first as an explicit example, so the strict xfail
+# fails on it every time instead of only when the search happens to find the
+# defect again (it did not in the root run, and the mark then failed).
 @settings(property_settings(), phases=(Phase.explicit, Phase.generate))
+@known_failures(__file__, "score-every-tick", Scenario)
 @given(RESTORES)
 def test_score_tracks_corruption_on_the_recovery_tick(scenario):
     describe(scenario)
@@ -307,6 +312,7 @@ def test_score_tracks_corruption_on_the_recovery_tick(scenario):
 # Generate only: the shrunk example is already saved as a fixture, and
 # shrinking it again on every run costs most of a minute.
 @settings(property_settings(), phases=(Phase.explicit, Phase.generate))
+@known_failures(__file__, "reach-within-estate", Scenario)
 @given(FORT_ZERO)
 def test_reach_never_exceeds_the_asset_count(scenario):
     describe(scenario)

@@ -181,7 +181,7 @@ def test_loop_endpoint_serves_the_hero_counters():
     assert last["deadlinesMissed"] == 0 and last["networkHopsInLoop"] == 0
     assert last["cfDeadlinesMissed"] == 1 and last["cfNetworkHops"] == 2
     assert body["arithmetic"]["periodUs"] == 50_000
-    assert body["arithmetic"]["breakEvenRoundTripUs"] == 26_000
+    assert body["arithmetic"]["breakEvenRoundTripUs"] == 14_300
     assert len(body["arithmetic"]["powerModes"]) == 5
     assert body["introTitle"] and body["intro"]
 
@@ -270,9 +270,9 @@ def test_the_endpoint_serves_the_question_at_every_level():
 def test_the_correct_choice_is_the_ledger_total_the_trace_reaches():
     q = _asking().question
     right = next(c for c in q.choices if c.correct)
-    assert "48,000" in right.text
+    assert "46,900" in right.text
     state = simulate()[STEPS[SIGNATURE_STEP_ID].trace_cursor]
-    assert "48,000 µs against a 50,000 µs period" in state.description
-    assert "The offloaded ledger stands at 54,000 µs" in state.description
-    assert 48_000 < PERIOD_US == 50_000
-    assert "48,000" in q.explanation and "54,000" in q.explanation
+    assert "46,900 µs against a 50,000 µs period" in state.description
+    assert "The offloaded ledger stands at 65,700 µs" in state.description
+    assert 46_900 < PERIOD_US == 50_000
+    assert "46,900" in q.explanation and "65,700" in q.explanation

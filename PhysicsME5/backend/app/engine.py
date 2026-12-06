@@ -33,8 +33,11 @@ tolerance left), not a probability.
 from __future__ import annotations
 
 from .constants import RISK_FACTOR, value as C
+from .durability import group_durability, loss_probability
 from .models import (
     ArrayConfig,
+    Durability,
+    DurabilityOption,
     FAILURE_TOLERANCE,
     LogEntry,
     Scenario,
@@ -87,6 +90,119 @@ def capacity_ledger(cfg: ArrayConfig) -> tuple[float, float, float, float]:
     return raw, usable, overhead, spare
 
 
+def durability_of(cfg: ArrayConfig) -> Durability | None:
+    """The durability read-out for a build: MTTDL and the odds of data loss.
+
+    The inputs are the constants table's failure rate and unreadable-sector
+    ceiling for the drive type, and the repair time this engine already
+    uses: one drive's capacity at the unloaded rebuild rate, plus the wait
+    for a replacement when the build has no hot spare. The arithmetic is
+    ``durability.py``; the derivation and its limits are ``MODEL.md``.
+    """
+    ssd = cfg.drive_type == "ssd"
+    afr_pct = C("ssd_afr_pct") if ssd else C("hdd_afr_pct")
+    bits = C("ssd_ure_bits") if ssd else C("hdd_ure_bits")
+    rebuild_h = cfg.drive_tb * 1000.0 / (rebuild_mbps(cfg.drive_type) * 3.6)
+    waits = cfg.spares == 0
+    repair_h = rebuild_h + (C("replacement_delay_h") if waits else 0.0)
+    members = cfg.drive_count - cfg.spares
+    stress = C("correlated_failure_factor")
+
+    def solve(level: str) -> dict[str, float | str] | None:
+        return group_durability(
+            raid_level=level, members=members, drive_tb=float(cfg.drive_tb),
+            afr=afr_pct / 100.0, bits_per_error=bits, repair_hours=repair_h,
+            stress=stress,
+        )
+
+    own = solve(cfg.raid_level)
+    if own is None:
+        return None
+    mttdl = float(own["mttdl_years"])
+    clean = float(own["mttdl_years_no_ure"])
+    n_read = int(own["drives_read"])
+    if own["dominant"] == "ure":
+        words = (
+            f"a rebuild with no redundancy left reads {n_read} "
+            f"drive{'s' if n_read != 1 else ''} end to end and meets a "
+            "sector it cannot read"
+        )
+    else:
+        words = "one more drive fails before the rebuild finishes"
+    options: list[DurabilityOption] = []
+    for level in ("5", "6", "10"):
+        other = own if level == cfg.raid_level else solve(level)
+        if other is None:
+            continue
+        _, usable, _, _ = capacity_ledger(cfg.model_copy(update={"raid_level": level}))
+        options.append(DurabilityOption(
+            raid_level=level,
+            usable_tb=usable,
+            mttdl_years=float(other["mttdl_years"]),
+            mttdl_years_no_ure=float(other["mttdl_years_no_ure"]),
+            p_loss_5y=loss_probability(5.0, float(other["mttdl_years"])),
+        ))
+    return Durability(
+        raid_level=cfg.raid_level,
+        members=members,
+        afr_pct=afr_pct,
+        bits_per_error=bits,
+        repair_hours=repair_h,
+        waits_for_drive=waits,
+        drives_read=n_read,
+        p_ure_per_rebuild=float(own["p_ure_per_rebuild"]),
+        mttdl_years=mttdl,
+        mttdl_years_no_ure=clean,
+        mttdl_years_correlated=float(own["mttdl_years_correlated"]),
+        correlated_factor=stress,
+        p_loss_1y=loss_probability(1.0, mttdl),
+        p_loss_5y=loss_probability(5.0, mttdl),
+        p_loss_1y_no_ure=loss_probability(1.0, clean),
+        p_loss_5y_no_ure=loss_probability(5.0, clean),
+        ure_share=float(own["ure_share"]),
+        dominant=str(own["dominant"]),
+        dominant_text=words,
+        alternatives=options,
+    )
+
+
+def mirror_partner(position: int) -> int:
+    """The group position that mirrors ``position`` in RAID 1 and RAID 10.
+
+    Members are paired in position order: 0 with 1, 2 with 3, and so on. A
+    group is built with position i in slot i, so at build time that is slot
+    order; a spare that rebuilds a lost member takes over its position and so
+    inherits its partner. This pairing is a modelling convention. Dell does
+    not publish the ME5's RAID 10 layout at this level, and nothing here
+    should be read as that layout.
+    """
+    return position ^ 1
+
+
+def rebuild_read_set(
+    raid_level: str, members: list[int], missing: list[int], position: int,
+) -> list[int]:
+    """Slots a rebuild of ``position`` reads, in slot order.
+
+    ``members[p]`` is the slot holding group position ``p``; ``missing`` lists
+    the positions whose data is on no drive (the one being rebuilt included).
+
+    * RAID 5 and 6 recompute the lost member from parity, which takes one
+      block from every surviving member of the stripe: the whole group reads.
+    * RAID 1 and 10 copy the lost member from its mirror: one drive reads.
+
+    An empty answer would mean nothing is left to rebuild from, which is the
+    data-loss state; the engine takes the array offline before it gets there.
+    """
+    gone = set(missing) | {position}
+    if raid_level in ("5", "6"):
+        return sorted(members[p] for p in range(len(members)) if p not in gone)
+    partner = mirror_partner(position)
+    if partner >= len(members) or partner in gone:
+        return []
+    return [members[partner]]
+
+
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
     cfg = scenario.config
     wl: Workload = scenario.workload.model_copy()
@@ -119,6 +235,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     rebuild_done_gb = 0.0
     rebuild_queue: list[int] = []
     rebuild_hours_total = 0.0
+    # Who holds what. ``members[p]`` is the slot holding group position p;
+    # ``missing`` is the positions with no drive behind them, oldest first;
+    # ``replaces[slot]`` is the position a rebuild target (running or
+    # queued) will take over; ``lost_slot[p]`` is where the lost member sat.
+    members: list[int] = list(range(group_n))
+    missing: list[int] = []
+    replaces: dict[int, int] = {}
+    lost_slot: dict[int, int] = {}
+
+    def uncovered() -> list[int]:
+        """Missing positions that no rebuild, running or queued, will fill."""
+        claimed = set(replaces.values())
+        return [p for p in missing if p not in claimed]
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -164,13 +293,20 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     slot_state[i] = "failed"
                     if was_rebuilding and rebuild_slot == i:
                         rebuild_slot = None
+                        replaces.pop(i, None)
                         log.append(LogEntry(
                             t=t, severity="warning",
                             message=f"Rebuild target in slot {i + 1} failed — "
                                     "rebuild abandoned",
                         ))
+                        # A rebuild that was waiting its turn starts now.
+                        start_next_rebuild(t)
                     else:
                         failures_outstanding += 1
+                        if i in members:
+                            position = members.index(i)
+                            missing.append(position)
+                            lost_slot[position] = i
                         if failures_outstanding > tolerance:
                             online = False
                             data_lost = True
@@ -201,8 +337,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                 (j for j, s in enumerate(slot_state) if s == "spare"),
                                 None,
                             )
-                            if spare_idx is not None:
+                            open_positions = uncovered()
+                            if spare_idx is not None and open_positions:
                                 slot_state[spare_idx] = "queued"
+                                replaces[spare_idx] = open_positions[0]
                                 rebuild_queue.append(spare_idx)
                                 start_next_rebuild(t)
                             else:
@@ -215,14 +353,32 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             elif ev.action == "replace-drive" and ev.index is not None:
                 i = ev.index
                 if 0 <= i < SLOT_COUNT and slot_state[i] == "failed" \
-                        and failures_outstanding > 0 and not data_lost:
-                    slot_state[i] = "queued"
-                    rebuild_queue.append(i)
-                    start_next_rebuild(t)
-                    log.append(LogEntry(
-                        t=t, severity="info",
-                        message=f"Fresh drive inserted in slot {i + 1}",
-                    ))
+                        and not data_lost:
+                    open_positions = uncovered()
+                    if open_positions:
+                        # Rebuild in place when this slot's own member is the
+                        # one still waiting; otherwise the oldest that is.
+                        here = [p for p in open_positions if lost_slot.get(p) == i]
+                        slot_state[i] = "queued"
+                        replaces[i] = (here or open_positions)[0]
+                        rebuild_queue.append(i)
+                        start_next_rebuild(t)
+                        log.append(LogEntry(
+                            t=t, severity="info",
+                            message=f"Fresh drive inserted in slot {i + 1}",
+                        ))
+                    else:
+                        # Every missing member already has a rebuild running
+                        # or queued (or none is missing), so there is nothing
+                        # for this drive to rebuild. Queueing it anyway would
+                        # restore one failure twice. It stands by instead.
+                        slot_state[i] = "spare"
+                        log.append(LogEntry(
+                            t=t, severity="info",
+                            message=f"Fresh drive inserted in slot {i + 1}: no "
+                                    "member is waiting for a drive, so it "
+                                    "stands by as a hot spare",
+                        ))
             elif ev.action == "fail-controller":
                 if ctrl_alive > 0:
                     ctrl_alive -= 1
@@ -304,6 +460,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 if rebuild_done_gb >= rebuild_total_gb and rebuild_slot is not None:
                     slot_state[rebuild_slot] = "ok"
                     failures_outstanding -= 1
+                    filled = replaces.pop(rebuild_slot)
+                    members[filled] = rebuild_slot
+                    missing.remove(filled)
                     log.append(LogEntry(
                         t=t, severity="info",
                         message=f"Rebuild complete — slot {rebuild_slot + 1} "
@@ -392,6 +551,20 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         region_states["psu-a"] = "ok"
         region_states["psu-b"] = "ok"
 
+        # Where the running rebuild's data comes from and goes to.
+        rebuild_target: str | None = None
+        rebuild_replaces: str | None = None
+        rebuild_reads: list[str] = []
+        if online and rebuilding and rebuild_slot is not None:
+            position = replaces[rebuild_slot]
+            rebuild_target = f"drive-{rebuild_slot}"
+            rebuild_replaces = f"drive-{lost_slot[position]}"
+            rebuild_reads = [
+                f"drive-{slot}" for slot in rebuild_read_set(
+                    cfg.raid_level, members, missing, position,
+                )
+            ]
+
         trace.append(SimState(
             t=t,
             online=online,
@@ -420,6 +593,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             overhead_tb=overhead_tb,
             spare_tb=spare_tb,
             region_states=region_states,
+            rebuild_target=rebuild_target,
+            rebuild_replaces=rebuild_replaces,
+            rebuild_reads=rebuild_reads,
         ))
 
     last = trace[-1]
@@ -431,5 +607,6 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         data_lost=data_lost,
         offline_reason=offline_reason,
         usable_tb=usable_tb,
+        durability=durability_of(cfg),
     )
     return trace, log, summary

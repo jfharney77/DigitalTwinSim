@@ -4,7 +4,7 @@ Left to right: the facility water plant, its supply/return pipes, the
 heat exchanger inside the 4U CDU (pumps below, the Integrated Rack
 Controller above), then the vertical supply/return manifolds bracketing
 six tray banks. Regions are thermal zones keyed to the engine's
-``region_temps`` dict; the frontend paints them on a fixed 10–80 °C
+``region_temps`` dict; the frontend paints them on a fixed 10–90 °C
 scale. Stylized — a mental model of a coolant loop, not a P&ID.
 """
 
@@ -67,8 +67,13 @@ ANATOMY = LoopMap(
             "everything you'll watch: the rack's liquid can never be "
             "colder than the building's water plus a little, and it "
             "must never be so cold that water condenses on the pipes. "
-            "When the building's water runs warm, the whole chain "
-            "shifts up — and something has to give. The controller at "
+            "A valve on the building's water does the steering: it "
+            "lets through just enough to keep the rack's liquid at "
+            "the temperature it was asked for. Warm building water "
+            "alone is handled by opening that valve. Trouble starts "
+            "when the valve is fully open and it is still not enough, "
+            "because too little water arrives or the plates are "
+            "dirty. Then something has to give. The controller at "
             "the top (the Integrated Rack Controller, IRC for short) "
             "decides what: slow every computer down a little, "
             "together, or let each one panic on its own."
@@ -79,29 +84,34 @@ ANATOMY = LoopMap(
             "never mixes with the treated coolant the pumps push out to "
             "the tray banks (right). The physics is a chain of three "
             "temperatures: coolant supply = facility supply + the "
-            "heat exchanger's approach (heat Q ÷ UA, the exchanger's "
-            "heat-transfer capacity; worse at low flow); loop rise = "
-            "Q ÷ (ṁ·cp), mass flow times the coolant's specific heat; "
-            "silicon = coolant supply + half the rise "
-            "+ the cold plate's resistance. Both loops carry the same "
-            "heat on every tick — that identity is asserted in the "
-            "tests. Above it all sits the Integrated Rack Controller: "
-            "in coordinated mode it sheds load gracefully (uniform "
-            "power caps, silicon held at target); uncoordinated, each "
-            "tray bank self-protects and a warm-water day becomes a "
+            "heat exchanger's approach (a counterflow exchanger, "
+            "about 3 K at rated load with its facility valve wide "
+            "open); loop rise = Q ÷ (ṁ·cp), mass flow times the "
+            "coolant's specific heat; silicon = coolant supply + half "
+            "the rise + the cold plate's resistance. The facility "
+            "valve throttles to hold the supply at its setpoint, so "
+            "on cool water the approach you read is a choice and the "
+            "valve's position is the spare capacity. The rack loop "
+            "carries the IT heat on every tick and the facility loop "
+            "carries it away less whatever the coolant inventory is "
+            "storing; that ledger is asserted in the tests. Above it "
+            "all sits the Integrated Rack Controller: in coordinated "
+            "mode it sheds load gracefully (uniform power caps, "
+            "silicon held at target); uncoordinated, each tray bank "
+            "self-protects and a starved facility branch becomes a "
             "staggered cascade of trips. The dew-point floor is the "
-            "constraint people forget: the mixing valve will not let "
-            "supply coolant below dew point + margin, because "
-            "condensation on a cold plate is a worse day than warm "
-            "silicon."
+            "constraint people forget: the CDU will not let supply "
+            "coolant below dew point + margin, because condensation "
+            "on a cold plate is a worse day than warm silicon."
         ),
         expert=(
-            "Primary ↔ plate HX ↔ secondary; approach = Q/(UA·ff), "
-            "ff = (flow/nom)^0.6; ΔT = Q/(ṁcp); chip = supply + ΔT/2 "
-            "+ R_th·q. Pumps: Q(k) ∝ k^0.65, P ∝ s³. Supply floored at "
-            "max(setpoint, dew+2). IRC: coordinated = uniform caps to "
-            "target; uncoordinated = staggered firmware trips. Both "
-            "loops carry equal Q per tick, asserted."
+            "Primary ↔ counterflow plate HX ↔ secondary; ε-NTU, "
+            "a = Q(1/(ε·C_min) − 1/C_s), 3 K at rating; ΔT = Q/(ṁcp); "
+            "chip = supply + ΔT/2 + R_th(flow)·q. Primary valve holds "
+            "supply at max(setpoint, dew+2). Pumps: Q(k) ∝ k^0.65, "
+            "P ∝ s³. IRC: coordinated = uniform caps to target; "
+            "uncoordinated = staggered firmware trips. Q_IT = "
+            "ṁ₂cp₂ΔT₂ = Q_hx + M·dT/dt per tick, asserted."
         ),
     ),
     regions=[
@@ -123,8 +133,10 @@ ANATOMY = LoopMap(
             x=12, y=18, w=15, h=5,
             description=(
                 "Facility water in. The CDU's primary-side valve "
-                "modulates this flow to hold a ~6 K design rise — more "
-                "heat, more water."
+                "throttles this flow to hold the coolant supply at "
+                "its setpoint: more heat, warmer water or dirtier "
+                "plates all open it further. Wide open, the branch "
+                "is sized to carry the rated 220 kW at a 6 K rise."
             ),
         ),
         LoopRegion(
@@ -134,7 +146,9 @@ ANATOMY = LoopMap(
                 "Facility water out, carrying every watt the rack made. "
                 "Return = supply + Q ÷ (ṁ·cp): the identity the IR7000 "
                 "twin enforces for a whole rack, here measured at the "
-                "building wall. Warm enough to be worth reusing."
+                "building wall. On cool water the valve is throttled "
+                "and this pipe runs tens of kelvin above the supply, "
+                "warm enough to be worth reusing."
             ),
         ),
         LoopRegion(
@@ -142,10 +156,16 @@ ANATOMY = LoopMap(
             x=28, y=14, w=14, h=26,
             description=(
                 "The plate heat exchanger at the CDU's core — two loops "
-                "pressed together across metal, never mixing. Its "
-                "conductance (UA) sets the approach temperature: the "
-                "unavoidable gap between facility supply and rack "
-                "supply, which grows with heat and shrinks with flow. "
+                "pressed together across metal, never mixing, flowing "
+                "in opposite directions. The map draws both streams: "
+                "facility water warming on its way down the left "
+                "channel, rack coolant cooling on its way up the "
+                "right. The gap at the top, the cold end, is the "
+                "approach (coolant out minus facility water in); the "
+                "gap at the bottom, the hot end, is coolant in minus "
+                "facility water out. "
+                "Heat crosses in proportion to the mean of those two "
+                "gaps times the conductance UA. "
                 "When Dell says the C7000 'cools more than 220 kW', this "
                 "is the part doing it."
             ),
@@ -172,8 +192,8 @@ ANATOMY = LoopMap(
             description=(
                 "Treated coolant (PG25) leaving the CDU for the rack. "
                 "Its temperature is the chain's middle link: facility "
-                "supply + approach, but never below the dew-point "
-                "floor — the mixing valve sees to that."
+                "supply + approach, held at the setpoint by the "
+                "facility valve and never below the dew-point floor."
             ),
         ),
         LoopRegion(

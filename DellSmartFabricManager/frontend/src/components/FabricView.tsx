@@ -282,7 +282,7 @@ export function FabricView({
             strokeWidth={0.25}
             strokeDasharray="0.8 0.8"
           />
-          <text x={mx0 + 1} y={my0 + 1.7} fill="#5a6b82" fontSize={1.35} letterSpacing={0.2}>
+          <text x={mx0 + 1} y={my0 + 1.7} fill="#8494aa" fontSize={1.35} letterSpacing={0.2}>
             SmartFabric Manager
           </text>
         </g>
@@ -367,14 +367,14 @@ export function FabricView({
 
       {anatomy.regions.map(renderRegion)}
 
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         DECLARES, CHECKS, PUSHES → over the management network only
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

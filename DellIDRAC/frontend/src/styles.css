@@ -634,3 +634,212 @@ select:hover {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--dell-ink, inherit);
 }
+
+/* --- Predictive-failure scenario: sensor charts ---------------------------- */
+.app.dell .pf-panel {
+  margin-top: 16px;
+}
+.app.dell .pf-panel h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 4px;
+  color: var(--dell-text);
+}
+.app.dell .pf-panel h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 14px 0 6px;
+  color: var(--dell-text);
+}
+.app.dell .pf-basis {
+  margin: 0 0 8px;
+}
+.app.dell .pf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.app.dell .pf-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app.dell .pf-key {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--dell-muted);
+}
+.app.dell .pf-key-dot {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--viz-1);
+}
+.app.dell .pf-key-trend {
+  border-top-color: var(--viz-2);
+}
+.app.dell .pf-key-limit {
+  border-top: 2px dashed var(--dell-error);
+}
+.app.dell .pf-key-warning {
+  border-top: 1px dashed var(--dell-muted);
+}
+.app.dell .pf-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.app.dell .pf-chart {
+  margin: 0;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--dell-border);
+  border-radius: 3px;
+  background: var(--dell-surface);
+}
+.app.dell .pf-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.app.dell .pf-chart-title {
+  font-weight: 500;
+}
+.app.dell .pf-chart-reading {
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .pf-chart-reading.pf-bad {
+  color: var(--dell-error);
+  font-weight: 500;
+}
+.app.dell .pf-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.app.dell .pf-chart-note {
+  margin: 4px 0 0;
+  min-height: 2.8em;
+}
+.pf-chart .pf-plot {
+  fill: none;
+  stroke: var(--dell-border);
+}
+.pf-chart .pf-grid {
+  stroke: var(--dell-border);
+  stroke-width: 0.5;
+  opacity: 0.6;
+}
+.pf-chart .pf-tick,
+.pf-chart .pf-limit-label,
+.pf-chart .pf-mark text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  fill: var(--dell-muted);
+}
+.pf-chart .pf-healthy,
+.pf-chart .pf-warning {
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 3;
+}
+.pf-chart .pf-limit {
+  stroke: var(--dell-error);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3;
+}
+.pf-chart .pf-limit-label {
+  fill: var(--dell-error);
+}
+.pf-chart .pf-dot {
+  fill: var(--viz-1);
+}
+.pf-chart .pf-dot-now {
+  stroke: var(--dell-text);
+  stroke-width: 1;
+}
+.pf-chart .pf-dead {
+  fill: none;
+  stroke: var(--dell-error);
+  stroke-width: 1.4;
+}
+.pf-chart .pf-trend {
+  fill: none;
+  stroke: var(--viz-2);
+  stroke-width: 1.8;
+}
+.pf-chart .pf-crossing line {
+  stroke: var(--viz-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.pf-chart .pf-crossing circle {
+  fill: var(--dell-surface);
+  stroke: var(--viz-2);
+  stroke-width: 1.6;
+}
+.pf-chart .pf-mark line {
+  stroke: var(--dell-text);
+  stroke-width: 0.9;
+}
+.pf-chart .pf-mark text {
+  fill: var(--dell-text);
+}
+.pf-chart .pf-mark-fail line {
+  stroke: var(--dell-error);
+}
+.pf-chart .pf-mark-fail text {
+  fill: var(--dell-error);
+}
+.pf-chart .pf-cursor {
+  stroke: var(--dell-blue);
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+.app.dell .pf-table {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.app.dell .pf-table summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+}
+.app.dell .pf-table-scroll {
+  max-height: 320px;
+  overflow: auto;
+  margin-top: 8px;
+}
+.app.dell .pf-table-scroll:focus-visible {
+  outline: 2px solid var(--dell-blue);
+}
+.app.dell .pf-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .pf-table th,
+.app.dell .pf-table td {
+  padding: 3px 8px;
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.app.dell .pf-table thead th {
+  white-space: normal;
+  vertical-align: bottom;
+  font-weight: 500;
+  color: var(--dell-muted);
+  position: sticky;
+  top: 0;
+  background: var(--dell-surface);
+}

@@ -38,6 +38,15 @@ present the fault as the case NVIDIA's claim does not cover. What the model
 computes is unchanged: if memory does have to leave a node that has no
 slots, the unit that leaves is the module.
 
+**Trace decision (DCI-020, 5 December 2026): relabel.** The fault and the
+swap are kept, number for number, as a named what-if and not a reported
+event. The trace page says so under its introduction and under the hero
+counter, the first tour beat and the first trace step say so, and `GET /api/watts` serves the wording
+(`premise`, `heroCaption`). The row, the source and the test that keeps it
+are in `trace_decision.json`, `VERIFICATION.md` and
+`backend/tests/test_trace_decision.py`. The verdict is the spec's suggestion
+and awaits the owner's confirmation.
+
 The idea is carried three ways:
 
 | Where | What |

@@ -10,7 +10,8 @@ Pure module: no FastAPI, no IO — rules are data in, findings out.
 from __future__ import annotations
 
 from .constants import APPLIANCES, value as C
-from .engine import local_compression
+from .engine import local_compression, resolve_capacity
+from .index_model import bloom_fpr
 from .models import Scenario, Validation
 
 
@@ -30,16 +31,20 @@ def validate(scenario: Scenario) -> list[Validation]:
     appliance = APPLIANCES[scenario.appliance]
     out: list[Validation] = []
     cf = local_compression(ds.entropy_pct)
+    # What the store is full at: the licence where capacity is licensed.
+    usable_tb, ceiling, tier = resolve_capacity(scenario)
+    licensed = bool(appliance.tiers)
+    unit = "TBu licensed" if licensed else "TB usable"
 
     # Rule 1 — one backup must physically fit (hard error).
     first_backup = (ds.full_tb / cf) * (1.0 + C("metadata_overhead_fraction"))
-    if first_backup > appliance.usable_tb:
+    if first_backup > usable_tb:
         out.append(Validation(
             rule_id="first-fit", level="error",
             message=(
                 f"A single full backup stores ≈{first_backup:.0f} TB, which "
-                f"does not fit the {appliance.name}'s {appliance.usable_tb:g} "
-                "TB usable. No retention policy can save this — pick a "
+                f"does not fit the {appliance.name}'s {usable_tb:g} "
+                f"{unit}. No retention policy can save this — pick a "
                 "bigger appliance or a smaller dataset."
             ),
             source="capacity arithmetic — raw → usable → effective "
@@ -49,13 +54,13 @@ def validate(scenario: Scenario) -> list[Validation]:
         out.append(Validation(
             rule_id="first-fit", level="ok",
             message=f"First full stores ≈{first_backup:.0f} TB of "
-                    f"{appliance.usable_tb:g} TB usable.",
+                    f"{usable_tb:g} {unit}.",
             source="capacity arithmetic",
         ))
 
     # Rule 2 — steady-state forecast vs usable capacity.
     steady = steady_state_physical_tb(scenario)
-    used_pct = 100.0 * steady / appliance.usable_tb
+    used_pct = 100.0 * steady / usable_tb
     if used_pct > 100.0:
         out.append(Validation(
             rule_id="capacity-forecast", level="warning",
@@ -120,28 +125,79 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="lz compression vs entropy — estimate curve in constants.py",
         ))
 
-    # Rule 5 — fingerprint index vs RAM at steady state.
-    steady_data = steady / (1.0 + C("metadata_overhead_fraction"))
-    chunks = steady_data * 1e12 / (C("avg_chunk_kb") * 1024.0)
-    index_gb = chunks * C("index_entry_bytes") * C("ram_resident_fraction") / 1e9
-    if index_gb > appliance.index_ram_gb:
+    # Rule 5 — the Summary Vector at steady state (DCI-053). The full index
+    # is on disk by design; what RAM must hold is about 8 bits per chunk.
+    steady_logical = ds.full_tb * (
+        1.0 + (scenario.schedule.retention_days - 1) * ds.daily_change_pct / 100.0
+    )
+    chunks = steady_logical * 1e12 / (C("avg_chunk_kb") * 1024.0)
+    vector_gb = appliance.index_ram_gb * C("filter_ram_fraction")
+    bits = vector_gb * 8e9 / chunks if chunks > 0 else 0.0
+    fpr = bloom_fpr(bits, C("summary_vector_hashes"))
+    vector_source = (
+        "Bloom filter arithmetic, FAST 2008 section 4.1: 8 bits per chunk "
+        "and 4 hashes give about 2%; the RAM figures are flagged estimates"
+    )
+    if bits < 8.0:
         out.append(Validation(
-            rule_id="index-pressure", level="warning",
+            rule_id="summary-vector", level="warning",
             message=(
-                f"Steady state means ≈{chunks / 1e9:.1f} B unique chunks — "
-                f"an index footprint of ≈{index_gb:.0f} GB against "
-                f"{appliance.index_ram_gb:g} GB of index RAM. Ingest will "
-                "degrade past the knee before the disks fill."
+                f"Steady state means ≈{chunks / 1e9:.1f} B unique chunks "
+                f"against a {vector_gb:g} GB Summary Vector: {bits:.1f} bits "
+                f"per chunk, so {100.0 * fpr:.0f}% of never-seen chunks cost "
+                "a disk read to prove they are new. Ordinary nights barely "
+                "notice; a first full or an encrypted source does."
             ),
-            source="index arithmetic: chunks × entry bytes × RAM-resident "
-                   "fraction — all three flagged estimates",
+            source=vector_source,
         ))
     else:
         out.append(Validation(
-            rule_id="index-pressure", level="ok",
-            message=f"Index forecast ≈{index_gb:.0f} GB fits "
-                    f"{appliance.index_ram_gb:g} GB of index RAM.",
-            source="index arithmetic (estimates flagged in constants.py)",
+            rule_id="summary-vector", level="ok",
+            message=f"Summary Vector forecast: {bits:.0f} bits per chunk "
+                    f"in {vector_gb:g} GB.",
+            source=vector_source,
         ))
+
+    # Rule 6 — the licence (DCI-052), on appliances that have one.
+    if licensed and ceiling is not None and tier is not None:
+        step = appliance.licence_step_tbu or 1.0
+        low = appliance.min_licence_tbu or step
+        asked = scenario.licensed_tbu
+        label = appliance.tiers[tier].label
+        licence_source = (
+            "Dell DD6410 white paper H04492.1: minimum 12 TBu, raised in "
+            "4 TBu increments with a licence, up to the installed "
+            "configuration's Active Tier figure (Table 3)"
+        )
+        problem = None
+        if asked is not None:
+            if asked < low:
+                problem = f"below the {low:g} TBu minimum"
+            elif asked > ceiling + 1e-9:
+                problem = (
+                    f"more than the installed disks hold ({ceiling:g} TBu, "
+                    f"{label})"
+                )
+            elif abs(asked / step - round(asked / step)) > 1e-9:
+                problem = f"not a multiple of the {step:g} TBu step"
+        if problem:
+            out.append(Validation(
+                rule_id="licence", level="error",
+                message=(
+                    f"A licence of {asked:g} TBu is {problem}. The "
+                    f"simulator ran with {usable_tb:g} TBu instead."
+                ),
+                source=licence_source,
+            ))
+        else:
+            headroom = ceiling - usable_tb
+            out.append(Validation(
+                rule_id="licence", level="ok",
+                message=(
+                    f"Licensed {usable_tb:g} TBu on {label}: a key can add "
+                    f"{headroom:g} TBu more before a shelf is needed."
+                ),
+                source=licence_source,
+            ))
 
     return out

@@ -219,6 +219,29 @@
         "watch": ".lab-results",
         "times": 1
       }
+    },
+    {
+      "hash": "#frontier",
+      "name": "frontier",
+      "svg": true,
+      "visible": [
+        ".frontier-chart svg",
+        ".frontier-pick",
+        ".frontier-table",
+        ".frontier-target"
+      ],
+      "text": [
+        "What the delay buys",
+        "Recommended delay: 4,000 \u00b5s",
+        "GPU time per request (\u00b5s)",
+        "Every figure on this page is illustrative",
+        "What this does not capture"
+      ],
+      "play": {
+        "click": "button:text-is('Bursts of 16')",
+        "watch": ".frontier-pick",
+        "times": 1
+      }
     }
   ]
 }

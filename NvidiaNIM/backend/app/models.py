@@ -126,6 +126,12 @@ class ProfileVerdict(CamelModel):
     estimated_gb_per_gpu: float
     fit: Fit
     selected: bool = False
+    # The longest context one sequence can have in the memory left after
+    # weights, activations and overhead, in whole 16-token cache blocks, and
+    # how many full-context sequences fit at once. The twin's arithmetic
+    # from an illustrative model shape; 0 when the weights do not fit.
+    max_context_tokens: int = Field(default=0, ge=0)
+    concurrent_at_full_context: int = Field(default=0, ge=0)
 
 
 class StartupState(CamelModel):
@@ -186,6 +192,10 @@ class StartupState(CamelModel):
     clock_seconds: float = Field(ge=0)
     # UI dwell ticks; the first download gets the most.
     cycle_cost: int = 1
+    # One more sentence for the step, kept apart from ``description`` so
+    # that text is unchanged: on the ready step, how many conversations of
+    # the reference length the selected profile holds. "" elsewhere.
+    context_note: str = ""
 
 
 class StartSummary(CamelModel):
@@ -198,6 +208,8 @@ class StartSummary(CamelModel):
     downloaded_gb: int
     served_from_cache_gb: int
     seconds_to_ready: float
+    # Conversations of 8,192 tokens the selected profile holds at once.
+    concurrent_at_8k: int = camel("concurrentAt8k", default=0, ge=0)
 
 
 class Ledger(CamelModel):
@@ -216,8 +228,59 @@ class Ledger(CamelModel):
     bytes_downloaded_on_restart_without_volume: int
 
 
+class ContextFitRow(CamelModel):
+    """One profile on one host, as the context arithmetic sees it."""
+
+    host: str
+    gpus: str
+    profile: str
+    fit: Fit
+    selected: bool = False
+    # Memory left for the KV cache, summed over the profile's GPUs.
+    kv_free_gb: float = Field(ge=0)
+    max_context_tokens: int = Field(ge=0)
+    concurrent_at_full_context: int = Field(ge=0)
+    concurrent_at_8k: int = camel("concurrentAt8k", ge=0)
+
+
+class ContextFit(CamelModel):
+    """The Explain entry for the context arithmetic: the formula, the
+    numbers it multiplies, and what the twin does not model. Every number
+    the page shows about context length is read from here or from the
+    profile verdicts, never from a frontend constant."""
+
+    title: str
+    # Said beside the numbers wherever they are drawn.
+    shape_label: str
+    formula: str
+    worked: str
+    # The three numbers of the shape, then what they are multiplied by.
+    layers: int
+    kv_heads: int
+    head_dim: int
+    vectors_per_head: int
+    kv_dtype: str
+    bytes_per_kv_element: int
+    kv_bytes_per_token: int
+    # The full context, the cache it needs, and the block the cache is
+    # allocated in.
+    max_model_len: int
+    full_context_kv_bytes: int
+    full_context_kv_gb: int
+    kv_block_tokens: int
+    bytes_per_block: int
+    reference_context_tokens: int
+    explanation: str
+    block_basis: str
+    not_modelled: str
+    rows: list[ContextFitRow] = Field(default_factory=list)
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class StartupResponse(CamelModel):
     trace: list[StartupState]
+    # The Explain entry for the context arithmetic (optional, additive).
+    context_fit: ContextFit | None = None
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None
@@ -277,6 +340,7 @@ class NoFitResponse(CamelModel):
 
     scenario: ScenarioInfo
     trace: list[NoFitState]
+    context_fit: ContextFit | None = None
     viz: Viz | None = None
     intro_title: str = ""
     intro: str = ""

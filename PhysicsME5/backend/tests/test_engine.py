@@ -404,3 +404,179 @@ def test_write_penalty_scenario_measures_exactly_three_on_screen():
         return trace[-1].served_write_kiops
 
     assert abs(writes("10") - 3 * writes("6")) < 0.005
+
+
+# --- DCI-046: which drives a rebuild reads -----------------------------------
+
+def _ids(slots):
+    return [f"drive-{i}" for i in slots]
+
+
+def _first_rebuilding(trace):
+    return next(s for s in trace if s.rebuilding)
+
+
+def test_raid6_rebuild_reads_every_surviving_member():
+    """24 drives, 1 spare, RAID 6: 23 members, one lost, 22 read."""
+    s = Scenario(
+        config=ArrayConfig(raid_level="6", drive_count=24, spares=1),
+        duration_min=120,
+        events=[SimEvent(at_min=10, action="fail-drive", index=4)],
+    )
+    st = _first_rebuilding(run(s)[0])
+    assert len(st.rebuild_reads) == 22
+    assert st.rebuild_reads == _ids(i for i in range(23) if i != 4)
+    assert st.rebuild_target == "drive-23"       # the hot spare
+    assert st.rebuild_replaces == "drive-4"      # the slot the lost member sat in
+
+
+def test_raid5_second_rebuild_reads_the_survivors_then_and_never_the_queued_spare():
+    """Two spares, two failures one after the other. The first rebuild puts
+    spare slot 22 into the group, so the second reads it as a member; the
+    second's own target (slot 23) and both dead slots are never read."""
+    s = Scenario(
+        config=ArrayConfig(drive_type="ssd", raid_level="5", drive_count=24, spares=2),
+        duration_min=1200,
+        events=[
+            SimEvent(at_min=10, action="fail-drive", index=0),
+            SimEvent(at_min=600, action="fail-drive", index=1),
+        ],
+    )
+    trace, _, summary = run(s)
+    assert not summary.data_lost
+    first = _first_rebuilding(trace)
+    assert first.rebuild_target == "drive-22" and first.rebuild_replaces == "drive-0"
+    assert first.rebuild_reads == _ids(range(1, 22))           # 21 survivors of 22
+    second = next(s for s in trace if s.rebuilding and s.t >= 600)
+    assert second.rebuild_target == "drive-23" and second.rebuild_replaces == "drive-1"
+    assert second.rebuild_reads == _ids([*range(2, 22), 22])   # 21 again, spare 22 now a member
+    for st in trace:
+        assert st.rebuild_target not in st.rebuild_reads
+        for rid in st.rebuild_reads:
+            assert st.region_states[rid] == "ok"
+
+
+def test_raid6_queued_spare_is_not_read_while_the_first_rebuild_runs():
+    s = Scenario(
+        config=ArrayConfig(raid_level="6", drive_count=24, spares=2),
+        duration_min=120,
+        events=[
+            SimEvent(at_min=10, action="fail-drive", index=0),
+            SimEvent(at_min=20, action="fail-drive", index=1),
+        ],
+    )
+    st = run(s)[0][-1]
+    assert st.region_states["drive-23"] == "queued"
+    assert st.rebuild_target == "drive-22"
+    assert st.rebuild_reads == _ids(range(2, 22))              # 22 members, 2 lost: 20 read
+
+
+def test_mirror_rebuild_reads_exactly_the_partner():
+    # RAID 10: slot 5 pairs with slot 4, slot 6 with slot 7.
+    for failed, partner in ((5, 4), (6, 7)):
+        s = Scenario(
+            config=ArrayConfig(raid_level="10", drive_count=24, spares=2),
+            duration_min=120,
+            events=[SimEvent(at_min=10, action="fail-drive", index=failed)],
+        )
+        st = _first_rebuilding(run(s)[0])
+        assert st.rebuild_reads == [f"drive-{partner}"]
+        assert st.rebuild_replaces == f"drive-{failed}"
+    # RAID 1: the other member.
+    s = Scenario(
+        config=ArrayConfig(model="ME5012", raid_level="1", drive_count=3, spares=1),
+        duration_min=120,
+        events=[SimEvent(at_min=10, action="fail-drive", index=0)],
+    )
+    st = _first_rebuilding(run(s)[0])
+    assert st.rebuild_reads == ["drive-1"] and st.rebuild_target == "drive-2"
+
+
+def test_a_spare_that_joined_a_mirror_inherits_the_partner():
+    """Slot 0 is rebuilt onto spare 22, which then mirrors slot 1. When slot 1
+    fails later, its rebuild reads slot 22, not the dead slot 0."""
+    s = Scenario(
+        config=ArrayConfig(drive_type="ssd", raid_level="10", drive_count=24, spares=2),
+        duration_min=1200,
+        events=[
+            SimEvent(at_min=10, action="fail-drive", index=0),
+            SimEvent(at_min=600, action="fail-drive", index=1),
+        ],
+    )
+    trace, _, summary = run(s)
+    assert not summary.data_lost
+    late = next(s for s in trace if s.rebuilding and s.t >= 600)
+    assert late.rebuild_reads == ["drive-22"]
+
+
+def test_rebuild_fields_name_real_regions_and_are_empty_when_idle():
+    ids = {r.id for r in ANATOMY.regions}
+    for g in _all_guided():
+        for st in run(g.scenario)[0]:
+            named = [*st.rebuild_reads]
+            if st.rebuilding:
+                named += [st.rebuild_target, st.rebuild_replaces]
+                assert st.rebuild_reads, f"{g.id} t={st.t}: rebuilding from nothing"
+            else:
+                assert st.rebuild_target is None and st.rebuild_replaces is None
+                assert st.rebuild_reads == []
+            assert set(named) <= ids, f"{g.id} t={st.t}"
+
+
+def _all_guided():
+    from app.presets import GUIDED_SCENARIOS
+    return GUIDED_SCENARIOS
+
+
+def test_in_place_rebuild_names_its_own_slot():
+    """No spare: the fresh drive goes into the dead slot and rebuilds there."""
+    s = Scenario(
+        config=ArrayConfig(raid_level="6", drive_count=12, spares=0, model="ME5012"),
+        duration_min=300,
+        events=[
+            SimEvent(at_min=10, action="fail-drive", index=3),
+            SimEvent(at_min=60, action="replace-drive", index=3),
+        ],
+    )
+    st = _first_rebuilding(run(s)[0])
+    assert st.rebuild_target == st.rebuild_replaces == "drive-3"
+    assert len(st.rebuild_reads) == 11
+
+
+def test_replacing_a_drive_the_spare_already_covers_adds_a_spare_not_a_rebuild():
+    """The 2026-12-05 finding: this used to queue a second rebuild for one
+    failure and end with drives_failed == -1."""
+    s = Scenario(
+        config=ArrayConfig(drive_type="ssd", raid_level="5", drive_count=8, spares=1),
+        duration_min=600,
+        events=[
+            SimEvent(at_min=5, action="fail-drive", index=0),
+            SimEvent(at_min=10, action="replace-drive", index=0),
+        ],
+    )
+    trace, log, _ = run(s)
+    assert min(st.drives_failed for st in trace) == 0
+    assert max(st.drives_serving for st in trace) == 7
+    at10 = next(st for st in trace if st.t == 10)
+    assert at10.region_states["drive-0"] == "spare" and at10.spares_left == 1
+    assert at10.rebuild_target == "drive-7"
+    assert any("stands by as a hot spare" in e.message for e in log)
+    last = trace[-1]
+    assert not last.degraded and not last.rebuilding and last.spares_left == 1
+
+
+def test_a_queued_rebuild_starts_when_the_running_target_fails():
+    """Two spares, two members lost on RAID 6, then the first rebuild's
+    target dies. The queued one must start, not wait for ever."""
+    s = Scenario(
+        config=ArrayConfig(raid_level="6", drive_count=24, spares=2),
+        duration_min=200,
+        events=[
+            SimEvent(at_min=10, action="fail-drive", index=0),
+            SimEvent(at_min=20, action="fail-drive", index=1),
+            SimEvent(at_min=30, action="fail-drive", index=22),
+        ],
+    )
+    st = run(s)[0][-1]
+    assert st.rebuilding and st.rebuild_target == "drive-23"
+    assert st.drives_failed == 2

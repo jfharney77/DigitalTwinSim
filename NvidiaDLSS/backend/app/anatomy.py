@@ -186,12 +186,13 @@ ANATOMY = PipelineAnatomy(
             "rendered + upscaled + generated equal to displayed, to the "
             "pixel. NVIDIA states the result for DLSS 4 as 15 of every 16 "
             "pixels generated, and for DLSS 4.5 as 23 of every 24. Then it shows what that buys and what it "
-            "does not: 240 frames a second of motion, input read 60 times "
-            "a second, and a quarter of the GPU's time spent on inference. "
-            "The pixel arithmetic is exact; GPU times and the scene's "
-            "frame rates are illustrative, the two video-memory figures "
-            "are NVIDIA's approximate ones, and image quality is "
-            "not modelled."
+            "does not: 236 frames a second of motion on a panel with room "
+            "for 240, input read 59 times a second, and a quarter of the "
+            "GPU's time spent on inference. The pixel arithmetic is exact. "
+            "The two model run times are NVIDIA's published figures for a "
+            "GeForce RTX 5090 at 4K, the two video-memory figures are "
+            "NVIDIA's approximate ones, the scene's render time is "
+            "illustrative, and image quality is not modelled."
         ),
         technical=(
             "DLSS 4.5 on GeForce RTX: Super Resolution (second-generation "
@@ -206,7 +207,9 @@ ANATOMY = PipelineAnatomy(
             "3840 x 2160 at 240 Hz; rendered + upscaled + generated = "
             "displayed exactly; share 1/16 at Performance + 4X (NVIDIA: 15 "
             "of 16 generated), 1/24 at 6X (NVIDIA: 23 of 24). Input sampled "
-            "at the rendered rate. GPU time and frame rates illustrative; "
+            "at the rendered rate. Model run times: NVIDIA's RTX 5090 rows "
+            "at 4K (SR 1.05 ms, FG 4X 3.32 ms), so 59 rendered frames and "
+            "236 displayed at 4X; render time illustrative; "
             "VRAM from NVIDIA's guides. DLSS 5 neural rendering (September "
             "2026, RTX 50) is not modelled: no pixel-count change."
         ),
@@ -742,20 +745,23 @@ ANATOMY = PipelineAnatomy(
                 standard=(
                     "The panel's refresh slots across one rendered-frame "
                     "interval: four at 4X, each 1/240 of a second. Flip "
-                    "metering puts exactly one frame in each. Over the second "
-                    "there are 240 slots and 240 frames."
+                    "metering gives each frame its moment. Over the second "
+                    "there are 240 slots and, at NVIDIA's model costs, 236 "
+                    "frames in the trace."
                 ),
                 novice=(
                     "Each time the screen refreshes, there is a slot for one "
                     "frame. This band shows the slots that pass while the game "
                     "draws one frame. At 4X there are four, each lasting 1/240 of "
-                    "a second. Flip metering puts exactly one frame in each slot. "
-                    "Over a whole second there are 240 slots and 240 frames."
+                    "a second. Flip metering gives each frame its moment. "
+                    "Over a whole second the screen has 240 slots, and in the "
+                    "trace there are 236 frames to put in them, because the "
+                    "networks take some of the graphics card's time."
                 ),
                 expert=(
                     "Refresh slots per rendered-frame interval: four at 4X, 1/240 "
-                    "s each, one frame per slot by flip metering. 240 slots, 240 "
-                    "frames a second."
+                    "s each, paced by flip metering. 240 slots, 236 frames a "
+                    "second in the trace."
                 ),
             ),
         ),
@@ -767,22 +773,23 @@ ANATOMY = PipelineAnatomy(
                     "The one input sample in this interval, drawn under the "
                     "only frame it reaches. Nothing is drawn under the three "
                     "generated frames because they contain none. Four frames "
-                    "are shown for each time the game reads the mouse, so "
-                    "input arrives 60 times a second under a 240 Hz picture."
+                    "are shown for each time the game reads the mouse, so in "
+                    "the trace input arrives 59 times a second under a 236 Hz "
+                    "picture."
                 ),
                 novice=(
                     "The one moment in this interval when the game reads the "
                     "player's input. The mark is drawn under the only frame that "
                     "the reading reaches. Nothing is drawn under the three created "
                     "frames, because they contain no input at all. Four frames are "
-                    "shown for each time the game reads the mouse. So the picture "
-                    "changes 240 times a second, and input arrives 60 times a "
-                    "second."
+                    "shown for each time the game reads the mouse. So in the "
+                    "trace the picture changes 236 times a second, and input "
+                    "arrives 59 times a second."
                 ),
                 expert=(
                     "The interval's single input sample, under the only frame it "
                     "reaches; the three generated frames carry none. Four frames "
-                    "per input read: 60 Hz input under a 240 Hz picture."
+                    "per input read: 59 Hz input under a 236 Hz picture."
                 ),
             ),
         ),
@@ -819,7 +826,8 @@ ANATOMY = PipelineAnatomy(
         Stat(label="6X against 4X (NVIDIA's claim)", value="Up to 35% higher 4K frame rate in path-traced titles"),
         Stat(label="Render scales (NVIDIA programming guide)", value="Scaling ratio 1.5 Quality, 1.724 Balanced, 2.0 Performance, 3.0 Ultra Performance"),
         Stat(label="Video memory at 4K (NVIDIA programming guides, approximate)", value="456 MB Super Resolution Preset M; 598 MB frame generation"),
-        Stat(label="GPU time, scene frame rates, timings", value="Illustrative; the 2.4 ms of 4X frame generation is below the 3.32 ms NVIDIA lists for an RTX 5090"),
+        Stat(label="Model run times in the trace (NVIDIA programming guides, GeForce RTX 5090, 4K)", value="1.05 ms Super Resolution Preset M; 3.32 ms 4X frame generation per rendered frame (1.72 ms at 2X)"),
+        Stat(label="Scene render time; 5X and 6X generation time", value="Illustrative; the twin's straight line through NVIDIA's 2X and 4X figures (4.12 and 4.92 ms)"),
         Stat(label="Latency hold-back", value="Ordering documented by NVIDIA (rendered frame held back, shown last); the milliseconds are the twin's arithmetic, NVIDIA publishes none"),
     ],
     sources=[
@@ -916,28 +924,33 @@ PIXELS_INTRO = L(
         "Follow one second of 3840 x 2160 at 240 Hz, 1,990,656,000 pixels, "
         "as it is assembled. Rendered natively the scene reaches 20 frames "
         "a second. With DLSS in Performance mode the game renders 1920 x "
-        "1080 at 60; Super Resolution reconstructs each frame at 4K; Multi "
+        "1080; Super Resolution reconstructs each frame at 4K; Multi "
         "Frame Generation at 4X adds three frames per rendered frame; flip "
-        "metering spaces the 240 evenly. Three ledgers run beside the map. "
+        "metering spaces them evenly. The two models cost what NVIDIA "
+        "publishes for a GeForce RTX 5090, and at that cost the second "
+        "holds 59 rendered frames and 236 on the panel, four short of its "
+        "240. Three ledgers run beside the map. "
         "Pixels: rendered + upscaled + generated = displayed, exactly, "
         "with the rendered share falling to 1/16, the figure NVIDIA states "
-        "as 15 of every 16 generated. Frames: rendered + generated fill "
-        "the panel's 240 slots. GPU time: render + upscale + generate + "
-        "unspent = one second. The costs each get a step: input is read "
-        "60 times a second under a 240 Hz picture, and the newest rendered "
+        "as 15 of every 16 generated. Frames: rendered + generated, "
+        "counted against the panel's 240 slots. GPU time: render + upscale "
+        "+ generate + unspent = one second. The costs each get a step: "
+        "input is read 59 times a second under a 236 Hz picture, and the "
+        "newest rendered "
         "frame waits behind the generated ones. The last step shifts to "
         "DLSS 4.5's 6X mode, where the share is 1/24, NVIDIA's 23 of every "
-        "24. The pixel arithmetic is exact; the scene and GPU times are "
-        "illustrative, and the memory figures are NVIDIA's approximate ones."
+        "24. The pixel arithmetic is exact; the scene's render time is "
+        "illustrative, and the model times and memory figures are NVIDIA's."
     ),
     technical=(
         "Pixel trace: native 4K at 20 fps; 1080p60 render with depth and "
-        "motion vectors; SR to 2160p (share 1/4); MFG 4X to 240 frames "
+        "motion vectors; SR to 2160p (share 1/4); MFG 4X at NVIDIA's RTX "
+        "5090 cost to 59 + 177 = 236 frames "
         "(share 1/16; NVIDIA: 15 of 16 generated); flip metering; panel; "
-        "latency (input 60 Hz, hold-back 12.5 ms); GPU time and VRAM; "
-        "Dynamic MFG to 6X at 40 fps (share 1/24). Ledgers: rendered + "
-        "upscaled + generated = displayed = 3840 x 2160 x 240; frames = "
-        "slots; GPU microseconds sum to 1,000,000. Timings illustrative."
+        "latency (input 59 Hz, hold-back 12.712 ms); GPU time and VRAM; "
+        "Dynamic MFG to 6X at 38 fps (share 1/24). Ledgers: rendered + "
+        "upscaled + generated = displayed; displayed + short = 3840 x 2160 "
+        "x 240; GPU microseconds sum to 1,000,000. Render time illustrative."
     ),
     expert=(
         "Native, 1080p render, SR, MFG 4X, pacing, panel, latency, cost, "

@@ -5,6 +5,7 @@ import type {
   Explain,
   GuidedScenario,
   FabricMap,
+  LinkHealthReport,
   Scenario,
   SimResponse,
   WorkloadPreset,
@@ -49,6 +50,12 @@ export async function fetchIntro(): Promise<string> {
 export async function fetchExplain(): Promise<Explain[]> {
   const r = await apiFetch(url("/explain"));
   if (!r.ok) throw new Error(`explain ${r.status}`);
+  return r.json();
+}
+
+export async function fetchLinkHealth(): Promise<LinkHealthReport> {
+  const r = await apiFetch(`${BASE}/linkhealth`);
+  if (!r.ok) throw new Error(`linkhealth ${r.status}`);
   return r.json();
 }
 

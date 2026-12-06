@@ -1,6 +1,7 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  AirFieldResponse,
   ChassisMap,
   ConfigPreset,
   ConstantsResponse,
@@ -64,5 +65,17 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// The illustrative air temperature field for the same scenario. A second
+// request so the trace response stays exactly what it was.
+export async function fetchAirField(scenario: Scenario): Promise<AirFieldResponse> {
+  const r = await apiFetch(url("/airfield"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`airfield ${r.status}`);
   return r.json();
 }

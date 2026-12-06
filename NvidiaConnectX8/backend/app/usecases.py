@@ -54,8 +54,8 @@ USE_CASES: list[UseCase] = [
                 standard=(
                     "This is the case the trace's reuse step describes. The "
                     "collective library registers its GPU buffers once when the "
-                    "job starts and opens its queue pairs once. The setup, slow "
-                    "as it is, is paid in the first seconds of a job that runs "
+                    "job starts and opens its queue pairs once. The setup, "
+                    "kernel calls and all, is paid in the first moments of a job that runs "
                     "for days. Every exchange after that is a set of work "
                     "requests posted from user space and bytes moving from GPU "
                     "memory to GPU memory."
@@ -65,8 +65,9 @@ USE_CASES: list[UseCase] = [
                     "trace describes. The library that handles the group "
                     "exchange registers its GPU memory with the adapters "
                     "once, when the job starts. It also opens its "
-                    "connections, called queue pairs, once. That setup is "
-                    "slow. But it is paid for in the first few seconds of "
+                    "connections, called queue pairs, once. That setup "
+                    "goes through the operating system, request by "
+                    "request. But it is paid for in the first moments of "
                     "a job that goes on for days. Every exchange after "
                     "that is very light. The program posts a few work "
                     "requests without going through the operating system, "
@@ -76,8 +77,8 @@ USE_CASES: list[UseCase] = [
                 expert=(
                     "The trace's reuse step. The collective library "
                     "registers its GPU buffers and opens its queue pairs "
-                    "once at job start; the slow setup is paid in the "
-                    "first seconds of a multi-day job. Every later "
+                    "once at job start; the kernel-side setup is paid in the "
+                    "first moments of a multi-day job. Every later "
                     "exchange is work requests posted from user space and "
                     "bytes moving GPU memory to GPU memory."
                 ),
@@ -250,7 +251,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="Stops in host RAM between storage network and GPU", value="0 (path model)"),
             Stat(label="64 GB at 800 Gb/s", value="640 ms on the wire (arithmetic; headers ignored)"),
-            Stat(label="Where the time goes on a cold start", value="registration first, an illustrative 1.5 s"),
+            Stat(label="Where the time goes on a cold start", value="the wire: 108 ms of setup (8 ms of it registration, the twin's choice inside NVIDIA's bound) before 640 ms of transfer"),
         ],
     ),
     UseCase(
@@ -292,7 +293,7 @@ USE_CASES: list[UseCase] = [
                     "Nothing about this traffic benefits from the arrangement in "
                     "the trace. Each peer would need a queue pair and registered "
                     "memory, pinned whether or not a message is ever sent, and "
-                    "the setup, which costs more than a 64 GB transfer in the "
+                    "the setup, 108 ms and 16 kernel calls in the "
                     "trace, would cost many thousands of times more than one of "
                     "these messages. The copies the socket path makes are copies "
                     "of a few hundred bytes."
@@ -303,8 +304,9 @@ USE_CASES: list[UseCase] = [
                     "machines would need its own connection and its own "
                     "registered memory. That memory would be fixed in "
                     "place whether or not a message was ever sent. And "
-                    "think about the setup. In the trace it takes longer "
-                    "than moving 64 GB does. Here it would take many "
+                    "think about the setup. In the trace it takes about "
+                    "a tenth of a second and sixteen requests to the "
+                    "kernel. That is many "
                     "thousands of times longer than sending one of these "
                     "small messages. As for the copies the socket route "
                     "makes, they are copies of a few hundred bytes, which "
@@ -314,7 +316,7 @@ USE_CASES: list[UseCase] = [
                     "None of this benefits from the trace's arrangement. "
                     "Each peer would need a queue pair and pinned "
                     "registered memory whether or not it is used, and "
-                    "setup, which outlasts a 64 GB transfer in the trace, "
+                    "setup, 108 ms and 16 kernel calls in the trace, "
                     "would cost many thousands of times one such message. "
                     "The socket path's copies are of a few hundred bytes."
                 ),

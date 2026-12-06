@@ -36,7 +36,7 @@
   "label": "NVIDIA — Reflex SDK Integration Guide, document v1.6 (where the sleep is called; Ultra Low Latency as Present-block based; marker list; overlap caution; QA checklist)",
   "publisher": "github.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "PDF downloaded (37 pages, document v1.6, file updated 2026-09-01) and text extracted with mutool",
    "Sleep placement: 'at the start of the main / simulation thread's per-frame loop... before any mouse or keyboard input is gathered'; once per frame",
@@ -47,7 +47,11 @@
    "'it is not safe to assume that the sum of all regions' latency marker timings will provide an accurate Game->Render latency measurement'",
    "Reflex Low Latency: NVIDIA only, GeForce 900 Series+, driver 456.38+; PC Latency Stats on all vendors",
    "'a game would need to have a fixed framerate cap' for the lowest latency before Reflex",
-   "QA checklist: 'Reflex does not significantly impact FPS (more than 4%)'"
+   "QA checklist: 'Reflex does not significantly impact FPS (more than 4%)'",
+   "Re-read 2026-12-05 (PDF re-downloaded, 37 pages, text by mutool) for the DCI-020 trace decision",
+   "'It is also likely that the work executing for some pipeline regions will be overlapped with work for other regions'",
+   "Simulation End: 'This may overlap in time with the render submission region ... or may be done over a frame in advance (especially if Low Latency mode is off)'",
+   "Marker timings include idle time inside a region ('any idle time in the middle of the thread execution ... is included between the timestamp results')"
   ],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -128,7 +132,7 @@
   "label": "NVIDIA — Introducing NVIDIA Reflex (September 2020: latency definitions, render queue and back pressure, Low Latency Boost, driver Ultra Low Latency, GTX 900 support)",
   "publisher": "nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "Raw HTML fetched with curl and read as text, whole page including the 'Expert Mode' section (by Seth Schneider, September 01, 2020)",
    "Latency definitions: peripheral, game, render, PC, display and system latency",
@@ -144,7 +148,13 @@
    "Reflex takes higher priority over driver Ultra Low Latency when both are on",
    "'supports GPUs all the way back to 2014's GeForce GTX 900 Series'",
    "'up to a 33% improvement in PC responsiveness' (GeForce GTX 1660 Super)",
-   "Being CPU bound is a lower latency state than being GPU bound; no render queue when CPU-bound"
+   "Being CPU bound is a lower latency state than being GPU bound; no render queue when CPU-bound",
+   "Re-read 2026-12-05 (curl, raw HTML to text) for the DCI-020 trace decision",
+   "'Note that while there is overlap between these stages, they do need to start and finish in left-to-right order'",
+   "'The CPU section finishes when the driver is done submitting work to the GPU. In reality, there is overlap with the render queue'",
+   "'the majority of the overlap happens in the core of PC Latency between simulation and the GPU render being complete'",
+   "'Those packets of work are then sent by the graphics driver to the GPU to be rendered. This allows each of the stages to start working before the prior stage has finished'",
+   "No overlap amount is given anywhere on the page"
   ],
   "citedIn": [
    "backend/app/anatomy.py",

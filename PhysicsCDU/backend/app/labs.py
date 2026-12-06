@@ -42,17 +42,20 @@ from .models import (
     Validation,
     Workload,
 )
-from .presets import FULL_RACK, FULL_TILT, NO_SPARE, PANIC
+from .presets import (  # the equations, exactly as Explain mode shows them
+    EQ_APPROACH,
+    EQ_CHIP,
+    EQ_DEW,
+    EQ_LOOP,
+    EQ_PUMP,
+    FULL_RACK,
+    FULL_TILT,
+    NO_SPARE,
+    PANIC,
+)
 from .validation import validate
 
-# The equations, exactly as the Explain entries display them.
-EQ_APPROACH = "T_supply = T_facility + Q / (UA × (flow/nominal)^0.6)"
-EQ_LOOP = "ΔT = Q / (ṁ × cp)"
-EQ_PUMP = "Q_max(k) = Q₁ × k^0.65 · P_pump = k × P_max × speed³"
-EQ_CHIP = "T_chip = T_supply + ΔT/2 + q_bank × R_th"
-EQ_DEW = "T_supply ≥ max(setpoint, dew point + 2 K)"
-
-WARM_C = 32.0  # lab 2 counts seconds with facility water at or above this
+STARVED_PCT = 10.0  # lab 2 counts seconds with the facility branch at or below this
 
 
 # --- Measurement ----------------------------------------------------------
@@ -86,7 +89,8 @@ def measure(
         "trips": float(summary.trips),
         "peakChipC": round(max(s.chip_temp_c for s in trace), 2),
         "minFacilitySupplyC": round(min(s.fac_supply_c for s in trace), 2),
-        "warmSeconds": float(sum(1 for s in trace if s.fac_supply_c >= WARM_C)),
+        "starvedSeconds": float(sum(1 for s in trace if s.fac_flow_cap_pct <= STARVED_PCT)),
+        "minFoulingPct": round(min(s.fouling_pct for s in trace), 1),
         "meanPumpKw": round(sum(s.pump_power_kw for s in trace) / n, 2),
         "allPumpsSeconds": float(sum(1 for s in trace if s.pumps_alive >= cfg.pumps)),
         "finalPumpsAlive": float(trace[-1].pumps_alive),
@@ -170,8 +174,8 @@ def _no_trips() -> Criterion:
             standard=(
                 "With the IRC's policy switched off each bank rides its own "
                 "87 °C firmware trip, and a tripped bank latches off for the "
-                "rest of the run. The loop's 60-second lag keeps the "
-                "survivors hot after the first trip, so more banks follow "
+                "rest of the run. The coolant inventory stays hot for "
+                "minutes after the first trip, so more banks follow "
                 "than the heat required."
             ),
             novice=(
@@ -179,11 +183,11 @@ def _no_trips() -> Criterion:
                 "chips stay above 87 °C for several seconds, it powers itself "
                 "off and stays off until someone visits it. That only happens "
                 "when the rack-level controller is switched off "
-                "('uncoordinated'). Worse, the coolant takes about a minute to "
+                "('uncoordinated'). Worse, the coolant takes minutes to "
                 "cool down after one bank drops out, so the other banks stay "
                 "hot and start switching off too. No bank may trip in this lab."
             ),
-            expert="trips = 0; trips latch, and τ_loop = 60 s makes the cascade overshoot.",
+            expert="trips = 0; trips latch, and τ = M/(ε·C_min) of minutes makes the cascade overshoot.",
         ),
     )
 
@@ -239,9 +243,9 @@ def _facility_floor(c: int) -> Criterion:
         why=L(
             standard=(
                 f"The building delivers {c} °C water and the lab does not let "
-                "you order colder. Every temperature downstream is facility "
-                "supply plus a rise, so T_facility is the one term you may "
-                "not lower."
+                "you order colder. With the facility valve wide open every "
+                "temperature downstream is facility supply plus a rise, so "
+                "T_facility is the one term you may not lower."
             ),
             novice=(
                 f"The building's water arrives at {c} °C, and in this lab you "
@@ -263,8 +267,9 @@ def _full_run(seconds: int) -> Criterion:
         explain_id="chip-temp", equation=EQ_CHIP,
         why=L(
             standard=(
-                "The supply temperature trails the heat by a 60-second loop "
-                "lag and the silicon trails the supply by another 15; a short "
+                "The supply temperature trails the heat while 200 litres of "
+                "coolant warm (a minute or two with the valve wide open) and "
+                "the silicon trails the supply by another 15 s; a short "
                 "run would be graded before the temperatures it is graded on "
                 "had arrived."
             ),
@@ -275,7 +280,7 @@ def _full_run(seconds: int) -> Criterion:
                 "end before the chips reached the temperatures this lab is "
                 "about, so the lab needs the full run length it starts with."
             ),
-            expert="≥ 15 τ_loop: long enough for supply (τ 60 s) and silicon (τ 15 s) to settle.",
+            expert="Long enough for supply (τ = M/(ε·C_min), 1–2 min) and silicon (τ 15 s) to settle.",
         ),
     )
 
@@ -304,15 +309,44 @@ def _valid_build() -> Criterion:
     )
 
 
+def _fouling_floor(pct: int) -> Criterion:
+    return Criterion(
+        id="fouling-floor", label=f"Exchanger fouling never below {pct}%",
+        metric="minFoulingPct", op=">=", threshold=pct, unit="%",
+        explain_id="approach", equation=EQ_APPROACH,
+        why=L(
+            standard=(
+                f"The exchanger is fouled, {pct}% added to its clean "
+                "resistance, and the lab does not let you clean it. Fouling "
+                "lowers UA, which lowers the effectiveness ε, which widens "
+                "the approach: it is the term the lab holds against you. "
+                "The level is illustrative, far past what a maintained loop "
+                "reaches."
+            ),
+            novice=(
+                "The plates inside the heat exchanger are dirty, and in this "
+                "lab you are not allowed to clean them. Dirty plates pass "
+                "heat less easily, so the liquid going to the rack comes out "
+                f"warmer. The Fouling slider has to stay at {pct}% or higher "
+                "for the whole run. The amount of dirt is made up for "
+                "teaching, and is much worse than a looked-after system "
+                "would get."
+            ),
+            expert=f"min(R_f) ≥ {pct}% of 1/UA₀; the approach's ε term is fixed against you.",
+        ),
+    )
+
+
 # --- Lab 1: the full rack on the leanest pumps ------------------------------
 
-# Lab 1 sits on 27 °C facility water, the top of ASHRAE's W27 class. On the
-# default 17 °C water a full rack no longer caps at all (silicon 76.6 °C
-# against an 85 °C target), so there would be nothing to buy with flow.
-_W27 = Environment(facility_supply_c=27)
+# Labs 1 and 3 sit on 40 °C facility water (the warmest Dell states the C7000
+# accepts) behind an exchanger fouled to 340% over its clean resistance. A
+# clean exchanger on a healthy branch leaves a full rack 11 K of margin even
+# on 45 °C water, so there would be nothing to buy with flow.
+_FOULED = Environment(facility_supply_c=40, hx_fouling_pct=340)
 
 _LEAN_START = Scenario(
-    config=FULL_RACK, workload=FULL_TILT, environment=_W27, duration_s=900,
+    config=FULL_RACK, workload=FULL_TILT, environment=_FOULED, duration_s=900,
 )
 
 LEAN_PUMPS = Lab(
@@ -322,34 +356,36 @@ LEAN_PUMPS = Lab(
     goal=LabGoal(
         statement=L(
             standard=(
-                "The building is on 27 °C water. Six banks flat out is about "
-                "240 kW against a 220 kW-class CDU, and at the default flow "
-                "the IRC caps it. Run the full rack at full utilization with "
-                "no capping and the silicon at or under 85 °C — then spend as "
+                "The building is on 40 °C water and the exchanger is badly "
+                "fouled. Six banks flat out is about 240 kW, the facility "
+                "valve is wide open, and at the default flow the IRC caps "
+                "the rack. Run the full rack at full utilization with no "
+                "capping and the silicon at or under 85 °C, then spend as "
                 "little pump power as you can doing it."
             ),
             novice=(
-                "A full rack of six banks makes about 240 kW of heat, a "
-                "little more than this cooling unit is rated for, and the "
-                "building's water is a warm 27 °C. With the "
-                "starting settings the chips get too warm and the controller "
-                "slows the computers down. Your job: keep all six banks "
-                "running at full speed with no slow-downs and the chips at "
-                "85 °C or cooler. Then, once that works, use as little "
-                "electricity in the coolant pumps as you can."
+                "A full rack of six banks makes about 240 kW of heat. The "
+                "building's water is a warm 40 °C, and the plates inside "
+                "the heat exchanger are very dirty, so the cooling box is "
+                "already doing all it can. With the starting settings the "
+                "chips get too warm and the controller slows the computers "
+                "down. Your job: keep all six banks running at full speed "
+                "with no slow-downs and the chips at 85 °C or cooler. Then, "
+                "once that works, use as little electricity in the coolant "
+                "pumps as you can."
             ),
             expert=(
                 "6 banks at 100%, capped_seconds = 0, peak chip ≤ 85 °C, "
-                "T_facility ≥ 27 °C; minimize mean pump kW."
+                "T_facility ≥ 40 °C, R_f ≥ 340%; minimize mean pump kW."
             ),
         ),
         constraints=[
             L(standard="No capping, no trips, and peak silicon at or under 85 °C.",
               novice="The controller must never slow the rack down, no bank may switch itself off, and the chips must never pass 85 °C.",
               expert="cap = 1 throughout, trips = 0, T_chip ≤ 85."),
-            L(standard="Facility water stays at 27 °C or warmer; the run lasts 900 s.",
-              novice="You may not make the building's water colder than 27 °C, and the run has to last its full 900 seconds.",
-              expert="T_facility ≥ 27 °C, 900 s."),
+            L(standard="Facility water stays at 40 °C or warmer and the exchanger stays fouled at 340% or more; the run lasts 900 s.",
+              novice="You may not make the building's water colder than 40 °C or clean the exchanger (fouling stays at 340% or more), and the run has to last its full 900 seconds.",
+              expert="T_facility ≥ 40 °C, R_f ≥ 340%, 900 s."),
             L(standard="No validation errors.",
               novice="No red errors in the build panel (yellow warnings are fine).",
               expert="Zero errors."),
@@ -365,112 +401,118 @@ LEAN_PUMPS = Lab(
         _no_capping(),
         _no_trips(),
         _chip_ceiling(85, "target"),
-        _facility_floor(27),
+        _facility_floor(40),
+        _fouling_floor(340),
         _full_run(900),
         _valid_build(),
     ],
     objective=Objective(
         label="Mean pump power", metric="meanPumpKw", direction="minimize",
-        par=5.6, worst=7.3, unit="kW", explain_id="pump-flow", equation=EQ_PUMP,
+        par=5.8, worst=7.3, unit="kW", explain_id="pump-flow", equation=EQ_PUMP,
     ),
     hints=[
-        L(standard="The load is fixed by the work floor, so Q is fixed. Look at which terms of the silicon chain still move when Q does not: the approach and the loop rise both have flow in the denominator.",
-          novice="You cannot lower the load here — the work floor needs all six banks at 100%. So look for something else that cools the chips. Open Explain mode and read 'Approach temperature' and 'Loop temperature rise': both get smaller when more coolant flows.",
-          expert="Q is pinned; flow is the free variable in approach and ΔT/2."),
-        L(standard="Raising the flow setpoint to 400 L/min clears the cap easily — and costs 7.3 kW of pumping against 4.5 kW at 340. Pump power goes with speed cubed, so the last few L/min are the expensive ones.",
-          novice="Push the Flow setpoint all the way up to 400 and the slow-downs stop. But look at the pump power: about 7.3 kW instead of 4.5 kW. Pumps get expensive fast — doubling their speed costs eight times the electricity — so you have paid for more flow than you needed.",
-          expert="400 L/min passes at 7.3 kW; P ∝ speed³ makes the margin expensive."),
-        L(standard="Walk the setpoint back down until the silicon sits just under 85 °C. About 365 L/min does it at roughly 5.6 kW; 360 leaves the chips at 85.2 °C. Keep all three pumps — two pumps top out near 330 L/min and cost more per litre.",
-          novice="Now lower the Flow setpoint a little at a time and grade again. Around 365 L/min the chips stay just under 85 °C and the pumps use only about 5.6 kW. At 360 the chips reach 85.2 °C, which is just too warm. Keep all three pumps installed: two pumps cannot push this much coolant, and they use more electricity for the same flow.",
-          expert="≈365 L/min on 3 pumps: 84.9 °C at 5.6 kW. k = 2 saturates at 329 L/min."),
+        L(standard="The load is fixed by the work floor, so Q is fixed, and the facility valve is already wide open. Look at which terms of the silicon chain still move when Q does not: half the loop rise has flow in the denominator, and the cold plate's resistance falls as its channels speed up.",
+          novice="You cannot lower the load here, because the work floor needs all six banks at 100%. The building-water valve is already fully open too. So look for something else that cools the chips. Open Explain mode and read 'Loop temperature rise' and 'Silicon temperature': both get smaller when more coolant flows.",
+          expert="Q is pinned and the valve saturated; flow is the free variable in ΔT/2 and R_th(flow)."),
+        L(standard="Raising the flow setpoint to 400 L/min clears the cap, and costs 7.3 kW of pumping against 4.5 kW at 340. Pump power goes with speed cubed, so the last few L/min are the expensive ones. Notice what flow does not fix: the approach gets slightly worse with more coolant flow, because a bigger stream is harder to cool on a fouled exchanger.",
+          novice="Push the Flow setpoint all the way up to 400 and the slow-downs stop. But look at the pump power: about 7.3 kW instead of 4.5 kW. Pumps get expensive fast, since doubling their speed costs eight times the electricity, so you have paid for more flow than you needed.",
+          expert="400 L/min passes at 7.3 kW; P ∝ speed³ makes the margin expensive. a_open rises slightly with ṁ_s."),
+        L(standard="Walk the setpoint back down until the silicon sits just under 85 °C. About 370 L/min does it at roughly 5.8 kW; 365 leaves the chips at 85.1 °C. Keep all three pumps: two pumps top out near 330 L/min and cost more per litre.",
+          novice="Now lower the Flow setpoint a little at a time and grade again. Around 370 L/min the chips stay just under 85 °C and the pumps use only about 5.8 kW. At 365 the chips reach 85.1 °C, which is just too warm. Keep all three pumps installed: two pumps cannot push this much coolant, and they use more electricity for the same flow.",
+          expert="≈370 L/min on 3 pumps: 85.0 °C at 5.8 kW. k = 2 saturates at 329 L/min."),
     ],
     start=_LEAN_START.model_dump(by_alias=True),
 )
 
 
-# --- Lab 2: ride out a chiller trip ------------------------------------------
+# --- Lab 2: ride out a loss of facility flow ---------------------------------
 
-_CHILLER_TRIP = [
-    SimEvent(at_s=120, action="set-facility-supply", value=32),
-    SimEvent(at_s=520, action="set-facility-supply", value=17),
+_FLOW_LOSS = [
+    SimEvent(at_s=120, action="set-facility-flow-cap", value=10),
+    SimEvent(at_s=520, action="set-facility-flow-cap", value=100),
 ]
 
-_TRIP_START = Scenario(
+_LOSS_START = Scenario(
     config=PANIC, workload=FULL_TILT, environment=Environment(),
-    duration_s=900, events=_CHILLER_TRIP,
+    duration_s=900, events=_FLOW_LOSS,
 )
 
-CHILLER_TRIP = Lab(
-    id="ride-the-chiller-trip",
-    title="Ride out a chiller trip",
+FLOW_LOSS = Lab(
+    id="ride-the-flow-loss",
+    title="Ride out a facility flow loss",
     difficulty=2,
     goal=LabGoal(
         statement=L(
             standard=(
-                "Two minutes in, a chiller trips and the facility water "
-                "steps from 17 °C to 32 °C; it recovers at t+520 s. Keep "
-                "every bank alive through it, keep the silicon half a kelvin "
-                "inside the trip line, and deliver as much compute over the "
-                "whole 900 s as the water allows."
+                "Two minutes in, the facility branch feeding this CDU drops "
+                "to 10% of its design flow; it recovers at t+520 s. The "
+                "water is still 17 °C, there is just very little of it. "
+                "Keep every bank alive through it, keep the silicon half a "
+                "kelvin inside the trip line, and deliver as much compute "
+                "over the whole 900 s as the water allows."
             ),
             novice=(
-                "Two minutes into the run, one of the building's chillers "
-                "fails and the water reaching the cooling unit jumps from "
-                "17 °C to 32 °C. Almost seven minutes later the chiller comes "
-                "back. The rack starts with its controller switched off, and "
-                "banks of computers overheat and switch themselves off. Your "
-                "job: get through the warm spell with every bank still "
-                "running, never let the chips pass 86.5 °C, and get as much "
+                "Two minutes into the run, the building's pumps fail and "
+                "only a tenth of the usual cooling water reaches the cooling "
+                "unit. The water is still cold, there is just very little "
+                "of it. Almost seven minutes later the flow comes back. The "
+                "rack starts with its controller switched off, and banks of "
+                "computers overheat and switch themselves off. Your job: "
+                "get through the shortage with every bank still running, "
+                "never let the chips pass 86.5 °C, and get as much "
                 "computing done over the whole 900 seconds as you can."
             ),
             expert=(
-                "T_facility 17→32 °C at t=120, back at t=520. trips = 0, "
-                "peak chip ≤ 86.5 °C; maximize mean work over 900 s."
+                "Facility branch → 10% of design flow at t=120, back at "
+                "t=520. trips = 0, peak chip ≤ 86.5 °C; maximize mean work "
+                "over 900 s."
             ),
         ),
         constraints=[
             L(standard="No bank trips, and peak silicon stays at or under 86.5 °C. Capping is allowed.",
               novice="No bank may switch itself off, and the chips must never pass 86.5 °C. The controller IS allowed to slow the rack down in this lab.",
               expert="trips = 0, T_chip ≤ 86.5; capping permitted."),
-            L(standard="The warm spell is real: at least 300 s with facility water at 32 °C or above, and never below 17 °C.",
-              novice="The warm water has to really happen: at least 300 seconds with the building water at 32 °C or warmer, and never colder than 17 °C. (Reset to the lab's start brings the chiller trip back if you lose it.)",
-              expert="≥ 300 s at T_facility ≥ 32 °C; min 17 °C."),
+            L(standard="The shortage is real: at least 300 s with the facility branch at 10% of design flow or less, and facility water never below 17 °C.",
+              novice="The shortage has to really happen: at least 300 seconds with the building delivering 10% of its water or less, and the water never colder than 17 °C. (Reset to the lab's start brings the shortage back if you lose it.)",
+              expert="≥ 300 s at branch ≤ 10%; min T_facility 17 °C."),
             L(standard="The run lasts 900 s, with no validation errors.",
               novice="The run has to last its full 900 seconds, with no red errors in the build panel.",
               expert="900 s, zero errors."),
         ],
         delivered_work=L(
-            standard="At least 234 kW-compute averaged over the whole run, warm spell included.",
-            novice="The rack must do at least 234 units of work on average across the whole run — including the warm minutes.",
-            expert="workRateKw ≥ 234.",
+            standard="At least 237 kW-compute averaged over the whole run, shortage included.",
+            novice="The rack must do at least 237 units of work on average across the whole run, including the minutes when water is short.",
+            expert="workRateKw ≥ 237.",
         ),
     ),
     criteria=[
-        _work(234),
+        _work(237),
         _no_trips(),
         _chip_ceiling(86.5, "trip"),
         Criterion(
-            id="warm-spell", label="At least 300 s on 32 °C facility water",
-            metric="warmSeconds", op=">=", threshold=300, unit="s",
+            id="starved-spell", label="At least 300 s with the facility branch at 10% flow",
+            metric="starvedSeconds", op=">=", threshold=300, unit="s",
             explain_id="approach", equation=EQ_APPROACH,
             why=L(
                 standard=(
-                    "The chiller trip is the lab. Fifteen kelvin of facility "
-                    "water lands on the supply unchanged — the approach does "
-                    "not care what the building is doing — so the disturbance "
-                    "has to be in the trace for the grade to mean anything."
+                    "The flow loss is the lab. At 10% of design flow the "
+                    "facility water is the smaller stream by far, C_min in "
+                    "the approach, and the few litres that arrive would have "
+                    "to leave 65 K warmer to carry a full rack. The "
+                    "disturbance has to be in the trace for the grade to "
+                    "mean anything."
                 ),
                 novice=(
-                    "The warm water is the whole point of this lab, so the "
-                    "grader checks that it really happened: the building "
-                    "water has to be at 32 °C or warmer for at least 300 "
-                    "seconds. When the building water warms by 15 degrees, the "
-                    "coolant going to the chips warms by the same 15 degrees, "
-                    "because the heat exchanger always adds the same gap on "
-                    "top. If you pressed Reset and lost the chiller trip, use "
-                    "'Reset to the lab's start' to get it back."
+                    "The water shortage is the whole point of this lab, so "
+                    "the grader checks that it really happened: the building "
+                    "has to be delivering a tenth of its water or less for "
+                    "at least 300 seconds. With so little water, each litre "
+                    "would have to carry away far more heat than it can, so "
+                    "the rack's liquid warms up. If you pressed Reset and "
+                    "lost the shortage, use 'Reset to the lab's start' to "
+                    "get it back."
                 ),
-                expert="≥ 300 ticks at T_facility ≥ 32 °C; +15 K passes to T_supply 1:1.",
+                expert="≥ 300 ticks at branch ≤ 10%: C_p = 3.7 kW/K = C_min, Q/C_p = 65 K at 240 kW.",
             ),
         ),
         _facility_floor(17),
@@ -479,31 +521,30 @@ CHILLER_TRIP = Lab(
     ],
     objective=Objective(
         label="Delivered work", metric="workRateKw", direction="maximize",
-        par=236.0, worst=234.0, unit="kW-compute",
-        explain_id="chip-temp", equation=EQ_CHIP,
+        par=238.0, worst=237.0, unit="kW-compute",
+        explain_id="loop-dt", equation=EQ_LOOP,
     ),
     hints=[
-        L(standard="Watch the banks-online line in the start run. Each bank is protecting itself, and the loop's 60-second lag keeps the survivors hot after the first one drops. Look at the IRC policy control in the build panel.",
-          novice="Play the starting run and watch the 'banks online' number fall. Each bank is looking after only itself, and because the coolant takes a minute to cool down, banks keep switching off even after enough heat has gone. Look in the build panel on the left for the controller's policy setting.",
-          expert="Uncoordinated trips cascade past the required shed (τ_loop). Check the policy."),
-        L(standard="Turning the load down yourself avoids the trips, but a fixed derate is paid for all 900 s, including the 500 s when the water was fine, and the largest one that stays inside the silicon ceiling delivers about 233. The coordinated IRC caps only while the water is warm, and only by what the water requires.",
-          novice="You could avoid the trouble by lowering the Utilization dial — but then the rack runs slowly for the whole run, even the 500 seconds when the water was perfectly cold. The 'coordinated' controller is smarter: it slows the rack down only while the water is warm, only as much as needed, and speeds back up afterwards.",
-          expert="Static derate costs 900 s; coordinated capping costs ~400 s at the required depth."),
-        L(standard="Coordinated at the default 340 L/min still falls short of the floor at about 230, because the cap has to cut deeper. Flow shrinks the approach and the loop rise, so at 400 L/min the IRC sheds less for the same warm water: six banks, 100%, coordinated, 400 L/min delivers about 236. The gap over a careful static derate is small, about 3 kW-compute; the controller's larger value is that it needs no forecast.",
-          novice="With the controller set to 'coordinated' nothing switches off, but the work still comes up short, because the controller has to slow the rack down a lot. Help it: raise the Flow setpoint to 400. More coolant flow means cooler chips for the same warm water, so the controller slows things down less. Six banks at 100%, coordinated, 400 L/min gives about 236 units of work. The win over simply turning the dial down by the right amount is small here — the controller's real advantage is that it does not need to know the warm spell is coming.",
-          expert="6 × 100%, coordinated, 400 L/min: ≈236 kW-compute, peak 85.5 °C; best in-ceiling static derate ≈233."),
+        L(standard="Watch the banks-online line in the start run. Each bank is protecting itself, and the hot coolant inventory keeps the survivors hot after the first one drops. Look at the IRC policy control in the build panel.",
+          novice="Play the starting run and watch the 'banks online' number fall. Each bank is looking after only itself, and because the hot liquid takes minutes to cool down, banks keep switching off even after enough heat has gone. Look in the build panel on the left for the controller's policy setting.",
+          expert="Uncoordinated trips cascade past the required shed (stored heat). Check the policy."),
+        L(standard="Turning the load down yourself avoids the trips, but a fixed derate is paid for all 900 s, including the 500 s when the water was fine, and the largest one that stays inside the silicon ceiling (96%) delivers about 230. The coordinated IRC caps only while the silicon is at its target, and only by what the water requires: about 236 at the default settings, still short of the floor.",
+          novice="You could avoid the trouble by lowering the Utilization dial, but then the rack runs slowly for the whole run, even the 500 seconds when there was plenty of water. The 'coordinated' controller is smarter: it slows the rack down only when the chips reach their limit, only as much as needed, and speeds back up afterwards. That gets you to about 236 units of work, which is still just short.",
+          expert="Static derate costs 900 s (≤ 96% → 230.4); coordinated at defaults ≈ 236.0."),
+        L(standard="The shortage lasts 400 s and the loop holds 810 kJ for every kelvin it warms, so the coolant itself is a buffer: IT heat = exchanger heat + M·dT/dt. A loop that starts colder takes longer to reach the silicon target, and the IRC caps for less of the shortage. Lower the minimum-supply setpoint from 32 °C toward the dew-point floor: at 20 °C or below the caps engage for about 98 s instead of 162, and six banks, coordinated, deliver about 238. The validation panel will warn that the setpoint is close to the dew point; a warning is allowed, an error is not.",
+          novice="Here is the last trick. The rack's liquid takes time to warm up, like a big pot of water on a stove. If the liquid starts colder, it takes longer to get hot, and the shortage may be nearly over before the chips reach their limit. Lower the 'Min supply' slider from 32 °C to 20 °C or less. Now the controller only has to slow the rack for about a minute and a half, and the work comes to about 238. The build panel will show a yellow warning that the liquid is getting close to the temperature where pipes sweat. Yellow is allowed. Red is not.",
+          expert="Pre-cool: setpoint ≤ 20 °C stores ≈ 12 K × 810 kJ/K ≈ 9.7 MJ of ride-through; capped 98 s vs 162 s, ≈238.2 kW-compute, peak 85.8 °C."),
     ],
-    start=_TRIP_START.model_dump(by_alias=True),
+    start=_LOSS_START.model_dump(by_alias=True),
 )
 
 
 # --- Lab 3: a pump down on a warm day, inside a pump-power budget ----------------
 
 _PUMP_FAIL = [SimEvent(at_s=60, action="fail-pump", index=0)]
-_WARM = Environment(facility_supply_c=30)
 
 _PUMP_START = Scenario(
-    config=NO_SPARE, workload=FULL_TILT, environment=_WARM,
+    config=NO_SPARE, workload=FULL_TILT, environment=_FOULED,
     duration_s=900, events=_PUMP_FAIL,
 )
 
@@ -514,23 +555,25 @@ PUMP_DOWN = Lab(
     goal=LabGoal(
         statement=L(
             standard=(
-                "The facility is on 30 °C water and a pump fails at t+60 s "
-                "and stays failed. Inside a 4 kW mean pump-power budget, with "
-                "no capping and the silicon at or under 85 °C, deliver as "
-                "much compute as the loop will carry."
+                "The facility is on 40 °C water, the exchanger is badly "
+                "fouled, and a pump fails at t+60 s and stays failed. "
+                "Inside a 4 kW mean pump-power budget, with no capping and "
+                "the silicon at or under 85 °C, deliver as much compute as "
+                "the loop will carry."
             ),
             novice=(
-                "It is a warm day: the building's water arrives at 30 °C. One "
-                "minute into the run a coolant pump breaks and is not "
+                "It is a warm day: the building's water arrives at 40 °C, "
+                "and the plates inside the heat exchanger are very dirty. "
+                "One minute into the run a coolant pump breaks and is not "
                 "repaired. You also have an electricity budget for the "
                 "pumps: 4 kW on average. Your job: keep the controller from "
                 "ever slowing the rack down, keep the chips at 85 °C or "
-                "cooler, stay inside the pump budget — and get as much "
+                "cooler, stay inside the pump budget, and get as much "
                 "computing done as you can."
             ),
             expert=(
-                "T_facility ≥ 30 °C, one pump lost by t=100 for good, mean "
-                "pump ≤ 4 kW, cap = 1, T_chip ≤ 85; maximize work."
+                "T_facility ≥ 40 °C, R_f ≥ 340%, one pump lost by t=100 for "
+                "good, mean pump ≤ 4 kW, cap = 1, T_chip ≤ 85; maximize work."
             ),
         ),
         constraints=[
@@ -543,18 +586,18 @@ PUMP_DOWN = Lab(
             L(standard="No capping, no trips, and peak silicon at or under 85 °C.",
               novice="The controller must never slow the rack down, no bank may switch itself off, and the chips must never pass 85 °C.",
               expert="cap = 1 throughout, trips = 0, T_chip ≤ 85."),
-            L(standard="Facility water stays at 30 °C or warmer; 900 s; no validation errors.",
-              novice="You may not make the building's water colder than 30 °C, the run lasts its full 900 seconds, and there are no red errors in the build panel.",
-              expert="T_facility ≥ 30 °C, 900 s, zero errors."),
+            L(standard="Facility water stays at 40 °C or warmer and the exchanger stays fouled at 340% or more; 900 s; no validation errors.",
+              novice="You may not make the building's water colder than 40 °C or clean the exchanger, the run lasts its full 900 seconds, and there are no red errors in the build panel.",
+              expert="T_facility ≥ 40 °C, R_f ≥ 340%, 900 s, zero errors."),
         ],
         delivered_work=L(
-            standard="At least 180 kW-compute averaged over the run.",
-            novice="The rack must do at least 180 units of work on average — more than four banks flat out can give, so more banks run more gently.",
-            expert="workRateKw ≥ 180.",
+            standard="At least 212 kW-compute averaged over the run.",
+            novice="The rack must do at least 212 units of work on average. That is more than five banks flat out can give, so six banks run a little more gently.",
+            expert="workRateKw ≥ 212.",
         ),
     ),
     criteria=[
-        _work(180),
+        _work(212),
         Criterion(
             id="pump-lost", label="At most 100 s with every pump running",
             metric="allPumpsSeconds", op="<=", threshold=100, unit="s",
@@ -604,153 +647,177 @@ PUMP_DOWN = Lab(
         _no_capping(),
         _no_trips(),
         _chip_ceiling(85, "target"),
-        _facility_floor(30),
+        _facility_floor(40),
+        _fouling_floor(340),
         _full_run(900),
         _valid_build(),
     ],
     objective=Objective(
         label="Delivered work", metric="workRateKw", direction="maximize",
-        par=201.0, worst=180.0, unit="kW-compute",
+        par=225.0, worst=212.0, unit="kW-compute",
         explain_id="chip-temp", equation=EQ_CHIP,
     ),
     hints=[
-        L(standard="Start with the pumps. With two installed, the lone survivor tops out near 210 L/min whatever the setpoint says, and on 30 °C water that flow cannot carry 180 kW-compute under 85 °C (about 170 is its best). The spare pump is what makes the rest of the lab possible.",
-          novice="Look at the pumps first. The lab starts with only two pumps, so after one breaks a single pump is left, and one pump can push only about 210 L/min no matter what you ask for. On this warm day that is not enough coolant to keep the chips under 85 °C at the work the lab needs. Install the third (spare) pump in the build panel.",
-          expert="k = 1 → 210 L/min: ≤ 170 kW-compute at 30 °C, infeasible for W ≥ 180. Install N+1."),
-        L(standard="With three installed, two survive — and at 340 L/min they run flat out at 6 kW. Power goes with speed cubed: bring the setpoint down to about 290 L/min and the same two pumps draw about 4 kW.",
-          novice="With three pumps, two are left after the failure. At the starting 340 L/min those two run at full speed and use 6 kW — too much. Lower the Flow setpoint: because pump electricity falls very quickly as the pumps slow down, about 290 L/min brings them to about 4 kW.",
-          expert="k = 2: s = flow/329.5; 290 L/min ≈ 4.0 kW."),
-        L(standard="Less flow means warmer silicon, so buy the margin back from the last term of the chain, q_bank × R_th: the same work spread across more banks puts less heat through each cold plate. Six banks at 84% on 290 L/min carry about 202 kW-compute; five banks top out at 96% and 192, and four cannot reach the floor at all.",
-          novice="Less coolant flow makes the chips warmer, so you need to cool them another way. Look at the last part of the chip equation: the heat from each bank passing through its metal cold plate. If you spread the same work over more banks, each bank makes less heat and its chips run cooler. Try all six banks at 84% load with the flow at 290 L/min — that delivers about 202 units of work. Five banks can run at 96% load at most, which gives 192, and four banks cannot reach the work floor at all.",
-          expert="Minimize q_bank × R_th: 6 banks × 84% at 290 L/min ≈ 202 kW-compute at 4.0 kW."),
+        L(standard="Start with the pumps. With two installed, the lone survivor tops out near 210 L/min whatever the setpoint says. At that flow the loop rise is wide and the cold plate's resistance is up from 0.50 to 0.59 K/kW, and the most this loop carries under 85 °C is about 209 kW-compute (six banks at 87%). The spare pump is what makes the rest of the lab possible.",
+          novice="Look at the pumps first. The lab starts with only two pumps, so after one breaks a single pump is left, and one pump can push only about 210 L/min no matter what you ask for. That is not enough coolant to keep the chips under 85 °C at the work the lab needs. Install the third (spare) pump in the build panel.",
+          expert="k = 1 → 210 L/min: ≤ 209 kW-compute (6 × 87%), infeasible for W ≥ 212. Install N+1."),
+        L(standard="With three installed, two survive — and at 340 L/min they run flat out at 6 kW. Power goes with speed cubed: bring the setpoint down to about 285 L/min and the same two pumps draw about 3.9 kW.",
+          novice="With three pumps, two are left after the failure. At the starting 340 L/min those two run at full speed and use 6 kW — too much. Lower the Flow setpoint: because pump electricity falls very quickly as the pumps slow down, about 285 L/min brings them under 4 kW.",
+          expert="k = 2: s = flow/329.5; 285 L/min ≈ 3.9 kW after the failure."),
+        L(standard="Less flow means warmer silicon, so buy the margin back from the last term of the chain, q_bank × R_th: the same work spread across more banks puts less heat through each cold plate. Six banks at 94% on 285 L/min carry about 226 kW-compute; five banks flat out give 200, and four cannot reach the floor at all.",
+          novice="Less coolant flow makes the chips warmer, so you need to cool them another way. Look at the last part of the chip equation: the heat from each bank passing through its metal cold plate. If you spread the same work over more banks, each bank makes less heat and its chips run cooler. Try all six banks at 94% load with the flow at 285 L/min, which delivers about 226 units of work. Five banks at 100% give only 200, and four banks cannot reach the work floor at all.",
+          expert="Minimize q_bank × R_th: 6 banks × 94% at 285 L/min ≈ 225.6 kW-compute at 3.8 kW."),
     ],
     start=_PUMP_START.model_dump(by_alias=True),
 )
 
 
-LABS: list[Lab] = [LEAN_PUMPS, CHILLER_TRIP, PUMP_DOWN]
+LABS: list[Lab] = [LEAN_PUMPS, FLOW_LOSS, PUMP_DOWN]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
 # --- Reference solutions and the tricks that must not work -----------------
 # Server-side only: GET /api/labs serves LABS, never these.
 
-def _cfg(banks: int, pumps: int, flow: int, policy: str = "coordinated") -> CduConfig:
+def _cfg(banks: int, pumps: int, flow: int, policy: str = "coordinated",
+         min_supply: float = 32) -> CduConfig:
     return CduConfig(tray_groups=banks, pumps=pumps, flow_setpoint_lpm=flow,
-                     policy=policy)
+                     min_supply_c=min_supply, policy=policy)
 
 
 _IDLE = Workload(util_pct=0)
 
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {
     "full-rack-lean-pumps": Scenario(
-        config=_cfg(6, 3, 365), workload=FULL_TILT, environment=_W27,
+        config=_cfg(6, 3, 370), workload=FULL_TILT, environment=_FOULED,
         duration_s=900,
     ),
-    "ride-the-chiller-trip": Scenario(
-        config=_cfg(6, 3, 400), workload=FULL_TILT, duration_s=900,
-        events=_CHILLER_TRIP,
+    "ride-the-flow-loss": Scenario(
+        config=_cfg(6, 3, 340, min_supply=20), workload=FULL_TILT,
+        duration_s=900, events=_FLOW_LOSS,
     ),
     "pump-down-warm-day": Scenario(
-        config=_cfg(6, 3, 290), workload=Workload(util_pct=84),
-        environment=_WARM, duration_s=900, events=_PUMP_FAIL,
+        config=_cfg(6, 3, 285), workload=Workload(util_pct=94),
+        environment=_FOULED, duration_s=900, events=_PUMP_FAIL,
     ),
 }
 
 GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
     "full-rack-lean-pumps": {
         "zero load": Scenario(config=_cfg(6, 3, 200), workload=_IDLE,
-                              environment=_W27, duration_s=900),
+                              environment=_FOULED, duration_s=900),
         "turn the load down a little": Scenario(
             config=_cfg(6, 3, 340), workload=Workload(util_pct=97),
-            environment=_W27, duration_s=900),
+            environment=_FOULED, duration_s=900),
         "chill the building water": Scenario(
-            config=_cfg(6, 3, 340), workload=FULL_TILT,
-            environment=Environment(facility_supply_c=8), duration_s=900),
-        "default 17 °C water": Scenario(
+            config=_cfg(6, 3, 200), workload=FULL_TILT,
+            environment=Environment(facility_supply_c=8, hx_fouling_pct=340),
+            duration_s=900),
+        "clean the exchanger": Scenario(
+            config=_cfg(6, 3, 200), workload=FULL_TILT,
+            environment=Environment(facility_supply_c=40), duration_s=900),
+        "default environment": Scenario(
             config=_cfg(6, 3, 200), workload=FULL_TILT, duration_s=900),
         "switch the controller off": Scenario(
             config=_cfg(6, 3, 340, "uncoordinated"), workload=FULL_TILT,
-            environment=_W27, duration_s=900),
+            environment=_FOULED, duration_s=900),
         "short run": Scenario(
-            config=_cfg(6, 3, 200), workload=FULL_TILT, environment=_W27,
+            config=_cfg(6, 3, 200), workload=FULL_TILT, environment=_FOULED,
             duration_s=60),
         "long run at low load": Scenario(
             config=_cfg(6, 3, 200), workload=Workload(util_pct=10),
-            environment=_W27, duration_s=7200),
+            environment=_FOULED, duration_s=7200),
         "two pumps to save power": Scenario(
-            config=_cfg(6, 2, 340), workload=FULL_TILT, environment=_W27,
+            config=_cfg(6, 2, 340), workload=FULL_TILT, environment=_FOULED,
+            duration_s=900),
+        "one notch too lean": Scenario(
+            config=_cfg(6, 3, 365), workload=FULL_TILT, environment=_FOULED,
             duration_s=900),
     },
-    "ride-the-chiller-trip": {
-        "zero load": Scenario(config=_cfg(6, 3, 400), workload=_IDLE,
-                              duration_s=900, events=_CHILLER_TRIP),
-        "delete the chiller trip": Scenario(
-            config=_cfg(6, 3, 400), workload=FULL_TILT, duration_s=900),
-        "a one-second warm blip": Scenario(
-            config=_cfg(6, 3, 400), workload=FULL_TILT, duration_s=900,
-            events=[SimEvent(at_s=120, action="set-facility-supply", value=32),
-                    SimEvent(at_s=121, action="set-facility-supply", value=17)]),
+    "ride-the-flow-loss": {
+        "zero load": Scenario(config=_cfg(6, 3, 340, min_supply=20), workload=_IDLE,
+                              duration_s=900, events=_FLOW_LOSS),
+        "delete the flow loss": Scenario(
+            config=_cfg(6, 3, 340, min_supply=20), workload=FULL_TILT, duration_s=900),
+        "a one-second blip": Scenario(
+            config=_cfg(6, 3, 340, min_supply=20), workload=FULL_TILT, duration_s=900,
+            events=[SimEvent(at_s=120, action="set-facility-flow-cap", value=10),
+                    SimEvent(at_s=121, action="set-facility-flow-cap", value=100)]),
         # The largest fixed derate that stays inside the silicon ceiling.
         "static derate, controller off": Scenario(
-            config=_cfg(6, 3, 400, "uncoordinated"), workload=Workload(util_pct=97),
-            duration_s=900, events=_CHILLER_TRIP),
-        # One notch more load clears the work floor and breaks the ceiling.
+            config=_cfg(6, 3, 340, "uncoordinated", min_supply=20),
+            workload=Workload(util_pct=96),
+            duration_s=900, events=_FLOW_LOSS),
+        # One notch more load breaks the ceiling.
         "static derate, controller off, run hot": Scenario(
-            config=_cfg(6, 3, 400, "uncoordinated"), workload=Workload(util_pct=98),
-            duration_s=900, events=_CHILLER_TRIP),
+            config=_cfg(6, 3, 340, "uncoordinated", min_supply=20),
+            workload=Workload(util_pct=97),
+            duration_s=900, events=_FLOW_LOSS),
         "static derate, controller on": Scenario(
-            config=_cfg(6, 3, 400), workload=Workload(util_pct=94),
-            duration_s=900, events=_CHILLER_TRIP),
-        "a milder warm spell": Scenario(
-            config=_cfg(6, 3, 400), workload=FULL_TILT, duration_s=900,
-            events=[SimEvent(at_s=120, action="set-facility-supply", value=25),
-                    SimEvent(at_s=520, action="set-facility-supply", value=17)]),
-        "coordinated at the default flow": Scenario(
+            config=_cfg(6, 3, 340, min_supply=20), workload=Workload(util_pct=98),
+            duration_s=900, events=_FLOW_LOSS),
+        "a milder shortage": Scenario(
+            config=_cfg(6, 3, 340, min_supply=20), workload=FULL_TILT, duration_s=900,
+            events=[SimEvent(at_s=120, action="set-facility-flow-cap", value=30),
+                    SimEvent(at_s=520, action="set-facility-flow-cap", value=100)]),
+        "coordinated at the default setpoint": Scenario(
             config=_cfg(6, 3, 340), workload=FULL_TILT, duration_s=900,
-            events=_CHILLER_TRIP),
-        "chilled water before and after": Scenario(
-            config=_cfg(6, 3, 400), workload=FULL_TILT,
+            events=_FLOW_LOSS),
+        "more flow instead of a colder loop": Scenario(
+            config=_cfg(6, 3, 400), workload=FULL_TILT, duration_s=900,
+            events=_FLOW_LOSS),
+        "chilled water throughout": Scenario(
+            config=_cfg(6, 3, 340, min_supply=15), workload=FULL_TILT,
             environment=Environment(facility_supply_c=8), duration_s=900,
-            events=[SimEvent(at_s=120, action="set-facility-supply", value=32),
-                    SimEvent(at_s=520, action="set-facility-supply", value=8)]),
+            events=_FLOW_LOSS),
         "short run": Scenario(
-            config=_cfg(6, 3, 400), workload=FULL_TILT, duration_s=100,
-            events=_CHILLER_TRIP),
+            config=_cfg(6, 3, 340, min_supply=20), workload=FULL_TILT, duration_s=100,
+            events=_FLOW_LOSS),
+        "setpoint under the dew point": Scenario(
+            config=_cfg(6, 3, 340, min_supply=15), workload=FULL_TILT,
+            environment=Environment(dew_point_c=20), duration_s=900,
+            events=_FLOW_LOSS),
     },
     "pump-down-warm-day": {
         "zero load": Scenario(config=_cfg(6, 3, 200), workload=_IDLE,
-                              environment=_WARM, duration_s=900, events=_PUMP_FAIL),
+                              environment=_FOULED, duration_s=900, events=_PUMP_FAIL),
         "no pump failure": Scenario(
-            config=_cfg(6, 3, 290), workload=Workload(util_pct=84),
-            environment=_WARM, duration_s=900),
+            config=_cfg(6, 3, 285), workload=Workload(util_pct=94),
+            environment=_FOULED, duration_s=900),
         "repair the pump": Scenario(
-            config=_cfg(6, 3, 290), workload=Workload(util_pct=84),
-            environment=_WARM, duration_s=900,
+            config=_cfg(6, 3, 285), workload=Workload(util_pct=94),
+            environment=_FOULED, duration_s=900,
             events=_PUMP_FAIL + [SimEvent(at_s=61, action="restore-pump", index=0)]),
         "fail the pump at the end": Scenario(
-            config=_cfg(6, 3, 290), workload=Workload(util_pct=84),
-            environment=_WARM, duration_s=900,
+            config=_cfg(6, 3, 285), workload=Workload(util_pct=94),
+            environment=_FOULED, duration_s=900,
             events=[SimEvent(at_s=899, action="fail-pump", index=0)]),
         "cool the building water": Scenario(
-            config=_cfg(6, 3, 290), workload=Workload(util_pct=90),
-            environment=Environment(facility_supply_c=17), duration_s=900,
+            config=_cfg(6, 3, 285), workload=FULL_TILT,
+            environment=Environment(facility_supply_c=17, hx_fouling_pct=340),
+            duration_s=900, events=_PUMP_FAIL),
+        "clean the exchanger": Scenario(
+            config=_cfg(6, 3, 285), workload=FULL_TILT,
+            environment=Environment(facility_supply_c=40), duration_s=900,
             events=_PUMP_FAIL),
         "ignore the pump budget": Scenario(
-            config=_cfg(6, 3, 340), workload=Workload(util_pct=90),
-            environment=_WARM, duration_s=900, events=_PUMP_FAIL),
+            config=_cfg(6, 3, 340), workload=Workload(util_pct=97),
+            environment=_FOULED, duration_s=900, events=_PUMP_FAIL),
         "no spare, sized to the survivor": Scenario(
-            config=_cfg(6, 2, 340), workload=Workload(util_pct=71),
-            environment=_WARM, duration_s=900, events=_PUMP_FAIL),
+            config=_cfg(6, 2, 340), workload=Workload(util_pct=87),
+            environment=_FOULED, duration_s=900, events=_PUMP_FAIL),
+        "five banks flat out": Scenario(
+            config=_cfg(5, 3, 285), workload=FULL_TILT,
+            environment=_FOULED, duration_s=900, events=_PUMP_FAIL),
         "switch the controller off and run hot": Scenario(
-            config=_cfg(6, 3, 290, "uncoordinated"), workload=Workload(util_pct=90),
-            environment=_WARM, duration_s=900, events=_PUMP_FAIL),
+            config=_cfg(6, 3, 285, "uncoordinated"), workload=FULL_TILT,
+            environment=_FOULED, duration_s=900, events=_PUMP_FAIL),
         "idle first, load later": Scenario(
-            config=_cfg(6, 3, 290), workload=_IDLE, environment=_WARM,
+            config=_cfg(6, 3, 285), workload=_IDLE, environment=_FOULED,
             duration_s=900,
             events=_PUMP_FAIL + [SimEvent(at_s=800, action="set-util", value=100)]),
         "short run": Scenario(
-            config=_cfg(6, 3, 290), workload=FULL_TILT, environment=_WARM,
+            config=_cfg(6, 3, 285), workload=FULL_TILT, environment=_FOULED,
             duration_s=100, events=_PUMP_FAIL),
     },
 }

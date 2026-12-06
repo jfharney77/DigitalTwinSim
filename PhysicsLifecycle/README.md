@@ -23,6 +23,20 @@ Eighth and final app of the physics suite
   and Dell's per-product PCF reports are named as the calibration
   source on every surface.
 
+- **Keep or replace** (DCI-055, circular design only) — the run's summary
+  answers "my laptop still works; is a more efficient one better for the
+  climate?" with the break-even saving `s* = E ÷ (u × L)`: the new
+  device's embodied carbon over the use carbon it could save while it is
+  kept. At 1 or more, nothing can pay back. With the defaults (average
+  grid, 60 kWh/yr, 4 years, recycled chassis) `s*` is 2.93; on coal at
+  200 kWh it is 0.36. The summary also carries `s*` at both ends of the
+  209–364 kg embodied range (and flags when the verdict flips), a
+  second-life line using the design's own refurbishment odds, and the
+  carbon of replacing every 1..8 years. The trace is unchanged. The
+  yearly efficiency gain behind the refresh table is an estimate.
+  Derivation, checks and limits: [`MODEL.md`](MODEL.md). Guided scenario
+  `#scenario=keep-or-replace`.
+
 ## Run
 
 ```

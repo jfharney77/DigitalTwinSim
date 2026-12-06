@@ -16,7 +16,7 @@ from __future__ import annotations
 from twinkit.glossary import term
 
 from .leveling import L
-from .models import CatalogCategory, CatalogOption
+from .models import CatalogCategory, CatalogLink, CatalogOption
 
 _SM = [f"sm-i{i}" for i in range(1, 5)]
 _L2 = [f"l2-i{i}" for i in range(1, 5)]
@@ -387,6 +387,7 @@ CATALOG: list[CatalogCategory] = [
         ),
         limits="Spans may not overlap; a profile starts only at its listed positions",
         region_ids=["mig-config"],
+        link=CatalogLink(label="Try a layout", href="#plan"),
         options=[
             CatalogOption(
                 id="l-mixed",

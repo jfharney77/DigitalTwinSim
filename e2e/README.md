@@ -125,6 +125,50 @@ the whole test and reported together at the end, one per line, for example
 `api 500: GET http://127.0.0.1:5174/api/poweron` or
 `console.error: Warning: Each child in a list ... (at http://.../App.tsx)`.
 
+## Diagram labels against their own fills (DCI-035)
+
+axe's `color-contrast` rule judges text against CSS backgrounds. An SVG
+`<text>` drawn on a `<rect>` has none it can find, so axe files it under
+`incomplete` ("background color could not be determined because it is
+overlapped by another element"), and the axe scan above, which reads only
+`violations`, never sees it. `e2e/fixtures/svg_contrast/index.html` shows this.
+
+`e2e/svg_contrast.ts` closes the gap. On every route, once when the page has
+rendered and again after the route's `play` action has moved the trace, it
+takes every SVG text run (a `<text>`'s own words, and each `<tspan>`), finds
+every filled shape of the same `<svg>` painted before it whose fill contains
+the run's centre (`isPointInFill`, so `pointer-events: none` decoration still
+counts), composites them bottom-up over the page background with their fill
+opacity and group opacity, and computes the WCAG 2 ratio. Text under 24 px
+(18.66 px bold) at its rendered size needs 4.5:1; larger text needs 3:1. A
+halo stroke painted under the glyphs (`paint-order: stroke`) counts as the
+background. A gradient, pattern or `<image>` under a label is listed "for
+checking by eye", never guessed. A label whose ancestors are below 50%
+opacity (a tour peeling a layer back) is counted as faded and not judged.
+
+```
+SMOKE_SVG_CONTRAST=report  scripts/smoke.sh DellPowerStore   # print findings, never fail
+SMOKE_SVG_CONTRAST=enforce scripts/smoke.sh DellPowerStore   # a finding fails the route
+SMOKE_SVG_CONTRAST=off     scripts/smoke.sh DellPowerStore   # skip it
+SMOKE_SVG_CONTRAST_OUT=/tmp/svg scripts/smoke.sh DellPowerStore   # also write each route's findings as JSON
+e2e/svg_contrast_fixture.sh                                  # the check's own acceptance run on the fixture page
+node --test e2e/svg_contrast.test.ts                         # the WCAG helper's test vectors
+```
+
+Unset, the mode is `enforce` for components listed under `enforce` in
+`e2e/svg_contrast.json` (every label passed there, light and dark, at the
+opening state and after play) and `report` for everyone else. That file's
+`allow` list silences one label (`component`, `text` regex, optional `route`)
+and must give a `reason`. Findings print in axe's shape, grouped by colour
+pair: `svg-text-contrast (serious, 4 nodes, after play x3): #e8eef7 on #5fae4e
+(2.35:1, needs 4.5:1) — "GPU" svg.tw-map > g.an-region > text | ...`. The pass
+adds well under a second to a route.
+
+The static half, `e2e/check_diagram_contrast.py` (run by the root `pytest`
+through `e2e/test_diagram_contrast.py`), needs no browser: it checks twin-ui's
+region palette (each family's text on its fill and active fill) and the local
+activity ramps registered in `e2e/diagram_contrast.json`, sampled at 11 points.
+
 ## Manifest schema: `<Component>/frontend/smoke.json`
 
 ```json

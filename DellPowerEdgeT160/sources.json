@@ -1,0 +1,233 @@
+[
+ {
+  "url": "https://edshop.edsystem.cz/fileshare/products/datasheet/del/poweredge-t160-technical-guide%28818610%29.pdf",
+  "label": "Dell: PowerEdge T160 Technical Guide, Rev. A03, December 2024 (one cabled supply, PSU ratings and efficiency targets, ASHRAE classes and A3/A4 restrictions, thermal matrix, acoustics, dimensions, processors, memory), mirrored copy",
+  "publisher": "edshop.edsystem.cz",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "one AC cabled PSU, no redundant option (Table 15)",
+   "PSU efficiency targets at 20/50/100% (Table 27)",
+   "ASHRAE A2/A3/A4 ranges and A3/A4 restrictions",
+   "thermal restriction matrix",
+   "acoustics (Tables 17-18)",
+   "memory speeds (Table 6)",
+   "dimensions, processors, drives, PCIe slots",
+   "ProSupport 4-hour and NBD response levels"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-t160",
+  "label": "Dell: PowerEdge T160 shop page (summarised; processors, default build, A3 and A4 options, PCIe fan, iDRAC9 licences)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: PowerEdge T160 shop page (summarised; processors, default build, A3 and A4 options, PCIe fan, iDRAC9 licences)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760/perc_s160_ug1/perc-s160-specifications?guid=guid-6b31daef-ff36-4306-bea1-5f11a52ec7f3&lang=en-us",
+  "label": "Dell: PowerEdge RAID Controller S160 User's Guide, specifications (summarised; RAID 1 on two drives)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: PowerEdge RAID Controller S160 User's Guide, specifications (summarised; RAID 1 on two drives)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/before-working-inside-your-system?guid=guid-8689e7bf-32b0-495a-9520-ad242ba4d02f&lang=en-us",
+  "label": "Dell: T160 manual, before working inside your system (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, before working inside your system (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/cooling-fan-specifications?guid=guid-4f0dbee7-a4be-44c0-a35c-a7435b244175&lang=en-us",
+  "label": "Dell: T160 manual, cooling fan specifications (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, cooling fan specifications (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/drives?guid=guid-203a19a0-8c36-49e0-a327-b548de061ea4&lang=en-us",
+  "label": "Dell: T160 manual, drives (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, drives (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/environmental-specifications?guid=guid-c2ef14f7-8d90-466f-9867-5fcf87cca58a&lang=en-us",
+  "label": "Dell: T160 manual, environmental specifications (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, environmental specifications (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/expansion-card-riser-specifications?guid=guid-7cd28ae9-6658-421e-b93d-fc98f8d22795&lang=en-us",
+  "label": "Dell: T160 manual, expansion card slots (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, expansion card slots (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/inside-the-system?guid=guid-10ef7018-a739-4924-9861-fd2314570708&lang=en-us",
+  "label": "Dell: T160 manual, inside the system (summarised; the parts this map draws)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, inside the system (summarised; the parts this map draws)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/memory-specifications?guid=guid-3da2462a-6da1-4205-b843-150f969ba705&lang=en-us",
+  "label": "Dell: T160 manual, memory specifications (summarised; says up to 6400 MT/s, against the technical guide's 4400)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, memory specifications (summarised; says up to 6400 MT/s, against the technical guide's 4400)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/power-supply-units?guid=guid-1d05fb5e-f92b-4649-9bb5-c4e1bace37f4&lang=en-us",
+  "label": "Dell: PowerEdge T160 Installation and Service Manual, power supply units (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: PowerEdge T160 Installation and Service Manual, power supply units (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/processor-specifications?guid=guid-69945d2b-124c-488f-b3a0-08265b72a598&lang=en-us",
+  "label": "Dell: T160 manual, processor specifications (summarised; adds the Xeon 6300 series)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, processor specifications (summarised; adds the Xeon 6300 series)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/removing-the-cabled-psu?guid=guid-bb154929-148f-4b90-971b-72c675694d51&lang=en-us",
+  "label": "Dell: T160 manual, removing the cabled PSU (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, removing the cabled PSU (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/removing-the-drive-from-the-drive-cage?guid=guid-354ecaaa-4620-429d-b186-73ecdb42805d&lang=en-us",
+  "label": "Dell: T160 manual, removing the drive from the drive cage (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, removing the drive from the drive cage (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/storage-controller-specifications?guid=guid-e4b8ca87-595b-48df-9500-6d2be9db9ba8&lang=en-us",
+  "label": "Dell: T160 manual, storage controllers (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell: T160 manual, storage controllers (summarised)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/thermal-restriction-matrix?guid=guid-2c60974a-5611-4b8e-a849-86071e1da3e3&lang=en-us",
+  "label": "Dell: T160 manual, thermal restriction matrix (summarised)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "a BOSS, a PCIe card or a 2.5-inch drive needs the HPR PCIe fan (page note, read 2026-12-05)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-t160-technical-guide.pdf",
+  "label": "Dell: PowerEdge T160 Technical Guide on delltechnologies.com (returned 403 to this project's reader; read through the mirror above)",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell's own copy of the technical guide; returned HTTP 403"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

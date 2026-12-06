@@ -139,7 +139,7 @@ export function TrustView({
             <text
               x={deviceBox.x0 + MARGIN + 0.4}
               y={osLine + MARGIN + 2.4}
-              fill="#5a6b82"
+              fill="#8494aa"
               fontSize={1.5}
               letterSpacing={0.25}
             >
@@ -225,14 +225,14 @@ export function TrustView({
         );
       })}
       {/* Orientation: the device on the left, everything off it on the right. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ON THE DEVICE — measures
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

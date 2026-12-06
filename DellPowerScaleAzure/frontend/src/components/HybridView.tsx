@@ -258,13 +258,13 @@ export function HybridView({
       )}
       {overlay}
       {/* Orientation. Two lines — side by side the captions overran. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ON-PREMISES ← the same OneFS → AZURE (rented blocks are dashed)
       </text>
       <text
         x={MARGIN}
         y={H + 5.2}
-        fill={namespaceActive ? "#5fc4d4" : "#5a6b82"}
+        fill={namespaceActive ? "#5fc4d4" : "#8494aa"}
         fontSize={1.7}
         letterSpacing={0.3}
       >

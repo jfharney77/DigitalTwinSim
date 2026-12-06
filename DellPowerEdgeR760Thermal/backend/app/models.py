@@ -190,6 +190,39 @@ class SimResponse(CamelModel):
     summary: Summary
 
 
+# --- Illustrative air field (DCI-010) --------------------------------------
+
+class AirKernel(CamelModel):
+    """The unit-rise shapes for one set of dead fans: ``shapes[s]`` is
+    source ``s``'s field, row-major, ``rows * cols`` values."""
+
+    dead_fans: list[int]
+    flow_shares: list[float]
+    shapes: list[list[float]]
+
+
+class AirFrame(CamelModel):
+    """One tick: cell temperature = inlet_c + sum_s rise_k[s] * shape[s]."""
+
+    t: int
+    kernel: int
+    inlet_c: float
+    rise_k: list[float]
+
+
+class AirFieldResponse(CamelModel):
+    label: str
+    note: str
+    cols: int
+    rows: int
+    width: float
+    height: float
+    sources: list[str]
+    row_fan: list[int]
+    kernels: list[AirKernel]
+    frames: list[AirFrame]
+
+
 # --- Chassis map (geometry reused from the R760 power-on twin) ------------
 
 RegionKind = Literal[

@@ -36,8 +36,31 @@
         "fan power (overhead)"
       ],
       "play": {
-        "click": "button:text-is('×60')",
+        "click": "button:text-is('\u00d760')",
         "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=kill-a-fan",
+      "name": "air-field-and-margin-rings",
+      "svg": true,
+      "visible": [
+        ".air-field rect",
+        ".margin-ring[data-margin='cpu']",
+        ".margin-bar[data-margin='cpu']",
+        ".air-toggle",
+        ".map-summary"
+      ],
+      "text": [
+        "Show air temperature (illustrative)",
+        "Hottest air",
+        "Tightest throttle margin",
+        "margin left before throttling"
+      ],
+      "play": {
+        "click": ".air-toggle",
+        "watch": ".air-row",
         "times": 1
       }
     },

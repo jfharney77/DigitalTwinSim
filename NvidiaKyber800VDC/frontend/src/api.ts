@@ -85,3 +85,17 @@ export async function runPowerPath(scenario: Scenario): Promise<RunResponse> {
   if (!r.ok) throw new Error(`powerpath ${r.status}`);
   return r.json();
 }
+
+// The power swing on the DC bus (DCI-043): one load shape through the three
+// storage layers. The default preset sends no parameter.
+export const DEFAULT_SWING_PRESET = "training-step";
+
+export async function fetchSwing(
+  preset: string = DEFAULT_SWING_PRESET,
+): Promise<import("./types").SwingResponse> {
+  const query =
+    preset === DEFAULT_SWING_PRESET ? "" : `&preset=${encodeURIComponent(preset)}`;
+  const r = await apiFetch(url("/swing") + query);
+  if (!r.ok) throw new Error(`swing ${r.status}`);
+  return r.json();
+}

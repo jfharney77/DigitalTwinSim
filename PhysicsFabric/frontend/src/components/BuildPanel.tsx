@@ -97,6 +97,24 @@ export function BuildPanel({
               <option value="on">On (PFC pauses)</option>
             </select>
           </Row>
+          {config.losslessRoce && (
+            <Row label={`CNP interval (${config.cnpIntervalUs ?? 50} µs)`}>
+              <input
+                type="range" min={5} max={200} step={5} value={config.cnpIntervalUs ?? 50}
+                aria-label="DCQCN CNP interval in microseconds"
+                onChange={(e) => set({ cnpIntervalUs: +e.target.value })}
+              />
+            </Row>
+          )}
+          <Row label="Loss recovery">
+            <select
+              value={config.selectiveRetransmit ? "sr" : "gbn"}
+              onChange={(e) => set({ selectiveRetransmit: e.target.value === "sr" })}
+            >
+              <option value="gbn">Go-back-N</option>
+              <option value="sr">Selective repeat</option>
+            </select>
+          </Row>
           <Row label="Optics">
             <select
               value={config.cpoOptics ? "cpo" : "pluggable"}

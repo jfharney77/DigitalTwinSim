@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import BringUpState
+from .predictive import simulate_predictive_failure
 
 
 def simulate() -> list[BringUpState]:
@@ -728,7 +729,7 @@ NEW_VERSION = "7.10.50.00"
 #: must stay under it (``tests/test_firmware_rollback.py``).
 MAX_MANAGEMENT_OUTAGE_S = 300
 
-SCENARIO_IDS = ("bring-up", "firmware-update-rollback")
+SCENARIO_IDS = ("bring-up", "firmware-update-rollback", "predictive-failure")
 
 
 def _update_state(
@@ -1316,4 +1317,9 @@ def simulate_scenario(scenario: str = "bring-up") -> list[BringUpState]:
         return simulate()
     if scenario == "firmware-update-rollback":
         return simulate_firmware_rollback()
+    if scenario == "predictive-failure":
+        # Sixty days of wear on a working host, at the scenario's fixed seed.
+        # The trace, its wear models and its detector live in predictive.py
+        # and prognostics.py, both as pure as this module.
+        return simulate_predictive_failure()
     raise KeyError(scenario)

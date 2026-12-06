@@ -2,7 +2,7 @@
   "property": "power-off-tick",
   "reason": "on the tick the system powers off (here a PSU overcurrent trip at t=45) the engine emits basePowerW=0 while dcPowerW still includes the 250 W base load (engine.py: base_power_w=round(base_w if powered_on else 0.0, 1)), so the component powers are 250 W short of the DC total on that tick",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "product": "xe9680",

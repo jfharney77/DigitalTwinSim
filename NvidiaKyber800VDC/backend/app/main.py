@@ -11,6 +11,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, BUS_VOLTS, CF_BUS_VOLTS, PATH_INTRO, PATH_INTRO_TITLE
 from .catalog import CATALOG
+from .crosssection import cross_section
 from .engine import (
     RATED_BUSBAR_WATTS,
     STAGES_54,
@@ -70,14 +71,25 @@ def get_powerpath(
     failure trace, whose states carry the extra failure fields. The two
     ledger tables stay at the rated megawatt in both."""
     if scenario == DEFAULT_ID:
-        return leveled(_response(PowerPathResponse, trace=simulate(), viz=VIZ), level)
+        trace = simulate()
+        return leveled(
+            _response(
+                PowerPathResponse,
+                trace=trace,
+                viz=VIZ,
+                cross_section=cross_section(trace, BUS_VOLTS),
+            ),
+            level,
+        )
     if scenario == SCENARIO_ID:
+        failure = simulate_rectifier_trips()
         return leveled(
             _response(
                 ScenarioPowerPathResponse,
                 scenario=SCENARIO,
-                trace=simulate_rectifier_trips(),
+                trace=failure,
                 viz=FAILURE_VIZ,
+                cross_section=cross_section(failure, BUS_VOLTS),
             ),
             level,
         )
@@ -198,6 +210,7 @@ def run_response(scenario: Scenario) -> RunResponse:
         intro=PATH_INTRO,
         inputs=scenario,
         summary=scenario_summary(scenario),
+        cross_section=cross_section(trace, scenario.bus_volts),
     )
 
 
@@ -225,3 +238,23 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# --- The power swing on the DC bus (DCI-043) ---------------------------------
+# A separate route and a separate model: the power-path trace above is not
+# touched. app/swing.py and app/swing_presets.py are pure.
+from .models import SwingResponse  # noqa: E402
+from .swing_presets import DEFAULT_PRESET, PRESET_IDS, swing_response  # noqa: E402
+
+
+@app.get("/api/swing", response_model=SwingResponse)
+def get_swing(level: int = Level, preset: str = DEFAULT_PRESET) -> SwingResponse:
+    """One load shape through the three storage layers, in periodic steady
+    state: samples to draw, each layer's swing, peak and size, and the split
+    of which numbers are NVIDIA's, computed here, or illustrative."""
+    if preset not in PRESET_IDS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown preset {preset!r}; one of {', '.join(PRESET_IDS)}",
+        )
+    return leveled(swing_response(preset), level)

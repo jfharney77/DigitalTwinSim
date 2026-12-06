@@ -221,7 +221,7 @@
     <li><a href="http://localhost:5274/#phase=ledger">Photonics at the power ledger</a>: Lambda's 3.95 kW against 7.0 kW, with the part of the 3,050 W difference that no source itemises labelled as such.</li>
     <li><a href="http://localhost:5274/#phase=laserswap">Photonics at the laser swap</a>: one laser module fails, eight ports go dark, and the repair is at the faceplate.</li>
     <li><a href="http://localhost:5274/#phase=enginefault">Photonics at the engine fault</a>: the longest stage. An optical sub-assembly fails and no faceplate repair exists; the chassis repair is the twin's reading, not a published procedure.</li>
-    <li><a href="http://localhost:5273/#phase=register">ConnectX-8 registering memory</a>: the slow setup step the kernel does once, before any data moves.</li>
+    <li><a href="http://localhost:5273/#phase=register">ConnectX-8 registering memory</a>: the setup step the kernel does once, before any data moves: pinning is expensive per call, so it is done once and kept.</li>
     <li><a href="http://localhost:5273/#phase=transfer">ConnectX-8 at the transfer</a>: 64 GB from GPU memory to GPU memory with no copy through host RAM.</li>
     <li><a href="http://localhost:5202/#phase=credits">QuantumX800 granting credits</a>: the InfiniBand rule the optics do not change. No sender transmits without a credit.</li>
     <li><a href="http://localhost:5181/#phase=fused">XE9712 at the fuse</a>: 72 GPUs become one NVLink domain inside a rack; the InfiniBand switches above join the racks.</li>

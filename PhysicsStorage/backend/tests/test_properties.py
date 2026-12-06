@@ -22,7 +22,8 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from app.constants import PROTECTION_OVERHEAD, value as C
-from app.engine import simulate
+from app.engine import flash_overprovision, flash_pe_cycles, simulate
+from app.flash import live_fraction, protection_write_multiplier, wa_fifo
 from app.main import app
 from app.models import Scenario, SimEvent, Workload
 from twinkit.proptest import (
@@ -111,6 +112,12 @@ def check_every_tick(scenario: Scenario) -> None:
     snap_tb = 0.0
     burst_mult, burst_until = 1.0, -1.0
     was_online = True
+    flash_applies = scenario.flash is not None and cfg.drive_class != "hdd"
+    flash_op = flash_overprovision(scenario)
+    flash_pe = flash_pe_cycles(scenario)
+    flash_m = protection_write_multiplier(C(PROTECTION_OVERHEAD[cfg.protection]))
+    flash_physical = cfg.units * cfg.drives_per_unit * cfg.drive_tb * (1.0 + flash_op)
+    prev_wear = 0.0
 
     for s in trace:
         t = s.t_h
@@ -212,6 +219,41 @@ def check_every_tick(scenario: Scenario) -> None:
             assert s.rebuild_hours_left == 0 and not s.exposure, (
                 f"t_h={t}: rebuild figures with no rebuild running"
             )
+        # Flash write amplification and wear (spec_flash_wear.md).
+        assert s.flash_model == (scenario.flash is not None)
+        assert s.write_amplification >= 1.0, f"t_h={t}: WA {s.write_amplification}"
+        assert s.wear_pct >= prev_wear, f"t_h={t}: wear went backwards"
+        prev_wear = s.wear_pct
+        if flash_applies and s.online:
+            alpha = live_fraction(s.used_pct, flash_op)
+            assert_close(s.live_fraction, alpha, 0.0002, "alpha vs used % / (1 + OP)", at=t)
+            wa = wa_fifo(alpha, C("alpha_floor"), C("alpha_clamp"))
+            # used_pct is rounded to 0.01, and WA is steep when nearly full.
+            assert_close(s.write_amplification, wa, 0.0002 + 0.02 * wa, "WA vs the closed form", at=t)
+            assert 0 < s.ceiling_factor, f"t_h={t}: ceiling factor {s.ceiling_factor}"
+            if wl.read_pct == 100:
+                assert s.ceiling_factor == 1.0, f"t_h={t}: reads paid for garbage collection"
+            flash_tb = s.host_tb_day * flash_m * s.write_amplification / wl.reduction_ratio
+            assert_close(s.flash_tb_day, flash_tb, 0.002 + 0.0005 * flash_tb,
+                         "flash TB/day = host x m x WA / r", at=t)
+            cycles = s.flash_tb_day / flash_physical
+            assert_close(s.wear_pct_per_year, 100.0 * 365.0 * cycles / flash_pe,
+                         0.0002 + 0.001 * s.wear_pct_per_year, "wear rate vs cycles / PE", at=t)
+            if s.years_to_rated_wear is None:
+                assert s.flash_tb_day <= 0.0005, f"t_h={t}: writes with no wear-out date"
+            elif s.wear_pct_per_year >= 1.0:
+                assert_close(s.years_to_rated_wear, 100.0 / s.wear_pct_per_year,
+                             0.006 + 0.002 * s.years_to_rated_wear,
+                             "years = 100 / wear % per year", at=t)
+        else:
+            # Off, an HDD pool, or lost: nothing amplified, nothing wearing.
+            assert s.write_amplification == 1.0 and s.write_cost_factor == 1.0
+            assert s.ceiling_factor == 1.0 and s.live_fraction == 0.0
+            assert s.host_tb_day == s.flash_tb_day == s.wear_pct_per_year == 0.0
+            assert s.years_to_rated_wear is None
+            if not flash_applies:
+                assert s.wear_pct == 0.0
+
         if not (cfg.product == "powermax" and cfg.srdf == "async"):
             assert s.rpo_seconds == 0, f"t_h={t}: an RPO with no async replication"
         if not (cfg.product == "powermax" and cfg.srdf == "sync"):
@@ -231,6 +273,9 @@ def check_every_tick(scenario: Scenario) -> None:
     still_rebuilding = sum(1 for s in trace if s.rebuilding and s.online)
     assert still_rebuilding <= summary.rebuild_hours <= len(trace)
     assert all(0 <= e.t_h <= scenario.duration_h for e in log)
+    assert summary.peak_write_amplification == max(s.write_amplification for s in trace)
+    assert summary.min_ceiling_factor == min(s.ceiling_factor for s in trace)
+    assert summary.final_wear_pct == last.wear_pct
 
 
 @property_settings()

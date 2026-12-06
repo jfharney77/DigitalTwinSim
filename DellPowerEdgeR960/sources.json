@@ -1,0 +1,160 @@
+[
+ {
+  "url": "https://www.dell.com/en-ca/shop/ipovw/poweredge-r960",
+  "label": "Dell: PowerEdge R960 product page, Canada (the same specifications)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The same specification list as the US page; no price or buy button",
+   "The page read on 2026-12-05 showed no 'last refreshed' date"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r960",
+  "label": "Dell: PowerEdge R960 product page, US (sockets, cores, memory, slots, drives, size; Contact Sales, no price)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "4U rack server; 174.3 mm high, 482 mm wide, 883.195 mm deep with bezel; 60.2 kg maximum",
+   "Up to 4 x 4th Generation Intel Xeon Scalable, up to 60 cores per processor, optional QuickAssist",
+   "64 DDR5 DIMM slots, RDIMM, up to 4800 MT/s, 16 TB maximum",
+   "Up to 12 PCIe Gen5 slots; accelerators up to 4 x 400 W double-wide, no models named",
+   "Front bay options from 8 to 32 x 2.5-inch SAS/SATA, up to 24 x 2.5-inch NVMe, up to 16 x E3.S Gen5 NVMe; maximum 491.52 TB",
+   "PERC H965i, H755, H355, HBA355i, HBA355e, S160; BOSS-N1 with 2 x M.2 NVMe",
+   "Optional 1 GbE LOM card and optional OCP 3.0 card; iDRAC9 with dedicated rear Ethernet and front iDRAC Direct",
+   "Contact Sales and View Tech Specs only: no price, no configure or buy button",
+   "No power supply, fan or UPI line on the page"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/cooling-fan-specifications?guid=guid-59268eb8-2f27-40b2-bda5-94c21a02596c&lang=en-us",
+  "label": "Dell R960 Installation and Service Manual: cooling fan specifications (up to six sets of standard fans)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The system supports up to six sets of Standard cooling fans",
+   "A thermal restriction matrix governs fan support; the matrix was not read"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/general-memory-module-installation-guidelines?guid=guid-841ca5c9-cf8d-4c22-9ea0-761296b8c5d7&lang=en-us",
+  "label": "Dell R960 Installation and Service Manual: general memory module installation guidelines (bus speeds; eight or sixteen DIMMs per processor for Fault Resilient Memory)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The memory bus can run at 5600, 4800, 4400 or 4000 MT/s depending on profile, processor and DIMM",
+   "Fault Resilient Memory supports only eight and sixteen DIMMs per processor"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/inside-the-system?guid=guid-fe6ba293-c24b-474e-b3a6-e35e4d6f0a6f&lang=en-us",
+  "label": "Dell R960 Installation and Service Manual: inside the system (processors 1 and 2 on the system board, 3 and 4 on the expansion module; PSU1 to PSU4; risers 1 to 4)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Figure callouts: processors 1 and 2 with the system board, processors 3 and 4 with the processor expansion module (PEM)",
+   "Power supply units named PSU1 to PSU4, in two pairs",
+   "Expansion risers 1 to 4; cooling fans behind the backplane",
+   "Direct liquid cooling modules shown for processors 1 to 4"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/memory-specifications?guid=guid-79fcf6c1-46cd-4224-b45a-d61276340cc6&lang=en-us",
+  "label": "Dell R960 Installation and Service Manual: memory specifications (not opened: the page returned no table)",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/processor-specifications?guid=guid-eba87302-35e9-4f80-9acc-84260f1141a2&lang=en-us",
+  "label": "Dell R960 Installation and Service Manual: processor specifications (4th Gen Xeon Scalable H SKUs, up to four)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Table 1: supported processor is 4th Gen Intel Xeon Scalable ('H' SKUs); number supported, up to four"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/psu-specifications?guid=guid-cb2e6800-d103-4b9d-aa53-df483e8db34d&lang=en-us",
+  "label": "Dell R960 Installation and Service Manual: PSU specifications (1100 W to 2800 W units)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Mixed-mode supplies: 1100 W Titanium, 1400 W Platinum, 1800 W Titanium, 2400 W Platinum, 2800 W Titanium; 1100 W -48 V DC",
+   "1800 W and 2800 W need 200 to 240 V AC; 2400 W derates to 1400 W on 100 to 120 V",
+   "The fetch tool summarised the table and declined to reproduce it word for word"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r960-technical-guide.pdf",
+  "label": "Dell PowerEdge R960 Technical Guide (not opened: returned 403; read only as a search summary giving 4800 MT/s at 1DPC, 4400 at 2DPC, up to four UPI links)",
+  "publisher": "delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Search summary only (the PDF returned HTTP 403): 4800 MT/s at one DIMM per channel and 4400 MT/s at two; up to four UPI links per processor at up to 16 GT/s; maximum 16 DIMMs per processor. Used only as agreement with Intel's page, never as the sole source of a number the engine uses"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/231747/intel-xeon-platinum-8490h-processor-112-5m-cache-1-90-ghz/specifications.html",
+  "label": "Intel: Xeon Platinum 8490H specifications (60 cores, 8 memory channels, 4800 MT/s 1DPC and 4400 MT/s 2DPC, up to 4 UPI links, 4 TB)",
+  "publisher": "intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Xeon Platinum 8490H: 60 cores, 4th Gen Intel Xeon Scalable, launched Q1 2023, scalability S8S",
+   "Max number of memory channels: 8",
+   "Up to DDR5 4800 MT/s 1DPC and 4400 MT/s 2DPC",
+   "Max number of UPI links: 4",
+   "Max memory size 4 TB"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

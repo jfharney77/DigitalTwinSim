@@ -87,6 +87,21 @@ under-relaxed with the same damping as the cap, and the loop may not call
 itself settled while that series is more than `fixed_point_supply_tol_c`
 (0.5 °C) from the supply the CDU then produced.
 
+**And again in December 2026.** `PhysicsCDU` replaced its lumped heat
+exchanger (a 31 K approach) with a counterflow ε-NTU model at about 3 K
+(`PhysicsCDU/MODEL.md`). Warm water alone is now absorbed, so the preset day
+(`presets.WARM_WATER`) takes the facility supply to 40 °C at 200 s, the warmest
+Dell states for the C7000, and starves the facility branch to 18% of its design
+flow at 300 s. The CDU still never caps or trips in the preset chain; the rack's
+throttle costs the tokens (5.84 M against 7.32 M open loop, 402 ticks
+throttled), and the loop settles in 16 passes. C8's `warm_water` parameter takes
+an optional `facilityFlowPct` (and `flowAtS`) for the same reason, and
+`factory-fed-bad-day` uses it. `PhysicsFabric`'s gray link is now derived from
+the link's SNR margin (DCI-033): at the default margin it costs the flows
+crossing it 11.4%, FCT stretches ×1.15, and C4's token scale is 0.964 where the
+old flat 35% penalty gave 0.710. In the bad-day chain the cooling, not the
+fabric, is now the named cause of the token gap.
+
 ## C9 and the NVIDIA twins
 
 C1–C8 couple scenario engines: `simulate(Scenario)` in, a per-tick trace out.

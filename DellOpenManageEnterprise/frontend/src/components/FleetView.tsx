@@ -22,7 +22,7 @@ const KIND_STYLE = kindStyles(KINDS);
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const SERVICE_KINDS: RegionKind[] = ["inventory", "baseline", "report", "jobs", "config"];
-const REBOOT = "#d9a441"; // a host that is down for its planned reboot
+const REBOOT = "#f6d488"; // a host that is down for its planned reboot (5.1:1 on a lit block, DCI-035)
 
 export function FleetView({
   anatomy,
@@ -168,7 +168,12 @@ export function FleetView({
             x={rx(r) + r.w / 2}
             y={ry(r) + r.h - 2.2}
             textAnchor="middle"
-            fill={down ? REBOOT : "#5f7f6a"}
+            fill={down ? REBOOT : "#8fb89c"}
+            // A dark halo: the tag sits on the server's fill, lit or not (DCI-035).
+            stroke="#0d1420"
+            strokeWidth={0.45}
+            strokeLinejoin="round"
+            paintOrder="stroke"
             fontSize={1.45}
             letterSpacing={0.15}
           >
@@ -274,7 +279,7 @@ export function FleetView({
             x={Math.max(...idracs.map(mid)) + 1}
             y={busY - 0.7}
             textAnchor="end"
-            fill="#4a6b66"
+            fill="#6f9a92"
             fontSize={1.35}
             letterSpacing={0.2}
           >
@@ -336,14 +341,14 @@ export function FleetView({
 
       {anatomy.regions.map(renderRegion)}
 
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         MANAGES ↓ — console to iDRAC, never the traffic
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

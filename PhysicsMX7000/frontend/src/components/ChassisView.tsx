@@ -1,6 +1,19 @@
 import type { ChassisMap, ChassisRegion, SimState } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
+
 // The MX7000 front elevation as a thermal map: eight sled bays across the
 // top, management/fabric at the right, the shared nine-fan wall and the
 // six-PSU pool drawn chassis-wide below — because they belong to no bay.
@@ -121,6 +134,7 @@ export function ChassisView({
         const psuDark =
           isPsu && state ? state.regionTemps[r.id] <= state.inletC + 0.2 : false;
         const fill = dead || empty || psuEmpty ? "#20242a" : tempColor(temp);
+        const ink = inkFor(fill);
         const hot = state?.hottestSlot === bayIdx + 1 && isBay && !empty;
         return (
           <g
@@ -153,7 +167,7 @@ export function ChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill={empty ? "#5a6b82" : "#0d1420"}
+                fill={empty ? "#8494aa" : ink}
                 fontSize={2.2}
                 fontWeight={600}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
@@ -170,7 +184,7 @@ export function ChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={1.7}
                 fontWeight={700}
               >
@@ -182,7 +196,7 @@ export function ChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2 + 0.7}
                 textAnchor="middle"
-                fill={dead ? "#e07b6a" : psuEmpty ? "#5a6b82" : "#0d1420"}
+                fill={dead ? "#e07b6a" : psuEmpty ? "#8494aa" : ink}
                 fontSize={Math.min(1.8, (r.w - 1) / (r.label.length * 0.62))}
                 fontWeight={600}
               >
@@ -204,13 +218,13 @@ export function ChassisView({
             fill={tempColor(T_MIN + ((i + 0.5) / 30) * (T_MAX - T_MIN))}
           />
         ))}
-        <text x={MARGIN} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           20 °C
         </text>
-        <text x={MARGIN + 36} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN + 36} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           110 °C
         </text>
-        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           BAYS (intake) → FANS → PSU POOL · click a fan to kill it
         </text>
       </g>

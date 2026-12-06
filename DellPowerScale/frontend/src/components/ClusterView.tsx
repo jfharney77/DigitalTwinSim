@@ -31,6 +31,8 @@ export function ClusterView({
   onHover,
   camera: tourCamera,
   regionLook,
+  nodeUsedTb,
+  nodeCapacityTb,
 }: {
   anatomy: ClusterAnatomy;
   active?: Set<string>;
@@ -45,6 +47,11 @@ export function ClusterView({
   // look (ghosting + peel offset). Without them the map draws as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Per-node fill gauges, both from the trace state and keyed by node region
+  // id: terabytes held and raw capacity. A node missing from either has no
+  // gauge. Without them the map draws exactly as before.
+  nodeUsedTb?: Record<string, number>;
+  nodeCapacityTb?: Record<string, number>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -95,6 +102,19 @@ export function ClusterView({
   // expansion four light, after it six — the view just paints what the trace
   // says.
   const live = active ? nodes.filter((n) => active.has(n.id)) : nodes;
+  // Fill gauges: a node's percentage is its used TB over its own capacity,
+  // and the mean is cluster used over cluster capacity. All of it is read
+  // from the trace state; nothing here knows how big a node is.
+  const gauge = (id: string): { used: number; cap: number; pct: number } | null => {
+    const used = nodeUsedTb?.[id];
+    const cap = nodeCapacityTb?.[id];
+    if (used === undefined || cap === undefined || !(cap > 0)) return null;
+    return { used, cap, pct: Math.min(100, Math.max(0, (100 * used) / cap)) };
+  };
+  const gauged = nodes.map((n) => gauge(n.id)).filter((g) => g !== null);
+  const capSum = gauged.reduce((t, g) => t + g.cap, 0);
+  const meanPct =
+    capSum > 0 ? (100 * gauged.reduce((t, g) => t + g.used, 0)) / capSum : null;
   const namespaceActive = anatomy.regions.some(
     (r) => r.kind === "namespace" && (active?.has(r.id) ?? false),
   );
@@ -134,6 +154,12 @@ export function ClusterView({
         const isActive = active?.has(r.id) ?? false;
         const isNamespace = r.kind === "namespace";
         const look = regionLook?.(r.id);
+        const regionProps = a11yMap.region(r.id);
+        const fill = r.kind === "node" ? gauge(r.id) : null;
+        const fillText = fill
+          ? `${Math.round(fill.pct)}% full, ${tb(fill.used)} of ${tb(fill.cap)} TB` +
+            (meanPct !== null ? `, cluster mean ${Math.round(meanPct)}%` : "")
+          : null;
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
         const len = r.label.length || 1;
@@ -152,7 +178,12 @@ export function ClusterView({
         return (
           <g
             key={r.id}
-            {...a11yMap.region(r.id)}
+            {...regionProps}
+            aria-label={
+              fillText && regionProps["aria-label"]
+                ? `${regionProps["aria-label"]}, ${fillText}`
+                : regionProps["aria-label"]
+            }
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -206,6 +237,18 @@ export function ClusterView({
                 {r.label}
               </text>
             )}
+            {fill && fillText && (
+              <NodeGauge
+                id={r.id}
+                x={rx(r) + 2.2}
+                y={ry(r) + 4.4}
+                w={3.2}
+                h={r.h - 6.2}
+                pct={fill.pct}
+                meanPct={meanPct}
+                title={`${r.label}: ${fillText}`}
+              />
+            )}
           </g>
         );
       })}
@@ -236,13 +279,13 @@ export function ClusterView({
       )}
       {/* Orientation: what refuses to be partitioned. Two lines — side by
           side the captions overran each other. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         PROTOCOLS ↑ — every node answers every protocol
       </text>
       <text
         x={MARGIN}
         y={H + 5.2}
-        fill={namespaceActive ? "#5fc4d4" : "#5a6b82"}
+        fill={namespaceActive ? "#5fc4d4" : "#8494aa"}
         fontSize={1.7}
         letterSpacing={0.3}
       >
@@ -250,5 +293,89 @@ export function ClusterView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// Terabytes to at most one decimal, without a trailing ".0".
+function tb(v: number): string {
+  return String(Math.round(v * 10) / 10);
+}
+
+// One node's fill gauge: a track, a bar filled from the bottom to the node's
+// percentage, a faint dashed line at the cluster mean, and the percentage in
+// figures. It sits inside the node's own <g>, so it is ghosted and peeled
+// with the node on a tour. Colours are shared diagram tokens.
+function NodeGauge({
+  id,
+  x,
+  y,
+  w,
+  h,
+  pct,
+  meanPct,
+  title,
+}: {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  pct: number;
+  meanPct: number | null;
+  title: string;
+}) {
+  // Offset of the mean line below the top of the track, in map units.
+  const meanDy = meanPct === null ? null : h * (1 - meanPct / 100);
+  return (
+    <g
+      className="ns-gauge"
+      data-gauge-node={id}
+      data-gauge-pct={Math.round(pct)}
+    >
+      <title>{title}</title>
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={0.4}
+        fill="var(--die)"
+        stroke="var(--wire)"
+        strokeWidth={0.2}
+      />
+      <rect
+        className="ns-gauge-fill"
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={0.4}
+        fill="var(--mem-active)"
+        style={{ transform: `scaleY(${pct / 100})` }}
+      />
+      {meanDy !== null && (
+        <line
+          className="ns-gauge-mean"
+          x1={x - 0.7}
+          x2={x + w + 0.7}
+          y1={y}
+          y2={y}
+          style={{ transform: `translate(0px, ${meanDy}px)` }}
+          stroke="var(--txt)"
+          strokeWidth={0.22}
+          strokeDasharray="0.6 0.4"
+          opacity={0.7}
+        />
+      )}
+      <text
+        x={x + w + 1.3}
+        y={y + h / 2 + 0.7}
+        fill="var(--txt)"
+        fontSize={1.9}
+        letterSpacing={0.05}
+      >
+        {Math.round(pct)}%
+      </text>
+    </g>
   );
 }

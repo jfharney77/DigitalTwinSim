@@ -1,5 +1,20 @@
+import { useId, useMemo } from "react";
 import type { LoopMap, LoopRegion, SimState } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
+import { hxCrossNote, hxStreams } from "../hx";
+
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
 
 // The cooling loop drawn as a circuit: facility plant → heat exchanger
 // → manifolds → tray banks, regions colored by temperature on a fixed
@@ -56,8 +71,24 @@ export function LoopView({
   onSelect?: (id: string | null) => void;
   onTogglePump?: (index: number) => void;
 }) {
+  // The exchanger's two streams, and a note if they ever cross.
+  const streams = state ? hxStreams(state) : null;
+  const crossNote = streams ? hxCrossNote(streams) : null;
+  // Gradient ids unique to this map instance, so two maps on one page do
+  // not share (and overwrite) each other's gradients.
+  const gid = useId().replace(/:/g, "");
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
-  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
+  // A temperature cross is added to the exchanger's description.
+  const regions = useMemo(
+    () =>
+      crossNote
+        ? anatomy.regions.map((r) =>
+            r.kind === "hx" ? { ...r, description: `${r.description} ${crossNote}` } : r,
+          )
+        : anatomy.regions,
+    [anatomy.regions, crossNote],
+  );
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: LoopRegion) => r.x + MARGIN;
@@ -105,6 +136,7 @@ export function LoopView({
         const trayTripped = trayStatus === "tripped";
         const muted = dead || trayAbsent;
         const fill = muted ? "#20242a" : tempColor(temp);
+        const ink = inkFor(fill);
         const len = r.label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.42, (r.w - 1.4) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.4) / (len * 0.62));
@@ -123,14 +155,15 @@ export function LoopView({
           >
             <rect
               x={rx(r)} y={ry(r)} width={r.w} height={r.h} rx={0.8}
-              fill={fill}
+              fill={r.kind === "hx" && streams ? "#1a2433" : fill}
               stroke={
                 isSel ? "var(--accent)"
                 : dead && !absentPump ? "#c8281e"
                 : trayTripped ? "#c8281e"
+                : r.kind === "hx" && streams?.hotCross ? "#c8281e"
                 : "#0d1420"
               }
-              strokeWidth={isSel ? 0.6 : trayTripped ? 0.5 : 0.3}
+              strokeWidth={isSel ? 0.6 : trayTripped || (r.kind === "hx" && streams?.hotCross) ? 0.5 : 0.3}
               strokeDasharray={trayAbsent || absentPump ? "1 1" : undefined}
               opacity={muted ? 0.9 : 1}
             />
@@ -139,7 +172,7 @@ export function LoopView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.4)}
                 textAnchor="middle"
-                fill={dead && !absentPump ? "#e07b6a" : muted ? "#5a6b82" : "#0d1420"}
+                fill={dead && !absentPump ? "#e07b6a" : muted ? "#8494aa" : r.kind === "hx" && streams ? "#dbe4ef" : ink}
                 fontSize={Math.max(hSize, 1.0)}
                 fontWeight={600}
                 letterSpacing={0.1}
@@ -152,7 +185,7 @@ export function LoopView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill={muted ? "#5a6b82" : "#0d1420"}
+                fill={muted ? "#8494aa" : ink}
                 fontSize={vSize}
                 fontWeight={600}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
@@ -160,32 +193,26 @@ export function LoopView({
                 {r.label}
               </text>
             )}
-            {/* Temperature readout on the larger blocks. */}
-            {/* The controller is not a wet part, so it carries no reading;
-                the exchanger's number is the mean of its two sides. */}
-            {r.w >= 10 && r.h >= 7 && state && !muted && r.kind !== "controller" && (
+            {/* Temperature readout on the larger blocks. The controller is
+                not a wet part, so it carries no reading; the exchanger
+                draws its two streams instead of one number. */}
+            {r.w >= 10 && r.h >= 7 && state && !muted && r.kind !== "controller" && r.kind !== "hx" && (
               <text
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={1.7}
                 fontWeight={700}
               >
                 {temp.toFixed(0)}°
               </text>
             )}
-            {r.kind === "hx" && state && !muted && (
-              <text
-                x={rx(r) + r.w / 2}
-                y={ry(r) + r.h - 4}
-                textAnchor="middle"
-                fill="#0d1420"
-                fontSize={1.2}
-                fontWeight={600}
-              >
-                mean of both sides
-              </text>
+            {r.kind === "hx" && streams && (
+              <HxChannels
+                x={rx(r)} y={ry(r)} w={r.w} h={r.h}
+                streams={streams} gid={gid}
+              />
             )}
           </g>
         );
@@ -202,18 +229,99 @@ export function LoopView({
             fill={tempColor(T_MIN + ((i + 0.5) / 30) * (T_MAX - T_MIN))}
           />
         ))}
-        <text x={MARGIN} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           10 °C
         </text>
-        <text x={MARGIN + 60} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN + 60} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           90 °C
         </text>
         {/* Own line: on one row it ran into the "90 °C" end label. */}
-        <text x={W - MARGIN} y={H + 10.2} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={W - MARGIN} y={H + 10.2} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           FACILITY (left) ↔ RACK (right) · click a pump to fail it
         </text>
       </g>
     </svg>
     </MapFrame>
+  );
+}
+
+/**
+ * The exchanger as two counterflowing streams (DCI-036): facility water on
+ * the left falling from the top (its supply pipe) to the bottom, rack
+ * coolant on the right rising from the bottom (back from the pumps) to the
+ * top (out to the supply manifold). Each channel is a gradient on the map's
+ * 10–90 °C ramp between its two ends; the bracketed gaps are the approach
+ * at the top (the cold end) and the hot-end gap at the bottom. Decoration
+ * only: the region group around it keeps the click, focus and
+ * screen-reader behaviour.
+ */
+function HxChannels({
+  x, y, w, h, streams, gid,
+}: {
+  x: number; y: number; w: number; h: number;
+  streams: ReturnType<typeof hxStreams>;
+  gid: string;
+}) {
+  const top = y + 5.4;
+  const bot = y + h - 3.8;
+  const chW = 4.6;
+  const facX = x + 1.0;
+  const rackX = x + w - 1.0 - chW;
+  const gapL = facX + chW;
+  const gapR = rackX;
+  const midX = x + w / 2;
+  const facId = `hxfac-${gid}`;
+  const rackId = `hxrack-${gid}`;
+  const read = (t: number) => `${t.toFixed(1)}°`;
+  const tx = { fontSize: 1.05, fontWeight: 700, textAnchor: "middle" as const,
+               fill: "#f4f7fb", stroke: "#0d1420", strokeWidth: 0.22,
+               paintOrder: "stroke" as const };
+  const gapText = { fontSize: 1.1, fontWeight: 600, textAnchor: "middle" as const,
+                    fill: "#dbe4ef" };
+  const arrow = (cx: number, cy: number, down: boolean) => {
+    const d = down ? 1 : -1;
+    return `M ${cx - 0.9} ${cy - 0.6 * d} L ${cx} ${cy + 0.6 * d} L ${cx + 0.9} ${cy - 0.6 * d}`;
+  };
+  const midY = (top + bot) / 2;
+  return (
+    <g pointerEvents="none" aria-hidden="true" className="hx-streams">
+      <defs>
+        <linearGradient id={facId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={tempColor(streams.facIn)} />
+          <stop offset="1" stopColor={tempColor(streams.facOut)} />
+        </linearGradient>
+        <linearGradient id={rackId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={tempColor(streams.rackOut)} />
+          <stop offset="1" stopColor={tempColor(streams.rackIn)} />
+        </linearGradient>
+      </defs>
+      <rect x={facX} y={top} width={chW} height={bot - top} rx={0.6} fill={`url(#${facId})`} />
+      <rect x={rackX} y={top} width={chW} height={bot - top} rx={0.6} fill={`url(#${rackId})`} />
+      {/* Plate lines: the wall between the streams. */}
+      {[0.25, 0.5, 0.75].map((f) => (
+        <line key={f} x1={gapL + (gapR - gapL) * f} y1={top + 0.4} x2={gapL + (gapR - gapL) * f}
+              y2={bot - 0.4} stroke="#7c8ba1" strokeWidth={0.12} />
+      ))}
+      {/* Directions: facility down, rack coolant up. */}
+      <path d={arrow(facX + chW / 2, midY, true)} stroke="#f4f7fb" strokeWidth={0.35} fill="none" />
+      <path d={arrow(rackX + chW / 2, midY, false)} stroke="#f4f7fb" strokeWidth={0.35} fill="none" />
+      {/* Terminal readouts at the four channel ends. */}
+      <text x={facX + chW / 2} y={top + 1.4} {...tx}>{read(streams.facIn)}</text>
+      <text x={facX + chW / 2} y={bot - 0.6} {...tx}>{read(streams.facOut)}</text>
+      <text x={rackX + chW / 2} y={top + 1.4} {...tx}>{read(streams.rackOut)}</text>
+      <text x={rackX + chW / 2} y={bot - 0.6} {...tx}>{read(streams.rackIn)}</text>
+      {/* End-gap brackets: the approach at the cold end (top), the hot-end
+          gap at the bottom. */}
+      <path d={`M ${gapL} ${top - 0.5} V ${top - 1.0} H ${gapR} V ${top - 0.5}`}
+            stroke="#dbe4ef" strokeWidth={0.15} fill="none" />
+      <text x={midX} y={top - 1.4} {...gapText}>
+        approach {streams.coldGap.toFixed(1)} K
+      </text>
+      <path d={`M ${gapL} ${bot + 0.5} V ${bot + 1.0} H ${gapR} V ${bot + 0.5}`}
+            stroke="#dbe4ef" strokeWidth={0.15} fill="none" />
+      <text x={midX} y={bot + 2.5} {...gapText}>
+        hot end {streams.hotGap.toFixed(1)} K
+      </text>
+    </g>
   );
 }

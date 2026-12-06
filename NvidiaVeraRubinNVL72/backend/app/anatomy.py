@@ -2,21 +2,31 @@
 every join the drawing stands for.
 
 A stylized 100 x 60 top-down map of one compute tray, front at x = 0. It is
-a logical drawing, not a board photo, and NVIDIA has not published the
-tray's internal dimensions. What the geometry is made to say:
+a logical drawing, not a board photo. Since 5 December 2026 (DCI-020) the
+part list follows the one published drawing of this kind of tray: the
+example fanless compute tray in NVIDIA's MGX Accelerated Computing Rack and
+Trays specification, revision 1.2.0, contributed to the Open Compute Project
+(section 5.5 and Figure 20). That figure shows two host processor modules
+(HPMs) at the rear, one "manifold and midplane assembly" in the zone where
+fans used to be, and three front bays, Bay B, Bay C, Bay B. The
+specification does not name Vera Rubin and says that "specific module and
+IO board designs are not included", so what sits in each bay is NVIDIA's
+count from its own pages (eight ConnectX-9, one BlueField-4) divided among
+the three bays by this twin. What the geometry is made to say:
 
-* the midplane is a strip between the front bays and the rear modules, and
-  every module touches it. There is no gap for a cable to cross;
-* the only things modules mate to inside the tray are the midplane
-  (electrical) and the coolant rail (fluid). A module-to-module join cannot
-  be constructed: ``scope_of`` raises;
+* the manifold and midplane assembly is a strip between the front bays and
+  the two HPMs, and every module touches it. There is no gap for a cable or
+  a hose to cross;
+* the only thing a module mates to inside the tray is that assembly, twice:
+  once for IO and management signals and once for liquid. A
+  module-to-module join cannot be constructed: ``scope_of`` raises;
 * the rack's busbar, NVLink spine and coolant manifold are outside the
   tray's outline at the rear, and the scale-out network cabling is outside
   it at the front. Cables exist there, and the drawing shows them.
 
 ``CONNECTIONS`` is the ledger. Each entry's ``scope`` and ``join`` are
 derived from its two ends. ``join_of`` takes a design, so the same ledger
-can be counted as the Vera Rubin tray builds it (``"midplane"``) or as the
+can be counted as the fanless tray builds it (``"midplane"``) or as the
 same modules would be joined with discrete cables and hoses (``"cabled"``).
 That second count is a model of the older style of tray, not a
 reconstruction of the Blackwell-generation tray; NVIDIA's own figure for
@@ -29,6 +39,7 @@ from .leveling import L
 from .models import (
     Photo,
     BACKBONE_KINDS,
+    CHASSIS_KINDS,
     OUTSIDE_KINDS,
     Connection,
     SourceLink,
@@ -71,86 +82,147 @@ CPUS_PER_RACK = 36
 #: SuperNICs and one BlueField-4 DPU in the front bays.
 SUPERCHIPS = 2
 NICS = 8
+DPUS = 1
+#: The front layout of the example fanless tray in the MGX 1.2 specification
+#: (section 5.5, Figure 20): Bay B, Bay C, Bay B, with the bay widths the
+#: figure prints, in millimetres.
+FRONT_BAYS = 3
+BAY_WIDTH_MM = {"bay-left": 130, "bay-center": 164, "bay-right": 130}
+#: How NVIDIA's nine front-bay devices are divided among the three bays.
+#: UNPUBLISHED: this split is the twin's. NVIDIA gives the totals only.
+BAY_NICS = {"bay-left": 4, "bay-center": 0, "bay-right": 4}
+BAY_DPUS = {"bay-left": 0, "bay-center": 1, "bay-right": 0}
 
-# Time model, in whole seconds of hands-on work. The three constants are
-# fitted, not measured: they are chosen so the model's totals land on five
-# minutes for this tray (NVIDIA's figure) and about 100 minutes for the GB300
-# tray it replaces (StorageReview's report of NVIDIA's CES 2026 launch).
-# NVIDIA's own written figures for the older tray are "more than 1.5 hours",
-# "two hours" and "nearly two hours", and one NVIDIA blog post says the new
-# tray takes "one minute". See ``engine.assembly_seconds``.
+# Time model, in whole seconds of hands-on work. ILLUSTRATIVE. The three
+# constants were fitted in the first build to a fifteen-part module list
+# that the MGX 1.2 specification contradicts (they made that list total
+# NVIDIA's five minutes and StorageReview's roughly 100 minutes). They were
+# not refitted when the part list was rebuilt on the specification: fitting
+# a model to a claim and then showing the claim proves nothing. So the
+# totals below are the model's own output and are not NVIDIA's figures.
+# NVIDIA's are "~5 minutes" and "one minute" for this tray and "more than
+# 1.5 hours", "two hours" and "nearly two hours" for the one before. See
+# ``engine.assembly_seconds``.
 SEAT_SECONDS = 20    # seat one part against its blind-mate connectors
 CABLE_SECONDS = 140  # route, dress and connect one internal cable
 HOSE_SECONDS = 95    # fit and clamp one internal hose
 
-_NIC_Y0 = 8.0
-_ROW_H = 4.0
+_BAY_Y0 = 8.0
 _FRONT_X = 16.0
-_FRONT_W = 26.0
-_MID_X = 42.0
-_MID_W = 4.0
+_FRONT_W = 24.0
+_MID_X = 40.0
+_MID_W = 6.0
 _REAR_X = _MID_X + _MID_W
-_REAR_W = 34.0
+_REAR_W = 36.0
 
-_NIC_DESC = (
-    "One of eight NVIDIA ConnectX-9 SuperNICs in the tray's front bays, by "
-    "NVIDIA's count. A SuperNIC is a network card built for accelerated "
-    "computing: it carries the tray's traffic to other racks over the "
-    "scale-out network (Ethernet or InfiniBand). NVIDIA says the front-bay "
-    "modules connect to the rest of the tray through the midplane. In the "
-    "drawing the module's rear edge touches the midplane, where one "
-    "blind-mate connector carries its power, data and management signals. "
-    "Its front edge is the tray's faceplate, and the network cable that "
-    "plugs in there is a real cable, outside the tray. This is the module "
-    "the trace later replaces. One SuperNIC per bay is the drawing's "
-    "choice, and the published design does not support it: the example "
-    "fanless tray in NVIDIA's MGX 1.2 specification, contributed to the "
-    "Open Compute Project in October 2026, has three wide front bays, so "
-    "a real bay module probably carries several cards. NVIDIA has not "
-    "published how the eight SuperNICs are divided among the bays."
+_BAY_SPLIT_NOTE = (
+    "The bay itself is from NVIDIA's MGX 1.2 specification at the Open "
+    "Compute Project, whose example fanless tray has three front bays: Bay "
+    "B, Bay C, Bay B. What is in it is the twin's reading. NVIDIA says the "
+    "tray's front bays hold eight ConnectX-9 SuperNICs and one BlueField-4 "
+    "DPU and has not published how they are divided, and the "
+    "specification says module designs are not part of it."
 )
+
+
+def _nic_bay_desc(side: str) -> str:
+    return L(
+        standard=(
+            f"The {side} front bay, a Type B bay 130 mm wide in the published "
+            "example tray. In this drawing its module carries four of the "
+            "tray's eight NVIDIA ConnectX-9 SuperNICs. A SuperNIC is a "
+            "network card built for accelerated computing: it carries the "
+            "tray's traffic to other racks over the scale-out network "
+            "(Ethernet or InfiniBand). The module slides in on its lever "
+            "until its rear edge meets the manifold and midplane assembly, "
+            "and two joins are made in that one motion. A blind-mate IO "
+            "connector carries its data and management signals. A blind-mate "
+            "quick disconnect (the specification names MQD-03) carries "
+            "cooling liquid, because this tray has no fans and the front "
+            "modules are liquid cooled too. Its front edge is the tray's "
+            "faceplate, where four real network cables plug in, outside the "
+            "tray. " + _BAY_SPLIT_NOTE
+        ),
+        novice=(
+            f"This is the {side} bay at the front of the tray. In NVIDIA's "
+            "published drawing of a tray like this one, the front has three "
+            "bays, and this one is 130 millimetres wide. In this model the "
+            "part that fills it holds four of the tray's eight ConnectX-9 "
+            "SuperNICs. A SuperNIC is a network card made for this kind of "
+            "computer. It carries the tray's traffic to other racks. The "
+            "part slides in until its back edge meets the board assembly in "
+            "the middle of the tray, and two connections are made at once. "
+            "One is a plug that carries data and health signals. The other "
+            "is a self-sealing coupling that carries cooling liquid, because "
+            "this tray has no fans, so even the front parts are cooled by "
+            "liquid. The front edge of the part is the face of the tray, and "
+            "four real network cables plug in there, outside the tray. "
+            "One caution. The bay comes from the published drawing. Putting "
+            "four network cards in it is this model's choice: NVIDIA says "
+            "the front bays hold eight SuperNICs and one DPU in total, and "
+            "has not said which bay holds what."
+        ),
+        expert=(
+            f"The {side} front bay: Type B, 130 mm, per the MGX 1.2 example "
+            "fanless tray. Drawn holding four of the eight ConnectX-9 (the "
+            "split is the twin's; NVIDIA publishes totals only). One motion "
+            "makes two blind mates to the manifold and midplane assembly: "
+            "the IO connector (data, management) and an MQD-03 liquid quick "
+            "disconnect. Four faceplate cables, outside the tray."
+        ),
+    )
+
 
 _SUPERCHIP_DESC = (
     L(
         standard=(
-            "One of the tray's two Vera Rubin superchip modules. NVIDIA puts 72 "
-            "Rubin GPUs and 36 Vera CPUs in the rack's 18 compute trays, which is "
-            "four GPUs and two CPUs per tray, so each module carries two Rubin "
-            "GPUs and one Vera CPU (88 cores of NVIDIA's own Arm design). NVIDIA "
-            "counts about 17,000 components per superchip. The module's front "
-            "edge mates to the midplane, which carries its power and links it to "
-            "the front bays. One side touches the tray's coolant rail, where a "
-            "blind-mate fluid coupling feeds its cold plates. Its rear edge mates "
-            "to the rack's NVLink spine when the tray is pushed home. NVLink is "
-            "NVIDIA's GPU-to-GPU interconnect; what it does once connected is the "
+            "One of the tray's two Vera Rubin superchip modules. The MGX 1.2 "
+            "specification calls a board like this a host processor module "
+            "(HPM) and its example fanless tray has two, installed from the "
+            "rear. NVIDIA puts 72 Rubin GPUs and 36 Vera CPUs in the rack's "
+            "18 compute trays, which is four GPUs and two CPUs per tray, so "
+            "each module carries two Rubin GPUs and one Vera CPU (88 cores of "
+            "NVIDIA's own Arm design). NVIDIA counts about 17,000 components "
+            "per superchip. The module's front edge meets the manifold and "
+            "midplane assembly, where it makes two blind mates: IO and "
+            "management signals to the front bays, and cooling liquid for "
+            "its cold plates. Its rear edge mates to the rack's NVLink spine "
+            "when the tray is pushed home. How direct current gets from the "
+            "busbar clip to the module is not described in the specification "
+            "text, and the ledger does not count it. NVLink is NVIDIA's "
+            "GPU-to-GPU interconnect; what it does once connected is the "
             "subject of DellPowerEdgeXE9712/."
         ),
         novice=(
             "This is one of the two Vera Rubin superchip modules in the "
-            "tray. NVIDIA puts 72 Rubin graphics processors (GPUs) and 36 "
-            "Vera processors (CPUs) in the rack's 18 compute trays. That "
-            "works out to four GPUs and two CPUs in each tray, so each "
-            "module holds two Rubin GPUs and one Vera CPU. A Vera CPU has "
-            "88 cores that NVIDIA designed itself, in the Arm family. "
-            "NVIDIA counts about 17,000 components on each superchip. The "
-            "module makes three connections. Its front edge plugs into the "
-            "midplane, the circuit board in the middle of the tray, which "
-            "brings its power and links it to the front bays. One of its "
-            "sides touches the tray's coolant rail, where a self-aligning "
-            "liquid connector feeds the cold plates that carry heat off its "
-            "chips. Its rear edge connects to the rack's NVLink spine when "
-            "the tray is pushed all the way in. NVLink is NVIDIA's "
-            "connection between GPUs. What it does once it is connected is "
-            "the subject of the DellPowerEdgeXE9712 twin."
+            "tray. NVIDIA's published drawing of a tray like this one has "
+            "two large boards at the back, put in from the rear. NVIDIA puts "
+            "72 Rubin graphics processors (GPUs) and 36 Vera processors "
+            "(CPUs) in the rack's 18 compute trays. That works out to four "
+            "GPUs and two CPUs in each tray, so each module holds two Rubin "
+            "GPUs and one Vera CPU. A Vera CPU has 88 cores that NVIDIA "
+            "designed itself, in the Arm family. NVIDIA counts about 17,000 "
+            "components on each superchip. The module's front edge meets the "
+            "board assembly in the middle of the tray and makes two "
+            "connections there. One is a plug that carries data and health "
+            "signals to and from the front bays. The other is a "
+            "self-sealing coupling that feeds liquid to the cold plates that "
+            "carry heat off its chips. Its rear edge connects to the rack's "
+            "NVLink spine when the tray is pushed all the way in. NVLink is "
+            "NVIDIA's connection between GPUs. One thing is missing from "
+            "this picture on purpose: the published text does not say how "
+            "electrical power travels from the back of the tray to this "
+            "board, so the model does not count that path. What NVLink does "
+            "once it is connected is the subject of the DellPowerEdgeXE9712 "
+            "twin."
         ),
         expert=(
-            "One of two Vera Rubin superchip modules. 72 Rubin GPUs and 36 "
-            "Vera CPUs across 18 trays means two GPUs and one 88-core Vera "
-            "per module; about 17,000 components per superchip (NVIDIA). "
-            "Front edge mates to the midplane for power and the front bays, "
-            "one side to the coolant rail through a blind-mate fluid "
-            "coupling, rear edge to the NVLink spine. See "
-            "DellPowerEdgeXE9712/ for the domain."
+            "One of two Vera Rubin superchip modules (HPMs in MGX 1.2, "
+            "rear-installed). Two GPUs and one 88-core Vera per module; "
+            "about 17,000 components per superchip (NVIDIA). Front edge: IO "
+            "blind mate and liquid blind mate to the manifold and midplane "
+            "assembly. Rear edge: NVLink spine. Busbar-to-HPM power path "
+            "unpublished and uncounted. See DellPowerEdgeXE9712/."
         ),
     )
 )
@@ -166,265 +238,239 @@ REGIONS: list[TrayRegion] = [
             L(
                 standard=(
                     "The cables of the scale-out network, which join this rack to "
-                    "others. They plug into the faceplates of the eight SuperNICs "
-                    "and the DPU, nine in this drawing, and they stay in the rack "
+                    "others. They plug into the faceplates of the three front bay "
+                    "modules: one for each of the eight SuperNICs and one for the "
+                    "DPU, nine in this drawing, and they stay in the rack "
                     "when a tray comes out. They are outside the tray, so they do "
                     "not count against the tray's zero, and the twin shows the "
                     "count so that the zero is not read as a claim about the whole "
-                    "rack. A module swap in the front bays means unplugging that "
-                    "module's cable and plugging it back."
+                    "rack. A bay module swap means unplugging every cable on "
+                    "that module's face and plugging each one back: four for a "
+                    "bay that holds four SuperNICs."
                 ),
                 novice=(
                     "These are the cables of the network that joins this rack to "
                     "other racks, which engineers call the scale-out network. They "
-                    "plug into the front faces of the eight SuperNIC network cards "
-                    "and the DPU, so there are nine in this drawing. When a tray is "
+                    "plug into the front faces of the three modules at the front of "
+                    "the tray. There is one cable for each of the eight SuperNIC "
+                    "network cards and one for the DPU, so there are nine in this "
+                    "drawing. When a tray is "
                     "pulled out, they stay behind in the rack. They are outside "
                     "the tray, so they do not count against the tray's total of "
                     "zero cables. The twin shows how many there are so that nobody "
-                    "reads that zero as a claim about the whole rack. Swapping a "
-                    "module in one of the front bays means unplugging that module's "
-                    "cable and plugging it back in afterwards."
+                    "reads that zero as a claim about the whole rack. Swapping one "
+                    "of the front modules means unplugging every cable on its face "
+                    "and plugging each one back in afterwards. For a module that "
+                    "holds four network cards, that is four cables."
                 ),
                 expert=(
                     "Scale-out network cables to other racks, on the faceplates of "
-                    "the eight SuperNICs and the DPU: nine here. They stay with the "
+                    "the three bay modules, one per SuperNIC and one for the DPU: "
+                    "nine here. They stay with the "
                     "rack when a tray comes out and sit outside the tray's zero; "
                     "the count is shown so the zero is not read as a rack claim. A "
-                    "front-bay swap means unplugging and replugging that module's "
-                    "cable."
+                    "bay swap means unplugging and replugging every cable on that "
+                    "module's face."
                 ),
             )
         ),
     ),
-    *[
-        TrayRegion(
-            id=f"nic-{i + 1}",
-            kind="network",
-            label=f"ConnectX-9 {i + 1}",
-            x=_FRONT_X, y=_NIC_Y0 + i * _ROW_H, w=_FRONT_W, h=_ROW_H,
-            description=_NIC_DESC,
-        )
-        for i in range(NICS)
-    ],
     TrayRegion(
-        id="dpu",
+        id="bay-left",
+        kind="network",
+        label="Bay B · 4 ConnectX-9",
+        x=_FRONT_X, y=_BAY_Y0, w=_FRONT_W, h=11.0,
+        description=_nic_bay_desc("left"),
+    ),
+    TrayRegion(
+        id="bay-center",
         kind="dpu",
-        label="BlueField-4 DPU",
-        x=_FRONT_X, y=_NIC_Y0 + 8 * _ROW_H, w=_FRONT_W, h=_ROW_H,
+        label="Bay C · BlueField-4 DPU",
+        x=_FRONT_X, y=_BAY_Y0 + 11.0, w=_FRONT_W, h=14.0,
         description=(
             L(
                 standard=(
-                    "The NVIDIA BlueField-4 data processing unit (DPU), one per "
-                    "tray by NVIDIA's count. A DPU is a network card with its own "
-                    "processor: it runs networking, storage and security services "
-                    "apart from the host, so they do not take cycles from the "
-                    "superchips. Like the SuperNICs it sits in a front bay and "
-                    "reaches the tray through the midplane."
+                    "The centre front bay, a Type C bay 164 mm wide in the "
+                    "published example tray. In this drawing its module "
+                    "carries the NVIDIA BlueField-4 data processing unit "
+                    "(DPU), one per tray by NVIDIA's count. A DPU is a "
+                    "network card with its own processor: it runs "
+                    "networking, storage and security services apart from "
+                    "the host, so they do not take cycles from the "
+                    "superchips. Like the other two bay modules it makes "
+                    "two blind mates to the manifold and midplane assembly, "
+                    "one for IO and management signals and one for liquid, "
+                    "and takes one network cable on its face. "
+                    + _BAY_SPLIT_NOTE + " The first build of this twin also "
+                    "drew a storage module and a management module here. "
+                    "Neither is in a source for this tray, and both were "
+                    "removed."
                 ),
                 novice=(
-                    "This is the NVIDIA BlueField-4 data processing unit, or DPU. "
-                    "By NVIDIA's count there is one in each tray. A DPU is a "
-                    "network card that has a processor of its own. It runs the "
-                    "services for networking, storage and security separately from "
-                    "the main computer, so that those services do not take working "
-                    "time away from the superchips. Like the SuperNIC network "
-                    "cards, it sits in a bay at the front and connects to the rest "
-                    "of the tray through the midplane, the circuit board in the "
-                    "middle."
+                    "This is the middle bay at the front of the tray, the "
+                    "widest of the three at 164 millimetres in NVIDIA's "
+                    "published drawing. In this model the part that fills it "
+                    "holds the BlueField-4 data processing unit, or DPU. By "
+                    "NVIDIA's count there is one in each tray. A DPU is a "
+                    "network card that has a processor of its own. It runs "
+                    "the services for networking, storage and security "
+                    "separately from the main computer, so that those "
+                    "services do not take working time away from the "
+                    "superchips. Like the two bays beside it, this part "
+                    "makes two connections to the board assembly in the "
+                    "middle of the tray, a plug for signals and a coupling "
+                    "for cooling liquid, and one network cable plugs into "
+                    "its front. The bay is from the published drawing. "
+                    "Putting the DPU in this bay is this model's choice, "
+                    "because NVIDIA has not said which bay holds what."
                 ),
                 expert=(
-                    "The BlueField-4 DPU, one per tray by NVIDIA's count: "
-                    "networking, storage and security services run apart from the "
-                    "host. In a front bay, reaching the tray through the midplane "
-                    "like the SuperNICs."
+                    "The centre front bay: Type C, 164 mm, per the MGX 1.2 "
+                    "example fanless tray. Drawn holding the BlueField-4 "
+                    "DPU, one per tray by NVIDIA's count (the placement is "
+                    "the twin's). Two blind mates to the manifold and "
+                    "midplane assembly, IO and liquid; one faceplate cable. "
+                    "The earlier storage and management modules had no "
+                    "source and are gone."
                 ),
             )
         ),
     ),
     TrayRegion(
-        id="ssd",
-        kind="storage",
-        label="NVMe module",
-        x=_FRONT_X, y=_NIC_Y0 + 9 * _ROW_H, w=_FRONT_W, h=_ROW_H,
-        description=(
-            L(
-                standard=(
-                    "Local NVMe solid-state storage for boot and scratch data. "
-                    "NVIDIA's description of the front bays, in the sources read "
-                    "for this twin, names the SuperNICs and the DPU. A local "
-                    "storage module and its place in a front bay are the "
-                    "drawing's stand-in, labelled illustrative. It mates to the "
-                    "midplane for power and data like every other module."
-                ),
-                novice=(
-                    "This is the tray's own solid-state storage, of the fast NVMe "
-                    "type. The tray starts up from it and uses it for temporary "
-                    "working files. In the sources read for this twin, NVIDIA's "
-                    "description of the front bays names the SuperNIC network cards "
-                    "and the DPU, and does not mention storage. So a storage "
-                    "module in a front bay is something this drawing has put in as "
-                    "a stand-in, and it is labelled illustrative. Like every other "
-                    "module, it connects to the midplane for power and data."
-                ),
-                expert=(
-                    "Local NVMe for boot and scratch. NVIDIA's front-bay "
-                    "description, in the sources read, names only the SuperNICs and "
-                    "the DPU; this module and its bay are the drawing's stand-in, "
-                    "labelled illustrative. It mates to the midplane for power and "
-                    "data."
-                ),
-            )
-        ),
-    ),
-    TrayRegion(
-        id="bmc",
-        kind="management",
-        label="Management module",
-        x=_FRONT_X, y=_NIC_Y0 + 10 * _ROW_H, w=_FRONT_W, h=_ROW_H,
-        description=(
-            L(
-                standard=(
-                    "The tray's management controller: the small computer that "
-                    "reads sensors, sequences power and reports module health "
-                    "whether or not the superchips are running. That a tray has "
-                    "one is safe to say. That it is a separate front-bay module "
-                    "is the drawing's assumption. It matters to this twin because "
-                    "the midplane carries a management signal to every module, "
-                    "which is how a failing module is named without opening the "
-                    "tray. DellIDRAC/ is the same job on a Dell server."
-                ),
-                novice=(
-                    "This is the tray's management controller. It is a small "
-                    "computer that reads the sensors, switches the parts on in the "
-                    "right order, and reports on the health of each module. It does "
-                    "this whether or not the superchips are running. It is safe to "
-                    "say that a tray has one. That it is a separate module in a "
-                    "front bay is an assumption made by this drawing. It matters to "
-                    "this twin because the midplane carries a management signal to "
-                    "every module. That signal is how a failing module can be "
-                    "named without opening the tray. The DellIDRAC twin shows the "
-                    "same job being done on a Dell server."
-                ),
-                expert=(
-                    "The tray's management controller: sensors, power sequencing "
-                    "and module health, independent of the superchips. That a tray "
-                    "has one is safe; a separate front-bay module is the drawing's "
-                    "assumption. The midplane's management signal to every module "
-                    "is how a failing one is named without opening the tray. "
-                    "DellIDRAC/ is the same job on a Dell server."
-                ),
-            )
-        ),
+        id="bay-right",
+        kind="network",
+        label="Bay B · 4 ConnectX-9",
+        x=_FRONT_X, y=_BAY_Y0 + 25.0, w=_FRONT_W, h=11.0,
+        description=_nic_bay_desc("right"),
     ),
     TrayRegion(
         id="midplane",
         photo=PHOTO_GB200_TRAY_CABLES,
         kind="midplane",
-        label="PCB midplane",
-        x=_MID_X, y=_NIC_Y0, w=_MID_W, h=11 * _ROW_H,
+        label="Manifold and midplane assembly",
+        x=_MID_X, y=4.0, w=_MID_W, h=45.0,
         description=(
             L(
                 standard=(
-                    "A printed circuit board standing across the middle of the "
-                    "tray, with connectors on both faces. NVIDIA describes the "
-                    "Vera Rubin compute tray as redesigned around a PCB midplane, "
-                    "which is what makes it, in NVIDIA's words, 'cable-free, "
-                    "hose-free, and fanless'. Every module slides in until its "
-                    "connector meets the midplane's. That is a blind mate: the "
-                    "two halves find each other on guide pins, without anyone "
-                    "seeing or touching the joint. The power, data and management "
-                    "wiring that a cable harness would carry is copper inside "
-                    "this board. The cost is that the board is now the one part "
-                    "every module depends on, and a joint nobody can see has to "
-                    "be proven by test."
+                    "One assembly across the middle of the tray, in the zone "
+                    "where an air-cooled tray keeps its fans. NVIDIA's MGX "
+                    "1.2 specification calls the zone the Integrated Cooling "
+                    "and IO Zone and the part a 'manifold and midplane "
+                    "assembly'. It does two jobs. Its printed circuit board "
+                    "carries blind-mate IO connectors that 'distribute IO "
+                    "and management signals between modules and HPMs'. Its "
+                    "manifold carries blind-mate quick disconnects that "
+                    "'distribute liquid to the modules'. NVIDIA describes "
+                    "the Vera Rubin compute tray as redesigned around a PCB "
+                    "midplane, which is what makes it, in NVIDIA's words, "
+                    "'cable-free, hose-free, and fanless'. Every module "
+                    "slides in until its connectors meet this assembly's. "
+                    "That is a blind mate: the two halves find each other on "
+                    "guide features, without anyone seeing or touching the "
+                    "joint. The cost is that this one part is now what every "
+                    "module depends on, for signals and for cooling, and a "
+                    "joint nobody can see has to be proven by test. The "
+                    "specification also shows a second example tray with no "
+                    "midplane at all, where the bays meet one large HPM "
+                    "edge to edge. This twin draws the first example."
                 ),
                 novice=(
-                    "This is the midplane. It is a printed circuit board that "
-                    "stands across the middle of the tray, with connectors on both "
-                    "of its faces. NVIDIA describes the Vera Rubin compute tray as "
-                    "redesigned around this board. The board is what makes the "
-                    "tray, in NVIDIA's words, 'cable-free, hose-free, and fanless'. "
-                    "Each module slides in until its connector meets a connector "
-                    "on the midplane. That kind of connection is called a blind "
-                    "mate. The two halves find each other on guide pins, and nobody "
-                    "has to see or touch the joint. In a tray built the older way, "
-                    "a bundle of cables would carry the power, the data and the "
-                    "management signals. Here those paths are copper tracks inside "
-                    "this board. The price is that the board is now the one part "
-                    "that every module depends on. And a joint that nobody can see "
-                    "has to be proven by testing."
+                    "This is the part in the middle of the tray that "
+                    "everything else plugs into. In an older tray this strip "
+                    "held a row of fans. Here there are no fans, and "
+                    "NVIDIA's published drawing fills the space with one "
+                    "part that does two jobs. It holds a circuit board, "
+                    "called the midplane, with sockets for the data and "
+                    "health signals that pass between the front parts and "
+                    "the big processor boards. And it holds pipework, "
+                    "called a manifold, with self-sealing couplings that "
+                    "pass cooling liquid to each part. NVIDIA describes the "
+                    "Vera Rubin compute tray as redesigned around a "
+                    "midplane, and says that is what makes the tray "
+                    "'cable-free, hose-free, and fanless'. Each part slides "
+                    "in until its plugs meet this one. That kind of "
+                    "connection is called a blind mate. The two halves find "
+                    "each other on guides, and nobody has to see or touch "
+                    "the joint. In a tray built the older way, bundles of "
+                    "cable and rubber hose would do the same work. The "
+                    "price is that this is now the one part every other "
+                    "part depends on. And a joint that nobody can see has "
+                    "to be proven by testing."
                 ),
                 expert=(
-                    "The PCB midplane, connectors on both faces. NVIDIA describes "
-                    "the tray as redesigned around it, hence 'cable-free, "
-                    "hose-free, and fanless'. Every module blind-mates to it on "
-                    "guide pins, and the harness's power, data and management "
-                    "wiring is copper in the board. The cost: one part every module "
-                    "depends on, and unseen joints proven only by test."
+                    "The 'manifold and midplane assembly' of MGX 1.2 "
+                    "section 5.5, in the Integrated Cooling and IO Zone: "
+                    "blind-mate IO connectors for 'IO and management "
+                    "signals between modules and HPMs' and blind-mate MQDs "
+                    "for liquid. Every module mates to it twice. Single "
+                    "point of dependence; unseen joints proven only by "
+                    "test. The specification's second example uses "
+                    "coplanar connections and no midplane; not drawn."
                 ),
             )
+        ),
+    ),
+    TrayRegion(
+        id="manifold",
+        kind="liquid",
+        label="Manifold run to the rear couplings",
+        x=_REAR_X, y=4.0, w=_REAR_W, h=3.0,
+        description=(
+            "The coolant pipe from the manifold and midplane assembly to "
+            "the back of the tray, where it ends in the couplings that meet "
+            "the rack. It is fixed in the chassis and is part of the tray "
+            "before any module goes in, so nobody fits it as a hose. "
+            "Figure 20 of NVIDIA's MGX 1.2 specification shows a pipe "
+            "running along the side of the tray to a 'UQD08 in Float "
+            "Mechanism' at each rear corner; the twin draws one run and one "
+            "edge coupling, standing for the supply and return pair. "
+            "'Hose-free' is NVIDIA's word for the inside of the tray, and "
+            "NVIDIA describes 'new internal tray manifolds'. The "
+            "specification's own wording is more careful: the fanless "
+            "chassis allows 'tightly integrated liquid distribution to "
+            "eliminate or minimize hoses'. Where this pipe runs is the "
+            "drawing's simplification. Why a fanless machine works at all "
+            "is DellPowerEdgeXE8812/."
         ),
     ),
     TrayRegion(
         id="superchip-a",
         kind="compute",
         label="Vera Rubin superchip A",
-        x=_REAR_X, y=8.0, w=_REAR_W, h=16.0,
+        x=_REAR_X, y=8.0, w=_REAR_W, h=18.0,
         description=_SUPERCHIP_DESC,
-    ),
-    TrayRegion(
-        id="liquid-rail",
-        kind="liquid",
-        label="Coolant rail",
-        x=_REAR_X, y=24.0, w=_REAR_W, h=4.0,
-        description=(
-            "The tray's internal coolant path, drawn as one rail between "
-            "the two superchip modules. 'Hose-free' is NVIDIA's word for "
-            "the inside of the tray, and NVIDIA describes 'new internal "
-            "tray manifolds'. Blind-mate fluid couplings take the place "
-            "of flexible hoses. The drawing differs from the published "
-            "design in two ways, and the published design is the one to "
-            "trust. First, NVIDIA's MGX 1.2 specification, contributed "
-            "to the Open Compute Project in October 2026, puts the "
-            "manifold beside the midplane, in the zone where fans used "
-            "to be, as one 'manifold and midplane assembly'. It is not a "
-            "rail between the superchips. Second, the specification's "
-            "front bays take liquid too, through blind-mate quick "
-            "disconnects, and it says all of the tray's cooling is done "
-            "by the liquid loop. The twin counts a coolant coupling only "
-            "for the two superchip modules, so its count of fluid joins "
-            "is too low for a tray built to that specification. The "
-            "specification gives an example tray and does not name Vera "
-            "Rubin. Why a fanless machine works at all is "
-            "DellPowerEdgeXE8812/."
-        ),
     ),
     TrayRegion(
         id="superchip-b",
         kind="compute",
         label="Vera Rubin superchip B",
-        x=_REAR_X, y=28.0, w=_REAR_W, h=16.0,
+        x=_REAR_X, y=26.0, w=_REAR_W, h=18.0,
         description=_SUPERCHIP_DESC,
     ),
     TrayRegion(
-        id="power-board",
+        id="busbar-clip",
         kind="power",
-        label="Power entry board",
-        x=_REAR_X, y=46.0, w=_REAR_W, h=6.0,
+        label="Busbar clip",
+        x=70.0, y=45.0, w=12.0, h=4.0,
         description=(
-            "Where the rack's direct current enters the tray. Its rear "
-            "edge clips onto the rack's busbar when the tray is pushed "
-            "home, and its front edge mates to the midplane, which "
-            "distributes power to every module. NVIDIA has not published "
-            "the tray's power stage as a separate board; the block is the "
-            "drawing's way of giving the power path one mate to count. "
-            "One press report, read only through a search summary, quotes "
-            "an NVIDIA engineer saying a power cable remains at the tray; "
-            "the twin follows NVIDIA's MGX 1.2 specification, which "
-            "describes blind-mate power from a busbar, and shows the join "
-            "as an edge mate, outside the count of internal cables either "
-            "way."
+            "Where the rack's direct current enters the tray. The clip is "
+            "fixed at the back of the chassis and grips the rack's busbar "
+            "when the tray is pushed home; NVIDIA's MGX 1.2 specification "
+            "refers to the 'IT busbar clip' and describes 'common blind "
+            "mate power and liquid cooling interfaces'. It is not a module "
+            "and nobody seats it. Two things here are not published and the "
+            "twin does not fill them in. The specification text does not "
+            "say how power passes from the clip to the two processor "
+            "modules and the front bays, so the ledger counts no power "
+            "join inside the tray, for the midplane design or for the "
+            "cabled one. NVIDIA's statement that the tray has no cables "
+            "covers that path; this twin's count does not. And the clip's "
+            "position in the drawing is illustrative. The first build of "
+            "this twin drew a separate power entry board here with a mate "
+            "to the midplane. No source shows one, and it was removed. One "
+            "press report, read only through a search summary, quotes an "
+            "NVIDIA engineer saying a power cable remains at the tray; that "
+            "would be at the edge, not inside."
         ),
     ),
     TrayRegion(
@@ -432,7 +478,7 @@ REGIONS: list[TrayRegion] = [
         photo=PHOTO_GB200_NVL72_RACK,
         kind="rackspine",
         label="NVLink spine",
-        x=86.0, y=6.0, w=5.0, h=39.0,
+        x=86.0, y=10.0, w=5.0, h=32.0,
         in_tray=False,
         description=(
             L(
@@ -476,7 +522,7 @@ REGIONS: list[TrayRegion] = [
         id="rack-coolant",
         kind="rackcoolant",
         label="Rack manifold",
-        x=93.0, y=20.0, w=5.0, h=12.0,
+        x=86.0, y=2.0, w=12.0, h=6.0,
         in_tray=False,
         description=(
             "The rack's coolant manifold: a supply pipe and a return pipe "
@@ -485,25 +531,24 @@ REGIONS: list[TrayRegion] = [
             "coolant path joins the manifold at the rear. NVIDIA's MGX "
             "1.2 specification, contributed to the Open Compute Project "
             "in October 2026, describes the join: quick-disconnect "
-            "fittings on the tray, each held in a spring-loaded float "
-            "mechanism, push into sockets on the rack manifold as the "
-            "tray slides home. That is a blind mate, with no hose "
-            "connected by hand. StorageReview's report from the January "
-            "2026 launch says 'two liquid inlet and outlet hoses' are "
-            "the tray's only external connections. A coolant loop needs "
-            "a supply and a return, and reading the report as a "
+            "fittings on the tray (UQD-08), each held in a spring-loaded "
+            "float mechanism, push into sockets (UQDB-08) on the rack "
+            "manifold as the tray slides home. That is a blind mate, with "
+            "no hose connected by hand. StorageReview's report from the "
+            "January 2026 launch says 'two liquid inlet and outlet hoses' "
+            "are the tray's only external connections. A coolant loop "
+            "needs a supply and a return, and reading the report as a "
             "description of those two fittings is the twin's "
-            "interpretation. The twin draws one edge "
-            "coupling, standing for the supply and return pair, and does "
-            "not count it as inside the tray. The loop beyond the "
-            "manifold is DellIR7000/."
+            "interpretation. The twin draws one edge coupling, standing "
+            "for the supply and return pair, and does not count it as "
+            "inside the tray. The loop beyond the manifold is DellIR7000/."
         ),
     ),
     TrayRegion(
         id="rack-busbar",
         kind="rackpower",
         label="Rack busbar",
-        x=86.0, y=47.0, w=12.0, h=7.0,
+        x=86.0, y=44.0, w=12.0, h=7.0,
         in_tray=False,
         description=(
             L(
@@ -539,16 +584,16 @@ BY_ID: dict[str, TrayRegion] = {r.id: r for r in REGIONS}
 def scope_of(source: str, target: str) -> str:
     """Derive a connection's scope from its two ends.
 
-    ``internal``: a module to the tray's midplane or coolant rail.
+    ``internal``: a module to the manifold and midplane assembly.
     ``edge``: something in the tray to something outside it. Anything else
     cannot be drawn: two modules joined directly would be a cable by another
     name, and two outside regions are not this twin's subject."""
     a, b = BY_ID[source], BY_ID[target]
     if a.in_tray and b.in_tray:
-        if a.kind in BACKBONE_KINDS or b.kind not in BACKBONE_KINDS:
+        if a.kind in BACKBONE_KINDS | CHASSIS_KINDS or b.kind not in BACKBONE_KINDS:
             raise ValueError(
                 f"{source} -> {target}: inside the tray a module mates only "
-                "to the midplane or the coolant rail"
+                "to the manifold and midplane assembly"
             )
         return "internal"
     if a.in_tray and b.kind in OUTSIDE_KINDS:
@@ -601,43 +646,57 @@ def _conn(cid: str, source: str, target: str, carrier: str, media: list[str]) ->
     )
 
 
-_ELECTRICAL = ["power", "data", "management"]
-NIC_IDS = [f"nic-{i + 1}" for i in range(NICS)]
+#: What one blind-mate IO connector carries, in the specification's words:
+#: the assembly distributes "IO and management signals between modules and
+#: HPMs". Power is not in that sentence and is not counted (see the
+#: ``busbar-clip`` region).
+_IO_MEDIA = ["data", "management"]
 SUPERCHIP_IDS = ["superchip-a", "superchip-b"]
-FRONT_BAY_IDS = NIC_IDS + ["dpu", "ssd", "bmc"]
-#: Every module that mates to the midplane, in the order the trace seats them.
-MODULE_IDS = ["power-board"] + SUPERCHIP_IDS + FRONT_BAY_IDS
+FRONT_BAY_IDS = ["bay-left", "bay-center", "bay-right"]
+NIC_BAY_IDS = [b for b in FRONT_BAY_IDS if BAY_NICS[b]]
+#: Every module that mates to the assembly, in the order the trace seats
+#: them: the two HPMs from the rear, then the three front bays.
+MODULE_IDS = SUPERCHIP_IDS + FRONT_BAY_IDS
 
-#: What each module's midplane connector carries.
-MODULE_MEDIA: dict[str, list[str]] = {
-    "power-board": ["power"],
-    "superchip-a": _ELECTRICAL,
-    "superchip-b": _ELECTRICAL,
-    **{n: _ELECTRICAL for n in NIC_IDS},
-    "dpu": _ELECTRICAL,
-    "ssd": ["power", "data"],
-    "bmc": ["power", "management"],
-}
+
+def _faceplate(bay: str) -> list[Connection]:
+    """One scale-out cable per device in the bay (the twin's count)."""
+    start = sum(BAY_NICS[b] for b in FRONT_BAY_IDS[: FRONT_BAY_IDS.index(bay)])
+    nics = [
+        _conn(f"cable-nic-{start + i + 1}", bay, "fabric", "electrical", ["data"])
+        for i in range(BAY_NICS[bay])
+    ]
+    dpus = [
+        _conn("cable-dpu", bay, "fabric", "electrical", ["data"])
+        for _ in range(BAY_DPUS[bay])
+    ]
+    return nics + dpus
+
 
 CONNECTIONS: list[Connection] = [
-    # Internal, electrical: every module to the midplane, exactly once.
-    *[_conn(f"mate-{m}", m, "midplane", "electrical", MODULE_MEDIA[m]) for m in MODULE_IDS],
-    # Internal, fluid: each superchip module to the coolant rail.
-    *[_conn(f"fluid-{m}", m, "liquid-rail", "fluid", ["coolant"]) for m in SUPERCHIP_IDS],
+    # Internal, electrical: every module's IO connector to the assembly.
+    *[_conn(f"mate-{m}", m, "midplane", "electrical", _IO_MEDIA) for m in MODULE_IDS],
+    # Internal, fluid: every module's quick disconnect to the assembly. The
+    # specification gives the front bays liquid as well as the HPMs.
+    *[_conn(f"fluid-{m}", m, "midplane", "fluid", ["coolant"]) for m in MODULE_IDS],
     # Edge: made together when the tray is pushed into the rack.
-    _conn("edge-busbar", "power-board", "rack-busbar", "electrical", ["power"]),
+    _conn("edge-busbar", "busbar-clip", "rack-busbar", "electrical", ["power"]),
     *[_conn(f"edge-nvlink-{m[-1]}", m, "rack-spine", "electrical", ["data"]) for m in SUPERCHIP_IDS],
-    _conn("edge-coolant", "liquid-rail", "rack-coolant", "fluid", ["coolant"]),
+    _conn("edge-coolant", "manifold", "rack-coolant", "fluid", ["coolant"]),
     # Edge: scale-out network cables on the faceplate. Real cables.
-    *[_conn(f"cable-{m}", m, "fabric", "electrical", ["data"]) for m in NIC_IDS + ["dpu"]],
+    *[c for bay in FRONT_BAY_IDS for c in _faceplate(bay)],
 ]
+
+assert sum(BAY_NICS.values()) == NICS and sum(BAY_DPUS.values()) == DPUS
 
 INTERNAL = [c for c in CONNECTIONS if c.scope == "internal"]
 EDGE = [c for c in CONNECTIONS if c.scope == "edge"]
 RACK_MATES = [c for c in EDGE if c.join == "blindmate"]
 FACEPLATE = [c for c in EDGE if c.join == "cable"]
 
-#: Parts seated during assembly: the midplane and every module.
+#: Parts seated during assembly: the manifold and midplane assembly and
+#: every module. The chassis, with its busbar clip and its manifold run to
+#: the rear couplings, is what they are seated in.
 PARTS = 1 + len(MODULE_IDS)
 
 
@@ -661,16 +720,19 @@ ANATOMY = TrayAnatomy(
         Stat(label="Rack", value="72 Rubin GPUs, 36 Vera CPUs in 18 compute trays; 9 NVLink switch trays (NVIDIA)"),
         Stat(label="Per tray", value="2 Vera Rubin superchips, 8 ConnectX-9 SuperNICs, 1 BlueField-4 DPU (NVIDIA)"),
         Stat(label="Tray design", value="'cable-free, hose-free, and fanless', built on a PCB midplane (NVIDIA)"),
+        Stat(label="Tray layout drawn", value="2 processor modules, 1 manifold and midplane assembly, 3 front bays (Bay B, Bay C, Bay B): the example fanless tray in NVIDIA's MGX 1.2 specification at OCP, Figure 20. The specification does not name Vera Rubin"),
         Stat(label="Assembly time", value="nearly two hours down to five minutes; 'up to 20x faster' (NVIDIA's claims, March 2026)"),
         Stat(label="NVIDIA's other figures", value="'more than 1.5 hours' to about 5 minutes and 'up to 18x' (January 2026); 'two hours' to five minutes (Jensen Huang, January 2026); 'from hours to one minute' (July 2026)"),
-        Stat(label="Reported figure", value="about 100 minutes for a GB300 tray (StorageReview's report of the CES 2026 launch); the twin's cabled total is fitted to it"),
+        Stat(label="Reported figure", value="about 100 minutes for a GB300 tray (StorageReview's report of the CES 2026 launch); the twin's times are no longer fitted to it"),
+        Stat(label="The twin's times", value="illustrative: 20 s a seat, 140 s a cable, 95 s a hose give 120 s for this tray and 2,470 s for the same parts cabled. Neither is NVIDIA's figure"),
         Stat(label="Cables inside the tray", value="0 in this drawing's ledger; 43 in the Blackwell tray per Jensen Huang"),
         Stat(label="Cables in the rack", value="5,000 copper cables in four spine cartridges (NVIDIA)"),
-        Stat(label="Coolant", value="designed for 45 °C supply (NVIDIA)"),
+        Stat(label="Coolant", value="designed for 45 °C supply (NVIDIA); 100% of tray cooling by the liquid loop, front bays included (MGX 1.2)"),
         Stat(label="Service", value="'the compute tray must be taken offline during maintenance' (NVIDIA)"),
         Stat(label="Status", value="shipping: NVIDIA reported on November 17, 2026 that Vera Rubin NVL72 'has shipped', with racks running at named cloud partners"),
         Stat(label="Name", value="shown in March 2025 as Vera Rubin NVL144; shipping as Vera Rubin NVL72. NVIDIA now uses 'NVL144' for a later Kyber rack"),
-        Stat(label="This drawing", value="15 parts, 16 internal mates, 4 rack mates, 9 faceplate cables (illustrative); the published MGX 1.2 example tray has three front bays, not eleven"),
+        Stat(label="This drawing", value="6 parts, 10 internal mates (5 IO, 5 liquid), 4 rack mates, 9 faceplate cables. The part list is the specification's; which bay holds which card, one cable per card and every position are illustrative"),
+        Stat(label="Not counted", value="how power travels from the busbar clip to the modules inside the tray: the specification text does not say, so the ledger has no power join"),
     ],
     overview=L(
         novice=(
@@ -680,20 +742,25 @@ ANATOMY = TrayAnatomy(
             "of artificial intelligence). They sit on 18 shelves called "
             "compute trays, and this picture looks down into one tray "
             "with its lid off. In most computers the parts are joined by "
-            "bundles of cable that a person plugs in one at a time. Here "
-            "there are none. A circuit board called the midplane stands "
-            "across the middle of the tray, and every part slides in "
-            "until its plug meets a socket on that board. NVIDIA says "
-            "building one of these trays takes five minutes, where the "
-            "tray before it took nearly two hours. (NVIDIA has given other "
-            "numbers too, from an hour and a half to 'hours' for the "
-            "old tray and as little as one minute for the new one.) "
-            "The picture is a teaching sketch. NVIDIA's published "
-            "design shows three wide bays at the front, where this "
-            "sketch draws eleven narrow ones, and it carries cooling "
-            "liquid to the front parts as well. The picture also shows "
-            "what is outside the tray: the rack's power bar, its cooling "
-            "pipes and its bundle of link cables at the back, and network "
+            "bundles of cable that a person plugs in one at a time, and "
+            "liquid cooling is joined by rubber hoses. Here there are "
+            "none. One part stands across the middle of the tray, holding "
+            "a circuit board called the midplane and the pipework for the "
+            "cooling liquid. Every other part slides in until its plugs "
+            "meet that one. The layout follows the one drawing NVIDIA has "
+            "published of a tray like this, in a design document it gave "
+            "to the Open Compute Project in October 2026: two big "
+            "processor boards at the back, the midplane part in the "
+            "middle, and three wide bays at the front. That document does "
+            "not use the name Vera Rubin and does not say what goes in "
+            "each bay, so which bay holds which network card is this "
+            "model's choice. NVIDIA says building one of these trays "
+            "takes five minutes, where the tray before it took nearly two "
+            "hours. (NVIDIA has given other numbers too, from an hour and "
+            "a half to 'hours' for the old tray and as little as one "
+            "minute for the new one.) The picture also shows what is "
+            "outside the tray: the rack's power bar, its cooling pipes "
+            "and its bundle of link cables at the back, and network "
             "cables at the front. Cables still exist there. The claim "
             "this model examines is the narrow one: no cables inside the "
             "tray. The name can confuse: NVIDIA first called this rack "
@@ -704,79 +771,87 @@ ANATOMY = TrayAnatomy(
             "One compute tray of the NVIDIA Vera Rubin NVL72 rack, seen "
             "from above. The rack holds 72 Rubin GPUs and 36 Vera CPUs in "
             "18 of these trays. NVIDIA redesigned the tray around a "
-            "midplane, a circuit board across the middle with connectors "
-            "on both sides. Every module slides in and plugs straight "
-            "into it, so there are no cables inside the tray. NVIDIA says "
-            "this cut assembly from nearly two hours to five minutes. The "
-            "front bays hold eight network cards and a data processing "
-            "unit, the rear holds two superchip modules, each with two "
-            "GPUs and one CPU, and the power board. The layout is a "
-            "sketch: NVIDIA's published MGX 1.2 design shows three wide "
-            "front bays, not eleven slots, and feeds coolant to the "
-            "front bays as well as the superchips. Outside the tray, the "
-            "drawing shows the rack's busbar, coolant manifold and NVLink "
-            "spine at the rear and the network cables at the front. "
-            "Cables remain there; the zero is about the tray. NVIDIA "
-            "first announced the rack as NVL144 and ships it as NVL72."
+            "midplane, a circuit board across the middle that modules "
+            "plug straight into, so there are no cables inside the tray. "
+            "The layout follows the example fanless tray in NVIDIA's MGX "
+            "1.2 specification: two superchip modules at the rear, each "
+            "with two GPUs and one CPU, one manifold and midplane "
+            "assembly in the middle, and three front bays. The front "
+            "bays hold eight network cards and a data processing unit "
+            "(NVIDIA's counts; which bay holds which is the twin's "
+            "choice). Every module makes two joins to the assembly, one "
+            "for signals and one for cooling liquid. NVIDIA says the "
+            "design cut assembly from nearly two hours to five minutes. "
+            "Outside the tray, the drawing shows the rack's busbar, "
+            "coolant manifold and NVLink spine at the rear and the "
+            "network cables at the front. Cables remain there; the zero "
+            "is about the tray. NVIDIA first announced the rack as NVL144 "
+            "and ships it as NVL72."
         ),
         standard=(
             "One compute tray of the NVIDIA Vera Rubin NVL72, drawn from "
             "above with the front at the left. The rack carries 72 Rubin "
             "GPUs and 36 Vera CPUs in 18 compute trays beside 9 NVLink "
-            "switch trays. NVIDIA rebuilt the tray around a PCB midplane, "
-            "a circuit board standing across the tray with connectors on "
-            "both faces, and describes the result as 'cable-free, "
-            "hose-free, and fanless'. Every module blind-mates to the "
-            "midplane: it slides in on guides until its connector meets "
-            "the board's, with no cable in between. The front bays hold "
-            "eight ConnectX-9 SuperNICs and one BlueField-4 DPU (NVIDIA's "
-            "counts) plus a storage and a management module (the "
-            "drawing's). Behind the midplane sit two Vera Rubin superchip "
-            "modules, each two GPUs and one CPU, either side of a coolant "
-            "rail, and the power entry board. NVIDIA's claim is assembly "
-            "in five minutes against nearly two hours for the Blackwell "
-            "tray; its other statements run from 'more than 1.5 hours' "
-            "to 'hours' for the old tray and down to 'one minute' for "
-            "the new one. The drawing is a logical sketch and departs "
-            "from the design NVIDIA contributed to the Open Compute "
-            "Project in October 2026 (MGX 1.2). That specification's "
-            "example fanless tray has three wide front bays where this "
-            "drawing has eleven slots, puts the coolant manifold with "
-            "the midplane and not between the superchips, and feeds "
-            "liquid to the front bays as well. The drawing keeps the "
-            "rest of the picture in view: the "
-            "rack's busbar, coolant manifold and NVLink spine sit outside "
-            "the tray at the rear, the spine alone holding 5,000 "
-            "copper cables, and nine network cables plug into the "
-            "faceplate. The twin counts every join and reports the tray's "
-            "internal cables as a number derived from that ledger. The "
-            "rack was announced in March 2025 as Vera Rubin NVL144, "
-            "counting GPU dies; the shipping name, Vera Rubin NVL72, "
-            "counts GPU packages."
+            "switch trays. NVIDIA rebuilt the tray around a PCB midplane "
+            "and describes the result as 'cable-free, hose-free, and "
+            "fanless'. The part list drawn here follows the example "
+            "fanless compute tray in the MGX 1.2 rack and trays "
+            "specification that NVIDIA contributed to the Open Compute "
+            "Project in October 2026 (section 5.5, Figure 20). Behind "
+            "the faceplate are three front bays, Bay B, Bay C and Bay B. "
+            "Across the middle, where an air-cooled tray keeps its fans, "
+            "is one manifold and midplane assembly. At the rear are two "
+            "host processor modules, here the two Vera Rubin superchip "
+            "modules, each two GPUs and one CPU. Every module blind-mates "
+            "to the assembly twice: an IO connector for data and "
+            "management signals, and a quick disconnect for liquid, "
+            "because the front bays are liquid cooled as well. The "
+            "specification does not name Vera Rubin and says module "
+            "designs are outside it. So the eight ConnectX-9 SuperNICs "
+            "and one BlueField-4 DPU are NVIDIA's counts from its own "
+            "pages, and their division among the three bays (four, one "
+            "DPU, four) is the twin's. Until December 2026 this twin drew "
+            "eleven single-card front slots, a coolant rail between the "
+            "superchips, and separate storage, management and power "
+            "modules. The specification contradicted the first two and "
+            "no source supported the rest, and the drawing was rebuilt. "
+            "NVIDIA's claim is assembly in five minutes against nearly "
+            "two hours for the Blackwell tray; its other statements run "
+            "from 'more than 1.5 hours' to 'hours' for the old tray and "
+            "down to 'one minute' for the new one. The drawing keeps the "
+            "rest of the picture in view: the rack's busbar, coolant "
+            "manifold and NVLink spine sit outside the tray at the rear, "
+            "the spine alone holding 5,000 copper cables, and nine "
+            "network cables plug into the faceplate. The twin counts "
+            "every join and reports the tray's internal cables as a "
+            "number derived from that ledger. One path is left out "
+            "because it is not published: how power gets from the busbar "
+            "clip to the modules. The rack was announced in March 2025 "
+            "as Vera Rubin NVL144, counting GPU dies; the shipping name, "
+            "Vera Rubin NVL72, counts GPU packages."
         ),
         technical=(
             "Vera Rubin NVL72 compute tray, top-down, front at x = 0. "
             "Rack: 72 Rubin GPUs, 36 Vera CPUs, 18 compute trays, 9 "
-            "NVLink switch trays. Tray: PCB midplane; front bays with 8 "
-            "ConnectX-9 and 1 BlueField-4 (NVIDIA) plus storage and "
-            "management modules (illustrative); rear with 2 superchip "
-            "modules (2 GPUs + 1 CPU each), a coolant rail and the power "
-            "entry board. Ledger: 14 electrical blind mates to the "
-            "midplane, 2 fluid blind mates to the rail, 4 rack-side edge "
-            "mates, 9 faceplate cables. Internal cables are counted from "
-            "the ledger's joins. NVIDIA's claims: 'cable-free, hose-free, "
-            "and fanless'; nearly two hours to five minutes. Departures "
-            "from the published MGX 1.2 example tray: it has 3 front "
-            "bays (not 11 slots), a manifold-and-midplane assembly (not "
-            "a rail between the superchips) and liquid to the front "
-            "bays. The spine holds 5,000 copper cables. Formerly "
-            "announced as NVL144."
+            "NVLink switch trays. Part list per the MGX 1.2 example "
+            "fanless tray (OCP, section 5.5, Figure 20): 2 HPMs (the "
+            "superchip modules, 2 GPUs + 1 CPU each), 1 manifold and "
+            "midplane assembly, 3 front bays (Bay B 130 mm, Bay C 164 mm, "
+            "Bay B 130 mm). Bay contents: 8 ConnectX-9 and 1 BlueField-4 "
+            "(NVIDIA), split 4 / DPU / 4 (the twin's). Ledger: 5 IO blind "
+            "mates and 5 liquid blind mates to the assembly, 4 rack-side "
+            "edge mates, 9 faceplate cables. Internal cables are counted "
+            "from the ledger's joins. Not counted: the busbar-clip to "
+            "module power path (unpublished). The specification does not "
+            "name Vera Rubin. The spine holds 5,000 copper cables. "
+            "Formerly announced as NVL144."
         ),
         expert=(
-            "VR NVL72 compute tray: PCB midplane, 14 electrical + 2 fluid "
-            "blind mates, 0 internal cables (ledgered). Edge: busbar, 2 "
-            "NVLink, coolant; 9 faceplate cables. Spine about 5,000 "
-            "cables. Ex-NVL144."
+            "VR NVL72 compute tray on the MGX 1.2 example layout: 2 HPMs, "
+            "manifold and midplane assembly, 3 front bays. 5 IO + 5 "
+            "liquid blind mates, 0 internal cables (ledgered). Edge: "
+            "busbar, 2 NVLink, coolant; 9 faceplate cables. Power path in "
+            "tray uncounted. Spine about 5,000 cables. Ex-NVL144."
         ),
     ),
     sources=[
@@ -793,7 +868,7 @@ ANATOMY = TrayAnatomy(
             url="https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer",
         ),
         SourceLink(
-            label="Open Compute Project — MGX Accelerated Computing Rack and Trays Design Specification, revision 1.2.0 (NVIDIA, effective October 6, 2026): fanless tray with a manifold and midplane assembly, three front bays in the example, blind-mate quick disconnects to modules and to the rack manifold, 5,000 A busbar, 250 kW. It does not name Vera Rubin",
+            label="Open Compute Project — MGX Accelerated Computing Rack and Trays Design Specification, revision 1.2.0 (NVIDIA, effective October 6, 2026): section 5.5 and Figure 20, the example fanless compute tray this twin's part list follows: two HPMs, a manifold and midplane assembly, front bays Bay B, Bay C, Bay B, blind-mate quick disconnects to modules and to the rack manifold; 5,000 A busbar, 250 kW. It does not name Vera Rubin and does not include module designs",
             url="https://www.opencompute.org/wp-content/uploads/2026/10/MGX-Accelerated-Computing-Rack-and-Trays-Specification-1.2.0-Final.pdf",
         ),
         SourceLink(
@@ -858,66 +933,80 @@ ASSEMBLE_INTRO_TITLE = L(
 ASSEMBLE_INTRO = L(
     novice=(
         "Follow one tray from a table of loose parts to a working shelf "
-        "in the rack, and then through a repair. First a circuit board "
-        "called the midplane goes in. Then each part slides in until it "
-        "plugs into that board: the power board, two big processor "
-        "modules, and eleven smaller ones at the front. Nobody plugs in a "
-        "cable. Next comes the slowest step, testing every joint, because "
-        "these joints are hidden and cannot be checked by eye. Then the "
-        "tray slides into the rack, the network cables are plugged into "
-        "its front, and it goes to work. Later one network card fails and "
-        "is swapped. Watch two counters. Cables inside the tray stays at "
-        "zero. Beside it is what the same parts would need if they were "
-        "wired the older way, and that number climbs to 38."
+        "in the rack, and then through a repair. First the middle part "
+        "goes in. It holds a circuit board called the midplane and the "
+        "pipework for the cooling liquid. Then each other part slides in "
+        "until it plugs into that one: two big processor boards from the "
+        "back, and three parts into the bays at the front. Nobody plugs "
+        "in a cable or fits a hose. Next comes the slowest step, testing "
+        "every joint, because these joints are hidden and cannot be "
+        "checked by eye. Then the tray slides into the rack, the network "
+        "cables are plugged into its front, and it goes to work. Later a "
+        "network card fails and the front part that holds it is swapped. "
+        "Watch two counters. Cables inside the tray stays at zero. "
+        "Beside it is what the same parts would need if they were joined "
+        "the older way, and that climbs to 10 cables and 10 hoses. The "
+        "parts list comes from a drawing NVIDIA published. The times on "
+        "the clock are this model's own and are not NVIDIA's."
     ),
     plain=(
         "The trace builds one Vera Rubin NVL72 compute tray, puts it in "
-        "the rack, and later replaces one failed network module. Each "
-        "module slides in and blind-mates to the midplane: no cable is "
-        "routed. The longest step is the test of every mate, since a "
-        "blind joint cannot be inspected by eye. The counter to watch is "
-        "cables inside the tray, which is counted from the list of joins "
-        "and stays at zero. A second counter shows what the same modules "
-        "would need if each power, data and management link were a "
-        "separate cable. NVIDIA's claim is five minutes of assembly "
-        "against nearly two hours for the tray it replaces."
+        "the rack, and later replaces one front bay module. Each module "
+        "slides in and blind-mates to the manifold and midplane assembly, "
+        "once for signals and once for liquid: no cable is routed and no "
+        "hose is fitted. The longest step is the test of every mate, "
+        "since a blind joint cannot be inspected by eye. The counter to "
+        "watch is cables inside the tray, which is counted from the list "
+        "of joins and stays at zero. A second counter shows what the "
+        "same modules would need if each signal link were a separate "
+        "cable and each liquid join a pair of hoses. NVIDIA's claim is "
+        "five minutes of assembly against nearly two hours for the tray "
+        "it replaces; the model's own clock is illustrative."
     ),
     standard=(
         "The trace assembles one Vera Rubin NVL72 compute tray, inserts "
-        "it in the rack, runs it, and then services it: one ConnectX-9 "
-        "module fails and is replaced. It keeps a ledger of every join "
-        "the drawing stands for. Fourteen modules blind-mate to the "
-        "midplane and the two superchip modules also mate to the coolant "
-        "rail, 16 internal mates in all, none of them a cable. Internal "
-        "cables in the tray is counted from that ledger and reads zero on "
-        "every step. Beside it runs a counterfactual: the same modules "
-        "joined the older way, one cable for each power, data and "
-        "management link and two hoses per coolant coupling, which comes "
-        "to 38 cables and 4 hoses. That model is the twin's and is not a "
-        "reconstruction of the Blackwell tray, for which NVIDIA's own "
-        "figure is 43 cables. The times are fitted to two figures: "
-        "NVIDIA's five minutes for this tray, and the roughly 100 "
-        "minutes for the GB300 tray that StorageReview reported from "
-        "NVIDIA's January 2026 launch. NVIDIA's own statements about "
-        "the older tray range from 'more than 1.5 hours' to 'nearly two "
-        "hours'. The longest stage is the test of "
-        "every mate. NVIDIA has not published the tray's test procedure, "
-        "so that stage is the twin's reading of what a blind joint costs."
+        "it in the rack, runs it, and then services it: a ConnectX-9 "
+        "fails and the front bay module that carries it is replaced. It "
+        "keeps a ledger of every join the drawing stands for. The part "
+        "list is the example fanless tray in NVIDIA's MGX 1.2 "
+        "specification: one manifold and midplane assembly, two "
+        "superchip modules and three front bay modules, six parts. Each "
+        "of the five modules blind-mates to the assembly twice, once "
+        "for IO and management signals and once for liquid, 10 internal "
+        "mates in all, none of them a cable or a hose. Internal cables "
+        "in the tray is counted from that ledger and reads zero on every "
+        "step. Beside it runs a counterfactual: the same modules joined "
+        "the older way, one cable for each data and management link and "
+        "two hoses per liquid join, which comes to 10 cables and 10 "
+        "hoses. That model is the twin's and is not a reconstruction of "
+        "the Blackwell tray, for which NVIDIA's own figure is 43 cables. "
+        "It is a low count for two reasons the twin can name: it counts "
+        "one cable per module where a bay holding four cards would need "
+        "more, and it counts no power wiring, because the specification "
+        "does not describe the tray's power path. The times are "
+        "illustrative. Their three constants were fitted to an earlier, "
+        "longer part list and were not refitted, so the model's 120 "
+        "seconds and 2,470 seconds are not NVIDIA's five minutes and "
+        "'more than 1.5 hours'. The longest stage is the test of every "
+        "mate. NVIDIA has not published the tray's test procedure, so "
+        "that stage is the twin's reading of what a blind joint costs."
     ),
     technical=(
-        "Kit, midplane, power board, 2 superchips, 11 front-bay modules "
-        "(16 internal blind mates), test (max dwell), insert (4 edge "
-        "mates), 9 faceplate cables, run, fault on nic-3, service, "
-        "returned. internalCablesInTray == 0 on every step, counted from "
-        "the ledger; counterfactual 38 cables + 4 hoses from the same "
-        "ledger under the cabled design. Time model fitted to NVIDIA's "
-        "5 min and to about 100 min (StorageReview's report of NVIDIA's "
-        "launch); test duration illustrative."
+        "Kit, manifold and midplane assembly, 2 superchip modules, 3 "
+        "front bay modules (10 internal blind mates: 5 IO, 5 liquid), "
+        "test (max dwell), insert (4 edge mates), 9 faceplate cables, "
+        "run, fault in bay-left, service, returned. "
+        "internalCablesInTray == 0 on every step, counted from the "
+        "ledger; counterfactual 10 cables + 10 hoses from the same "
+        "ledger under the cabled design. Part list per MGX 1.2 Figure "
+        "20; bay contents and the time constants are the twin's "
+        "(120 s and 2,470 s, not fitted to any NVIDIA figure); test "
+        "duration illustrative."
     ),
     expert=(
-        "Assemble 15 parts, 16 blind mates, test, insert, cable the "
-        "faceplate, run, swap nic-3. Internal cables 0 (ledgered); "
-        "counterfactual 38 + 4 hoses. Cost sits in test."
+        "Assemble 6 parts, 10 blind mates, test, insert, cable the "
+        "faceplate, run, swap bay-left. Internal cables 0 (ledgered); "
+        "counterfactual 10 + 10 hoses. Cost sits in test."
     ),
 )
 
@@ -926,22 +1015,21 @@ ASSEMBLE_INTRO = L(
 # ``z`` is how far a part's underside sits above the tray floor and
 # ``height`` how tall it is drawn, both in this map's own units. They exist
 # so the optional isometric view can extrude and explode the tray.
-# ILLUSTRATIVE, not measured: neither NVIDIA nor the OCP specification was
-# read for these. They keep the order right (the midplane stands taller than
-# the modules that mate to it; the coolant rail is drawn as its own level
-# above the boards so exploding the view lifts it clear). The view says so
-# wherever it is shown.
+# ILLUSTRATIVE, not measured: the specification's drawings were not read
+# for heights. They keep the order right (the manifold and midplane assembly
+# stands taller than the modules that mate to it; the manifold run is drawn
+# as its own level above the boards so exploding the view lifts it clear).
+# The view says so wherever it is shown.
 _DEPTH: dict[str, tuple[float, float]] = {
     "fabric": (0, 2), "midplane": (0, 5), "superchip-a": (0, 2.5),
-    "superchip-b": (0, 2.5), "power-board": (0, 2), "liquid-rail": (4, 1.2),
+    "superchip-b": (0, 2.5), "busbar-clip": (0, 2), "manifold": (4, 1.2),
     "rack-spine": (0, 5), "rack-coolant": (0, 5), "rack-busbar": (0, 5),
-    "dpu": (0, 3), "ssd": (0, 3), "bmc": (0, 3),
+    "bay-left": (0, 3), "bay-center": (0, 3), "bay-right": (0, 3),
 }
-_DEPTH_BY_KIND: dict[str, tuple[float, float]] = {"network": (0, 3)}
 
 
 def _with_depth(region):
-    z, height = _DEPTH.get(region.id) or _DEPTH_BY_KIND[region.kind]
+    z, height = _DEPTH[region.id]
     return region.model_copy(update={"z": z, "height": height})
 
 

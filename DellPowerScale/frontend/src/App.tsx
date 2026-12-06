@@ -276,6 +276,8 @@ export function App() {
                   anatomy={anatomy}
                   active={stage.lit}
                   rebalancing={state?.rebalancing ?? false}
+                  nodeUsedTb={state?.nodeUsedTb}
+                  nodeCapacityTb={state?.nodeCapacityTb}
                   selected={regionId}
                   onSelect={(id) => {
                     setRegionId(id);
@@ -373,6 +375,8 @@ export function App() {
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   rebalancing={state?.rebalancing ?? false}
+                  nodeUsedTb={state?.nodeUsedTb}
+                  nodeCapacityTb={state?.nodeCapacityTb}
                   selected={regionId}
                   onSelect={setRegionId}
                 />

@@ -1,0 +1,138 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "office-year",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ledgerflow",
+        ".tw-ch-plot",
+        "[data-flow-legend]",
+        "[data-build='closet-a4']",
+        "[data-psu='500W']",
+        "[data-ambient='A4']"
+      ],
+      "text": [
+        "Telemetry",
+        "Delivered to the back office, unplugged",
+        "Single points of failure",
+        "The same year, six ways to buy and look after the box",
+        "The two supplies, at the loads this server runs at",
+        "The same closet, by the ambient class ordered",
+        "Where each number comes from"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=closet",
+      "name": "phase-closet",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A summer afternoon in the closet: 38 °C, 3 °C over the A2 limit",
+        "out of specification"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7-psu-fails",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The power supply fails: there is no second one, and the server is down"
+      ]
+    },
+    {
+      "hash": "#phase=drivefail",
+      "name": "phase-drivefail",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A drive fails: the mirror carries on, with three single points"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "PowerEdge T160",
+        "Specs",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Components & options",
+        "When a part fails",
+        "Power supply",
+        "Ambient class"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "A shop with one server and nobody who looks after it"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A server with one of everything",
+        "One cord, one supply"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/no-second-anything",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "No second anything",
+        "The power supply fails: there is no second one, and the server is down"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

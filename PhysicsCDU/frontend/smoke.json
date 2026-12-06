@@ -9,7 +9,8 @@
         ".scenario-list button",
         ".cfg-presets button",
         "label.cfg-row select",
-        ".event-log"
+        ".event-log",
+        ".hx-streams"
       ],
       "text": [
         "Guided scenarios",
@@ -17,7 +18,10 @@
         "HX load (of 220 kW class)",
         "banks online",
         "dew-point margin",
-        "click a pump to fail it"
+        "click a pump to fail it",
+        "Facility branch limit",
+        "Exchanger fouling",
+        "facility valve (of design flow)"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -43,7 +47,7 @@
         "Show the answer"
       ],
       "play": {
-        "click": "button:text-is('×60')",
+        "click": "button:text-is('\u00d760')",
         "watch": "header .sub",
         "times": 1
       }
@@ -65,7 +69,7 @@
         "Show the answer"
       ],
       "play": {
-        "click": "button:text-is('×60')",
+        "click": "button:text-is('\u00d760')",
         "watch": "header .sub",
         "times": 1
       }
@@ -84,6 +88,25 @@
       "play": {
         "click": ".playback-row button.primary",
         "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=fouled-exchanger",
+      "name": "scenario-fouled-exchanger",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".hx-streams"
+      ],
+      "text": [
+        "A fouling exchanger",
+        "Show the answer"
+      ],
+      "play": {
+        "click": "button:text-is('\u00d760')",
+        "watch": "header .sub",
         "times": 1
       }
     },
@@ -114,7 +137,7 @@
       ],
       "text": [
         "Full rack, leanest pumps",
-        "Ride out a chiller trip",
+        "Ride out a facility flow loss",
         "A pump down on a warm day"
       ]
     },

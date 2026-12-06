@@ -1,0 +1,133 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "placement",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
+      ],
+      "text": [
+        "Counters",
+        "AC applied; the management controller wakes",
+        "Installed memory is in use, free, or not online with its processor"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=interleaved",
+      "name": "phase-interleaved",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Interleaved: one access in four is local",
+        "1.525 × local",
+        "160 GB/s, interconnect-bound",
+        "The same accesses with memory interleaved"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=numa-aware",
+      "name": "phase-numa-aware",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "NUMA-aware: nine accesses in ten are local",
+        "1.07 × local",
+        "281.6 GB/s, channels-bound"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Socket 4 offline: a quarter of the memory goes with it",
+        "12 TB of 16 TB",
+        "3 / 4"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "PowerEdge R960 · four sockets, one memory",
+        "topology to confirm",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Memory placement",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Most of the memory is remote",
+        "Four processors in one chassis"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/most-of-it-is-remote",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Interleaved: one access in four is local",
+        "2,500 are local"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

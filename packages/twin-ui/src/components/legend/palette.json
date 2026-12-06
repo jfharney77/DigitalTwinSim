@@ -18,71 +18,71 @@
       "label": "Compute",
       "base": "#70bbfb",
       "fill": "#21354c",
-      "activeFill": "#375a7c",
+      "activeFill": "#31506f",
       "stroke": "#4a7ca8",
-      "text": "#70bbfb"
+      "text": "#a9d6fd"
     },
     "memory": {
       "label": "Memory",
       "base": "#a76ff6",
       "fill": "#2c264b",
-      "activeFill": "#4e3a7a",
+      "activeFill": "#44356d",
       "stroke": "#6c4ca5",
-      "text": "#a76ff6"
+      "text": "#caa9fa"
     },
     "storage": {
       "label": "Storage",
       "base": "#e3c24c",
       "fill": "#383729",
-      "activeFill": "#675d32",
+      "activeFill": "#5a5330",
       "stroke": "#92803b",
-      "text": "#e3c24c"
+      "text": "#eeda94"
     },
     "network": {
       "label": "Network",
       "base": "#87e8a2",
       "fill": "#253e3a",
-      "activeFill": "#406d57",
+      "activeFill": "#39604f",
       "stroke": "#599771",
-      "text": "#87e8a2"
+      "text": "#b7f1c7"
     },
     "power": {
       "label": "Power",
       "base": "#f25751",
       "fill": "#3b212a",
-      "activeFill": "#6d3035",
+      "activeFill": "#5f2c32",
       "stroke": "#9b3e3e",
-      "text": "#f25751"
+      "text": "#f79a97"
     },
     "cooling": {
       "label": "Cooling",
       "base": "#a0e2fc",
       "fill": "#2a3d4c",
-      "activeFill": "#4b6b7c",
+      "activeFill": "#425e6f",
       "stroke": "#6894a8",
-      "text": "#a0e2fc"
+      "text": "#c6eefd"
     },
     "management": {
       "label": "Management",
       "base": "#a9b1b6",
       "fill": "#2c333e",
-      "activeFill": "#4f565f",
+      "activeFill": "#454d56",
       "stroke": "#6e757d",
-      "text": "#a9b1b6"
+      "text": "#cbd0d3"
     },
     "security": {
       "label": "Security",
       "base": "#d95cbd",
       "fill": "#36223f",
-      "activeFill": "#633262",
+      "activeFill": "#562e59",
       "stroke": "#8b4181",
-      "text": "#d95cbd"
+      "text": "#e89dd7"
     },
     "other": {
       "label": "Structure and other",
       "base": "#59626e",
       "fill": "#1c2430",
-      "activeFill": "#2d3541",
+      "activeFill": "#28303c",
       "stroke": "#727a84",
       "text": "#a4a9af"
     },

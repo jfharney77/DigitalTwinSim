@@ -29,12 +29,18 @@ below ``break_even_round_trip_us()``. The unique longest dwell is the
 action-head stage on the module's own GPU: the honest cost of keeping the
 loop on the robot is that the module is slower than a server.
 
-The 41 ms of on-board inference and its split (about 15 ms of backbone,
-26 ms of action head) follow the FlashRT project's published GR00T N1.6
-timings on Jetson AGX Thor, an independent engine, not NVIDIA's stack.
-NVIDIA's own figures for the same hardware are different and the copy
-states them: 92 ms for N1.6 with TensorRT, 35.6 ms for N1.7 with TensorRT
-and mixed NVFP4.
+The on-board inference time is NVIDIA's own (DCI-020, 5 December 2026):
+the Jetson AI Lab recipe for GR00T N1.7 on Jetson AGX Thor gives, for
+TensorRT optimized with mixed NVFP4 in MAXN on JetPack 7.2, a backbone of
+13.6 ms, an action head of 17.2 ms and 39.9 ms end to end (25.1 Hz). The
+twin charges the whole 39.9 ms: 13,600 µs to the backbone stage and the
+remaining 26,300 µs (the 17.2 ms action head plus the 9.1 ms of the policy
+call that NVIDIA's table does not attribute) to the action stage. NVIDIA's
+other published configurations on Thor are slower than the 43 ms this loop
+can spare and the copy states them: 44 ms with FP8, 76.8 to 81 ms with
+plain TensorRT, and 92 ms for the older N1.6. The former default, an
+independent developer's 41 ms for N1.6, is the ``developer-engine``
+scenario in ``scenarios.py``.
 """
 
 from __future__ import annotations
@@ -47,20 +53,35 @@ from .models import LoopArithmetic, LoopState, PowerModeRow
 PERIOD_US = 50_000
 
 #: A vision-language-action model emits a short run of future joint targets
-#: per inference; 16 is the chunk length in the GR00T N1 paper.
-ACTIONS_PER_CHUNK = 16
+#: per inference. GR00T N1.7 predicts 40 (NVIDIA's Isaac-GR00T README:
+#: ``action_horizon`` expanded from 16 to 40); N1 and N1.6 predicted 16.
+ACTIONS_PER_CHUNK = 40
+
+#: NVIDIA's published GR00T N1.7 timing on Jetson AGX Thor, TensorRT
+#: optimized + mixed NVFP4, MAXN, JetPack 7.2, one camera, batch 1, four
+#: denoising steps (Jetson AI Lab recipe "GR00T N1.7 on Thor").
+NVIDIA_BACKBONE_US = 13_600
+NVIDIA_ACTION_HEAD_US = 17_200
+NVIDIA_E2E_US = 39_900
+#: The backbone stage is NVIDIA's backbone figure. The action stage carries
+#: the rest of the published end-to-end call, so the two sum to 39.9 ms and
+#: nothing NVIDIA measured is left out of the ledger.
+REASON_US = NVIDIA_BACKBONE_US
+ACT_US = NVIDIA_E2E_US - NVIDIA_BACKBONE_US
 
 #: NVIDIA's module power range for the T5000, in watts.
 ENVELOPE_MIN_W = 40
 ENVELOPE_MAX_W = 130
 
-#: The counterfactual's remote inference time: 13 ms, rounded from the same
-#: independent measurement on a desktop RTX 5090 (12.53 ms at an action
-#: horizon of 16, 13.08 ms at 50). No stage breakdown is published for the
-#: RTX 5090, so it is split in the proportion of the on-board stages
-#: (15 : 26). Illustrative split.
-REMOTE_REASON_US = 4_800
-REMOTE_ACT_US = 8_200
+#: The counterfactual's remote inference time: 24.7 ms, NVIDIA's published
+#: figure for the same GR00T N1.7 checkpoint on an RTX PRO 6000 Blackwell
+#: Server Edition with the TensorRT full pipeline (Isaac-GR00T deployment
+#: README, the "~40 Hz" its README headlines). NVIDIA publishes no stage
+#: breakdown for it, so it is split in the proportion of the on-board
+#: stages (13.6 : 26.3), rounded to 100 µs. Illustrative split.
+NVIDIA_REMOTE_US = 24_700
+REMOTE_REASON_US = 8_400
+REMOTE_ACT_US = NVIDIA_REMOTE_US - REMOTE_REASON_US
 #: Compressing the camera images before the uplink, and unpacking the
 #: reply after the downlink. Illustrative.
 ENCODE_US = 3_000
@@ -266,98 +287,24 @@ def _work_stages() -> list[dict]:
             label="The vision-language backbone runs on the GPU",
             description=L(
                 novice=(
-                    "Now the big step. An AI model looks at the camera "
-                    "pictures together with the instruction the robot was "
-                    "given, such as put the cup on the shelf, and works out "
-                    "what the scene means for that task. This model is very "
-                    "large, and it runs on the module's own graphics "
-                    "processor, inside the robot. That takes 15 thousandths "
-                    "of a second, and the second half of the model, which "
-                    "comes next, takes longer still. A big computer in a "
-                    "server room would do both about three times faster. "
-                    "The robot does them here anyway, because asking that "
-                    "computer would mean sending the pictures out over a "
-                    "radio link and waiting for the answer to come back, "
-                    "and that wait is longer than the time the faster "
-                    "computer saves. These times were measured by an "
-                    "independent developer using his own software. NVIDIA's "
-                    "own published software has been slower on this model: "
-                    "92 thousandths of a second for both halves, which "
-                    "would not fit this loop at all. The module draws its "
-                    "highest power here, and the fan runs."
+                    "Now the big step. An AI model looks at the camera pictures together with the instruction the robot was given, such as put the cup on the shelf, and works out what the scene means for that task. This model is very large, and it runs on the module's own graphics processor, inside the robot. That takes a little under 14 thousandths of a second, and the second half of the model, which comes next, takes longer. These are NVIDIA's own published times for its current robot model, GR00T N1.7, on this computer, and they come with conditions: the model has been squeezed into a compact number format, and the computer is in its fastest power setting, one NVIDIA does not recommend for long heavy work. Without the squeezing NVIDIA measures about 80 thousandths of a second for both halves, which would not fit this loop at all. A big computer in a server room would do the job in about 25. The robot does it here anyway, because asking that computer would mean sending the pictures out over a radio link and waiting for the answer to come back, and that wait is longer than the time the faster computer saves. The module draws its highest power here, and the fan runs."
                 ),
                 plain=(
-                    "The first half of the vision-language-action model "
-                    "runs on the module's Blackwell GPU: a vision-language "
-                    "backbone reads the camera images and the instruction "
-                    "and produces a compact description of what matters. "
-                    "It takes 15,000 µs; the action head that follows takes "
-                    "26,000. Together they are 41 ms, the price of keeping "
-                    "the loop on the robot, since a server GPU would be "
-                    "about three times faster. Those times come from an "
-                    "independent engine, FlashRT, not from NVIDIA: NVIDIA's "
-                    "own repository reports 92 ms for the same model "
-                    "(GR00T N1.6) on Thor with TensorRT, which would not "
-                    "fit a 50 ms period, and 35.6 ms for the newer N1.7. "
-                    "The offloaded column shows why the robot pays the "
-                    "price: sending the images out costs 3 ms to compress "
-                    "and half of a 30 ms round trip before the remote GPU "
-                    "even starts. Module power peaks at 118 W "
-                    "(illustrative)."
+                    "The first half of the vision-language-action model runs on the module's Blackwell GPU: a vision-language backbone reads the camera images and the instruction and produces a compact description of what matters. It takes 13,600 µs, and the rest of the model call takes 26,300 more. Together they are 39.9 ms, NVIDIA's own published time for GR00T N1.7 on Jetson AGX Thor, in the fastest configuration it publishes: TensorRT with mixed NVFP4 quantization, in the MAXN power mode. NVIDIA's other published configurations on Thor do not fit a 50 ms period: about 81 ms with plain TensorRT, and 92 ms for the older N1.6. A server GPU is faster, 24.7 ms on NVIDIA's table. The offloaded column shows why the robot runs the model itself: sending the images out costs 3 ms to compress and half of a 30 ms round trip before the remote GPU even starts. Module power peaks at 118 W (illustrative)."
                 ),
                 standard=(
-                    "The first half of the honest cost. The model's first "
-                    "part, a vision-language backbone (what the GR00T N1 "
-                    "paper calls System 2), reads the frames and the "
-                    "instruction on the module's Blackwell GPU and emits "
-                    "the features the action head will use. It takes "
-                    "15,000 µs here. That figure and the next stage's "
-                    "26,000 µs add up to 41 ms, which is what an "
-                    "independent developer posted on NVIDIA's developer "
-                    "forum for GR00T N1.6 on Jetson AGX Thor at an action "
-                    "horizon of 16. His project, FlashRT, publishes the "
-                    "breakdown: 6.0 ms of vision encoder and 8.8 ms of "
-                    "language model, then 26 ms of action head; the twin "
-                    "rounds the first two to 15,000 µs. The same post gives "
-                    "a desktop RTX 5090 12.5 to 13.1 ms (76 to 80 Hz), "
-                    "roughly three times faster. This is not NVIDIA's "
-                    "figure, and NVIDIA's own are different. Its "
-                    "Isaac-GR00T repository reports 92 ms (10.9 Hz) for "
-                    "N1.6 on Thor with TensorRT, 38 ms of it backbone, "
-                    "which would not fit this 50 ms period; for the "
-                    "current N1.7 it reports 35.6 ms (about 28 Hz) on Thor "
-                    "in MAXN with TensorRT and mixed NVFP4, which would. "
-                    "FlashRT is an engine of hand-written CUDA kernels, not "
-                    "NVIDIA's stack. Either way the module is the slow "
-                    "option, and the offloaded column shows why it is "
-                    "still the right one: the counterfactual spends "
-                    "3,000 µs compressing the images and 15,000 µs on the "
-                    "uplink before the remote GPU's 4,800 µs, and has "
-                    "already used more time than the module did. Module "
-                    "power peaks at 118 W (illustrative), inside NVIDIA's "
-                    "130 W ceiling."
+                    "The first half of the honest cost. The model's first part, a vision-language backbone (what the GR00T N1 paper calls System 2), reads the frames and the instruction on the module's Blackwell GPU and emits the features the action head will use. It takes 13,600 µs here, and that is NVIDIA's figure: its Jetson AI Lab recipe for GR00T N1.7 on Jetson AGX Thor reports a 13.6 ms backbone, a 17.2 ms action head and 39.9 ms end to end (25.1 Hz) with TensorRT optimized and mixed NVFP4 quantization, in MAXN on JetPack 7.2, with one camera and four denoising steps. The twin charges the whole 39.9 ms across this stage and the next. The configuration matters. It is the fastest NVIDIA publishes for Thor, and the only kind that fits this 50 ms period: the same recipe gives about 44 ms with FP8, which this ledger would miss by a millisecond, about 81 ms with unquantized TensorRT and about 126 ms in plain PyTorch, and NVIDIA's older N1.6 table gives 92 ms. NVIDIA's deployment guide gives 35.6 ms for the same mixed NVFP4 build in a separate measurement with two cameras. MAXN is also the mode NVIDIA calls experimental and does not recommend for prolonged heavy workloads. The module is still the slow option: NVIDIA's table gives an RTX PRO 6000 Blackwell Server Edition 24.7 ms for the same model. The offloaded column shows why the module is the right one anyway: the counterfactual spends 3,000 µs compressing the images and 15,000 µs on the uplink before the remote GPU's 8,400 µs, and has already used more time than the module did. Module power peaks at 118 W (illustrative), inside NVIDIA's 130 W ceiling."
                 ),
                 technical=(
-                    "VLM backbone (System 2) on the Blackwell GPU: 15,000 "
-                    "µs (FlashRT's published 6.0 ms SigLIP + 8.8 ms LLM, "
-                    "rounded). With the action head, 41 ms total: an "
-                    "independent engine's GR00T N1.6 figure on Thor at "
-                    "T=16, not NVIDIA's. NVIDIA's Isaac-GR00T repository: "
-                    "N1.6 on Thor 92 ms with TensorRT (backbone 38 ms); "
-                    "N1.7 on Thor 35.6 ms, MAXN, TensorRT + mixed NVFP4. "
-                    "Counterfactual stage: 3,000 encode + 15,000 uplink + "
-                    "4,800 remote = 22,800 µs, 1 hop. 118 W (illustrative). "
-                    "Cumulative 19,000 µs."
+                    "VLM backbone (System 2) on the Blackwell GPU: 13,600 µs, NVIDIA's published GR00T N1.7 backbone time on Thor (Jetson AI Lab recipe: TensorRT optimized + mixed NVFP4, MAXN, JetPack 7.2, 1 camera, batch 1; 13.6 + 17.2 ms, 39.9 ms E2E, 25.1 Hz). NVIDIA's other Thor figures: 35.6 ms (deployment guide, same build, 2 cameras), ~44 ms FP8, 76.8 to 81 ms TensorRT bf16, 92 ms N1.6. Counterfactual stage: 3,000 encode + 15,000 uplink + 8,400 remote = 26,400 µs, 1 hop. 118 W (illustrative). Cumulative 17,600 µs."
                 ),
                 expert=(
-                    "VLM backbone on-module, 15,000 µs (third-party "
-                    "engine; NVIDIA's own N1.6: 38 of 92 ms). CF: 22,800 "
-                    "µs, 1 hop. Cum. 19,000."
+                    'VLM backbone on-module, 13,600 µs (NVIDIA, N1.7, TRT + mixed NVFP4, MAXN). CF: 26,400 µs, 1 hop. Cum. 17,600.'
                 ),
             ),
             active_regions=["gpu", "lpddr5x", "fan"],
             cf_regions=["wifi", "round-trip", "remote-gpu"],
-            us=15_000, watts=118, cost=4,
+            us=REASON_US, watts=118, cost=4,
             cf_us=ENCODE_US + ROUND_TRIP_US // 2 + REMOTE_REASON_US,
         ),
         dict(
@@ -365,78 +312,24 @@ def _work_stages() -> list[dict]:
             label="The action head produces a chunk of joint targets",
             description=L(
                 novice=(
-                    "The second half of the model turns that understanding "
-                    "into movement. It does not produce one command. It "
-                    "produces a short run of them, sixteen in a row, "
-                    "describing how every joint should move over the next "
-                    "fraction of a second. It starts from random noise and "
-                    "refines it in a few passes until a smooth motion "
-                    "appears, a little like a sculptor roughing out a shape "
-                    "and then tidying it. This takes 26 thousandths of a "
-                    "second on the same graphics processor, more than half "
-                    "the time available, and it is the longest stage in "
-                    "the loop. Forty-five of "
-                    "the fifty are now used. In the other version of this "
-                    "trip, where the model lives on a far-away computer, "
-                    "the answer is still on its way back at this point and "
-                    "the deadline has already passed."
+                    "The second half of the model turns that understanding into movement. It does not produce one command. It produces a run of them, forty in a row, describing how every joint should move over the next moments. It starts from random noise and refines it in four passes until a smooth motion appears, a little like a sculptor roughing out a shape and then tidying it. NVIDIA measures 17 thousandths of a second for this half, and its whole model call, start to finish, at just under 40. The twin charges all of it: this stage is 26 thousandths of a second, the 17 plus the 9 of the call that NVIDIA's table does not assign to either half. It is more than half the time available and the longest stage in the loop. Just under 44 of the 50 are now used. In the other version of this trip, where the model lives on a far-away computer, the answer is still on its way back at this point and the deadline has already passed."
                 ),
                 plain=(
-                    "The second half of the model, the action head, turns "
-                    "the backbone's output and the joint state into "
-                    "motion: a chunk of 16 future joint targets, produced "
-                    "by a few denoising passes on the GPU. This is the "
-                    "longest stage, 26,000 µs, more than half the period "
-                    "(an independent engine's published figure, not "
-                    "NVIDIA's). The "
-                    "running total is 45,000 of 50,000 µs. In the offloaded "
-                    "column the reply is still crossing the downlink: that "
-                    "ledger reaches 51,000 µs at this stage, past the "
-                    "period, and its deadline counter turns to 1."
+                    "The second half of the model, the action head, turns the backbone's output and the joint state into motion: a chunk of 40 future joint targets, produced by four denoising passes on the GPU. NVIDIA's figure for the action head is 17.2 ms and for the whole call 39.9 ms, so this stage is charged 26,300 µs: the action head plus the 9.1 ms of the call that NVIDIA does not attribute to either half. It is the longest stage, more than half the period. The running total is 43,900 of 50,000 µs. In the offloaded column the reply is still crossing the downlink: that ledger reaches 62,700 µs at this stage, past the period, and its deadline counter turns to 1."
                 ),
                 standard=(
-                    "The honest cost of the idea, and the longest stage. "
-                    "The model's second part, the action head (System 1 in "
-                    "the GR00T N1 paper), takes the backbone's features and "
-                    "the joint state and produces an action chunk: 16 "
-                    "consecutive joint targets, refined from noise in four "
-                    "denoising passes of a diffusion transformer (the "
-                    "paper's figures). It costs 26,000 µs on the GPU, more "
-                    "than half the period: FlashRT's published time for "
-                    "N1.6's 32-layer action head at four steps on Thor. "
-                    "NVIDIA's own table for the same model on Thor gives "
-                    "the action head 49 ms with TensorRT. The on-robot "
-                    "total is 45,000 µs. The chunk matters for timing. "
-                    "Sixteen targets cover more than one period (the "
-                    "twin's reading), so the joint drives always hold "
-                    "targets a little into the future. The current GR00T "
-                    "N1.7 predicts 40 actions per call. Now read the "
-                    "offloaded column: 8,200 µs of "
-                    "remote inference, 15,000 µs of downlink and 1,000 µs "
-                    "to unpack put that ledger at 51,000 µs, past the "
-                    "50,000 µs period. Its deadline counter turns to 1 "
-                    "here, having crossed the link twice. The robot's own "
-                    "counters still read zero."
+                    "The honest cost of the idea, and the longest stage. The model's second part, the action head (System 1 in the GR00T N1 paper), takes the backbone's features and the joint state and produces an action chunk: 40 consecutive joint targets in GR00T N1.7, refined from noise in four denoising passes of a 32-layer diffusion transformer. NVIDIA's recipe gives the action head 17.2 ms on Thor, and the whole policy call 39.9 ms. The backbone and the action head add up to 30.8 ms; the other 9.1 ms is the rest of the call, which NVIDIA's guide says includes preprocessing and action decoding and does not break down. The twin does not drop it. This stage is charged 26,300 µs, so that the two inference stages sum to NVIDIA's 39.9 ms, and that makes it more than half the period. The twin's own sensing and checking stages are charged on top, which counts some preprocessing twice and errs against the loop. The on-robot total is 43,900 µs. The chunk matters for timing. Forty targets cover far more than one period, and NVIDIA's rollout default executes 16 of them per call, so the joint drives always hold targets a little into the future (how many a robot executes is the builder's choice; the twin's reading). Now read the offloaded column: 16,300 µs of remote inference, 15,000 µs of downlink and 1,000 µs to unpack put that ledger at 62,700 µs, past the 50,000 µs period. Its deadline counter turns to 1 here, having crossed the link twice. The robot's own counters still read zero."
                 ),
                 technical=(
-                    "Action head (System 1): diffusion transformer, 4 "
-                    "denoising steps, emits a 16-action chunk. 26,000 µs, "
-                    "the unique max dwell (FlashRT's published DiT time "
-                    "for N1.6 on Thor; NVIDIA's own table: 49 ms with "
-                    "TensorRT), cumulative 45,000 µs, 112 W "
-                    "(illustrative). Counterfactual stage: 8,200 remote + "
-                    "15,000 downlink + 1,000 decode = 24,200 µs; "
-                    "cumulative 51,000 µs > period; cfDeadlinesMissed = 1, "
-                    "cfNetworkHops = 2."
+                    "Action head (System 1): 32-layer diffusion transformer, 4 denoising steps, emits a 40-action chunk (N1.7). 26,300 µs, the unique max dwell: NVIDIA's 17.2 ms action head plus the 9.1 ms of its 39.9 ms E2E call that the table leaves unattributed (preprocessing, action decoding). Cumulative 43,900 µs, 112 W (illustrative). Counterfactual stage: 16,300 remote + 15,000 downlink + 1,000 decode = 32,300 µs; cumulative 62,700 µs > period; cfDeadlinesMissed = 1, cfNetworkHops = 2."
                 ),
                 expert=(
-                    "Action head, 16-action chunk, 26,000 µs, max dwell, "
-                    "cum. 45,000. CF cum. 51,000: missed, 2 hops."
+                    "Action head, 40-action chunk, 26,300 µs (17,200 + 9,100 unattributed of NVIDIA's E2E), max dwell, cum. 43,900. CF cum. 62,700: missed, 2 hops."
                 ),
             ),
             active_regions=["gpu", "lpddr5x", "fan"],
             cf_regions=["remote-gpu", "round-trip", "wifi"],
-            us=26_000, watts=112, cost=5,
+            us=ACT_US, watts=112, cost=5,
             cf_us=REMOTE_ACT_US + ROUND_TRIP_US // 2 + DECODE_US,
         ),
         dict(
@@ -444,51 +337,19 @@ def _work_stages() -> list[dict]:
             label="The real-time cores check the chunk",
             description=L(
                 novice=(
-                    "An AI model's answer is a suggestion, not an order. "
-                    "Before anything moves, ordinary hand-written software "
-                    "on the module's processor cores checks the sixteen "
-                    "proposed movements: is any joint being asked to bend "
-                    "further or faster than it can, would the robot lose "
-                    "its balance, would an arm pass through the robot's own "
-                    "body? Anything out of bounds is trimmed back. This "
-                    "takes two thousandths of a second and runs on the "
-                    "predictable part of the computer, not the AI chip. "
-                    "Forty-seven of the fifty are used."
+                    "An AI model's answer is a suggestion, not an order. Before anything moves, ordinary hand-written software on the module's processor cores checks the proposed movements: is any joint being asked to bend further or faster than it can, would the robot lose its balance, would an arm pass through the robot's own body? Anything out of bounds is trimmed back. This takes two thousandths of a second and runs on the predictable part of the computer, not the AI chip. Just under 46 of the 50 are used."
                 ),
                 plain=(
-                    "The model's output is checked before it is used. "
-                    "Conventional code on the real-time CPU cores clamps "
-                    "the 16 targets to joint position, velocity and torque "
-                    "limits and hands them to the controller that keeps the "
-                    "robot balanced. It is deterministic software on the "
-                    "CPU, not on the GPU. 2,000 µs (illustrative); 47,000 "
-                    "of 50,000 used. This safety layer is general robotics "
-                    "practice and the twin's reading, not an NVIDIA "
-                    "specification."
+                    "The model's output is checked before it is used. Conventional code on the real-time CPU cores clamps the targets to joint position, velocity and torque limits and hands them to the controller that keeps the robot balanced. It is deterministic software on the CPU, not on the GPU. 2,000 µs (illustrative); 45,900 of 50,000 used. This safety layer is general robotics practice and the twin's reading, not an NVIDIA specification."
                 ),
                 standard=(
-                    "A learned policy proposes; conventional software "
-                    "disposes. On the real-time CPU cores, deterministic "
-                    "code clamps the 16 targets to each joint's position, "
-                    "velocity and torque limits, checks for self-collision, "
-                    "and passes the result to the whole-body controller "
-                    "that keeps the robot balanced. The GPU is not "
-                    "involved, which is the point: this is the part of the "
-                    "loop whose timing has to be boring. The twin charges "
-                    "2,000 µs (illustrative), for 47,000 µs in all. This "
-                    "division of labour is common robotics practice and is "
-                    "the twin's reading; NVIDIA does not specify it for the "
-                    "module."
+                    "A learned policy proposes; conventional software disposes. On the real-time CPU cores, deterministic code clamps the targets to each joint's position, velocity and torque limits, checks for self-collision, and passes the result to the whole-body controller that keeps the robot balanced. The GPU is not involved, which is the point: this is the part of the loop whose timing has to be boring. The twin charges 2,000 µs (illustrative), for 45,900 µs in all. This division of labour is common robotics practice and is the twin's reading; NVIDIA does not specify it for the module."
                 ),
                 technical=(
-                    "Deterministic limit clamp, self-collision check and "
-                    "hand-off to the whole-body controller on the RT CPU "
-                    "cores; no GPU. 2,000 µs (illustrative), cumulative "
-                    "47,000 µs. The twin's reading of common practice."
+                    "Deterministic limit clamp, self-collision check and hand-off to the whole-body controller on the RT CPU cores; no GPU. 2,000 µs (illustrative), cumulative 45,900 µs. The twin's reading of common practice."
                 ),
                 expert=(
-                    "RT-core limit and collision check. 2,000 µs, cum. "
-                    "47,000."
+                    'RT-core limit and collision check. 2,000 µs, cum. 45,900.'
                 ),
             ),
             active_regions=["cpu", "lpddr5x"],
@@ -500,48 +361,19 @@ def _work_stages() -> list[dict]:
             label="Joint targets leave on the CAN bus",
             description=L(
                 novice=(
-                    "The checked movements go out to the motors over the "
-                    "same pair of wires the joint readings came in on. Each "
-                    "joint has its own small controller, which takes the "
-                    "target it is given and holds the motor to it thousands "
-                    "of times a second. The loop that began with the "
-                    "cameras has now ended at the motors, and every stage "
-                    "of it happened inside the robot. One thousandth of a "
-                    "second for this stage, 48 of 50 used. Deadlines "
-                    "missed: zero. Trips over a radio link: zero."
+                    "The checked movements go out to the motors over the same pair of wires the joint readings came in on. Each joint has its own small controller, which takes the target it is given and holds the motor to it thousands of times a second. The loop that began with the cameras has now ended at the motors, and every stage of it happened inside the robot. One thousandth of a second for this stage, just under 47 of 50 used. Deadlines missed: zero. Trips over a radio link: zero. Both zeros rest on NVIDIA's fastest published setup for this model; with its slower ones the first counter would not read zero."
                 ),
                 plain=(
-                    "The first targets of the chunk are written to the CAN "
-                    "bus and the joint drives take them. Each drive runs "
-                    "its own fast inner loop to track the target, so the "
-                    "module sets where the joints should go and the drives "
-                    "get them there. The loop has closed: sensors, model, "
-                    "check and actuators, all on the robot. 1,000 µs "
-                    "(illustrative), 48,000 of 50,000 used. Deadlines "
-                    "missed 0, network hops 0."
+                    "The first targets of the chunk are written to the CAN bus and the joint drives take them. Each drive runs its own fast inner loop to track the target, so the module sets where the joints should go and the drives get them there. The loop has closed: sensors, model, check and actuators, all on the robot. 1,000 µs (illustrative), 46,900 of 50,000 used. Deadlines missed 0, network hops 0. The zero for deadlines holds for NVIDIA's mixed NVFP4 build in MAXN, not for its slower published builds."
                 ),
                 standard=(
-                    "The loop closes. A CPU core writes the first targets "
-                    "of the chunk to the CAN bus and the joint drives take "
-                    "them; each drive's own inner loop, running at "
-                    "kilohertz rates inside the drive, tracks the target "
-                    "until the next one arrives. The twin charges 1,000 µs "
-                    "(illustrative). The on-robot ledger stands at 48,000 "
-                    "µs against a 50,000 µs period, and both hero counters "
-                    "read zero: no stage ran past the deadline, and no "
-                    "stage lit a region on the far side of the gap in the "
-                    "drawing. The offloaded ledger stands at 54,000 µs."
+                    "The loop closes. A CPU core writes the first targets of the chunk to the CAN bus and the joint drives take them; each drive's own inner loop, running at kilohertz rates inside the drive, tracks the target until the next one arrives. The twin charges 1,000 µs (illustrative). The on-robot ledger stands at 46,900 µs against a 50,000 µs period, and both hero counters read zero: no stage ran past the deadline, and no stage lit a region on the far side of the gap in the drawing. The hop counter is zero whatever the model costs. The deadline counter is zero because the inference is NVIDIA's 39.9 ms, its mixed NVFP4 TensorRT build in MAXN; at NVIDIA's 44 ms FP8 figure it would read 1. The offloaded ledger stands at 65,700 µs."
                 ),
                 technical=(
-                    "CPU writes chunk head to CAN; drives track at kHz in "
-                    "their own loops. 1,000 µs (illustrative), cumulative "
-                    "48,000 µs of 50,000. deadlinesMissed = 0, "
-                    "networkHopsInLoop = 0. Counterfactual cumulative "
-                    "54,000 µs."
+                    "CPU writes chunk head to CAN; drives track at kHz in their own loops. 1,000 µs (illustrative), cumulative 46,900 µs of 50,000. deadlinesMissed = 0 (holds for NVIDIA's 39.9 ms mixed NVFP4 MAXN figure only), networkHopsInLoop = 0. Counterfactual cumulative 65,700 µs."
                 ),
                 expert=(
-                    "Targets out on CAN. 1,000 µs, cum. 48,000 / 50,000. "
-                    "0 misses, 0 hops. CF 54,000."
+                    'Targets out on CAN. 1,000 µs, cum. 46,900 / 50,000. 0 misses, 0 hops. CF 65,700.'
                 ),
             ),
             active_regions=["cpu", "can", "actuators"],
@@ -556,71 +388,19 @@ _SLACK = dict(
     label="Slack: the margin before the next tick",
     description=L(
         novice=(
-            "Two thousandths of a second are left over before the next "
-            "tick. That spare time is the margin: if a stage runs a "
-            "little long one time, the margin absorbs it. It is not much, "
-            "and a real robot builder would want to know how often it "
-            "runs out. Add up all eight stages and you get exactly fifty "
-            "thousandths of a second, with nothing unaccounted for. Over "
-            "this one trip the module used about five joules of energy, "
-            "an average of roughly 103 watts. Turn the module's power "
-            "limit down to save battery and the AI steps take longer, so "
-            "the robot must loop more slowly. Meanwhile the version with "
-            "the far-away computer finished four thousandths of a second "
-            "late, after two trips over the radio."
+            "About three thousandths of a second are left over before the next tick. That spare time is the margin: if a stage runs a little long one time, the margin absorbs it. It is not much, and a real robot builder would want to know how often it runs out. Add up all eight stages and you get exactly fifty thousandths of a second, with nothing unaccounted for. Over this one trip the module used about five joules of energy, an average of roughly 102 watts. Turn the module's power limit down to save battery and the AI steps take longer, so the robot must loop more slowly. NVIDIA measured its model time in the computer's fastest power setting, which it does not recommend for long heavy work, so a careful builder would expect less margin than this. Meanwhile the version with the far-away computer finished almost sixteen thousandths of a second late, after two trips over the radio."
         ),
         plain=(
-            "What is left of the period is slack: 2,000 µs, the margin "
-            "that absorbs a stage running long. The eight stages sum to "
-            "exactly 50,000 µs. Energy for the cycle is 5.1625 joules, an "
-            "average of about 103 W, inside NVIDIA's 130 W ceiling "
-            "(stage watts illustrative). A lower power cap stretches "
-            "inference and lowers the rate the loop can hold; the table "
-            "beside the counters works that out with a simple model of "
-            "the twin's own. NVIDIA's real power modes (MAXN, 120W, 90W "
-            "and 70W) work differently, by capping clocks and switching "
-            "off cores. The offloaded ledger "
-            "ended at 54,000 µs: two hops, 4,000 µs late."
+            "What is left of the period is slack: 3,100 µs, the margin that absorbs a stage running long. The eight stages sum to exactly 50,000 µs. Energy for the cycle is 5.0771 joules, an average of about 102 W, inside NVIDIA's 130 W ceiling (stage watts illustrative). A lower power cap stretches inference and lowers the rate the loop can hold; the table beside the counters works that out with a simple model of the twin's own. NVIDIA's real power modes (MAXN, 120W, 90W and 70W) work differently, by capping clocks and switching off cores, and NVIDIA's 39.9 ms was measured in MAXN. The offloaded ledger ended at 65,700 µs: two hops, 15,700 µs late."
         ),
         standard=(
-            "The remainder of the period is slack: 2,000 µs, derived as "
-            "the period minus the work, not chosen. It is the margin that "
-            "absorbs a stage running long, and four percent is thin; a "
-            "builder who wanted more would shorten the model or lengthen "
-            "the period. The ledger closes exactly: eight durations, "
-            "50,000 µs. The energy ledger closes too: 5,162,500 µJ this "
-            "cycle, an average of 103.25 W, inside NVIDIA's 40 to 130 W "
-            "range (the per-stage watts are illustrative). That is the "
-            "second lesson. Cap the module lower to spare the battery and "
-            "the same joules take longer, so the highest rate the loop "
-            "can hold falls; the power table shows the twin's arithmetic "
-            "for it. The table's model is the twin's and NVIDIA's "
-            "documentation contradicts it in one row. Jetson Linux "
-            "ships four modes for the T5000: MAXN, 120W (the default), "
-            "90W and 70W. They cap clock frequencies and take cores "
-            "offline. The 120W mode limits the GPU to 1,386 MHz against "
-            "1,575 MHz in MAXN, so GPU-bound inference would be slower "
-            "in the default mode than in MAXN, where the twin's model "
-            "shows no change; with 2,000 µs of slack, that could cost "
-            "the 20 Hz loop its deadline. NVIDIA also calls MAXN "
-            "experimental and advises against long heavy workloads in "
-            "it. The offloaded ledger finished at 54,000 µs, 4,000 µs "
-            "late after two hops. It would fit only if the round trip "
-            "were 26,000 µs or less."
+            "The remainder of the period is slack: 3,100 µs, derived as the period minus the work, not chosen. It is the margin that absorbs a stage running long, and six percent is thin; a builder who wanted more would shorten the model or lengthen the period. The ledger closes exactly: eight durations, 50,000 µs. The energy ledger closes too: 5,077,100 µJ this cycle, an average of 101.54 W, inside NVIDIA's 40 to 130 W range (the per-stage watts are illustrative). That is the second lesson. Cap the module lower to spare the battery and the same joules take longer, so the highest rate the loop can hold falls; the power table shows the twin's arithmetic for it. The table's model is the twin's and NVIDIA's documentation contradicts it in one row. Jetson Linux ships four modes for the T5000: MAXN, 120W (the default), 90W and 70W. They cap clock frequencies and take cores offline. The 120W mode limits the GPU to 1,386 MHz against 1,575 MHz in MAXN, so GPU-bound inference would be slower in the default mode than in MAXN, where the twin's model shows no change. NVIDIA measured the 39.9 ms in MAXN with clocks pinned, and calls MAXN experimental and advises against long heavy workloads in it; with 3,100 µs of slack, the default 120W mode could cost the 20 Hz loop its deadline. The offloaded ledger finished at 65,700 µs, 15,700 µs late after two hops. It would fit only if the round trip were 14,300 µs or less."
         ),
         technical=(
-            "Slack = period - work = 2,000 µs (4%), derived. Sum of "
-            "durations = 50,000 µs exactly. Energy 5,162,500 µJ, average "
-            "103.25 W (stage watts illustrative; envelope 40-130 W, "
-            "NVIDIA). Cap table is the twin's model; NVIDIA's nvpmodel "
-            "modes (MAXN, 120W default, 90W, 70W) cap clocks and cores: "
-            "120W holds the GPU to 1,386 MHz vs 1,575 MHz in MAXN, which "
-            "the model does not show. Counterfactual: 54,000 µs, 2 hops, "
-            "4,000 µs overrun; break-even round trip 26,000 µs."
+            "Slack = period - work = 3,100 µs (6.2%), derived. Sum of durations = 50,000 µs exactly. Energy 5,077,100 µJ, average 101.54 W (stage watts illustrative; envelope 40-130 W, NVIDIA). Cap table is the twin's model; NVIDIA's nvpmodel modes (MAXN, 120W default, 90W, 70W) cap clocks and cores: 120W holds the GPU to 1,386 MHz vs 1,575 MHz in MAXN, which the model does not show, and the 39.9 ms is a MAXN measurement. Counterfactual: 65,700 µs, 2 hops, 15,700 µs overrun; break-even round trip 14,300 µs."
         ),
         expert=(
-            "Slack 2,000 µs, derived. Σ = 50,000 µs. 5.1625 J, 103.25 W "
-            "avg. CF +4,000 µs, 2 hops; break-even RTT 26,000 µs."
+            'Slack 3,100 µs, derived. Σ = 50,000 µs. 5.0771 J, 101.54 W avg. CF +15,700 µs, 2 hops; break-even RTT 14,300 µs.'
         ),
     ),
     active_regions=["power-tree", "battery"],
@@ -715,24 +495,31 @@ def power_modes() -> list[PowerModeRow]:
     return rows
 
 
-def _ledger() -> list[dict]:
-    """All eight stages, the slack derived so the durations sum to the
+def close_ledger(work_stages: list[dict]) -> list[dict]:
+    """The work stages plus the slack, derived so the durations sum to the
     period. The counterfactual has no slack to give: its last stage is 0."""
-    stages = _work_stages()
+    stages = list(work_stages)
     slack = PERIOD_US - sum(s["us"] for s in stages)
     stages.append(dict(_SLACK, us=slack, cf_us=0))
     return stages
 
 
-def simulate() -> list[LoopState]:
-    """One control cycle as pure data, with both ledgers run over it."""
+def _ledger() -> list[dict]:
+    """All eight stages of the default cycle."""
+    return close_ledger(_work_stages())
+
+
+def run_ledger(ledger: list[dict]) -> list[LoopState]:
+    """Both ledgers run over a list of stages: the running totals, the two
+    computed counters and the energy sum. ``simulate()`` is this over the
+    default stages; the ``developer-engine`` scenario is this over its own."""
     states: list[LoopState] = []
     elapsed = 0
     energy = 0
     hops = 0
     cf_elapsed = 0
     cf_hops = 0
-    for i, s in enumerate(_ledger()):
+    for i, s in enumerate(ledger):
         cumulative = elapsed + s["us"]
         energy += s["watts"] * s["us"]
         hops += network_hops(s["active_regions"])
@@ -764,6 +551,11 @@ def simulate() -> list[LoopState]:
         )
         elapsed = cumulative
     return states
+
+
+def simulate() -> list[LoopState]:
+    """One control cycle as pure data, with both ledgers run over it."""
+    return run_ledger(_ledger())
 
 
 def arithmetic() -> LoopArithmetic:

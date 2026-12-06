@@ -3,7 +3,7 @@ data. Every ``category_id``/``option_id`` must resolve against catalog.py
 (enforced in tests/test_catalog.py). All three are representative: NVIDIA
 names customers and builders for the rack, but no source read for this twin
 describes a named party's tray line or service practice. Quantities and
-outcomes are the twin's arithmetic on fitted constants."""
+outcomes are the twin's arithmetic on illustrative constants."""
 
 from __future__ import annotations
 
@@ -58,32 +58,34 @@ USE_CASES: list[UseCase] = [
             (
                 L(
                     standard=(
-                        "By the twin's fitted constants, 18 trays cost 18 x 300 "
-                        "seconds of hands-on assembly, an hour and a half, where "
-                        "the cabled counterfactual costs 18 x 6,000 seconds, 30 "
-                        "hours. Those totals restate NVIDIA's claimed ratio and "
-                        "prove nothing new. What changes for the builder is "
+                        "By the twin's illustrative constants, 18 trays cost 18 x "
+                        "120 seconds of hands-on assembly, 36 minutes, where the "
+                        "cabled counterfactual costs 18 x 2,470 seconds, about "
+                        "12 hours 21 minutes. Neither total is NVIDIA's, whose "
+                        "figures are five minutes a tray against 'more than 1.5 "
+                        "hours', and they prove nothing about NVIDIA's claim. What changes for the builder is "
                         "where skill is needed. The assembler's job gets simpler "
                         "and the test stand's job gets more important, because a "
                         "blind joint that was not made properly looks exactly "
                         "like one that was."
                     ),
                     novice=(
-                        "The twin uses time figures chosen to match NVIDIA's claims. By "
-                        "those figures, 18 trays take 18 times 300 seconds of hands-on "
-                        "assembly, which is an hour and a half. The comparison version "
-                        "with cables takes 18 times 6,000 seconds, which is 30 hours. "
-                        "Those totals only repeat the ratio NVIDIA claims. They prove "
-                        "nothing new. What changes for the builder is where skill is "
+                        "The twin uses time figures of its own, which nobody measured. By "
+                        "those figures, 18 trays take 18 times 120 seconds of hands-on "
+                        "assembly, which is 36 minutes. The comparison version "
+                        "with cables and hoses takes 18 times 2,470 seconds, which is "
+                        "about 12 hours and 21 minutes. These are not NVIDIA's numbers. "
+                        "NVIDIA says five minutes a tray against more than an hour and "
+                        "a half. The twin's totals prove nothing about that claim. What changes for the builder is where skill is "
                         "needed. The job of the person assembling gets simpler. The job "
                         "of the test station gets more important. A hidden joint that "
                         "has not been made properly looks exactly the same as one that "
                         "has."
                     ),
                     expert=(
-                        "By the fitted constants, 18 trays are 18 x 300 s, an hour and "
-                        "a half, against 18 x 6,000 s, 30 hours, cabled. The totals "
-                        "restate NVIDIA's claimed ratio and prove nothing new. Skill "
+                        "By the illustrative constants, 18 trays are 18 x 120 s, 36 "
+                        "minutes, against 18 x 2,470 s, about 12.4 hours, cabled. "
+                        "Neither is NVIDIA's figure. Skill "
                         "moves from the assembler to the test stand, since a bad blind "
                         "joint looks like a good one."
                     ),
@@ -105,9 +107,9 @@ USE_CASES: list[UseCase] = [
                         rationale="Built to the MGX design NVIDIA published."),
         ],
         outcomes=[
-            Stat(label="Hands-on assembly per rack", value="18 x 300 s = 1.5 h (fitted to NVIDIA's five minutes)"),
-            Stat(label="Counterfactual per rack", value="18 x 6,000 s = 30 h (fitted to the about 100 minutes reported at NVIDIA's launch)"),
-            Stat(label="Internal cables per rack of trays", value="0, against 18 x 38 = 684 in the counterfactual"),
+            Stat(label="Hands-on assembly per rack", value="18 x 120 s = 36 min (the twin's arithmetic; NVIDIA says five minutes a tray)"),
+            Stat(label="Counterfactual per rack", value="18 x 2,470 s = 12 h 21 min (the twin's arithmetic; NVIDIA says more than 1.5 hours a tray)"),
+            Stat(label="Internal cables per rack of trays", value="0, against 18 x 10 = 180 cables and 180 hoses in the counterfactual"),
             Stat(label="What it costs", value="every mate verified by test; test time unpublished"),
         ],
     ),
@@ -115,8 +117,8 @@ USE_CASES: list[UseCase] = [
         id="field-swap",
         title="Replacing one network module in a running cluster",
         summary=(
-            "Representative: an operator's technician swaps a failed "
-            "SuperNIC without opening the tray."
+            "Representative: an operator's technician swaps the bay module "
+            "that holds a failed SuperNIC without opening the tray."
         ),
         narrative=[
             (
@@ -153,63 +155,69 @@ USE_CASES: list[UseCase] = [
                 L(
                     standard=(
                         "In the twin's scenario the failed module is in a front "
-                        "bay. The technician unplugs its one faceplate cable, "
-                        "pulls the module, seats a replacement and plugs the "
-                        "cable back: 40 seconds of hands-on time by the fitted "
-                        "constants, one internal join disturbed. The same swap "
-                        "in the cabled counterfactual disturbs three cables and "
-                        "takes 880 seconds, before any time to open the tray. "
+                        "bay. The technician unplugs its four faceplate cables, "
+                        "pulls the bay module, seats a replacement and plugs the "
+                        "cables back: 40 seconds of hands-on time by the "
+                        "illustrative constants, two internal joins disturbed, "
+                        "one for signals and one for liquid. The same swap in "
+                        "the cabled counterfactual disturbs two cables and two "
+                        "hoses and takes 980 seconds, before any time to open "
+                        "the tray. Neither figure counts the faceplate cables. "
                         "NVIDIA claims faster serviceability but publishes no "
                         "per-module time. It does say the compute tray must be "
                         "taken offline during maintenance, so the twin drains "
-                        "the tray first. One card as its own module is the "
-                        "twin's reading; the published example tray has three "
-                        "wide front bays."
+                        "the tray first. The bay as the unit that is swapped, and four cards "
+                        "in it, are the twin's reading of the published "
+                        "three-bay example tray; one failed card takes three "
+                        "working ones out with it."
                     ),
                     novice=(
                         "In the situation this twin plays out, the module that has "
                         "failed is in one of the bays at the front. The technician "
-                        "unplugs the one cable on its front face, pulls the module out, "
-                        "pushes a replacement in, and plugs the cable back. By the "
-                        "twin's chosen time figures that is 40 seconds of hands-on "
-                        "work, and it disturbs one connection inside the tray. The same "
-                        "swap in the comparison version with cables disturbs three "
-                        "cables and takes 880 seconds, and that is before counting any "
+                        "unplugs the four cables on its front face, pulls the part out, "
+                        "pushes a replacement in, and plugs the cables back. By the "
+                        "twin's own time figures that is 40 seconds of hands-on "
+                        "work, and it disturbs two connections inside the tray, one "
+                        "for signals and one for cooling liquid. The same "
+                        "swap in the comparison version disturbs two "
+                        "cables and two hoses and takes 980 seconds, and that is before counting any "
                         "time to open the tray. NVIDIA claims that servicing is faster, "
                         "but it publishes no time for a single module. NVIDIA does say "
                         "that the compute tray has to be taken out of use during "
                         "maintenance. So the twin first moves the tray's work "
-                        "elsewhere. Treating one card as a module of its own is this "
-                        "twin's reading. The example tray that has been published has "
-                        "three wide bays at the front."
+                        "elsewhere. Treating the whole bay as the part that is swapped, with four "
+                        "cards in it, is this twin's reading of the published drawing, "
+                        "which has three wide bays at the front. It means one broken "
+                        "card takes three working ones out with it."
                     ),
                     expert=(
-                        "The failed module is in a front bay: unplug its faceplate "
-                        "cable, pull, seat a replacement, replug. 40 s hands-on by the "
-                        "fitted constants, one internal join disturbed, against three "
-                        "cables and 880 s cabled, before opening the tray. NVIDIA "
+                        "The failed card is in a front bay module: unplug its four "
+                        "faceplate cables, pull, seat a replacement, replug. 40 s "
+                        "hands-on by the illustrative constants, two internal joins "
+                        "disturbed, against two cables, two hoses and 980 s cabled, "
+                        "before opening the tray. NVIDIA "
                         "claims faster service but publishes no per-module time, and "
                         "says the compute tray must be offline during maintenance, so "
-                        "the twin drains it first. One card per module is the twin's "
-                        "reading; the published example tray has three wide front bays."
+                        "the twin drains it first. The bay as the swapped unit is the twin's "
+                        "reading of the published three-bay example tray."
                     ),
                 )
             ),
         ],
         config=[
             UseCaseItem(category_id="scale-out-nic", option_id="connectx-9", qty=1,
-                        rationale="The module that failed and its replacement."),
+                        rationale="The card that failed; it leaves with the three others in its bay module."),
             UseCaseItem(category_id="tray-architecture", option_id="midplane-blindmate", qty=1,
-                        rationale="The module's only internal join is its own connector."),
-            UseCaseItem(category_id="local-modules", option_id="management-module", qty=1,
-                        rationale="Names the failing slot over the midplane's management path."),
+                        rationale="The bay module's only internal joins are its own two connectors."),
+            UseCaseItem(category_id="cooling", option_id="hose-free-tray", qty=1,
+                        rationale="The bay's liquid quick disconnect breaks and remakes with the swap."),
             UseCaseItem(category_id="fabric", option_id="ethernet-fabric", qty=1,
-                        rationale="The one faceplate cable unplugged and replugged."),
+                        rationale="The four faceplate cables unplugged and replugged."),
         ],
         outcomes=[
             Stat(label="Hands-on service time", value="2 x 20 s = 40 s (the twin's arithmetic)"),
-            Stat(label="Counterfactual", value="2 x (20 + 3 x 140) = 880 s"),
-            Stat(label="Internal joins disturbed", value="1 blind mate, against 3 cables"),
+            Stat(label="Counterfactual", value="2 x (20 + 2 x 140 + 2 x 95) = 980 s"),
+            Stat(label="Internal joins disturbed", value="2 blind mates (IO, liquid), against 2 cables and 2 hoses"),
             Stat(label="Not covered", value="a midplane fault: every module comes out first"),
         ],
     ),

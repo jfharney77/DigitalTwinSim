@@ -6,12 +6,18 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".premise-note",
+        ".hero-caption"
       ],
       "text": [
         "Telemetry",
         "An empty rack with a power budget",
-        "DIMM slots"
+        "DIMM slots",
+        "The memory fault and the module swap are the twin's what-if",
+        "eliminates the need to service or replace failed memory in the field",
+        "The module swap later in the trace is the twin's what-if",
+        "The memory fault and module swap near the end are the twin's what-if"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -42,11 +48,13 @@
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".premise-note"
       ],
       "text": [
         "The fix is the whole module: 480 GB and 144 cores leave together",
-        "480 GB + 144 cores"
+        "480 GB + 144 cores",
+        "That is a what-if, not a reported event"
       ]
     },
     {
@@ -56,7 +64,8 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".scenario-note"
+        ".scenario-note",
+        ".premise-note"
       ],
       "text": [
         "1 / 5",
@@ -126,7 +135,8 @@
       ],
       "text": [
         "The memory is on the module",
-        "A rack, and a limit on its power"
+        "A rack, and a limit on its power",
+        "the twin's what-if, not a reported event"
       ],
       "play": {
         "click": "button:text-is('Next')",

@@ -12,6 +12,7 @@ from app.engine import (
     MESSAGE_GB,
     MESSAGES_PER_TENSOR,
     PHASE_ORDER,
+    REGISTER_MS,
     SETUP_MS,
     TENSOR_GB,
     control_calls_through,
@@ -167,22 +168,35 @@ def test_setup_comes_first_and_the_kernel_returns_only_at_the_end():
 # --- setup, the honest cost --------------------------------------------------
 
 
-def test_registration_is_the_unique_longest_stage():
+def test_the_unique_longest_stage_is_a_whole_tensor_in_one_step():
+    """Since the 2026-12-05 rebuild (DCI-020) registration is 8 ms, so the
+    step that covers the most time is the reuse step: 640 ms, one whole
+    tensor. Dwell follows time: no step that covers less time dwells longer."""
     trace = simulate()
     top = max(s.cycle_cost for s in trace)
     longest = [s for s in trace if s.cycle_cost == top]
-    assert len(longest) == 1 and longest[0].phase == "register"
-    assert {"gpumemory", "control", "nic"} <= _kinds(longest[0])
+    assert len(longest) == 1 and longest[0].phase == "reuse"
+    spans = [b.elapsed_ms - a.elapsed_ms for a, b in zip(trace, trace[1:])]
+    assert max(spans) == spans[longest[0].step - 1] == transfer_ms(TENSOR_GB)
+    assert trace[_first("register")].cycle_cost == min(s.cycle_cost for s in trace)
 
 
-def test_setup_takes_longer_than_the_transfer_it_enables():
-    """Stated, not hidden: in this example the kernel's setup costs more
-    wall-clock than moving the tensor."""
+def test_registration_is_inside_nvidias_bound_and_shorter_than_the_transfer():
+    """NVIDIA's GPUDirect RDMA guide: pinning GPU memory takes "up to
+    milliseconds". The trace's registration must stay inside that reading
+    (single-digit milliseconds), and the old claim that setup outlasts the
+    transfer must not come back."""
     trace = simulate()
-    assert trace[_first("connect")].elapsed_ms == SETUP_MS == ARITHMETIC.setup_ms
-    assert SETUP_MS > transfer_ms(TENSOR_GB)
+    assert trace[_first("connect")].elapsed_ms == SETUP_MS == ARITHMETIC.setup_ms == 108
     register = trace[_first("register")]
-    assert register.elapsed_ms - trace[_first("open")].elapsed_ms > transfer_ms(TENSOR_GB)
+    spent = register.elapsed_ms - trace[_first("open")].elapsed_ms
+    assert spent == REGISTER_MS == 8
+    assert 1 <= spent < 10
+    assert SETUP_MS < transfer_ms(TENSOR_GB)
+    # The cost that remains is the kernel's: registration is a kernel call
+    # on each server and pins the whole region.
+    assert register.control_path_kernel_calls - trace[_first("open")].control_path_kernel_calls == 2
+    assert register.pinned_gb == TENSOR_GB
 
 
 def test_memory_is_pinned_before_any_byte_moves_and_released_at_the_end():
@@ -274,7 +288,9 @@ def test_the_socket_path_is_slower_and_the_comparison_includes_setup():
     assert ARITHMETIC.socket_transfer_ms == socket_transfer_ms(TENSOR_GB) == 6400
     assert ARITHMETIC.setup_ms + ARITHMETIC.transfer_ms < ARITHMETIC.socket_transfer_ms
     # ...and the honest other side: small enough, the socket wins.
-    assert SETUP_MS + transfer_ms(8) > socket_transfer_ms(8)
+    # Break-even is 108 / (100 - 10) = 1.2 GB: one 1 GB message loses, 2 GB wins.
+    assert SETUP_MS + transfer_ms(1) > socket_transfer_ms(1)
+    assert SETUP_MS + transfer_ms(2) < socket_transfer_ms(2)
     assert (ARITHMETIC.rdma_host_memory_copies, ARITHMETIC.socket_host_memory_copies) == (0, 4)
     assert (
         ARITHMETIC.rdma_kernel_crossings_per_message,
@@ -285,9 +301,9 @@ def test_the_socket_path_is_slower_and_the_comparison_includes_setup():
 def test_step_prose_quotes_the_numbers_the_trace_carries():
     trace = simulate()
     done = trace[_first("transfer") + 1]
-    assert done.payload_delivered_gb == 64 and done.elapsed_ms == 2241
+    assert done.payload_delivered_gb == 64 and done.elapsed_ms == 749
     assert "256" in done.label and done.cf_host_bytes_written_gb == 256
-    assert "2.24" in done.description
+    assert "0.75" in done.description
 
 
 def test_camel_case_wire_keys():

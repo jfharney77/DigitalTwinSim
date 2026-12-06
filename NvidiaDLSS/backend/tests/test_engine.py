@@ -17,8 +17,15 @@ import pytest
 
 from app.anatomy import ANATOMY
 from app.engine import (
+    COST_ROW_GPU,
     GENERATE_MODEL_VRAM_MB,
     MULTIPLIERS,
+    NVIDIA_FG_US_4K_RTX_5090,
+    NVIDIA_SR_US_PRESET_M_4K_RTX_5090,
+    UPSCALE_US_PER_FRAME,
+    frame_us,
+    generate_us_per_frame,
+    max_rendered_fps,
     NVIDIA_GENERATED_OF,
     NVIDIA_GENERATED_OF_6X,
     OUTPUT_FRAME_PIXELS,
@@ -39,6 +46,7 @@ from app.engine import (
     share,
     simulate,
 )
+from app.leveling import leveled
 from twinkit.testing import (
     TraceProfile,
     assert_deterministic,
@@ -103,28 +111,33 @@ def test_every_ledger_term_is_recomputed_from_resolution_and_frame_counts():
         assert (s.upscaled_pixels > 0) == s.upscaling, s.step
 
 
-def test_the_pipeline_meets_the_panel_from_generation_on_and_not_before():
+def test_the_pipeline_comes_within_frames_of_the_panel_and_counts_the_rest():
+    """At NVIDIA's model costs the trace no longer fills the panel: 4 frames
+    short at 4X, 12 at 6X. The shortfall is a counted row, never hidden."""
     for s in TRACE:
         assert s.panel_pixels_per_second == PANEL_PIXELS_PER_SECOND
         assert s.pixels_short_of_panel == PANEL_PIXELS_PER_SECOND - s.displayed_pixels
-        if s.generating:
-            assert s.pixels_short_of_panel == 0, s.step
-            assert s.displayed_pixels == 1_990_656_000
-        else:
-            assert s.pixels_short_of_panel > 0, s.step
-    shorts = [s.pixels_short_of_panel for s in TRACE[1:]]
+        assert s.displayed_pixels + s.pixels_short_of_panel == 1_990_656_000
+        assert s.pixels_short_of_panel > 0, s.step
+        assert s.pixels_short_of_panel % OUTPUT_FRAME_PIXELS == 0 or not s.upscaling
+    four = [s for s in TRACE if s.generating and s.frame_multiplier == 4]
+    assert {s.pixels_short_of_panel for s in four} == {4 * OUTPUT_FRAME_PIXELS} == {33_177_600}
+    assert BY_PHASE["shift"].pixels_short_of_panel == 12 * OUTPUT_FRAME_PIXELS == 99_532_800
+    shorts = [s.pixels_short_of_panel for s in TRACE[1:8]]
     assert shorts == sorted(shorts, reverse=True)
 
 
 def test_the_headline_numbers():
     g = BY_PHASE["generate"]
     assert (g.rendered_pixels, g.upscaled_pixels, g.generated_pixels) == (
-        124_416_000, 373_248_000, 1_492_992_000,
+        122_342_400, 367_027_200, 1_468_108_800,
     )
+    assert g.displayed_pixels == 1_957_478_400
     six = BY_PHASE["shift"]
     assert (six.rendered_pixels, six.upscaled_pixels, six.generated_pixels) == (
-        82_944_000, 248_832_000, 1_658_880_000,
+        78_796_800, 236_390_400, 1_575_936_000,
     )
+    assert six.displayed_pixels == 1_891_123_200
 
 
 # --- the hero counter, both halves -------------------------------------------
@@ -221,15 +234,73 @@ def test_the_ledger_matches_the_strip_drawn_on_the_map():
 # --- frames and pacing -------------------------------------------------------
 
 
-def test_frames_fill_the_panels_slots_exactly_once_generated():
+def test_frames_never_exceed_the_panels_slots_and_the_gap_is_stated():
     for s in TRACE:
         assert s.display_slots == PANEL_HZ
-        assert s.slots_per_frame * s.frames_out == PANEL_HZ, s.step
+        assert s.slots_per_frame * s.frames_out == pytest.approx(PANEL_HZ), s.step
+        assert s.frames_out <= PANEL_HZ, s.step
         if s.generating:
-            assert s.frames_out == PANEL_HZ and s.slots_per_frame == 1, s.step
             assert s.generated_frames == s.rendered_frames * (s.frame_multiplier - 1)
     assert BY_PHASE["native"].slots_per_frame == 12
     assert BY_PHASE["upscale"].slots_per_frame == 4
+    assert (BY_PHASE["display"].rendered_frames, BY_PHASE["display"].generated_frames,
+            BY_PHASE["display"].frames_out) == (59, 177, 236)
+    for phase in ("pace", "display"):
+        assert "236" in BY_PHASE[phase].description and "240" in BY_PHASE[phase].description
+
+
+# --- the model costs are NVIDIA's, and nothing is tuned around them ----------
+
+
+def test_the_model_costs_are_nvidias_rtx_5090_rows_at_4k():
+    """DLSS programming guide 310.6.0 (Preset M, 3840x2160, RTX 5090: 1.05
+    ms) and DLSS Frame Generation programming guide 310.7.0 (RTX 5090, 4k:
+    2x 1.72 ms, 4x 3.32 ms), both re-read on 5 December 2026."""
+    assert UPSCALE_US_PER_FRAME == NVIDIA_SR_US_PRESET_M_4K_RTX_5090 == 1_050
+    assert NVIDIA_FG_US_4K_RTX_5090 == {2: 1_720, 4: 3_320}
+    for mult, us in NVIDIA_FG_US_4K_RTX_5090.items():
+        assert generate_us_per_frame(mult) == us
+    # The multipliers NVIDIA does not publish lie on the line through its two.
+    assert [generate_us_per_frame(m) for m in (3, 5, 6)] == [2_520, 4_120, 4_920]
+    assert COST_ROW_GPU == "GeForce RTX 5090"
+    for s in TRACE:
+        if s.upscaling:
+            assert s.upscale_us == s.rendered_frames * 1_050, s.step
+        if s.generating:
+            assert s.generate_us == s.rendered_frames * generate_us_per_frame(s.frame_multiplier), s.step
+    assert BY_PHASE["generate"].generate_us == 59 * 3_320 == 195_880
+
+
+def test_once_generation_runs_the_rendered_rate_is_the_most_that_fits():
+    """No frame rate is authored to look round. With the models' time in the
+    second, one more rendered frame would not fit."""
+    for s in TRACE:
+        if not s.generating:
+            continue
+        scene = "heavy" if s.phase == "shift" else "standard"
+        fits = max_rendered_fps(scene, "performance", s.frame_multiplier, True, True)
+        assert s.rendered_frames == fits, s.step
+        per_frame = frame_us(scene, "performance", s.frame_multiplier, True, True)
+        assert s.unspent_us < per_frame, s.step
+    assert frame_us("standard", "performance", 4, True, True) == 16_870
+    assert max_rendered_fps("standard", "performance", 4, True, True) == 59
+    assert 60 * 16_870 > SECOND_US
+    assert max_rendered_fps("heavy", "performance", 6, True, True) == 38
+    # The scene costs were left alone.
+    assert SCENE_RENDER_US_1080P == {
+        "standard": 12_500, "heavy": 20_000, "heavier": 16_000, "heaviest": 28_000,
+    }
+
+
+def test_the_model_costs_are_named_as_nvidias_on_the_steps_that_use_them():
+    for phase in ("generate", "cost"):
+        for level in (2, 3, 4):
+            text = leveled(BY_PHASE[phase], level).description
+            assert "3.32" in text or "3,320" in text, (phase, level)
+            assert "RTX 5090" in text and "NVIDIA" in text, (phase, level)
+    for level in (1, 2, 3, 4):
+        text = leveled(BY_PHASE["shift"], level).description
+        assert "NVIDIA publishes" in text, level
 
 
 def test_stages_switch_on_in_order_and_stay_on():
@@ -267,8 +338,8 @@ def test_input_is_sampled_at_the_rendered_rate_never_the_displayed_rate():
         else:
             assert s.input_sample_hz == s.displayed_hz, s.step
     lat = BY_PHASE["latency"]
-    assert (lat.input_sample_hz, lat.displayed_hz) == (60, 240)
-    assert (lat.input_interval_ms, lat.display_interval_ms) == (16.667, 4.167)
+    assert (lat.input_sample_hz, lat.displayed_hz) == (59, 236)
+    assert (lat.input_interval_ms, lat.display_interval_ms) == (16.949, 4.237)
 
 
 def test_the_counterfactual_input_interval_is_the_display_interval():
@@ -288,8 +359,8 @@ def test_hold_back_is_multiplier_minus_one_display_intervals():
         assert s.hold_back_intervals == expected, s.step
         assert s.hold_back_ms == pytest.approx(expected * 1000 / s.frames_out, abs=1e-3)
         assert s.hold_back_ms < s.input_interval_ms or not s.generating
-    assert BY_PHASE["latency"].hold_back_ms == 12.5
-    assert BY_PHASE["shift"].hold_back_ms == 20.833
+    assert BY_PHASE["latency"].hold_back_ms == 12.712
+    assert BY_PHASE["shift"].hold_back_ms == 21.93
     assert [hold_back_intervals(m, True) for m in MULTIPLIERS] == [0, 1, 2, 3, 4, 5]
     assert all(hold_back_intervals(m, False) == 0 for m in MULTIPLIERS)
 
@@ -339,7 +410,7 @@ def test_the_frame_rate_multiple_is_smaller_than_the_pixel_multiple():
     """The models are not free: the renderer shades fewer pixels a second
     than it did natively, so frames multiply by less than pixels do."""
     native = BY_PHASE["native"]
-    for phase, frames, pixels in (("display", 12.0, 16.0), ("shift", 19.2, 24.0)):
+    for phase, frames, pixels in (("display", 11.8, 16.0), ("shift", 18.24, 24.0)):
         s = BY_PHASE[phase]
         assert s.frame_rate_multiple == frames == pytest.approx(s.frames_out / s.cf_native_fps)
         assert s.pixel_multiple == pixels
@@ -367,12 +438,13 @@ def test_model_memory_follows_the_models_running():
 # --- the shift to 6X ---------------------------------------------------------
 
 
-def test_the_shift_holds_the_displayed_rate_and_moves_every_cost():
+def test_the_shift_nearly_holds_the_displayed_rate_and_moves_every_cost():
     before, after = BY_PHASE["cost"], BY_PHASE["shift"]
-    assert before.displayed_hz == after.displayed_hz == 240
-    assert before.displayed_pixels == after.displayed_pixels == PANEL_PIXELS_PER_SECOND
+    assert (before.displayed_hz, after.displayed_hz) == (236, 228)
+    # The picture loses 8 frames in 236; the input loses 21 reads in 59.
+    assert Fraction(8, 236) < Fraction(1, 25) and Fraction(21, 59) > Fraction(1, 3)
     assert (before.frame_multiplier, after.frame_multiplier) == (4, 6)
-    assert (after.rendered_frames, after.generated_frames) == (40, 200)
+    assert (after.rendered_frames, after.generated_frames) == (38, 190)
     assert after.rendered_pixel_share < before.rendered_pixel_share
     assert after.input_sample_hz < before.input_sample_hz
     assert after.hold_back_ms > before.hold_back_ms
@@ -427,13 +499,18 @@ def test_every_mode_row_sums_to_the_panel():
     }
 
 
-def test_mode_rows_agree_with_the_trace_where_they_overlap():
+def test_mode_rows_are_what_filling_the_panel_asks_and_the_trace_falls_short_of_them():
+    """The table is the requirement (60 rendered at 4X, 40 at 6X). The trace
+    is what NVIDIA's model costs leave (59 and 38). Same share either way."""
     rows = {r.id: r for r in mode_table()}
     g, six = BY_PHASE["generate"], BY_PHASE["shift"]
-    assert rows["performance-4x"].rendered_pixels == g.rendered_pixels
-    assert rows["performance-4x"].hold_back_ms == g.hold_back_ms
-    assert rows["performance-6x"].generated_pixels == six.generated_pixels
-    assert rows["performance-6x"].hold_back_ms == six.hold_back_ms
+    assert (rows["performance-4x"].rendered_frames, g.rendered_frames) == (60, 59)
+    assert (rows["performance-6x"].rendered_frames, six.rendered_frames) == (40, 38)
+    assert (rows["performance-4x"].share_num, rows["performance-4x"].share_den) == (
+        g.rendered_share_num, g.rendered_share_den)
+    assert (rows["performance-6x"].share_num, rows["performance-6x"].share_den) == (
+        six.rendered_share_num, six.rendered_share_den)
+    assert "59" in rows["performance-4x"].basis and "38" in rows["performance-6x"].basis
 
 
 def test_render_sizes_are_whole_pixels_and_refuse_otherwise():
@@ -460,7 +537,10 @@ def test_nvidias_figures_are_attributed_wherever_they_are_quoted():
 
 
 def test_illustrative_timings_are_labelled():
-    for phase in ("native", "render", "upscale", "generate", "cost", "shift"):
+    for phase in ("native", "render", "generate", "cost", "shift"):
         text = BY_PHASE[phase].description
         assert "illustrative" in text, phase
+    # The upscale step's own time is no longer illustrative: it is NVIDIA's.
+    assert "1.05 ms" in BY_PHASE["upscale"].description
+    assert "NVIDIA" in BY_PHASE["upscale"].description
     assert "twin's" in BY_PHASE["latency"].description

@@ -17,12 +17,13 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
-from hypothesis import Phase, given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from app.anatomy import ANATOMY
 from app.constants import APPLIANCES, value as C
 from app.engine import simulate
+from app.index_model import bloom_fpr
 from app.main import app
 from app.models import Dataset, Scenario, SimEvent
 from twinkit.proptest import (
@@ -59,6 +60,10 @@ ACTIONS = {
     # attack that takes the whole estate in a day is the edge nobody authors.
     "ransomware-start": {"value": st.one_of(st.floats(0, 100), st.just(100.0))},
     "ransomware-stop": {},
+    # TBu to add; past any tier's ceiling on purpose, so refusals are drawn.
+    "add-licence": {"value": st.floats(0, 300)},
+    # Lead time in days, zero (already on the dock) included.
+    "add-shelf": {"value": st.floats(0, 60)},
 }
 
 SCENARIOS = scenarios(
@@ -142,11 +147,30 @@ def check_every_tick(scenario: Scenario) -> None:
                 f"day {day}: dedupe ratio {s.dedupe_ratio} is not logical / physical "
                 f"({s.logical_tb} / {s.physical_tb}, between {low} and {high})"
             )
+        # Full is measured against the licence where there is one.
+        usable = s.licensed_tbu if s.licensed_tbu is not None else appliance.usable_tb
         assert_close(
-            s.capacity_used_pct, 100.0 * s.physical_tb / appliance.usable_tb,
-            0.005 + 100.0 * TB / appliance.usable_tb + 1e-9,
+            s.capacity_used_pct, 100.0 * s.physical_tb / usable,
+            0.005 + 100.0 * TB / usable + 1e-9,
             "capacity used vs physical / usable", at=f"day {day}",
         )
+        if appliance.tiers:
+            ceilings = [t.active_tbu for t in appliance.tiers]
+            assert s.installed_ceiling_tbu in ceilings, f"day {day}"
+            assert appliance.min_licence_tbu <= s.licensed_tbu <= s.installed_ceiling_tbu, (
+                f"day {day}: licence {s.licensed_tbu} outside "
+                f"[{appliance.min_licence_tbu}, {s.installed_ceiling_tbu}]"
+            )
+            assert s.licensed_tbu % appliance.licence_step_tbu == 0, f"day {day}"
+            assert_close(s.ceiling_used_pct, 100.0 * s.physical_tb / s.installed_ceiling_tbu,
+                         0.005 + 100.0 * TB / s.installed_ceiling_tbu + 1e-9,
+                         "ceiling used vs physical / ceiling", at=f"day {day}")
+            if prev is not None:
+                assert s.licensed_tbu >= prev.licensed_tbu, f"day {day}: licence fell"
+                assert s.installed_ceiling_tbu >= prev.installed_ceiling_tbu, f"day {day}"
+        else:
+            assert s.licensed_tbu is None and s.installed_ceiling_tbu is None
+            assert s.ceiling_used_pct is None
 
         # Cleaning cannot run before a generation has aged out.
         if day <= retention:
@@ -168,29 +192,69 @@ def check_every_tick(scenario: Scenario) -> None:
             assert_close(s.todays_novel_physical_tb, full, TB4 + 1e-9,
                          "novel vs a full under host encryption", at=f"day {day}")
 
-        # Fingerprint index and the ingest knee.
-        data_tb = s.physical_tb / ovh
-        chunks_m = data_tb * 1e12 / (C("avg_chunk_kb") * 1024.0) / 1e6
-        chunk_tol = 0.05 + (TB / ovh) * 1e6 / (C("avg_chunk_kb") * 1024.0) + 1e-6
-        assert_close(s.unique_chunks_m, chunks_m, chunk_tol,
-                     "unique chunks vs physical / chunk size", at=f"day {day}")
-        gb_per_m = C("index_entry_bytes") * C("ram_resident_fraction") / 1e3
-        assert_close(s.index_gb, chunks_m * gb_per_m, 0.005 + chunk_tol * gb_per_m,
-                     "index size vs chunks x entry", at=f"day {day}")
-        assert s.ingest_gbps <= appliance.base_ingest_gbps + TB, f"day {day}: ingest above base"
-        knee = C("index_knee_factor")
-        assert_close(
-            s.ingest_gbps,
-            appliance.base_ingest_gbps / (1.0 + knee * s.index_pressure_pct / 100.0),
-            TB + appliance.base_ingest_gbps * knee * 0.00051,
-            "ingest vs base / (1 + knee x pressure)", at=f"day {day}",
+        # Today's stream narrows at each stage and never widens (DCI-051).
+        assert s.todays_novel_physical_tb <= s.todays_unique_logical_tb + 2 * TB4, (
+            f"day {day}: {s.todays_novel_physical_tb} TB stored from "
+            f"{s.todays_unique_logical_tb} TB of unmatched data"
         )
-        # Dedupe speeds logical ingest up by at most the boost cap, never down
-        # ... unless today's novel bytes exceed today's logical (see the
-        # separate property below), so only the cap is asserted here.
-        assert s.logical_ingest_gbps <= s.ingest_gbps * C("boost_max_speedup") + 0.005 + (
-            TB * C("boost_max_speedup")
-        ), f"day {day}: logical ingest above the boost cap"
+        assert s.todays_unique_logical_tb <= s.todays_logical_tb + TB + TB4, f"day {day}"
+        assert s.todays_stranded_tb <= (prev.physical_tb if prev else 0.0) / ovh + TB, (
+            f"day {day}: stranded more than the store held"
+        )
+        if s.host_encrypted and day >= 1:
+            assert_close(s.todays_unique_logical_tb, full, TB4 + 1e-9,
+                         "unique vs a full under host encryption", at=f"day {day}")
+
+        # The fingerprint index (DCI-053). Unique chunks are counted in logical
+        # bytes, so they lie between the stored bytes and the stored bytes at
+        # the best local compression.
+        chunk = C("avg_chunk_kb") * 1024.0
+        data_tb = s.physical_tb / ovh
+        low_m = (data_tb - TB) * 1e12 / chunk / 1e6 - 0.06
+        high_m = (data_tb + TB) * C("lz_max_ratio") * 1e12 / chunk / 1e6 + 0.06
+        assert low_m <= s.unique_chunks_m <= high_m, (
+            f"day {day}: {s.unique_chunks_m} M chunks outside [{low_m}, {high_m}]"
+        )
+        assert_close(s.index_gb, s.unique_chunks_m * C("index_entry_bytes") / 1e3,
+                     0.005 + 0.05 * C("index_entry_bytes") / 1e3 + 1e-9,
+                     "index size vs chunks x descriptor", at=f"day {day}")
+        assert 0 <= s.chain_depth <= max(0, day - 1), f"day {day}: chain depth {s.chain_depth}"
+        if prev is not None:
+            assert s.chain_depth in (0, prev.chain_depth + 1), f"day {day}"
+        # One cache load per region at the very worst; a rate, never above one.
+        region = C("change_region_kib") * 1024.0 / chunk
+        assert 0 <= s.lpc_miss_rate <= 1.0 / region + 1e-6, f"day {day}: m = {s.lpc_miss_rate}"
+        assert 0 <= s.filter_fpr <= 1.0, f"day {day}"
+        if day >= 1:
+            assert_close(s.filter_fpr,
+                         bloom_fpr(s.filter_bits_per_chunk, C("summary_vector_hashes")),
+                         0.002 + 0.02 * s.filter_fpr,
+                         "false positives vs bits per chunk", at=f"day {day}")
+        assert s.io_per_chunk <= max(s.filter_fpr, 2 * s.lpc_miss_rate) + 2e-6, f"day {day}"
+
+        # Ingest is the lowest ceiling that exists today, and names it.
+        if day == 0:
+            assert s.ingest_limit == "idle" and s.logical_ingest_gbps == 0
+            assert s.backup_window_hours == 0
+        else:
+            ceilings = {"cpu": s.cpu_ceiling_gbps}
+            if s.disk_ceiling_gbps is not None:
+                ceilings["disk"] = s.disk_ceiling_gbps
+            if s.write_ceiling_gbps is not None:
+                ceilings["write"] = s.write_ceiling_gbps
+            lowest = min(ceilings.values())
+            assert_close(s.logical_ingest_gbps, lowest, 0.00051,
+                         "logical ingest vs the lowest ceiling", at=f"day {day}")
+            assert_close(ceilings[s.ingest_limit], lowest, 0.00051,
+                         "the named ceiling is the lowest", at=f"day {day}")
+            assert s.cpu_ceiling_gbps == round(appliance.boost_max_tb_per_hr / 3.6, 3)
+            if s.logical_ingest_gbps > 0.01:
+                window = full * 1000.0 / (s.logical_ingest_gbps * 3600.0)
+                assert_close(s.backup_window_hours, window,
+                             0.001 + window * 0.0006 / s.logical_ingest_gbps,
+                             "ingest time vs a full / logical ingest", at=f"day {day}")
+            # What is written can never outrun what arrives.
+            assert s.ingest_gbps <= s.logical_ingest_gbps + 0.001, f"day {day}"
 
         # Once the capacity watch has noticed, it stays noticed.
         assert s.capacity_noticed or not noticed, f"day {day}: the capacity notice was withdrawn"
@@ -237,23 +301,11 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
     check_every_tick(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: on a day with both ordinary churn and ransomware "
-        "the engine charges the same clean data twice (rewritten by churn and "
-        "encrypted), so today's novel physical bytes can exceed today's "
-        "logical backup: change 1%/day + ransomware 100%/day stores 1.005 TB "
-        "from a 1 TB backup, and 100% + 100% at entropy 100 stores 2x. Saved "
-        "as regressions/churn-and-ransomware-double-count.json. The engine is "
-        "not this test's to change; remove the mark when churn is taken from "
-        "the data ransomware leaves clean."
-    ),
-)
-# The failing example is already saved, so this run stops at the first failure
-# instead of spending its time shrinking a second copy of it.
-@settings(property_settings(), phases=[Phase.generate])
+# This was a strict xfail until 2026-12-05: churn and ransomware were both
+# charged against the same clean data on one day. The engine now takes churn
+# only from the data ransomware left clean (engine.py, the incremental branch),
+# and the saved counter-example in regressions/ passes.
+@property_settings()
 @given(SCENARIOS)
 def test_todays_novel_bytes_never_exceed_todays_backup(scenario):
     describe(scenario)

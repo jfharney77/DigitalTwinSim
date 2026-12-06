@@ -8,6 +8,7 @@ import {
   fetchScenarios,
   simulate,
 } from "./api";
+import { BalancePanel } from "./components/BalancePanel";
 import { BuildPanel } from "./components/BuildPanel";
 import { FactoryView } from "./components/FactoryView";
 import { Headline } from "./components/Headline";
@@ -69,8 +70,15 @@ const TWIN_LINKS: { name: string; dir: string; port: number; note: string }[] = 
 // GET /api/scenarios: stand-up, starved-cluster, checkpoint-goldilocks,
 // warm-day). Returns null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
-  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
+  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)(?:&hour=\d+)?$/i);
   return m ? m[1] : null;
+}
+
+// Optional `&hour=N` after a scenario link (or a bare `#hour=N`): open paused
+// on that hour of the run, so a link can land on the hour that shows a thing.
+function hourFromHash(): number | null {
+  const m = window.location.hash.match(/[#&]hour=(\d+)$/);
+  return m ? +m[1] : null;
 }
 
 // Keep the address bar pointing at what is loaded without firing hashchange.
@@ -207,15 +215,15 @@ export function App() {
     setEvents((evs) => [...evs, { atH: state?.tH ?? 0, action, value }]);
   };
 
-  const applyGuided = useCallback((g: GuidedScenario) => {
+  const applyGuided = useCallback((g: GuidedScenario, hour: number | null = null) => {
     setActiveScenarioId(g.id);
-    writeHash(`#scenario=${g.id}`);
+    writeHash(`#scenario=${g.id}${hour === null ? "" : `&hour=${hour}`}`);
     setConfig(g.scenario.config);
     setJob(g.scenario.job);
     setEvents(g.scenario.events);
     setDurationH(g.scenario.durationH);
-    setCursor(0);
-    setRunning(true);
+    setCursor(hour === null ? 0 : Math.min(hour, g.scenario.durationH));
+    setRunning(hour === null);
   }, []);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
@@ -226,13 +234,17 @@ export function App() {
     hashApplied.current = true;
     const id = scenarioIdFromHash();
     const g = scenarios.find((x) => x.id === id);
-    if (g) applyGuided(g);
+    if (g) applyGuided(g, hourFromHash());
+    else if (hourFromHash() !== null && !labFromHash().open) {
+      setCursor(hourFromHash()!);
+      setRunning(false);
+    }
   }, [scenarios, applyGuided]);
   useEffect(() => {
     const onHash = () => {
       const id = scenarioIdFromHash();
       const g = scenarios.find((x) => x.id === id);
-      if (g) applyGuided(g);
+      if (g) applyGuided(g, hourFromHash());
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -496,6 +508,21 @@ export function App() {
         {/* Right — charts + run summary */}
         <div className="thermal-col">
           <StripCharts trace={shownTrace} cursor={cursor} />
+          {/* Hidden while the labs are open: it would hand out graded answers. */}
+          {!labsOpen && (
+            <BalancePanel
+              config={config}
+              job={job}
+              durationH={durationH}
+              onApply={(c) => {
+                setConfig(c);
+                setEvents([]);
+                setActiveScenario(null);
+                setCursor(0);
+                setRunning(true);
+              }}
+            />
+          )}
           <FedControl
             mode={fedMode}
             fed={fed}

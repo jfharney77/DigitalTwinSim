@@ -44,7 +44,8 @@ from twinkit.proptest import (
     scenarios,
 )
 
-# The loop's time constant is 60 s and the silicon's 15 s; a trip cascade
+# The loop's time constant is about 47 s with the facility valve wide open
+# (longer on a starved branch) and the silicon's 15 s; a trip cascade
 # staggers over about 40 s. 400 s shows a step settle, caps engage and banks
 # trip, and 200 scenarios run twice in seconds.
 MAX_TICKS = 400
@@ -59,6 +60,8 @@ ACTIONS = {
     "set-facility-supply": {"value": like(Environment, "facility_supply_c")},
     "set-dew-point": {"value": like(Environment, "dew_point_c")},
     "set-min-supply": {"value": like(CduConfig, "min_supply_c")},
+    "set-facility-flow-cap": {"value": like(Environment, "facility_flow_pct")},
+    "set-fouling": {"value": like(Environment, "hx_fouling_pct")},
     "fail-pump": {"index": PUMP},
     "restore-pump": {"index": PUMP},
     "add-tray-group": {},
@@ -82,7 +85,6 @@ RHO_PG25 = 1.04      # kg/L
 CP_PG25 = 3.8        # kJ/(kg·K)
 RHO_WATER = 0.998
 CP_WATER = 4.186
-FAC_DESIGN_DT = 6.0  # K
 HX_RATED_KW = 220.0
 PUMP_SINGLE_LPM = 210.0
 PUMP_PARALLEL_EXP = 0.65
@@ -99,11 +101,12 @@ def check_every_tick(scenario: Scenario) -> None:
     cfg = scenario.config
 
     assert_tick_clock(trace, clock="t", duration=scenario.duration_s)
-    # approach_c is signed: the supply follows a facility-water step with the
-    # loop's 60 s lag, so for a while after an upward step the rack coolant
+    # approach_c is signed: the coolant follows a facility-water step with the
+    # loop's lag, so for a while after an upward step the rack coolant
     # reads below the new facility temperature. Everything else is an amount
     # or a Celsius reading that cannot go below the 8 °C / 2 °C model minima.
-    assert_no_negatives(trace, clock="t", signed=("approach_c",))
+    # storage_kw is negative while the inventory gives heat back.
+    assert_no_negatives(trace, clock="t", signed=("approach_c", "storage_kw", "hot_end_gap_c"))
     # Delivered energy only accumulates. (trips is not monotone: installing a
     # bank into a slot clears that slot's tripped flag.)
     assert_monotone(trace, ["delivered_kwh"], clock="t")
@@ -130,7 +133,10 @@ def check_every_tick(scenario: Scenario) -> None:
         # cap_pct is rounded to 0.1%.
         load_tol = 0.006 + s.groups_online * BANK_KW * 0.00051
         assert_close(s.it_load_kw, q_load, load_tol, "IT load vs banks × utilization × cap", at=s.t)
-        assert s.heat_removed_kw == s.it_load_kw, f"t={s.t}: heat removed differs from IT load"
+        # The ledger: IT heat = heat across the exchanger + heat stored in
+        # the coolant inventory, each rounded to 0.01 kW.
+        assert_close(s.it_load_kw, s.heat_removed_kw + s.storage_kw, 0.016,
+                     "IT load vs exchanger heat + storage", at=s.t)
 
         mcp_sec = s.sec_flow_lpm / 60.0 * RHO_PG25 * CP_PG25  # kW/K
         rise = s.sec_return_c - s.sec_supply_c
@@ -140,13 +146,32 @@ def check_every_tick(scenario: Scenario) -> None:
             assert_close(mcp_sec * rise, s.it_load_kw, sec_tol, "rack-loop m·cp·ΔT vs IT load", at=s.t)
         else:
             assert rise == 0, f"t={s.t}: a return rise with no flow"
+            assert s.heat_removed_kw == 0, f"t={s.t}: heat crossed with no coolant moving"
 
+        # The facility water carries exactly what crosses the plates.
         mcp_fac = s.fac_flow_lpm / 60.0 * RHO_WATER * CP_WATER
         fac_rise = s.fac_return_c - s.fac_supply_c
-        fac_tol = 0.006 + mcp_fac * 0.0101 + fac_rise * 0.05 / 60.0 * RHO_WATER * CP_WATER
-        assert_close(mcp_fac * fac_rise, s.it_load_kw, fac_tol, "facility-loop m·cp·ΔT vs IT load", at=s.t)
-        if s.it_load_kw > 0:
-            assert_close(fac_rise, FAC_DESIGN_DT, 0.011, "facility rise vs design ΔT", at=s.t)
+        fac_tol = 0.006 + mcp_fac * 0.0101 + abs(fac_rise) * 0.05 / 60.0 * RHO_WATER * CP_WATER
+        assert_close(mcp_fac * fac_rise, s.heat_removed_kw, fac_tol,
+                     "facility-loop m·cp·ΔT vs exchanger heat", at=s.t)
+        assert fac_rise >= -0.011, f"t={s.t}: facility water left colder than it came"
+        if s.fac_flow_lpm > 0:
+            # Counterflow cannot cross: facility water that passes the plates
+            # never leaves warmer than the coolant arriving at them.
+            assert s.fac_return_c <= s.sec_return_c + 0.011, f"t={s.t}: temperature cross"
+        else:
+            # A closed valve: no facility water passes the plates, so none
+            # leaves, and the cross bound has nothing to bound. This happens
+            # when facility water arrives warmer than the coolant return
+            # (opening would heat the loop, so the controller shuts the valve,
+            # see regressions/warm-facility-step-closes-valve.json). The return
+            # pipe then reads the stagnant branch at facility supply, and no
+            # heat crosses.
+            assert s.fac_return_c == s.fac_supply_c, f"t={s.t}: a return rise with the valve shut"
+            assert s.heat_removed_kw == 0, f"t={s.t}: heat crossed with no facility water moving"
+            assert s.hx_effectiveness == 0, f"t={s.t}: effectiveness with no facility flow"
+        assert 0 <= s.hx_effectiveness <= 1, f"t={s.t}: effectiveness {s.hx_effectiveness}"
+        assert s.fac_valve_pct <= s.fac_flow_cap_pct + 0.051, f"t={s.t}: valve past the branch limit"
 
         assert_close(s.hx_load_pct, 100.0 * s.it_load_kw / HX_RATED_KW, 0.053, "exchanger load %", at=s.t)
 
@@ -175,7 +200,9 @@ def check_every_tick(scenario: Scenario) -> None:
         assert s.dew_margin_c >= DEW_MARGIN - 0.011, f"t={s.t}: supply {s.dew_margin_c} K above dew point"
         assert s.sec_return_c >= s.sec_supply_c, f"t={s.t}: return colder than supply"
         assert s.sec_supply_steady_c <= RUNAWAY_C, f"t={s.t}: steady supply past the runaway clamp"
-        assert_close(s.approach_c, s.sec_supply_c - s.fac_supply_c, 0.011, "approach", at=s.t)
+        # The approach is the exchanger's cold-end gap: coolant leaving the
+        # plates minus facility water arriving.
+        assert_close(s.approach_c, s.hx_out_c - s.fac_supply_c, 0.011, "approach", at=s.t)
         if not facility_raised:
             # No heat exchanger delivers coolant colder than its source.
             assert s.approach_c >= -0.01, f"t={s.t}: supply below facility water"

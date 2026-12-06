@@ -1,8 +1,8 @@
 {
   "property": "drive-ledger-floor",
-  "reason": "RAID 5, 8 SSDs, 1 spare: slot 1 fails at t=5 (spare starts rebuilding), a fresh drive goes into slot 1 at t=10 and is queued as a second rebuild for the same failure; when it completes at t=344 drives_failed is -1 and drives_serving is 8 in a 7-member group (engine.py replace-drive branch does not check that the failure is already covered)",
+  "reason": "RAID 5, 8 SSDs, 1 spare: slot 1 fails at t=5 (spare starts rebuilding), a fresh drive goes into slot 1 at t=10 and is queued as a second rebuild for the same failure; when it completes at t=344 drives_failed is -1 and drives_serving is 8 in a 7-member group (engine.py replace-drive branch does not check that the failure is already covered) Fixed 2026-12-05 with DCI-046: the fresh drive now stands by as a hot spare.",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "model": "ME5024",

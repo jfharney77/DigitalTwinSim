@@ -13,6 +13,7 @@ import {
   simulate,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { FlashPanel } from "./components/FlashPanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { Instruments } from "./components/Instruments";
 import { LevelControl } from "./components/LevelControl";
@@ -24,6 +25,7 @@ import { useLevel } from "./level";
 import type {
   ConfigPreset,
   Explain,
+  FlashSettings,
   GuidedScenario,
   ProductMap,
   Scenario,
@@ -85,7 +87,7 @@ function introFor(level: number): string {
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: find-the-knee, controller-failover, snapshot-bill,
 // sync-distance, async-rpo, scale-out-rebuild, network-is-the-array,
-// immutable-bucket, right-size-the-mix). Returns null when the hash names
+// immutable-bucket, right-size-the-mix, same-load-fuller-array). Returns null when the hash names
 // no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -132,6 +134,9 @@ export function App() {
   const [workload, setWorkload] = useState<Workload>(DEFAULT_WORKLOAD);
   const [events, setEvents] = useState<SimEvent[]>([]);
   const [durationH, setDurationH] = useState(168);
+  // The flash write-amplification model: null is off, which is how every
+  // scenario ran before the model existed.
+  const [flash, setFlash] = useState<FlashSettings | null>(null);
 
   const [result, setResult] = useState<SimResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -179,8 +184,8 @@ export function App() {
   }, []);
 
   const scenario: Scenario = useMemo(
-    () => ({ config, workload, durationH, events }),
-    [config, workload, durationH, events],
+    () => ({ config, workload, durationH, events, flash }),
+    [config, workload, durationH, events, flash],
   );
 
   const debounce = useRef<number | null>(null);
@@ -232,6 +237,7 @@ return () => {
     setWorkload(g.scenario.workload);
     setEvents(g.scenario.events);
     setDurationH(g.scenario.durationH);
+    setFlash(g.scenario.flash ?? null);
     setCursor(0);
     setRunning(true);
   }, []);
@@ -265,6 +271,7 @@ return () => {
     setWorkload(lab.start.workload);
     setEvents(lab.start.events);
     setDurationH(lab.start.durationH);
+    setFlash(lab.start.flash ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
@@ -640,6 +647,16 @@ return () => {
             explains={explains}
             explainOn={explainOn}
             product={config.product}
+          />
+          <FlashPanel
+            state={state}
+            trace={trace}
+            readout={result?.flash ?? null}
+            flash={flash}
+            onChange={setFlash}
+            explains={explains}
+            explainOn={explainOn}
+            level={level}
           />
           <StripCharts trace={trace} cursor={cursor} product={config.product} />
         </div>

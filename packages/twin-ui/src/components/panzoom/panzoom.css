@@ -94,6 +94,10 @@
    zoomed, a finger on the map pans the map. */
 svg.tw-map {
   touch-action: pan-x pan-y;
+  /* The map paints its own dark ground. Captions drawn in the margin below the
+     panel otherwise sat on whatever the page put behind the svg: white on some
+     light-theme pages, the page surface in dark (DCI-035). */
+  background-color: var(--die);
 }
 svg.tw-map[data-zoomed] {
   touch-action: none;

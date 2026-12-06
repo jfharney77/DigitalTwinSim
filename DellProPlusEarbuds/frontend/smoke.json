@@ -1,0 +1,135 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".host-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Case closed: five hosts on the list, none connected",
+        "Who gets the ears",
+        "hosts heard beyond one"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=switch",
+      "name": "phase-switch",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ear-link-heard"
+      ],
+      "text": [
+        "A Teams call rings on the laptop: the call takes the audio",
+        "paused by the switch",
+        "twin's own model"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The phone connects over Bluetooth: both links are in use",
+        "paired, no link"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Transparency for a colleague at the desk",
+        "open, through the noise model"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro 5 Earbuds · EB525",
+        "Sources",
+        "Not published"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Hosts: paired, connected, heard",
+        "Published and not published",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A call arrives: still one host heard",
+        "Five remembered, none connected"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/one-host-heard",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A call arrives: still one host heard",
+        "A Teams call rings on the laptop: the call takes the audio"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

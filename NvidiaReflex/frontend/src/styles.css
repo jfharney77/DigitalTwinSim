@@ -672,6 +672,9 @@ select:hover {
   font-weight: 700;
   padding-top: 6px;
 }
+.app.dell .ledger-table tr.ledger-sum-row td {
+  color: var(--dell-muted);
+}
 
 /* Failure scenario: the picker and the documented-versus-reading note sit in
  * the landing block, above the map. */

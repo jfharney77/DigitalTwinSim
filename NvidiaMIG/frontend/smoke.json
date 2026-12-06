@@ -90,7 +90,7 @@
       "text": [
         "3 / 4",
         "The GPU is reset: all four tenants stop",
-        "RESET \u00b7 0 of 122 asked",
+        "RESET · 0 of 122 asked",
         "0 / 0 of 700"
       ],
       "play": {
@@ -105,7 +105,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Multi-Instance GPU \u00b7 one H100 cut four ways",
+        "NVIDIA Multi-Instance GPU · one H100 cut four ways",
         "Sources"
       ]
     },
@@ -176,6 +176,24 @@
       }
     },
     {
+      "hash": "#tour/seven-free-and-still-no",
+      "name": "tour-placement",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Seven slices free, and still no",
+        "Seven of eight memory slices are free"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -208,6 +226,49 @@
       "play": {
         "click": ".lab-run",
         "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#plan",
+      "name": "plan",
+      "svg": true,
+      "visible": [
+        ".plan-panel",
+        ".plan-lanes",
+        ".plan-stranded"
+      ],
+      "text": [
+        "Try a layout",
+        "The mix fits, but not where first-fit put it",
+        "4g.40gb refused",
+        "7 of 8",
+        "Slices free, still refused",
+        "1g.10gb at position 6",
+        "not a model of the NVIDIA driver",
+        "compute instances"
+      ],
+      "play": {
+        "click": "button:text-is('1g.10gb, then two 3g.40gb')",
+        "watch": ".plan-verdict",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#plan=two-then-four",
+      "name": "plan-own-list",
+      "svg": true,
+      "visible": [
+        ".plan-panel",
+        ".plan-requests"
+      ],
+      "text": [
+        "2g.20gb at position 4",
+        "4g.40gb at position 0"
+      ],
+      "play": {
+        "click": "button:text-is('Add 1g.10gb')",
+        "watch": ".plan-results",
         "times": 1
       }
     }

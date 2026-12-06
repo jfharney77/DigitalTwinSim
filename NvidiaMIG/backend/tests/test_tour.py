@@ -287,3 +287,30 @@ def test_the_correct_choice_is_what_the_fault_step_delivers():
     assert step.neighbours_disturbed == 0
     assert step.cf_neighbours_disturbed == 3
     assert "122, 140 and 28 units" in correct.text and "122, 140 and 28 units" in step.description
+
+
+# --- DCI-049: the placement beat ----------------------------------------------
+
+
+def test_the_placement_beat_follows_the_partition_and_moves_nothing():
+    """The new beat sits straight after the ledger beat, on the same trace
+    step, and lights only memory. The signature step is where it was."""
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index("seven-free-and-still-no") == ids.index("the-ledger-closes") + 1
+    step = STEPS["seven-free-and-still-no"]
+    assert step.trace_cursor == STEPS["the-ledger-closes"].trace_cursor
+    assert simulate()[step.trace_cursor].phase == "partition"
+    assert {r.kind for r in ANATOMY.regions if r.id in step.region_ids} == {"memory"}
+    assert step.duration_ms < STEPS[SIGNATURE_STEP_ID].duration_ms
+
+
+def test_the_placement_beat_says_what_the_planner_computes():
+    """Its numbers are the planner's, not authored twice."""
+    from app.planner import first_fit, plan, stranded
+
+    script = STEPS["seven-free-and-still-no"].script
+    assert first_fit(["1g.10gb", "4g.40gb"]) == [("1g.10gb", 0), None]
+    assert stranded([("1g.10gb", 0)])["free_memory_slices"] == 7
+    assert plan(["1g.10gb", "4g.40gb"]) == [("1g.10gb", 6), ("4g.40gb", 0)]
+    assert "Seven of eight memory slices are free" in script
+    assert "position 6" in script and "position 0" in script

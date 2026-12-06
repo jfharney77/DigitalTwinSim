@@ -95,3 +95,66 @@ quotation marks; every quoted phrase in the copy was found verbatim.
 ## Addendum, 4 December 2026: the `module-not-seated` failure scenario
 
 No new source was read and none was found. NVIDIA has not published a tray test procedure, a presence or seating interlock, or any timing for either (see "Still unverified" above). The scenario is labelled illustrative in its `basis`, in the trace steps and in the README. It cites only the 5 January 2026 developer blog, for the cable-free midplane tray.
+
+## Trace decision, 5 December 2026 (DCI-020)
+
+Decision table: [`../docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md).
+The machine-read record is [`trace_decision.json`](trace_decision.json), and
+`backend/tests/test_trace_decision.py` holds the default trace and the
+anatomy to it. The 27 November pass above kept the fifteen-part ledger
+because the specification gave no count to replace it; this decision
+replaces it with the specification's example tray. The sections above are
+the record of that earlier pass and are left as they were.
+
+| Twin | Verdict | Source | Date | Decided by |
+|---|---|---|---|---|
+| NvidiaVeraRubinNVL72 | Rebuild | OCP, MGX Accelerated Computing Rack and Trays Design Specification rev 1.2.0 (NVIDIA, October 6, 2026), section 5.5 and Figure 20, section 7.4.8 | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+Source re-read on 2026-12-05: the PDF downloaded with `curl`, the text of all
+92 pages extracted with `mutool`, and pages 28, 29, 32 and 80 rendered and
+viewed. Verbatim, section 5.5: "blind mate IO connectivity to eliminate
+cables"; "eliminate or minimize hoses"; "the Bay B, Bay C, Bay B front
+layout of a fanless compute tray"; the "manifold and midplane assembly ...
+hosts the blind mate MQD interfaces to distribute liquid to the modules and
+blind mate IO connectors to distribute IO and management signals between
+modules and HPMs". Figure 20 labels "Dual Fanless uMGX HPMs", "Integrated
+Cooling and IO Zone – Cable Free Implementation", "Blind mate MQDs", and the
+bay widths 130 mm, 164 mm, 130 mm. Section 7.4.8: fanless bays "support
+blind mate liquid cooling through MQD-03 quick disconnects and the MGX IO
+connector".
+
+What changed in the default trace (`/api/assemble`):
+
+| Item | Before | After |
+|---|---|---|
+| Steps | 12 (`kit` ... `power` ... `returned`) | 11 (no `power` step: no power board is in any source) |
+| Step indices | `run` 8, `fault` 9, `service` 10, `returned` 11 | `run` 7, `fault` 8, `service` 9, `returned` 10 |
+| Parts seated | 15 | 6 (assembly, 2 HPMs, 3 front bays) |
+| Internal mates | 16 (14 electrical, 2 fluid) | 10 (5 IO, 5 liquid) |
+| Cabled counterfactual | 38 cables, 4 hoses | 10 cables, 10 hoses |
+| Assembly seconds, cabled | 300, 6,000 | 120, 2,470 (constants 20, 140, 95 s unchanged and still illustrative) |
+| Module swapped | one SuperNIC module | the left front bay module |
+| Mates disturbed by the swap | 1 (3 cables cabled) | 2 (2 cables and 2 hoses cabled) |
+| Swap seconds, cabled | 40, 880 | 40, 980 |
+| Mating actions over the trace | 17 | 12 |
+| Faceplate cables during the swap | 8 of 9 | 5 of 9 |
+| Unchanged | | 0 cables and 0 hoses in the tray on every step, 4 edge mates, 9 faceplate cables, signature step `tray-without-cables` |
+
+The `module-not-seated` failure scenario was rebuilt on the same part list:
+8 steps (was 9), the check fails at step 4 finding 4 of 5 modules and 8 of
+10 mates (was 13 of 14 and 15 of 16), the reseat is 40 s against 980 s
+cabled (was 880), and the tray passes at 2,560 s on the clock (was 2,740).
+
+**Signature claim.** `tray-without-cables` still holds: no cable and no hose
+is counted inside the tray on any step, and the specification's own drawing
+of this kind of tray is labelled "Cable Free Implementation". What no longer
+holds is the number in the one-line description: the same modules cabled
+need 10 cables and 10 hoses on the twin's rule, not 38. The rule counts one
+cable per signal medium and two hoses per liquid join, and leaves out power
+wiring, so 10 is a floor. NVIDIA's count for the Blackwell tray is 43 cables
+(Jensen Huang, CES 2026); the twin does not tune towards it.
+
+Still not in any source read: which ConnectX-9 and BlueField-4 cards sit in
+which bay (the twin puts 4, the DPU, 4), how power travels inside the tray,
+and whether the Vera Rubin tray is the Figure 20 example or the coplanar
+example of Figures 22 and 23.

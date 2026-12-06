@@ -50,7 +50,7 @@
   "label": "BlueField Modes of Operation, DOCA documentation 3.6.0 (NVIDIA, page updated 16 November 2026)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "Raw HTML read; the URL redirects to the DOCA 3.6.0 page, last updated 16 November 2026",
    "Three modes; NIC and DPU mode both listed as 'Host-trusted'; SuperNIC SKUs default NIC mode, DPU SKUs default DPU mode",
@@ -58,7 +58,8 @@
    "mlxprivhost r --disable_rshim --disable_tracer --disable_counter_rd --disable_port_owner from the Arm OS; from the external host 'Always blocked'",
    "'For the configuration to take effect, Arm and NIC components must undergo a reset. Power cycle is recommended.' (settles the reset question)",
    "DPU mode: host administrator can 'update the firmware, change the mode of operation'; DPU to NIC from the host command line available by default",
-   "BlueField-3 Arm cores inactive in NIC mode; Zero Trust to NIC not supported directly"
+   "BlueField-3 Arm cores inactive in NIC mode; Zero Trust to NIC not supported directly",
+   "Re-read raw on 2026-12-05 for DCI-020 (still DOCA 3.6.0, last updated 16 November 2026): the reset sentence is now drawn as trace step 4. The page gives no duration and does not say who issues the power cycle"
   ],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -84,12 +85,13 @@
   "label": "mlxprivhost, NIC Configuration by the Host Restriction Tool (Zero Trust Mode), NVIDIA Firmware Tools 4.38.0 (NVIDIA)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "Raw HTML read (MFT 4.38.0, page updated 8 November 2026; 4.36.0 says the same)",
    "Four flags only: disable_rshim (power cycle required), disable_tracer, disable_counter_rd, disable_port_owner (FW reset required); no flag for firmware flashing",
    "'Restrict configuration takes effect immediately, but disabling/enabling RShim requires power cycle'",
-   "Query example shows an unrestricted host as PRIVILEGED with all four disable flags FALSE: the basis for the DPU-mode row"
+   "Query example shows an unrestricted host as PRIVILEGED with all four disable flags FALSE: the basis for the DPU-mode row",
+   "Re-read raw on 2026-12-05 for DCI-020: the per-flag reset requirements are quoted on the power-cycle step"
   ],
   "citedIn": [
    "backend/app/anatomy.py"

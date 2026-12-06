@@ -1,6 +1,12 @@
 import { TraceHeroCounters } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import type { Fit, Ledger, StartupPhase, StartupState } from "../types";
+import type {
+  ContextFit,
+  Fit,
+  Ledger,
+  StartupPhase,
+  StartupState,
+} from "../types";
 
 const PHASE_LABEL: Record<StartupPhase, string> = {
   stopped: "stopped",
@@ -34,6 +40,7 @@ export function StartupCounters({
   trace,
   stepCount,
   ledger,
+  contextFit,
 }: {
   state: StartupState | null;
   stepIndex: number;
@@ -41,6 +48,8 @@ export function StartupCounters({
   trace?: readonly object[];
   stepCount: number;
   ledger: Ledger | null;
+  // The full context length the "fits up to" line is quoted against.
+  contextFit?: ContextFit | null;
 }) {
   return (
     <div className="an-panel">
@@ -107,6 +116,18 @@ export function StartupCounters({
                       ? " · fallback, with a warning"
                       : " · selected"
                     : ""}
+                  {contextFit && p.fit === "low-memory" && (
+                    <span className="ctx-fit">
+                      fits up to {n(p.maxContextTokens)} of{" "}
+                      {n(contextFit.maxModelLen)} tokens
+                    </span>
+                  )}
+                  {contextFit && p.fit === "compatible" && (
+                    <span className="ctx-fit">
+                      {n(p.concurrentAtFullContext)} at{" "}
+                      {n(contextFit.maxModelLen)} tokens
+                    </span>
+                  )}
                 </td>
               </tr>
             ))}
@@ -181,7 +202,11 @@ export function StartupCounters({
             <span key={i}>
               Start {i + 1}, {s.host} ({s.gpus}): {s.selectedProfile},{" "}
               {s.downloadedGb} GB downloaded, {s.servedFromCacheGb} GB from
-              cache, ready in {s.secondsToReady} s.{" "}
+              cache, ready in {s.secondsToReady} s
+              {contextFit
+                ? `, holds ${n(s.concurrentAt8k)} conversations of ${n(contextFit.referenceContextTokens)} tokens`
+                : ""}
+              .{" "}
             </span>
           ))}
           The request sent to the two hosts differs in{" "}
@@ -200,7 +225,8 @@ export function StartupCounters({
         three fit classes and the endpoints are from NVIDIA's NIM for LLMs
         2.1.6 documentation. The model, its four profiles, the gigabytes,
         the seconds and the rule that the first fitting profile in manifest
-        order wins are illustrative.
+        order wins are illustrative. The token figures in the table come
+        from a model shape that is {contextFit?.shapeLabel ?? "illustrative"}.
       </div>
     </div>
   );

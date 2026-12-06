@@ -131,6 +131,10 @@ class SimState(CamelModel):
     phase_c_pct: float
     tripped_phases: list[Phase]
     imbalance_pct: float        # max deviation from the phase average
+    # Fundamental current in the shared neutral: the length of the phasor
+    # sum of the three phase currents (engine.neutral_current). Zero when
+    # the phases carry equal amps. No breaker watches it in this twin.
+    neutral_amps: float
     pdu_input_w: float
     # UPS state.
     ac_input_w: float           # drawn from the utility (0 on battery)

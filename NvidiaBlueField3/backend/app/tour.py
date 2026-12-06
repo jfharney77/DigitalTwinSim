@@ -124,8 +124,8 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "that their software is genuine, and load the card's "
                     "own operating system. Every lit block is on the "
                     "right. This takes three minutes in this twin, a "
-                    "made-up but reasonable figure, and it is the longest "
-                    "wait in the story. It is also what the idea costs: a "
+                    "made-up but reasonable figure, and the card will have "
+                    "to do it a second time. It is also what the idea costs: a "
                     "second computer in every server, to start, to "
                     "update and to power."
                 ),
@@ -133,16 +133,16 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "On standby power, with the host off, the DPU's own "
                     "management controller comes up and the Arm cores "
                     "boot the card's Linux from on-card storage, verified "
-                    "by secure boot. The operator's agents start. This is "
-                    "the longest stage of the trace, 180 illustrative "
-                    "seconds, and the honest cost of the design: a second "
+                    "by secure boot. The operator's agents start. It takes "
+                    "180 illustrative seconds, paid again at the power cycle "
+                    "that follows the lockdown, and it is the honest cost of the design: a second "
                     "computer per server to boot, patch and power. One "
                     "task is running, on 1 of 16 Arm cores, and no host "
                     "region is lit."
                 ),
                 expert=(
                     "Standby rail: DPU BMC, verified Arm boot, agents. "
-                    "Host off. Longest stage."
+                    "Host off. 180 s, repeated after lockdown."
                 ),
             ),
             camera=frame("arm-cores", "dpu-memory", "dpu-os", "dpu-bmc"),
@@ -165,7 +165,12 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "Zero Trust mode. After this, the card turns down "
                     "those requests when they come from the server. The switch can only be thrown from the card's side, and "
                     "NVIDIA says it takes hold only after the card is "
-                    "restarted. As delivered, the card does not have it thrown, and "
+                    "restarted, and recommends switching its power off and on. "
+                    "That is the moment shown here: the card has gone dark and "
+                    "is starting again, this time locked. It is the longest "
+                    "wait in the story, four minutes in this twin, which is "
+                    "the twin's own start-up time over again and not a figure "
+                    "from NVIDIA. As delivered, the card does not have the switch thrown, and "
                     "everything that follows depends on this step."
                 ),
                 standard=(
@@ -177,19 +182,24 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "DPU's own command line. NVIDIA lists what the host "
                     "can then be blocked from: port ownership, hardware "
                     "counters, the tracer, the RShim interface and firmware "
-                    "flashing. NVIDIA says the restriction takes effect after "
-                    "the card is reset and recommends a power cycle; the trace "
-                    "does not draw that restart. The host is still off."
+                    "flashing. The command alone is not enough. NVIDIA says the "
+                    "Arm and NIC parts must be reset for it to take effect "
+                    "and recommends a power cycle, so the trace gives that "
+                    "its own step, and the tour is paused on it: the card "
+                    "restarts and comes up restricted. It is the longest "
+                    "stage of the trace, 240 seconds, which is the twin's own "
+                    "60 seconds of standby and 180 seconds of boot paid again. "
+                    "NVIDIA publishes no duration. The host is still off."
                 ),
                 expert=(
-                    "ECPF default is unrestricted. mlxprivhost from the Arm side, live after a reset: Zero "
-                    "Trust mode. Host privilege set empty."
+                    "ECPF default is unrestricted. mlxprivhost from the Arm side, then a power cycle: Zero "
+                    "Trust mode. Host privilege set empty. Longest stage."
                 ),
             ),
-            camera=frame("dpu-os", "arm-cores", "oob-port", "operator-control"),
-            region_ids=["operator-control", "oob-port", "dpu-os"],
+            camera=frame("dpu-os", "arm-cores", "oob-port", "operator-control", "dpu-bmc"),
+            region_ids=["operator-control", "oob-port", "dpu-os", "dpu-bmc"],
             layer_reveal=_DPU,
-            trace_cursor=3,
+            trace_cursor=4,
             duration_ms=24_000,
         ),
         TourStep(
@@ -226,7 +236,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
             camera=frame("dpu-os", "hw-pipeline", "dpu-bmc", "oob-port", "operator-control"),
             region_ids=["operator-control", "oob-port", "dpu-os", "hw-pipeline"],
             layer_reveal=_DPU,
-            trace_cursor=4,
+            trace_cursor=5,
             duration_ms=24_000,
         ),
         TourStep(
@@ -268,7 +278,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
             region_ids=["tenant-workload", "host-os", "host-cpu", "pcie-link",
                         "emulated-devices"],
             layer_reveal=_DPU,
-            trace_cursor=5,
+            trace_cursor=6,
             duration_ms=24_000,
         ),
         TourStep(
@@ -309,7 +319,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
             region_ids=["host-os", "pcie-link", "emulated-devices", "hw-pipeline",
                         "network-ports"],
             layer_reveal=_DPU,
-            trace_cursor=7,
+            trace_cursor=8,
             duration_ms=24_000,
             # Asked when this beat's narration ends; the signature beat that
             # follows is the answer.
@@ -451,7 +461,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
             region_ids=["tenant-workload", "host-os", "host-cpu", "host-memory",
                         "pcie-link", "emulated-devices"],
             layer_reveal=_DPU,
-            trace_cursor=8,
+            trace_cursor=9,
             duration_ms=26_000,
         ),
         TourStep(
@@ -497,7 +507,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                          "hw-pipeline"),
             region_ids=["dpu-os", "arm-cores", "emulated-devices"],
             layer_reveal=_DPU,
-            trace_cursor=11,
+            trace_cursor=12,
             duration_ms=24_000,
         ),
         TourStep(
@@ -525,7 +535,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
                     "under a live hostile host. Packets: 1,007,001 sent, "
                     "1,000,001 forwarded, 7,000 dropped, 51 by way of "
                     "the Arm cores. Host cores spent on infrastructure: "
-                    "0 on all thirteen steps. The host is rebuilt and "
+                    "0 on all fourteen steps. The host is rebuilt and "
                     "the DPU is not. BlueField-4 was announced in October 2025 and has had a "
                     "datasheet since June 2026; NVIDIA said to expect early "
                     "availability with Vera Rubin platforms in 2026, and no "
@@ -540,7 +550,7 @@ def build_tour(anatomy: DpuAnatomy) -> Tour:
             camera=whole_map(anatomy),
             region_ids=[],
             layer_reveal=_HOST,
-            trace_cursor=12,
+            trace_cursor=13,
             duration_ms=26_000,
         ),
     ]

@@ -13,7 +13,7 @@ from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import LEVELS, registry
 from app.main import app as api
-from app.models import BACKBONE_KINDS, OUTSIDE_KINDS
+from app.models import BACKBONE_KINDS, CHASSIS_KINDS, OUTSIDE_KINDS
 from app.tour import SIGNATURE_STEP_ID, TOUR_RESPONSE, build_tour, layer_map
 from twinkit.testing import assert_deterministic, assert_tour_invariants
 
@@ -55,7 +55,7 @@ def test_the_layers_peel_from_the_rack_to_the_midplane():
     for r in ANATOMY.regions:
         if r.kind in OUTSIDE_KINDS:
             assert layers[r.id] == 0
-        elif r.kind in BACKBONE_KINDS:
+        elif r.kind in BACKBONE_KINDS | CHASSIS_KINDS:
             assert layers[r.id] == 2
         else:
             assert layers[r.id] == 1
@@ -70,8 +70,8 @@ def test_the_signature_step_pins_the_counted_zero():
     assert SIGNATURE_STEP_ID == "tray-without-cables"
     assert state.phase == "run"
     assert state.label == "Running: no cable inside the tray"
-    assert state.internal_cables_in_tray == 0 and state.internal_mates == 16
-    assert state.cf_internal_cables == 38 and state.cf_internal_hoses == 4
+    assert state.internal_cables_in_tray == 0 and state.internal_mates == 10
+    assert state.cf_internal_cables == 10 and state.cf_internal_hoses == 10
     assert state.tray_serving
 
 
@@ -105,8 +105,8 @@ def test_assembly_beats_come_before_service_beats():
     trace = simulate()
     phases = [trace[s.trace_cursor].phase for s in TOUR.steps]
     assert phases.index("run") < phases.index("service") < phases.index("returned")
-    assert trace[STEPS["one-module-out"].trace_cursor].internal_mates == 15
-    assert "nic-3" in STEPS["one-module-out"].region_ids
+    assert trace[STEPS["one-module-out"].trace_cursor].internal_mates == 8
+    assert "bay-left" in STEPS["one-module-out"].region_ids
 
 
 def test_every_script_is_authored_at_one_three_and_five():
@@ -139,7 +139,7 @@ def test_the_assemble_endpoint_serves_the_trace():
     body = client.get("/api/assemble").json()
     assert len(body["trace"]) == len(simulate())
     assert all(s["internalCablesInTray"] == 0 for s in body["trace"])
-    assert body["arithmetic"]["cfCables"] == 38
+    assert body["arithmetic"]["cfCables"] == 10
     assert body["introTitle"] and body["intro"]
     assert client.get("/api/assemble?level=1").json()["intro"] != body["intro"]
     assert client.get("/api/health").status_code == 200
@@ -254,7 +254,7 @@ def test_the_endpoint_serves_the_question_at_every_level():
 def test_the_correct_choice_is_the_cabled_sum_the_trace_reports():
     q = _asking().question
     right = next(c for c in q.choices if c.correct)
-    assert "38 cables" in right.text and "4 hoses" in right.text
+    assert "10 cables" in right.text and "10 hoses" in right.text
     state = simulate()[STEPS[SIGNATURE_STEP_ID].trace_cursor]
-    assert "returns 38 cables and 4 hoses for the same modules" in state.description
-    assert "38 cables and 4 hoses" in q.explanation
+    assert "returns 10 cables and 10 hoses for the same modules" in state.description
+    assert "10 cables and 10 hoses" in q.explanation

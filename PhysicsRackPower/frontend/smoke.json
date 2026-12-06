@@ -4,7 +4,7 @@
       "hash": "",
       "name": "simulator",
       "svg": true,
-      "visible": [".thermal-grid", ".rack-svg", ".scenario-list button", ".load-row", ".phase-meter", ".runtime-pair", ".strip-chart"],
+      "visible": [".thermal-grid", ".rack-svg", ".scenario-list button", ".load-row", ".phase-meter", ".phasor-rose", ".runtime-pair", ".strip-chart"],
       "text": ["Rack build", "Guided scenarios", "Phase balance", "UPS & battery", "Event log", "Balanced rack", "predicted (front panel)"],
       "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
     },
@@ -22,6 +22,14 @@
       "visible": [".scenario-list button.active", ".scenario-narration", ".scenario-question"],
       "text": ["Balance the phases", "Strip charts"],
       "play": { "click": "button:text-is('×60')", "watch": "header .sub", "times": 1 }
+    },
+    {
+      "hash": "#scenario=balance-the-phases",
+      "name": "phasor-rose-neutral",
+      "svg": true,
+      "visible": [".phase-balance-row .phasor-rose", ".phasor-rose .phasor-neutral", ".phasor-rose .phasor-balanced", ".neutral-stat"],
+      "text": ["neutral", "The red arrow that closes the gap"],
+      "play": { "click": "button:text-is('×60')", "watch": ".neutral-stat", "times": 1 }
     },
     {
       "hash": "#scenario=old-batteries",

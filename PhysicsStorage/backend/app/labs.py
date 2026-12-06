@@ -27,9 +27,10 @@ from __future__ import annotations
 from twinkit.labs import Criterion, Lab, LabGoal, LabResult, Objective, grade
 
 from .constants import PROTECTION_OVERHEAD, value as C
-from .engine import simulate
+from .engine import flash_overprovision, simulate
 from .leveling import L
 from .models import (
+    FlashSettings,
     Scenario,
     SimEvent,
     SimState,
@@ -46,6 +47,7 @@ EQ_QUEUE = "latency = service_time × 1 / (1 − ρ),  ρ = demand / capacity"
 EQ_CAP = "usable = raw × (1 − protection);  effective = usable × reduction"
 EQ_REBUILD = "hours = drive_TB × 1000 / (rate_GB/s × 3600);  rate ∝ survivors (scale-out)"
 EQ_SRDF = "sync: +d × 0.005 × 2 ms per write;  async: RPO = backlog / link"
+EQ_FLASH = "WA = 1 / (1 − x),  x = e^(−(1 − x)/α);  ceiling = ceiling₅₀ / (reads + writes × WA / WA₅₀)"
 
 #: "It never happened" for the time-of-event metrics, so ``<=`` criteria fail.
 NEVER = 9999.0
@@ -135,6 +137,23 @@ def measure(
         "driveFailGapH": drive_gap,
         "rebuildHours": float(summary.rebuild_hours),
         "dataSurvived": 1.0 if summary.data_survived else 0.0,
+        # Flash write amplification (spec_flash_wear.md), read from the trace.
+        "finalUsedPct": round(trace[-1].used_pct, 2),
+        "peakWriteAmplification": round(max(s.write_amplification for s in trace), 4),
+        "minCeilingFactor": round(min(s.ceiling_factor for s in trace), 4),
+        "finalWearPct": round(trace[-1].wear_pct, 5),
+        # 1 when the model ran on every tick and the pool is flash. An HDD
+        # pool reports write amplification 1 whatever the scenario asks.
+        "flashModelApplied": (
+            1.0 if all(s.flash_model for s in trace) and cfg.drive_class != "hdd"
+            else 0.0
+        ),
+        "overprovisionPct": round(100.0 * flash_overprovision(scenario), 2),
+        # Appliances at the most crowded tick, or NEVER on another product.
+        "powerstoreAppliances": (
+            float(max(s.units_online for s in trace))
+            if cfg.product == "powerstore" else NEVER
+        ),
         "validationErrors": float(sum(1 for v in validations if v.level == "error")),
     }
 
@@ -650,7 +669,111 @@ WIN_THE_REBUILD_RACE = Lab(
 )
 
 
-LABS: list[Lab] = [SIZE_FOR_THE_SURVIVOR, FIT_THE_PIPE, WIN_THE_REBUILD_RACE]
+# --- Lab: same load, fuller array --------------------------------------------
+
+_FULLER_WL = OLTP.model_copy(update={"iops_demand_k": 480, "ingest_tb_day": 60})
+_FULLER_START = Scenario(
+    config=POWERSTORE_2, workload=_FULLER_WL, duration_h=336, flash=FlashSettings(),
+)
+
+SAME_LOAD_FULLER_ARRAY = Lab(
+    id="same-load-fuller-array",
+    title="Same load, fuller array",
+    difficulty=2,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "A two-appliance PowerStore serves a constant 480k IOPS for "
+                "two weeks while ingest fills it, with the flash model on. "
+                "End the run as full as you can without utilization ever "
+                "passing 80%."
+            ),
+            novice=(
+                "A PowerStore with two appliances has to deliver 480 "
+                "thousand reads and writes every second for two weeks. "
+                "During those two weeks new data keeps arriving and the "
+                "flash fills up. The flash model is switched on, so a "
+                "fuller array has to do more copying for every write and "
+                "its ceiling comes down. Your job: finish the two weeks "
+                "with the array as full as you can get it, without the "
+                "utilization gauge ever going above 80%."
+            ),
+            expert="PowerStore ×2, flash model on, constant 480k for 336 h: maximise final used % with ρ ≤ 80% throughout.",
+        ),
+        constraints=[
+            L(standard="The flash model stays on, on a flash pool, with over-provisioning at 10% or less.",
+              novice="Leave the flash model switched on in the Flash panel, keep the drives flash (NVMe or SSD, not HDD), and do not raise the over-provisioning slider above 10%.",
+              expert="flash model applied; flash media; OP ≤ 10%."),
+            L(standard="It stays a PowerStore of at most two appliances, writes stay at least 30% of the I/O, the run lasts 336 h, and the build has no validation errors.",
+              novice="Keep the product a PowerStore with one or two appliances, keep the Read slider at 70% or lower (so writes are at least 30%), keep the run 336 hours long, and do not leave any red errors in the validation panel.",
+              expert="PowerStore, ≤ 2 appliances; write share ≥ 30%; 336 h; zero validation errors."),
+        ],
+        delivered_work=L(
+            standard="Work is delivered IOPS averaged over the run: at least 480k, and at least 480k in every single hour. Illustrative proxy.",
+            novice="Work means the reads and writes per second the system actually delivers. The average over the whole run must be at least 480 thousand, and so must every single hour. It is a simple stand-in for useful work, not a benchmark.",
+            expert="mean and min of delivered ≥ 480k IOPS. Illustrative.",
+        ),
+    ),
+    criteria=[
+        _work(480),
+        _every_hour(480),
+        _below_knee(80),
+        Criterion(
+            id="flash-model", label="The flash model is on, on a flash pool",
+            metric="flashModelApplied", op=">=", threshold=1, unit="",
+            explain_id="flash-wear", equation=EQ_FLASH,
+            why=L(
+                standard="The lab is about what fill does to a flash ceiling. With the model off the ceiling ignores fill, and an HDD pool overwrites in place, so neither is an answer.",
+                novice="This lab is about flash getting slower at writing as it fills. If you switch the flash model off, the simulator goes back to pretending a full array is as fast as an empty one. If you switch to HDD drives there is no flash to model. Neither counts.",
+                expert="Scenario.flash set on every tick and drive class not HDD.",
+            ),
+        ),
+        Criterion(
+            id="overprovision", label="Over-provisioning at most 10%",
+            metric="overprovisionPct", op="<=", threshold=10, unit="%",
+            explain_id="flash-wear", equation=EQ_FLASH,
+            why=L(
+                standard="α is used % over (1 + over-provisioning), so spare flash lowers write amplification at every fill. It is also flash somebody paid for and cannot store data on. The lab holds it at the 10% estimate.",
+                novice="Over-provisioning is extra flash that is kept hidden so the tidying-up always has room to work. More of it makes a full array behave like a less full one. It is real flash that costs money and stores none of your data, so in this lab it stays at 10% or less.",
+                expert="α = used/(1 + OP); OP held at the 0.10 estimate.",
+            ),
+        ),
+        Criterion(
+            id="same-array", label="A PowerStore of at most two appliances",
+            metric="powerstoreAppliances", op="<=", threshold=2, unit="appliances",
+            explain_id="queueing", equation=EQ_QUEUE,
+            why=L(
+                standard="More appliances or a faster product raise the ceiling, and a higher ceiling tolerates a fuller array. That is a purchase, not an answer to how full this array can run.",
+                novice="Adding appliances, or swapping to a bigger product, raises the ceiling, and then the same load fits even on a very full array. That would be buying your way out. The question is how full this two-appliance PowerStore can run.",
+                expert="ceiling pinned: PowerStore, ≤ 2 appliances at every tick.",
+            ),
+        ),
+        _write_share(30),
+        _full_run(336),
+        _valid_build(),
+    ],
+    objective=Objective(
+        label="Capacity used at the end", metric="finalUsedPct", direction="maximize",
+        par=84.6, worst=60, unit="% used", explain_id="flash-wear", equation=EQ_FLASH,
+    ),
+    hints=[
+        L(standard="Play the start and read the utilization gauge beside the capacity gauge at 50%, 70% and 90% used. Demand never changes; note the fill at which utilization passes 80%.",
+          novice="Press Run on the starting scenario and watch two gauges together: capacity used and utilization. Pause when the array is 50% full, 70% full and 90% full and read the utilization each time. Nobody touched the demand slider, yet utilization keeps rising. Note how full the array is when utilization goes past 80%.",
+          expert="Read ρ against used % at constant demand; find the fill where ρ = 0.8."),
+        L(standard="480k on an 800k ceiling is ρ = 0.6 at 50% used. ρ = 0.8 needs the ceiling at 600k, 75% of its reference. With 30% writes that is 0.7 + 0.3 × g = 1/0.75, so write cost g may reach 2.1, about WA 2.5.",
+          novice="At 50% full the ceiling is 800 thousand, so 480 thousand fills it 60%. Utilization reaches 80% when the ceiling has dropped to 600 thousand, which is 75% of where it started. With 30% writes, that happens when each write costs about 2.1 times what it cost at 50% full. The write cost number in the Flash panel shows this directly.",
+          expert="ceiling factor ≥ 0.75 → g ≤ 2.11 → WA ≤ 2.50."),
+        L(standard="WA reaches 2.5 near 86% used. Ingest is the dial: at 3:1 reduction on 276 TB usable, each 1 TB/day adds about 1.7% of fill over 336 h. 50 TB/day ends at 84.6% and passes; 51 ends at 86.3% with utilization at 80.3%.",
+          novice="Write amplification reaches 2.5 when the array is about 86% full, so the run has to end just below that. The Ingest slider decides how full the array ends up: over two weeks, each extra 1 TB a day adds about 1.7% of fill. At 50 TB a day the run ends 84.6% full and passes. At 51 TB a day it ends 86.3% full and utilization touches 80.3%, just over the line.",
+          expert="Ingest 50 TB/day → 84.6% used, ρ_peak 77.9%. 51 fails at 80.3%."),
+    ],
+    start=_FULLER_START.model_dump(by_alias=True),
+)
+
+
+LABS: list[Lab] = [
+    SIZE_FOR_THE_SURVIVOR, FIT_THE_PIPE, SAME_LOAD_FULLER_ARRAY, WIN_THE_REBUILD_RACE,
+]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
@@ -670,6 +793,19 @@ def _oltp(k: int, **kw: int) -> Workload:
     return OLTP.model_copy(update={"iops_demand_k": k, **kw})
 
 
+def _fuller(ingest: float, **kw: float) -> Workload:
+    return _FULLER_WL.model_copy(update={"ingest_tb_day": ingest, **kw})
+
+
+def _fuller_run(ingest: float, **kw: object) -> Scenario:
+    base: dict[str, object] = {
+        "config": POWERSTORE_2, "workload": _fuller(ingest), "duration_h": 336,
+        "flash": FlashSettings(),
+    }
+    base.update(kw)
+    return Scenario(**base)  # type: ignore[arg-type]
+
+
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {
     "size-for-the-survivor": Scenario(
         config=_PS4, workload=_oltp(280), duration_h=72, events=_SURVIVOR_EVENTS,
@@ -680,9 +816,35 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
     "win-the-rebuild-race": Scenario(
         config=_THIN, workload=_RACE_WL, duration_h=72, events=_RACE_EVENTS,
     ),
+    "same-load-fuller-array": Scenario(
+        config=POWERSTORE_2, workload=_fuller(50), duration_h=336, flash=FlashSettings(),
+    ),
 }
 
 GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
+    "same-load-fuller-array": {
+        "zero load": _fuller_run(50, workload=_fuller(50, iops_demand_k=0)),
+        "fill to the 95% alert": _fuller_run(56),
+        "fill to the 90% alert": _fuller_run(53),
+        "one step too full": _fuller_run(51),
+        "flash model off": _fuller_run(60, flash=None),
+        "HDD pool has no flash to model": _fuller_run(
+            60, config=POWERSTORE_2.model_copy(update={"drive_class": "hdd"})),
+        "half the flash held back as spare": _fuller_run(
+            60, flash=FlashSettings(overprovision_pct=50)),
+        "four appliances": _fuller_run(
+            59, config=POWERSTORE_2.model_copy(update={"units": 4, "drives_per_unit": 6})),
+        "appliances added mid-run": _fuller_run(
+            56, events=[SimEvent(at_h=1, action="add-nodes", value=2)]),
+        "switch to PowerMax": _fuller_run(
+            56, config=POWERSTORE_2.model_copy(update={"product": "powermax"})),
+        "all-read workload": _fuller_run(56, workload=_fuller(56, read_pct=100)),
+        "lighter load": _fuller_run(55, workload=_fuller(55, iops_demand_k=400)),
+        "idle once it is full": _fuller_run(
+            56, events=[SimEvent(at_h=300, action="set-workload",
+                                 workload=_fuller(56, iops_demand_k=200))]),
+        "short run": _fuller_run(100, duration_h=168),
+    },
     "size-for-the-survivor": {
         "zero load": Scenario(
             config=_PS4, workload=_oltp(0), duration_h=72, events=_SURVIVOR_EVENTS),

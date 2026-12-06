@@ -35,6 +35,9 @@ export function DatasetPanel({
   durationDays,
   presets,
   validations,
+  licensedTbu,
+  installedTier,
+  onCapacity,
   onAppliance,
   onDataset,
   onSchedule,
@@ -48,6 +51,10 @@ export function DatasetPanel({
   durationDays: number;
   presets: DatasetPreset[];
   validations: Validation[];
+  licensedTbu: number | null;
+  installedTier: number | null;
+  /** Licence and installed tier together (DCI-052); null means the default. */
+  onCapacity: (licensedTbu: number | null, installedTier: number | null) => void;
   onAppliance: (id: Appliance["id"]) => void;
   onDataset: (d: Dataset) => void;
   onSchedule: (s: Schedule) => void;
@@ -56,6 +63,16 @@ export function DatasetPanel({
 }) {
   const problems = validations.filter((v) => v.level !== "ok");
   const appliance = appliances.find((a) => a.id === applianceId);
+  const tiers = appliance?.tiers ?? null;
+  const tier = tiers
+    ? Math.max(0, Math.min(installedTier ?? appliance?.defaultTier ?? 0, tiers.length - 1))
+    : 0;
+  const ceilingTbu = tiers ? tiers[tier].activeTbu : 0;
+  const step = appliance?.licenceStepTbu ?? 4;
+  const minLicence = appliance?.minLicenceTbu ?? step;
+  const licence = tiers
+    ? Math.max(minLicence, Math.min(licensedTbu ?? ceilingTbu, ceilingTbu))
+    : 0;
 
   return (
     <div className="an-panel">
@@ -80,11 +97,47 @@ export function DatasetPanel({
       </Row>
       {appliance && (
         <div className="mini">
-          {appliance.usableTb.toFixed(0)} TB usable ·{" "}
+          {tiers ? `${minLicence}–${appliance.usableTb.toFixed(0)} TBu by licence` : `${appliance.usableTb.toFixed(0)} TB usable`} ·{" "}
           {appliance.indexRamGb.toFixed(0)} GB index RAM ·{" "}
-          {appliance.baseIngestGbps.toFixed(0)} GB/s rated
+          {tiers ? tiers[tier].dataDrives : appliance.dataDrives}{" "}
+          {appliance.driveKind === "ssd" ? "flash" : "hard"} drives · up to{" "}
+          {appliance.boostMaxTbPerHr.toFixed(1)} TB/hr with DD Boost
           {appliance.estimated ? " · figures include estimates" : ""}
         </div>
+      )}
+      {appliance && tiers && (
+        <>
+          <Row label="Installed disks" stack>
+            <select
+              className="tier-picker"
+              value={tier}
+              onChange={(e) => {
+                const t = +e.target.value;
+                const c = tiers[t].activeTbu;
+                onCapacity(Math.min(licence, c), t);
+              }}
+            >
+              {tiers.map((t, i) => (
+                <option key={t.label} value={i}>
+                  {t.label} (up to {t.activeTbu} TBu)
+                </option>
+              ))}
+            </select>
+          </Row>
+          <Row label={`Licence (${licence} TBu of ${ceilingTbu})`}>
+            <input
+              className="licence-slider"
+              type="range" min={minLicence} max={ceilingTbu} step={step}
+              value={licence}
+              onChange={(e) => onCapacity(+e.target.value, tier)}
+            />
+          </Row>
+          <div className="mini">
+            The store is full at the licence. A key raises it in {step} TBu
+            steps up to what the installed disks hold; past that, a shelf has
+            to be bought and racked.
+          </div>
+        </>
       )}
 
       <Row label={`Full backup (${dataset.fullTb} TB)`}>

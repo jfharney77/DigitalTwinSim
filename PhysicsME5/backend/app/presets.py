@@ -175,6 +175,64 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="mirror-rebuild",
+        title="What a rebuild reads",
+        narration=[
+            L(
+                novice=(
+                    "A drive dies and a spare takes its place. The array "
+                    "now has to work out what was on the dead drive and "
+                    "write it onto the spare. Where it gets that from "
+                    "depends on how the drives were set up. This build is "
+                    "RAID 10, which keeps every piece of data on two "
+                    "drives, called a mirrored pair. So the answer is "
+                    "simple: copy from the one drive that holds the other "
+                    "copy. Look at the lines on the picture. There is one "
+                    "line, from that partner drive to the spare. Now "
+                    "change the build to RAID 6 and run it again. RAID 6 "
+                    "does not keep a second copy. It keeps check data "
+                    "spread over all the drives, and to work out one lost "
+                    "drive it has to read every drive that is left. The "
+                    "picture fills with lines, one from each. That is why "
+                    "the whole array feels slow during a RAID 6 rebuild, "
+                    "and why only one drive is kept busy during a RAID 10 "
+                    "rebuild."
+                ),
+                standard=(
+                    "A member fails at t+5 min on a RAID 10 group of 22 "
+                    "with two spares. The map draws the rebuild's inputs: "
+                    "one line, from the lost member's mirror partner to "
+                    "the spare, and the caption counts it. Switch the "
+                    "build to RAID 6 and rerun. The same failure now "
+                    "draws a line from every surviving member, because "
+                    "parity can only recompute a lost block from the "
+                    "whole stripe. That fan-in is why a degraded parity "
+                    "group's reads cost more and why its rebuild competes "
+                    "with the hosts on every spindle, where a mirror "
+                    "rebuild loads one. The pairs follow slot order here, "
+                    "which is a modelling convention and not Dell's "
+                    "published layout."
+                ),
+                expert=(
+                    "R10, 22 members + 2 spares, one out at t+5. Rebuild "
+                    "reads 1 drive (the partner). Rerun as R6: reads all "
+                    "survivors. Pairing by slot order is a convention."
+                ),
+            ),
+        ],
+        question="How many drives does the caption say this rebuild reads on RAID 10, and how many when you switch the same build to RAID 6?",
+        scenario=Scenario(
+            config=ArrayConfig(
+                model="ME5024", drive_type="hdd-10k", drive_count=24,
+                drive_tb=2, raid_level="10", spares=2, controllers=2,
+                host_interface="FC",
+            ),
+            workload=Workload(offered_kiops=1.0, read_pct=70, block_kb=8),
+            duration_min=1080, tick_minutes=5,
+            events=[SimEvent(at_min=5, action="fail-drive", index=5)],
+        ),
+    ),
+    GuidedScenario(
         id="second-failure",
         title="Second failure, mid-rebuild",
         narration=[
@@ -450,6 +508,69 @@ EXPLAINS = [
                 "window = TB/(rate·(1−0.5u)); 20 TB @50 MB/s ≈ 4.6 d. "
                 "R5 in-window tolerance 0, R6 1; the risk entry has "
                 "the index formula."
+            ),
+        ),
+    ),
+    Explain(
+        id="durability",
+        title="Time to data loss",
+        equation="MTTDL = mean time for the failure-and-repair chain to reach data loss · P(loss in t years) = 1 − e^(−t ÷ MTTDL)",
+        inputs=["drive failure rate", "repair time", "RAID level", "unreadable-sector rate", "MTTDL", "chance of loss"],
+        explanation=L(
+            novice=(
+                "This answers the question a buyer asks: how likely am I "
+                "to lose data with this design? Drives fail now and then. "
+                "Each time one does, the array rebuilds it, and for those "
+                "hours it has less protection than usual. Data is lost "
+                "only if something else goes wrong before the rebuild is "
+                "done. Two things can. Another drive can fail. Or the "
+                "rebuild can reach a spot on a surviving drive that will "
+                "not read back, and with no protection left there is "
+                "nothing to rebuild that spot from. Big drives make the "
+                "second one likely, because the rebuild has to read "
+                "everything on every drive it uses. The model adds up all "
+                "the ways this can play out and gives the average time "
+                "until data is lost, called the mean time to data loss, "
+                "or MTTDL. It shows two figures. The low one assumes "
+                "drives hit unreadable spots as often as their maker's "
+                "worst-case promise allows. The high one assumes they "
+                "never do. The truth is somewhere between, so read the "
+                "size of the number and not its digits. A figure of "
+                "thousands of years does not mean the array will last "
+                "that long. It means that among thousands of arrays like "
+                "this one, about one a year would lose data. These are "
+                "this model's figures, not Dell's."
+            ),
+            standard=(
+                "A continuous-time Markov chain over the group: state i "
+                "is the number of members missing, a member fails at "
+                "(n − i)λ, one rebuild at a time returns at μ = 1 ÷ "
+                "repair time, and one failure past the tolerance is "
+                "loss. λ comes from an annualized failure rate and μ "
+                "from the rebuild time on this page, plus a day's wait "
+                "when there is no hot spare. A rebuild that runs with no "
+                "redundancy left must read every surviving bit; with "
+                "probability p = 1 − e^(−bits read ÷ bits per error) it "
+                "meets an unreadable sector, and that is counted as "
+                "loss. The chain is solved exactly, not by the textbook "
+                "shortcut. Two figures bracket the answer: the low one "
+                "takes the datasheet's error ceiling as the real rate, "
+                "the high one drops the term. On large drives the "
+                "unreadable-sector path dominates single parity, which "
+                "is why RAID 6 displaced RAID 5. Mirrors are solved as "
+                "pairs, where only the partner's failure is fatal. The "
+                "chain assumes independent, constant-rate failures and "
+                "a memoryless rebuild, and it counts any unreadable "
+                "sector as loss of the group, so read orders of "
+                "magnitude. The model's illustration, not a Dell "
+                "durability figure."
+            ),
+            expert=(
+                "CTMC, states = members missing; (n−i)λ up, μ down "
+                "(serial), URE at the critical rebuild with p = 1 − "
+                "e^(−bits ÷ B). Solved exactly. Bracket: datasheet B as "
+                "rate vs no URE term. Independent exponential failures, "
+                "memoryless repair. Orders of magnitude only."
             ),
         ),
     ),

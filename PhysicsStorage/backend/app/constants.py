@@ -166,6 +166,68 @@ CONSTANTS: dict[str, Constant] = {
         value=6.0, unit="× write demand", source="estimate", estimated=True,
         blurb="Write-demand spike during a checkpoint burst.",
     ),
+    # --- Flash write amplification and wear (spec_flash_wear.md) ------------
+    "flash_overprovision": Constant(
+        value=0.10, unit="fraction of advertised capacity",
+        source=(
+            "estimate: spare flash beyond advertised capacity, one layer "
+            "standing in for the drive's and the array's. Drives are sold "
+            "with 0%, 7%, 14% or 28% ("
+            "https://en.wikipedia.org/wiki/Write_amplification"
+            ", over-provisioning section, read "
+            "2026-12-05); 0.10 is a round value inside that range, not any "
+            "product's figure"
+        ),
+        estimated=True,
+        blurb="Spare flash the log owns beyond the capacity it advertises.",
+    ),
+    "flash_pe_cycles": Constant(
+        value=3000, unit="program/erase cycles",
+        source=(
+            "estimate: a round figure for a TLC-class enterprise drive, read "
+            "from no datasheet. Consistency check only: 1 drive write a day "
+            "for 5 years at 10% over-provisioning and 3000 cycles assumes a "
+            "write amplification of 3000 x 1.1 / 1825 = 1.81"
+        ),
+        estimated=True,
+        blurb="Rated program/erase cycles of the flash. Varies widely by drive.",
+    ),
+    "wa_reference_used_pct": Constant(
+        value=50, unit="% used",
+        source=(
+            "modeling choice: the per-unit IOPS ceilings above are taken to "
+            "be stated at this fill, so write cost is measured relative to it"
+        ),
+        estimated=False,
+        blurb="Fill at which the flash model leaves the ceiling where it was.",
+    ),
+    "alpha_clamp": Constant(
+        value=0.98, unit="live fraction",
+        source="divergence guard on 1/(1 - x), as rho_clamp: modeling choice",
+        estimated=False,
+        blurb="Upper clamp on the live fraction of flash in the write-amplification solve.",
+    ),
+    "alpha_floor": Constant(
+        value=0.05, unit="live fraction",
+        source=(
+            "modeling choice: below this the write amplification differs "
+            "from 1 by less than 3 parts in a billion"
+        ),
+        estimated=False,
+        blurb="Lower clamp on the live fraction of flash.",
+    ),
+    "wa_log_threshold_low": Constant(
+        value=2.0, unit="flash writes per host write",
+        source="modeling choice: where the event log first mentions write amplification",
+        estimated=False,
+        blurb="First write-amplification level that is logged.",
+    ),
+    "wa_log_threshold_high": Constant(
+        value=4.0, unit="flash writes per host write",
+        source="modeling choice: second logged write-amplification level",
+        estimated=False,
+        blurb="Second write-amplification level that is logged.",
+    ),
 }
 
 

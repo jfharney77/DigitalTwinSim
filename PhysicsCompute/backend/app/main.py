@@ -13,7 +13,7 @@ from twinkit.labs import Lab, LabResult
 
 from .anatomy import MAPS
 from .constants import CONSTANTS, PSU_CURVE_SOURCE, PSU_EFFICIENCY_CURVE
-from .engine import simulate
+from .engine import fatigue_ledgers, simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
 from .media import MEDIA
 from .leveling import leveled, leveled_all
@@ -111,6 +111,7 @@ def _run(scenario: Scenario) -> SimResponse:
         trace=trace,
         log=log,
         summary=summary,
+        fatigue=fatigue_ledgers(scenario, trace),
     )
 
 

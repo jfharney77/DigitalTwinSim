@@ -61,6 +61,29 @@ def battery_capacity_fraction(cfg: RackConfig, room_temp_c: float) -> float:
     return max(C("battery_capacity_floor"), 1.0 - rate * equivalent_years)
 
 
+def neutral_current(i_a: float, i_b: float, i_c: float) -> float:
+    """Fundamental-frequency current in the shared neutral of a wye feed, in
+    the same unit as the three phase currents.
+
+    The three phase currents are phasors 120 degrees apart. Every load has
+    the same power factor in this model, so each current lags its own voltage
+    by the same angle; that common rotation does not change the length of the
+    sum, and the angles can be taken as 0, -120 and +120 degrees:
+
+        I_N = |I_A + I_B e^(-j120) + I_C e^(+j120)|
+            = sqrt(I_A^2 + I_B^2 + I_C^2 - I_A I_B - I_B I_C - I_C I_A)
+
+    Evaluated as sqrt(((I_A-I_B)^2 + (I_B-I_C)^2 + (I_C-I_A)^2) / 2), which
+    is the same polynomial. Written that way the radicand is a sum of squares,
+    so it cannot go negative from rounding and three equal currents give
+    exactly zero. Derivation and limits: README, "Neutral current".
+    """
+    d_ab = i_a - i_b
+    d_bc = i_b - i_c
+    d_ca = i_c - i_a
+    return (0.5 * (d_ab * d_ab + d_bc * d_bc + d_ca * d_ca)) ** 0.5
+
+
 def _runtime_min(available_wh: float, load_w: float) -> float:
     if load_w <= 0.5:
         return RUNTIME_CAP_MIN
@@ -269,6 +292,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         # --- Instruments ---------------------------------------------------
         amps = {p: phase_w[p] / (volts * pf) for p in PHASES}
         pcts = {p: 100.0 * amps[p] / rating_amps for p in PHASES}
+        # From the unrounded phase amps, so the reported neutral is within
+        # its own rounding (0.005 A) of the exact phasor sum.
+        neutral = neutral_current(amps["A"], amps["B"], amps["C"])
         avg = pdu_input / 3.0
         imbalance = (
             100.0 * max(abs(phase_w[p] - avg) for p in PHASES) / avg
@@ -312,6 +338,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             phase_c_pct=round(pcts["C"], 1),
             tripped_phases=sorted(tripped),
             imbalance_pct=round(imbalance, 1),
+            neutral_amps=round(neutral, 2),
             pdu_input_w=round(pdu_input, 1),
             ac_input_w=round(ac_input, 1),
             battery_output_w=round(battery_out, 1),

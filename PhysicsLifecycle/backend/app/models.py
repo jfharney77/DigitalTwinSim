@@ -132,6 +132,42 @@ class LogEntry(CamelModel):
     message: str
 
 
+class RefreshPoint(CamelModel):
+    """One replace-every-T policy over the horizon (DCI-055)."""
+    years: int
+    kg: float
+    devices: int
+
+
+class Replacement(CamelModel):
+    """Keep or replace, in carbon only (DCI-055, derivation in MODEL.md).
+    Every number the panel shows is here, so the frontend holds none."""
+    embodied_kg: float                 # E, with the chassis choice applied
+    use_kg_per_year: float             # u = annual kWh x grid
+    payback_years: int                 # L = first_owner_years
+    max_saving_kg: float               # u L: what a device drawing nothing saves
+    breakeven_saving: float            # s* = E / (u L), a fraction
+    can_pay_back: bool                 # s* < 1
+    # The same s* at both ends of the embodied range the constant cites.
+    embodied_low_kg: float
+    embodied_high_kg: float
+    breakeven_saving_low: float
+    breakeven_saving_high: float
+    verdict_rests_on_estimate: bool    # the ends disagree about s* < 1
+    # Second line: the old device goes to a second owner and displaces a
+    # new purchase with the design's own refurbishment odds.
+    second_life_odds: float
+    displaced_kg: float
+    breakeven_saving_displaced: float
+    can_pay_back_displaced: bool
+    # The refresh curve's inputs and its minimum.
+    efficiency_gain_per_year: float
+    efficiency_gain_estimated: bool
+    horizon_years: int
+    best_refresh_years: int
+    best_refresh_kg: float
+
+
 class Summary(CamelModel):
     integration_hours: float
     mismatch_events: int
@@ -143,6 +179,10 @@ class Summary(CamelModel):
     ewaste_kg: float
     tco_usd: float
     got_second_life: bool
+    # DCI-055, additive and circular-design only: None and [] for telecom.
+    breakeven_saving: float | None = None
+    refresh_curve: list[RefreshPoint] = Field(default_factory=list)
+    replacement: Replacement | None = None
 
 
 class SimResponse(CamelModel):

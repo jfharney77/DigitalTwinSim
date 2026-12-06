@@ -7,7 +7,9 @@ frontend player owns the clock; nothing here knows about time, IO or the web
 (AST-checked in ``tests/test_tour.py``, the same rule as ``engine.py``).
 
 The signature beat is ``queue-deleted``: the frame reaches the GPU with 0 ms
-in the render queue where the same frame loop with Reflex off spends 15 ms.
+in the render queue where the same frame loop with Reflex off waits 16 ms
+(6 ms blocked, 10 ms queued). The click's latency is read off one clock
+throughout; the stage times are never added (NVIDIA: they overlap).
 Every claim the scripts make is one the engine, the anatomy or
 ``tests/test_engine.py`` already makes; each beat's ``trace_cursor`` is the
 step whose description says the same thing.
@@ -105,7 +107,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "milliseconds, thousandths of a second. In this game "
                     "the graphics chip, or GPU, is the slow part: it needs "
                     "10 milliseconds for each picture and the processor, "
-                    "the CPU, needs only 5. NVIDIA Reflex is on. Look for "
+                    "the CPU, needs only 4. NVIDIA Reflex is on. Look for "
                     "the thin dashed box just in front of the GPU. It is a "
                     "waiting line, and this tour is about why it is empty. "
                     "All the timings are made up to be plausible."
@@ -114,16 +116,18 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "NVIDIA Reflex, drawn as the path of one mouse click: "
                     "mouse, input buffer, simulation, render submission, "
                     "driver, GPU, scanout and display, left to right in "
-                    "the order a latency ledger adds them. The game is "
-                    "GPU-bound, 5 ms of CPU work and 10 ms of GPU work per "
-                    "frame, so it runs at 100 frames per second. One thin "
-                    "dashed block lies between the driver and the GPU: the "
-                    "render queue. Reflex is on, and both ledgers, with "
-                    "Reflex and without, read zero. Timings are "
-                    "illustrative."
+                    "the order the stages start and finish. The game is "
+                    "GPU-bound, a CPU side that spans 4 ms and 10 ms of GPU "
+                    "work per frame, so it runs at 100 frames per second. "
+                    "One thin dashed block lies between the driver and the "
+                    "GPU: the render queue. Reflex is on, and both clocks, "
+                    "with Reflex and without, read zero. The tour reads the "
+                    "click's age off a clock and never adds stage times, "
+                    "because NVIDIA says the stages overlap. Timings and "
+                    "overlap amounts are illustrative."
                 ),
                 expert=(
-                    "Click-to-photon pipeline, GPU-bound: CPU 5 ms, GPU "
+                    "Click-to-photon pipeline, GPU-bound: CPU span 4 ms, GPU "
                     "10 ms, 100 fps. Render queue between driver and GPU."
                 ),
             ),
@@ -156,9 +160,9 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "buffer for the game's next sample: on average half a "
                     "10 ms frame, 5 ms, with Reflex on or off. The block "
                     "above is the Reflex frame pacer, the SDK's sleep. It "
-                    "holds the CPU for 5 ms here, before the sample, so "
+                    "holds the CPU for 6 ms here, before the sample, so "
                     "the input is read as late as possible. Click age: "
-                    "6.5 ms in both ledgers."
+                    "6.5 ms in both runs."
                 ),
                 expert=(
                     "Peripheral 1.5 ms, mean sample wait 5 ms. SDK sleep "
@@ -173,7 +177,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
         ),
         TourStep(
             id="five-milliseconds-of-cpu-work",
-            title="Five milliseconds of CPU work",
+            title="Three CPU stages in four milliseconds",
             script=L(
                 novice=(
                     "Now the CPU does its share. The game's logic reads "
@@ -181,24 +185,30 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "game lists everything the next picture must show: "
                     "2 more. The graphics driver translates that list for "
                     "the graphics chip: 1 more. That is 5 milliseconds of "
-                    "real work, and Reflex does not make any of it "
-                    "quicker. The count is the same with Reflex off. The "
-                    "click is eleven and a half milliseconds old either "
-                    "way. What matters is what happens when this finished "
+                    "real work, but only 4 go by on the clock, because "
+                    "each job starts half a millisecond before the one in "
+                    "front has finished. Reflex does not make any of it "
+                    "quicker. The clock is the same with Reflex off. The "
+                    "click is ten and a half milliseconds old either way, "
+                    "not eleven and a half. What matters is what happens when this finished "
                     "work reaches the graphics chip."
                 ),
                 standard=(
                     "Simulation takes 2 ms, render submission 2 ms and the "
-                    "driver 1 ms: the CPU's 5 ms share of the frame. All of "
-                    "it is work, and Reflex removes no work, so the two "
-                    "ledgers still agree line for line at 11.5 ms. The "
+                    "driver 1 ms. NVIDIA says these stages overlap, each "
+                    "starting on the frame's first pieces before the stage "
+                    "before it has finished; here each starts 0.5 ms "
+                    "early, so the three span 4 ms. All of it is work, and "
+                    "Reflex removes no work, so the two runs still agree "
+                    "at 10.5 ms on the clock, where the stage times add to "
+                    "11.5. The "
                     "strip above these blocks is the SDK's latency "
                     "markers, which is how a game can report each of "
                     "these stages as a number."
                 ),
                 expert=(
-                    "Sim 2 + submit 2 + driver 1 = 5 ms CPU. Ledgers equal "
-                    "at 11.5 ms."
+                    "Sim 2, submit 2, driver 1, overlapping 0.5 ms pairwise: "
+                    "4 ms span. Runs equal at 10.5 ms (stage sum 11.5)."
                 ),
             ),
             camera=frame("sim", "submit", "driver", "latency-markers"),
@@ -211,7 +221,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             question=TourQuestion(
                 prompt=L(
                     novice=(
-                        "The main processor has just finished its 5 milliseconds of "
+                        "The main processor has just finished its "
                         "work on the frame that holds your click. The graphics "
                         "processor needs 10 milliseconds for every frame, so it is the "
                         "slower of the two. Reflex is on. How long do you think this "
@@ -219,7 +229,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                         "starts drawing it?"
                     ),
                     standard=(
-                        "The CPU's 5 ms of work on the click's frame is done, and the "
+                        "The CPU's work on the click's frame is done, and the "
                         "GPU needs 10 ms per frame. With Reflex on, how long does this "
                         "frame wait in the render queue before the GPU starts on it?"
                     ),
@@ -245,16 +255,16 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     )),
                     TourChoice(text=L(
                         novice=(
-                            "5 milliseconds. The main processor finished 5 milliseconds "
+                            "6 milliseconds. The main processor finished 6 milliseconds "
                             "before the graphics processor could be ready, and the frame "
                             "waits out that difference"
                         ),
                         standard=(
-                            "5 ms: the CPU finished 5 ms ahead of the GPU, and the frame "
+                            "6 ms: the CPU finished 6 ms ahead of the GPU, and the frame "
                             "waits out the difference"
                         ),
                         expert=(
-                            "5 ms; the CPU-GPU difference"
+                            "6 ms; the CPU-GPU difference"
                         ),
                     )),
                     TourChoice(correct=True, text=L(
@@ -274,30 +284,30 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                 ],
                 explanation=L(
                     novice=(
-                        "The driver finishes at the very moment the graphics processor "
-                        "comes free, because the pacer's rest was sized to make that "
-                        "happen. The frame starts being drawn at once: 0 milliseconds "
+                        "The frame's first part reaches the graphics processor at the "
+                        "very moment it comes free, because the pacer's rest was sized "
+                        "to make that happen. Drawing starts at once: 0 milliseconds "
                         "in the line. With Reflex off, the main processor gets ahead "
                         "until the line is full. The click's frame is then held up for "
-                        "5 milliseconds and waits another 10 behind the frame being "
-                        "drawn, 15 milliseconds in all. The 5 milliseconds of idle time "
+                        "6 milliseconds and waits another 10 behind the frame being "
+                        "drawn, 16 milliseconds in all. The 6 milliseconds of idle time "
                         "exists either way. Reflex moved it to before the mouse is "
                         "read. The 10 milliseconds of waiting in line exists only "
                         "without Reflex."
                     ),
                     standard=(
-                        "The driver finishes at the instant the GPU comes free, because "
-                        "the pacer's sleep was sized to make that so. The frame starts "
-                        "rendering at once: 0 ms in the render queue. With Reflex off "
+                        "The frame's first packets arrive at the instant the GPU comes "
+                        "free, because the pacer's sleep was sized to make that so. "
+                        "Rendering starts at once: 0 ms in the render queue. With Reflex off "
                         "the CPU runs ahead until the queue is full, so the click's "
-                        "frame is blocked for 5 ms and then queued for 10 ms: 15 ms of "
-                        "waiting. The 5 ms of CPU idle time exists in both runs; Reflex "
+                        "frame is blocked for 6 ms and then queued for 10 ms: 16 ms of "
+                        "waiting. The 6 ms of CPU idle time exists in both runs; Reflex "
                         "moved it in front of the input sample. The 10 ms of queueing "
                         "exists only without it."
                     ),
                     expert=(
-                        "Pacer-sized arrival: 0 ms in the render queue. Reflex off: 5 "
-                        "ms back pressure plus 10 ms queued. The 5 ms idle exists in "
+                        "Pacer-sized arrival: 0 ms in the render queue. Reflex off: 6 "
+                        "ms back pressure plus 10 ms queued. The 6 ms idle exists in "
                         "both runs, moved ahead of the input sample; the 10 ms only "
                         "without Reflex."
                     ),
@@ -311,38 +321,39 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                 novice=(
                     "This is the moment the whole twin is about. The CPU's "
                     "work is done and the picture is ready for the "
-                    "graphics chip. With Reflex on, the chip becomes free "
-                    "at exactly this instant, because the CPU's rest at "
-                    "the start was timed for it. The picture goes straight "
-                    "in. Time in the waiting line, the render queue: zero. "
+                    "graphics chip. With Reflex on, the chip came free "
+                    "just as the first part of the picture arrived, "
+                    "because the CPU's rest at the start was timed for it. "
+                    "The picture goes straight in. Time in the waiting line, the render queue: zero. "
                     "Now the same click with Reflex off. The CPU did not "
                     "rest. It started early and finished early, and the "
-                    "chip was still busy. The picture waits 5 milliseconds "
+                    "chip was still busy. The picture waits 6 milliseconds "
                     "for a place in the line and 10 more standing in it. "
-                    "That is 15 milliseconds in which nothing is worked "
-                    "out and the click just gets older. The CPU has 5 "
+                    "That is 16 milliseconds in which nothing is worked "
+                    "out and the click just gets older. The CPU has 6 "
                     "spare milliseconds either way. Reflex spends them "
                     "before the game reads the mouse, where they cost the "
                     "click nothing. The line itself is simply gone."
                 ),
                 standard=(
-                    "The driver finishes at the instant the GPU comes "
-                    "free, because the pacer's sleep was sized to make "
-                    "that so. The frame starts rendering at once: 0 ms in "
-                    "the render queue. The counterfactual is the same "
+                    "The frame's first packets reach the GPU at the instant "
+                    "it comes free, half a millisecond before the driver "
+                    "finishes the rest, because the pacer's sleep was "
+                    "sized to make that so. Rendering starts at once: 0 ms "
+                    "in the render queue. The counterfactual is the same "
                     "frame loop with Reflex off. The CPU runs ahead until "
                     "the queue is full, so the click's frame is blocked "
-                    "for 5 ms (NVIDIA's term is CPU back pressure) and "
+                    "for 6 ms (NVIDIA's term is CPU back pressure) and "
                     "then queued for 10 ms behind the frame being drawn: "
-                    "15 ms of waiting. The 5 ms of CPU idle time exists in "
+                    "16 ms of waiting. The 6 ms of CPU idle time exists in "
                     "both runs; Reflex moved it in front of the input "
                     "sample. The 10 ms of queueing exists only without it. "
-                    "Click age: 11.5 ms against 26.5 ms. NVIDIA describes "
+                    "Click age: 10.5 ms against 26.5 ms. NVIDIA describes "
                     "this as effectively eliminating the render queue."
                 ),
                 expert=(
-                    "Queue 0 ms, back pressure 0. Cf: 5 + 10 = 15 ms. Idle "
-                    "moved pre-sample. 11.5 vs 26.5 ms."
+                    "Queue 0 ms, back pressure 0. Cf: 6 + 10 = 16 ms. Idle "
+                    "moved pre-sample. 10.5 vs 26.5 ms."
                 ),
             ),
             camera=frame("frame-pacer", "input-buffer", "sim", "submit",
@@ -368,14 +379,16 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "GPU is the widest block on the map."
                 ),
                 standard=(
-                    "The GPU renders for 10 ms. This is now the largest "
-                    "line in the ledger and the honest limit of the idea: "
+                    "The GPU renders for 10 ms. This is the longest "
+                    "stage and the honest limit of the idea: "
                     "Reflex removes waiting between the CPU and the GPU "
                     "and makes neither faster. The frame rate is 100 per "
-                    "second in both runs. Click age: 21.5 ms with Reflex, "
-                    "36.5 ms without, the same 15 ms apart."
+                    "second in both runs. Click age: 20 ms with Reflex, "
+                    "36.5 ms without, 16.5 ms apart: the 16 ms of waiting "
+                    "and the half millisecond's head start a free GPU gets "
+                    "on a frame that is still arriving."
                 ),
-                expert="GPU 10 ms unchanged; 100 fps both. 21.5 vs 36.5 ms.",
+                expert="GPU 10 ms unchanged; 100 fps both. 20.0 vs 36.5 ms.",
             ),
             camera=frame("driver", "render-queue", "gpu", "latency-markers"),
             region_ids=["gpu"],
@@ -386,31 +399,40 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
         ),
         TourStep(
             id="the-ledger-closes",
-            title="The ledger closes at 25 ms",
+            title="23.5 ms on the clock, 25 if you add",
             script=L(
                 novice=(
                     "The finished picture goes down the cable, about "
                     "2 milliseconds to reach the middle of the screen, and "
                     "the monitor's pixels change, about one and a half "
-                    "more. Light. Add every stop together and the click "
-                    "took 25 milliseconds from finger to flash. With "
-                    "Reflex off the same sum comes to 40, and the whole "
-                    "difference is the 15 milliseconds in and around the "
-                    "waiting line. The game showed 100 pictures a second "
+                    "more. Light, 23.5 milliseconds after the finger "
+                    "pressed. If you add every stop's time together you "
+                    "get 25, which is wrong: three stops each began half a "
+                    "millisecond before the one in front had ended, and "
+                    "adding counts that time twice. NVIDIA gives the same "
+                    "warning about its own measurements. With Reflex off "
+                    "the clock reads 40, and almost the whole difference "
+                    "is the 16 milliseconds in and around the waiting "
+                    "line. The game showed 100 pictures a second "
                     "both times. And if the CPU had been the slow part, "
                     "there would have been no line and Reflex would have "
                     "saved nothing; NVIDIA says so itself."
                 ),
                 standard=(
                     "Scanout to mid-screen takes 2 ms and the display "
-                    "1.5 ms. The ledger closes with no remainder at 25 ms; "
-                    "the same click with Reflex off sums to 40 ms, and the "
-                    "15 ms between them is the hand-off line alone. Frame "
-                    "rate is equal. Run CPU-bound, the same model saves "
+                    "1.5 ms. Light leaves the panel 23.5 ms after the "
+                    "click, read as one interval on the clock. The stage "
+                    "times add to 25 ms, 1.5 ms too many, because three "
+                    "pairs of stages overlapped; NVIDIA says that simply "
+                    "adding its stage latencies will not produce a correct "
+                    "sum. The same click with Reflex off takes 40 ms, and "
+                    "the 16.5 ms between them is the hand-off: 16 ms of "
+                    "waiting and a half millisecond's head start. Frame "
+                    "rate is equal. The overlap amounts are the twin's. Run CPU-bound, the same model saves "
                     "0 ms, and NVIDIA states that Reflex Low Latency is "
                     "most effective when the PC is GPU bottlenecked."
                 ),
-                expert="25.0 ms vs 40.0 ms; saved 15. CPU-bound: 0.",
+                expert="23.5 ms (stage sum 25.0) vs 40.0 ms; saved 16.5. CPU-bound: 0.",
             ),
             camera=frame("gpu", "scanout", "panel"),
             region_ids=["scanout", "panel"],
@@ -434,7 +456,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "the mouse would be about 6 milliseconds old on "
                     "screen. The click would not be helped: firing a shot "
                     "has to be worked out by the game, and that still "
-                    "takes 25. In the latest reports found, from July "
+                    "takes 23.5. In the latest reports found, from July "
                     "2026, no game had it, and NVIDIA's own page still "
                     "said coming soon in November 2026."
                 ),
@@ -446,7 +468,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "75% lower latency. In this twin's model a camera "
                     "movement would be 6 ms old on screen, the twin's "
                     "arithmetic on a stand-in warp cost. The click's own "
-                    "ledger stays at 25 ms, since a shot is game state and "
+                    "latency stays at 23.5 ms, since a shot is game state and "
                     "not camera position; that is the twin's reading. In "
                     "the latest reporting found, July 2026, no game "
                     "shipped Frame Warp, and NVIDIA's page still read "
@@ -454,7 +476,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                 ),
                 expert=(
                     "Frame Warp: NVIDIA claims up to 75%; unreleased "
-                    "(November 2026). Modelled aim age 6 ms; click still 25 ms."
+                    "(November 2026). Modelled aim age 6 ms; click still 23.5 ms."
                 ),
             ),
             camera=frame("gpu", "frame-warp", "scanout", "panel"),
@@ -475,7 +497,7 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "number of pictures every second. One thing changed: "
                     "the CPU waited before it read the mouse and not "
                     "after, so no finished picture ever stood in line. "
-                    "Each picture reached the screen 15 milliseconds "
+                    "Each picture reached the screen 16.5 milliseconds "
                     "fresher. That is all Reflex does, and it only does "
                     "it when the graphics chip is the slow part."
                 ),
@@ -483,12 +505,12 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                     "The whole path again. No stage got faster and the "
                     "frame rate did not move. The CPU's wait was put in "
                     "front of the input sample, the render queue stayed "
-                    "empty, and each frame reached the display 15 ms "
-                    "fresher: 25 ms against 40 ms. That holds when the GPU "
-                    "is the bottleneck and only then. The timings are "
-                    "illustrative; both sums are checked on every step."
+                    "empty, and each frame reached the display 16.5 ms "
+                    "fresher: 23.5 ms against 40 ms. That holds when the "
+                    "GPU is the bottleneck and only then. The timings are "
+                    "illustrative; both clocks are checked on every step."
                 ),
-                expert="No stage faster, fps equal; queue 0. 25 vs 40 ms, GPU-bound only.",
+                expert="No stage faster, fps equal; queue 0. 23.5 vs 40 ms, GPU-bound only.",
             ),
             camera=whole_map(anatomy),
             region_ids=[],
@@ -509,11 +531,11 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
                 "closer; the tour waits for you."
             ),
             standard=(
-                "A narrated walk through one click's latency ledger. Watch "
+                "A narrated walk along one click's timeline. Watch "
                 "it play, or pause and explore; Resume tour brings the "
                 "camera back."
             ),
-            expert="Narrated click ledger. Pause to explore; resume restores framing.",
+            expert="Narrated click timeline. Pause to explore; resume restores framing.",
         ),
         steps=steps,
         photos=PHOTOS,

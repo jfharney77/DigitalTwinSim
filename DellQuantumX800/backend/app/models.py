@@ -109,6 +109,33 @@ class FabricAnatomy(CamelModel):
     flow_paths: list[FlowPath] = Field(default_factory=list)
 
 
+class LinkState(CamelModel):
+    """One drawn link's entry in the credit ledger at one step.
+
+    **Illustrative, not measured.** The engine writes these values per phase
+    from the topology and from the step's own totals so that the map can show
+    where the credits are; no source publishes per-link utilisation or buffer
+    occupancy for this fabric, and the legend under the map says so. Each drawn
+    line stands for a bundle of cables, and the meter for the receive buffer of
+    the ports at its lower end. ``a`` and ``b`` are single lower-case letters
+    and ``load_percent`` / ``credit_fill`` camelize plainly (``loadPercent``,
+    ``creditFill``); frontend/src/types.ts mirrors them.
+    """
+
+    # Region id of the upstream end (a spine or a leaf): the sender drawn.
+    a: str
+    # Region id of the downstream end (a leaf or an endpoint): the receiver.
+    b: str
+    # This link's utilisation, percent. Illustrative.
+    load_percent: int = Field(ge=0, le=100)
+    # Free receive buffer at b's port, advertised to a as credits: 1 is an
+    # empty buffer (every credit free), 0 is a full one. Illustrative.
+    credit_fill: float = Field(ge=0, le=1)
+    # The sender at a holds data and has no credit to send it against. Only
+    # ever true where credit_fill is 0, and only under the incast burst.
+    waiting: bool = False
+
+
 class FabricState(CamelModel):
     """One step of the fabric's life; pure data the renderer consumes.
 
@@ -144,6 +171,10 @@ class FabricState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; long stages (central route computation) get more.
     cycle_cost: int = 1
+    # The credit ledger, link by link (LinkState): illustrative per-link load
+    # and free credits, empty until the ``credits`` phase arms the mechanism.
+    # Optional and defaulted, so a response without it draws the plain mesh.
+    link_states: list[LinkState] = Field(default_factory=list)
 
 
 class FabricResponse(CamelModel):

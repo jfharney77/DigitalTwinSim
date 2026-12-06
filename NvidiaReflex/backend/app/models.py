@@ -121,9 +121,24 @@ class ClickState(CamelModel):
     # What this stage adds to the click's age, with Reflex on and (cf) off.
     stage_ms: float = camel("stageMs", ge=0)
     cf_stage_ms: float = camel("cfStageMs", ge=0)
-    # The running ledger: how old the click is at the end of this stage.
+    # When this stage starts and ends, in ms since the click, on one clock.
+    # Neighbouring stages may overlap (NVIDIA says they do), so a stage can
+    # start before the one before it has ended.
+    stage_start_ms: float = camel("stageStartMs", default=0.0, ge=0)
+    stage_end_ms: float = camel("stageEndMs", default=0.0, ge=0)
+    cf_stage_start_ms: float = camel("cfStageStartMs", default=0.0, ge=0)
+    cf_stage_end_ms: float = camel("cfStageEndMs", default=0.0, ge=0)
+    # How long this stage runs alongside the stage before it.
+    overlap_ms: float = camel("overlapMs", default=0.0, ge=0)
+    cf_overlap_ms: float = camel("cfOverlapMs", default=0.0, ge=0)
+    # How old the click is once this stage has ended: read off the clock (the
+    # latest end so far), not added up.
     click_age_ms: float = camel("clickAgeMs", ge=0)
     cf_click_age_ms: float = camel("cfClickAgeMs", ge=0)
+    # The running sum of stage times. It runs ahead of the click's age by the
+    # overlap, which is why adding stage times gives the wrong latency.
+    stage_sum_ms: float = camel("stageSumMs", default=0.0, ge=0)
+    cf_stage_sum_ms: float = camel("cfStageSumMs", default=0.0, ge=0)
 
     # The hero counter: time the click's frame has spent in the render queue.
     # 0 on every step with Reflex on; the cf field is the same model with
@@ -159,7 +174,10 @@ class ModeRow(CamelModel):
     label: str
     bottleneck: Bottleneck
     mode: Mode
+    # Clock time the CPU side takes per frame, and the sum of its three
+    # stage times (larger, because the stages overlap).
     cpu_ms: float = camel("cpuMs")
+    cpu_stage_sum_ms: float = camel("cpuStageSumMs", default=0.0)
     gpu_ms: float = camel("gpuMs")
     frame_period_ms: float = camel("framePeriodMs")
     frames_per_second: float = camel("framesPerSecond")
@@ -167,6 +185,9 @@ class ModeRow(CamelModel):
     queue_ms: float = camel("queueMs")
     pacer_sleep_ms: float = camel("pacerSleepMs")
     end_to_end_ms: float = camel("endToEndMs")
+    # The naive sum of stage times, and how far it overshoots the clock.
+    stage_sum_ms: float = camel("stageSumMs", default=0.0)
+    overlap_ms: float = camel("overlapMs", default=0.0)
     # Against Reflex off under the same bottleneck.
     saved_ms: float = camel("savedMs")
     basis: str
@@ -177,9 +198,14 @@ class ClickResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None
+    # Click to photons, read off the clock: the last stage's end less the
+    # first stage's start.
     end_to_end_ms: float
     cf_end_to_end_ms: float
     saved_ms: float
+    # The sum of the stage times, which is not the latency.
+    stage_sum_ms: float = 0.0
+    cf_stage_sum_ms: float = 0.0
     modes: list[ModeRow]
     intro_title: str = ""
     intro: str = ""

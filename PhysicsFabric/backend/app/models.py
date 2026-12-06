@@ -54,6 +54,12 @@ class FabricConfig(CamelModel):
     cpo_optics: bool = False
     # X800.
     sharp: bool = False
+    # How the transport recovers a frame the gray link lost (DCI-033):
+    # go-back-N resends the window behind it, selective repeat only the frame.
+    selective_retransmit: bool = False
+    # DCQCN's CNP interval, the one congestion-control knob exposed (DCI-038):
+    # a sender can cut its rate at most once per interval.
+    cnp_interval_us: int = Field(50, ge=5, le=200)
     # E3200 campus/PoE world (leaves = access switches).
     poe_aps: int = Field(0, ge=0, le=200)
     poe_cameras: int = Field(0, ge=0, le=200)
@@ -66,6 +72,15 @@ class Workload(CamelModel):
     demand_gbps: int = Field(1000, ge=0, le=200000)
     pattern: Pattern = "uniform"
     collective_pct: int = Field(0, ge=0, le=100)  # all-reduce share (SHARP)
+    # Incast pattern: senders converging on one receiver (DCI-038). The
+    # default, 8, puts the receiver's port at the same load the old fixed
+    # 4x concentration gave the presets' 8-leaf, 4-spine fabric.
+    senders: int = Field(8, ge=2, le=64)
+    # Flows each endpoint sends across the fabric (DCI-048). None: the
+    # pattern's default (uniform and incast 8, elephant 1, all-to-all one per
+    # remote endpoint). Hashing spreads many small flows evenly and a few
+    # large ones badly, so this dial moves the worst link.
+    flows_per_endpoint: int | None = Field(None, ge=1, le=1024)
 
 
 EventAction = Literal[
@@ -73,7 +88,7 @@ EventAction = Literal[
     "kill-spine",
     "restore-spine",
     "kill-uplink",        # E3200: one of the access uplinks (STP failover)
-    "gray-failure",       # a link silently drops 0.1% — nothing looks down
+    "gray-failure",       # a link's SNR margin falls to `value` dB (default: constant)
     "clear-gray",
     "toggle-adaptive",
     "toggle-sharp",
@@ -106,6 +121,110 @@ class Validation(CamelModel):
 
 
 # --- Simulation output ----------------------------------------------------
+
+# --- Lossless Ethernet under overload (DCI-038, rocecc.py) -----------------
+
+class EcnProfile(CamelModel):
+    """RED/ECN marking at the egress queue."""
+
+    kmin_kb: float = 5
+    kmax_kb: float = 200
+    pmax: float = 0.01
+
+
+class DcqcnParams(CamelModel):
+    cnp_interval_us: float = 50      # tau: at most one CNP per flow per interval
+    alpha_timer_us: float = 55       # tau-prime
+    g: float = 1 / 256
+    rate_timer_us: float = 55        # T
+    byte_counter_mb: float = 10      # B
+    fast_recovery_stages: int = 5    # F
+    rai_mbps: float = 40
+    feedback_delay_us: float = 4     # tau-star: marked packet to rate cut
+
+
+class PfcParams(CamelModel):
+    shared_buffer_mb: float
+    cable_m: float = 30
+    mtu_bytes: int = 4158
+    response_us: float = 1.0
+    xon_fraction: float = 0.5        # X_on = xon_fraction * X_off
+    signal_m_per_s: float = 2e8
+
+
+class CongestionEpisode(CamelModel):
+    """One synchronized burst on the hot link: N senders at line rate into
+    one port of that rate, ECN marking, DCQCN cuts, PFC if a share of the
+    queue passes XOFF. Sizes in kB (1,000 bytes), times in µs."""
+
+    senders: int
+    link_gbps: float
+    peak_queue_kb: float
+    peak_queue_fluid_kb: float
+    ingress_ports: int
+    per_port_kb: float
+    xoff_kb: float
+    xon_kb: float
+    headroom_kb: float
+    pfc_fired: bool
+    pause_us: float
+    ports_paused: int
+    reaction_cuts: int               # ceil(log2 N)
+    time_to_peak_us: float
+    time_to_drain_us: float
+    queue_delay_us: float            # peak queue over the link rate
+    throttled_share: float           # share of demand DCQCN holds at the senders
+    paused_capacity_gbps: float      # paused ports x pause time x port rate
+
+
+class PfcReadout(CamelModel):
+    """How many synchronized senders this switch absorbs before PFC fires,
+    for the current hot link. None: no count up to ``max_senders`` pauses."""
+
+    senders_until_pause: int | None
+    max_senders: int
+    xoff_kb: float
+    headroom_kb: float
+    shared_buffer_mb: float
+    lossless_ports: int
+    per_sender_kb: float             # tau x C: what each extra sender adds
+
+
+class EcmpState(CamelModel):
+    """Static-ECMP collisions on the live fabric (DCI-048): 2 x leaves groups
+    of equal-cost links, ``flows_per_group`` flows hashed into each."""
+
+    flows_per_group: int
+    groups: int
+    links_per_group: int
+    fair_flows: float
+    worst_link_flows: float
+    imbalance_static: float
+    imbalance: float              # what the worst link carries: adaptive or static
+    adaptive: bool
+    p_no_collision: float
+
+
+class LinkHealthState(CamelModel):
+    """The sick link's physical layer, from its SNR margin (DCI-033). Rates
+    are for the whole port: per-lane figures times the lane count."""
+
+    margin_db: float
+    pre_fec_ber: float
+    mean_corrected_per_codeword: float
+    corrected_symbols_per_s: float
+    uncorrectable_codewords_per_s: float
+    # Codewords per second by symbols corrected: bins 0..15, then uncorrectable.
+    codeword_histogram_per_s: list[float]
+    frame_loss_ratio: float
+    goodput_go_back_n: float
+    goodput_selective: float
+    goodput_factor: float          # the one the configured transport gets
+    retransmit: Literal["go-back-n", "selective"]
+    window_frames: float
+    lanes: int
+    state: Literal["healthy", "watch", "drain"]
+
 
 class SimState(CamelModel):
     t: int
@@ -142,6 +261,63 @@ class SimState(CamelModel):
     # V4: per-link utilization (%) — "l{leaf}-s{spine}" in the fabrics,
     # "a{access}-u{uplink}" in the campus tree. The drawn mesh's data.
     link_load: dict[str, float]
+    # DCI-048: the hash-collision model behind worst_link_pct. Flows per
+    # ECMP group, the fair count per link, the expected count on the most
+    # loaded link in the fabric, and the chance no group is uneven at all.
+    # None on the campus tree, which has no ECMP group.
+    ecmp: EcmpState | None = None
+    # DCI-033: present while a gray-failure event is active.
+    link_health: LinkHealthState | None = None
+    # DCI-038: lossless Ethernet only. ``episode`` while the hot link is
+    # past 100%; ``pfc`` on every tick.
+    episode: CongestionEpisode | None = None
+    pfc: PfcReadout | None = None
+
+
+class CliffPoint(CamelModel):
+    margin_db: float
+    pre_fec_ber: float
+    corrected_symbols_per_s: float     # one 100 Gb/s lane
+    frame_loss_ratio: float
+    goodput_go_back_n: float
+    goodput_selective: float
+
+
+class FlrCrossing(CamelModel):
+    frame_loss_ratio: float
+    margin_db: float
+
+
+class DrainForecast(CamelModel):
+    start_margin_db: float
+    observed_days: int
+    samples: int
+    slope_db_per_day: float
+    margin_now_db: float
+    days_to_drain: float | None
+    days_to_gray: float | None
+    state: Literal["healthy", "watch", "drain"]
+    step_detected: bool
+
+
+class LinkHealthReport(CamelModel):
+    """GET /api/linkhealth: the cliff, drawn from the same functions the
+    engine calls, and one worked drain forecast."""
+
+    default_margin_db: float
+    margin_min_db: float
+    margin_max_db: float
+    watch_db: float
+    drain_db: float
+    snr_threshold_db: float
+    ber_threshold: float
+    reference_uplink_gbps: int
+    window_frames: float
+    cliff: list[CliffPoint]
+    crossings: list[FlrCrossing]
+    cliff_width_db: float
+    forecast: DrainForecast
+    assumptions: list[str]
 
 
 class LogEntry(CamelModel):

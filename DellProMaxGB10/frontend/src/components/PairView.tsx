@@ -174,14 +174,14 @@ export function PairView({
       {cableLabel(anatomy)}
       {traffic !== "none" && trafficPath(anatomy, traffic)}
       {/* Orientation: two mirrored units, one thing between them. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         LEFT — first unit
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >
@@ -219,7 +219,7 @@ function unitOutlines(anatomy: PairAnatomy) {
           x={suffix === "a" ? x1 + MARGIN : x0 + MARGIN}
           y={y1 + MARGIN - 0.6}
           textAnchor={suffix === "a" ? "end" : "start"}
-          fill="#5a6b82"
+          fill="#8494aa"
           fontSize={1.6}
           letterSpacing={0.3}
         >
@@ -241,7 +241,7 @@ function cableLabel(anatomy: PairAnatomy) {
       <text x={c.x} y={c.y - 2.4} textAnchor="middle" fill="#4fa0c9" fontSize={1.5}>
         one cable
       </text>
-      <text x={c.x} y={c.y + 3.6} textAnchor="middle" fill="#5a6b82" fontSize={1.4}>
+      <text x={c.x} y={c.y + 3.6} textAnchor="middle" fill="#8494aa" fontSize={1.4}>
         no switch
       </text>
     </g>

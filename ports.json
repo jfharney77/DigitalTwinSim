@@ -545,6 +545,56 @@
    "frontend": 5191,
    "proxyDefault": 8018,
    "backend": 8018
+  },
+  "DellPowerEdgeR6715": {
+   "frontend": 5287,
+   "proxyDefault": 8114,
+   "backend": 8114
+  },
+  "DellPowerEdgeT160": {
+   "frontend": 5288,
+   "proxyDefault": 8115,
+   "backend": 8115
+  },
+  "DellPowerScaleF910": {
+   "frontend": 5289,
+   "proxyDefault": 8116,
+   "backend": 8116
+  },
+  "DellProPlusEarbuds": {
+   "frontend": 5290,
+   "proxyDefault": 8117,
+   "backend": 8117
+  },
+  "DellProP27Conferencing": {
+   "frontend": 5291,
+   "proxyDefault": 8118,
+   "backend": 8118
+  },
+  "DellPowerEdgeR570": {
+   "frontend": 5292,
+   "proxyDefault": 8119,
+   "backend": 8119
+  },
+  "DellPowerEdgeR960": {
+   "frontend": 5293,
+   "proxyDefault": 8120,
+   "backend": 8120
+  },
+  "DellPowerEdgeXE7740": {
+   "frontend": 5294,
+   "proxyDefault": 8121,
+   "backend": 8121
+  },
+  "DellPowerEdgeR6725": {
+   "frontend": 5295,
+   "proxyDefault": 8122,
+   "backend": 8122
+  },
+  "DellPowerScaleH710": {
+   "frontend": 5296,
+   "proxyDefault": 8123,
+   "backend": 8123
   }
  },
  "knownCollisions": {

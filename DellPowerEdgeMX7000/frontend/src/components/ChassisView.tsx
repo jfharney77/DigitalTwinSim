@@ -303,6 +303,12 @@ export function ChassisView({
                 fontSize={1.7}
                 letterSpacing={0.2}
                 fill={bad ? ERROR : p === "running" ? "var(--accent)" : "#7d8ea6"}
+                // A dark halo under the glyphs: the tag sits on whatever the
+                // lane is painted, lit or not (DCI-035).
+                stroke="#0d1420"
+                strokeWidth={0.5}
+                strokeLinejoin="round"
+                paintOrder="stroke"
               >
                 {SLED_TAG[p]}
               </text>
@@ -311,14 +317,14 @@ export function ChassisView({
         </g>
       )}
       {/* Orientation: a logical map, front at the left. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — slots and sleds
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

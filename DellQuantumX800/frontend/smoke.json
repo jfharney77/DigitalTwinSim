@@ -43,6 +43,28 @@
       }
     },
     {
+      "hash": "#phase=burst",
+      "name": "fabric-burst-credit-ledger",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "line.credit-link-waiting[stroke-dasharray]",
+        ".credit-meter-empty",
+        ".credit-pause",
+        "[data-credit-legend]"
+      ],
+      "text": [
+        "9 / 10",
+        "Nothing is ever dropped",
+        "Per-link loads and credit levels are illustrative"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=9",
       "name": "fabric-step-last",
       "svg": true,

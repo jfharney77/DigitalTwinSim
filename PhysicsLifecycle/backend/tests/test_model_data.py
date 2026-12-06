@@ -152,4 +152,5 @@ def test_guided_scenario_ids_are_deep_linkable():
     assert ids == [
         "hundred-sites", "heatwave", "friday-patch",
         "sealed-vs-serviceable", "grid-matters", "battery-year",
+        "keep-or-replace",
     ]

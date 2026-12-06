@@ -89,6 +89,11 @@ export interface ProfileVerdict {
   estimatedGbPerGpu: number;
   fit: Fit;
   selected: boolean;
+  // The context arithmetic (illustrative model shape): the longest context
+  // one sequence can have in the memory the profile leaves, in 16-token
+  // blocks, and how many full-context sequences fit. 0 when nothing fits.
+  maxContextTokens: number;
+  concurrentAtFullContext: number;
 }
 
 export interface StartupState {
@@ -129,6 +134,8 @@ export interface StartupState {
   secondsToReady: number;
   clockSeconds: number;
   cycleCost: number;
+  // One more sentence for the step; "" except on the ready step.
+  contextNote: string;
 }
 
 export interface StartSummary {
@@ -139,6 +146,48 @@ export interface StartSummary {
   downloadedGb: number;
   servedFromCacheGb: number;
   secondsToReady: number;
+  // Conversations of 8,192 tokens the selected profile holds at once.
+  concurrentAt8k: number;
+}
+
+// One profile on one host, as the context arithmetic sees it.
+export interface ContextFitRow {
+  host: string;
+  gpus: string;
+  profile: string;
+  fit: Fit;
+  selected: boolean;
+  kvFreeGb: number;
+  maxContextTokens: number;
+  concurrentAtFullContext: number;
+  concurrentAt8k: number;
+}
+
+// The Explain entry for the context arithmetic. Every number the page
+// shows about context length comes from here or from the profile verdicts.
+export interface ContextFit {
+  title: string;
+  shapeLabel: string;
+  formula: string;
+  worked: string;
+  layers: number;
+  kvHeads: number;
+  headDim: number;
+  vectorsPerHead: number;
+  kvDtype: string;
+  bytesPerKvElement: number;
+  kvBytesPerToken: number;
+  maxModelLen: number;
+  fullContextKvBytes: number;
+  fullContextKvGb: number;
+  kvBlockTokens: number;
+  bytesPerBlock: number;
+  referenceContextTokens: number;
+  explanation: string;
+  blockBasis: string;
+  notModelled: string;
+  rows: ContextFitRow[];
+  sources: SourceLink[];
 }
 
 // The two claims as arithmetic over the trace (sizes and timings
@@ -158,6 +207,8 @@ export interface StartupResponse {
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
   trace: StartupState[];
+  // The context arithmetic's Explain entry (optional, additive).
+  contextFit?: ContextFit | null;
   viz?: Viz | null;
   // Absent on the failure scenario: no start completes.
   ledger?: Ledger;

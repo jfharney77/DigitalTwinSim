@@ -130,7 +130,8 @@
    "Measured with the poster's own engine of hand-written CUDA kernels (FlashRT), not NVIDIA's stack"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/developer.py"
   ]
  },
  {
@@ -151,15 +152,18 @@
  },
  {
   "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/scripts/deployment/README.md",
-  "label": "NVIDIA Isaac-GR00T repository, main branch deployment guide — N1.7 benchmark table (AGX Thor in MAXN: 76.8 ms TensorRT, 35.6 ms TensorRT with mixed NVFP4). Read as raw Markdown, November 27, 2026.",
+  "label": "NVIDIA Isaac-GR00T repository, main branch deployment guide: N1.7 benchmark table (AGX Thor in MAXN: 76.8 ms TensorRT, 35.6 ms TensorRT with mixed NVFP4; RTX PRO 6000 Blackwell Server Edition: 24.7 ms TensorRT). Read as raw Markdown, November 27 and December 5, 2026.",
   "publisher": "github.com/NVIDIA",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "Raw Markdown",
    "N1.7 median policy-call latency on AGX Thor (MAXN): 106.8 ms eager, 100.5 ms torch.compile, 76.8 ms TensorRT full pipeline, 35.6 ms TensorRT optimized + mixed NVFP4",
    "RTX Pro 6000 Blackwell Server Edition 24.7 ms, H100 22.9 ms with TensorRT",
-   "Action horizon 40, four denoising steps, two 256x256 cameras"
+   "Action horizon 40, four denoising steps, two 256x256 cameras",
+   "Re-read as raw Markdown on 2026-12-05",
+   "RTX Pro 6000 Blackwell Server Edition (96 GB): 24.7 ms with the TensorRT full pipeline, same N1.7 LIBERO checkpoint; the default trace's remote inference time",
+   "Timings include preprocessing and action decoding, excluding RPC; action horizon 40, four denoising steps, two 256x256 cameras, batch 1"
   ],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -195,7 +199,8 @@
    "No stage breakdown published for the RTX 5090"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/developer.py"
   ]
  },
  {
@@ -210,6 +215,23 @@
    "2,070 FP4 teraflops within a 130-watt power envelope",
    "Early adopters: Agility Robotics, Amazon Robotics, Boston Dynamics, Caterpillar, Figure, Hexagon, Medtronic, Meta",
    "T5000 production modules from distribution partners"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.jetson-ai-lab.com/tutorials/groot_n17_on_thor/",
+  "label": "NVIDIA Jetson AI Lab: GR00T N1.7 on Thor (TensorRT optimized with mixed NVFP4 in MAXN on JetPack 7.2: backbone 13.6 ms, action head 17.2 ms, 39.9 ms end to end, 25.1 Hz; FP8 about 44 ms; unquantized TensorRT about 81 ms). Read as raw page text, December 5, 2026.",
+  "publisher": "jetson-ai-lab.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Raw page text (curl, tags stripped locally)",
+   "Benchmarked on Jetson AGX Thor Developer Kit, JetPack 7.2, MAXN, GR00T-N1.7-LIBERO/libero_10, 4 denoising steps, 1 camera, batch size 1; medians over 20 iterations",
+   "TensorRT optimized + mixed NVFP4: backbone 13.6 ms, action head 17.2 ms, about 40 ms end to end (39.9 ms median in the expected output), 25.1 Hz: the default trace's inference stages",
+   "TensorRT optimized + FP8 about 44 ms; TensorRT bf16 full pipeline about 81 ms; torch.compile about 105 ms; PyTorch eager about 126 ms",
+   "Linked from NVIDIA's Isaac-GR00T deployment guide as the Thor quantization recipe"
   ],
   "citedIn": [
    "backend/app/anatomy.py"

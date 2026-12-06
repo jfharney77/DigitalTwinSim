@@ -1,9 +1,10 @@
 """Failure scenario: one module is not seated, and the mate check finds it.
 
 A second pure trace over the same tray map and the same connection ledger
-as ``engine.simulate()``. The first four steps are the happy path's own
-(kit, midplane, power board, superchips). Then the front bays are filled
-with one SuperNIC pushed in short of its connector. The whole-tray check
+as ``engine.simulate()``. The first three steps are the happy path's own
+(kit, manifold and midplane assembly, superchips). Then the front bays are
+filled with one bay module pushed in short of its connectors, so neither
+its IO mate nor its liquid mate is made. The whole-tray check
 finds one module missing and stops, the tray is held on the bench, the
 module is pulled and pushed home, and the check is run again and passes.
 
@@ -37,7 +38,14 @@ from .anatomy import (
     cables_in,
     hoses_in,
 )
-from .engine import IN_TRAY, assembly_seconds, disturbed, service_seconds, simulate
+from .engine import (
+    IN_TRAY,
+    assembly_seconds,
+    disturbed,
+    hoses_disturbed,
+    service_seconds,
+    simulate,
+)
 from .leveling import L
 from .models import ScenarioInfo, SeatCheckState, SourceLink
 
@@ -45,18 +53,19 @@ DEFAULT_ID = "assemble"
 SCENARIO_ID = "module-not-seated"
 
 PHASE_ORDER = [
-    "kit", "midplane", "power", "compute", "frontbays",
+    "kit", "midplane", "compute", "frontbays",
     "check-fails", "held", "reseat", "retest",
 ]
 
-#: The module pushed in short of its midplane connector.
-UNSEATED = "nic-6"
+#: The module pushed in short of the assembly: the right front bay, which
+#: this drawing fills with four ConnectX-9 SuperNICs.
+UNSEATED = "bay-right"
 
 #: The happy path's steps this trace reuses unchanged, prose included.
-_KEPT = ("kit", "midplane", "power", "compute")
+_KEPT = ("kit", "midplane", "compute")
 
 # Illustrative clock, seconds since the kit was laid out. None is published.
-_T_BUILT = PARTS * SEAT_SECONDS                 # 300: all fifteen parts placed
+_T_BUILT = PARTS * SEAT_SECONDS                 # 120: all six parts placed
 _T_CHECK_FAILED = _T_BUILT + 300                # the check stops at detection
 _T_HELD = _T_CHECK_FAILED + 300                 # the bay is found from the list
 _T_RESEATED = _T_HELD + 2 * SEAT_SECONDS        # one pull, one push
@@ -76,14 +85,17 @@ ASSEMBLE = ScenarioInfo(
     id=DEFAULT_ID,
     name="Assembled, then serviced",
     summary=(
-        "One compute tray is built from fifteen parts with no cable inside, "
+        "One compute tray is built from six parts with no cable inside, "
         "tested, run, and serviced when a module fails."
     ),
     hero_metric="cables inside the tray",
     basis=(
-        "The cable-free midplane tray and the five-minute assembly are "
-        "NVIDIA's. The module list, the test and every time but the five "
-        "minutes are illustrative."
+        "The cable-free midplane tray is NVIDIA's claim, and the part list "
+        "(two processor modules, a manifold and midplane assembly, three "
+        "front bays) is the example fanless tray in NVIDIA's MGX 1.2 "
+        "specification at the Open Compute Project, which does not name "
+        "Vera Rubin. Which cards sit in which bay, the test and every "
+        "time on the clock are illustrative."
     ),
 )
 
@@ -91,14 +103,16 @@ SCENARIO = ScenarioInfo(
     id=SCENARIO_ID,
     name="A module is not seated",
     summary=(
-        "One SuperNIC is pushed in short of the midplane. The mate check "
-        "finds it, the tray is held without power, and the fix is to seat "
-        "the module, not to cable round it."
+        "One front bay module is pushed in short of the midplane. The mate "
+        "check finds it, the tray is held without power, and the fix is to "
+        "seat the module, not to cable round it."
     ),
     hero_metric="cables inside the tray",
     basis=(
         "Documented: NVIDIA describes a tray whose modules mate to a "
-        "midplane with no cables inside. This twin's reading, all of it "
+        "midplane with no cables inside, and its MGX 1.2 specification "
+        "shows front bay modules that blind-mate for signals and for "
+        "liquid. This twin's reading, all of it "
         "illustrative: that a check detects a short-seated module, that "
         "main power is held until the check passes, and every time shown. "
         "NVIDIA has not published how these trays are tested."
@@ -107,6 +121,10 @@ SCENARIO = ScenarioInfo(
 )
 
 SCENARIOS = [ASSEMBLE, SCENARIO]
+
+
+#: The unseated module's internal joins, from the connection ledger.
+_ITS = [c for c in INTERNAL if c.source == UNSEATED]
 
 
 # --- pure counting ------------------------------------------------------------
@@ -122,7 +140,7 @@ def _count(home: list[str], design: str) -> tuple[list[str], int, int]:
 
 
 def detected(home: list[str]) -> int:
-    """Modules that answer a check: the ones mated to the midplane."""
+    """Modules that answer a check: the ones mated to the assembly."""
     return sum(1 for m in MODULE_IDS if m in home)
 
 
@@ -168,6 +186,7 @@ def _state(
         cf_service_seconds=service_seconds(UNSEATED, "cabled", 2) if reseated else 0,
         mates_disturbed=disturbed(UNSEATED, "midplane") if reseated else 0,
         cf_cables_disturbed=disturbed(UNSEATED, "cabled") if reseated else 0,
+        cf_hoses_disturbed=hoses_disturbed(UNSEATED, "cabled") if reseated else 0,
         tray_tested=passed,
         tray_in_rack=False,
         tray_serving=False,
@@ -211,78 +230,87 @@ def simulate_module_not_seated() -> list[SeatCheckState]:
             label="Front bays filled, one module short of its connector",
             description=L(
                 novice=(
-                    "The eleven front modules slide into their bays. Ten "
-                    "go all the way home. One network card, in bay six, "
-                    "stops a few millimetres short. Its plug has not "
-                    "pushed fully into the socket on the midplane, the "
-                    "board at the back that everything connects to. "
-                    "Nobody can see this. The joint is hidden behind the "
-                    "card that made it, which is the whole idea of a tray "
-                    "with no cables. From the front all eleven look the "
-                    "same. The count of joints tells the truth: 15, where "
-                    "a finished tray has 16. The assembly took the same "
-                    "five minutes, and there is still no cable inside."
+                    "The three front parts slide into their bays. Two go "
+                    "all the way home. The one in the right bay, which in "
+                    "this model holds four network cards, stops a few "
+                    "millimetres short. Its plug has not pushed fully "
+                    "into the socket on the middle assembly, and its "
+                    "liquid coupling has not closed either. Nobody can "
+                    "see this. The joints are hidden behind the part "
+                    "that made them, which is the whole idea of a tray "
+                    "with no cables. From the front all three look the "
+                    "same. The count of joints tells the truth: 8, where "
+                    "a finished tray has 10. The assembly took the same "
+                    "two minutes on this model's clock, and there is "
+                    "still no cable inside."
                 ),
                 standard=(
-                    "The front bays are filled in the same 300 seconds: "
-                    "fifteen parts placed at 20 seconds each. Ten of the "
-                    "eleven front-bay modules mate to the midplane. The "
-                    "SuperNIC in bay six is in its guide rails but short "
-                    "of its connector, so its blind mate is not made. The "
-                    "ledger counts 15 internal mates of the 16 a finished "
+                    "The front bays are filled in the same 120 seconds: "
+                    "six parts placed at 20 seconds each. Two of the "
+                    "three front bay modules mate to the manifold and "
+                    "midplane assembly. The module in the right bay is "
+                    "on its guides but short of its connectors, so "
+                    "neither of its blind mates is made: not the IO "
+                    "connector and not the liquid quick disconnect. The "
+                    "ledger counts 8 internal mates of the 10 a finished "
                     "tray has. Nothing looks wrong, because a blind mate "
                     "is made out of sight. Internal cables in the tray: "
                     "0. That a module can stop short this way is the "
-                    "twin's illustration; NVIDIA has published no failure "
-                    "data for these trays."
+                    "twin's illustration; NVIDIA has published no "
+                    "failure data for these trays."
                 ),
                 expert=(
-                    "15 parts placed, 300 s. nic-6 short of the midplane: "
-                    "15 of 16 internal mates. Not visible. 0 cables."
+                    "6 parts placed, 120 s. bay-right short of the "
+                    "assembly: 8 of 10 internal mates (IO and liquid "
+                    "both open). Not visible. 0 cables."
                 ),
             ),
             active=FRONT_BAY_IDS + ["midplane"],
             elapsed=_T_BUILT,
             cost=3,
             home=short,
-            made=len(INTERNAL) - 1,
+            made=len(INTERNAL) - len(_ITS),
             verified_home=None,
             checks_run=0,
         ),
         _state(
             step=n + 1,
             phase="check-fails",
-            label="The mate check finds thirteen modules of fourteen",
+            label="The mate check finds four modules of five",
             description=L(
                 novice=(
                     "The finished tray goes on the test stand, as every "
                     "tray does. The first thing the stand does is ask "
-                    "each module to answer through the midplane, using "
-                    "only a trickle of standby power. Thirteen answer. "
-                    "One does not: the card in bay six. The stand stops "
-                    "there. It does not go on to switch on full power, "
-                    "because sending power into a half-made joint is how "
-                    "connectors get damaged. So the check fails, quickly, "
-                    "and it says which bay. This is the test doing its "
-                    "job. NVIDIA has not said how its factories test "
-                    "these trays, so the order of this check and the five "
-                    "minutes it takes here are this twin's guess."
+                    "each of the five parts to answer through the "
+                    "midplane, using only a trickle of standby power. "
+                    "Four answer. One does not: the part in the right "
+                    "bay. The stand stops there. It does not go on to "
+                    "switch on full power or to pump cooling liquid, "
+                    "because sending either into a half-made joint is "
+                    "how connectors get damaged and how leaks start. So "
+                    "the check fails, quickly, and it says which bay. "
+                    "This is the test doing its job. NVIDIA has not said "
+                    "how its factories test these trays, so the order of "
+                    "this check and the five minutes it takes here are "
+                    "this twin's guess."
                 ),
                 standard=(
                     "The whole-tray check starts with detection: each of "
-                    "the fourteen modules is asked to answer over its "
-                    "management path through the midplane. Thirteen "
-                    "answer, and 15 of 16 internal mates are found. The "
-                    "check fails and stops before main power is sequenced "
-                    "to the modules, so the tray is not powered, not "
-                    "marked tested and not released to the rack. The "
-                    "missing module is named by its bay. That detection "
-                    "comes first and that a failure holds main power is "
-                    "the twin's reading; the 300 seconds is illustrative. "
-                    "NVIDIA has not published the procedure."
+                    "the five modules is asked to answer over the "
+                    "management signals the assembly carries. Four "
+                    "answer, and 8 of 10 internal mates are found. The "
+                    "check fails and stops before main power is "
+                    "sequenced to the modules and before the coolant "
+                    "path is pressurised, so the tray is not powered, "
+                    "not marked tested and not released to the rack. "
+                    "The missing module is named by its bay. That "
+                    "detection comes first and that a failure holds main "
+                    "power is the twin's reading; the 300 seconds is "
+                    "illustrative. NVIDIA has not published the "
+                    "procedure."
                 ),
                 expert=(
-                    "Check 1: 13 of 14 modules detected, 15 of 16 mates. "
+                    "Check 1: 4 of 5 modules detected, 8 of 10 mates. "
                     "Failed at detection; main power not sequenced. "
                     "Procedure unpublished."
                 ),
@@ -291,7 +319,7 @@ def simulate_module_not_seated() -> list[SeatCheckState]:
             elapsed=_T_CHECK_FAILED,
             cost=4,
             home=short,
-            made=len(INTERNAL) - 1,
+            made=len(INTERNAL) - len(_ITS),
             verified_home=short,
             checks_run=1,
         ),
@@ -303,38 +331,41 @@ def simulate_module_not_seated() -> list[SeatCheckState]:
                 novice=(
                     "The tray stays on the bench. It is not powered up, "
                     "it does not go into the rack, and it does no work. "
-                    "In an older tray full of cables there is a tempting "
-                    "shortcut for a joint that will not connect: run a "
-                    "spare cable round it. This tray has no place for "
-                    "that, and the shortcut is not taken. The count of "
-                    "cables inside the tray is worked out from the list "
-                    "of joints, as always, and it is still zero. The "
-                    "cost of doing it properly is time: a tray that "
-                    "should be on its way to the rack is waiting for "
-                    "someone to open bay six."
+                    "In an older tray full of cables and hoses there is "
+                    "a tempting shortcut for a joint that will not "
+                    "connect: run a spare cable or a length of hose "
+                    "round it. This tray has no place for that, and the "
+                    "shortcut is not taken. The count of cables inside "
+                    "the tray is worked out from the list of joints, as "
+                    "always, and it is still zero. The cost of doing it "
+                    "properly is time: a tray that should be on its way "
+                    "to the rack is waiting for someone to open the "
+                    "right bay."
                 ),
                 standard=(
-                    "The tray is held. Main power is off, the tray is not "
-                    "in the rack and it serves nothing. No jumper is run "
-                    "from the SuperNIC to the midplane to work round the "
-                    "joint: the internal cable count, summed from the "
-                    "joins of the 15 mates in place, is 0, and the "
-                    "missing mate is still missing. The counterfactual "
-                    "tray, with the same modules cabled, would have 35 "
-                    "cables in place at this point and three hanging "
-                    "loose. The 300 seconds spent finding the bay is "
+                    "The tray is held. Main power is off, the tray is "
+                    "not in the rack and it serves nothing. No jumper is "
+                    "run from the bay module to the assembly to work "
+                    "round the joint, and no hose either: the internal "
+                    "cable count, summed from the joins of the 8 mates "
+                    "in place, is 0, and the two missing mates are still "
+                    "missing. The counterfactual tray, with the same "
+                    "modules cabled, would have 8 cables and 8 hoses in "
+                    "place at this point and two of each hanging loose. "
+                    "The 300 seconds spent finding the bay is "
                     "illustrative."
                 ),
                 expert=(
-                    "Held: no main power, not in rack. 15 of 16 mates, 0 "
-                    "internal cables, no workaround. CF: 35 cables."
+                    "Held: no main power, not in rack. 8 of 10 mates, 0 "
+                    "internal cables, no workaround. CF: 8 cables, 8 "
+                    "hoses."
                 ),
             ),
-            active=[UNSEATED, "bmc", "midplane"],
+            active=[UNSEATED, "midplane"],
             elapsed=_T_HELD,
             cost=2,
             home=short,
-            made=len(INTERNAL) - 1,
+            made=len(INTERNAL) - len(_ITS),
             verified_home=short,
             checks_run=1,
         ),
@@ -344,32 +375,33 @@ def simulate_module_not_seated() -> list[SeatCheckState]:
             label="The module is pulled and pushed home",
             description=L(
                 novice=(
-                    "A technician pulls the card in bay six out and "
-                    "pushes it back in until it stops. That is one pull "
-                    "and one push, 40 seconds by this twin's clock, and "
-                    "no other part of the tray is touched. The joint "
-                    "count goes to 16. In a cabled tray the same card "
-                    "would have three cables to unplug and plug back, "
-                    "which takes a good deal longer. The tray is still "
-                    "not trusted. The last check said 15 joints, and "
-                    "nothing has checked this one yet, so the power "
+                    "A technician pulls the part in the right bay out "
+                    "and pushes it back in until it stops. That is one "
+                    "pull and one push, 40 seconds by this twin's clock, "
+                    "and no other part of the tray is touched. The joint "
+                    "count goes to 10. In a cabled tray the same part "
+                    "would have two cables and two hoses to undo and "
+                    "refit, which takes a good deal longer. The tray is "
+                    "still not trusted. The last check said 8 joints, "
+                    "and nothing has checked these two yet, so the power "
                     "stays off until the test is run again."
                 ),
                 standard=(
-                    "The SuperNIC is pulled and reseated: two moves at 20 "
-                    "seconds, 40 seconds, disturbing one blind mate and "
-                    "no other module. The ledger closes at 16 internal "
-                    "mates, all 16 made exactly once, and internal cables "
-                    "stay at 0. Under the cabled design the same reseat "
-                    "disturbs three cables and takes 880 seconds by the "
-                    "same constants. The tray is not yet tested: the "
-                    "last check verified 15 mates, and a reseated blind "
-                    "mate is as invisible as the first attempt."
+                    "The bay module is pulled and reseated: two moves at "
+                    "20 seconds, 40 seconds, disturbing its two blind "
+                    "mates and no other module. The ledger closes at 10 "
+                    "internal mates, all 10 made exactly once, and "
+                    "internal cables stay at 0. Under the cabled design "
+                    "the same reseat disturbs two cables and two hoses "
+                    "and takes 980 seconds by the same constants. The "
+                    "tray is not yet tested: the last check verified 8 "
+                    "mates, and a reseated blind mate is as invisible as "
+                    "the first attempt."
                 ),
                 expert=(
-                    "nic-6 reseated: 40 s, 1 mate disturbed (CF: 3 "
-                    "cables, 880 s). 16 of 16 mates made. Not yet "
-                    "verified."
+                    "bay-right reseated: 40 s, 2 mates disturbed (CF: 2 "
+                    "cables, 2 hoses, 980 s). 10 of 10 mates made. Not "
+                    "yet verified."
                 ),
             ),
             active=[UNSEATED, "midplane"],
@@ -388,33 +420,34 @@ def simulate_module_not_seated() -> list[SeatCheckState]:
             description=L(
                 novice=(
                     "The whole test is run again from the start. This "
-                    "time all fourteen modules answer, so the stand "
-                    "carries on: full power is switched on in order, "
-                    "data is sent across every link, and the cooling "
-                    "path is checked for leaks. All 16 joints pass. Only "
-                    "now is the tray marked as tested and allowed to go "
-                    "to the rack. Count the cost. A card that sat a few "
+                    "time all five parts answer, so the stand carries "
+                    "on: full power is switched on in order, data is "
+                    "sent across every link, and the cooling path is "
+                    "checked for leaks. All 10 joints pass. Only now is "
+                    "the tray marked as tested and allowed to go to the "
+                    "rack. Count the cost. A part that sat a few "
                     "millimetres out added about 40 minutes, nearly all "
                     "of it testing. And count what did not happen: no "
-                    "power went into a bad joint, and no cable was added "
-                    "to the tray. The half hour for the test is a guess, "
-                    "as it is in the main story."
+                    "power went into a bad joint, no liquid went into "
+                    "an open coupling, and no cable was added to the "
+                    "tray. The half hour for the test is a guess, as it "
+                    "is in the main story."
                 ),
                 standard=(
-                    "The whole-tray check runs again in full. Fourteen "
-                    "modules are detected, main power is sequenced "
-                    "through the midplane, every data link is exercised "
-                    "and the coolant path is pressure-tested: 16 of 16 "
-                    "mates verified. The tray is marked tested and may "
-                    "go to the rack. The fault cost 2,440 seconds beyond "
-                    "the 300 of assembly, of which 40 were hands on the "
-                    "module. Internal cables in the tray were 0 at every "
-                    "step. This is the longest stage, and as on the "
-                    "happy path its 30 minutes is illustrative: NVIDIA "
-                    "has not published the test or its duration."
+                    "The whole-tray check runs again in full. Five "
+                    "modules are detected, main power is sequenced, "
+                    "every data link is exercised and the coolant path "
+                    "is pressure-tested: 10 of 10 mates verified. The "
+                    "tray is marked tested and may go to the rack. The "
+                    "fault cost 2,440 seconds beyond the 120 of "
+                    "assembly, of which 40 were hands on the module. "
+                    "Internal cables in the tray were 0 at every step. "
+                    "This is the longest stage, and as on the happy path "
+                    "its 30 minutes is illustrative: NVIDIA has not "
+                    "published the test or its duration."
                 ),
                 expert=(
-                    "Check 2: 14 of 14 modules, 16 of 16 mates, main "
+                    "Check 2: 5 of 5 modules, 10 of 10 mates, main "
                     "power sequenced. trayTested true. +2,440 s over "
                     "assembly; 0 cables throughout. Max dwell."
                 ),

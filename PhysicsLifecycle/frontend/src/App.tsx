@@ -9,6 +9,7 @@ import {
   simulate,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { ReplacePanel } from "./components/ReplacePanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
@@ -474,6 +475,14 @@ return () => {
             explainOn={explainOn}
             telecom={telecom}
           />
+          {!telecom && result?.summary.replacement && (
+            <ReplacePanel
+              replacement={result.summary.replacement}
+              curve={result.summary.refreshCurve ?? []}
+              explain={explains.find((e) => e.id === "keep-or-replace") ?? null}
+              explainOn={explainOn}
+            />
+          )}
           <StripCharts trace={trace} cursor={cursor} telecom={telecom} />
         </div>
       </div>

@@ -245,16 +245,22 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             title="Pinning is the price",
             script=L(
                 novice=(
-                    "This is the slow step, and the honest cost of the "
-                    "whole idea. A network card can only reach memory "
+                    "This is the honest cost of the whole idea. A "
+                    "network card can only reach memory "
                     "directly if that memory is guaranteed to stay where it "
                     "is. So the kernel, working with the graphics chip's "
                     "driver, locks 64 gigabytes of graphics memory in "
                     "place on each server, which is called pinning, and "
                     "gives the card a table of where every piece is. It "
-                    "also issues keys that requests must carry. In this "
-                    "example the locking takes a second and a half, longer "
-                    "than the transfer will take. And locked memory is "
+                    "also issues keys that requests must carry. NVIDIA "
+                    "calls this locking expensive and says it can take "
+                    "milliseconds. The example shows 8 milliseconds, a "
+                    "number this twin chose inside that limit, not one "
+                    "anybody measured. That is much less than the transfer "
+                    "will take. The price is paid another way. Each "
+                    "locking is a request to the kernel, so a program "
+                    "that locked memory again for every message would put "
+                    "the kernel back in the way. And locked memory is "
                     "spoken for: nothing else can use it until it is "
                     "released."
                 ),
@@ -264,18 +270,23 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
                     "cannot move, the adapter is given a translation table "
                     "for it, and the application gets back a local key and "
                     "a remote key. NVIDIA's name for registering GPU memory "
-                    "this way is GPUDirect RDMA. It is the longest stage of "
-                    "the trace, an illustrative 1.5 seconds against 0.64 "
-                    "for the transfer. That figure is this twin's. "
-                    "NVIDIA's own guide says only that pinning GPU memory "
-                    "is expensive, taking up to milliseconds, and gives no "
-                    "region size. Pinned memory stays unavailable to "
-                    "anything else until it is deregistered."
+                    "this way is GPUDirect RDMA. NVIDIA's guide says "
+                    "pinning GPU memory is expensive, taking up to "
+                    "milliseconds, and tells applications to do it once "
+                    "and keep it. That is a bound and not a figure, and "
+                    "it comes with no region size. The trace shows 8 "
+                    "milliseconds, this twin's choice inside the bound, "
+                    "against 640 for the transfer. So the price is not "
+                    "time on this trace. It is a kernel call for every "
+                    "pin, which would put the kernel back on the path if "
+                    "it were paid per message. Pinned memory stays "
+                    "unavailable to anything else until it is "
+                    "deregistered."
                 ),
                 expert=(
                     "Reg MR on GPU memory, both hosts: pin, DMA map, "
-                    "lkey/rkey. 64 GB pinned each. Max dwell, longer than "
-                    "the transfer."
+                    "lkey/rkey. 64 GB pinned each. 8 ms, inside NVIDIA's "
+                    "\"up to milliseconds\"; a kernel call per pin."
                 ),
             ),
             camera=frame("rdma-control-a", "gpu-mem-a", "nic-a"),
@@ -474,9 +485,9 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
                     "The program writes its notes, the cards move the "
                     "data, and it arrives in the same 0.64 seconds. The "
                     "kernel-calls counter has not moved from 16. This is "
-                    "why the slow setup is worth it: an AI job sends data "
-                    "like this again and again for hours, and it pays the "
-                    "setup once."
+                    "why programs lock memory once and keep it: an AI job "
+                    "sends data like this again and again for hours, and "
+                    "it asks the kernel once."
                 ),
                 standard=(
                     "A second 64 GB tensor goes over the same registration "
@@ -510,8 +521,8 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
                     "kernel worked at the start and at the end, and in "
                     "between 128 gigabytes crossed from one graphics chip "
                     "to another without it and without a copy through "
-                    "ordinary memory. The price was a slow start and "
-                    "memory held in reserve."
+                    "ordinary memory. The price was 26 requests to the "
+                    "kernel and memory held in reserve."
                 ),
                 standard=(
                     "Teardown. The kernel returns to destroy the queue "
@@ -520,8 +531,8 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
                     "teardown. Between them 128 GB moved from GPU memory "
                     "to GPU memory with no write into host RAM and no "
                     "system call per message. The kernel was moved to the "
-                    "edges of the transfer, and the cost was a slow first "
-                    "byte and memory held pinned."
+                    "edges of the transfer, and the cost was those calls "
+                    "before the first byte and memory held pinned."
                 ),
                 expert="Teardown: 26 kernel calls total, none in the data path. 128 GB, 0 host writes.",
             ),

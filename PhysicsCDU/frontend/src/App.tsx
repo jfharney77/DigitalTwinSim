@@ -41,13 +41,15 @@ const DEFAULT_CONFIG: CduConfig = {
   policy: "coordinated",
 };
 const DEFAULT_WORKLOAD: Workload = { utilPct: 100 };
-const DEFAULT_ENV: Environment = { facilitySupplyC: 17, dewPointC: 12 };
+const DEFAULT_ENV: Environment = {
+  facilitySupplyC: 17, dewPointC: 12, facilityFlowPct: 100, hxFoulingPct: 0,
+};
 
 const SPEEDS = [1, 10, 60];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: size-the-cdu, warm-water-day, warm-water-panic,
-// one-pump-down, no-spare, humid-morning). Returns null when the hash
+// one-pump-down, no-spare, fouled-exchanger, humid-morning). Returns null when the hash
 // names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -261,7 +263,7 @@ export function App() {
   }, [labs, loadLabStart]);
 
   const coldStart = () => {
-    // Inside a lab the scripted disturbance (a chiller trip, a pump failure)
+    // Inside a lab the scripted disturbance (a facility flow loss, a pump failure)
     // is part of the problem, so Reset returns to the lab's events rather
     // than deleting them. The UI has no other way to rebuild a timed recovery.
     setEvents(labsOpen && activeLab ? activeLab.start.events : []);
@@ -455,22 +457,25 @@ export function App() {
               <>
                 This is a simplified model. It leaves out several real
                 effects, and nearly every number in it is an estimate rather
-                than a measurement — the backend's constants table says which
-                is which. The biggest simplification: the gap between the
-                facility water and the coolant is about 30 K here, where a
-                real exchanger runs 2–5 K, so do not size a plant from it.
+                than a measurement. The backend's constants table says which
+                is which. The heat exchanger is tuned to leave about 3
+                degrees between the building water and the rack's liquid at
+                full load, inside what real units are rated at.
               </>
             ) : (
           <>
-            What we don't model: NTU heat-exchanger integration, pump heat
-            into the coolant, filter fouling, glycol aging, water-side
-            economizer dynamics, tray-level self-throttling (a tray bank here
-            is either at full speed or tripped off, so the uncoordinated mode
-            is a worst case; real trays slow their own clocks before a hard
-            trip), a realistic heat-exchanger approach (this model's is about
-            30 K at rated load where real plate exchangers run 2–5 K, so its
-            coolant runs hotter than a real rack's on the same water), leak events (the IRC's headline feature —
-            a detection story, not a thermodynamics one), and CFD (computational fluid dynamics) anywhere.
+            What we don't model: temperature-dependent coolant properties in
+            the exchanger, valve travel time (the facility valve here is an
+            ideal controller), pump heat into the coolant, a fouling rate,
+            glycol aging, water-side economizer dynamics, tray-level
+            self-throttling (a tray bank here is either at full speed or
+            tripped off, so the uncoordinated mode is a worst case; real
+            trays slow their own clocks before a hard trip), leak events (the
+            IRC's headline feature, a detection story rather than a
+            thermodynamics one), and CFD (computational fluid dynamics)
+            anywhere. The exchanger is a counterflow effectiveness-NTU model
+            calibrated to an estimated 3 K approach at rated load; the
+            derivation is in the app's MODEL.md.
             The C7000 and PowerRack were announced in May 2026 (the IRC in
             November 2025); press-release depth is what's public, so nearly every constant is an estimate and says
             so in the backend's table.
@@ -528,11 +533,59 @@ export function App() {
               />
               <span className="mini">
                 {level <= 2
-                  ? "Pipes colder than the dew point sweat, so the CDU's mixing valve keeps the coolant at least 2 degrees above it."
-                  : "The mixing valve holds coolant supply ≥ dew point + 2 K."}
+                  ? "Pipes colder than the dew point sweat, so the CDU keeps the coolant at least 2 degrees above it."
+                  : "The CDU holds coolant supply ≥ dew point + 2 K."}
+              </span>
+            </label>
+            <label className="field">
+              Facility branch limit {environment.facilityFlowPct}% of design flow at start
+              {state && state.facFlowCapPct !== environment.facilityFlowPct
+                ? ` · now ${state.facFlowCapPct.toFixed(0)}% after a timed event`
+                : ""}
+              <input
+                type="range" min={10} max={100} step={1} value={environment.facilityFlowPct}
+                onChange={(e) =>
+                  setEnvironment({ ...environment, facilityFlowPct: +e.target.value })
+                }
+              />
+              <span className="mini">
+                {level <= 2
+                  ? "How much of the promised building water can actually arrive. Less than 100% is a shared pipe or a stuck valve."
+                  : "The most water the facility branch can deliver; below 100% is a starved header or a stuck valve."}
+              </span>
+            </label>
+            <label className="field">
+              Exchanger fouling +{environment.hxFoulingPct}% at start
+              {state && state.foulingPct !== environment.hxFoulingPct
+                ? ` · now +${state.foulingPct.toFixed(0)}% after a timed event`
+                : ""}
+              <input
+                type="range" min={0} max={400} step={10} value={environment.hxFoulingPct}
+                onChange={(e) =>
+                  setEnvironment({ ...environment, hxFoulingPct: +e.target.value })
+                }
+              />
+              <span className="mini">
+                {level <= 2
+                  ? "Scale and slime on the plates, added to their clean resistance to heat. The amounts are made up for teaching."
+                  : "Added to the clean plate resistance 1/UA₀. Illustrative levels, not a measured fouling rate."}
               </span>
             </label>
             <div className="btnrow">
+              <button
+                onClick={() =>
+                  setEvents((evs) => [
+                    ...evs,
+                    {
+                      atS: state?.t ?? 0,
+                      action: "set-facility-flow-cap",
+                      value: 18,
+                    },
+                  ])
+                }
+              >
+                Starve the facility branch (18%) now
+              </button>
               <button
                 onClick={() =>
                   setEvents((evs) => [
@@ -581,9 +634,9 @@ export function App() {
             />
             <div className="mini">
               The whole run so far, from t+0 to the cursor. Watch the order
-              after any change: facility water first, coolant supply a
-              minute behind it, silicon behind that, and the IRC cap last —
-              the controller follows the sensors.
+              after any change: the facility valve first, coolant supply
+              behind it once the valve is wide open, silicon behind that,
+              and the IRC cap last. The controller follows the sensors.
             </div>
           </div>
         </div>

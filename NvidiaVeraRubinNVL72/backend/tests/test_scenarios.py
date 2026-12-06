@@ -35,12 +35,15 @@ from twinkit.testing import (
 
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 
-# sha256 of the happy path's trace as served at reading levels 1, 3 and 5,
-# taken before this scenario was written.
+# sha256 of the happy path's trace as served at reading levels 1, 3 and 5.
+# Re-pinned on 5 December 2026, when DCI-020 rebuilt the default trace on the
+# part list of NVIDIA's MGX 1.2 specification (see ../../trace_decision.json).
+# The digests before that rebuild were 74397006..., a5638a69... and
+# 27f87163...; the scenario below must never change the ones pinned here.
 HAPPY_SHA256 = {
-    1: "7439700684bd34f64aa0c896ea59c458b49d157179866685e222ef1da28ccce6",
-    3: "a5638a69fe6ce796040833f44999beca80c72ea6818bb252a01478f3902526e3",
-    5: "27f871638c67f6e4c09b7427807a3c03f52ce270055889f0a11c944d41da8914",
+    1: "19a1a34a3794d45701e078f3e47cb14d3aa70dea0d8f368b8d357e674594bdef",
+    3: "1ce52c48215da18ba737820275dea2c033e8098a3d6e2cb3b42fb0425be071ef",
+    5: "ba9c0be1b9515d3842c3230176c9bfd3cea1b65eb36151f2336d575f5bc10ad5",
 }
 HAPPY_KEYS = ["arithmetic", "intro", "introTitle", "trace", "viz"]
 
@@ -81,9 +84,9 @@ def test_the_happy_path_is_byte_identical_to_before():
     assert client.get("/api/assemble").json() == client.get("/api/assemble?scenario=assemble").json()
 
 
-def test_the_first_four_steps_are_the_happy_paths_own():
-    happy = [s.model_dump() for s in simulate()[:4]]
-    mine = simulate_module_not_seated()[:4]
+def test_the_first_three_steps_are_the_happy_paths_own():
+    happy = [s.model_dump() for s in simulate()[:3]]
+    mine = simulate_module_not_seated()[:3]
     for a, b in zip(happy, mine):
         assert a == {k: v for k, v in b.model_dump().items() if k in a}
 
@@ -95,23 +98,23 @@ def test_the_missing_mate_is_counted_from_the_connection_ledger():
     """Recount from the ledger: the unseated module's joins are exactly the
     ones missing, on every step until it is reseated."""
     its = [c.id for c in INTERNAL if c.source == UNSEATED]
-    assert len(its) == 1
+    assert sorted(its) == [f"fluid-{UNSEATED}", f"mate-{UNSEATED}"]
     for name in ("frontbays", "check-fails", "held"):
         s = _phase(name)
         assert s.modules_not_seated == [UNSEATED]
-        assert s.internal_mates == len(INTERNAL) - len(its) == 15
+        assert s.internal_mates == len(INTERNAL) - len(its) == 8
         assert set(s.mated_connections) == {c.id for c in INTERNAL} - set(its)
     for name in ("reseat", "retest"):
         s = _phase(name)
         assert s.modules_not_seated == []
-        assert s.internal_mates == s.mates_expected == len(INTERNAL) == 16
+        assert s.internal_mates == s.mates_expected == len(INTERNAL) == 10
 
 
 def test_the_check_finds_it_and_fails():
     failed = _phase("check-fails")
     assert failed.mate_check == "failed" and failed.checks_run == 1
-    assert (failed.modules_detected, failed.modules_expected) == (13, len(MODULE_IDS))
-    assert (failed.mates_verified, failed.mates_expected) == (15, 16)
+    assert (failed.modules_detected, failed.modules_expected) == (4, len(MODULE_IDS))
+    assert (failed.mates_verified, failed.mates_expected) == (8, 10)
     assert _phase("frontbays").mate_check == "not-run"
 
 
@@ -127,8 +130,8 @@ def test_the_tray_does_not_power_or_leave_the_bench_with_a_mate_missing():
         if s.internal_mates < s.mates_expected:
             assert not ok
     reseat = _phase("reseat")
-    assert reseat.internal_mates == 16 and not reseat.main_power_applied
-    assert reseat.mates_verified == 15, "the last check is still the failed one"
+    assert reseat.internal_mates == 10 and not reseat.main_power_applied
+    assert reseat.mates_verified == 8, "the last check is still the failed one"
     assert [s.phase for s in simulate_module_not_seated() if s.main_power_applied] == ["retest"]
 
 
@@ -144,24 +147,25 @@ def test_no_cable_is_added_to_work_around_it():
         assert set(s.mated_connections) <= set(by_id)
         cabled = sum(cables_in(by_id[cid], "cabled") for cid in s.mated_connections)
         assert s.cf_internal_cables == cabled
-    assert _phase("held").cf_internal_cables == 35
-    assert _phase("retest").cf_internal_cables == 38
+    assert (_phase("held").cf_internal_cables, _phase("held").cf_internal_hoses) == (8, 8)
+    assert (_phase("retest").cf_internal_cables, _phase("retest").cf_internal_hoses) == (10, 10)
 
 
 def test_the_fix_is_one_reseat_and_every_mate_is_made_once():
     reseat, retest = _phase("reseat"), _phase("retest")
-    assert reseat.service_seconds == 40 and reseat.mates_disturbed == 1
-    assert reseat.cf_service_seconds == 880 and reseat.cf_cables_disturbed == 3
-    assert retest.mates_made_total == 16
+    assert reseat.service_seconds == 40 and reseat.mates_disturbed == 2
+    assert reseat.cf_service_seconds == 980
+    assert (reseat.cf_cables_disturbed, reseat.cf_hoses_disturbed) == (2, 2)
+    assert retest.mates_made_total == 10
     assert retest.mate_check == "passed" and retest.checks_run == 2
-    assert (retest.modules_detected, retest.mates_verified) == (14, 16)
+    assert (retest.modules_detected, retest.mates_verified) == (5, 10)
 
 
 def test_the_cost_of_the_fault_is_time_and_it_is_all_on_the_clock():
     trace = simulate_module_not_seated()
-    assert _phase("frontbays").elapsed_seconds == 300 == _phase("frontbays").assembly_seconds
-    assert trace[-1].elapsed_seconds - 300 == 2_440
-    assert trace[-1].assembly_seconds == 300, "the fault does not change the assembly figure"
+    assert _phase("frontbays").elapsed_seconds == 120 == _phase("frontbays").assembly_seconds
+    assert trace[-1].elapsed_seconds - 120 == 2_440
+    assert trace[-1].assembly_seconds == 120, "the fault does not change the assembly figure"
 
 
 def test_the_longest_dwell_is_the_passing_check_and_is_unique():
@@ -195,8 +199,8 @@ def test_the_endpoint_serves_the_scenario_lists_it_and_404s_an_unknown_id():
     body = client.get(f"/api/assemble?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER
-    assert body["trace"][5]["mateCheck"] == "failed"
-    assert body["trace"][5]["mainPowerApplied"] is False
+    assert body["trace"][4]["mateCheck"] == "failed"
+    assert body["trace"][4]["mainPowerApplied"] is False
     assert all(s["internalCablesInTray"] == 0 for s in body["trace"])
     assert client.get("/api/assemble?scenario=no-such").status_code == 404
     for level in (1, 3, 5):

@@ -1,6 +1,8 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  BalanceRequest,
+  BalanceResult,
   ConstantsResponse,
   Explain,
   FactoryMap,
@@ -62,5 +64,17 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// The balancer (DCI-009). Prose-bearing, so it carries the level. Under the
+// static build an unbaked body runs the real balance.py in Pyodide.
+export async function balanceFactory(req: BalanceRequest): Promise<BalanceResult> {
+  const r = await apiFetch(url("/balance"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`balance ${r.status}`);
   return r.json();
 }

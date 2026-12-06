@@ -119,7 +119,7 @@ export function RackView({
               x={x0 + MARGIN}
               y={y1 + MARGIN + 2.3}
               textAnchor="start"
-              fill="#5a6b82"
+              fill="#8494aa"
               fontSize={1.5}
               letterSpacing={0.3}
             >
@@ -231,14 +231,14 @@ export function RackView({
         );
       })}
       {/* Orientation: the site's services are outside the racks. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         OUTLINES — factory-built and tested
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

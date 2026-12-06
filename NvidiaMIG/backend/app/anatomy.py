@@ -88,6 +88,51 @@ PLACEMENTS = {
     "7g.80gb": (0,),
 }
 
+#: The configurations NVIDIA shows as supported on an H100, transcribed row
+#: by row from the diagram on the guide's "supported MIG profiles" page
+#: (Figure "Profiles on H100",
+#: https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/h100-profiles-v1.png,
+#: downloaded and read as an image on December 5, 2026). The page gives the
+#: combinations only as this diagram; there is no enumerated list in text.
+#:
+#: Each row is the diagram's instances from left to right, as SM-slice
+#: counts. That is all the diagram states: its columns are the seven compute
+#: slices ("GPC Slice #0" to "#6"), not the eight memory slices, and it does
+#: not say whether a "1" is ``1g.10gb`` or ``1g.20gb``. Rows 5, 6 and 7 leave
+#: the last compute slice grey (unusable); they are the rows that hold a
+#: ``3g`` at the low end.
+#:
+#: What the twin does with it (``planner.py``): a mix is "shown as supported"
+#: when its SM-slice counts are contained in one row, and it does not hold
+#: both 1g profiles, because no row can show that it may. Reading a partly
+#: built row as supported is the twin's reading; the diagram draws only
+#: complete configurations.
+SUPPORTED = (
+    (7,),                    # config 1
+    (4, 3),                  # 2
+    (4, 2, 1),               # 3
+    (4, 1, 1, 1),            # 4
+    (3, 3),                  # 5  (compute slice 6 grey)
+    (3, 2, 1),               # 6  (compute slice 6 grey)
+    (3, 1, 1, 1),            # 7  (compute slice 6 grey)
+    (2, 2, 3),               # 8
+    (2, 1, 1, 3),            # 9
+    (1, 1, 2, 3),            # 10
+    (1, 1, 1, 1, 3),         # 11
+    (2, 2, 2, 1),            # 12 (the drawn layout's compute shape)
+    (2, 1, 1, 2, 1),         # 13
+    (1, 1, 2, 2, 1),         # 14
+    (2, 1, 1, 1, 1, 1),      # 15
+    (1, 1, 2, 1, 1, 1),      # 16
+    (1, 1, 1, 1, 2, 1),      # 17
+    (1, 1, 1, 1, 1, 2),      # 18 (the 2 sits in compute slices 5 and 6)
+    (1, 1, 1, 1, 1, 1, 1),   # 19
+)
+
+#: The most GPU instances any row holds, and so the most a request list may
+#: name.
+MAX_INSTANCES = max(len(row) for row in SUPPORTED)
+
 INSTANCES = [1, 2, 3, 4]
 
 #: The drawn layout: which profile each instance was created from, and the

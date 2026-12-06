@@ -1170,14 +1170,14 @@ CATALOG: list[CatalogCategory] = [
                 summary="Two M.2 drives in a hardware mirror, apart from the data bays.",
                 details=L(
                     standard=(
-                        "The Boot Optimized Storage Subsystem keeps the "
+                        "The Boot Optimized Storage Solution keeps the "
                         "operating system on two small NVMe drives that mirror "
                         "each other, so one can fail without stopping the "
                         "server and every front bay stays free for data."
                     ),
                     novice=(
                         "Dell's name for this is the Boot Optimized Storage "
-                        "Subsystem. It keeps the operating system on two small "
+                        "Solution. It keeps the operating system on two small "
                         "drives that hold identical copies. If one fails, the "
                         "server carries on with the other. Because the "
                         "operating system has its own drives, every bay at the "

@@ -46,15 +46,19 @@ PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 TRACE = simulate_memory_fault()
 BY_PHASE = {s.phase: s for s in TRACE}
 
-# sha256 of the happy-path trace at each reading level, taken before the
-# scenario was added (2026-12-04). Nothing about the failure may move these.
+# sha256 of the happy-path trace at each reading level. First taken before
+# the scenario was added (2026-12-04); retaken on 2026-12-05 when DCI-020's
+# relabel added the what-if caveat to step 0's description. Only that prose
+# moved: NUMBERS_DIGEST below, which leaves descriptions out, equals the
+# value computed from the engine committed at HEAD before the relabel.
 HAPPY_DIGESTS = {
-    1: "f74bdb8629288783986381b55d88d2ff6883661938f95b2be19d9245a31deabd",
-    2: "ac6e8082174d3b94b256d4493e615eda54d99a44d027ffa7a354f606798e2577",
-    3: "6c54dbc00a0ce1f4dd4d209d26ad7c26b5b1d2697488d31c3abc636e68c388d4",
-    4: "07ee54ea159ae4e00933853a5225daefc7e4befb470c245c31f16b430165caf5",
-    5: "62b7bb433f52c8e8a07c30be3823e81a821acea607fd408bb729202766e510e1",
+    1: "2854f206da8f0ee9497d383f0ce023602ca4a8dafcec5694119c429665eee8fc",
+    2: "b918eb62ea29e42d2d8f4b1f96daf916b08c8552575e3df81765a4e6f47f9a78",
+    3: "93b7dd4a987a5d7230c3b63234b0d81bbf6ae98f3b4291d4a8aae580ad1ec763",
+    4: "81e8abbda44221d7f24c90e15dc179b38880c569abf972471675eefcb9bd5d61",
+    5: "a2f186c84c0115f2240d83d38c5d4378c8b7b2524c817eda181f73121ea36886",
 }
+NUMBERS_DIGEST = "520ca426c527170bc9fe193e49f491995d77231f8559805cd7c2dd7f3c6047bb"
 
 
 def _digest(trace, level: int) -> str:
@@ -72,6 +76,15 @@ def _digest(trace, level: int) -> str:
 def test_the_happy_path_is_byte_identical():
     for level, digest in HAPPY_DIGESTS.items():
         assert _digest(simulate(), level) == digest, f"level {level}"
+
+
+def test_every_number_in_the_happy_path_is_unchanged():
+    rows = [
+        {k: v for k, v in s.model_dump(by_alias=True).items() if k != "description"}
+        for s in simulate()
+    ]
+    body = json.dumps(rows, sort_keys=True)
+    assert hashlib.sha256(body.encode()).hexdigest() == NUMBERS_DIGEST
 
 
 def test_the_default_request_is_the_happy_path():

@@ -350,7 +350,6 @@ select:hover {
 .pp-sub {
   fill: var(--txt-dim);
   font-size: 1.5px;
-  opacity: 0.8;
 }
 .pp-block.pp-active rect {
   fill: #24344d;

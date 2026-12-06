@@ -2,9 +2,10 @@
 style: full-trace assertions, and the HTTP layer only for the endpoint
 checks at the bottom.
 
-The happy trace closes a 50 ms loop with an independent developer's 41 ms of
-inference. This one runs the same ledger with NVIDIA's own stage times for
-the same model, and checks that the overrun is counted, not hidden.
+The happy trace closes a 50 ms loop with NVIDIA's 39.9 ms for GR00T N1.7 in
+its fastest published build. This one runs the same ledger with NVIDIA's
+stage times for the older N1.6 with plain TensorRT, and checks that the
+overrun is counted, not hidden.
 """
 
 from __future__ import annotations
@@ -41,12 +42,22 @@ from twinkit.testing import (
 
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 
-# sha256 of the happy path's trace as served at reading levels 1, 3 and 5,
-# taken before this scenario was written.
+# sha256 of the happy path's trace as served at reading levels 1, 3 and 5.
+# Re-pinned on 5 December 2026, when DCI-020 moved the default trace from an
+# independent developer's 41 ms to NVIDIA's published 39.9 ms. The digests
+# the default had before that are pinned in tests/test_developer.py, where
+# the former default lives on as the ``developer-engine`` scenario.
 HAPPY_SHA256 = {
-    1: "a80c149f8f5b24c6d30c975278569d05eee48b3cb975a4a31ee67ccb102b499d",
-    3: "ddc91634c15ea8a09e261937e315e284563527b810a690e4e98dfc0d1c9c3edc",
-    5: "e287fc318023762c6ee4ee8fdcd20ded8cdb10829da01a93b125d5fbd5fcae51",
+    1: "c8e2c60c65896ca8ec9c92d55a9eedb1768f05a2580c1ae0c0aeb51de3c00b58",
+    3: "1146404609286bfa739af5bbeac59febc91f69140afd858e6376010df1b156f7",
+    5: "0584b49ddd75913b03bc0b478a1036a8692dac91db833125f9192c95d003e6b9",
+}
+# The failure scenario's own trace, pinned the same day: its numbers did not
+# move when the default did (its prose names the new default).
+OVERRUN_SHA256 = {
+    1: "aa92632e2255ebc22c629bedaebe8ffc7bef2a8d8a768a2089eddc58102ff0f6",
+    3: "318cb2c30ac5dfaacd16740f9e36454dc9b72c5de32c0c5d9ce99716fe7e6a37",
+    5: "d18d14ced73b271f4b490a34b6e362b509b94bcbdd88a35452580babff3ce182",
 }
 HAPPY_KEYS = ["arithmetic", "intro", "introTitle", "trace", "viz"]
 
@@ -77,7 +88,7 @@ def test_the_scenario_module_is_as_pure_as_the_engine():
 # --- the happy path is untouched ----------------------------------------------
 
 
-def test_the_happy_path_is_byte_identical_to_before():
+def test_the_happy_path_is_pinned():
     client = TestClient(app)
     for level, want in HAPPY_SHA256.items():
         body = client.get(f"/api/loop?level={level}").json()
@@ -86,6 +97,13 @@ def test_the_happy_path_is_byte_identical_to_before():
         assert "overrunUs" not in body["trace"][0]
     assert client.get("/api/loop").json() == client.get("/api/loop?scenario=loop").json()
     assert all(s.deadlines_missed == 0 for s in simulate())
+
+
+def test_the_failure_trace_is_pinned():
+    client = TestClient(app)
+    for level, want in OVERRUN_SHA256.items():
+        body = client.get(f"/api/loop?scenario={SCENARIO_ID}&level={level}").json()
+        assert _digest(body["trace"]) == want, f"level {level}"
 
 
 # --- what must hold because the loop overran -----------------------------------
@@ -196,7 +214,7 @@ def test_the_endpoint_serves_the_scenario_lists_it_and_404s_an_unknown_id():
     client = TestClient(app)
     assert [s["id"] for s in client.get("/api/scenarios").json()] == [
         s.id for s in SCENARIOS
-    ] == ["loop", SCENARIO_ID]
+    ] == ["loop", SCENARIO_ID, "developer-engine"]
     body = client.get(f"/api/loop?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER

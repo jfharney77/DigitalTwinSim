@@ -8,12 +8,14 @@ import { UseCasePage } from "./components/UseCasePage";
 import { BlockView } from "./components/BlockView";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
+import { PrognosisCounters, PrognosisPanel } from "./components/PrognosisPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   BringUpState,
+  Prognosis,
   RegionKind,
   ScenarioId,
   ScenarioInfo,
@@ -43,7 +45,11 @@ function hashParams(): URLSearchParams {
   return new URLSearchParams(h.includes("=") ? h : "");
 }
 
-const SCENARIO_IDS: ScenarioId[] = ["bring-up", "firmware-update-rollback"];
+const SCENARIO_IDS: ScenarioId[] = [
+  "bring-up",
+  "firmware-update-rollback",
+  "predictive-failure",
+];
 const DEFAULT_SCENARIO: ScenarioId = "bring-up";
 
 function scenarioFromHash(): ScenarioId {
@@ -78,6 +84,15 @@ const SCENARIO_HERO: Record<ScenarioId, { title: string; body: string }> = {
       "illustrative figure. The " +
       "host never changes power state. Play the trace and watch which " +
       "numbers move and which do not.",
+  },
+  "predictive-failure": {
+    title: "Two parts wear out, and neither gets to fail",
+    body:
+      "Sixty days of daily readings on a working server. A fan bearing and a " +
+      "power supply wear slowly, a line fitted through the readings says " +
+      "when each will reach its limit, and each is swapped first. Beside it " +
+      "run the same days with no line drawn. The wear model and the trend " +
+      "detector are this twin's illustration.",
   },
 };
 
@@ -151,6 +166,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<SubsystemMap | null>(null);
   const [trace, setTrace] = useState<BringUpState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [prognosis, setPrognosis] = useState<Prognosis | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -248,6 +264,7 @@ export function App() {
         setAnatomy(an);
         setTrace(bu.trace);
         setViz(bu.viz ?? null);
+        setPrognosis(bu.prognosis ?? null);
         traceRef.current = bu.trace;
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -369,7 +386,11 @@ export function App() {
         </nav>
         {page === "bringup" && (
           <span className="sub">
-            {state ? `${state.label} · t+${state.elapsedSeconds}s` : "—"}
+            {state
+              ? state.day !== undefined
+                ? state.label
+                : `${state.label} · t+${state.elapsedSeconds}s`
+              : "—"}
           </span>
         )}
         <LevelControl />
@@ -474,6 +495,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <PrognosisPanel trace={trace} state={state} prognosis={prognosis} />
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}
@@ -486,9 +508,9 @@ export function App() {
               />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step
-                {scenario === DEFAULT_SCENARIO
-                  ? ""
-                  : "; a red dashed block holds something that failed"}
+                {scenario === "firmware-update-rollback"
+                  ? "; a red dashed block holds something that failed"
+                  : ""}
                 . Click
                 a block to pin what it is; the full tour lives under Inside the
                 controller.
@@ -511,15 +533,24 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
-            <BringUpCounters
-              state={state}
-              stepIndex={cursor}
-              stepCount={trace.length}
-              stepSeconds={stepSeconds[cursor] ?? 0}
-              longest={
-                longestSeconds > 0 && stepSeconds[cursor] === longestSeconds
-              }
-            />
+            {state && state.day !== undefined ? (
+              <PrognosisCounters
+                state={state}
+                prognosis={prognosis}
+                stepIndex={cursor}
+                stepCount={trace.length}
+              />
+            ) : (
+              <BringUpCounters
+                state={state}
+                stepIndex={cursor}
+                stepCount={trace.length}
+                stepSeconds={stepSeconds[cursor] ?? 0}
+                longest={
+                  longestSeconds > 0 && stepSeconds[cursor] === longestSeconds
+                }
+              />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

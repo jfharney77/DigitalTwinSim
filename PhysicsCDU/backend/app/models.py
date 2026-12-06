@@ -62,6 +62,13 @@ class Workload(CamelModel):
 class Environment(CamelModel):
     facility_supply_c: float = Field(17, ge=8, le=45)
     dew_point_c: float = Field(12, ge=2, le=28)
+    # The most facility water the branch can deliver, as a percentage of the
+    # design flow (the rated heat at the design rise). 100 = a healthy
+    # branch; lower is a starved one (a shared header, a stuck valve).
+    facility_flow_pct: float = Field(100, ge=10, le=100)
+    # Fouling on the exchanger plates, as a percentage added to the clean
+    # design resistance (1/UA₀). 0 = clean.
+    hx_fouling_pct: float = Field(0, ge=0, le=400)
 
 
 EventAction = Literal[
@@ -69,6 +76,8 @@ EventAction = Literal[
     "set-facility-supply",  # value = °C
     "set-dew-point",        # value = °C
     "set-min-supply",       # value = °C
+    "set-facility-flow-cap",  # value = % of design facility flow, 10–100
+    "set-fouling",          # value = % added to the clean resistance, 0–400
     "fail-pump",            # index 0–2
     "restore-pump",
     "add-tray-group",
@@ -114,7 +123,19 @@ class SimState(CamelModel):
     t: int
     # Heat.
     it_load_kw: float
+    # Heat crossing the exchanger into facility water this tick.
     heat_removed_kw: float
+    # Heat going into the coolant inventory (negative: coming out).
+    # it_load_kw = heat_removed_kw + storage_kw on every tick.
+    storage_kw: float = 0.0
+    # The same ledger split into non-negative bands for the heat-flow
+    # drawing: IT heat that went straight to facility water, IT heat going
+    # into the coolant, and stored heat the coolant is giving back.
+    # it_load = it_to_facility + storage_in;
+    # heat_removed = it_to_facility + storage_out.
+    it_to_facility_kw: float = 0.0
+    storage_in_kw: float = 0.0
+    storage_out_kw: float = 0.0
     hx_load_pct: float
     # Primary (facility) loop.
     fac_supply_c: float
@@ -124,10 +145,30 @@ class SimState(CamelModel):
     sec_supply_c: float
     sec_return_c: float
     sec_flow_lpm: float
+    # Coolant leaving the exchanger. Equal to the supply once the loop has
+    # settled; during an upset the inventory between them is still catching up.
+    hx_out_c: float = 0.0
+    # The exchanger's cold-end gap: coolant out minus facility water in.
     approach_c: float
-    # Where the lagged supply is heading: the steady-state value the
-    # approach equation gives for the current heat and flow. Explain mode
-    # shows it beside the live reading, which only matches once settled.
+    # Its hot-end gap: coolant in (the return) minus facility water out.
+    hot_end_gap_c: float = 0.0
+    # Facility-side rise, valve position (% of design flow), whether the
+    # valve is wide open against its limit, and that limit.
+    fac_dt_c: float = 0.0
+    fac_valve_pct: float = 0.0
+    fac_valve_saturated: bool = False
+    fac_flow_cap_pct: float = 100.0
+    fouling_pct: float = 0.0
+    # The exchanger's state: conductance at these flows, transfer units,
+    # effectiveness.
+    ua_kw_per_k: float = 0.0
+    hx_ntu: float = 0.0
+    hx_effectiveness: float = 0.0
+    # Cold-plate resistance at this flow, K per kW of bank heat.
+    r_chip_k_per_kw: float = 0.0
+    # Where the supply is heading: the larger of the valve's target and
+    # facility supply plus the wide-open approach at the current heat and
+    # flows. Explain mode shows it beside the live reading.
     sec_supply_steady_c: float
     pump_speed_pct: float
     pumps_alive: int

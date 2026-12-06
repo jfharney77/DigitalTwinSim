@@ -67,6 +67,8 @@ The costs are in the trace:
 - **Use cases** (`/#usecases`) — NVIDIA's tutorial text-recognition example
   (sourced, NVIDIA's figures); a quiet internal service (representative); a
   busy endpoint with a latency budget (representative).
+- **Delay frontier** (`/#frontier`): what the delay buys across load, a
+  sweep of the same scheduler. See "What the delay buys" below.
 - **Guided tour** (`/#tour`) — eight narrated beats; signature step
   `waits-to-ride-together`.
 
@@ -166,6 +168,82 @@ dynamic batching on the left and batching off on the right, each pane
 lighting only its own lane from the one trace and the one cursor. It adds no
 number.
 
+## What the delay buys: `#frontier`
+
+`GET /api/frontier` (`backend/app/frontier.py`, tests in
+`backend/tests/test_frontier.py`) runs the engine's own `run_schedule`,
+unchanged, over generated arrival lists and reduces each run to one point.
+The trace is one fixed sequence and cannot show how the value of the delay
+depends on load. The sweep can. Nothing in `engine.py` changed and both
+traces keep their digests.
+
+**What is computed.** For each request rate (300, 600, 900, 1,200 a second)
+and each `max_queue_delay_microseconds` (0, 500, 1,000, 2,000, 4,000), one
+run of 2,000 requests with `max_batch_size` 8 on one instance:
+
+- `gpuUsPerRequest` = total GPU time / requests. With the twin's cost line
+  this is exactly `500 + 2,000 / mean batch` microseconds, because total GPU
+  time is `2,000 x executions + 500 x requests` (pinned per point).
+- `p50Us`, `p99Us`: the latency at rank `floor(q x (n - 1))` of the sorted
+  latencies, an observed value with no interpolation.
+- `meanBatch` = requests / executions; `throughputPerS` = requests / (last
+  completion - first arrival).
+- **Warmup.** The first 50 requests are left out of the percentiles only,
+  while the queue fills from empty. GPU time, executions and mean batch
+  count every request, which is why `point` on the trace's fixed arrivals
+  gives the trace's own 19 executions and 72 ms.
+
+`recommend(points, rate, p99_target_ms)` returns the point with the least GPU
+time per request whose p99 meets the target; ties go to the smaller delay;
+`None` if no swept delay meets it. The response carries the same rule as a
+lookup table (`picks`), and the page reads that table, so the rule is written
+once. A test checks the table against `recommend` at every threshold.
+
+Seed 7, Poisson arrivals (p99 in ms, GPU time in microseconds per request):
+
+| Rate | Delay 0 | Delay 2,000 | Delay 4,000 |
+|---|---|---|---|
+| 300/s | 6.40, 2,080 | 6.91, 1,700 | 8.50, 1,388 |
+| 600/s | 8.88, 1,504 | 8.86, 1,307 | 9.91, 1,073 |
+| 900/s | 12.42, 1,083 | 12.54, 1,026 | 12.20, 909 |
+| 1,200/s | 17.56, 820 | 17.55, 815 | 17.61, 795 |
+
+At 600 a second a 4,000 microsecond delay spends 28.7% less GPU time per
+request for 1.03 ms more p99. At 1,200 it saves 3.0%, because the queue is
+already full when the instance comes free. Throughput is within 0.5% of the
+offered rate at every delay: on one instance the delay does not buy
+throughput.
+
+**What it does not capture.**
+
+- **One instance.** `run_schedule` serves one batch at a time. With several
+  instances an idle one takes a batch at once and the picture changes, so
+  `sweep` and `point` raise `ValueError` for any instance count but 1.
+- **Poisson is a choice**, not a claim about real traffic. The response also
+  carries a second arrival model, bursts of 16 at one instant (the trace's
+  own burst) at the same mean rate. Under it every delay gives the same run,
+  750 microseconds per request and 12 ms, because a burst fills two batches
+  of 8 at once and the batcher never holds. The page offers both.
+- **The cost line is illustrative.** `2,000 + 500 x batch` microseconds is
+  this twin's stand-in, and every figure in the sweep inherits it. The page
+  says so under the table.
+- **One seed, one run per point.** A p99 from 1,950 latencies is noisy: at
+  300 a second delay 1,000 has a lower p99 than delay 500 (6.40 against
+  6.61 ms), and at 900 a second p99 is not monotone in the delay. GPU time
+  per request is non-increasing in the delay at every rate, which is tested
+  with a message naming the breaking point.
+- No frontend or network time, no queue limit, no priorities, no preferred
+  batch sizes.
+
+**Randomness.** `frontier.py` is the only backend module that imports
+`random`, and only as `random.Random(seed)`. Gaps are `-log(1 - u) / rate`
+from `Random.random()`, the same arithmetic as `Random.expovariate`, summed
+and rounded to whole microseconds. It is deliberately not held to
+`assert_engine_is_pure`, which bans `random`; `test_frontier.py` instead
+checks the syntax tree for the other banned imports and for any use of
+`random` except a seeded `Random(...)`. `engine.py` is still checked with
+`random` banned.
+
 ## Where research changed the brief
 
 - **The delay bounds the batcher's hold, not the wait.** The brief suggested
@@ -227,7 +305,8 @@ slot is available is sourced from the scheduler's code.
 **Illustrative** (this twin's, labelled in the copy): the cost model of 2 ms
 per execution plus 0.5 ms per request; the 2,000 µs delay; the arrival
 sequence; every latency, throughput and GPU-time figure derived from them;
-the model name in the configuration text.
+the model name in the configuration text; the whole of the delay frontier
+(rates, delays, arrival models, seed, and every figure it reports).
 
 **The twin's own reading**: the order of events at one instant (completions,
 then arrivals, then the batcher's decision); Triton's scheduler is

@@ -51,9 +51,8 @@ export function TransferControls({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The trace is a fixed sequence computed by the backend; Run
-        only plays it back. Step walks one event at a time. The longest
-        stage, pinning and registering the memory, stays on screen
-        longest.
+        only plays it back. Step walks one event at a time. The step
+        that covers the most time stays on screen longest.
       </div>
     </div>
   );

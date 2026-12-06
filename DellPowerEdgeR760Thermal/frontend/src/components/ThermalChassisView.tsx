@@ -1,5 +1,20 @@
 import type { ChassisMap, SimState, ThermalRegion } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
+import type { AirGrid } from "../airField";
+import { marginText, type Margin } from "../margin";
+
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
 
 // The R760 chassis, repainted as a thermal map: same geometry as the
 // power-on twin's floorplan, regions colored by temperature on a fixed
@@ -49,6 +64,10 @@ export function ThermalChassisView({
   selected,
   onSelect,
   onToggleFan,
+  air,
+  airLabel,
+  margins = [],
+  summary,
 }: {
   anatomy: ChassisMap;
   state: SimState | null;
@@ -56,6 +75,14 @@ export function ThermalChassisView({
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   onToggleFan?: (index: number) => void;
+  // The illustrative air field for this tick, or null when it is off. With
+  // null the map draws exactly what it drew before the layer existed.
+  air?: AirGrid | null;
+  airLabel?: string;
+  // Throttle margins, the same objects the instrument bars use.
+  margins?: Margin[];
+  // Hottest air cell and tightest margin in words, for the text alternative.
+  summary?: string;
 }) {
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
   const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
@@ -65,6 +92,11 @@ export function ThermalChassisView({
   const ry = (r: ThermalRegion) => r.y + MARGIN;
   const rpm = state?.fanRpmPct ?? 0;
   // Airflow arrow dash animation speed classes by rpm.
+  const ringFor = (id: string) => margins.find((m) => m.regionIds.includes(id));
+  const summaryId = "thermal-map-summary";
+  const describedBy = [a11yMap.svgProps["aria-describedby"], summary ? summaryId : null]
+    .filter(Boolean)
+    .join(" ");
   const flowClass = rpm > 66 ? "flow-fast" : rpm > 33 ? "flow-mid" : "flow-slow";
 
   return (
@@ -73,17 +105,38 @@ export function ThermalChassisView({
       {...a11yMap.svgProps}
       viewBox={`0 0 ${W} ${H + 10}`}
       aria-label={`${anatomy.name} thermal map`}
+      aria-describedby={describedBy}
       onClick={() => onSelect?.(null)}
     >
       <rect
         x={0.5} y={0.5} width={W - 1} height={H - 1} rx={1.5}
         fill="#0d1420" stroke="#1f2935" strokeWidth={0.6}
       />
+      {/* Illustrative air temperature: the air arriving at each cell, on
+          the same ramp as the parts, drawn under everything else. */}
+      {air && (
+        <g className="air-field" opacity={0.55} aria-hidden="true">
+          {Array.from(air.cells, (t, i) => {
+            const cw = anatomy.width / air.cols;
+            const ch = anatomy.height / air.rows;
+            return (
+              <rect
+                key={i}
+                x={MARGIN + (i % air.cols) * cw}
+                y={MARGIN + Math.floor(i / air.cols) * ch}
+                width={cw + 0.05}
+                height={ch + 0.05}
+                fill={tempColor(t)}
+              />
+            );
+          })}
+        </g>
+      )}
       {/* Airflow arrows under the blocks: front (left) to rear (right). */}
       {state?.poweredOn && (
         <g
           className={flowClass}
-          stroke={tempColor(state.inletEffectiveC)}
+          stroke={air ? "#0d1420" : tempColor(state.inletEffectiveC)}
           strokeWidth={0.5}
           strokeDasharray="2.5 2"
           opacity={0.8}
@@ -100,11 +153,13 @@ export function ThermalChassisView({
         const fanIdx = isFan ? Number(r.id.split("-")[1]) : -1;
         const dead = isFan && deadFans.has(fanIdx);
         const fill = dead ? "#20242a" : tempColor(temp);
+        const ink = inkFor(fill);
         const len = r.label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.42, (r.w - 1.4) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.4) / (len * 0.62));
         const showLabel = !!r.label && r.h > 3.2 && hSize >= 1.0;
         const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.0;
+        const ring = dead ? undefined : ringFor(r.id);
         return (
           <g
             key={r.id}
@@ -128,7 +183,7 @@ export function ThermalChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.4)}
                 textAnchor="middle"
-                fill={dead ? "#e07b6a" : "#0d1420"}
+                fill={dead ? "#e07b6a" : ink}
                 fontSize={Math.max(hSize, 1.0)}
                 fontWeight={600}
                 letterSpacing={0.1}
@@ -141,7 +196,7 @@ export function ThermalChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={vSize}
                 fontWeight={600}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
@@ -155,12 +210,37 @@ export function ThermalChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={1.7}
                 fontWeight={700}
               >
-                {temp.toFixed(0)}°
+                {temp.toFixed(0)}°{ring ? ` · ${ring.marginC.toFixed(0)}° to throttle` : ""}
               </text>
+            )}
+            {/* Throttle margin ring: the lit part of the outline is the
+                margin left, the same fraction the instrument bar leaves
+                empty. A dark track keeps it readable over the air field. */}
+            {ring && (
+              <g
+                className="margin-ring"
+                data-margin={ring.id}
+                data-margin-c={ring.marginC.toFixed(1)}
+                data-warn={ring.warn ? "true" : "false"}
+              >
+                <title>{marginText(ring)}</title>
+                <rect
+                  x={rx(r) - 0.7} y={ry(r) - 0.7} width={r.w + 1.4} height={r.h + 1.4} rx={1.3}
+                  fill="none" stroke="#0d1420" strokeWidth={1.0}
+                />
+                <rect
+                  x={rx(r) - 0.7} y={ry(r) - 0.7} width={r.w + 1.4} height={r.h + 1.4} rx={1.3}
+                  fill="none"
+                  stroke={ring.warn ? "#ffb000" : "#f2f5f9"}
+                  strokeWidth={ring.warn ? 0.8 : 0.5}
+                  pathLength={100}
+                  strokeDasharray={`${(ring.remaining * 100).toFixed(2)} 100`}
+                />
+              </g>
             )}
           </g>
         );
@@ -177,17 +257,34 @@ export function ThermalChassisView({
             fill={tempColor(T_MIN + ((i + 0.5) / 30) * (T_MAX - T_MIN))}
           />
         ))}
-        <text x={MARGIN} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           20 °C
         </text>
-        <text x={MARGIN + 60} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN + 60} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           110 °C
         </text>
-        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           FRONT (cold) → REAR (hot) · click a fan to kill it
         </text>
+        {(air || margins.some((m) => m.regionIds.length > 0)) && (
+          <text x={MARGIN} y={H + 9.2} fill="#8494aa" fontSize={1.7}>
+            {[
+              air ? `${airLabel ?? "Illustrative air temperature"} between the parts` : null,
+              margins.some((m) => m.regionIds.length > 0)
+                ? "outline = margin left before throttling"
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </text>
+        )}
       </g>
     </svg>
+    {summary && (
+      <div id={summaryId} className="tw-sr-only">
+        {summary}
+      </div>
+    )}
     </MapFrame>
   );
 }

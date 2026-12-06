@@ -52,6 +52,24 @@
       ]
     },
     {
+      "hash": "#step=4",
+      "name": "step-4-power-cycle",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "5 / 14",
+        "The card is power cycled, and only then is the restriction in force",
+        "must undergo a reset. Power cycle is recommended."
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=limits",
       "name": "phase-limits",
       "svg": true,
@@ -75,7 +93,7 @@
       ],
       "text": [
         "Left in DPU mode",
-        "1 / 13",
+        "1 / 14",
         "Racked and cabled, no power",
         "Documented by NVIDIA"
       ],
@@ -94,7 +112,7 @@
         ".scenario-reading"
       ],
       "text": [
-        "9 / 13",
+        "10 / 14",
         "Root on the host tries five ways into the card, and all five work",
         "DPU mode (as shipped)",
         "allowed",
@@ -114,7 +132,7 @@
         ".phase"
       ],
       "text": [
-        "13 / 13",
+        "14 / 14",
         "The account, with the host's changes on it",
         "Policy version 5 equals 2 operator changes plus 3 host changes"
       ]
@@ -133,7 +151,7 @@
       ]
     },
     {
-      "hash": "#step=9",
+      "hash": "#step=10",
       "name": "flow-dropped",
       "svg": true,
       "visible": [

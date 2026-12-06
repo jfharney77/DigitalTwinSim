@@ -54,7 +54,7 @@ const DEFAULT_ENV: Environment = { inletC: 22 };
 const SPEEDS = [1, 10, 60];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
-// GET /api/scenarios: noisy-neighbor, grid-feed-loss, nplus1-feed-loss,
+// GET /api/scenarios: noisy-neighbor, grid-feed-loss, nplus1-feed-loss, fan-bill,
 // composability, power-cap). Returns null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_+-]+)$/i);
@@ -607,6 +607,7 @@ export function App() {
             sledKinds={config.sleds.map((x) => x.kind)}
             selectedSlot={loadSlot}
             onSelectSlot={setLoadSlot}
+            summary={result?.summary ?? null}
           />
           <StripCharts trace={trace} cursor={cursor} />
         </div>

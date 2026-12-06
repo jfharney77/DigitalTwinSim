@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from .models import Constant
 
+# Vasudevan & Fan, ECTC 2008 (Intel / Lamar University), read 2026-12-05.
+_VF2008 = "https://www.lamar.edu/engineering/_files/documents/mechanical/dr.-fan-publications/2008/Fan%202008_13%20ECTC_3.pdf"  # noqa: E501
+
 CONSTANTS: dict[str, Constant] = {
     # --- Silicon power ----------------------------------------------------
     "cpu_idle_fraction": Constant(
@@ -214,6 +217,117 @@ CONSTANTS: dict[str, Constant] = {
         value=120, unit="tokens/s",
         source="estimate — proxy scale, not a benchmark", estimated=True,
         blurb="Training-throughput proxy per fully-fed GPU at 100% effective utilization.",
+    ),
+    # --- Pace model (MODEL.md) ---------------------------------------------
+    "dvfs_exponent": Constant(
+        value=2.5, unit="—",
+        source=(
+            "estimate — dynamic CMOS power is C·V²·f; with voltage scaled in "
+            "step with frequency the exponent is 3, with voltage pinned it is "
+            "1, and leakage and the voltage floor pull a real part below 3. "
+            "2.5 sits inside the 2 to 3 range the tests sweep"
+        ),
+        estimated=True,
+        blurb="How steeply GPU power falls with clock: power goes as clock to this power.",
+    ),
+    "mem_bound_fraction": Constant(
+        value=0.3, unit="fraction of a step",
+        source=(
+            "estimate — share of a training step limited by memory bandwidth "
+            "rather than core clock; the lessons hold from 0 to 0.6, which "
+            "the tests sweep"
+        ),
+        estimated=True,
+        blurb="Share of a training step that does not slow when the clock is cut.",
+    ),
+    "clamp_floor": Constant(
+        value=0.2, unit="fraction of demanded power",
+        source="estimate, an engine choice — the throttle never cuts a GPU below a fifth of its demand",
+        estimated=True,
+        blurb="Lowest power clamp the throttle applies.",
+    ),
+    "steer_margin_c": Constant(
+        value=1.0, unit="K",
+        source=(
+            "estimate, an engine choice — the optimizer holds the worst seat this far "
+            "under the throttle threshold so the cap never trips the throttle"
+        ),
+        estimated=True,
+        blurb="Headroom the steering optimizer keeps under the throttle threshold.",
+    ),
+    "hgx_preheat_c": Constant(
+        value=4.0, unit="°C",
+        source="estimate — air reaching the HGX board has passed the front of the chassis",
+        estimated=True,
+        blurb="Inlet preheat ahead of the XE9680's GPU baseboard.",
+    ),
+    # --- Solder-wear ledger (MODEL.md section 2) ----------------------------
+    # Norris-Landzberg: N_f ∝ ΔT^-n · f^m · exp(Ea/k / Tmax). Both sets were
+    # read in Vasudevan & Fan, "An Acceleration Model for Lead-Free (SAC)
+    # Solder Joint Reliability under Thermal Cycling", ECTC 2008, eqs. 4-5,
+    # which quotes them from Pan et al. (SMTA 2005, pp. 876-883; not read)
+    # and Norris & Landzberg (IBM J. Res. Dev. 13(3), 1969; not read).
+    "fatigue_sac_n": Constant(
+        value=2.65, unit="—",
+        source=(
+            _VF2008 + " eq. 5, quoting Pan et al. 2005 for SnAgCu"
+        ),
+        estimated=False,
+        blurb="SAC solder: how steeply life falls with the size of a temperature swing.",
+    ),
+    "fatigue_sac_m": Constant(
+        value=0.136, unit="—",
+        source=(
+            _VF2008 + " eq. 5. Pan et al. fitted this exponent to dwell time, "
+            "not frequency; it is applied to frequency here, which matches "
+            "when the hot dwell is nearly the whole cycle (MODEL.md 2.4)"
+        ),
+        estimated=False,
+        blurb="SAC solder: how much a slower cycle costs per cycle.",
+    ),
+    "fatigue_sac_ea_over_k": Constant(
+        value=2185, unit="K",
+        source=_VF2008 + " eq. 5, quoting Pan et al. 2005",
+        estimated=False,
+        blurb="SAC solder: how much a hotter peak costs per cycle.",
+    ),
+    "fatigue_snpb_n": Constant(
+        value=1.9, unit="—",
+        source=(
+            _VF2008 + " eq. 4 (Norris & Landzberg 1969, tin-lead). Its eq. 12 "
+            "refits 17 SAC test pairs in the frequency form and returns the "
+            "same three values"
+        ),
+        estimated=False,
+        blurb="Tin-lead solder: swing-size exponent.",
+    ),
+    "fatigue_snpb_m": Constant(
+        value=1.0 / 3.0, unit="—", source=_VF2008 + " eq. 4", estimated=False,
+        blurb="Tin-lead solder: frequency exponent.",
+    ),
+    "fatigue_snpb_ea_over_k": Constant(
+        value=1414, unit="K", source=_VF2008 + " eq. 4", estimated=False,
+        blurb="Tin-lead solder: peak-temperature term.",
+    ),
+    "fatigue_ref_dt": Constant(
+        value=45, unit="K",
+        source="estimate, a chosen reference: one full swing of an air-cooled 1 kW SXM GPU (0.05 K/W × 900 W)",
+        estimated=True,
+        blurb="Reference cycle: its temperature swing.",
+    ),
+    "fatigue_ref_f": Constant(
+        value=1, unit="cycles/day", source="estimate, a chosen reference", estimated=True,
+        blurb="Reference cycle: one a day.",
+    ),
+    "fatigue_ref_tmax_c": Constant(
+        value=85, unit="°C", source="estimate, a chosen reference", estimated=True,
+        blurb="Reference cycle: its peak temperature.",
+    ),
+    "fatigue_gate_k": Constant(
+        value=0.5, unit="K",
+        source="estimate, an engine choice — swings smaller than this are not counted, so rounding and throttle dither stay out",
+        estimated=True,
+        blurb="Smallest swing the wear ledger counts.",
     ),
     # --- Protection ---------------------------------------------------------
     "psu_trip_fraction": Constant(

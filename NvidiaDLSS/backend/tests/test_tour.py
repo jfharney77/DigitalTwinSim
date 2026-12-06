@@ -52,18 +52,23 @@ def test_whole_map_first_and_last():
 
 
 def test_the_signature_step_pins_the_step_where_the_share_becomes_one_sixteenth():
-    """Narration and trace agree at the same moment: the ledger first closes
-    on the panel, and one displayed pixel in sixteen is rendered."""
+    """Narration and trace agree at the same moment: the ledger gains its
+    third column, and one displayed pixel in sixteen is rendered. At NVIDIA's
+    model costs that is 236 frames, four short of the panel, and the share
+    is 1/16 all the same."""
     trace = simulate()
     i = STEPS[SIGNATURE_STEP_ID].trace_cursor
     assert trace[i].phase == "generate"
     assert trace[i].label == "Three frames generated for each one rendered — 1 pixel in 16"
     assert (trace[i].rendered_share_num, trace[i].rendered_share_den) == (1, 16)
     assert (trace[i - 1].rendered_share_num, trace[i - 1].rendered_share_den) == (1, 4)
-    assert trace[i].displayed_pixels == PANEL_PIXELS_PER_SECOND
+    assert trace[i].displayed_pixels == 1_957_478_400
+    assert trace[i].displayed_pixels + trace[i].pixels_short_of_panel == PANEL_PIXELS_PER_SECOND
+    assert trace[i].rendered_pixels * 16 == trace[i].displayed_pixels
+    assert "236" in STEPS[SIGNATURE_STEP_ID].script and "3.32 ms" in STEPS[SIGNATURE_STEP_ID].script
     assert trace[i].pixels_unaccounted == 0
     script = STEPS[SIGNATURE_STEP_ID].script
-    assert "1,990,656,000" in script and "124,416,000" in script
+    assert "1,957,478,400" in script and "122,342,400" in script
     assert "15 of every 16" in script and "NVIDIA" in script
 
 
@@ -102,8 +107,8 @@ def test_the_latency_beat_is_pinned_to_the_longest_stage_and_lights_the_sample()
     assert step.trace_cursor == longest
     assert "sample-tick" in step.region_ids
     s = trace[step.trace_cursor]
-    assert s.input_sample_hz == 60 and s.displayed_hz == 240 and s.hold_back_ms == 12.5
-    assert "12.5" in step.script and "twin's arithmetic" in step.script
+    assert s.input_sample_hz == 59 and s.displayed_hz == 236 and s.hold_back_ms == 12.712
+    assert "12.712" in step.script and "twin's arithmetic" in step.script
 
 
 def test_the_last_beat_is_pinned_to_one_in_twenty_four():
@@ -196,7 +201,8 @@ def test_pixels_endpoint_serves_the_hero_counter_and_the_ledgers():
         assert key in state, key
     assert state["renderedPixelShare"] == 1 / 16
     assert state["pixelsUnaccounted"] == 0
-    assert state["displayedPixels"] == 1_990_656_000
+    assert state["displayedPixels"] == 1_957_478_400
+    assert state["displayedPixels"] + state["pixelsShortOfPanel"] == 1_990_656_000
     assert body["panelPixelsPerSecond"] == 1_990_656_000 and body["panelHz"] == 240
     assert body["outputFramePixels"] == 8_294_400
     assert [r["id"] for r in body["modes"]][4] == "performance-4x"
@@ -308,5 +314,7 @@ def test_the_correct_choice_is_the_share_the_generation_step_computes():
     before = trace[STEPS[_asking().id].trace_cursor]
     assert (step.rendered_share_num, step.rendered_share_den) == (1, 16)
     assert (before.rendered_share_num, before.rendered_share_den) == (1, 4)
-    assert step.rendered_pixels * 16 == step.displayed_pixels == PANEL_PIXELS_PER_SECOND
+    assert step.rendered_pixels * 16 == step.displayed_pixels == 1_957_478_400
+    assert step.displayed_pixels + step.pixels_short_of_panel == PANEL_PIXELS_PER_SECOND
+    assert "1,957,478,400" in q.explanation
     assert step.pixels_unaccounted == 0

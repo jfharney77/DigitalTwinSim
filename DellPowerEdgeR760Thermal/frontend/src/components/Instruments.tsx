@@ -1,4 +1,5 @@
 import type { ConstantInfo, Explain, ServerConfig, SimState } from "../types";
+import { marginText, type Margin } from "../margin";
 
 type Constants = Record<string, ConstantInfo> | null;
 
@@ -73,11 +74,18 @@ function substituted(id: string, s: SimState, cfg: ServerConfig, k: Constants): 
   }
 }
 
-function MarginBar({ value, limit, label }: { value: number; limit: number; label: string }) {
-  const pct = Math.max(0, Math.min(100, (value / limit) * 100));
-  const hot = value > limit - 8;
+// The same Margin object the map's ring is drawn from (margin.ts).
+function MarginBar({ margin }: { margin: Margin | undefined }) {
+  if (!margin) return null;
+  const pct = margin.used * 100;
+  const hot = margin.warn;
   return (
-    <div className="margin-bar" title={`${label}: ${value.toFixed(1)} °C of ${limit} °C`}>
+    <div
+      className="margin-bar"
+      data-margin={margin.id}
+      data-margin-c={margin.marginC.toFixed(1)}
+      title={marginText(margin)}
+    >
       <div
         className="margin-fill"
         style={{
@@ -96,6 +104,7 @@ export function Instruments({
   explainOn,
   config,
   constants,
+  margins,
 }: {
   level: number;
   state: SimState | null;
@@ -103,8 +112,10 @@ export function Instruments({
   explainOn: boolean;
   config: ServerConfig;
   constants: Constants;
+  margins: Margin[];
 }) {
   const s = state;
+  const fanCount = constants?.fan_count?.value;
   const ex = (id: string) => explains.find((e) => e.id === id);
 
   // At levels 1–2 the prose comes first and the numbers are read out in
@@ -182,16 +193,16 @@ export function Instruments({
         <span>CPU temp</span>
         <span>{s ? `${s.cpuTempC.toFixed(1)} °C` : "—"}</span>
       </div>
-      {s && <MarginBar value={s.cpuTempC} limit={98} label="throttle margin" />}
+      <MarginBar margin={margins.find((m) => m.id === "cpu")} />
       <div className="stat">
         <span>GPU temp</span>
         <span>{s ? `${s.gpuTempC.toFixed(1)} °C` : "—"}</span>
       </div>
-      {s && <MarginBar value={s.gpuTempC} limit={92} label="GPU throttle margin" />}
+      <MarginBar margin={margins.find((m) => m.id === "gpu")} />
       <div className="stat"><span>airflow</span><span>{s ? `${s.airflowCfm.toFixed(0)} CFM` : "—"}</span></div>
       <div className="stat">
         <span>fans</span>
-        <span>{s ? `${s.fanRpmPct.toFixed(0)}% · ${s.aliveFans}/6 alive` : "—"}</span>
+        <span>{s ? `${s.fanRpmPct.toFixed(0)}% · ${s.aliveFans}${fanCount != null ? ` of ${fanCount}` : ""} alive` : "—"}</span>
       </div>
       <div className="stat">
         <span>inlet (effective)</span>

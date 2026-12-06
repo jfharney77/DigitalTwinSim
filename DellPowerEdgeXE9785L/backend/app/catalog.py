@@ -574,7 +574,7 @@ CATALOG: list[CatalogCategory] = [
                 name="Embedded BOSS (2x M.2, RAID 0/1)",
                 summary="The operating system on its own mirrored pair.",
                 details=(
-                    "BOSS (Boot Optimized Storage Subsystem) keeps the OS on "
+                    "BOSS (Boot Optimized Storage Solution) keeps the OS on "
                     "two small M.2 drives, mirrored by hardware RAID, so no "
                     "front slot is spent on booting."
                 ),

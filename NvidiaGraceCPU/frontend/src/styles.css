@@ -613,3 +613,13 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* The trace's premise: the fault and swap are a what-if (DCI-020). Plain
+ * text, full strength, directly under the intro so it is above the fold. */
+.app.dell .an-hero p.premise-note {
+  color: var(--dell-text);
+  margin-top: 12px;
+}
+.app.dell .an-panel .hero-caption {
+  margin: 6px 0 10px;
+}

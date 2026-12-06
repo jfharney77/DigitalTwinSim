@@ -127,7 +127,7 @@ export function SledView({
               x={socBox.x1 + MARGIN}
               y={socBox.y1 + MARGIN - 1.2}
               textAnchor="end"
-              fill="#6b4a2b"
+              fill="#c49a6c"
               fontSize={1.05}
               letterSpacing={0.1}
             >
@@ -213,14 +213,14 @@ export function SledView({
         );
       })}
       {/* Orientation: top-down into the sled, front at the left. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — every port and the timing connectors
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

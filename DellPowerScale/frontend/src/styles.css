@@ -638,3 +638,23 @@ select:hover {
   width: min(100%, calc(52vh * var(--tour-aspect, 1.47)));
   margin: 0 auto;
 }
+
+/* --- Per-node fill gauges on the cluster map --- */
+.ns-gauge-fill {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 0.6s ease;
+}
+.ns-gauge-mean {
+  transition: transform 0.6s ease;
+}
+.tour-reduced .ns-gauge-fill,
+.tour-reduced .ns-gauge-mean {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ns-gauge-fill,
+  .ns-gauge-mean {
+    transition: none;
+  }
+}

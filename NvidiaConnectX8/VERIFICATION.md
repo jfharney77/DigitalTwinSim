@@ -91,7 +91,9 @@ found to be absent from its source. The quoted figures ("10X", "1.6x",
   is the longest stage and takes longer than the 640 ms transfer. NVIDIA's
   one published statement ("up to milliseconds", no region size) does not
   support a figure of that size for GPU memory. No sourced figure for a
-  64 GB region was found, so nothing was substituted.
+  64 GB region was found, so nothing was substituted. (Settled on
+  5 December 2026: the trace now uses 8 ms inside the bound, and both
+  claims are gone. See "Trace decision, 5 December 2026" below.)
 - That 64 GB of a GPU's memory can be pinned at once (BAR size for current
   data center GPUs was not looked up in a primary source).
 - The 4-writes, 2-system-calls socket path model, the 10 GB/s host copy
@@ -105,3 +107,73 @@ found to be absent from its source. The quoted figures ("10X", "1.6x",
   February 2026 and the platform it belongs to was ramping in May 2026; no
   NVIDIA statement that ConnectX-9 cards are shipping in volume was read.
 - Card power draw (document behind NVOnline).
+
+## Trace decision, 5 December 2026 (DCI-020)
+
+| Twin | Verdict | Source | Date | Decided by |
+|---|---|---|---|---|
+| `NvidiaConnectX8` | **Rebuild** | NVIDIA GPUDirect RDMA guide, release 13.5, sections 3.1, 3.2 and 3.5, https://docs.nvidia.com/cuda/gpudirect-rdma/index.html | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+The row belongs to the table in
+[`../docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md); the
+machine-readable copy is `trace_decision.json`, and
+`backend/tests/test_trace_decision.py` holds the trace to it.
+
+The guide was fetched again today with `curl`, stripped to text locally and
+read directly. It still says, in section 3.1: "Pinning GPU device memory in
+BAR is an expensive operation, taking up to milliseconds. Therefore the
+application should be designed in a way to minimize that overhead." It goes
+on: "lazily unpinning memory is key to a high performance RDMA
+implementation", and section 3.2 describes the registration cache ("or
+pin-down cache") that middleware keeps for the same reason. Section 3.5:
+"The maximum BAR size available for GPUDirect RDMA differs from GPU to GPU.
+For example, currently the smallest available BAR size on Kepler class GPUs
+is 256 MB"; "On some Tesla-class GPUs a large BAR feature is enabled, e.g.
+BAR1 size is set to 16GB or larger". No figure, no region size and no
+current GPU is named anywhere in it.
+
+What moved in the trace:
+
+| Item | Before | After |
+|---|---|---|
+| `REGISTER_MS` (register step's own time) | 1,500 ms | 8 ms |
+| `SETUP_MS`, `arithmetic.setupMs` | 1,600 ms | 108 ms |
+| `elapsedMs` at register / connect / armed | 1,540 / 1,600 / 1,601 | 48 / 108 / 109 |
+| `elapsedMs` at half / all delivered / complete | 1,921 / 2,241 / 2,242 | 429 / 749 / 750 |
+| `elapsedMs` at reuse / teardown | 2,882 / 3,182 | 1,390 / 1,690 |
+| Register step `cycleCost` | 6 (unique longest) | 1 |
+| Unique longest stage | `register` | `reuse` (640 ms, `cycleCost` 3, unchanged) |
+| RDMA total for the first tensor, setup included | 2.24 s against the socket's 6.4 s | 0.75 s against 6.4 s |
+| Payload below which the socket path finishes first | about 17.8 GB (test used 8 GB) | about 1.2 GB (test uses 1 GB and 2 GB) |
+
+Unchanged: phase order, step count (10), every counter (0 and 0; 4 and 2;
+8, 10, 16, 26 kernel calls; 64 and 128 GB), the 640 ms transfer, the
+6,400 ms socket figure, the 40 ms open, 60 ms connect and 300 ms teardown,
+the `registration-fails` scenario trace (it never used `REGISTER_MS`; its
+refusal takes its own illustrative 5 ms), every tour step id and cursor.
+
+Why 8 ms: the bound read literally is single-digit milliseconds, and the
+twin takes its upper end so the stage costs as much as the source allows.
+It is the twin's choice, not a measurement, and is labelled so wherever it
+appears. The reasoning is in the README.
+
+What no longer holds, stated plainly. The signature claim
+(`kernel-leaves-the-data-path`: zero host-memory copies and zero kernel
+crossings per message) never depended on the figure and holds. The
+secondary claim did not survive: registration is not the longest stage and
+setup does not outlast the transfer. The tour beat `pinning-is-the-price`
+no longer argues from time. It now says what the guide supports: pinning
+is the expensive control-path operation, paid per call and not per byte,
+and paying it per message would put the kernel back on the path.
+`paid-once-used-again` and the `reuse` step now rest on the kernel-call
+counter staying at 16 and on NVIDIA's "lazy unpinning", not on a
+second-and-a-half saved. A small imbalance remains and is disclosed: the
+unsourced 40 ms open and 60 ms connect are now larger than the registration
+NVIDIA singles out as expensive. They were left alone because nothing read
+gives a figure for either, and tuning them to restore the old shape would
+be inventing support for it.
+
+The 64 GB single region is kept as a labelled assumption. Section 3.5
+supports "16GB or larger" on some GPUs and nothing more specific.
+
+Checks run on 2026-12-05 are in the agent's report for DCI-020.

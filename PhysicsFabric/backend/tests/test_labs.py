@@ -111,7 +111,12 @@ def test_lab_one_turns_on_adaptive_routing_and_cpo_together():
     assert "below-knee" in _failed(lab, no_ar)
     assert "power-budget" not in _failed(lab, no_ar)
     assert _failed(lab, no_cpo) == ["power-budget"]
-    assert _failed(lab, GAMING_ATTEMPTS[lab]["brute-force spines"]) == ["power-budget"]
+    # DCI-048: buying spines is now wrong twice. Eight spines over the same
+    # 16 elephants a leaf put the unluckiest link further over fair share
+    # (imbalance 2.00 against 1.09 on four), so it fails the knee as well as
+    # the budget.
+    assert _failed(lab, GAMING_ATTEMPTS[lab]["brute-force spines"]) == [
+        "below-knee", "power-budget"]
 
 
 def test_lab_two_is_sized_on_the_survivors():

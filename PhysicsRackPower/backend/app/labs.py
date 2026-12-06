@@ -18,6 +18,8 @@ What is this app's own; everything else is ``twinkit.labs``:
   nothing for those seconds, so none of them is a way through. It is an
   illustrative proxy for useful work (a powered server at its set draw is a
   working server), not a benchmark, and is labeled so.
+* ``HELD_LABS`` — one more lab (the neutral current, DCI-026), authored and
+  tested and not served; see the note above ``NEUTRAL_ARROW``.
 * ``LABS`` — three labs of rising difficulty, each the app's acceptance
   scenarios turned into a problem with a twist, every criterion citing the
   Explain entry (``presets.EXPLAINS``) and the equation it tests.
@@ -47,6 +49,7 @@ from .validation import validate
 # The equations, exactly as the Explain entries display them.
 EQ_CURRENT = "I = P ÷ (V × PF)"
 EQ_IMBALANCE = "imbalance = max|P_phase − avg| ÷ avg × 100"
+EQ_NEUTRAL = "I_N = √(I_A² + I_B² + I_C² − I_A·I_B − I_B·I_C − I_C·I_A)"
 EQ_TRIP = "heat += (I/I_rated)² − 1 per second → trips at threshold"
 EQ_RUNTIME = "runtime = Wh_usable × η_inverter ÷ P_load × 60"
 EQ_FADE = "capacity = 1 − rate × age × 2^((T−25) ÷ T_double)"
@@ -58,6 +61,11 @@ LAB_FLEET_W: tuple[float, ...] = (1400, 1200, 1100, 1000, 900, 800, 700, 500)
 #: Lab 3's surge: a slot asking for at least this many watts is "at full tilt".
 SURGE_SLOT_W = 2000.0
 SURGE_SLOTS = 4
+
+#: The neutral lab's start: which phase each server of ``LAB_FLEET_W`` is on.
+#: A carries 3,500 W, B 2,500 W and C 1,600 W. ``measure`` counts how many
+#: servers have left this layout by the end of a run.
+NEUTRAL_START_PHASES = "BABACACA"
 
 NO_FAILURE_S = 99999.0  # firstUtilityFailS when the utility never fails
 
@@ -86,6 +94,7 @@ def measure(
     off_seconds = 0
     first_fail = NO_FAILURE_S
     prediction_error = 100.0
+    phase_now = [ld.phase for ld in cfg.loads]
     for s in trace:
         # Replay the set-load dial exactly as the engine applied it.
         while ei < len(events) and events[ei].at_s <= s.t:
@@ -96,6 +105,11 @@ def measure(
                 and ev.value is not None and 0 <= ev.index < len(requested)
             ):
                 requested[ev.index] = max(0.0, float(ev.value))
+            if (
+                ev.action == "move-load" and ev.index is not None
+                and ev.phase and 0 <= ev.index < len(phase_now)
+            ):
+                phase_now[ev.index] = ev.phase
         work += s.pdu_input_w  # zero through an open breaker or a dark rack
         peak_pct = max(peak_pct, s.phase_a_pct, s.phase_b_pct, s.phase_c_pct)
         if sum(1 for w in requested if w >= SURGE_SLOT_W) >= SURGE_SLOTS:
@@ -115,7 +129,19 @@ def measure(
                         s.predicted_runtime_min - s.actual_runtime_min
                     ) / s.actual_runtime_min)
 
+    # Where each server sits when the run ends, against the neutral lab's
+    # start layout. Servers are told apart by wattage (the lab fleet has no
+    # two alike), so swapping two servers' wattages counts as moving both.
+    final_layout = {(round(w), p) for w, p in zip(requested, phase_now)}
+    moved = sum(
+        1 for w, p in zip(LAB_FLEET_W, NEUTRAL_START_PHASES)
+        if (round(w), p) not in final_layout
+    )
+
     return {
+        "finalNeutralAmps": float(trace[-1].neutral_amps),
+        "peakNeutralAmps": float(max(st.neutral_amps for st in trace)),
+        "serversMovedFromNeutralStart": float(moved),
         "durationS": float(trace[-1].t),
         "workRateW": round(work / n, 1),
         "peakPhasePct": round(peak_pct, 1),
@@ -782,8 +808,180 @@ SURGE = Lab(
 )
 
 
+# --- Held lab: one move, and the neutral arrow shrinks ---------------------------
+# DCI-026. Authored, graded and tested (tests/test_neutral.py), and NOT in
+# ``LABS``: the course cites ``test_there_are_three_labs_of_rising_difficulty``
+# by name, so serving a fourth lab is a change outside this component. To
+# serve it, put ``NEUTRAL_ARROW`` first in ``LABS`` and merge the two HELD_
+# dicts below into ``REFERENCE_SOLUTIONS`` and ``GAMING_ATTEMPTS``.
+
+_NEUTRAL_START = Scenario(
+    config=RackConfig(
+        loads=_loads(list(LAB_FLEET_W), NEUTRAL_START_PHASES, _FLEET_NAMES),
+        breaker_amps=16, ups_chemistry="vrla", ups_nameplate_wh=2000,
+        ups_age_years=1,
+    ),
+    environment=Environment(), duration_s=600,
+)
+
+NEUTRAL_ARROW = Lab(
+    id="one-move-neutral",
+    title="Move one server so the neutral arrow shrinks",
+    difficulty=1,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "Eight servers, 7,600 W in all, sit on three phases at "
+                "3,500 W, 2,500 W and 1,600 W. The phase currents are "
+                "15.5 A, 11.1 A and 7.1 A, and their phasor sum puts 7.3 A "
+                "on the shared neutral. Move one server to another phase so "
+                "the neutral carries half of that or less, then find the "
+                "single move that leaves the least."
+            ),
+            novice=(
+                "A rack gets its power from three feeds, called phases A, "
+                "B and C, and all three share one return wire, the neutral. "
+                "When the three feeds carry the same current, the currents "
+                "cancel in the neutral and it carries nothing. Here they "
+                "are far from equal: feed A carries 3,500 W, feed B "
+                "2,500 W and feed C 1,600 W, and the neutral carries 7.3 "
+                "amps. Look at the small arrow diagram beside the phase "
+                "meters: the red arrow is the neutral current. Move just "
+                "one server to a different feed (the A/B/C buttons beside "
+                "each server) so that the red arrow shrinks to half its "
+                "length or less. Then see which single move makes it "
+                "smallest."
+            ),
+            expert=(
+                "Phases at 3,500/2,500/1,600 W, I_N = 7.3 A. One move-load: "
+                "I_N ≤ 3.65 A, then minimize."
+            ),
+        ),
+        constraints=[
+            L(standard="At most one server ends the run on a different phase from where it started.",
+              novice="You may move one server only. When the run ends, at most one server may be on a different feed from the one it started on.",
+              expert="≤ 1 server off its start phase at the last tick."),
+            L(standard="The neutral current on the last tick is 3.65 A or less, half of the 7.3 A the rack starts with.",
+              novice="At the end of the run the neutral current must be 3.65 amps or less. That is half of the 7.3 amps it carries at the start.",
+              expert="I_N at the last tick ≤ 3.65 A."),
+            L(standard="The eight servers keep their wattages, no breaker trips, and the rack never goes dark.",
+              novice="Do not change how many watts any server draws. No breaker may open, and the servers must never lose power.",
+              expert="Fleet fixed, no trips, never dark."),
+        ],
+        delivered_work=L(
+            standard="At least 7,500 W delivered to live outlets, averaged over the 600 s run.",
+            novice="On average at least 7,500 watts must really reach the servers over the 600-second run, so all eight have to stay plugged in and powered the whole time.",
+            expert="workRateW ≥ 7500 over 600 s.",
+        ),
+    ),
+    criteria=[
+        _work(7500),
+        Criterion(
+            id="neutral-halved", label="Neutral current at the end at most 3.65 A",
+            metric="finalNeutralAmps", op="<=", threshold=3.65, unit="A",
+            weight=2.0, explain_id="neutral-current", equation=EQ_NEUTRAL,
+            why=L(
+                standard=(
+                    "The neutral carries what is left when the three phase "
+                    "currents, 120° apart, are added tip to tail. It depends "
+                    "on the differences between the phases, not on the "
+                    "total, so moving watts from the heaviest phase to the "
+                    "lightest shortens it. Read on the last tick of the run. "
+                    "The neutral has no breaker here; 3.65 A is this lab's "
+                    "target, not a limit of the wire."
+                ),
+                novice=(
+                    "The neutral wire carries whatever is left over when "
+                    "the three feed currents fail to cancel. What matters "
+                    "is how different the three feeds are, not how much "
+                    "power the rack uses in total. Taking load off the "
+                    "busiest feed and giving it to the quietest one makes "
+                    "the three more alike, and the leftover gets smaller. "
+                    "The lab reads the neutral current at the very end of "
+                    "the run. The 3.65 amps is only this lab's target. No "
+                    "breaker watches the neutral, and the wire is built to "
+                    "carry more than this."
+                ),
+                expert="I_N at the last tick ≤ 3.65 A; a function of phase differences only. A target, not a rating.",
+            ),
+        ),
+        Criterion(
+            id="one-move", label="At most one server moved",
+            metric="serversMovedFromNeutralStart", op="<=", threshold=1,
+            unit="servers", weight=2.0,
+            explain_id="neutral-current", equation=EQ_NEUTRAL,
+            why=L(
+                standard=(
+                    "One move changes two of the three phase currents by "
+                    "the same amount in opposite directions. The lab is to "
+                    "find the one that closes the triangle, so the count of "
+                    "servers on a different phase at the end of the run "
+                    "must be one or none. Servers are told apart by their "
+                    "wattage."
+                ),
+                novice=(
+                    "Moving one server takes its current away from one feed "
+                    "and adds the same current to another. The puzzle is to "
+                    "find the single move that does the most good, so the "
+                    "lab counts how many servers finish on a different feed "
+                    "from where they began, and that count must be one or "
+                    "zero. It recognises each server by its watts, so "
+                    "swapping two servers' wattages counts as moving both."
+                ),
+                expert="|{servers off their start phase at the last tick}| ≤ 1, matched by wattage.",
+            ),
+        ),
+        Criterion(
+            id="same-fleet", label="Server wattages unchanged",
+            metric="fleetMismatchW", op="<=", threshold=0, unit="W",
+            explain_id="phase-current", equation=EQ_CURRENT,
+            why=L(
+                standard=(
+                    "Each phase current is its watts over 230 V × 0.98, so "
+                    "turning servers down would shrink the neutral without "
+                    "balancing anything. The eight wattages are compared "
+                    "with the eight the lab started with on every tick."
+                ),
+                novice=(
+                    "A feed's current comes straight from the watts plugged "
+                    "into it. If you turned servers down, every current "
+                    "would shrink and so would the neutral, but the rack "
+                    "would be doing less work, not sharing it better. The "
+                    "lab checks at every moment that the eight servers "
+                    "still draw the same eight wattages they started with."
+                ),
+                expert="Σ|sorted(P_slot) − sorted(fleet)| = 0 on every tick; I = P/(V·PF).",
+            ),
+        ),
+        _no_trip(),
+        _never_dark(),
+    ],
+    objective=Objective(
+        label="Neutral current at the end", metric="finalNeutralAmps",
+        direction="minimize", par=0.44, worst=3.65, unit="A",
+        explain_id="neutral-current", equation=EQ_NEUTRAL,
+    ),
+    hints=[
+        L(standard="Open Explain mode on the phase meters and read the neutral entry. The rose beside the bars draws the three currents tip to tail: 15.5 A up, 11.1 A down to the left, 7.1 A down to the right. The red arrow that closes the gap is the neutral.",
+          novice="Turn on Explain mode and read the 'Neutral current' entry under the phase meters. Then look at the small arrow diagram beside the bars. It draws the three feed currents one after another: 15.5 amps pointing up, 11.1 amps pointing down and left, 7.1 amps pointing down and right. They do not get back to where they started. The red arrow that closes the gap is the neutral current.",
+          expert="Rose: 15.5/11.1/7.1 A tip to tail; the closing side is I_N."),
+        L(standard="The neutral depends only on the differences between the phases. Phase A is 1,900 W above phase C, and a move takes the same watts off one phase and puts them on another, so think about which pair of phases to bring together and by how much.",
+          novice="Only the differences between the feeds matter. Feed A carries 1,900 W more than feed C. Moving a server takes its watts off one feed and adds them to another, so one move can close a gap between two feeds. Ask which two feeds are furthest apart, and how many watts would need to change sides.",
+          expert="I_N is a function of pairwise differences; A − C = 1,900 W."),
+        L(standard="Phase B already sits at 2,500 W, close to the 2,533 W average, so leave it alone. Moving 1,000 W from A to C gives 2,500 / 2,500 / 2,600 W and a neutral of about 0.44 A. The 500 W server passes at about 3.5 A; the 1,400 W server from phase B does not pass.",
+          novice="Feed B carries 2,500 W, which is almost exactly a fair third of the 7,600 W total (2,533 W), so leave it as it is. Feed A has about 1,000 W too much and feed C about 1,000 W too little. Move the 1,000 W server from A to C: the feeds become 2,500 W, 2,500 W and 2,600 W, and the neutral falls to about 0.44 amps. Moving the 500 W server instead only just passes, at about 3.5 amps, and moving the 1,400 W server off feed B does not pass at all.",
+          expert="Move the 1,000 W server A → C: 2,500/2,500/2,600 W, I_N ≈ 0.44 A."),
+    ],
+    start=_NEUTRAL_START.model_dump(by_alias=True),
+)
+
+HELD_LABS: list[Lab] = [NEUTRAL_ARROW]
+
 LABS: list[Lab] = [PARTITION, HONEST_PANEL, SURGE]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
+#: Every lab ``grade_scenario`` can grade: the served ones and the held ones.
+#: ``main.py`` answers only for ``LABS_BY_ID``, so a held lab has no route.
+GRADABLE_BY_ID: dict[str, Lab] = {**LABS_BY_ID, **{lab.id: lab for lab in HELD_LABS}}
 
 
 # --- Reference solutions and the tricks that must not work -----------------
@@ -889,6 +1087,45 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
 }
 
 
+def _neutral(phases: str = NEUTRAL_START_PHASES, watts: list[float] | None = None,
+             *, events: list[SimEvent] | None = None, wh: int = 2000,
+             age: float = 1, duration_s: int = 600) -> Scenario:
+    return Scenario(
+        config=RackConfig(
+            loads=_loads(watts or list(LAB_FLEET_W), phases, _FLEET_NAMES),
+            breaker_amps=16, ups_chemistry="vrla",
+            ups_nameplate_wh=wh, ups_age_years=age,
+        ),
+        duration_s=duration_s, events=events or [],
+    )
+
+
+#: The held lab's reference and the tricks that must not pass it. Same rule
+#: as the dicts above: server-side only.
+HELD_REFERENCE_SOLUTIONS: dict[str, Scenario] = {
+    # App 2 (1,000 W, slot 4) from A to C, as the timed event the guided
+    # scenarios use. The same move made in the build panel grades the same.
+    "one-move-neutral": _neutral(
+        events=[SimEvent(at_s=120, action="move-load", index=3, phase="C")]),
+}
+
+HELD_GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
+    "one-move-neutral": {
+        "zero load": _neutral(watts=[0.0] * 8),
+        "re-plug the whole rack": _neutral(_BEST_SPLIT),
+        "move the wrong server": _neutral("CABACACA"),
+        "let the breaker shed phase A": _neutral("AABACACA"),
+        "turn servers down until the phases match": _neutral(
+            watts=[500, 0, 1100, 300, 900, 800, 700, 500]),
+        "swap wattages between slots instead of moving": _neutral(
+            watts=[1400, 900, 1100, 700, 1200, 800, 1000, 500]),
+        "go dark before the last tick": _neutral(
+            wh=500, age=10,
+            events=[SimEvent(at_s=0, action="utility-fail")]),
+    },
+}
+
+
 # --- Grading ----------------------------------------------------------------
 
 def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
@@ -898,7 +1135,7 @@ def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     scenario always earns the same result. Raises ``KeyError`` for an
     unknown lab id (``main.py`` turns that into a 404).
     """
-    lab = LABS_BY_ID[lab_id]
+    lab = GRADABLE_BY_ID[lab_id]
     trace, _log, summary = simulate(scenario)
     metrics = measure(scenario, trace, summary, validate(scenario))
     return grade(lab, metrics)

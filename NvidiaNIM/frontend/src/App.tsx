@@ -14,13 +14,20 @@ import { UseCasePage } from "./components/UseCasePage";
 import { StackView } from "./components/StackView";
 import { StartupControls } from "./components/StartupControls";
 import { StartupCounters } from "./components/StartupCounters";
+import { ContextFitPanel } from "./components/ContextFitPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ScenarioInfo } from "./types";
-import type { Ledger, StackAnatomy, StartupState, RegionKind } from "./types";
+import type {
+  ContextFit,
+  Ledger,
+  StackAnatomy,
+  StartupState,
+  RegionKind,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -115,6 +122,7 @@ export function App() {
     null,
   );
   const [ledger, setLedger] = useState<Ledger | null>(null);
+  const [contextFit, setContextFit] = useState<ContextFit | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(6);
@@ -165,6 +173,7 @@ export function App() {
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setLedger(po.ledger ?? null);
+        setContextFit(po.contextFit ?? null);
         if (appliedFor.current !== liveScenario) {
           const s = initialStepFromHash(po.trace);
           if (loadedOnce.current) {
@@ -449,6 +458,7 @@ export function App() {
               {state && (
                 <div className="session-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.contextNote ? ` ${state.contextNote}` : ""}
                 </div>
               )}
               {scenarioInfo && (
@@ -511,7 +521,14 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
               ledger={ledger}
+              contextFit={contextFit}
             />
+            {contextFit && (
+              <ContextFitPanel
+                fit={contextFit}
+                host={state && state.gpuCount > 0 ? state.host : null}
+              />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

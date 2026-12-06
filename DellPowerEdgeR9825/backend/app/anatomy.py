@@ -322,8 +322,9 @@ REGIONS: list[NodeRegion] = [
                 "on a separate small module called BOSS, which holds two matching "
                 "drives so that one can fail. The listed options for controlling "
                 "the drives are the PERC H975i and H965i. PERC is Dell's family "
-                "of controllers that combine drives for safety; the PERC 13 twin "
-                "covers them."
+                "of controllers that combine drives for safety. The PERC 13 "
+                "twin covers the H975i. The H965i belongs to the generation "
+                "before it, PERC 12."
             ),
             expert=(
                 "Front bay: up to 16 or 32 E3.S NVMe on PCIe Gen6, 983.04 TB "

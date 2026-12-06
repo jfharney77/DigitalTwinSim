@@ -15,6 +15,12 @@ One tick = one sim-hour. The shared Archetype-B physics:
 
 Product personalities are parameterizations, not separate engines —
 which is the spec's argument for building them in one app.
+
+* **Flash write amplification** (optional, ``Scenario.flash``): on a flash
+  pool the live fraction of flash sets how many pages the log programs per
+  host page, which raises the cost of a write in the knee and wears the
+  flash. Off unless the scenario asks, so every earlier scenario keeps its
+  numbers. Arithmetic in ``flash.py``, derivation in ``spec_flash_wear.md``.
 """
 
 from __future__ import annotations
@@ -23,6 +29,15 @@ from .constants import (
     PROTECTION_OVERHEAD,
     PROTECTION_SURVIVES,
     value as C,
+)
+from .flash import (
+    ceiling_factor,
+    endurance,
+    host_write_tb_day,
+    live_fraction,
+    protection_write_multiplier,
+    wa_fifo,
+    write_cost_factor,
 )
 from .models import (
     LogEntry,
@@ -90,6 +105,41 @@ def pool_capacities_k(cfg: StorageConfig) -> dict[str, float]:
     }
 
 
+def fill_adjusted_capacity_k(
+    cfg: StorageConfig, units: int, block_kb: int, media_factor: float,
+) -> float:
+    """``iops_capacity_k`` with the flash model's ceiling factor applied to
+    what the media limits. On PowerFlex the wire is a separate limit that
+    garbage collection does not touch, so the factor scales the node
+    ceilings and the network cap stays where it is."""
+    if cfg.product == "powerflex":
+        node_cap = units * C("iops_per_node_powerflex_k") * media_factor
+        return min(node_cap, network_cap_iops_k(cfg, units, block_kb))
+    return iops_capacity_k(cfg, units, block_kb) * media_factor
+
+
+def flash_overprovision(scenario: Scenario) -> float:
+    """Spare-flash fraction in force: the scenario's dial or the constant."""
+    f = scenario.flash
+    if f is not None and f.overprovision_pct is not None:
+        return f.overprovision_pct / 100.0
+    return C("flash_overprovision")
+
+
+def flash_pe_cycles(scenario: Scenario) -> float:
+    f = scenario.flash
+    if f is not None and f.pe_cycles is not None:
+        return float(f.pe_cycles)
+    return C("flash_pe_cycles")
+
+
+def wa_at_used_pct(used_pct: float, overprovision: float) -> float:
+    """Write amplification at a fill, with the engine's clamps."""
+    return wa_fifo(
+        live_fraction(used_pct, overprovision), C("alpha_floor"), C("alpha_clamp"),
+    )
+
+
 def _fmt_hours(h: float) -> str:
     """'0.45 h (27 min)' under an hour, '3.6 h' above — for log lines."""
     if h < 1.0:
@@ -130,6 +180,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     hours_saturated = 0
     rebuild_hours = 0.0
     alerted: set[str] = set()
+
+    # Flash write amplification: only when the scenario asks and the pool is
+    # flash. An HDD pool overwrites in place: WA 1, no wear.
+    flash_on = scenario.flash is not None and cfg.drive_class != "hdd"
+    flash_op = flash_overprovision(scenario)
+    flash_pe = flash_pe_cycles(scenario)
+    wa_ref = wa_at_used_pct(C("wa_reference_used_pct"), flash_op) if flash_on else 1.0
+    wa_logged: set[str] = set()
+    wear_pct = 0.0
 
     steps = int(scenario.duration_h / DT_H)
     for step in range(steps + 1):
@@ -216,8 +275,44 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             wl.read_pct / 100.0 + write_frac * mult
         )
 
-        if online:
+        # Flash: this hour's fill sets this hour's write cost. The fill is
+        # previewed with the same arithmetic the ledger below uses, so the
+        # live fraction in a state is the one its used_pct implies.
+        alpha = 0.0
+        wa = 1.0
+        g = 1.0
+        cf = 1.0
+        io_write_frac = write_frac
+        if flash_on and online:
+            usable_now = cfg.units * cfg.drives_per_unit * cfg.drive_tb * (
+                1.0 - C(PROTECTION_OVERHEAD[cfg.protection])
+            )
+            data_now = used_data_tb + wl.ingest_tb_day / 24.0 / wl.reduction_ratio * DT_H
+            snap_now = snapshot_tb + (
+                data_now
+                * (C("snapshot_ovh_per_snap_pct") / 100.0)
+                * wl.snapshots_per_day / 24.0 * DT_H
+            )
+            used_pct_now = (
+                100.0 * min(data_now + snap_now, usable_now) / usable_now
+                if usable_now else 0.0
+            )
+            alpha = live_fraction(used_pct_now, flash_op)
+            wa = wa_fifo(alpha, C("alpha_floor"), C("alpha_clamp"))
+            g = write_cost_factor(wa, wa_ref)
+            # The mix the back end sees this hour: a burst is all writes.
+            mix = wl.read_pct / 100.0 + write_frac * mult
+            io_write_frac = write_frac * mult / mix if mix > 0 else write_frac
+            cf = ceiling_factor(io_write_frac, g)
+
+        if online and flash_on:
+            cap_k = (
+                fill_adjusted_capacity_k(cfg, units, wl.block_kb, cf)
+                * frontend_factor
+            )
+        elif online:
             cap_k = iops_capacity_k(cfg, units, wl.block_kb) * frontend_factor
+        if online:
             rho = demand_k / cap_k if cap_k > 0 else 2.0
             rho_c = min(rho, C("rho_clamp"))
             hit = wl.working_set_fit_pct / 100.0
@@ -274,6 +369,36 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         ),
                     ))
 
+            # Flash wear: delivered writes, through protection, write
+            # amplification and data reduction, against the physical flash.
+            if flash_on:
+                wear = endurance(
+                    host_write_tb_day(delivered_k, io_write_frac, wl.block_kb),
+                    protection_multiplier=protection_write_multiplier(
+                        C(PROTECTION_OVERHEAD[cfg.protection])
+                    ),
+                    wa=wa,
+                    reduction_ratio=wl.reduction_ratio,
+                    physical_flash_tb=(
+                        cfg.units * cfg.drives_per_unit * cfg.drive_tb
+                        * (1.0 + flash_op)
+                    ),
+                    pe_cycles=flash_pe,
+                )
+                wear_pct += wear.wear_pct_per_year / (365.0 * 24.0) * DT_H
+                for name in ("wa_log_threshold_low", "wa_log_threshold_high"):
+                    if wa >= C(name) and name not in wa_logged:
+                        wa_logged.add(name)
+                        log.append(LogEntry(
+                            t_h=t, severity="warning",
+                            message=(
+                                f"Flash now programs ×{C(name):g} per host write "
+                                f"(live fraction {100 * alpha:.0f}%)"
+                            ),
+                        ))
+            else:
+                wear = None
+
             # Capacity fill.
             used_data_tb += wl.ingest_tb_day / 24.0 / wl.reduction_ratio * DT_H
             snapshot_tb += (
@@ -291,6 +416,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             delivered_k = 0.0
             saturated = False
             throughput = 0.0
+            wear = None
 
         raw = cfg.units * cfg.drives_per_unit * cfg.drive_tb
         ovh = C(PROTECTION_OVERHEAD[cfg.protection])
@@ -315,6 +441,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         gpu_idle = 0.0
         if p == "exascale":
             caps = pool_capacities_k(cfg)
+            if flash_on:
+                caps = {name: cap * cf for name, cap in caps.items()}
             for name, share in POOL_SHARE.items():
                 pool_demand = demand_k * share
                 pool_cap = caps[name]
@@ -415,6 +543,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             pool_util_pct=pool_util,
             gpu_idle_due_to_data_pct=round(gpu_idle, 1),
             region_load=region_load,
+            flash_model=scenario.flash is not None,
+            live_fraction=round(alpha, 4),
+            write_amplification=round(wa, 4),
+            write_cost_factor=round(g, 4),
+            ceiling_factor=round(cf, 4),
+            host_tb_day=round(wear.host_tb_day, 3) if wear else 0.0,
+            flash_tb_day=round(wear.flash_tb_day, 3) if wear else 0.0,
+            wear_pct_per_year=round(wear.wear_pct_per_year, 4) if wear else 0.0,
+            years_to_rated_wear=(
+                round(wear.years_to_rated_wear, 2)
+                if wear and wear.years_to_rated_wear is not None else None
+            ),
+            wear_pct=round(wear_pct, 5),
         )
         trace.append(state)
 
@@ -433,5 +574,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         rebuild_hours=round(rebuild_hours, 1),
         final_used_pct=last.used_pct,
         data_survived=data_survived,
+        peak_write_amplification=max(s.write_amplification for s in trace),
+        min_ceiling_factor=min(s.ceiling_factor for s in trace),
+        final_wear_pct=last.wear_pct,
     )
     return trace, log, summary

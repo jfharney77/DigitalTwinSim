@@ -192,6 +192,52 @@ CONSTANTS: dict[str, Constant] = {
         value=0.6, unit="fraction", source="estimate — spec §5.1 lane split", estimated=True,
         blurb="Share of total airflow through the CPU/DIMM lane (rest is PCIe/GPU lane).",
     ),
+    # --- Illustrative air field and margin display (DCI-010) --------------
+    "air_dead_lane_flow_fraction": Constant(
+        value=0.25, unit="fraction of a live lane's flow",
+        source=(
+            "estimate: a stopped rotor blocks most of its opening, and the "
+            "neighbouring fans still draw some air through and around it; "
+            "no published R760 figure was found. Used only by the "
+            "illustrative air field, never by the engine's temperatures"
+        ),
+        estimated=True,
+        blurb="Airflow through the lane behind a dead fan, relative to a live lane.",
+    ),
+    "air_lateral_mix_fraction": Constant(
+        value=0.08, unit="fraction of lane flow per map column",
+        source=(
+            "estimate: shrouds keep the lanes mostly separate, so a small "
+            "sideways exchange per 2.5 map units; chosen so a hot pocket "
+            "blurs over about two lanes by the rear. Used only by the "
+            "illustrative air field"
+        ),
+        estimated=True,
+        blurb="Share of the air neighbouring lanes swap per column of the air field.",
+    ),
+    "air_heatsink_ntu": Constant(
+        value=0.7, unit="dimensionless (NTU = hA / (m_dot * cp))",
+        source=(
+            "estimate, derived from this model's own constants: if half of "
+            "cpu_r_th_hp (0.145 K/W) is fin-to-air convection, hA = 1 / "
+            "0.0725 = 13.8 W/K at heatsink_ref_cfm; one CPU's share of that "
+            "air is 120 CFM x lane_a_share 0.6 / 2 = 36 CFM = 0.0204 kg/s, "
+            "m_dot*cp = 20.5 W/K, so NTU = 0.67. The half is a guess. Used "
+            "only by the illustrative air field"
+        ),
+        estimated=True,
+        blurb="How much of its possible heat pickup a live lane's air gets from a surface.",
+    ),
+    "throttle_warn_margin_c": Constant(
+        value=8, unit="K",
+        source=(
+            "estimate: a display choice, the margin below the throttle "
+            "threshold at which the bar and the ring change to the warning "
+            "colour; not a Dell threshold"
+        ),
+        estimated=True,
+        blurb="Margin to the throttle threshold inside which the display warns.",
+    ),
     # --- Air & environment ----------------------------------------------
     "air_cp": Constant(
         value=1005, unit="J/(kg·K)",

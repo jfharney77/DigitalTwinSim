@@ -145,3 +145,126 @@ MIPI CSI-2 is the camera interface found in phones.
 ## Addendum, 4 December 2026: the `loop-overruns` failure scenario
 
 No new source was read. The scenario uses the figures recorded above from NVIDIA's Isaac-GR00T `n1d6` deployment guide (Thor with TensorRT: 5 + 38 + 49 = 92 ms, 10.9 Hz; RTX 5090: 31 ms). The twin's own: the split of the 31 ms, the rule that an overrunning cycle skips the missed tick (10 Hz here, against NVIDIA's 10.9 Hz back to back), and leaving NVIDIA's 5 ms of data processing out because the twin's own sensing stages stand in its place (94 ms of work, against 92 ms end to end). All of this is in the scenario's `basis`, shown in the UI.
+
+## Trace decision, 5 December 2026 (DCI-020)
+
+This twin's row of the NVIDIA trace decisions table
+([`../docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md)); the
+machine-readable copy is [`trace_decision.json`](trace_decision.json), and
+`backend/tests/test_trace_decision.py` asserts the default trace matches it.
+
+| Twin | Verdict | Decided source | Date | Who decided |
+|---|---|---|---|---|
+| NvidiaJetsonAGXThor | Both | NVIDIA Jetson AI Lab, "GR00T N1.7 on Thor": 13.6 ms backbone, 17.2 ms action head, 39.9 ms end to end, TensorRT optimized + mixed NVFP4, MAXN, JetPack 7.2 | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+### What was read today
+
+All with `curl`, as raw text; no summarising tool.
+
+| Source | URL read | What it settled |
+|---|---|---|
+| NVIDIA Isaac-GR00T, `main`, `scripts/deployment/README.md` | `raw.githubusercontent.com/NVIDIA/Isaac-GR00T/main/scripts/deployment/README.md` | Re-read. The N1.7 table is as recorded on November 27: AGX Thor (MAXN) 106.8 / 100.5 / 76.8 / 35.6 ms; RTX Pro 6000 Blackwell Server Edition 24.7 ms with TensorRT; H100 22.9 ms. Conditions: `libero_10` checkpoint, 32 DiT blocks, batch 1, action horizon 40, four denoising steps, two 256×256 cameras, "include preprocessing and action decoding, excluding RPC"; Thor in MAXN with `jetson_clocks`. It gives **no stage breakdown** for N1.7 and no mixed NVFP4 figure for any device but Thor. It links the Jetson AI Lab recipe as the Thor quantization recipe |
+| NVIDIA Isaac-GR00T, `main`, `README.md` | `raw.githubusercontent.com/NVIDIA/Isaac-GR00T/main/README.md` | Re-read. "GR00T N1.7 runs at ~40 Hz on NVIDIA RTX PRO 6000 Blackwell Server Edition and ~28 Hz on Jetson AGX Thor with TensorRT"; "`action_horizon` expanded from `16` to `40`" |
+| NVIDIA Isaac-GR00T, `n1d6`, `scripts/deployment/README.md` | `raw.githubusercontent.com/NVIDIA/Isaac-GR00T/n1d6/scripts/deployment/README.md` | Re-read. Thor TensorRT 5 + 38 + 49 = 92 ms, 10.9 Hz; RTX 5090 TensorRT 31 ms. Unchanged; the `loop-overruns` scenario's figures stand |
+| NVIDIA Jetson AI Lab, "GR00T N1.7 on Thor" (new source) | `https://www.jetson-ai-lab.com/tutorials/groot_n17_on_thor/` | The one NVIDIA page with a stage breakdown for N1.7 on Thor. "Benchmarked on Jetson AGX Thor Developer Kit (JetPack 7.2, MAXN power mode), GR00T-N1.7-LIBERO/libero_10, 4 denoising steps, 1 camera, batch size 1." Rows (backbone / action head / end to end / frequency): PyTorch eager 47.7 / 68.2 / ~126 ms / 8.0 Hz; torch.compile 48.6 / 46.8 / ~105 / 9.5; TensorRT bf16 27.0 / 45.0 / ~81 / 12.3; TensorRT optimized + FP8 14.1 / 21.1 / ~44 / 22.6; **TensorRT optimized + mixed NVFP4 13.6 / 17.2 / ~40 / 25.1**. The expected output prints "E2E: median=39.9 ms, mean=41.0 ± 1.8 ms (25.1 Hz)", backbone 13.56 ms, action head 17.18 ms |
+
+### Why 39.9 ms and not 35.6 ms or 92 ms
+
+The brief's rule was to use the figure NVIDIA headlines for the current model
+only if a stage split can be built from NVIDIA's own text. The deployment
+guide's 35.6 ms has no split. NVIDIA's linked recipe has one, for a separate
+measurement of the same build that came out slower (39.9 ms, one camera). The
+trace uses the recipe: all three numbers come from one NVIDIA table, and it
+is the less favourable of NVIDIA's two mixed NVFP4 figures. The 35.6 ms is
+stated beside it wherever the level allows.
+
+The backbone and action head sum to 30.8 ms; the end-to-end figure is 39.9 ms.
+The other 9.1 ms (preprocessing, action decoding and glue, which NVIDIA does
+not break down) is charged to the `act` stage, so the two inference stages
+sum to what NVIDIA measured end to end. Dropping it would have flattered the
+loop by 9 ms. The twin's own `sense`, `ingest` and `check` stages (5,500 µs)
+are still charged, which counts some preprocessing twice.
+
+### Numbers that moved in the default trace
+
+| Item | Before | After |
+|---|---|---|
+| Model and source | GR00T N1.6, FlashRT (one developer) | GR00T N1.7, NVIDIA (TensorRT optimized + mixed NVFP4, MAXN) |
+| `reason` stage | 15,000 µs | 13,600 µs |
+| `act` stage (still the unique longest, `cycleCost` 5) | 26,000 µs | 26,300 µs |
+| On-board inference | 41,000 µs | 39,900 µs |
+| Running total after `reason` / `act` / `check` / `actuate` | 19,000 / 45,000 / 47,000 / 48,000 µs | 17,600 / 43,900 / 45,900 / 46,900 µs |
+| Slack | 2,000 µs (4%) | 3,100 µs (6.2%) |
+| Remote inference | 13,000 µs (developer, RTX 5090), split 4,800 + 8,200 | 24,700 µs (NVIDIA, RTX PRO 6000 Blackwell Server Edition, TensorRT), split 8,400 + 16,300 (illustrative split) |
+| Offloaded stage `reason` / `act` | 22,800 / 24,200 µs | 26,400 / 32,300 µs |
+| Offloaded running total after `reason` / `act` / `check` / `actuate` | 26,800 / 51,000 / 53,000 / 54,000 µs | 30,400 / 62,700 / 64,700 / 65,700 µs |
+| Offloaded overrun | 4,000 µs | 15,700 µs |
+| Break-even round trip | 26,000 µs | 14,300 µs |
+| Energy per cycle, average power | 5,162,500 µJ, 103.25 W | 5,077,100 µJ, 101.54 W |
+| Work at a 90 W cap | 59,023 µs, 16.94 Hz | 57,561 µs, 17.37 Hz |
+| Work at a 70 W cap | 73,886 µs, 13.53 Hz | 72,006 µs, 13.89 Hz |
+| Work at a 40 W cap | 126,963 µs, 7.88 Hz | 123,673 µs, 8.09 Hz |
+| Highest rate at 130 and 120 W | 20.83 Hz | 21.32 Hz |
+| Actions per chunk | 16 | 40 |
+| Remote GPU against module | about 3 to 1 | about 1.6 to 1 |
+| Tour beat title | "The longest stage: a chunk of sixteen actions" | "The longest stage: a chunk of forty actions" |
+| Tour question, correct choice / offloaded distractor | 48,000 µs / 54,000 µs | 46,900 µs / 65,700 µs |
+
+Unchanged: the 50,000 µs period, phase order, every stage but the two
+inference stages, the 30,000 µs round trip, the 4,000 µs codec, every
+per-stage wattage, both hero counters (0 and 0; offloaded 1 and 2), the
+unique longest stage (`act`), every step label, the signature tour step id
+and its trace step, `leveling.py`. The `loop-overruns` scenario's numbers did
+not move (94,000 µs of work, 44,000 µs overrun, offloaded 72,000 µs); three
+sentences of its prose that named the old default were rewritten, and it now
+carries its own chunk length of 16.
+
+### Does the signature claim hold
+
+Yes, with conditions that are now on screen. The loop closes by 3,100 µs on
+NVIDIA's 39.9 ms. With the twin's other stages unchanged (7,000 µs) the loop
+can spare 43 ms for the model, so of NVIDIA's published Thor figures only the
+two mixed NVFP4 measurements fit (39.9 and 35.6 ms). FP8 (about 44 ms) misses
+by about a millisecond; unquantized TensorRT (76.8 to 81 ms), N1.6 (92 ms)
+and the PyTorch figures miss by a wide margin
+(`test_nvidias_slower_published_configurations_would_miss`). The figure was
+measured in MAXN with `jetson_clocks`, the mode NVIDIA calls experimental and
+advises against for prolonged heavy workloads; NVIDIA publishes nothing for
+the default 120W mode, whose GPU clock is about 12 percent lower. The
+network-hop half of the claim does not depend on any timing.
+
+No constant was tuned: the period, the sensing, checking and actuation
+stages, the round trip, the codec and the watts are as they were.
+
+### The two counterfactual traces
+
+- `developer-engine` (new, `backend/app/developer.py`): the former default,
+  stage for stage. `tests/test_developer.py` asserts its served trace has the
+  sha256 digests the default was pinned to on 4 December, at levels 1, 3 and
+  5. Its scenario note says the figure is one developer's, not NVIDIA's
+  software, and that NVIDIA's figure for that model is 92 ms.
+- `loop-overruns` (4 December): rechecked against the `n1d6` guide today;
+  figures unchanged.
+
+### Still unverified
+
+- NVIDIA's inference time for N1.7 on Thor in the 120W, 90W or 70W modes.
+- A stage breakdown for the deployment guide's 35.6 ms, or for any server GPU
+  on N1.7; a mixed NVFP4 figure for any server GPU.
+- Why the guide's two-camera measurement (35.6 ms) is faster than the
+  recipe's one-camera measurement (39.9 ms). Neither page says.
+- The on-board and remote figures come from different NVIDIA tables with
+  different camera counts. The comparison is labelled so.
+- The date of the Jetson AI Lab recipe (the page text carries one date,
+  2026-07-08, in a setup step).
+- `python3 scripts/gen_sources.py --check` was not run (the DCI rules bar the
+  generators); `sources.json` was edited by hand to match the anatomy's
+  source list.
+
+### Checks run
+
+- `python3 -m pytest -q -p no:cacheprovider NvidiaJetsonAGXThor`: 116 passed
+  (102 before; `test_developer.py` and `test_trace_decision.py` are new).
+- `npm run build` in `frontend/`: built.
+- `scripts/smoke.sh NvidiaJetsonAGXThor`, then `--dark`, `--mobile`,
+  `--keyboard`.

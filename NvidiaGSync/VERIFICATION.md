@@ -114,3 +114,24 @@ that V-SYNC on blocks the GPU on the flip.
 ## Addendum, 4 December 2026: the `below-the-floor` failure scenario
 
 No new source was read. The scenario cites two sources already verified above (PC Perspective 2015; TFTCentral's ASUS review) and adds no claim beyond them: re-scanning below the minimum is documented; the 48 Hz floor, the frame times and the placement rule are the twin's and are labelled so in the scenario's `basis`, shown in the UI.
+
+## Trace decision, 5 December 2026
+
+Row for [`docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md); the machine-readable copy is `trace_decision.json`.
+
+| Twin | Verdict | Source | Date | Who decided |
+|---|---|---|---|---|
+| `NvidiaGSync` | Relabel | NVIDIA, G-SYNC monitor list, data file dated 18 November 2026 (https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/specs/) | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+DCI-020 made the verdict depend on whether any shipped monitor uses a 48 Hz floor. One new source was read today to settle that. The list page was downloaded with `curl`; it builds its table from `g-sync-monitors-specs-18112026.json`, which was downloaded and counted with a local script, with no summarising tool.
+
+- 1,381 rows: 1,258 G-SYNC Compatible, 92 G-SYNC, 24 G-SYNC ULTIMATE, 7 G-SYNC Compatible TV.
+- 1,053 of the 1,258 G-SYNC Compatible monitors list a variable refresh range that starts at 48 Hz. The commonest range is 48-240Hz (254 models); 20 are 48-360Hz (for example ASUS XG279CNS and AOC Q27G4S6, both IPS).
+- The four January 2026 Pulsar monitors are listed at 1-360Hz. This is NVIDIA's own figure for what TFTCentral reported for the ASUS model after firmware 1.1.4, and it covers all four. A fifth row with panel type IPS/Pulsar, the 5K AOC AGP327KG, is listed only as 144Hz, with no minimum; it is not the monitor the twin draws, and it is the one G-SYNC model not listed from 1 Hz.
+- 91 of 92 G-SYNC and 23 of 24 G-SYNC ULTIMATE monitors are listed from 1 Hz.
+
+So a 48 Hz minimum is the usual figure for a shipped G-SYNC Compatible monitor and is not the figure for the monitors the twin draws. The trace was kept, number for number, and relabelled: the panel is the twin's own, Pulsar's 360 Hz ceiling and strobing with the G-SYNC Compatible 48 Hz minimum, a pairing no shipped monitor has. That is now said in the hero text above the map, the first trace step and the first tour beat at every reading level, in both hero counter captions, in each lab's goal statement, in catalog `floor-48`, in a new stat and in the failure scenario's `basis`.
+
+No trace number moved. The happy-path digests in `tests/test_scenarios.py` hash the prose too, so they were re-pinned; `tests/test_trace_decision.py` asserts a numbers-only digest taken before the edit.
+
+Still unverified: the list states the accepted range only. Nothing read says what a given G-SYNC Compatible monitor does below 48 Hz, so frame repetition there remains the twin's reading. The signature step, `display-waits-for-the-gpu`, concerns frames inside the range and holds as before.

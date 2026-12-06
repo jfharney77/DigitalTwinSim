@@ -88,6 +88,34 @@
   ]
  },
  {
+  "url": "https://developer.nvidia.com/cuda-gpus",
+  "label": null,
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "H100 is compute capability 9.0, B300 10.3, GeForce RTX 5090 12.0, GeForce RTX 4060 8.9 (desktop card listed; the laptop part is the same Ada generation)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
+  "label": null,
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Maximum shared memory per SM: 100 KB at compute capability 8.9 and 12.x; 228 KB at 9.0, 10.0 and 10.3 (DCI-044 smem_bytes_per_sm)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
   "url": "https://en.wikipedia.org/wiki/Blackwell_(microarchitecture",
   "label": null,
   "publisher": "en.wikipedia.org",
@@ -151,6 +179,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html",
+  "label": null,
+  "publisher": "rocm.docs.amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "MI300X: LDS 64 KiB, 304 compute units (DCI-044 smem_bytes_per_sm)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
   ]
  },
  {

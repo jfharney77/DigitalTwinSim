@@ -20,7 +20,37 @@ def _response() -> dict:
 
 
 def test_viz_declarations_hold_on_every_step():
-    assert_viz(_response())
+    assert_viz(_response(), tolerance=0.011)
+
+
+def _post(scenario) -> dict:
+    return TestClient(api).post("/api/simulate", json=scenario.model_dump(by_alias=True)).json()
+
+
+def test_the_ledger_closes_while_the_coolant_stores_and_returns_heat():
+    """The heat ledger has the coolant inventory in it, so it balances
+    during an upset, not only once settled. Each band is rounded to 0.01 kW
+    on its own, hence the tolerance."""
+    from app.models import CduConfig, Environment, Scenario, SimEvent
+
+    starved = Scenario(
+        config=CduConfig(tray_groups=6, pumps=3), duration_s=900,
+        events=[SimEvent(at_s=60, action="set-facility-supply", value=40),
+                SimEvent(at_s=120, action="set-facility-flow-cap", value=18),
+                SimEvent(at_s=600, action="set-facility-flow-cap", value=100)])
+    out = _post(starved)
+    assert_viz(out, tolerance=0.011)
+    assert max(s["storageInKw"] for s in out["trace"]) > 20
+    assert max(s["storageOutKw"] for s in out["trace"]) > 20
+
+
+def test_the_cap_chart_says_off_when_the_policy_is():
+    from app.models import CduConfig, Scenario
+
+    labels = lambda r: [lab for c in r["viz"]["charts"] for lab in c["labels"]]
+    assert "IRC cap" in labels(_response())
+    off = _post(Scenario(config=CduConfig(policy="uncoordinated"), duration_s=30))
+    assert "IRC cap: off (policy uncoordinated)" in labels(off)
 
 
 def test_each_hero_counter_holds_its_expected_value_or_the_trace_says_why():
@@ -42,4 +72,7 @@ def test_the_frontend_layout_test_replays_this_trace():
     want = json.dumps(ledger_fixture(_response()), indent=1, sort_keys=True) + "\n"
     if os.environ.get("VIZ_WRITE_FIXTURES"):
         FIXTURE.write_text(want)
-    assert FIXTURE.read_text() == want
+    # Compared outside the assert: pytest's diff of two large JSON texts
+    # takes minutes.
+    same = FIXTURE.read_text() == want
+    assert same, f"{FIXTURE.name} is stale: rerun with VIZ_WRITE_FIXTURES=1"

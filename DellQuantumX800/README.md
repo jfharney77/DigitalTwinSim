@@ -48,6 +48,19 @@ Key invariants (enforced in `backend/tests/`):
 - **SHARP moves the math into the fabric** — `fabricTbps` strictly falls
   while `allreduceGbps` strictly rises when the switches start computing.
 - **Route computation is the longest stage** (unique max `cycleCost`).
+- **The credit ledger on the links agrees with the counters**
+  (`tests/test_link_states.py`, `FabricState.linkStates`): a waiting sender
+  has no credit; senders wait only in `burst`, on exactly the step
+  `stallMicrosPerSec` is nonzero; the busiest link's `loadPercent` equals
+  `peakLinkPercent`; every link joins two real regions in adjacent tiers and
+  covers the drawn mesh once; the ledger is empty before `credits` and every
+  meter is full when credits are granted; the burst empties exactly one
+  rack's meter and holds the spine links into its leaf; nothing waits in
+  `steady`; and the spine links carry less in `sharp` than in `collective`
+  while `allreduceGbps` is higher.
+- **The ledger added nothing to what was there** (`tests/test_trace_pin.py`):
+  every field a step had before `linkStates` is pinned by digest, in the
+  engine and as served at all five reading levels.
 - **Geometry carries the lesson** — tiers vertically ordered; the subnet
   manager drawn smaller than every fabric block and strictly beside the
   tree, because no data ever passes through it.
@@ -59,6 +72,48 @@ decision), `DellPowerEdgeXE9712/`/`DellPowerEdgeXE9680/` (the NVLink
 domains this fabric joins), `DellIR7000/` (the liquid loop the liquid-cooled
 Q3400-LD plugs into; NVIDIA also ships an air-cooled Q3400-RA), and `DellExascale/` (the other central-brain-off-the-data-path
 architecture in this repo).
+
+## The credit ledger on the map
+
+From the `credits` step on, the fabric page and the tour draw the trace's
+`linkStates` on the mesh (`FabricView.tsx`, optional `links` prop; without it
+the mesh is the plain thin lines it was). A link's width is
+`0.25 + 0.9 * loadPercent / 100` map units and its tone steps through the
+shared palette with load. Each link has a meter above its receiving end
+showing the free credits there; an empty meter is outlined in the error token
+with a "0" beside it. A link whose sender is waiting is dashed, with a pause
+mark at the sender and dashes that walk slowly back toward it (no motion
+under `prefers-reduced-motion`). Outside the burst a meter is drawn only on a
+link that touches a lit block.
+
+Under the burst three meters read zero, not one: the receiving rack's, and
+the two on the spine links into its leaf. That is the backpressure the
+mechanism works by. The rack's buffer is full, so its leaf cannot drain, so
+the leaf's own buffers fill and it grants the spines no credit. The rack's
+link still runs at the peak, spending each credit as it returns, so it is not
+drawn as waiting.
+
+## Sourced, illustrative, unpublished
+
+- **Sourced**: the product facts the twin already cited before the ledger
+  was drawn (the anatomy's source list, mirrored in `sources.json`): the
+  Quantum-X800 platform, UFM, SHARP, the Q3400 manual and the TACC Horizon
+  pages. The ledger adds no product fact and cites nothing new; those pages
+  were not reread for it.
+- **Illustrative** (written for the lesson, and labelled so in the UI or the
+  copy): every timing and capacity in the trace (`elapsedSeconds`,
+  `fabricTbps`, `peakLinkPercent`, `stallMicrosPerSec`, `allreduceGbps`), and
+  **every per-link number in `linkStates`**. The per-link values are derived
+  in `engine.py` from the topology and each step's totals: a spine link's
+  load is the step's `fabricTbps` times 16/9 percent per Tb/s (so the
+  `collective` step's 36 Tb/s puts every spine link at its 64% peak), a
+  rack's link carries `peakLinkPercent`, free credits fall linearly to half a
+  buffer at full load, and under the burst the two held spine links share
+  what the hot link drains while the rest share the remaining traffic. Which
+  rack receives the incast (the third) is a choice, not a fact. The legend
+  under the map says the per-link loads and credit levels are illustrative.
+- **Unpublished**: per-link utilisation, buffer sizes and credit counts for
+  this fabric. Nothing here should be read as a measurement of one.
 
 ## Photos
 

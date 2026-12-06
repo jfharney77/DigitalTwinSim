@@ -1,17 +1,32 @@
 // Wire types for the Data Domain dedupe simulator. These mirror the
 // pydantic models in backend/app/models.py (snake_case → camelCase).
 
-export type ApplianceId = "dd3410" | "dd9910" | "dd-all-flash";
+export type ApplianceId = "dd3410" | "dd6410" | "dd9910" | "dd-all-flash";
+
+// One hardware configuration of an appliance sold as a licence on installed
+// disks (DCI-052). activeTbu is the most a licence can unlock on it.
+export interface CapacityTier {
+  label: string;
+  rawTb: number;
+  activeTbu: number;
+  dataDrives: number;
+}
 
 export interface Appliance {
   id: ApplianceId;
   name: string;
   usableTb: number;
   indexRamGb: number;
-  baseIngestGbps: number;
+  dataDrives: number;
+  driveKind: "hdd" | "ssd";
+  boostMaxTbPerHr: number;
   blurb: string;
   source: string;
   estimated: boolean;
+  licenceStepTbu?: number | null;
+  minLicenceTbu?: number | null;
+  tiers?: CapacityTier[] | null;
+  defaultTier?: number | null;
 }
 
 export interface Dataset {
@@ -30,7 +45,9 @@ export type EventAction =
   | "enable-host-encryption"
   | "disable-host-encryption"
   | "ransomware-start"
-  | "ransomware-stop";
+  | "ransomware-stop"
+  | "add-licence"
+  | "add-shelf";
 
 export interface SimEvent {
   atDay: number;
@@ -44,6 +61,9 @@ export interface Scenario {
   schedule: Schedule;
   durationDays: number;
   events: SimEvent[];
+  // Licensed capacity (DCI-052): read only on an appliance with tiers.
+  licensedTbu?: number | null;
+  installedTier?: number | null;
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -64,7 +84,13 @@ export interface SimState {
   todaysLogicalTb: number;
   todaysNovelPhysicalTb: number;
   gcReclaimedTb: number;
+  // Today's stream stage by stage (DCI-051).
+  todaysUniqueLogicalTb: number;
+  todaysStrandedTb: number;
   capacityUsedPct: number;
+  licensedTbu: number | null;
+  installedCeilingTbu: number | null;
+  ceilingUsedPct: number | null;
   capacityTrendTb: number;
   capacityNoticed: boolean;
   streamEntropyPct: number;
@@ -74,7 +100,16 @@ export interface SimState {
   encryptedFractionPct: number;
   uniqueChunksM: number;
   indexGb: number;
-  indexPressurePct: number;
+  // The fingerprint index (DCI-053).
+  chainDepth: number;
+  lpcMissRate: number;
+  filterBitsPerChunk: number;
+  filterFpr: number;
+  ioPerChunk: number;
+  diskCeilingGbps: number | null;
+  writeCeilingGbps: number | null;
+  cpuCeilingGbps: number;
+  ingestLimit: "idle" | "disk" | "write" | "cpu";
   ingestGbps: number;
   logicalIngestGbps: number;
   backupWindowHours: number;
@@ -96,6 +131,9 @@ export interface Summary {
   capacityFullDay: number;
   capacityNoticeDay: number;
   finalCapacityUsedPct: number;
+  peakBackupWindowHours: number;
+  summaryVectorGb: number;
+  lpcContainers: number;
 }
 
 export interface SimResponse {

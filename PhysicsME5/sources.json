@@ -1,5 +1,31 @@
 [
  {
+  "url": "https://www.backblaze.com/blog/backblaze-drive-stats-for-2024/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "2024 AFR for all drives 1.57% across 298,954 drives (hdd_afr_pct)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.backblaze.com/blog/ssd-edition-2023-mid-year-drive-stats-review/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "lifetime SSD AFR 0.90% across 3,144 SSDs (ssd_afr_pct)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/raid-levels?guid=guid-9b165030-450e-494c-ab4e-42639880d166&lang=en-us",
   "label": null,
   "publisher": "dell.com",
@@ -22,6 +48,20 @@
   ]
  },
  {
+  "url": "https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/datasheets/pdfs/exos-x20-channel-DS2080-2111US-en_US.pdf",
+  "label": null,
+  "publisher": "seagate.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Nonrecoverable read errors per bits read: 1 sector per 10E15 (hdd_ure_bits)",
+   "datasheet AFR 0.35%, MTBF 2,500,000 hours"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.techtarget.com/searchstorage/news/252513889/",
   "label": null,
   "publisher": "techtarget.com",
@@ -41,6 +81,34 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.usenix.org/legacy/event/fast07/tech/schroeder/schroeder_html/index.html",
+  "label": null,
+  "publisher": "usenix.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "replacements are not independent or exponential; two within 10 hours about twice as likely as predicted (correlated_failure_factor)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.usenix.org/legacy/event/hotstorage10/tech/full_papers/Greenan.pdf",
+  "label": null,
+  "publisher": "usenix.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "canonical single-parity MTTDL closed form",
+   "placement of the sector-error transition",
+   "limits of MTTDL and Markov models"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  }
 ]

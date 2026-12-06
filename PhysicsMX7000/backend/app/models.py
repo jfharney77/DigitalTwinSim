@@ -59,7 +59,12 @@ class SledConfig(CamelModel):
 
 
 class ChassisConfig(CamelModel):
-    sleds: list[SledConfig] = Field(default_factory=lambda: [SledConfig() for _ in range(SLED_COUNT)])
+    # The chassis has eight bays. A ninth sled is a validation error (a 422
+    # at the HTTP edge), not something the engine is asked to place.
+    sleds: list[SledConfig] = Field(
+        default_factory=lambda: [SledConfig() for _ in range(SLED_COUNT)],
+        max_length=SLED_COUNT,
+    )
     psu_count: int = Field(6, ge=2, le=PSU_MAX)
     redundancy: Redundancy = "grid"
     power_cap_w: int = Field(0, ge=0)   # 0 = uncapped chassis power budget
@@ -155,6 +160,12 @@ class SimState(CamelModel):
     delta_t_c: float
     chassis_capped: bool
     region_temps: dict[str, float]
+    # The fan bill (fanbill.py, MODEL.md). An allocation of fan_power_w, not
+    # a measurement: need is the rpm that would hold that sled alone at
+    # target (0 for an empty bay); the two bills each sum to fan_power_w.
+    sled_fan_need_pct: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
+    sled_fan_bill_w: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
+    sled_fan_bill_by_power_w: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
 
 
 class LogEntry(CamelModel):
@@ -172,6 +183,10 @@ class Summary(CamelModel):
     throttle_seconds: int
     shutdown: bool
     shutdown_reason: str = ""
+    # Each sled's fan energy over the run, by the Shapley bill and by the
+    # split-by-power bill. Each list sums to the run's fan energy.
+    fan_bill_wh: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
+    fan_bill_by_power_wh: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
 
 
 class SimResponse(CamelModel):

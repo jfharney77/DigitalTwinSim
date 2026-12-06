@@ -39,11 +39,13 @@ from twinkit.testing import (
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 
 # sha256 of the happy path's trace as served at reading level 3 (and 1 and
-# 5), taken before engine.py was touched for this scenario.
+# 5), taken before engine.py was touched for this scenario, then re-pinned on
+# 2026-12-05 when DCI-020 relabelled the idle step's prose. No number moved:
+# tests/test_trace_decision.py holds the numbers-only digest from before.
 HAPPY_SHA256 = {
-    1: "d3cb867d1544c1f1354a3e33906d6a357be500bc8b376a3b5b50151c8d7d4303",
-    3: "b2fa22abdddc28cb27607154aa899f9c1cf5cb26cb4bc67ec9e428065aed7af2",
-    5: "f8b5078121b567afeac23882c43bf03542c07a80596c64cdb629c70e31a6f79b",
+    1: "e1fb62335ea99f5e487b21385852e1a8e00046171ec4594a176b547e99526252",
+    3: "0204f28a7c501a94b1c26e5545a97f89f93fddb8d954d22e89a1ced3de45ea01",
+    5: "d776a9fe522c7d256d70d24aad28655c96ce2845dfd2ff181ea0f43130f0b1bc",
 }
 HAPPY_KEYS = [
     "fixedRefreshTable", "holdTicks", "intro", "introTitle", "maxRefreshHz",

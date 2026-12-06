@@ -28,7 +28,7 @@ export const SOURCE_COLOR: Record<string, string> = {
   "pc-a": "#c9a94f",
   "pc-b": "#6aa6e0",
   "pc-c": "#6ab585",
-  "pc-d": "#c07ac0",
+  "pc-d": "#d79bd7", // lifted from #c07ac0: 4.4:1 on its lit region (DCI-035)
 };
 
 const SOURCE_FILL: Record<string, string> = {
@@ -174,7 +174,7 @@ export function DeskView({
           <text
             x={b.x0 + MARGIN - ZONE_PAD + 0.6}
             y={b.y0 + MARGIN - ZONE_PAD - 0.4}
-            fill="#5a6b82"
+            fill="#8494aa"
             fontSize={1.2}
             letterSpacing={0.2}
           >
@@ -290,14 +290,14 @@ export function DeskView({
           </g>
         );
       })}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         COMPUTERS — only cables in between
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

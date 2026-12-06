@@ -105,7 +105,7 @@ export function AnatomyPage() {
             <div className="mini an-hint">
               Hover a block to see what it is; click to pin its details. The
               click travels the middle row from left to right, in the order
-              the ledger adds its stages up. The thin dashed block between
+              the stages start and finish. The thin dashed block between
               the driver and the GPU is the render queue, which the trace
               never lights. The frame pacer sits above the input buffer and
               to the left of simulation, because its wait comes before the

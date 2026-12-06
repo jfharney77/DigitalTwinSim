@@ -118,6 +118,14 @@ export function App() {
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
+  // The fault and swap are a what-if against NVIDIA's datasheet; the server
+  // sends the wording and the page shows it above the fold (DCI-020).
+  const [premise, setPremise] = useState<{
+    title: string;
+    body: string;
+    caption: string;
+    source: { label: string; url: string } | null;
+  } | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -186,6 +194,16 @@ export function App() {
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
+        setPremise(
+          po.premise
+            ? {
+                title: po.premiseTitle ?? "",
+                body: po.premise,
+                caption: po.heroCaption ?? "",
+                source: po.premiseSource ?? null,
+              }
+            : null,
+        );
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
           appliedFor.current = liveScenario;
@@ -439,6 +457,19 @@ export function App() {
           <div className="an-hero">
             <h2>{intro?.title ?? ""}</h2>
             <p>{intro?.body ?? ""}</p>
+            {premise && (
+              <p className="premise-note">
+                <strong>{premise.title}.</strong> {premise.body}
+                {premise.source && (
+                  <>
+                    {" "}
+                    <a href={premise.source.url} target="_blank" rel="noreferrer">
+                      NVIDIA&apos;s datasheet
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -573,6 +604,7 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              heroCaption={premise?.caption}
             />
             {selectedRegion && (
               <section className="an-panel">

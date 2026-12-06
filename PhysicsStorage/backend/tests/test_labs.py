@@ -36,8 +36,12 @@ def test_lab_invariants():
     )
 
 
-def test_there_are_three_labs_of_rising_difficulty():
-    assert [lab.difficulty for lab in LABS] == [1, 2, 3]
+def test_there_are_four_labs_of_rising_difficulty():
+    assert [lab.id for lab in LABS] == [
+        "size-for-the-survivor", "burst-fits-the-pipe",
+        "same-load-fuller-array", "win-the-rebuild-race",
+    ]
+    assert [lab.difficulty for lab in LABS] == [1, 2, 2, 3]
 
 
 def test_equations_are_the_explain_entries_verbatim():
@@ -205,3 +209,60 @@ def test_api_serves_labs_and_grades_without_leaking_solutions():
     assert all("measured" in c and "explainId" in c for c in out["criteria"])
 
     assert client.post("/api/labs/nope/grade", json=ref).status_code == 404
+
+
+def test_the_fuller_array_lab_turns_on_fill_moving_the_ceiling():
+    """Same demand all run. 50 TB/day ends 84.65% used at 77.9% utilization and
+    passes; 51 ends 86.34% used at 80.3%, and the ONLY failing line is the
+    knee. Stopping at the 90% or 95% capacity alert fails the same way."""
+    lid = "same-load-fuller-array"
+    ref = REFERENCE_SOLUTIONS[lid]
+    good = grade_scenario(lid, ref)
+    assert good.passed and good.score == 100
+    assert good.metrics["finalUsedPct"] == 84.65
+    assert good.metrics["peakUtilizationPct"] == 77.9
+    assert good.metrics["workIopsK"] == good.metrics["minDeliveredIopsK"] == 480
+
+    def with_ingest(tb_day: float) -> Scenario:
+        return ref.model_copy(update={
+            "workload": ref.workload.model_copy(update={"ingest_tb_day": tb_day})})
+
+    over = grade_scenario(lid, with_ingest(51))
+    assert [c.id for c in over.criteria if not c.passed] == ["below-knee"]
+    assert over.metrics["finalUsedPct"] == 86.34
+    assert over.metrics["peakUtilizationPct"] == 80.3
+    for name in ("fill to the 90% alert", "fill to the 95% alert"):
+        out = grade_scenario(lid, GAMING_ATTEMPTS[lid][name])
+        assert [c.id for c in out.criteria if not c.passed] == ["below-knee"], name
+    # A cautious run passes but earns less: the objective is how full you got.
+    timid = grade_scenario(lid, with_ingest(40))
+    assert timid.passed and PASS_FLOOR < timid.score < 85
+    # The load never changed: the start saturates on fill alone.
+    start = Scenario.model_validate(LABS_BY_ID[lid].start)
+    trace, _, summary = simulate(start)
+    assert {s.iops_demand_k for s in trace} == {480.0}
+    assert trace[0].utilization_pct < 60 and summary.hours_saturated > 0
+
+
+def test_the_fuller_array_lab_cannot_be_bought_or_switched_off():
+    lid = "same-load-fuller-array"
+    expected = {
+        "flash model off": ["flash-model"],
+        "HDD pool has no flash to model": ["flash-model"],
+        "half the flash held back as spare": ["overprovision"],
+        "four appliances": ["same-array"],
+        "appliances added mid-run": ["same-array"],
+        "switch to PowerMax": ["same-array"],
+        "all-read workload": ["write-share"],
+        "short run": ["full-run"],
+    }
+    for name, failing in expected.items():
+        out = grade_scenario(lid, GAMING_ATTEMPTS[lid][name])
+        assert [c.id for c in out.criteria if not c.passed] == failing, name
+
+
+def test_flash_metrics_are_neutral_when_the_model_is_off():
+    m = _metrics(Scenario(config=POWERSTORE_2, workload=_oltp(200), duration_h=24))
+    assert m["flashModelApplied"] == 0 and m["peakWriteAmplification"] == 1
+    assert m["minCeilingFactor"] == 1 and m["finalWearPct"] == 0
+    assert m["overprovisionPct"] == 10 and m["powerstoreAppliances"] == 2

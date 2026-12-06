@@ -29,10 +29,12 @@ import type {
   PowerPathState,
   } from "./types";
 import { Legend } from "@twinsim/twin-ui";
+import type { CrossSectionBlock } from "./crossSection";
+import { SwingPage } from "./components/SwingPage";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare";
+type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare" | "swing";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -41,6 +43,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
   if (h.startsWith("#compare")) return "compare";
+  if (h.startsWith("#swing")) return "swing";
   return "poweron";
 }
 
@@ -51,6 +54,7 @@ const PAGE_HASH: Record<Page, string> = {
   usecases: "usecases",
   tour: "tour",
   compare: "compare",
+  swing: "swing",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -108,7 +112,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare|swing)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,6 +121,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<PathAnatomy | null>(null);
   const [trace, setTrace] = useState<PowerPathState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [xsec, setXsec] = useState<CrossSectionBlock | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -184,6 +189,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setXsec(po.crossSection ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setLedgers({
           ledger: po.ledger,
@@ -424,6 +430,12 @@ export function App() {
             Guided tour
           </button>
           <button
+            className={page === "swing" ? "active" : ""}
+            onClick={() => setPage("swing")}
+          >
+            Power swing
+          </button>
+          <button
             className={labsShown ? "active nav-labs" : "nav-labs"}
             onClick={() => {
               window.location.hash = labsShown ? "" : activeLabId ? `lab=${activeLabId}` : "labs";
@@ -444,6 +456,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "swing" && <SwingPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -626,6 +639,11 @@ export function App() {
                   failed={new Set(state?.failedRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  crossSection={
+                    state && xsec
+                      ? { state, block: xsec, step: cursor, labRun: labRun !== null }
+                      : null
+                  }
                   overlay={
                     <FlowLayer
                       paths={flowPaths}

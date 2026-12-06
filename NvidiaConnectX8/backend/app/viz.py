@@ -27,7 +27,7 @@ HERO_COUNTERS = [
 # The playback note's own words for why the longest step is long.
 VIZ = Viz(
     hero_counters=HERO_COUNTERS,
-    timeline=TimelineSpec(longest_reason="pinning and registering the memory"),
+    timeline=TimelineSpec(longest_reason="a whole 64 GB tensor sent in one step"),
 )
 
 # The registration-fails scenario: the two numbers that must stay at zero

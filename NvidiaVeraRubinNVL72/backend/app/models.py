@@ -11,7 +11,8 @@ add one that does, pin it with ``Field(alias=...)`` and check
 The subject is one compute tray of the NVIDIA Vera Rubin NVL72 rack (first
 shown in March 2025 as "Vera Rubin NVL144", a name that counted GPU dies;
 the shipping name counts GPU packages). Its one idea is that the tray has no
-cables inside: every module blind-mates to a printed-circuit midplane. The
+cables inside: every module blind-mates to a manifold and midplane
+assembly. The
 trace therefore carries a connection ledger, and one counter,
 ``internal_cables_in_tray``, which exists to be zero and is counted from the
 ledger rather than asserted. Beside it runs a counterfactual: the same
@@ -28,14 +29,12 @@ from twinkit.models import CamelModel
 from twinkit.viz import Viz
 
 RegionKind = Literal[
-    "midplane",    # the PCB midplane every module mates to
+    "midplane",    # the manifold and midplane assembly every module mates to
     "compute",     # Vera Rubin superchip modules (2 Rubin GPUs + 1 Vera CPU each)
-    "network",     # ConnectX-9 SuperNIC modules in the front bays
-    "dpu",         # the BlueField-4 data processing unit
-    "storage",     # the local NVMe module (illustrative)
-    "management",  # the tray's management controller module (illustrative)
-    "power",       # the power entry board
-    "liquid",      # the tray's internal coolant rail
+    "network",     # the two Type B front bays, drawn holding the ConnectX-9s
+    "dpu",         # the Type C front bay, drawn holding the BlueField-4
+    "power",       # the chassis's busbar clip (not a module)
+    "liquid",      # the chassis's manifold run to the rear couplings
     "rackpower",   # rack side: the busbar
     "rackspine",   # rack side: the NVLink spine (cable cartridges)
     "rackcoolant", # rack side: the coolant manifold
@@ -46,12 +45,15 @@ RegionKind = Literal[
 OUTSIDE_KINDS: frozenset[str] = frozenset(
     {"rackpower", "rackspine", "rackcoolant", "fabric"}
 )
-#: The two things inside the tray that modules mate to.
-BACKBONE_KINDS: frozenset[str] = frozenset({"midplane", "liquid"})
+#: The one thing inside the tray that modules mate to.
+BACKBONE_KINDS: frozenset[str] = frozenset({"midplane"})
+#: In the tray but fixed in the chassis: never seated, never a join's
+#: module end inside the tray.
+CHASSIS_KINDS: frozenset[str] = frozenset({"power", "liquid"})
 
 Medium = Literal["power", "data", "management", "coolant"]
 Carrier = Literal["electrical", "fluid"]
-# ``internal``: a module to the tray's midplane or coolant rail.
+# ``internal``: a module to the manifold and midplane assembly.
 # ``edge``: something in the tray to something outside it.
 ConnectionScope = Literal["internal", "edge"]
 # How the join is made in the design being counted.
@@ -60,10 +62,9 @@ Design = Literal["midplane", "cabled"]
 
 AssemblePhase = Literal[
     "kit",        # parts laid out; nothing seated
-    "midplane",   # the midplane seated in the tray
-    "power",      # the power board mated
+    "midplane",   # the manifold and midplane assembly seated in the tray
     "compute",    # the two superchip modules mated
-    "frontbays",  # the eleven front-bay modules mated
+    "frontbays",  # the three front-bay modules mated
     "test",       # every mate verified, the long stage
     "insert",     # the tray slid into the rack: edge mates
     "fabric",     # scale-out network cables plugged at the faceplate
@@ -166,9 +167,9 @@ class AssembleState(CamelModel):
     # Ids of every connection mated right now (not cumulative: a pulled
     # module's mate leaves the list until its replacement is seated).
     mated_connections: list[str]
-    # Parts seated in the tray so far (midplane plus modules), out of 15.
+    # Parts seated in the tray so far (the assembly plus modules), out of 6.
     parts_seated: int = Field(ge=0)
-    # Module-to-midplane and module-to-rail mates in place right now.
+    # Module-to-assembly mates in place right now (IO and liquid).
     internal_mates: int = Field(ge=0)
     # Every mating action so far, including remakes during service.
     mates_made_total: int = Field(ge=0)
@@ -196,6 +197,8 @@ class AssembleState(CamelModel):
     # Internal joins disturbed by the service action.
     mates_disturbed: int = Field(ge=0)
     cf_cables_disturbed: int = Field(ge=0)
+    # Hoses the same service action undoes in the cabled counterfactual.
+    cf_hoses_disturbed: int = Field(default=0, ge=0)
     tray_tested: bool
     tray_in_rack: bool
     tray_serving: bool
@@ -219,7 +222,7 @@ class SeatCheckState(AssembleState):
     # Modules the tray should hold, and how many answered the last check.
     modules_expected: int = Field(ge=0)
     modules_detected: int = Field(ge=0)
-    # Region ids of modules in their bay but not mated to the midplane.
+    # Region ids of modules in their bay but not mated to the assembly.
     modules_not_seated: list[str] = Field(default_factory=list)
     mate_check: MateCheck = "not-run"
     # Main power sequenced to the modules. False until a check has passed.

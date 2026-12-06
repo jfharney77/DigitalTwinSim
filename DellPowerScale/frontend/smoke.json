@@ -60,6 +60,38 @@
       }
     },
     {
+      "hash": "#step=5",
+      "name": "namespace-node-gauges-addnode",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ns-gauge[data-gauge-node='node-1'][data-gauge-pct='81']",
+        ".ns-gauge[data-gauge-node='node-5'][data-gauge-pct='0']",
+        ".ns-gauge[data-gauge-node='node-6'][data-gauge-pct='0']"
+      ],
+      "text": [
+        "6 / 8"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "namespace-node-gauges-served",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ns-gauge[data-gauge-node='node-6'][data-gauge-pct='57']",
+        ".ns-gauge[data-gauge-node='node-1'][data-gauge-pct='57']"
+      ],
+      "text": [
+        "8 / 8"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

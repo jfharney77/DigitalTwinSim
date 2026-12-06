@@ -70,7 +70,7 @@ NvidiaNIM/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all
 Phase order: `stopped → proxy → detect → select → download → load → ready →
 request → restart → rehost → unchanged` (11 phases, 11 steps).
 
-## Invariants (backend/tests, 97 tests)
+## Invariants (backend/tests)
 
 `test_engine.py` (shared `assert_trace_invariants` with a full `TraceProfile`,
 `assert_deterministic`, `assert_engine_is_pure`, then):
@@ -165,6 +165,90 @@ is low memory (30 GB of weights fit, the 54 GB estimate does not).
   after the weights are in (how the open-source vLLM engine behaves when its
   KV cache cannot hold the configured context), that the proxy stays up, the
   restart, and every gigabyte and second.
+
+## How long a context fits (DCI-039)
+
+NVIDIA's "low memory" class means a profile fits "only with a shorter context
+length". The twin now says how much shorter. This is the twin's arithmetic,
+not a NIM feature: NVIDIA's pages say NIM does not reduce the context length
+by itself, and document `NIM_MAX_MODEL_LEN` as the override an operator sets.
+
+**Derivation.** A decoder's KV cache stores, for every token of every
+sequence, one key vector and one value vector per layer and per key-value
+head, each `head_dim` elements wide:
+
+```
+kv_bytes_per_token = 2 x layers x kv_heads x head_dim x bytes_per_element
+kv_bytes(S, n)     = kv_bytes_per_token x S x n        S tokens, n sequences
+kv_free            = gpu_memory x tp - weights - activations - overhead x tp   (never below 0)
+max_context        = floor(kv_free / (kv_bytes_per_token x 16)) x 16
+concurrent(S)      = floor(kv_free / kv_bytes(ceil(S / 16) x 16, 1))
+```
+
+The shape is **illustrative, not a named NIM**: 48 layers, 8 KV heads
+(grouped-query attention), head dimension 128, bf16 elements. One token then
+costs 2 x 48 x 8 x 128 x 2 = 196,608 bytes. The twin's full context is set to
+102,400 tokens, where the cache is 20,132,659,200 bytes, so the "20 GB" the
+estimate always used is now `round(kv_bytes(102_400) / 1e9)` and still 20.
+Gigabytes are 10^9 bytes, as everywhere in the engine. Memory is summed over
+a profile's `tp` GPUs because the cache shards with the model, the same even
+split the estimate already assumed.
+
+| Host, profile | Class | KV free | Longest context | At 102,400 tokens | At 8,192 tokens |
+|---|---|---|---|---|---|
+| A (1 x 80 GB), bf16 tp1 | low memory | 16 GB | 81,376 (79 %) | 0 | 9 |
+| A, fp8 tp1 (selected) | compatible | 46 GB | 233,968 | 2 | 28 |
+| B (2 x 48 GB), bf16 tp2 (selected) | compatible | 30 GB | 152,576 | 1 | 18 |
+| B, fp8 tp1 | low memory | 14 GB | 71,200 | 0 | 8 |
+| B, fp8 tp2 | compatible | 60 GB | 305,168 | 2 | 37 |
+| C (1 x 40 GB), fp8 tp1 (the failure scenario's fallback) | low memory | 6 GB | 30,512 | 0 | 3 |
+
+`tests/test_context.py` pins every row from hand calculations and checks the
+limits: no memory, no GPUs, weights that do not fit and a profile that wants
+more GPUs than exist all give 0 and never a negative number; the result is
+always a whole number of blocks, never more than fits, and one more block
+never fits; it grows by exactly 16 tokens per extra 3,145,728 bytes;
+`concurrent(S) x S x kv_bytes_per_token <= kv_free`.
+
+**The block size.** 16 tokens is `CacheConfig.DEFAULT_BLOCK_SIZE` in vLLM
+0.32.0, read in the source on 2026-12-05:
+https://raw.githubusercontent.com/vllm-project/vllm/v0.32.0/vllm/config/cache.py
+0.32.0 is the vLLM version the NIM 2.1.6 release notes name. It is not the
+default of every vLLM release: 0.34.0 sets it to 64
+(https://raw.githubusercontent.com/vllm-project/vllm/v0.34.0/vllm/config/cache.py).
+Whether a NIM image overrides the block size is not documented on the pages
+read.
+
+**What changed on the wire, and what did not.** `ProfileVerdict` gains
+`maxContextTokens` and `concurrentAtFullContext`; `StartSummary` gains
+`concurrentAt8k`; each step gains `contextNote`, which is empty except on the
+ready step; the response gains `contextFit` (the Explain entry: formula,
+numbers, worked rows, sources). The ready step's sentence lives in
+`contextNote` so that no existing `description` changed. Every class, every
+selection, every estimate and every existing field is the same:
+`tests/test_scenarios.py` strips the added keys and gets the digests taken
+before this work, for the happy path and for `no-profile-fits`.
+
+**What the model does not capture.**
+
+- Real backends reserve memory differently. vLLM gives the executor a
+  fraction of GPU memory (`gpu_memory_utilization`), holds memory for CUDA
+  graphs, and shares blocks between sequences with prefix caching. None of
+  that is modelled, and the 2 GB of activations and 2 GB of overhead per GPU
+  are illustrative.
+- The classes still compare whole gigabytes with the cache rounded to 20,
+  while the context arithmetic uses the exact 20.13 GB. They disagree in two
+  narrow bands, neither holding a host the twin plays, and a test states
+  both: a GPU of exactly 54 GB is "compatible" for fp8 tp1 and is 688 tokens
+  short of the full context; a GPU of 31 to 34 GB is "low memory" for fp8
+  tp1 (the weights fit) with no room left for any context.
+- `max_context` is not capped at the model's trained maximum. A figure above
+  102,400 means the full context fits with room over.
+- A KV cache kept in fp8 would halve the bytes per token and lift host A's
+  bf16 profile to 162,752 tokens. That is an engine argument (`kv_dtype`)
+  with tests and no control in the UI: no profile in the manifest uses it
+  and no verdict depends on it.
+- Concurrency is memory only. It says nothing about throughput or latency.
 
 ## Where research changed the brief
 
@@ -261,8 +345,10 @@ Program limit (NVIDIA's NIM FAQ); vLLM 0.32.0 and SGLang 0.5.22 in 2.1.6.
 
 **Illustrative (the twin's, labelled in the copy):** the model
 (30 billion parameters, `example/model-30b-instruct`), its four-profile
-manifest, 60 GB / 30 GB of weights (arithmetic on bytes per parameter), KV
-cache 20 GB, activations 2 GB, overhead 2 GB per GPU, both hosts (1 × 80 GB,
+manifest, 60 GB / 30 GB of weights (arithmetic on bytes per parameter), the
+model shape behind the KV cache (48 layers, 8 KV heads, head dimension 128),
+the 102,400-token full context and the 20 GB cache derived from them, the
+8,192-token reference conversation, activations 2 GB, overhead 2 GB per GPU, both hosts (1 × 80 GB,
 2 × 48 GB, no GPU model named), 1 Gb/s download, 2 GB/s load, every second on
 the clock.
 
@@ -294,6 +380,11 @@ Release Notes (first 100,000 of about 168,000 characters); Legal; the
 `latest/` URLs `profiles.html`, `getting-started.html`, `deploy-air-gap.html`
 and `index.html`, which now serve the 2.1.6 pages; the 2.0.13 Architecture
 page; NVIDIA's NIM General FAQ (docs.api.nvidia.com/nim/docs/product).
+
+Opened on 2026-12-05 for the context arithmetic: vLLM's
+`vllm/config/cache.py` at tags v0.32.0 and v0.34.0, downloaded whole from
+raw.githubusercontent.com and read as source; and the 2.1.6 Environment
+Variables page again (through the summarising fetch) for `NIM_MAX_MODEL_LEN`.
 
 Opened at build time and not re-read: the 2.0.13 1.x Migration Guide,
 Model-Free NIM, Model Signature Verification and Release Notes pages; the

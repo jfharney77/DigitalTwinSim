@@ -37,6 +37,10 @@ the NIM for LLMs and VLMs 2.1.6 documentation (read 2026-11-25; see
 VERIFICATION.md). The model, its manifest, the gigabyte figures, the even
 split of the estimate across tensor-parallel GPUs, the rule that the first
 fitting profile in manifest order wins, and every timing are illustrative.
+So is the model shape the KV cache is derived from (``MODEL_SHAPE``), the
+full context length and the context arithmetic built on them, which is the
+twin's and not something NIM is documented to compute. The 16-token cache
+block is vLLM 0.32.0's default, read in its source.
 
 What NVIDIA documents about the order, in 2.1.6: the memory-aware selector
 "prefers profiles estimated to fit available GPU memory, with a compatible
@@ -65,10 +69,35 @@ IMAGE = "nvcr.io/nim/example/model-30b-instruct:2.1.6"
 #: Bytes per parameter by precision. bf16 is 16 bits, fp8 is 8.
 BYTES_PER_PARAMETER = {"bf16": 2, "fp8": 1}
 
-#: The other three terms of the memory estimate NVIDIA names (weights, KV
-#: cache, activations, overhead). Illustrative gigabytes. The KV cache is
-#: what the backend reserves to serve the model's full context length.
-KV_CACHE_GB = 20
+#: The shape the KV cache is sized from. Illustrative: a plausible decoder
+#: with grouped-query attention at 30 billion parameters, not a named NIM
+#: and not any published model's configuration. ``layers`` is the number of
+#: decoder layers, ``kv_heads`` the number of key-value heads per layer
+#: (fewer than the query heads, which is what grouped-query attention
+#: means), ``head_dim`` the width of one head's vector.
+MODEL_SHAPE = {"layers": 48, "kv_heads": 8, "head_dim": 128}
+
+#: Bytes per stored key or value element. The cache is kept in bf16 in
+#: every profile the trace runs; fp8 is here so the tests can show what a
+#: KV precision switch would do. No profile in the manifest uses it.
+BYTES_PER_KV_ELEMENT = {"bf16": 2, "fp8": 1}
+
+#: The twin's full context length, in tokens. Illustrative, chosen so the
+#: derived cache is the 20 GB the twin has always used:
+#: 196,608 B per token x 102,400 tokens = 20,132,659,200 B.
+MAX_MODEL_LEN = 102_400
+
+#: Tokens per cache block. vLLM allocates its KV cache in fixed blocks, and
+#: 16 is ``CacheConfig.DEFAULT_BLOCK_SIZE`` in vLLM 0.32.0, the version the
+#: NIM 2.1.6 release notes name (read 2026-12-05). vLLM 0.34.0 changed the
+#: default to 64; see VERIFICATION.md.
+KV_BLOCK_TOKENS = 16
+
+#: The shorter conversation the capacity figures are quoted at. Illustrative.
+REFERENCE_CONTEXT_TOKENS = 8_192
+
+#: The other two terms of the memory estimate NVIDIA names (weights, KV
+#: cache, activations, overhead). Illustrative gigabytes.
 ACTIVATIONS_GB = 2
 OVERHEAD_GB_PER_GPU = 2
 
@@ -118,9 +147,33 @@ def weights_gb(precision: str) -> int:
     return PARAMETERS_BILLION * BYTES_PER_PARAMETER[precision]
 
 
+def kv_bytes_per_token(kv_dtype: str = "bf16") -> int:
+    """Bytes of KV cache one token of one sequence occupies. Every layer
+    stores one key vector and one value vector per KV head, each
+    ``head_dim`` elements wide: 2 x layers x kv_heads x head_dim elements.
+    With the illustrative shape and bf16, 2 x 48 x 8 x 128 x 2 = 196,608."""
+    return (
+        2 * MODEL_SHAPE["layers"] * MODEL_SHAPE["kv_heads"]
+        * MODEL_SHAPE["head_dim"] * BYTES_PER_KV_ELEMENT[kv_dtype]
+    )
+
+
+def kv_bytes(context_tokens: int, sequences: int = 1, kv_dtype: str = "bf16") -> int:
+    """Bytes of KV cache for ``sequences`` conversations of
+    ``context_tokens`` tokens each. Exact: the cache is linear in both."""
+    return kv_bytes_per_token(kv_dtype) * context_tokens * sequences
+
+
+#: The KV cache term of the estimate, in whole gigabytes: the cache for one
+#: sequence at the full context length, 20,132,659,200 B, rounded. This
+#: was a flat constant of 20 before the cache was derived; it is still 20.
+KV_CACHE_GB = round(kv_bytes(MAX_MODEL_LEN) / GB)
+
+
 def estimate_gb(precision: str, tp: int) -> int:
     """Total GPU memory the profile needs at full context: weights, KV
-    cache, activations and per-GPU overhead."""
+    cache, activations and per-GPU overhead. Whole gigabytes: the KV term
+    is the derived cache rounded (``KV_CACHE_GB``)."""
     return weights_gb(precision) + KV_CACHE_GB + ACTIVATIONS_GB + OVERHEAD_GB_PER_GPU * tp
 
 
@@ -136,7 +189,9 @@ def classify(precision: str, tp: int, host: dict) -> str:
     length"; incompatible, it exceeds GPU memory "even with a shorter
     context length". The twin's stand-in for "with a shorter context" is
     the weights alone fitting, which is how the 2.0.13 page defined the
-    classes. A profile that wants more GPUs than exist is listed as
+    classes. How much shorter the context would have to be is worked out
+    separately (``max_context_tokens``) and does not feed this verdict.
+    A profile that wants more GPUs than exist is listed as
     incompatible too, as in NVIDIA's sample ``list-model-profiles``
     output."""
     if not eligible(tp, host):
@@ -148,6 +203,56 @@ def classify(precision: str, tp: int, host: dict) -> str:
     if per_gpu_total > host["gpu_memory_gb"]:
         return "low-memory"
     return "compatible"
+
+
+# ---- The context arithmetic -----------------------------------------------
+#
+# How much shorter "a shorter context" is. This is the twin's arithmetic,
+# not a NIM feature: NVIDIA's pages say NIM does not reduce the context
+# length by itself, and document ``NIM_MAX_MODEL_LEN`` as the override an
+# operator sets. Nothing here feeds ``classify`` or ``select_profile``.
+
+
+def kv_free_bytes(precision: str, tp: int, host: dict) -> int:
+    """Bytes left for the KV cache once the profile's weights, activations
+    and per-GPU overhead are in memory, summed over the profile's ``tp``
+    GPUs (the cache shards across them with the model, by the same even
+    split the estimate uses). Never negative: zero when the profile wants
+    more GPUs than the host has, and zero when the weights and the fixed
+    terms leave nothing."""
+    if not eligible(tp, host):
+        return 0
+    free_gb = (
+        host["gpu_memory_gb"] * tp
+        - weights_gb(precision) - ACTIVATIONS_GB - OVERHEAD_GB_PER_GPU * tp
+    )
+    return max(0, free_gb) * GB
+
+
+def max_context_tokens(
+    precision: str, tp: int, host: dict, kv_dtype: str = "bf16"
+) -> int:
+    """The longest context one sequence can have in the free memory, in
+    whole cache blocks of ``KV_BLOCK_TOKENS`` tokens. Not capped at
+    ``MAX_MODEL_LEN``: a figure above it means the full context fits with
+    room over, and the model's own limit is a separate fact."""
+    blocks = kv_free_bytes(precision, tp, host) // (
+        kv_bytes_per_token(kv_dtype) * KV_BLOCK_TOKENS
+    )
+    return blocks * KV_BLOCK_TOKENS
+
+
+def concurrent_sequences(
+    precision: str, tp: int, host: dict, context_tokens: int,
+    kv_dtype: str = "bf16",
+) -> int:
+    """How many conversations of ``context_tokens`` tokens fit in the free
+    memory at once. The length is rounded up to whole blocks first, because
+    a sequence holds whole blocks."""
+    if context_tokens <= 0:
+        raise ValueError("context_tokens must be positive")
+    held = -(-context_tokens // KV_BLOCK_TOKENS) * KV_BLOCK_TOKENS
+    return kv_free_bytes(precision, tp, host) // kv_bytes(held, 1, kv_dtype)
 
 
 def select_profile(host: dict, manifest: tuple = MANIFEST) -> tuple[str, int] | None:
@@ -194,6 +299,10 @@ def verdicts(host: dict, manifest: tuple = MANIFEST) -> list[ProfileVerdict]:
             estimated_gb_per_gpu=estimate_gb(precision, tp) / tp,
             fit=classify(precision, tp, host),
             selected=(precision, tp) == chosen,
+            max_context_tokens=max_context_tokens(precision, tp, host),
+            concurrent_at_full_context=concurrent_sequences(
+                precision, tp, host, MAX_MODEL_LEN
+            ),
         )
         for precision, tp in manifest
     ]
@@ -932,6 +1041,43 @@ _PROSE: dict[str, dict] = {
 PHASES = list(_PROSE)
 
 
+def capacity_note(profile: tuple[str, int], host: dict) -> str:
+    """One sentence for the ready step: how many conversations of the
+    reference length the selected profile holds at once. It is carried in
+    its own field (``context_note``) so the step's description stays the
+    text it was before the cache was derived."""
+    precision, tp = profile
+    name = describe(precision, tp)
+    at_ref = concurrent_sequences(precision, tp, host, REFERENCE_CONTEXT_TOKENS)
+    at_full = concurrent_sequences(precision, tp, host, MAX_MODEL_LEN)
+    free_gb = kv_free_bytes(precision, tp, host) // GB
+    ref, full = REFERENCE_CONTEXT_TOKENS, MAX_MODEL_LEN
+    return L(
+        novice=(
+            f"How many conversations can this running model hold at the "
+            f"same time? Each conversation needs working memory on the GPU "
+            f"for every token (a token is a word or a piece of a word) it "
+            f"has read or written. After the weights are loaded, {free_gb} "
+            f"gigabytes are left for that. By this twin's arithmetic that "
+            f"is room for {at_ref} conversations of {ref:,} tokens each at "
+            f"once, or {at_full} at the full length of {full:,} tokens. "
+            f"The model's shape used for this sum is illustrative, not a "
+            f"named NIM."
+        ),
+        standard=(
+            f"Capacity, by this twin's arithmetic: {name} leaves {free_gb} "
+            f"GB for the KV cache on {host['name']}, which holds {at_ref} "
+            f"conversations of {ref:,} tokens at once, or {at_full} at the "
+            f"full {full:,}-token context. The model shape behind the "
+            f"figure is illustrative, not a named NIM."
+        ),
+        expert=(
+            f"KV free {free_gb} GB: {at_ref} sequences at {ref:,} tokens, "
+            f"{at_full} at {full:,}. Shape illustrative, not a named NIM."
+        ),
+    )
+
+
 def _start(host: dict, cache: dict, expose_profile: bool) -> dict:
     """One container start on ``host`` against its ``cache``. Mutates the
     cache the way a download does and returns what happened."""
@@ -996,11 +1142,15 @@ def run(
             downloaded_gb=st["downloaded"],
             served_from_cache_gb=st["from_cache"],
             seconds_to_ready=st["seconds"],
+            concurrent_at_8k=concurrent_sequences(
+                *st["profile"], h, REFERENCE_CONTEXT_TOKENS
+            ),
         ))
 
     for i, phase in enumerate(PHASES):
         prose = _PROSE[phase]
         request_path = request_model = ""
+        context_note = ""
         cache = caches[host["name"]]
 
         if phase == "proxy":
@@ -1034,6 +1184,7 @@ def run(
             ready = True
             to_ready = start["seconds"]
             record(start, host)
+            context_note = capacity_note(start["profile"], host)
         elif phase in ("request", "unchanged"):
             req = client_request(start["model"])
             requests.append(req)
@@ -1100,6 +1251,7 @@ def run(
                 seconds_to_ready=to_ready,
                 clock_seconds=clock,
                 cycle_cost=prose["cost"],
+                context_note=context_note,
             )
         )
 

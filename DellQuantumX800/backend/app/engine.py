@@ -29,8 +29,9 @@ numbers (project scope guardrail).
 
 from __future__ import annotations
 
+from .anatomy import ANATOMY
 from .leveling import L
-from .models import FabricState
+from .models import FabricState, LinkState
 
 SPINES = ["s1", "s2"]
 LEAVES = ["l1", "l2", "l3", "l4"]
@@ -55,8 +56,100 @@ def _endpoints() -> list[str]:
     return [f"endpoint-{e}" for e in ENDPOINTS]
 
 
+# --- The credit ledger, link by link (DCI-021) ------------------------------
+# Every number below is ILLUSTRATIVE: no source publishes per-link utilisation
+# or buffer occupancy for this fabric. The values are derived from the
+# topology (the anatomy's regions) and from each step's own totals, so the
+# picture cannot disagree with the counters beside it:
+#
+# - Links are the ones the map draws: every spine to every leaf, and each
+#   leaf to the rack below it (the i-th leaf serves the i-th endpoint, as
+#   FabricView pairs them).
+# - A spine link's load follows the traffic crossing the fabric: balanced
+#   routes share ``fabric_tbps`` evenly, at SPINE_PERCENT_PER_TBPS (the
+#   ``collective`` step's 36 Tb/s puts every spine link at its 64% peak).
+# - A rack's own link carries the step's ``peak_link_percent``. So when SHARP
+#   reduces in the leaves, the spine links thin out while the racks' links
+#   stay the busiest on the map.
+# - A receiver's free credits fall with its link's load, to half its buffer
+#   at full load (CREDIT_HELD_AT_FULL_LOAD), and never to zero in normal
+#   running.
+# - Under the burst one rack is the incast receiver. Its link runs at the
+#   peak and its buffer has no free credit; its leaf cannot drain faster than
+#   that link, so the leaf's buffers fill, it grants the spines no credit,
+#   and the spine links into it wait. Those waiting links share what the hot
+#   link drains; the other links share the rest of the fabric's traffic.
+
+# Phases that carry a ledger: from the moment credits are granted.
+LEDGER_PHASES = ("credits", "ready", "collective", "sharp", "burst", "steady")
+# Percent of one spine link per Tb/s of fabric traffic, as a ratio (16/9).
+SPINE_PERCENT_PER_TBPS = (16, 9)
+# Share of a receive buffer in use when its link runs at 100%.
+CREDIT_HELD_AT_FULL_LOAD = 0.5
+
+
+def _ids(kind: str) -> list[str]:
+    return [r.id for r in ANATOMY.regions if r.kind == kind]
+
+
+def _credit_fill(load_percent: int) -> float:
+    return round(1 - CREDIT_HELD_AT_FULL_LOAD * load_percent / 100, 2)
+
+
+def _link_states(state: FabricState) -> list[LinkState]:
+    """The ledger for one step, from the topology and the step's totals."""
+    if state.phase not in LEDGER_PHASES:
+        return []
+    spines, leaves, endpoints = _ids("spine"), _ids("leaf"), _ids("endpoint")
+    racks = list(zip(leaves, endpoints))
+    num, den = SPINE_PERCENT_PER_TBPS
+    spine_load = min(
+        state.peak_link_percent, (state.fabric_tbps * num + den // 2) // den
+    )
+    rack_load = state.peak_link_percent
+    hot_leaf = hot_rack = None
+    held_load = 0
+    if state.phase == "burst":
+        # The receiver is the first rack of the half the flow markers draw
+        # receiving. The spine links into its leaf share what its one link
+        # drains; every other link shares the rest of the fabric's traffic.
+        hot_leaf, hot_rack = racks[len(racks) // 2]
+        held_load = state.peak_link_percent // len(spines)
+        n_links = len(spines) * len(leaves)
+        spine_load = (spine_load * n_links - held_load * len(spines)) // (
+            n_links - len(spines)
+        )
+        rack_load = spine_load
+
+    links: list[LinkState] = []
+    for spine in spines:
+        for leaf in leaves:
+            held = leaf == hot_leaf
+            load = held_load if held else spine_load
+            links.append(LinkState(
+                a=spine, b=leaf, load_percent=load,
+                credit_fill=0.0 if held else _credit_fill(load),
+                waiting=held,
+            ))
+    for leaf, rack in racks:
+        hot = rack == hot_rack
+        load = state.peak_link_percent if hot else rack_load
+        links.append(LinkState(
+            a=leaf, b=rack, load_percent=load,
+            credit_fill=0.0 if hot else _credit_fill(load),
+        ))
+    return links
+
+
 def simulate() -> list[FabricState]:
     """The fabric's journey from dark to a SHARP-accelerated training loop."""
+    return [
+        s.model_copy(update={"link_states": _link_states(s)}) for s in _steps()
+    ]
+
+
+def _steps() -> list[FabricState]:
+    """The ten steps, before the per-link ledger is derived from them."""
     return [
         FabricState(
             step=0,

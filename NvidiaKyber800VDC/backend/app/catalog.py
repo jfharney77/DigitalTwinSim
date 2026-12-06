@@ -21,6 +21,29 @@ from twinkit.glossary import term
 
 from .leveling import L
 from .models import CatalogCategory, CatalogOption
+from .swing import cap_farads, steady_state
+from .swing_presets import _PRESETS, NVIDIA_SUPPLY_J, TAUS, V_MAX, V_MIN
+
+# The twin's own numbers for the storage options, computed from the power-swing
+# model (app/swing.py, DCI-043) for its default load: a two-second training
+# step at 75% compute between 1 MW and 300 kW. Illustrative inputs, computed
+# outputs; the swing page has the split.
+_STEP = steady_state(_PRESETS["training-step"][1], TAUS)
+_CAP, _SUPERCAP, _ = _STEP.layers
+_SWING_CAP_NOTE = (
+    f"This twin's power-swing page, for an illustrative two-second training "
+    f"step between 1 MW and 300 kW, finds this layer swinging "
+    f"{_CAP.swing_j / 1e3:.1f} kJ per megawatt: "
+    f"{cap_farads(_CAP.swing_j, V_MIN, V_MAX):.3f} F on the bus inside a "
+    f"plus or minus 5% voltage window, or the storage of at least "
+    f"{-(-_CAP.swing_j // NVIDIA_SUPPLY_J):.0f} supplies at {NVIDIA_SUPPLY_J:,.0f} J each."
+)
+_SWING_SUPERCAP_NOTE = (
+    f"For the same illustrative step, this twin's power-swing page finds this "
+    f"band swinging {_SUPERCAP.swing_j / 1e3:.0f} kJ at up to "
+    f"{_SUPERCAP.peak_w / 1e3:.0f} kW, once every step: "
+    f"{86_400 / _STEP.period_s:,.0f} times a day."
+)
 
 CATALOG: list[CatalogCategory] = [
     CatalogCategory(
@@ -536,7 +559,8 @@ CATALOG: list[CatalogCategory] = [
                     "electrolytic capacitors the most compact answer below 100 "
                     "ms. Each power supply in NVIDIA's first 800 V power rack "
                     "carries 1,200 J of storage for this. It handles the sub-second edges of a "
-                    "training step starting and stopping."
+                    "training step starting and stopping. "
+                    + _SWING_CAP_NOTE
                 ),
             ),
             CatalogOption(
@@ -549,7 +573,8 @@ CATALOG: list[CatalogCategory] = [
                     "batteries, which suits a load that swings every few seconds all day. "
                     "NVIDIA's white paper says only that a mix of technologies "
                     "suits this band; its October 2025 post names "
-                    "supercapacitors beside capacitors near the racks."
+                    "supercapacitors beside capacitors near the racks. "
+                    + _SWING_SUPERCAP_NOTE
                 ),
             ),
             CatalogOption(

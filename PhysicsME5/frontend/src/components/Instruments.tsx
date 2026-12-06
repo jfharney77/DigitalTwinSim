@@ -1,4 +1,4 @@
-import type { Explain, SimState } from "../types";
+import type { Durability, Explain, SimState } from "../types";
 
 // The instruments column: live readouts with the capacity bar, rebuild
 // progress, and the risk gauge, plus explain-mode cards that show the
@@ -8,8 +8,89 @@ function fmtK(k: number): string {
   return k >= 100 ? k.toFixed(0) : k >= 10 ? k.toFixed(1) : k.toFixed(2);
 }
 
-function substituted(id: string, s: SimState): string {
+// The durability figures are orders of magnitude, and are shown that way:
+// one significant figure, in words once the number is large.
+function oneSig(x: number): number {
+  if (!(x > 0) || !isFinite(x)) return x;
+  const mag = Math.pow(10, Math.floor(Math.log10(x)));
+  return Math.round(x / mag) * mag;
+}
+
+export function fmtYears(y: number): string {
+  if (!isFinite(y)) return "never";
+  if (y < 1) return "under a year";
+  const r = oneSig(y);
+  if (r >= 1e9) return "over a billion years";
+  if (r >= 1e6) return `about ${(r / 1e6).toLocaleString("en-US")} million years`;
+  if (r >= 1e3) return `about ${(r / 1e3).toLocaleString("en-US")} thousand years`;
+  return `about ${Number(r.toPrecision(1)).toLocaleString("en-US")} year${r === 1 ? "" : "s"}`;
+}
+
+export function fmtChance(p: number): string {
+  if (p >= 0.995) return "almost certain";
+  if (p >= 0.01) return `about ${Math.round(p * 100)}%`;
+  if (p <= 0) return "none";
+  const n = oneSig(1 / p);
+  if (n >= 1e9) return "under 1 in a billion";
+  return `1 in ${Number(n.toPrecision(1)).toLocaleString("en-US")}`;
+}
+
+function DurabilityRows({ d, info }: { d: Durability; info: React.ReactNode }) {
+  const span = (lo: string, hi: string) => (lo === hi ? lo : `${lo} to ${hi}`);
+  return (
+    <div className="durability">
+      <div className="stat">
+        <span>time to data loss (model)</span>
+        <span>{span(fmtYears(d.mttdlYears), fmtYears(d.mttdlYearsNoUre))}</span>
+      </div>
+      <div className="stat">
+        <span>chance of loss in 1 year</span>
+        <span>{span(fmtChance(d.pLoss1y), fmtChance(d.pLoss1yNoUre))}</span>
+      </div>
+      <div className="stat">
+        <span>chance of loss in 5 years</span>
+        <span>{span(fmtChance(d.pLoss5y), fmtChance(d.pLoss5yNoUre))}</span>
+      </div>
+      {info}
+      <div className="mini">
+        Most likely way to lose data: {d.dominantText}. The first figure in
+        each row takes the drive datasheet's unreadable-sector ceiling (1
+        sector per {d.bitsPerError.toExponential(0).replace("e+", " × 10^").replace(/^1 × /, "")} bits)
+        as the real rate, which is pessimistic. The second ignores
+        unreadable sectors, which is optimistic. If drives are{" "}
+        {d.correlatedFactor}× likelier to fail while the group rebuilds, the
+        first figure becomes {fmtYears(d.mttdlYearsCorrelated)}. Inputs:{" "}
+        {d.afrPct}% of drives fail a year, and redundancy is back{" "}
+        {d.repairHours.toFixed(0)} h after a failure
+        {d.waitsForDrive ? ", which includes the wait for a replacement because this build has no hot spare" : ""}.
+        This is the model's illustration, not a Dell durability figure.
+      </div>
+      {d.alternatives.length > 1 && (
+        <>
+          <div className="mini durability-alt-head">
+            The same {d.members} drives at each RAID level:
+          </div>
+          {d.alternatives.map((o) => (
+            <div className="stat" key={o.raidLevel}>
+              <span>
+                RAID {o.raidLevel} · {o.usableTb} TB usable
+                {o.raidLevel === d.raidLevel ? " (this build)" : ""}
+              </span>
+              <span>{span(fmtYears(o.mttdlYears), fmtYears(o.mttdlYearsNoUre))}</span>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+function substituted(id: string, s: SimState, d?: Durability | null): string {
   switch (id) {
+    case "durability":
+      return d
+        ? `${d.members} members, ${d.afrPct}% a year, ${d.repairHours.toFixed(0)} h to repair, ${(d.pUrePerRebuild * 100).toFixed(d.pUrePerRebuild < 0.1 ? 1 : 0)}% chance an unprotected rebuild of ${d.drivesRead} drive${d.drivesRead === 1 ? "" : "s"} meets an unreadable sector`
+        : "no figure for this group";
     case "write-penalty":
       return `${fmtK(s.backendDiskKiops)}k disk = ${fmtK(s.servedReadKiops)}k × ${s.readCost} + ${fmtK(s.servedWriteKiops)}k × ${s.writePenalty}`;
     case "usable-capacity":
@@ -69,6 +150,7 @@ export function Instruments({
   explains,
   explainOn,
   controllersConfigured,
+  durability,
 }: {
   state: SimState | null;
   explains: Explain[];
@@ -76,6 +158,8 @@ export function Instruments({
   // The build's controller count, so a lost canister reads as degraded
   // here and in the header — losing redundancy is not a normal state.
   controllersConfigured: number;
+  // The durability model's answer for the build (not per tick).
+  durability?: Durability | null;
 }) {
   const s = state;
   const ex = (id: string) => explains.find((e) => e.id === id);
@@ -86,7 +170,7 @@ export function Instruments({
     return (
       <div className="mini explain-card">
         <div className="explain-eq">{e.equation}</div>
-        <div className="explain-live">{substituted(id, s)}</div>
+        <div className="explain-live">{substituted(id, s, durability)}</div>
         <div>{e.explanation}</div>
         <div className="explain-chain">{e.inputs.join(" → ")}</div>
       </div>
@@ -185,6 +269,9 @@ export function Instruments({
         />
       </div>
       <Info id="risk-index" />
+      {durability && (
+        <DurabilityRows d={durability} info={<Info id="durability" />} />
+      )}
       <div className="mini" style={{ marginTop: 6 }}>
         The exposure figure is a unitless index, not a probability, and it prices the next failure — whichever number that is. Values wear the ~ of a simplified model: drive constants are
         estimates (see the footnote), and the point is the relationships —

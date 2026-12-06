@@ -58,6 +58,49 @@
       }
     },
     {
+      "hash": "#step=3",
+      "name": "poweron-fans-spin",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pm-fan .pm-fan-blades",
+        ".pm-psu .pm-psu-fill",
+        ".an-region[data-map-region='fans-a'] .pm-wake",
+        ".an-region[data-map-region='fans-b'] .pm-wake"
+      ],
+      "text": [
+        "4 / 14",
+        "Fan packs spin up",
+        "the trace carries no power supply rating"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "poweron-vault-wake",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".an-region[data-map-region='vault-a'] .pm-wake",
+        ".an-region[data-map-region='cache-b'] .pm-wake",
+        ".pm-fan .pm-fan-blades",
+        ".pm-psu .pm-psu-fill"
+      ],
+      "text": [
+        "5 / 14",
+        "Validate the vault"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

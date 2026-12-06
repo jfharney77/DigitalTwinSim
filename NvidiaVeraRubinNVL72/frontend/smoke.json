@@ -10,7 +10,7 @@
       ],
       "text": [
         "Telemetry",
-        "Kitted: fifteen parts, nothing seated"
+        "Kitted: six parts, nothing seated"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -35,8 +35,8 @@
       }
     },
     {
-      "hash": "#step=8",
-      "name": "step-8",
+      "hash": "#step=7",
+      "name": "step-7",
       "svg": true,
       "visible": [
         ".phase"
@@ -55,8 +55,8 @@
         ".scenario-note"
       ],
       "text": [
-        "Kitted: fifteen parts, nothing seated",
-        "One SuperNIC is pushed in short of the midplane",
+        "Kitted: six parts, nothing seated",
+        "One front bay module is pushed in short of the midplane",
         "mate check"
       ],
       "play": {
@@ -75,10 +75,10 @@
         ".cf-bad >> nth=0"
       ],
       "text": [
-        "The mate check finds thirteen modules of fourteen",
-        "13 / 14 modules, 15 / 16 mates",
+        "The mate check finds four modules of five",
+        "4 / 5 modules, 8 / 10 mates",
         "held off",
-        "nic-6"
+        "bay-right"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -87,12 +87,43 @@
       }
     },
     {
+      "hash": "#phase=frontbays",
+      "name": "rebuilt-part-list",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Front bays filled: every module on the midplane",
+        "6 / 6",
+        "10 / 10",
+        "MGX 1.2 specification",
+        "does not name Vera Rubin",
+        "are illustrative and are not fitted to NVIDIA's figures"
+      ]
+    },
+    {
+      "hash": "#phase=returned",
+      "name": "bay-swap",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Replaced and back in service",
+        "2 mates vs 2 cables, 2 hoses"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
         "NVIDIA Vera Rubin NVL72 · compute tray",
+        "Tray layout drawn",
+        "Not counted",
         "Sources"
       ]
     },

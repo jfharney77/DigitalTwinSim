@@ -140,6 +140,8 @@ export interface CatalogCategory {
   limits: string;
   regionIds: string[];
   options: CatalogOption[];
+  // Where the category can be tried in this twin's own UI, if anywhere.
+  link: { label: string; href: string } | null;
 }
 
 export interface UseCaseItem {
@@ -223,4 +225,81 @@ export interface Explain {
   title: string;
   equation: string;
   explanation: string;
+}
+
+// --- the placement planner (GET and POST /api/plan) -------------------------
+// Mirrors backend/app/models.py by hand; keys checked against the served JSON.
+
+export type RefusalReason = "memory" | "sm" | "placement" | "unsupported";
+
+export interface PlanProfile {
+  name: string;
+  smSlices: number;
+  memorySlices: number;
+  memoryGb: number;
+  starts: number[];
+}
+
+export interface PlanPlacement {
+  index: number;
+  profile: string;
+  memorySlices: number;
+  smSlices: number;
+  start: number | null; // null when refused
+  refusal: RefusalReason | null;
+  refusalText: string;
+  outlineStart: number | null;
+}
+
+export interface PlanStranded {
+  freeMemorySlices: number;
+  freeMemoryPositions: number[];
+  freeSmSlices: number;
+  creatable: string[];
+  refused: { profile: string; reason: RefusalReason; reasonText: string }[];
+  blockedByPlacement: string[];
+}
+
+export interface PlanSide {
+  placements: PlanPlacement[];
+  placed: number;
+  refused: number;
+  memorySlicesUsed: number;
+  smSlicesUsed: number;
+  stranded: PlanStranded;
+}
+
+export interface PlanResponse {
+  requests: string[];
+  memorySlices: number;
+  smSlices: number;
+  verdict: "fits" | "order" | "cannot";
+  verdictTitle: string;
+  verdictText: string;
+  firstFit: PlanSide;
+  planner: PlanSide | null; // null when no arrangement fits
+  cannotReason: RefusalReason | null;
+  cannotText: string;
+}
+
+export interface PlanExample {
+  id: string;
+  label: string;
+  requests: string[];
+  result: PlanResponse;
+}
+
+export interface PlanOptions {
+  title: string;
+  intro: string;
+  naiveNote: string;
+  scope: string;
+  supportedNote: string;
+  memorySlices: number;
+  smSlices: number;
+  maxRequests: number;
+  supportedConfigurations: number;
+  profiles: PlanProfile[];
+  examples: PlanExample[];
+  sources: SourceLink[];
 }

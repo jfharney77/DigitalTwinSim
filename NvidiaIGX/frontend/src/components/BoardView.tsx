@@ -25,6 +25,8 @@ const FRAME_KINDS: RegionKind[] = [
 const SAFETY_KINDS: RegionKind[] = ["fsi", "smcu", "safetyio"];
 const SOC_PAD = 1.1;
 const HUNG = "#e0605a";
+// The same red, lifted for text on a region's fill (DCI-035).
+const HUNG_TEXT = "#ff8f80";
 
 type Point = { x: number; y: number };
 
@@ -276,7 +278,7 @@ export function BoardView({
             <text
               x={socBox.x0 + MARGIN + 0.6}
               y={socBox.y1 + MARGIN + 2}
-              fill="#5a6b82"
+              fill="#8494aa"
               fontSize={1.5}
               letterSpacing={0.2}
             >
@@ -298,7 +300,7 @@ export function BoardView({
             <text
               x={MARGIN + 0.5}
               y={boundaryY + MARGIN - 0.8}
-              fill="#5a6b82"
+              fill="#8494aa"
               fontSize={1.45}
               letterSpacing={0.2}
             >
@@ -341,7 +343,7 @@ export function BoardView({
           : isSel || lit
             ? "var(--accent)"
             : style.stroke;
-        const textFill = dead ? HUNG : isSel || lit ? "var(--accent)" : style.text;
+        const textFill = dead ? HUNG_TEXT : isSel || lit ? "var(--accent)" : style.text;
         const cls = [
           "an-region",
           lit ? "region-active" : "",
@@ -411,7 +413,7 @@ export function BoardView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 0.9}
                 textAnchor="middle"
-                fill={HUNG}
+                fill={HUNG_TEXT}
                 fontSize={1.3}
                 letterSpacing={0.25}
               >
@@ -422,14 +424,14 @@ export function BoardView({
         );
       })}
       {/* Orientation: both paths run left to right and end outside the board. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         IN — camera, and the watchers below it
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

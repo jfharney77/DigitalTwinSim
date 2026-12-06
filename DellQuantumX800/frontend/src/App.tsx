@@ -291,6 +291,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  links={state?.linkStates}
                 />
               )}
               aside={
@@ -415,6 +416,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  links={state?.linkStates}
                   overlay={
                     <FlowLayer
                       paths={anatomy.flowPaths}
@@ -427,6 +429,13 @@ export function App() {
               )}
               {anatomy && (
                 <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+              )}
+              {trace.some((s) => (s.linkStates?.length ?? 0) > 0) && (
+                <p className="mini credit-legend" data-credit-legend="">
+                  Bar = free credits at the receiver. Dashed = sender waiting
+                  for a credit. Nothing is ever dropped. Per-link loads and
+                  credit levels are illustrative, not measured.
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">

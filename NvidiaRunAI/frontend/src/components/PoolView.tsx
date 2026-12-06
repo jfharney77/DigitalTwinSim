@@ -38,6 +38,13 @@ export const PROJECT_COLOUR: Record<ProjectId, string> = {
   nlp: "#c48ac4",
   robotics: "#4fa08a",
 };
+// The same hues lifted for text on a project's block: the GPU colours are
+// for fills and fall to 3.3:1 as text there (DCI-035).
+const PROJECT_TEXT: Record<ProjectId, string> = {
+  vision: "#9db8ff",
+  nlp: "#dcb0dc",
+  robotics: "#7fcbb6",
+};
 const TERMINATING = "#d9a441"; // a workload that has been told to stop
 
 export function PoolView({
@@ -224,7 +231,7 @@ export function PoolView({
               x={rx(r) + r.w / 2}
               y={ry(r) + 5.4}
               textAnchor="middle"
-              fill={PROJECT_COLOUR[p.id]}
+              fill={PROJECT_TEXT[p.id]}
               fontSize={1.7}
               letterSpacing={0.1}
             >
@@ -234,7 +241,7 @@ export function PoolView({
               x={rx(r) + r.w / 2}
               y={ry(r) + 7.6}
               textAnchor="middle"
-              fill={p.overQuota > 0 ? "#e0c070" : "#5f6f86"}
+              fill={p.overQuota > 0 ? "#e0c070" : "#a3afc0"}
               fontSize={1.4}
               letterSpacing={0.1}
             >
@@ -382,14 +389,14 @@ export function PoolView({
 
       {anatomy.regions.map(renderRegion)}
 
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         DECLARED ↑ — projects and quotas
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

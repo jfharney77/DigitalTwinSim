@@ -31,3 +31,8 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+#: The predictive-failure trace draws its own sensor chart from the trace's
+#: health readings, so it declares only the timeline. Bring-up progress and
+#: BMC draw are flat there and would say nothing.
+VIZ_PREDICTIVE = Viz(timeline=TimelineSpec())

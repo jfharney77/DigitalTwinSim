@@ -96,12 +96,48 @@ export interface SimState {
   overheadTb: number;
   spareTb: number;
   regionStates: Record<string, string>;
+  // The running rebuild as region ids; null / empty when none runs.
+  rebuildTarget: string | null;
+  rebuildReplaces: string | null;
+  rebuildReads: string[];
 }
 
 export interface LogEntry {
   t: number;
   severity: "info" | "warning" | "critical";
   message: string;
+}
+
+export interface DurabilityOption {
+  raidLevel: RaidLevel;
+  usableTb: number;
+  mttdlYears: number;
+  mttdlYearsNoUre: number;
+  pLoss5y: number;
+}
+
+// The durability model's read-out for the build (backend durability.py).
+export interface Durability {
+  raidLevel: RaidLevel;
+  members: number;
+  afrPct: number;
+  bitsPerError: number;
+  repairHours: number;
+  waitsForDrive: boolean;
+  drivesRead: number;
+  pUrePerRebuild: number;
+  mttdlYears: number;
+  mttdlYearsNoUre: number;
+  mttdlYearsCorrelated: number;
+  correlatedFactor: number;
+  pLoss1y: number;
+  pLoss5y: number;
+  pLoss1yNoUre: number;
+  pLoss5yNoUre: number;
+  ureShare: number;
+  dominant: "ure" | "failure";
+  dominantText: string;
+  alternatives: DurabilityOption[];
 }
 
 export interface Summary {
@@ -112,6 +148,7 @@ export interface Summary {
   dataLost: boolean;
   offlineReason: string;
   usableTb: number;
+  durability: Durability | null;
 }
 
 export interface SimResponse {

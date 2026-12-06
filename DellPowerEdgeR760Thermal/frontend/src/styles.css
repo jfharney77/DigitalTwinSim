@@ -608,3 +608,9 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
   .thermal-app header { flex-wrap: wrap; row-gap: 8px; }
   .thermal-app header .sub { margin-left: 0; flex-basis: 100%; }
 }
+/* DCI-010: the air-field toggle and the map's one-line summary. */
+.air-row { margin-top: 8px; }
+.air-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.air-toggle input { width: 16px; height: 16px; accent-color: var(--dell-blue); }
+.map-summary { margin: 4px 0 0; }
+.air-note { margin: 4px 0 0; }

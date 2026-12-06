@@ -19,9 +19,12 @@ Purity rule as everywhere: no FastAPI, no IO, no timers, no randomness.
 
 from __future__ import annotations
 
+from . import fatigue, pace
 from .constants import PSU_EFFICIENCY_CURVE, value as C
 from .models import (
     Environment,
+    FatigueCycle,
+    FatigueLedger,
     LogEntry,
     Scenario,
     SimState,
@@ -100,6 +103,155 @@ def _demand(idle_frac: float, full: float, util: float) -> float:
     return idle + (full - idle) * (util ** C("util_exponent"))
 
 
+def _steering_optimum(
+    cfg: SystemConfig, wl: Workload, env: Environment, powered_on: bool,
+) -> dict[str, float | None]:
+    """The fan speed and common power cap that maximize tokens per joule at
+    steady state (MODEL.md, "Steering optimizer"), for the workload and inlet
+    the run ends on. Air-cooled products only: the rack has no fan dial."""
+    none: dict[str, float | None] = {
+        "best_fan_pct": None, "best_tokens_per_joule": None, "best_pace": None,
+        "best_clamp": None, "throughput_free_fan_pct": None,
+        "throughput_free_tokens_per_joule": None,
+    }
+    product = cfg.product
+    n = gpu_count(cfg)
+    gpu_util = wl.gpu_pct / 100.0
+    eff_util = gpu_util * min(1.0, wl.data_feed_pct / 100.0)
+    if product == "xe9712" or not powered_on or n == 0 or eff_util <= 0.0:
+        return none
+    tdp = gpu_tdp(cfg)
+    power_util = eff_util + (gpu_util - eff_util) * C("stall_power_fraction")
+    demand = _demand(C("gpu_idle_fraction"), tdp, power_util)
+    idle_w = C("gpu_idle_fraction") * tdp
+    wait_full = idle_w + C("stall_power_fraction") * (demand - idle_w)
+    if product == "xe7745":
+        r_th = C("gpu_r_th_pcie")
+        preheat = (n - 1) * C("positional_preheat_c")
+    else:
+        r_th = C("gpu_r_th_sxm")
+        preheat = C("hgx_preheat_c")
+    other = (
+        2 * _demand(C("cpu_idle_fraction"), float(cfg.cpu_tdp_w), wl.cpu_pct / 100.0)
+        + (cfg.nics if product == "xe9680" else 2) * C("nic_w")
+        + C("dimm_bank_w") + C("base_w")
+    )
+    wall = fan_wall_pmax_w(product)
+    # With every GPU at one clock the step is that clock's step stretched by
+    # the jitter factor, which depends on the spread and the count only.
+    jitter = pace.expected_max([1.0], [n], wl.jitter_pct / 100.0)
+    limit, margin = C("gpu_throttle_c"), C("steer_margin_c")
+
+    def point(rpm: float, clamp: float) -> tuple[float, float]:
+        t_one = pace.step_time(pace.clock_fraction(clamp, C("dvfs_exponent")), wl.mem_bound_fraction)
+        rate = 1.0 / (t_one * jitter)
+        gpu = clamp * (demand / jitter + wait_full * (1.0 - 1.0 / jitter))
+        dc = n * gpu + other + wall * (rpm / 100.0) ** 3
+        return n * C("tokens_per_gpu") * eff_util * rate / dc, rate
+
+    def clamp_at(rpm: float) -> float:
+        return pace.sustainable_clamp(
+            limit, margin, env.inlet_c, preheat, r_th, demand, rpm, C("clamp_floor"),
+        )
+
+    best_rpm, best_j = pace.maximize(lambda r: point(r, clamp_at(r))[0], C("fan_floor_pct"), 100.0)
+    best_c = clamp_at(best_rpm)
+    top_c = clamp_at(100.0)
+    free_rpm = pace.fan_for_clamp(
+        top_c, limit, margin, env.inlet_c, preheat, r_th, demand, C("fan_floor_pct"),
+    )
+    return {
+        "best_fan_pct": round(best_rpm, 2),
+        "best_tokens_per_joule": round(best_j, 6),
+        "best_pace": round(point(best_rpm, best_c)[1], 6),
+        "best_clamp": round(best_c, 4),
+        "throughput_free_fan_pct": round(free_rpm, 2),
+        "throughput_free_tokens_per_joule": round(point(free_rpm, top_c)[0], 6),
+    }
+
+
+# --- Solder-wear ledger (DCI-028, MODEL.md section 2) ----------------------
+
+MAX_LISTED_CYCLES = 200
+
+
+def solder_params(solder: str) -> fatigue.SolderParams:
+    """The Norris-Landzberg set the scenario names, against the reference
+    cycle (45 K swing, once a day, 85 °C peak)."""
+    tag = "sac" if solder == "sac305" else "snpb"
+    return fatigue.SolderParams(
+        n=C(f"fatigue_{tag}_n"), m=C(f"fatigue_{tag}_m"),
+        ea_over_k=C(f"fatigue_{tag}_ea_over_k"),
+        ref_dt=C("fatigue_ref_dt"), ref_f=C("fatigue_ref_f"),
+        ref_tmax_c=C("fatigue_ref_tmax_c"),
+    )
+
+
+def fatigue_ledger(series: list[float], solder: str, position: str) -> FatigueLedger:
+    """Rainflow count and Norris-Landzberg damage for one temperature series
+    sampled every ``DT`` seconds, from the end of the cold-start warm-up."""
+    params = solder_params(solder)
+    gate = C("fatigue_gate_k")
+    start = fatigue.warmup_end(series, gate)
+    tail = series[start:]
+    counted_s = (len(tail) - 1) * DT
+    cycles = fatigue.count(tail, gate) if counted_s > 0 else []
+    f_day = fatigue.frequency_per_day(cycles, counted_s)
+    rows = [
+        FatigueCycle(
+            range_k=round(c.range_k, 3), mean_c=round(c.mean_c, 3), peak_c=round(c.peak_c, 3),
+            weight=c.weight, damage_ref=fatigue.cycle_damage(c, f_day, params),
+        )
+        for c in cycles
+    ]
+    total = sum(r.damage_ref for r in rows)
+    ranked = sorted(rows, key=lambda r: -r.damage_ref)
+    kept, dropped = ranked[:MAX_LISTED_CYCLES], ranked[MAX_LISTED_CYCLES:]
+    return FatigueLedger(
+        position=position,
+        counted_from_s=round(start * DT, 1),
+        cycles=[r.model_copy(update={"damage_ref": round(r.damage_ref, 6)}) for r in kept],
+        cycles_omitted=len(dropped),
+        omitted_damage_ref=round(sum(r.damage_ref for r in dropped), 6),
+        full_cycles=round(fatigue.equivalent_cycles(cycles), 3),
+        cycles_per_day=round(f_day, 3),
+        max_range_k=round(max((c.range_k for c in cycles), default=0.0), 3),
+        damage_ref=round(total, 6),
+        wear_ref_cycles_per_day=round(total * 86400.0 / counted_s, 6) if counted_s > 0 else 0.0,
+        parameter_set=solder,
+    )
+
+
+def fatigue_prefix(series: list[float], solder: str) -> tuple[list[float], list[float], float]:
+    """Closed and open damage at every tick (zero through the warm-up), and
+    the whole series' wear per day. The last tick's closed plus open is the
+    ledger's ``damage_ref``."""
+    params = solder_params(solder)
+    gate = C("fatigue_gate_k")
+    start = fatigue.warmup_end(series, gate)
+    tail = series[start:]
+    counted_s = (len(tail) - 1) * DT
+    if counted_s <= 0:
+        zeros = [0.0] * len(series)
+        return zeros, list(zeros), 0.0
+    f_day = fatigue.frequency_per_day(fatigue.count(tail, gate), counted_s)
+    closed, open_ = fatigue.prefix_damage(tail, gate, f_day, params)
+    pad = [0.0] * start
+    total = closed[-1] + open_[-1]
+    return pad + closed, pad + open_, total * 86400.0 / counted_s
+
+
+def fatigue_ledgers(scenario: Scenario, trace: list[SimState]) -> list[FatigueLedger]:
+    """The hottest and the coolest GPU position's ledgers. On the XE9680 the
+    two are the same series (all eight GPUs share one temperature)."""
+    if not trace:
+        return []
+    return [
+        fatigue_ledger([s.gpu_temp_hot_c for s in trace], scenario.solder, "hot"),
+        fatigue_ledger([s.gpu_temp_cool_c for s in trace], scenario.solder, "cool"),
+    ]
+
+
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
     cfg = scenario.config
     env: Environment = scenario.environment.model_copy()
@@ -145,6 +297,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     peak_tokens = 0.0
     idle_dc = 0.0
     throttle_seconds = 0
+    gpus_per_pos = n_gpu // max(n_pos, 1)
+    counts = [gpus_per_pos] * max(n_pos, 1)
+    alpha = C("dvfs_exponent")
+    step_memo: dict[tuple, tuple[list[float], list[float], float]] = {}
+    # Run sums for the pace summary.
+    sum_sync = sum_indep = sum_min = 0.0
+    sum_pos = [0.0] * max(n_pos, 1)
+    pace_ticks = 0
+    tokens_total = energy_j = wait_j = 0.0
 
     steps = int(scenario.duration_s / DT)
     for step in range(steps + 1):
@@ -161,7 +322,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Inlet air set to {ev.value:g} °C"))
             elif ev.action == "set-data-feed" and ev.value is not None:
-                wl.data_feed_pct = int(ev.value)
+                # The event sets a field the model bounds to 0-100; a value
+                # outside it made the utilization negative and the power
+                # law complex (tests/regressions/data-feed-below-zero.json).
+                wl.data_feed_pct = max(0, min(100, int(ev.value)))
                 log.append(LogEntry(
                     t=t, severity="warning" if ev.value < 60 else "info",
                     message=f"Data pipeline delivering {ev.value:g}% of demand",
@@ -202,11 +366,43 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # utilization still burns power (tokens don't).
             power_util = eff_util + (gpu_util - eff_util) * C("stall_power_fraction")
 
+            sync = wl.parallelism == "sync_training" and n_gpu > 0
+            # Pace steering caps every position to the slowest one's power.
+            applied = pace.steer(clamps) if sync and wl.pace_steering else clamps
             per_gpu_at = [
-                _demand(C("gpu_idle_fraction"), tdp, power_util) * clamps[p]
+                _demand(C("gpu_idle_fraction"), tdp, power_util) * applied[p]
                 for p in range(n_pos)
             ]
-            gpus_per_pos = n_gpu // max(n_pos, 1)
+            # --- Pace (MODEL.md): this tick's clamps as clocks and steps ---
+            barrier_w = 0.0
+            if n_gpu:
+                # The clamps move rarely, so the quadrature is remembered
+                # per distinct input within this run.
+                key = (tuple(applied), wl.mem_bound_fraction, wl.jitter_pct)
+                if key not in step_memo:
+                    step_memo[key] = pace.sync_step(
+                        applied, counts, alpha, wl.mem_bound_fraction, wl.jitter_pct / 100.0,
+                    )
+                phis, times, t_step = step_memo[key]
+                p_sync = 1.0 / t_step
+                p_indep = pace.pace_independent(times, counts)
+                slowest = max(range(n_pos), key=lambda p: (times[p], p))
+                setter = slowest if times[slowest] > min(times) else None
+                if sync:
+                    # A GPU that finishes early busy-waits for the barrier at
+                    # the same share of its power a starved GPU holds.
+                    idle_w = C("gpu_idle_fraction") * tdp
+                    waiting = [
+                        applied[p] * (idle_w + C("stall_power_fraction") * (
+                            _demand(C("gpu_idle_fraction"), tdp, power_util) - idle_w
+                        ))
+                        for p in range(n_pos)
+                    ]
+                    per_gpu_at, barrier_w = pace.barrier_power(
+                        times, counts, per_gpu_at, waiting, t_step,
+                    )
+            else:
+                phis, times, p_sync, p_indep, setter = [], [], 0.0, 0.0, None
             gpu_w = sum(w * gpus_per_pos for w in per_gpu_at) if n_gpu else 0.0
             cpu_w = n_cpu * _demand(
                 C("cpu_idle_fraction"), cpu_tdp, wl.cpu_pct / 100.0
@@ -281,7 +477,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 )
                 for p in range(n_pos):
                     preheat = (
-                        p * C("positional_preheat_c") if product == "xe7745" else 4.0
+                        p * C("positional_preheat_c") if product == "xe7745" else C("hgx_preheat_c")
                     )
                     per_gpu = per_gpu_at[p]
                     t_ss = env.inlet_c + preheat + per_gpu * r_gpu_air / cool
@@ -298,10 +494,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             was = sum(1 for c in clamps if c < 1.0)
             if liquid and coolant_return > C("coolant_throttle_c"):
                 # Loop-level protection throttles every tray together.
-                clamps = [max(0.2, c - 0.05) for c in clamps]
+                clamps = [max(C("clamp_floor"), c - 0.05) for c in clamps]
             for p in range(n_pos):
                 if t_gpu[p] > C("gpu_throttle_c"):
-                    clamps[p] = max(0.2, clamps[p] - 0.10)
+                    clamps[p] = max(C("clamp_floor"), clamps[p] - 0.10)
                 elif clamps[p] < 1.0 and t_gpu[p] < C("gpu_throttle_c") - 4 and (
                     not liquid or coolant_return < C("coolant_throttle_c") - 2
                 ):
@@ -329,6 +525,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                     message="No PSU remaining — power lost"))
         else:
             gpu_w = cpu_w = nic_w = fan_w = pump_w = 0.0
+            sync = False
+            phis, times, p_sync, p_indep, setter, barrier_w = [], [], 0.0, 0.0, None, 0.0
             dc = ac = 0.0
             eff = 0.0
             eff_util = 0.0
@@ -341,13 +539,26 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             t_cpu += (env.inlet_c - t_cpu) * DT / C("cpu_tau")
 
         # --- Performance ledger ------------------------------------------
-        mean_clamp = sum(clamps) / len(clamps)
+        # Independent replicas keep the original ledger: throughput follows
+        # the mean power clamp. Synchronous training runs at the pace of the
+        # slowest GPU's expected step.
+        mean_clamp = p_sync if sync else sum(clamps) / len(clamps)
         tokens = (
             n_gpu * C("tokens_per_gpu") * eff_util * mean_clamp
             if powered_on else 0.0
         )
         demanded = wl.gpu_pct / 100.0 if powered_on else 0.0
         delivered = eff_util * mean_clamp if powered_on else 0.0
+        if powered_on and n_gpu:
+            pace_ticks += 1
+            sum_sync += p_sync
+            sum_indep += p_indep
+            sum_min += min(1.0 / x for x in times)
+            for p in range(n_pos):
+                sum_pos[p] += 1.0 / times[p]
+        tokens_total += tokens * DT
+        energy_j += dc * DT
+        wait_j += barrier_w * DT
         wasted_gpu_hours += n_gpu * max(0.0, demanded - delivered) * DT / 3600.0
         it_w = dc - fan_w - pump_w
         overhead = (fan_w + pump_w) / it_w * 100.0 if it_w > 0 else 0.0
@@ -371,7 +582,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 "fanwall": round(amb + 2 if not off else amb, 1),
                 "cpu1": round(t_cpu, 1),
                 "cpu2": round(t_cpu, 1),
-                "dimm": round(amb if off else t_cpu - 20, 1),
+                "dimm": round(amb if off else max(amb, t_cpu - 20), 1),
                 "nvme": round(amb if off else amb + 10, 1),
                 "psu": round(amb if off else amb + 15, 1),
                 "idrac": round(amb if off else amb + 8, 1),
@@ -383,9 +594,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 "nvme": round(amb if off else amb + 10, 1),
                 "fanwall": round(amb + 2 if not off else amb, 1),
                 "cpu": round(t_cpu, 1),
-                "dimm": round(amb if off else t_cpu - 20, 1),
+                "dimm": round(amb if off else max(amb, t_cpu - 20), 1),
                 "hgx": round(t_gpu[0], 1),
-                "nvswitch": round(amb if off else t_gpu[0] - 8, 1),
+                "nvswitch": round(amb if off else max(amb, t_gpu[0] - 8), 1),
                 "nic": round(amb if off else amb + 18, 1),
                 "psu": round(amb if off else amb + 15, 1),
                 "idrac": round(amb if off else amb + 8, 1),
@@ -411,7 +622,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             cpu_power_w=round(cpu_w, 1),
             gpu_power_w=round(gpu_w, 1),
             nic_power_w=round(nic_w, 1),
-            base_power_w=round(base_w if powered_on else 0.0, 1),
+            # The tick that trips still drew its base load; only a system
+            # that was already dark draws none.
+            base_power_w=round(base_w if dc > 0 else 0.0, 1),
             fan_power_w=round(fan_w, 1),
             pump_power_w=round(pump_w, 1),
             dc_power_w=round(dc, 1),
@@ -434,7 +647,24 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             gpu_hours_wasted=round(wasted_gpu_hours, 3),
             cooling_overhead_pct=round(overhead, 2),
             region_temps=region_temps,
+            pace_sync=round(p_sync, 6),
+            pace_independent=round(p_indep, 6),
+            pace_setter_position=setter,
+            clock_by_position=[round(x, 6) for x in phis],
+            pace_by_position=[round(1.0 / x, 6) for x in times],
+            barrier_wait_w=round(barrier_w, 1),
+            joules_per_token=round(dc / tokens, 4) if tokens > 0 else 0.0,
         ))
+
+    # --- Solder-wear ledger (post-processing; MODEL.md section 2) ----------
+    # The hottest GPU's series, counted on every prefix so the counter grows
+    # during playback. Nothing above reads these fields.
+    closed_ref, open_ref, wear_per_day = fatigue_prefix(
+        [st.gpu_temp_hot_c for st in trace], scenario.solder,
+    )
+    for st, c_ref, o_ref in zip(trace, closed_ref, open_ref):
+        st.fatigue_closed_ref = round(c_ref, 6)
+        st.fatigue_open_ref = round(o_ref, 6)
 
     last = trace[-1]
     summary = Summary(
@@ -446,5 +676,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         throttle_seconds=throttle_seconds,
         shutdown=not last.powered_on,
         shutdown_reason=shutdown_reason,
+        straggler_loss_pct=round(100.0 * (1.0 - sum_sync / sum_indep), 3) if sum_indep else 0.0,
+        limit_cycle_loss_pct=(
+            round(100.0 * (1.0 - sum_min / min(sum_pos)), 3) if pace_ticks else 0.0
+        ),
+        tokens_total=round(tokens_total, 1),
+        joules_per_token=round(energy_j / tokens_total, 4) if tokens_total > 0 else 0.0,
+        barrier_wait_wh=round(wait_j / 3600.0, 2),
+        **_steering_optimum(cfg, wl, env, powered_on),
+        wear_ref_cycles_per_day=round(wear_per_day, 6),
     )
     return trace, log, summary

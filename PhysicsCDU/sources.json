@@ -13,6 +13,20 @@
   ]
  },
  {
+  "url": "https://deltapowersolutions.com/en/mcis/liquid-to-liquid-coolant-distribution-unit-1200kw-specifications.php",
+  "label": null,
+  "publisher": "deltapowersolutions.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "hx_ua0_kw_per_k: SuperCDU-1200 rating rows, 1200 kW at a 5 °C approach (1200 L/min secondary, 1200 L/min primary), 1050 kW at 4.5 °C (1260 L/min), 900 kW at 4 °C (1350 L/min); 25% PG secondary, water primary at 17 °C",
+   "tests/test_hx.py: the three rows are the independent check of the model's flow law"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.ashrae.org/file%20library/technical%20resources/bookstore/emergence-and-expansion-of-liquid-cooling-in-mainstream-data-centers_wp.pdf",
   "label": null,
   "publisher": "ashrae.org",

@@ -296,6 +296,13 @@ class CatalogOption(CamelModel):
     details: str
 
 
+class CatalogLink(CamelModel):
+    """A link from a catalog category to somewhere in the twin's own UI."""
+
+    label: str
+    href: str  # a hash route, e.g. "#plan"
+
+
 class CatalogCategory(CamelModel):
     id: str
     name: str
@@ -304,6 +311,8 @@ class CatalogCategory(CamelModel):
     # Map regions this category lives in (ids from anatomy.py).
     region_ids: list[str] = Field(default_factory=list)
     options: list[CatalogOption]
+    # Where the category can be tried, when the twin has such a place.
+    link: CatalogLink | None = None
 
 
 class UseCaseItem(CamelModel):
@@ -320,3 +329,122 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- The placement planner (``app/planner.py``, ``POST /api/plan``) ----------
+
+#: The most profiles one request may name: the most GPU instances any row of
+#: NVIDIA's H100 diagram holds. ``tests/test_planner.py`` holds it equal to
+#: ``anatomy.MAX_INSTANCES``.
+MAX_PLAN_REQUESTS = 7
+
+RefusalReason = Literal["memory", "sm", "placement", "unsupported"]
+PlanVerdict = Literal[
+    "fits",    # first-fit places every request
+    "order",   # the mix fits, but not where first-fit put it
+    "cannot",  # no arrangement of this mix fits
+]
+
+
+class PlanRequest(CamelModel):
+    """The profiles asked for, in order. Names are checked against the
+    anatomy's profile table by the endpoint, which answers 422 for one it
+    does not know."""
+
+    requests: list[str] = Field(default_factory=list, max_length=MAX_PLAN_REQUESTS)
+
+
+class PlanProfile(CamelModel):
+    """One row of the profile table, as the planner uses it."""
+
+    name: str
+    sm_slices: int
+    memory_slices: int
+    memory_gb: int
+    starts: list[int]  # the memory-slice positions it may start at
+
+
+class PlanPlacement(CamelModel):
+    """One request and what became of it."""
+
+    index: int  # position in the request order, from 0
+    profile: str
+    memory_slices: int
+    sm_slices: int
+    start: int | None = None  # memory-slice position; None when refused
+    refusal: RefusalReason | None = None
+    refusal_text: str = ""
+    # Where a refused request is drawn as an outline: the lowest position
+    # its profile is listed at.
+    outline_start: int | None = None
+
+
+class PlanRefusedProfile(CamelModel):
+    profile: str
+    reason: RefusalReason
+    reason_text: str
+
+
+class PlanStranded(CamelModel):
+    """What is left once a layout is in place."""
+
+    free_memory_slices: int
+    free_memory_positions: list[int]
+    free_sm_slices: int
+    creatable: list[str]
+    refused: list[PlanRefusedProfile]
+    # Profiles whose slices are free and which are still refused.
+    blocked_by_placement: list[str]
+
+
+class PlanSide(CamelModel):
+    """One allocator's answer to the request list."""
+
+    placements: list[PlanPlacement]
+    placed: int
+    refused: int
+    memory_slices_used: int
+    sm_slices_used: int
+    stranded: PlanStranded
+
+
+class PlanResponse(CamelModel):
+    """``POST /api/plan``: the same requests through first-fit and through
+    the exact search."""
+
+    requests: list[str]
+    memory_slices: int
+    sm_slices: int
+    verdict: PlanVerdict
+    verdict_title: str
+    verdict_text: str
+    first_fit: PlanSide
+    # None when no arrangement of the mix fits.
+    planner: PlanSide | None = None
+    cannot_reason: RefusalReason | None = None
+    cannot_text: str = ""
+
+
+class PlanExample(CamelModel):
+    id: str
+    label: str
+    requests: list[str]
+    result: PlanResponse
+
+
+class PlanOptions(CamelModel):
+    """``GET /api/plan``: everything the "Try a layout" panel shows before
+    the reader has asked for anything."""
+
+    title: str
+    intro: str
+    naive_note: str
+    scope: str
+    supported_note: str
+    memory_slices: int
+    sm_slices: int
+    max_requests: int
+    supported_configurations: int
+    profiles: list[PlanProfile]
+    examples: list[PlanExample]
+    sources: list[SourceLink]

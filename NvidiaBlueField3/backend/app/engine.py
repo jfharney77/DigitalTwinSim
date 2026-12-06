@@ -280,7 +280,24 @@ _PROGRAMMED_TASKS = ("policy-agent", "vswitch-control", "overlay", "firewall", "
 _ALL_TASKS = None  # every task, once the host's boot volume is being served
 
 SIGNATURE_LABEL = "Root on the host tries five ways into the card, and all five are refused"
-LONGEST_LABEL = "The DPU boots its own operating system, with the host still off"
+BOOT_LABEL = "The DPU boots its own operating system, with the host still off"
+LOCKDOWN_LABEL = "The operator sets Zero Trust mode from the card's own side"
+#: The beat DCI-020 added on 5 December 2026. NVIDIA's modes page: "For the
+#: configuration to take effect, Arm and NIC components must undergo a reset.
+#: Power cycle is recommended."
+POWER_CYCLE_LABEL = "The card is power cycled, and only then is the restriction in force"
+LONGEST_LABEL = POWER_CYCLE_LABEL
+
+# --- illustrative timings the power cycle is built from ---------------------
+
+#: The DPU's management controller answering on standby power (illustrative).
+STANDBY_MS = 60_000
+#: The Arm cores booting the card's own operating system (illustrative).
+ARM_BOOT_MS = 180_000
+#: NVIDIA publishes no duration for the power cycle. The twin does not invent
+#: a third figure: after power returns the card starts the way it did the
+#: first time, so the step costs the two start-up stages over again.
+POWER_CYCLE_MS = STANDBY_MS + ARM_BOOT_MS
 
 
 def _steps() -> list[dict]:
@@ -390,11 +407,11 @@ def _steps() -> list[dict]:
             mode="dpu", dpu_up=False, host=False, root=False, hostile=False,
             quarantined=False, task_ids=(), attempt_ids=(), batches=[],
             rules=0, operator_change=False, offloaded=0,
-            duration=60_000, cost=2,
+            duration=STANDBY_MS, cost=2,
         ),
         dict(
             phase="dpuboot",
-            label=LONGEST_LABEL,
+            label=BOOT_LABEL,
             description=L(
                 novice=(
                     "Now the card starts up properly. Its own processor "
@@ -402,9 +419,10 @@ def _steps() -> list[dict]:
                     "system, a version of Linux kept on the card. Before "
                     "running it, the card checks that the software is the "
                     "genuine article and has not been altered. Then the "
-                    "cloud company's helper programs start. This is the "
-                    "longest wait in the whole story, three minutes in this "
-                    "twin, which is a made-up but reasonable figure. It is "
+                    "cloud company's helper programs start. This takes three "
+                    "minutes in this twin, which is a made-up but reasonable "
+                    "figure, and the card will have to do it once more before "
+                    "the server may be switched on. It is "
                     "also the honest cost of the idea. A second computer in "
                     "every server is a second computer to start, to keep "
                     "updated and to supply with power. The server on the "
@@ -415,8 +433,9 @@ def _steps() -> list[dict]:
                     "The DPU's Arm cores start and boot the card's own "
                     "operating system, with secure boot checking the "
                     "software first. The operator's agents start on it. The "
-                    "host is still off. This is the longest stage of the "
-                    "trace, 3 minutes here, an illustrative figure. It is "
+                    "host is still off. It takes 3 minutes here, an "
+                    "illustrative figure, and the card repeats it two steps "
+                    "from now. It is "
                     "what the design costs: a second computer per server "
                     "has to boot, be patched and draw power. One task is "
                     "running, on 1 of the DPU's 16 cores."
@@ -429,8 +448,9 @@ def _steps() -> list[dict]:
                     "runs. The operator's policy and telemetry agents "
                     "start. The host has not been powered on: a tenant's "
                     "server must not come up before the thing that polices "
-                    "it. This is the longest stage in the trace, 180 "
-                    "seconds, an illustrative figure, and it is the honest "
+                    "it. The boot takes 180 seconds, an illustrative figure, "
+                    "and it is paid a second time when the card is power "
+                    "cycled two steps from now. It is the honest "
                     "cost of the idea. Running the infrastructure on its "
                     "own computer means there is a second computer in every "
                     "server to boot, patch and power. The task ledger now "
@@ -439,26 +459,26 @@ def _steps() -> list[dict]:
                 ),
                 technical=(
                     "Arm out of reset, verified boot from on-card storage, "
-                    "DOCA agents up. Host still off. Longest stage: 180 s "
-                    "illustrative, unique max cycleCost. Tasks: policy "
+                    "DOCA agents up. Host still off. 180 s illustrative, "
+                    "repeated inside the power cycle after lockdown. Tasks: policy "
                     "agent, 1 core, region dpu-os. "
                     "hostCoresSpentOnInfrastructure = 0, dpuArmCoresBusy = 1 "
                     "of 16."
                 ),
                 expert=(
-                    "Arm OS verified boot, agents up, host off. Longest "
-                    "stage. 1 of 16 Arm cores busy."
+                    "Arm OS verified boot, agents up, host off. 180 s, "
+                    "paid again at the power cycle. 1 of 16 Arm cores busy."
                 ),
             ),
             active_regions=["dpu-bmc", "arm-cores", "dpu-memory", "dpu-os"],
             mode="dpu", dpu_up=True, host=False, root=False, hostile=False,
             quarantined=False, task_ids=_BOOT_TASKS, attempt_ids=(), batches=[],
             rules=0, operator_change=False, offloaded=0,
-            duration=180_000, cost=6,
+            duration=ARM_BOOT_MS, cost=6,
         ),
         dict(
             phase="lockdown",
-            label="The operator takes the host's privileges away",
+            label=LOCKDOWN_LABEL,
             description=L(
                 novice=(
                     "A network card normally does what the computer it is "
@@ -474,8 +494,9 @@ def _steps() -> list[dict]:
                     "cannot be given, or undone, from the server's side. "
                     "NVIDIA's instructions add that the new setting only takes "
                     "hold after the card has been restarted, and they recommend "
-                    "switching its power off and on. That restart is not drawn "
-                    "as a step of its own here; the 20 seconds shown is a "
+                    "switching its power off and on. So nothing is locked yet: "
+                    "the setting is written down, and the restart is the next "
+                    "step. The 20 seconds shown is a "
                     "made-up figure for giving the command. Nothing on the left of the map is lit, "
                     "because the server is still off."
                 ),
@@ -489,8 +510,9 @@ def _steps() -> list[dict]:
                     "is then blocked from: owning the ports, reading "
                     "hardware counters, the tracer, the RShim interface and "
                     "flashing firmware. NVIDIA says the change takes effect "
-                    "after the card is reset and recommends a power cycle; the "
-                    "trace does not draw that restart, and its 20 seconds is "
+                    "after the card is reset and recommends a power cycle. That "
+                    "power cycle is the next step, and until it is done the "
+                    "trace still shows DPU mode. The 20 seconds here is "
                     "illustrative. The host is still off."
                 ),
                 standard=(
@@ -513,12 +535,12 @@ def _steps() -> list[dict]:
                     "parts of the card must be reset for it to take effect and "
                     "recommends a power cycle, and the firmware tools manual "
                     "says disabling RShim needs a power cycle and the other "
-                    "three flags a firmware reset. With the host still off that "
-                    "restart costs the tenant nothing, but it repeats much of "
-                    "the card's boot. The trace does not draw it as a step: the "
-                    "20 seconds shown is illustrative and covers the command "
-                    "only. The mode changes from dpu to zero-trust in the trace "
-                    "state."
+                    "three flags a firmware reset. So this step sets the "
+                    "restriction and does not yet enforce all of it. The 20 "
+                    "seconds shown is illustrative and covers the command only. "
+                    "The mode in the trace state stays dpu here and changes to "
+                    "zero-trust on the next step, where the card is power "
+                    "cycled."
                 ),
                 technical=(
                     "mlxprivhost -d <device> r --disable_rshim "
@@ -526,23 +548,112 @@ def _steps() -> list[dict]:
                     "--disable_port_owner, run on the Arm side (NVIDIA's documented form; firmware flashing is listed as "
                     "restrictable as well, with no flag for it in the manual). "
                     "Applied on reset: power cycle for RShim, firmware reset "
-                    "for the rest (MFT 4.38.0); the restart is not a trace "
-                    "step. From the host: always blocked. dpuMode: dpu -> "
-                    "zero-trust. "
-                    "HOST_PRIVILEGES[zero-trust] is the empty set. Host "
-                    "off."
+                    "for the rest (MFT 4.38.0, which also says the restrict "
+                    "level itself is immediate; the four flags are not, and "
+                    "they are what the attempts test); the power cycle is the next "
+                    "trace step. From the host: always blocked. dpuMode stays "
+                    "dpu until then. Host off."
                 ),
                 expert=(
-                    "mlxprivhost restrict from the Arm side over OOB, live "
-                    "after reset or power cycle (not drawn). Zero Trust mode "
-                    "on; host privilege set empty. Host off."
+                    "mlxprivhost restrict from the Arm side over OOB. Set, "
+                    "not yet in force: power cycle next. Host off."
                 ),
             ),
             active_regions=["operator-control", "oob-port", "dpu-os", "arm-cores"],
-            mode="zero-trust", dpu_up=True, host=False, root=False, hostile=False,
+            mode="dpu", dpu_up=True, host=False, root=False, hostile=False,
             quarantined=False, task_ids=_BOOT_TASKS, attempt_ids=(), batches=[],
             rules=0, operator_change=False, offloaded=0,
             duration=20_000, cost=2,
+        ),
+        dict(
+            phase="lockdown",
+            label=POWER_CYCLE_LABEL,
+            description=L(
+                novice=(
+                    "The new setting was written down on the last step, but "
+                    "a card only reads that kind of setting when it starts "
+                    "up. NVIDIA's instructions say the card's processor and "
+                    "its network hardware must both be restarted before the "
+                    "setting takes hold, and they recommend doing it the "
+                    "thorough way, by switching the power off and on again. "
+                    "So the cloud company does that now. The card goes dark, "
+                    "then starts exactly as it did the first time: its small "
+                    "management computer answers, its own processor cores "
+                    "load the card's operating system, and the helper "
+                    "program starts again. This time the card comes up in "
+                    "Zero Trust mode, and from here on it refuses the "
+                    "server's requests. NVIDIA does not say how long this "
+                    "takes or who presses the button. The four minutes shown "
+                    "is this twin's own figure: the two start-up waits you "
+                    "have already seen, added together. That makes it the "
+                    "longest wait in the whole story. The server on the left "
+                    "is still off, so no customer is kept waiting, but no "
+                    "customer can be given the server until this is done."
+                ),
+                plain=(
+                    "The restriction was set on the last step and is not in "
+                    "force until the card restarts. NVIDIA says the Arm and "
+                    "NIC parts must be reset and recommends a power cycle, "
+                    "so the operator power cycles the card. It comes back "
+                    "the way it started: management controller first, then "
+                    "the Arm cores boot the card's operating system and the "
+                    "operator's agent. Now the card is in Zero Trust mode. "
+                    "NVIDIA gives no time for this. The 4 minutes here is "
+                    "the twin's: its own 1 minute of standby plus its own 3 "
+                    "minutes of boot, both illustrative. That makes this "
+                    "the longest stage of the trace. The host is still off."
+                ),
+                standard=(
+                    "This is the beat the trace used to leave out. NVIDIA's "
+                    "modes page says: \"For the configuration to take effect, "
+                    "Arm and NIC components must undergo a reset. Power cycle "
+                    "is recommended.\" Its firmware tools manual is more "
+                    "specific: disabling RShim needs a power cycle, and the "
+                    "tracer, counter and port-owner flags each need a firmware "
+                    "reset. RShim is the channel that matters most, so the "
+                    "operator takes NVIDIA's recommendation and power cycles "
+                    "the card. The card loses its state and starts as it did "
+                    "the first time: the DPU's controller answers, the Arm "
+                    "cores run a verified boot of the card's operating system, "
+                    "and the policy agent starts again. It comes up restricted, "
+                    "and the mode in the trace state changes from dpu to "
+                    "zero-trust on this step, not on the one before. NVIDIA "
+                    "publishes no duration, and its page does not say who "
+                    "issues the power cycle or by what means. In this twin "
+                    "the operator does it over the out-of-band path with the "
+                    "host off, which is the twin's reading. The 240 seconds "
+                    "is not a new figure: it is the twin's own 60 seconds of "
+                    "standby and 180 seconds of boot, both illustrative, paid "
+                    "a second time. "
+                    "That makes this the longest stage in the trace, and it "
+                    "is part of what Zero Trust mode costs: the second "
+                    "computer in the server has to be started twice before "
+                    "the host may be powered once."
+                ),
+                technical=(
+                    "Power cycle after mlxprivhost r (NVIDIA: Arm and NIC "
+                    "components must undergo a reset, power cycle "
+                    "recommended; MFT 4.38.0: power cycle for RShim, firmware "
+                    "reset for the other three flags). Card restarts: BMC, "
+                    "verified Arm boot, agent. dpuMode: dpu -> zero-trust. "
+                    "HOST_PRIVILEGES[zero-trust] is the empty set. 240 s = "
+                    "60 s + 180 s, the twin's own start-up stages repeated, "
+                    "illustrative; NVIDIA publishes none. Longest stage, "
+                    "unique max cycleCost. Who issues the power cycle: not "
+                    "stated by NVIDIA. Host off."
+                ),
+                expert=(
+                    "Power cycle, as NVIDIA recommends; restriction in force "
+                    "on restart. Zero Trust mode on, host privilege set "
+                    "empty. Longest stage, 240 s illustrative. Host off."
+                ),
+            ),
+            active_regions=["operator-control", "oob-port", "dpu-bmc",
+                            "arm-cores", "dpu-memory", "dpu-os"],
+            mode="zero-trust", dpu_up=True, host=False, root=False, hostile=False,
+            quarantined=False, task_ids=_BOOT_TASKS, attempt_ids=(), batches=[],
+            rules=0, operator_change=False, offloaded=0,
+            duration=POWER_CYCLE_MS, cost=7,
         ),
         dict(
             phase="program",
@@ -1150,9 +1261,9 @@ def _steps() -> list[dict]:
                     "numbers add up to the first with nothing left over. "
                     "None of the work of running the network or the disk "
                     "used the server's own processor cores. The cost was a "
-                    "second computer in the server, which took three "
-                    "minutes to start before the server could even be "
-                    "switched on, and which has to be kept updated for as "
+                    "second computer in the server, which had to be started "
+                    "twice, about eight minutes in all, before the server "
+                    "could even be switched on, and which has to be kept updated for as "
                     "long as it is in service. BlueField-3 is the card in "
                     "this story. NVIDIA announced its successor, "
                     "BlueField-4, in October 2025 and said to expect "
@@ -1183,10 +1294,11 @@ def _steps() -> list[dict]:
                     "equals 1,000,001 forwarded plus 7,000 dropped, and "
                     "equals 51 by way of the Arm cores plus 1,006,950 in "
                     "hardware. Host cores spent on infrastructure: 0 on "
-                    "all thirteen steps, with 5 of the DPU's 16 Arm cores "
-                    "doing the software part. The price was the longest "
-                    "stage of the trace and a second computer to "
-                    "maintain. Dell offers BlueField-3 DPUs in servers "
+                    "all fourteen steps, with 5 of the DPU's 16 Arm cores "
+                    "doing the software part. The price was a card started "
+                    "twice before the host was powered once, the power cycle "
+                    "being the longest stage of the trace, and a second "
+                    "computer to maintain. Dell offers BlueField-3 DPUs in servers "
                     "such as the one in the DellPowerEdgeXE9680 twin, and "
                     "fabrics like the DellPowerSwitchSN6000 twin's are "
                     "what the ports plug into. BlueField-4, announced on "
@@ -1204,7 +1316,7 @@ def _steps() -> list[dict]:
                     "hostReadsOfDpuState 0, policyVersion 2 = 2 operator "
                     "+ 0 host. Packets 1,007,001 = 1,000,001 fwd + 7,000 "
                     "drop = 51 Arm + 1,006,950 hw. "
-                    "hostCoresSpentOnInfrastructure 0 on 13 of 13 steps; "
+                    "hostCoresSpentOnInfrastructure 0 on 14 of 14 steps; "
                     "dpuArmCoresBusy 5 of 16. Host reimaged out-of-band; "
                     "DPU untouched. BlueField-4 (Grace + ConnectX-9, 800 "
                     "Gb/s) announced 28 October 2025, early availability "
@@ -1213,7 +1325,7 @@ def _steps() -> list[dict]:
                 expert=(
                     "6 attempts, 0 host-side changes, policy v2 by "
                     "operator. Packet ledger closes. Host infra cores 0, "
-                    "13 of 13. Reimage host; DPU intact."
+                    "14 of 14. Reimage host; DPU intact."
                 ),
             ),
             active_regions=["operator-control", "oob-port", "dpu-bmc", "dpu-os",

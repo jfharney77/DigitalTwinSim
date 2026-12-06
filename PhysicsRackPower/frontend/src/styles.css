@@ -642,6 +642,40 @@ select:hover {
   font-weight: 400;
 }
 
+/* Bars with the phasor rose beside them; the rose drops below the bars
+   when the column is too narrow to hold both. */
+.phase-balance-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.phase-bars {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+/* Beside the rose a bar is narrow: let its reading drop under its name. */
+.phase-bars .strip-title {
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+.app.dell .phasor-rose {
+  flex: 0 0 120px;
+  width: 120px;
+  height: 120px;
+  display: block;
+  border-radius: 4px;
+}
+@media (max-width: 600px) {
+  .phase-balance-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .phasor-rose {
+    align-self: center;
+  }
+}
+
 .phase-meter {
   margin: 6px 0;
 }

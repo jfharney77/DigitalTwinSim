@@ -83,9 +83,10 @@ export function TenantControls({
       <div className="mini" style={{ marginTop: 8 }}>
         The tenancy is a fixed trace computed by the backend; Run only plays
         it back. Step walks one moment at a time. Playback lingers longest
-        on the stage that takes longest: the DPU booting its own operating
-        system while the host is still off. That wait is what a second
-        computer in the server costs.
+        on the stage that takes longest: the power cycle that puts the
+        restriction in force, which starts the DPU a second time while the
+        host is still off. That wait is part of what a second computer in
+        the server costs.
       </div>
     </div>
   );

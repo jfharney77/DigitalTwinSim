@@ -20,9 +20,15 @@ export function CapacityChart({
   if (trace.length < 2) return null;
 
   const days = trace[trace.length - 1].day || 1;
+  // On a licensed appliance (DCI-052) the store is full at the licence and
+  // the installed disks set how far a key can raise it: two lines, both from
+  // the trace because both can step during a run.
+  const licensed = trace[trace.length - 1].licensedTbu !== null;
   const yMax = Math.max(
     ...trace.map((s) => s.logicalTb),
-    usableTb,
+    ...(licensed
+      ? trace.map((s) => Math.max(s.licensedTbu ?? 0, s.installedCeilingTbu ?? 0))
+      : [usableTb]),
     1,
   ) * 1.05;
 
@@ -34,6 +40,16 @@ export function CapacityChart({
       .join(" ");
 
   const cur = trace[Math.min(cursor, trace.length - 1)];
+  // A step path: the value holds until the day it changes.
+  const step = (get: (s: SimState) => number) =>
+    trace
+      .map((s, i) => {
+        const x = px(s.day).toFixed(1);
+        const y = py(get(s)).toFixed(1);
+        if (i === 0) return `M${x},${y}`;
+        return `L${x},${py(get(trace[i - 1])).toFixed(1)} L${x},${y}`;
+      })
+      .join(" ");
 
   // The zoom strip: physical on its own axis, against the pre-event trend
   // the engine projects once something disturbs the estate. On the shared
@@ -78,13 +94,34 @@ export function CapacityChart({
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
         <rect x={0} y={0} width={W} height={H} fill="#0d1420" stroke="#1f2935"
           strokeWidth={0.5} />
-        {/* Usable-capacity ceiling. */}
-        <line x1={PAD} x2={W - PAD} y1={py(usableTb)} y2={py(usableTb)}
-          stroke="#c8281e" strokeWidth={0.8} strokeDasharray="4 3" />
-        <text x={W - PAD - 2} y={py(usableTb) - 3} fontSize={9} fill="#c8281e"
-          textAnchor="end" fontFamily="ui-monospace, monospace">
-          usable {usableTb.toFixed(0)} TB
-        </text>
+        {licensed ? (
+          <>
+            {/* Installed-disk ceiling and the licence, each a step line. */}
+            <path className="ceiling-line" d={step((s) => s.installedCeilingTbu ?? 0)} fill="none"
+              stroke="#8a97a8" strokeWidth={0.8} strokeDasharray="2 3" />
+            <text x={W - PAD - 2} y={py(trace[trace.length - 1].installedCeilingTbu ?? 0) - 3}
+              fontSize={9} fill="#8a97a8" textAnchor="end"
+              fontFamily="ui-monospace, monospace">
+              installed disks {(cur.installedCeilingTbu ?? 0).toFixed(0)} TBu
+            </text>
+            <path className="licence-line" d={step((s) => s.licensedTbu ?? 0)} fill="none"
+              stroke="#c8281e" strokeWidth={0.8} strokeDasharray="4 3" />
+            <text x={PAD + 2} y={py(trace[0].licensedTbu ?? 0) - 3} fontSize={9}
+              fill="#ff6b5e" fontFamily="ui-monospace, monospace">
+              licence {(cur.licensedTbu ?? 0).toFixed(0)} TBu
+            </text>
+          </>
+        ) : (
+          <>
+            {/* Usable-capacity ceiling. */}
+            <line x1={PAD} x2={W - PAD} y1={py(usableTb)} y2={py(usableTb)}
+              stroke="#c8281e" strokeWidth={0.8} strokeDasharray="4 3" />
+            <text x={W - PAD - 2} y={py(usableTb) - 3} fontSize={9} fill="#ff6b5e"
+              textAnchor="end" fontFamily="ui-monospace, monospace">
+              usable {usableTb.toFixed(0)} TB
+            </text>
+          </>
+        )}
         <path d={path((s) => s.logicalTb)} fill="none" stroke="#2596be"
           strokeWidth={1.6} />
         <path d={path((s) => s.physicalTb)} fill="none" stroke="#c98f2c"

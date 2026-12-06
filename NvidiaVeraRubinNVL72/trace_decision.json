@@ -1,0 +1,53 @@
+{
+  "twin": "NvidiaVeraRubinNVL72",
+  "spec": "DCI-020",
+  "verdict": "rebuild",
+  "reason": "The first build's tray (fifteen parts, eleven single-card front slots, a coolant rail between the superchips, separate power, storage and management modules) is contradicted by the one published drawing of this kind of tray. The part list was rebuilt on that drawing: two processor modules, one manifold and midplane assembly, three front bays, with an IO blind mate and a liquid blind mate per module. The lesson (no cable inside the tray, counted from a ledger) survives the change.",
+  "source": {
+    "title": "Open Compute Project, MGX Accelerated Computing Rack and Trays Design Specification, revision 1.2.0 (NVIDIA; effective October 6, 2026), section 5.5 and Figure 20, section 7.4.8",
+    "url": "https://www.opencompute.org/wp-content/uploads/2026/10/MGX-Accelerated-Computing-Rack-and-Trays-Specification-1.2.0-Final.pdf",
+    "howRead": "PDF downloaded with curl; text of all 92 pages extracted with mutool and searched; pages 28, 29, 32 and 80 rendered and viewed",
+    "dateRead": "2026-12-05"
+  },
+  "decided": "2026-12-05",
+  "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+  "headline": [
+    {"what": "parts seated in the finished tray", "where": "trace[phase=run].partsSeated", "value": 6, "unit": "parts"},
+    {"what": "internal blind mates in the finished tray", "where": "trace[phase=run].internalMates", "value": 10, "unit": "mates"},
+    {"what": "cables inside the tray", "where": "trace[phase=run].internalCablesInTray", "value": 0, "unit": "cables"},
+    {"what": "hoses inside the tray", "where": "trace[phase=run].internalHosesInTray", "value": 0, "unit": "hoses"},
+    {"what": "same modules cabled: cables", "where": "trace[phase=run].cfInternalCables", "value": 10, "unit": "cables"},
+    {"what": "same modules cabled: hoses", "where": "trace[phase=run].cfInternalHoses", "value": 10, "unit": "hoses"},
+    {"what": "hands-on assembly (illustrative constants)", "where": "trace[phase=run].assemblySeconds", "value": 120, "unit": "s"},
+    {"what": "hands-on assembly, cabled (illustrative constants)", "where": "trace[phase=run].cfAssemblySeconds", "value": 2470, "unit": "s"},
+    {"what": "internal mates disturbed by the bay swap", "where": "trace[phase=returned].matesDisturbed", "value": 2, "unit": "mates"},
+    {"what": "bay swap, hands-on", "where": "trace[phase=returned].serviceSeconds", "value": 40, "unit": "s"},
+    {"what": "bay swap, cabled", "where": "trace[phase=returned].cfServiceSeconds", "value": 980, "unit": "s"},
+    {"what": "mating actions over the trace", "where": "trace[phase=returned].matesMadeTotal", "value": 12, "unit": "mates"},
+    {"what": "rack mates at the tray edge", "where": "trace[phase=run].edgeMates", "value": 4, "unit": "mates"},
+    {"what": "network cables on the faceplate", "where": "trace[phase=run].faceplateCables", "value": 9, "unit": "cables"}
+  ],
+  "sourcedLayout": {
+    "what": "what the specification's example fanless tray fixes, checked against the anatomy",
+    "processorModules": 2,
+    "manifoldAndMidplaneAssemblies": 1,
+    "frontBays": ["B", "C", "B"],
+    "frontBayWidthsMm": [130, 164, 130],
+    "ioMediaPerModule": ["data", "management"],
+    "liquidJoinsPerModule": 1
+  },
+  "was": [
+    {"what": "parts seated in the finished tray", "value": 15, "unit": "parts"},
+    {"what": "internal blind mates in the finished tray", "value": 16, "unit": "mates"},
+    {"what": "same modules cabled: cables", "value": 38, "unit": "cables"},
+    {"what": "same modules cabled: hoses", "value": 4, "unit": "hoses"},
+    {"what": "hands-on assembly", "value": 300, "unit": "s"},
+    {"what": "hands-on assembly, cabled", "value": 6000, "unit": "s"},
+    {"what": "internal mates disturbed by the swap", "value": 1, "unit": "mates"},
+    {"what": "module swap, cabled", "value": 880, "unit": "s"},
+    {"what": "mating actions over the trace", "value": 17, "unit": "mates"},
+    {"what": "trace steps", "value": 12, "unit": "steps"}
+  ],
+  "signatureClaimHolds": true,
+  "note": "The specification does not name Vera Rubin and says module designs are not included, so the division of NVIDIA's eight ConnectX-9 and one BlueField-4 among the three bays (4, DPU, 4) is the twin's. The tray's internal power path is not described in the specification text and is not in the ledger, so the zero is checked for signals and liquid and not for power. The specification's wording for liquid is 'eliminate or minimize hoses', and it shows a second example tray with coplanar connections and no midplane. The three time constants are illustrative and were deliberately not refitted, so 120 s and 2,470 s are the model's totals and not NVIDIA's five minutes and 'more than 1.5 hours'."
+}

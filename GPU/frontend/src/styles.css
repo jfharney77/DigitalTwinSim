@@ -1079,3 +1079,512 @@ label.check input {
 :root {
   --badge-memory-txt: #ffdbe6;
 }
+
+/* DCI-003: the lane-afterglow toggle under the legend. */
+.app.dell .trail-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.app.dell .trail-toggle {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+.app.dell .trail-toggle[aria-pressed="true"] {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.app.dell .trail-toggle[aria-pressed="true"]:hover {
+  background: var(--dell-blue-hover);
+  border-color: var(--dell-blue-hover);
+}
+.app.dell .trail-status {
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+
+/* DCI-016: the roofline chart in the Counters card. Chrome tokens only. */
+.app.dell .roofline-figure {
+  margin: 8px 0 6px;
+}
+.app.dell .roofline-chart {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  overflow: visible;
+}
+.app.dell .roofline-chart text {
+  font-family: inherit;
+  font-size: 9px;
+  fill: var(--dell-muted);
+}
+.app.dell .roofline-chart .rf-axis,
+.app.dell .roofline-chart .rf-tick {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.app.dell .roofline-chart .rf-roof {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.app.dell .roofline-chart .rf-scalar-roof {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+.app.dell .roofline-chart .rf-ridge {
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+}
+.app.dell .roofline-chart .rf-ridge-label,
+.app.dell .roofline-chart .rf-dot-label {
+  fill: var(--dell-text);
+  font-weight: 500;
+}
+.app.dell .roofline-chart .rf-tile-dot,
+.app.dell .roofline-chart .rf-run-mark {
+  fill: var(--dell-surface);
+  stroke: var(--dell-muted);
+  stroke-width: 1.25;
+}
+.app.dell .roofline-chart .rf-dot {
+  transition: transform 200ms ease;
+}
+.app.dell .roofline-chart .rf-dot circle {
+  stroke: var(--dell-surface);
+  stroke-width: 1.5;
+}
+.app.dell .roofline-chart .rf-dot.memory circle,
+.app.dell .roofline-chart .rf-trail.memory {
+  fill: var(--dell-warning);
+}
+.app.dell .roofline-chart .rf-dot.compute circle,
+.app.dell .roofline-chart .rf-trail.compute {
+  fill: var(--dell-ok);
+}
+.app.dell .roofline-caption {
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app.dell .roofline-chart .rf-dot {
+    transition: none;
+  }
+}
+
+/* DCI-014: operand fetch counts. A and B cells deepen toward the memory colour
+   the more often they have crossed from memory (--fetch is count / run max). */
+.cell.fetched:not(.op-active):not(.op-loading) {
+  background: color-mix(
+    in srgb,
+    var(--mem-active) calc(var(--fetch, 0) * 50%),
+    var(--die)
+  );
+}
+.panels .fetch-legend {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--txt-dim);
+}
+.app.dell .panels .fetch-legend {
+  font-family: Roboto, system-ui, sans-serif;
+  color: var(--dell-muted);
+}
+
+/* DCI-005: the tuner panel and its cycles-against-energy scatter. */
+.app.dell .tune-chart {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 10px 0 6px;
+  overflow: visible;
+}
+.app.dell .tune-chart text {
+  font-family: inherit;
+  font-size: 9px;
+  fill: var(--dell-muted);
+}
+.app.dell .tune-chart .tn-axis {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.app.dell .tune-chart .tn-pt {
+  cursor: pointer;
+  stroke-width: 1.25;
+}
+.app.dell .tune-chart .tn-pt.cuda {
+  stroke: var(--dell-blue);
+}
+.app.dell .tune-chart .tn-pt.tensor {
+  stroke: var(--dell-ok);
+}
+.app.dell .tune-chart .tn-pt.serial {
+  fill: var(--dell-surface);
+}
+.app.dell .tune-chart .tn-pt.db.cuda {
+  fill: var(--dell-blue);
+}
+.app.dell .tune-chart .tn-pt.db.tensor {
+  fill: var(--dell-ok);
+}
+.app.dell .tune-chart .tn-pt.front {
+  stroke: var(--dell-text);
+  stroke-width: 1.75;
+}
+.app.dell .tune-chart .tn-pt.current {
+  stroke: var(--dell-warning);
+  stroke-width: 2.5;
+}
+.app.dell .tune-winners {
+  margin: 8px 0;
+}
+.app.dell .tune-winner {
+  margin-bottom: 10px;
+}
+.app.dell .tune-winner dt {
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.app.dell .tune-winner dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dell-text);
+}
+.app.dell .tune-winner dd button,
+.app.dell .tuner .btnrow button {
+  min-height: 44px;
+}
+.app.dell .tuner select {
+  max-width: 100%;
+}
+.app.dell .tune-error {
+  color: var(--dell-error);
+}
+
+/* DCI-019: the shared-memory bank strip (a diagram: dark palette, mono). */
+.bank-strip {
+  margin: 12px 0 0;
+  max-width: 520px;
+}
+.bank-strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bank-strip .bk-bg {
+  fill: var(--die);
+  stroke: var(--line);
+}
+.bank-strip .bk-cell {
+  fill: var(--core-off);
+}
+.bank-strip.loading .bk-cell {
+  fill: var(--mem-active);
+}
+.bank-strip .bk-cell.empty {
+  fill: var(--line);
+}
+.bank-strip.loading .bk-cell.hot {
+  fill: var(--core-on);
+}
+.bank-strip .bk-label {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 8px;
+  fill: var(--txt-dim);
+}
+.app.dell .bank-caption {
+  margin-top: 4px;
+}
+
+/* DCI-024: work per SM (a chart in the controls column: chrome tokens). */
+.app.dell .sm-strip {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 10px 0 6px;
+}
+.app.dell .sm-strip .sm-bar {
+  fill: var(--dell-blue);
+}
+.app.dell .sm-strip .sm-bar.idle {
+  fill: var(--dell-surface);
+  stroke: var(--dell-muted);
+  stroke-width: 0.75;
+}
+.app.dell .sm-strip .sm-even {
+  stroke: var(--dell-text);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.app.dell .sm-toggle {
+  min-height: 44px;
+}
+.app.dell .sm-toggle[aria-pressed="true"] {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.app.dell .sm-toggle[aria-pressed="true"]:hover {
+  background: var(--dell-blue-hover);
+  border-color: var(--dell-blue-hover);
+}
+.app.dell .sm-view {
+  align-self: center;
+}
+
+/* DCI-040: the pipeline schedule strip (chart in the controls column). */
+.app.dell .pipe-strip {
+  margin: 8px 0 6px;
+}
+.app.dell .pipe-strip svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+.app.dell .pipe-strip .pp-label,
+.app.dell .pipe-strip .pp-text {
+  font-family: inherit;
+  font-size: 9px;
+  fill: var(--dell-muted);
+}
+.app.dell .pipe-strip .pp-text {
+  fill: var(--dell-on-blue);
+}
+.app.dell .pipe-strip .pp-block {
+  fill: var(--dell-blue);
+  stroke: var(--dell-surface);
+  stroke-width: 1;
+}
+.app.dell .pipe-strip .pp-block.S1 {
+  fill: var(--dell-text);
+}
+.app.dell .pipe-strip .pp-text.S1,
+.app.dell .pipe-strip .pp-text.U {
+  fill: var(--dell-surface);
+}
+.app.dell .pipe-strip .pp-block.U {
+  fill: var(--dell-muted);
+}
+.app.dell .pipe-strip .pp-block.now {
+  stroke: var(--dell-warning);
+  stroke-width: 2.5;
+}
+
+/* DCI-044: fused attention. The stats table sits with the dark matrix
+   panels; the books panel is page chrome. */
+.fused-panel .fused-ml {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 11px;
+}
+.fused-panel .fused-ml th,
+.fused-panel .fused-ml td {
+  min-width: 34px;
+  height: 22px;
+  padding: 0 4px;
+  text-align: center;
+  background: var(--die);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--txt);
+  font-weight: 400;
+}
+.fused-panel .fused-caption {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--txt-dim);
+}
+.app.dell .fused-panel .fused-caption {
+  font-family: Roboto, system-ui, sans-serif;
+  color: var(--dell-muted);
+}
+.app.dell .attention-books .ab-bars {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.app.dell .attention-books .ab-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.app.dell .attention-books .ab-row.on .ab-label {
+  font-weight: 500;
+}
+.app.dell .attention-books .ab-track {
+  display: block;
+  height: 12px;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.app.dell .attention-books .ab-bar {
+  display: block;
+  height: 100%;
+  background: var(--dell-muted);
+}
+.app.dell .attention-books .ab-bar.ab-fused {
+  background: var(--dell-blue);
+}
+.app.dell .attention-books .ab-head {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 12px 0 4px;
+}
+.app.dell .attention-books .ab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--dell-text);
+}
+.app.dell .attention-books .ab-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--dell-muted);
+  padding: 2px 4px 2px 0;
+}
+.app.dell .attention-books .ab-table td {
+  padding: 2px 4px 2px 0;
+}
+.app.dell .attention-books .ab-table th,
+.app.dell .attention-books .ab-table td:not(:last-child) {
+  white-space: nowrap;
+}
+.app.dell .attention-books .ab-table tr.ab-mine td {
+  font-weight: 500;
+}
+.app.dell .attention-books .ab-table-wrap {
+  overflow-x: auto;
+}
+
+/* DCI-045: speculative decoding panel (page chrome). */
+.app.dell .spec-panel .spec-pass {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin: 6px 0 10px;
+  font-size: 12px;
+}
+.app.dell .spec-panel .spec-pass-label {
+  color: var(--dell-muted);
+  margin-right: 4px;
+}
+.app.dell .spec-panel .spec-tok {
+  padding: 2px 6px;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  color: var(--dell-text);
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .spec-panel .spec-tok.kept {
+  border-color: var(--dell-blue);
+}
+.app.dell .spec-panel .spec-tok.rejected {
+  border-color: var(--dell-text);
+  border-style: dashed;
+}
+.app.dell .spec-panel .spec-tok.untested {
+  color: var(--dell-muted);
+}
+.app.dell .spec-panel .spec-tok.bonus {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.app.dell .spec-panel .spec-bars {
+  display: grid;
+  gap: 3px;
+  margin: 6px 0;
+}
+.app.dell .spec-panel .spec-bar-row {
+  display: grid;
+  grid-template-columns: 76px 1fr 48px;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--dell-text);
+}
+.app.dell .spec-panel .spec-bar-track {
+  display: block;
+  height: 10px;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.app.dell .spec-panel .spec-bar {
+  display: block;
+  height: 100%;
+  background: var(--dell-muted);
+}
+.app.dell .spec-panel .spec-bar-row.now .spec-bar {
+  background: var(--dell-blue);
+}
+.app.dell .spec-panel .spec-bar-row.best .spec-bar-k {
+  font-weight: 500;
+}
+.app.dell .spec-panel .spec-bar-row.now .spec-bar-k::after {
+  content: " (now)";
+}
+
+/* DCI-001: the temperature strip is a diagram (dark, monospace labels). */
+.thermal-panel .thermal-strip {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+.thermal-strip .th-bg {
+  fill: var(--bg);
+}
+.thermal-strip .th-label,
+.thermal-strip .th-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  fill: var(--txt);
+}
+.thermal-strip .th-limit {
+  stroke: var(--txt-dim);
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+.thermal-strip .th-die {
+  fill: none;
+  stroke: var(--core-hot, var(--accent));
+  stroke-width: 2;
+}
+.thermal-strip .th-sink {
+  fill: none;
+  stroke: var(--mem-active);
+  stroke-width: 1.5;
+}
+.thermal-strip .th-clock {
+  fill: none;
+  stroke: var(--core-on);
+  stroke-width: 1.5;
+}
+.thermal-strip .th-key-die {
+  fill: var(--core-hot, var(--accent));
+}
+.thermal-strip .th-key-sink {
+  fill: var(--mem-active);
+}

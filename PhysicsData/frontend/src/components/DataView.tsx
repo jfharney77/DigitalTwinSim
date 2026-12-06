@@ -1,6 +1,19 @@
 import type { MapRegion, DataMap, SimState } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
+
 // The product architecture diagram, painted by LOAD (0–100%+) rather
 // than temperature: blue idle → green working → yellow busy → red
 // saturated; loads past 100% (over-demand) clip into deep red.
@@ -80,6 +93,7 @@ export function DataView({
         const isSel = r.id === selected;
         const over = load > 100;
         const fill = loadColor(load);
+        const ink = inkFor(fill);
         // Size the label from the text actually drawn: a saturated block
         // appends " — SATURATED", and sizing from the bare label let that
         // suffix run past the block edge. When the long form cannot fit,
@@ -114,7 +128,7 @@ export function DataView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.4)}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={Math.max(hSize, 0.95)}
                 fontWeight={600}
                 letterSpacing={0.1}
@@ -127,7 +141,7 @@ export function DataView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={Math.min(1.5, (r.w - 1.4) / (9 * 0.62))}
                 fontWeight={700}
               >
@@ -139,7 +153,7 @@ export function DataView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={1.7}
                 fontWeight={700}
               >
@@ -160,13 +174,13 @@ export function DataView({
             fill={loadColor(((i + 0.5) / 30) * 100)}
           />
         ))}
-        <text x={MARGIN} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           idle
         </text>
-        <text x={MARGIN + 62} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN + 62} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           saturated
         </text>
-        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           colored by load / fill · click a block
         </text>
       </g>

@@ -594,13 +594,13 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     L(
                         standard=(
-                            "BOSS is Dell's Boot Optimized Storage Subsystem: a "
+                            "BOSS is Dell's Boot Optimized Storage Solution: a "
                             "small hardware RAID 1 pair of M.2 NVMe drives. It "
                             "keeps the operating system off the data drives, so "
                             "those can be wiped or replaced without reinstalling."
                         ),
                         novice=(
-                            "BOSS is Dell's Boot Optimized Storage Subsystem. It is a "
+                            "BOSS is Dell's Boot Optimized Storage Solution. It is a "
                             "small module holding two M.2 drives, the flat "
                             "stick-shaped kind, and its own controller keeps them as "
                             "identical copies of each other (RAID 1). If one fails, "

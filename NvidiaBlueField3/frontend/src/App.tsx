@@ -179,7 +179,7 @@ export function App() {
     setRunning(true);
     dwell.current = 0;
     const tick = () => {
-      // Linger on the longest stage (the DPU booting with the host off).
+      // Linger on the longest stage (the power cycle that applies the restriction).
       if (dwell.current > 1) {
         dwell.current -= 1;
         return;

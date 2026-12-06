@@ -261,8 +261,17 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="floor-48",
                 name="The floor: 48 Hz in this twin",
-                summary="Illustrative. The longest the panel is left between scans, 20.8 ms.",
+                summary="The twin's pairing. A 48 Hz minimum is what most G-SYNC Compatible monitors list; the Pulsar monitors list 1 Hz.",
                 details=(
+                    "A 48 Hz minimum is real, on other monitors. NVIDIA's "
+                    "G-SYNC monitor list (dated 18 November 2026, read 5 "
+                    "December 2026) gives a variable refresh range for "
+                    "each model: 1,053 of its 1,258 G-SYNC Compatible "
+                    "monitors start at 48 Hz, 20 of them at 48 to 360 Hz, "
+                    "and the four 360 Hz Pulsar monitors are listed at 1 "
+                    "to 360 Hz. So the twin's panel, Pulsar strobing with a 48 "
+                    "Hz minimum, is a pairing no shipped monitor has, "
+                    "kept so that one trace can show both edges. "
                     "This is not the January 2026 monitors' figure. "
                     "TFTCentral's review of the ASUS model reports a "
                     "variable refresh range of 75 to 360 Hz on the "

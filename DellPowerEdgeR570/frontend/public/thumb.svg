@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeR570 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="14" y="32.8" width="292" height="134.3" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="14" y="32.8" width="26.3" height="134.3" rx="2" fill="#e3c24c"/>
+<rect x="66.6" y="35.8" width="87.6" height="35" rx="2" fill="#a76ff6"/>
+<rect x="66.6" y="129.2" width="87.6" height="35" rx="2" fill="#a76ff6"/>
+<rect x="84.1" y="76.6" width="52.6" height="46.7" rx="2" fill="#70bbfb"/>
+<rect x="162.9" y="59.1" width="29.2" height="81.8" rx="2" fill="#59626e"/>
+<rect x="200.9" y="54.7" width="105.1" height="17.5" rx="2" fill="#70bbfb"/>
+<rect x="200.9" y="75.2" width="105.1" height="17.5" rx="2" fill="#70bbfb"/>
+<rect x="200.9" y="95.6" width="105.1" height="17.5" rx="2" fill="#70bbfb"/>
+<rect x="235.9" y="32.8" width="70.1" height="19" rx="2" fill="#f25751"/>
+<rect x="235.9" y="148.2" width="70.1" height="19" rx="2" fill="#f25751"/>
+<rect x="200.9" y="116.1" width="105.1" height="10.5" rx="2" fill="#87e8a2"/>
+<rect x="253.4" y="129.2" width="52.6" height="13.4" rx="2" fill="#a9b1b6"/>
+<rect x="200.9" y="129.2" width="46.7" height="13.4" rx="2" fill="#e3c24c"/>
+<rect x="162.9" y="145.3" width="29.2" height="20.4" rx="2" fill="#59626e"/>
+<rect x="46.1" y="34" width="11.7" height="21" rx="2" fill="#a0e2fc"/>
+<rect x="46.1" y="56.2" width="11.7" height="21" rx="2" fill="#a0e2fc"/>
+<rect x="46.1" y="78.4" width="11.7" height="21" rx="2" fill="#a0e2fc"/>
+<rect x="46.1" y="100.6" width="11.7" height="21" rx="2" fill="#a0e2fc"/>
+<rect x="46.1" y="122.8" width="11.7" height="21" rx="2" fill="#a0e2fc"/>
+<rect x="46.1" y="145" width="11.7" height="21" rx="2" fill="#a0e2fc"/>
+</g>
+</svg>

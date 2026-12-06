@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://cdn.iceshop.nl/objects/mmo_110478059_1701772404_325_998574.pdf",
+  "label": null,
+  "publisher": "cdn.iceshop.nl",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Latitude 5440: mean 290 kgCO2e, standard deviation 58, manufacturing 83.0%, use 13.0%, 4-year lifetime, EU use, yearly TEC 19 kWh; the other point behind device_efficiency_gain_per_year"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/",
   "label": null,
   "publisher": "ember-energy.org",
@@ -8,6 +21,32 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5480.pdf",
+  "label": null,
+  "publisher": "i.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Latitude 5480: 250 kgCO2e +/- 51, manufacturing 77.8%, use 17.5%, 4-year lifetime, EU use, yearly TEC 25.06 kWh; one of the two points behind device_efficiency_gain_per_year"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7290.pdf",
+  "label": null,
+  "publisher": "i.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Latitude 7290: 209 kgCO2e +/- 45, whole life (manufacturing, distribution, use, end of life), 4-year lifetime, EU use, yearly TEC 17.5 kWh; the low end of embodied_low_kg"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  },
  {

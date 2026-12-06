@@ -88,6 +88,10 @@ export function RackView({
           fill = (state?.batteryOutputW ?? 0) > 0 ? "#7a4a12" : "#141b26";
         }
         const isSel = selected === r.id;
+        // Light text wears a dark halo: the slot under it is translucent and
+        // amber when loaded, so no single text colour holds (DCI-035).
+        const halo = { stroke: "#0d1420", strokeWidth: 0.55, strokeLinejoin: "round" as const, paintOrder: "stroke" as const };
+        const lit = strip ? stripLit(strip, live) : false;
         return (
           <g
             key={r.id}
@@ -112,7 +116,8 @@ export function RackView({
                   y={r.y + r.h / 2 + 0.8}
                   fontSize={2.0}
                   textAnchor="middle"
-                  fill={stripLit(strip, live) ? "#0d1420" : "#d7dee8"}
+                  fill={lit ? "#0d1420" : "#d7dee8"}
+                  {...(lit ? {} : halo)}
                   fontFamily="ui-monospace, monospace"
                 >
                   {r.label}
@@ -122,7 +127,8 @@ export function RackView({
                   y={r.y + r.h - 1.6}
                   fontSize={2.0}
                   textAnchor="middle"
-                  fill={stripLit(strip, live) ? "#0d1420" : "#9fb0c3"}
+                  fill={lit ? "#0d1420" : "#9fb0c3"}
+                  {...(lit ? {} : halo)}
                   fontFamily="ui-monospace, monospace"
                 >
                   {tripped.has(strip) ? "TRIPPED" : `${live.toFixed(0)} W`}
@@ -135,6 +141,7 @@ export function RackView({
                   y={r.y + r.h / 2 + 1.1}
                   fontSize={2.6}
                   fill="#d7dee8"
+                  {...halo}
                   fontFamily="ui-monospace, monospace"
                 >
                   {isLoad && idx >= 0
@@ -148,6 +155,7 @@ export function RackView({
                     fontSize={2.4}
                     textAnchor="end"
                     fill="#9fb0c3"
+                    {...halo}
                     fontFamily="ui-monospace, monospace"
                   >
                     {`${live.toFixed(0)} W`}
@@ -159,7 +167,7 @@ export function RackView({
         );
       })}
       {/* Feed direction annotations */}
-      <text x={2} y={anatomy.height + FOOTER - 1} fontSize={2.2} fill="#5d6f83"
+      <text x={2} y={anatomy.height + FOOTER - 1} fontSize={2.2} fill="#8494aa"
         fontFamily="ui-monospace, monospace">
         UPS FEEDS THE PHASES · CLICK A SLOT TO CYCLE ITS PHASE
       </text>

@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync, mkdirSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { applyAllowList, formatFindings, scanSvgContrast, type Allow, type Verdict } from "./svg_contrast";
 
 // Generic, data-driven browser smoke test. Everything component-specific lives
 // in <Component>/frontend/smoke.json; the schema is documented in e2e/README.md.
@@ -36,6 +37,17 @@ if (!Array.isArray(manifest.routes) || manifest.routes.length === 0) {
 // (GPU) and the `.an-error` line every twin page renders when a fetch fails.
 const FALLBACK_TEXT = /view hit an error|something went wrong/i;
 const FALLBACK_SELECTOR = ".an-error";
+
+// DCI-035: SVG labels against the shapes under them (axe files these under
+// `incomplete` and the scan above never sees them). SMOKE_SVG_CONTRAST is
+// off | report | enforce. Unset, a component listed under "enforce" in
+// e2e/svg_contrast.json is enforced and every other component is reported.
+// SMOKE_SVG_CONTRAST_OUT=<dir> also writes each route's findings as JSON there.
+const svgConfig: { enforce: string[]; allow: Allow[] } = JSON.parse(
+  readFileSync(join(__dirname, "svg_contrast.json"), "utf8"),
+);
+const svgMode =
+  process.env.SMOKE_SVG_CONTRAST ?? (svgConfig.enforce.includes(component) ? "enforce" : "report");
 
 function routeName(r: Route): string {
   if (r.name) return r.name;
@@ -162,6 +174,22 @@ for (const route of manifest.routes) {
       expect(overflow, "the route scrolls horizontally at phone width").toBeNull();
     }
 
+    // The opening state, before the route's play action moves the trace.
+    const svgScans: { state: string; verdict: Verdict; ms: number }[] = [];
+    const svgScan = async (state: string) => {
+      if (svgMode === "off") return;
+      const t0 = Date.now();
+      try {
+        svgScans.push({ state, verdict: await scanSvgContrast(page), ms: Date.now() - t0 });
+      } catch (err) {
+        // A scan that cannot run is a finding, never a crash of the route.
+        const msg = `svg-text-contrast (${state}): the scan failed: ${(err as Error).message.split("\n")[0]}`;
+        if (svgMode === "enforce") problems.push(msg);
+        else console.log(`[svg] ${title}: ${msg}`);
+      }
+    };
+    await svgScan("opening");
+
     if (route.play) {
       const watch = page.locator(route.play.watch).first();
       await expect(watch, `play.watch: ${route.play.watch}`).toBeVisible();
@@ -186,6 +214,10 @@ for (const route of manifest.routes) {
       await expect
         .poll(() => watch.innerText(), { message: `play: "${route.play.watch}" never changed from "${before}"` })
         .not.toBe(before);
+      // Again after the trace has moved, so busy colours are sampled too
+      // (250 ms lets the regions' 0.12 s colour transitions finish).
+      if (svgMode !== "off") await page.waitForTimeout(250);
+      await svgScan(`after play x${route.play.times ?? 1}`);
     }
 
     const out = process.env.SMOKE_ARTIFACTS ?? join(here, "artifacts", component!);
@@ -221,6 +253,25 @@ for (const route of manifest.routes) {
       });
       if (axeMode === "report") lines.forEach((l) => console.log(`[axe] ${title}: ${l}`));
       else problems.push(...lines);
+    }
+
+    if (svgMode !== "off") {
+      const lines: string[] = [];
+      const record: object[] = [];
+      for (const s of svgScans) {
+        const failing = applyAllowList(component!, name, s.verdict.failing, svgConfig.allow);
+        lines.push(...formatFindings(s.state, failing));
+        record.push({ state: s.state, ms: s.ms, checked: s.verdict.checked, faded: s.verdict.faded, failing, byEye: s.verdict.byEye });
+      }
+      const dir = process.env.SMOKE_SVG_CONTRAST_OUT;
+      if (dir) {
+        mkdirSync(dir, { recursive: true });
+        const variant = [process.env.SMOKE_COLOR_SCHEME, test.info().project.name].filter(Boolean).join("-");
+        writeFileSync(join(dir, `${component}.${variant}.${name}.json`),
+          JSON.stringify({ component, route: route.hash, name, mode: svgMode, scans: record }, null, 1));
+      }
+      if (svgMode === "enforce") problems.push(...lines);
+      else lines.forEach((l) => console.log(`[svg] ${title}: ${l}`));
     }
 
     const real = problems.filter((p) => !ignoreConsole.some((re) => re.test(p)));

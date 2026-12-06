@@ -37,14 +37,16 @@ from twinkit.testing import (
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY, region_fields=("failed_regions",))
 client = TestClient(api)
 
-# sha256 of the happy-path trace as served, per reading level, taken before
-# the scenario was added (json.dumps, sort_keys, ensure_ascii=False).
+# sha256 of the happy-path trace as served, per reading level (json.dumps,
+# sort_keys, ensure_ascii=False). First taken before the failure scenario was
+# added; retaken on 2026-12-05 when DCI-020 rebuilt the registration time
+# from 1,500 ms to 8 ms (see trace_decision.json).
 HAPPY_DIGESTS = {
-    1: "b34be4a907ed8d5e518b5db31f9a2907f00ea9ccc19a158304781d0933533a64",
-    2: "ed6ea3fbe19a7b2fb18e2f6b4d0e3bc68262aa69651bb8e97c2c81c73e53d999",
-    3: "28afcd8f6093fc27126dc6a2584ab50fda3b8755944a6a74bbe9455c8730a006",
-    4: "5a2054d74ce4b948200f80b53496a43350c0fc576b94e9a3e84a8947e043e91b",
-    5: "49b8caa0302fd63c59cdd8df7fc873068ca5b493a26c4ac14e3628cc86a53684",
+    1: "f6139d2b6a1331b8644dcf3e2e8e21290465d7779858ab1a7f5296c510ea2919",
+    2: "365dbdd5cce090ab079446abd13f25c65da30097a8c609707f5916a2e534e742",
+    3: "99a1acf5c90a47d2c93f0af56c6e30eada59557077de0cee78667ca9332bd58d",
+    4: "971383b90d71996c8795472b13e8a9c921bd2db5cad72f722bc55334b5839eaa",
+    5: "f266c71f4efc5193d9de6a0c9ed9a61589031563cbecfb88f740120669e4cdf3",
 }
 
 

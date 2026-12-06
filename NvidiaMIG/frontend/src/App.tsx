@@ -19,6 +19,7 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { GpuView } from "./components/GpuView";
 import { SliceControls } from "./components/SliceControls";
+import { PlanPanel } from "./components/PlanPanel";
 import { SliceCounters } from "./components/SliceCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -526,6 +527,14 @@ export function App() {
             >
               Guided tour
             </button>
+            <button
+              className="poweron-plan-link"
+              onClick={() => {
+                window.location.hash = "plan";
+              }}
+            >
+              Try a layout
+            </button>
           </div>
           <div className="stage">
             <div className="an-card">
@@ -567,6 +576,8 @@ export function App() {
                 pin what it is; the full tour lives under Guided tour.
               </div>
             </div>
+            {/* The placement planner: its own data, not the trace's. */}
+            {!labsOpen && <PlanPanel />}
           </div>
 
           <aside className="controls">

@@ -132,13 +132,28 @@ def test_spine_loss_concentrates_load():
 
 
 def test_lossless_roce_pauses_instead_of_dropping():
-    wl = INCAST.model_copy(update={"demand_gbps": 40000})
+    """DCI-038: with 16 synchronized senders the burst's share per ingress
+    port passes XOFF, so PFC pauses; nothing is dropped."""
+    wl = INCAST.model_copy(update={"demand_gbps": 40000, "senders": 16})
     trace, _, summary = run(
         Scenario(config=SN6000_ADAPTIVE, workload=wl, duration_s=120)
     )
     assert summary.total_drops == 0, "PFC: no drops, ever"
     assert any(s.pause_events_s > 0 for s in trace), "the cost surfaces as pauses"
     assert summary.min_delivered_ratio < 1.0
+
+
+def test_dcqcn_absorbs_a_small_incast_without_pausing():
+    """DCI-038: the same overload from 8 senders is held at the senders by
+    DCQCN and fits the buffer, so PFC never fires. PFC is the backstop."""
+    wl = INCAST.model_copy(update={"demand_gbps": 40000, "senders": 8})
+    trace, _, summary = run(
+        Scenario(config=SN6000_ADAPTIVE, workload=wl, duration_s=60)
+    )
+    assert summary.total_drops == 0
+    assert all(s.pause_events_s == 0 for s in trace)
+    assert all(s.episode is not None and not s.episode.pfc_fired for s in trace)
+    assert trace[0].pfc.senders_until_pause == 9
 
 
 def test_infiniband_cannot_drop_and_stalls_instead():
@@ -179,7 +194,8 @@ def test_sharp_counters_cross():
 def test_gray_failure_green_and_wrong():
     """The adversarial invariant: after the gray event the status stays
     all-green AND goodput/FCT demonstrably degrade — both halves
-    asserted, because silence proves nothing unless damage is shown."""
+    asserted, because silence proves nothing unless damage is shown.
+    Since DCI-033 the damage is computed from the link's margin."""
     trace, _, _ = run(
         Scenario(
             config=SN6000_ADAPTIVE, workload=STEADY, duration_s=600,
@@ -188,11 +204,56 @@ def test_gray_failure_green_and_wrong():
     )
     before = trace[170]
     after = trace[400]
+    assert before.link_health is None
     assert after.status_all_green, "nothing may look down"
     assert after.goodput_penalty_pct > 0
     assert after.delivered_gbps < before.delivered_gbps
-    assert after.fct_ms > before.fct_ms * 1.5
+    assert after.fct_ms > before.fct_ms * 1.1
     assert after.dropped_pps == 0, "the loss is silent — no counter admits it"
+    h = after.link_health
+    assert h is not None and h.margin_db == C("gray_margin_db")
+    assert 0.9e-3 < h.frame_loss_ratio < 1.1e-3, "the default margin is the 0.1% point"
+    assert h.uncorrectable_codewords_per_s > 0, "the FEC counters do admit it"
+    assert h.state == "drain"
+
+
+def test_gray_loss_is_a_margin_dial_with_a_cliff():
+    """The same event at different margins: above the threshold nothing is
+    lost though millions of symbols are corrected; 1.2 dB lower the link is
+    losing a frame in a thousand; go-back-N multiplies that by the window and
+    selective repeat does not."""
+    def at(margin, **cfg):
+        config = SN6000_ADAPTIVE.model_copy(update=cfg)
+        trace, _, _ = run(Scenario(
+            config=config, workload=STEADY, duration_s=20,
+            events=[SimEvent(at_s=5, action="gray-failure", value=margin)],
+        ))
+        return trace[-1]
+
+    healthy = at(1.0)
+    assert healthy.goodput_penalty_pct == 0 and healthy.affected_flow_penalty_pct == 0
+    assert healthy.link_health.corrected_symbols_per_s > 1e7, "a healthy port corrects millions"
+    assert healthy.link_health.state == "healthy"
+    assert at(0.3).link_health.state == "watch"
+    penalties = [at(m).affected_flow_penalty_pct for m in (1.0, 0.0, -0.5, -1.0, -1.11, -1.25, -1.5)]
+    assert penalties == sorted(penalties), "less margin never hurts less"
+    assert penalties[2] == 0 and penalties[-1] > 85, "the cliff is about a decibel wide"
+    gbn, sr = at(-1.25), at(-1.25, selective_retransmit=True)
+    assert round(gbn.affected_flow_penalty_pct, 1) == 40.8
+    assert round(sr.affected_flow_penalty_pct, 1) == 0.6
+    assert gbn.link_health.frame_loss_ratio == sr.link_health.frame_loss_ratio
+    # A value outside the modelled range is clamped, and nonsense is the default.
+    assert at(-50).link_health.margin_db == -3.0
+    assert at(float("nan")).link_health.margin_db == C("gray_margin_db")
+
+
+def test_gray_event_is_not_applied_to_the_campus_tree():
+    trace, log, _ = run(Scenario(
+        config=CAMPUS, workload=CAMPUS_DAY, duration_s=30,
+        events=[SimEvent(at_s=5, action="gray-failure")],
+    ))
+    assert all(s.link_health is None and s.goodput_penalty_pct == 0 for s in trace)
+    assert any("outside the PAM4" in e.message for e in log)
 
 
 def test_cpo_cuts_the_optics_line():
@@ -286,16 +347,22 @@ def test_link_load_vector_matches_the_topology():
 
 def test_gray_failure_narration_matches_the_screen():
     """The guided scenario quotes numbers; they must be the ones the
-    instruments show: FCT 0.7 -> 1.7 ms (x2.4), affected flows -35%,
-    fabric-wide about -4% at eight leaves."""
+    instruments show. -1.11 dB at t=180: FCT 0.68 -> 0.78 ms, affected flows
+    -11.4%, fabric-wide -1.4% at eight leaves. -1.25 dB at t=400: FLR 0.56%,
+    -40.8%, -5.1%, FCT 1.21 ms."""
     from app.presets import GUIDED_SCENARIOS
 
     guided = next(g for g in GUIDED_SCENARIOS if g.id == "gray-failure")
-    trace, _, _ = run(guided.scenario)
-    before, after = trace[100], trace[400]
-    assert before.affected_flow_penalty_pct == 0
-    assert after.affected_flow_penalty_pct == 35
-    assert round(before.fct_ms, 1) == 0.7 and round(after.fct_ms, 1) == 1.7
-    assert 2.3 < after.fct_ms / before.fct_ms < 2.6
+    trace, log, _ = run(guided.scenario)
+    before, first, second = trace[100], trace[300], trace[500]
+    assert before.affected_flow_penalty_pct == 0 and before.fct_ms == 0.68
+    assert first.link_health.margin_db == -1.11
+    assert (first.affected_flow_penalty_pct, first.goodput_penalty_pct, first.fct_ms) == (11.4, 1.4, 0.78)
+    assert second.link_health.margin_db == -1.25
+    assert (second.affected_flow_penalty_pct, second.goodput_penalty_pct, second.fct_ms) == (40.8, 5.1, 1.21)
+    assert round(100 * second.link_health.frame_loss_ratio, 2) == 0.56
+    assert round(first.link_health.window_frames) == 122
     assert guided.scenario.config.leaves == 8
-    assert round(after.goodput_penalty_pct) == 4
+    assert all(s.status_all_green and s.dropped_pps == 0 for s in trace)
+    assert any("0.1% of its frames" in e.message for e in log)
+    assert trace[-1] == trace[500].model_copy(update={"t": 600})

@@ -60,6 +60,88 @@ UpdatePhase = Literal[
 
 FlashPartition = Literal["A", "B"]
 
+# The predictive-failure scenario (``predictive.simulate_predictive_failure``)
+# runs on a host that is powered and working, one reading a day for sixty
+# days. Additive: neither of the other traces carries any of these.
+PredictPhase = Literal[
+    "baseline",    # daily readings; nothing has crossed the alert rule
+    "fan-alert",   # the fan's trend line reaches the limit inside the horizon
+    "fan-window",  # service window booked; the fan is swapped at the end of it
+    "psu-watch",   # new fan in; the power supply's line is still far out
+    "psu-alert",   # the supply's trend line reaches its limit inside the horizon
+    "psu-window",  # window booked; the supply is swapped at the end of it
+    "renewed",     # both parts replaced; the days they would have failed pass
+]
+
+PartStatus = Literal["healthy", "alert", "scheduled", "replaced", "failed", "off"]
+
+
+class PartHealth(CamelModel):
+    """One watched part on one day."""
+
+    status: PartStatus
+    # Fan: speed in rpm. Supply: conversion efficiency in percent. None when
+    # the host is off and nothing is being read.
+    reading: float | None = None
+    # The fitted trend in the reading's own units, ``[[day, value], ...]``,
+    # from the first reading used to the projected crossing of the limit.
+    trend: list[list[float]] | None = None
+    projected_limit_day: float | None = None
+    days_to_limit: float | None = None
+
+
+class HealthSnapshot(CamelModel):
+    """What the sensors read on one day, in one branch of the scenario."""
+
+    fan: PartHealth
+    psu: PartHealth
+    fan_duty_percent: float
+    alive_fans: int
+    airflow_cfm: float
+    fan_power_watts: float
+    host_dc_watts: float
+    wall_ac_watts: float
+    exhaust_celsius: float
+    psu_ripple_millivolts: float | None = None
+    psu_internal_celsius: float | None = None
+    alive_psus: int
+    host_powered: bool
+
+
+class PartPrognosis(CamelModel):
+    """The fixed facts of one part's chart: its scale, its limits and the
+    days that matter. Computed by the engine for the whole trace."""
+
+    label: str
+    unit: str
+    decimals: int
+    healthy_value: float
+    limit_value: float
+    limit_label: str
+    warning_value: float | None = None
+    warning_label: str | None = None
+    alert_day: int | None = None
+    projected_day_at_alert: float | None = None
+    swap_day: int | None = None
+    # In the branch with no prediction: the day the part stops.
+    counterfactual_failure_day: int | None = None
+    # Days between the alert and that failure: the warning the trend bought.
+    lead_days: int | None = None
+
+
+class Prognosis(CamelModel):
+    seed: int
+    days: int
+    window_days: int
+    horizon_days: int
+    persist_days: int
+    fan: PartPrognosis
+    psu: PartPrognosis
+    # In the branch with no prediction: the day the host loses power.
+    counterfactual_outage_day: int | None = None
+    # Said once, next to the chart: what is Dell's and what is the twin's.
+    basis: str
+
 
 class Photo(CamelModel):
     """A photograph of the part; ``credit`` must always be rendered by the UI."""
@@ -118,7 +200,7 @@ class BringUpState(CamelModel):
     consumes. The clock lives in the frontend, never here."""
 
     step: int
-    phase: BringUpPhase | UpdatePhase
+    phase: BringUpPhase | UpdatePhase | PredictPhase
     label: str
     description: str
     # Block ids in the subsystem map lit up at this step.
@@ -160,9 +242,19 @@ class BringUpState(CamelModel):
     # What the Lifecycle log or job queue shows the administrator at this step.
     log_entry: str | None = None
 
+    # --- Predictive-failure fields (additive, None everywhere else) ---------
+    # The day of the sixty this step belongs to.
+    day: int | None = None
+    # What iDRAC reads on that day, and what it would read on the same day
+    # with the same wear and the same noise if nobody fitted a trend line.
+    health: HealthSnapshot | None = None
+    counterfactual: HealthSnapshot | None = None
+
 
 class BringUpResponse(CamelModel):
     trace: list[BringUpState]
+    # Only the predictive-failure scenario sets this.
+    prognosis: Prognosis | None = None
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; carries no numbers.
     viz: Viz | None = None

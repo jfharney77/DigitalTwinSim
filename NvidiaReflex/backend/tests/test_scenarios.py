@@ -2,8 +2,8 @@
 
 House style: assert over the whole trace. The shared trace invariants come
 from twinkit.testing; what stays here is what must hold because the
-precondition is missing, and that adding the scenario left the GPU-bound
-trace exactly as it was.
+precondition is missing, and that the GPU-bound trace is the one pinned
+below (re-pinned when DCI-020 rebuilt it on December 5, 2026).
 """
 
 from __future__ import annotations
@@ -15,7 +15,15 @@ from fastapi.testclient import TestClient
 
 import app.scenarios as scenarios_module
 from app.anatomy import ANATOMY
-from app.engine import CPU_BOUND, STAGES, frame_timing, ledger, mode_rows
+from app.engine import (
+    CPU_BOUND,
+    STAGES,
+    cpu_span,
+    end_to_end,
+    frame_timing,
+    ledger,
+    mode_rows,
+)
 from app.main import app as api
 from app.scenarios import (
     DEFAULT_ID,
@@ -36,14 +44,16 @@ from twinkit.testing import (
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 client = TestClient(api)
 
-# sha256 of the happy-path trace as served, per reading level, taken before
-# the scenario was added (json.dumps, sort_keys, ensure_ascii=False).
+# sha256 of the happy-path trace as served, per reading level (json.dumps,
+# sort_keys, ensure_ascii=False). Re-pinned on December 5, 2026, when DCI-020
+# rebuilt the default trace: latency became an interval on one clock (23.5 ms)
+# where it had been a sum of stage times (25 ms). See ``trace_decision.json``.
 HAPPY_DIGESTS = {
-    1: "94122ed48edb9b844e56981f61621be901f14c731fd2f38887999b8733eb500d",
-    2: "4f5c74581032ba9c16a8d4c95bed054a725fd31e88f317ac9088a1c676e6e9dc",
-    3: "d2b7ecabd1100d615f27a1036c06f8748d268a64d01bbc748c61229b80d8217d",
-    4: "eb7474ae79f9b4e7439c6d9c6052307414e7b530b889f336549695dca8b3ac0e",
-    5: "7ac46964e19de49737f37d7e2603c20e781f97e747d8f90dec578cdc4bc2fc14",
+    1: "7414d07765b800f08ba5067d6c8b396a238d8d9a056b3da0b3aff02c52e9f7e8",
+    2: "c4a922f2bac4d607fd695c421f813c5ba8e6f66836d5c36ce8f13a1f7ae38ad4",
+    3: "1fc367297d2eb4b824552c661d811849ce4b9679e21ebd6ea9a75a06cc4db0c1",
+    4: "835ac1429105374f3b73e8c03f02513d53fcda2107f0968fc229c093b8c04bde",
+    5: "5c9e75c126d2c234afef7aa26c4e01b3730c3ef6822f8a1997525ad1f94b290f",
 }
 
 
@@ -111,8 +121,8 @@ def test_the_scenario_module_is_pure():
 
 
 def test_the_cpu_really_is_the_slower_side():
-    cpu = CPU_BOUND["sim"] + CPU_BOUND["submit"] + CPU_BOUND["driver"]
-    assert cpu > CPU_BOUND["gpu"]
+    cpu = cpu_span(CPU_BOUND["sim"], CPU_BOUND["submit"], CPU_BOUND["driver"])
+    assert cpu == 7.0 > CPU_BOUND["gpu"]
     trace = simulate_cpu_bound()
     assert all(s.frames_per_second == 1000.0 / cpu for s in trace)
 
@@ -130,29 +140,39 @@ def test_reflex_removes_nothing_because_there_was_no_queue():
     assert saved_ms() == 0
     body = client.get(f"/api/click?scenario={SCENARIO_ID}").json()
     assert body["savedMs"] == 0
-    assert body["endToEndMs"] == body["cfEndToEndMs"] == 21.0
+    assert body["endToEndMs"] == body["cfEndToEndMs"] == 19.0
+    assert body["stageSumMs"] == body["cfStageSumMs"] == 20.5
 
 
 def test_the_zero_comes_from_the_frame_loop_not_from_this_file():
     for mode in ("off", "reflex"):
-        t = frame_timing(mode, 8.0, 4.0)
+        t = frame_timing(mode, 7.0, 4.0)
         assert (t.queue, t.back_pressure) == (0.0, 0.0)
-    assert frame_timing("reflex", 8.0, 4.0).sleep == 0.0
+    assert frame_timing("reflex", 7.0, 4.0).sleep == 0.0
     assert all(s.pacer_sleep_ms == 0 for s in simulate_cpu_bound())
     # And the pacer, which has nothing to do, is never lit.
     assert not any("frame-pacer" in s.active_regions for s in simulate_cpu_bound())
     assert not any("render-queue" in s.active_regions for s in simulate_cpu_bound())
 
 
-def test_the_ledger_sums_exactly():
+def test_latency_is_read_off_the_clock_not_summed():
+    """As in the happy path since DCI-020: the click's age is the latest
+    stage end so far, and the sum of stage times overshoots it by the
+    overlap (NVIDIA: the stages overlap; the amounts are the twin's)."""
     trace = simulate_cpu_bound()
     row = ledger("reflex", **CPU_BOUND)
     assert [s.phase for s in trace[1:]] == list(STAGES)
-    age = 0.0
+    age = total = 0.0
     for s in trace:
-        age += s.stage_ms
+        age = max(age, s.stage_end_ms)
+        total += s.stage_ms
         assert s.click_age_ms == age, f"step {s.step}"
-    assert trace[-1].click_age_ms == sum(row[stage] for stage in STAGES) == 21.0
+        assert s.stage_sum_ms == total, f"step {s.step}"
+    assert trace[-1].click_age_ms == end_to_end(row) == 19.0
+    assert trace[-1].stage_sum_ms == sum(row[stage] for stage in STAGES) == 20.5
+    assert [s.click_age_ms for s in trace] == [
+        0.0, 1.5, 5.0, 9.0, 11.5, 12.0, 12.0, 15.5, 17.5, 19.0,
+    ]
 
 
 def test_the_trace_agrees_with_the_mode_table_the_happy_page_shows():
@@ -165,4 +185,4 @@ def test_the_trace_agrees_with_the_mode_table_the_happy_page_shows():
 
 def test_the_frame_rate_does_not_change():
     for s in simulate_cpu_bound():
-        assert s.frames_per_second == s.cf_frames_per_second == 125.0
+        assert s.frames_per_second == s.cf_frames_per_second == 1000.0 / 7.0

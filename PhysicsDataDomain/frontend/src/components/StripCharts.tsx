@@ -71,7 +71,7 @@ function Chart({
             <line x1={0} x2={W} y1={ty} y2={ty} stroke="#c8281e"
               strokeWidth={0.7} strokeDasharray="4 3" />
             {thresholdLabel && (
-              <text x={W - 3} y={ty - 2} fontSize={7} fill="#c8281e"
+              <text x={W - 3} y={ty - 2} fontSize={7} fill="#ff6b5e"
                 textAnchor="end" fontFamily="ui-monospace, monospace">
                 {thresholdLabel}
               </text>

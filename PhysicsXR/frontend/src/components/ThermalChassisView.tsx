@@ -1,6 +1,19 @@
 import type { ChassisMap, SimState, ThermalRegion } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
+
 // The XR sled, painted as a thermal map: regions colored by temperature
 // on a fixed 20–110 °C scale (color-blind-safe blue→yellow→red ramp),
 // with airflow arrows whose speed class follows fan rpm. Clicking a fan
@@ -109,6 +122,7 @@ export function ThermalChassisView({
           : isFilter
             ? lerpColor("#3a4a5e", "#181c22", Math.min(1, fouling / 50))
             : tempColor(temp);
+        const ink = inkFor(fill);
         const len = r.label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.42, (r.w - 1.4) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.4) / (len * 0.62));
@@ -138,7 +152,7 @@ export function ThermalChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.4)}
                 textAnchor="middle"
-                fill={dead ? "#e07b6a" : isFilter ? "#8fa3bd" : "#0d1420"}
+                fill={dead ? "#e07b6a" : isFilter ? "#c3d0e2" : ink}
                 fontSize={Math.max(hSize, 1.0)}
                 fontWeight={600}
                 letterSpacing={0.1}
@@ -151,7 +165,7 @@ export function ThermalChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h / 2}
                 textAnchor="middle"
-                fill={isFilter ? "#8fa3bd" : "#0d1420"}
+                fill={isFilter ? "#c3d0e2" : ink}
                 fontSize={vSize}
                 fontWeight={600}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
@@ -179,7 +193,7 @@ export function ThermalChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#0d1420"
+                fill={ink}
                 fontSize={1.7}
                 fontWeight={700}
               >
@@ -201,13 +215,13 @@ export function ThermalChassisView({
             fill={tempColor(T_MIN + ((i + 0.5) / 30) * (T_MAX - T_MIN))}
           />
         ))}
-        <text x={MARGIN} y={H + 6.6} fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN} y={H + 6.6} fill="#8494aa" fontSize={1.7}>
           20 °C
         </text>
-        <text x={MARGIN + 60} y={H + 6.6} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={MARGIN + 60} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           110 °C
         </text>
-        <text x={W - MARGIN} y={H + 9.2} textAnchor="end" fill="#5a6b82" fontSize={1.7}>
+        <text x={W - MARGIN} y={H + 9.2} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           FRONT (filter) → REAR · click a fan to kill it · click the filter to change it
         </text>
       </g>

@@ -405,19 +405,21 @@ CATALOG: list[CatalogCategory] = [
             L(
                 standard=(
                     "What memory the adapter is allowed to reach directly, and how "
-                    "it is pinned. This is where the setup cost is paid."
+                    "it is pinned. This is where the kernel is asked, "
+                    "once, so that it need not be asked again."
                 ),
                 novice=(
                     "Before the adapter may reach into memory directly, "
                     "that memory has to be registered with it and pinned, "
                     "which means fixed in place. This section is about "
                     "which memory can be registered and how the pinning "
-                    "is done. It is also the step where the time for "
-                    "setting up is spent."
+                    "is done. It is also the step where the kernel "
+                    "is asked for permission, once, so that it does "
+                    "not have to be asked again for every message."
                 ),
                 expert=(
                     "Which memory the adapter may reach directly and how "
-                    "it is pinned. Where the setup cost is paid."
+                    "it is pinned. One kernel call, cached."
                 ),
             )
         ),
@@ -462,8 +464,8 @@ CATALOG: list[CatalogCategory] = [
                                     "\"taking up to milliseconds\", gives no "
                                     "region size, and recommends keeping "
                                     "regions pinned between transfers; the "
-                                    "trace's 1.5 seconds for 64 GB is this "
-                                    "twin's illustration, not NVIDIA's "
+                                    "trace's 8 ms is this twin's choice "
+                                    "inside that bound, not NVIDIA's "
                                     "figure. The guide also says the amount "
                                     "that can be pinned is limited by the "
                                     "size of the memory window (the BAR) the "
@@ -494,9 +496,10 @@ CATALOG: list[CatalogCategory] = [
                             "to milliseconds\". It does not say for how "
                             "much memory, and it recommends keeping "
                             "memory pinned from one transfer to the next. "
-                            "The trace shows 1.5 seconds to pin 64 GB. "
-                            "That is this twin's own example and not "
-                            "NVIDIA's figure. The guide also says there "
+                            "The trace shows 8 milliseconds to pin 64 GB. "
+                            "That is this twin's own choice inside "
+                            "NVIDIA's limit and not a figure NVIDIA "
+                            "gives. The guide also says there "
                             "is a ceiling on how much can be pinned. It "
                             "is set by the size of the window the GPU "
                             "opens onto its memory over PCIe, called the "
@@ -514,8 +517,8 @@ CATALOG: list[CatalogCategory] = [
                             "Pinning is expensive, \"taking up to "
                             "milliseconds\" with no region size given, so "
                             "keep regions pinned (GPUDirect RDMA guide); "
-                            "the trace's 1.5 seconds for 64 GB is the "
-                            "twin's illustration. Pinnable size is "
+                            "the trace's 8 ms is the twin's choice "
+                            "inside that bound. Pinnable size is "
                             "bounded by the GPU's BAR; the twin assumes "
                             "64 GB fits. The trace takes this option."
                         ),
@@ -671,8 +674,8 @@ CATALOG: list[CatalogCategory] = [
                 novice=(
                     "Verbs is the name of the programming interface for "
                     "RDMA. Hardly any program uses it directly. A library "
-                    "does that on the program's behalf. The setup is "
-                    "slow, so it matters how many transfers share one "
+                    "does that on the program's behalf. The setup "
+                    "goes through the kernel, so it matters how many transfers share one "
                     "setup, and it is the library that decides that."
                 ),
                 expert=(

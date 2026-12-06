@@ -44,7 +44,7 @@
       "text": [
         "An update that fails",
         "management outage",
-        "on — workload running"
+        "on \u2014 workload running"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -76,6 +76,64 @@
       "text": [
         "New image fails its boot check",
         "1 of 2"
+      ]
+    },
+    {
+      "hash": "#scenario=predictive-failure",
+      "name": "scenario-predictive",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-panel select",
+        ".pf-panel",
+        ".pf-chart svg",
+        ".pf-limit-label"
+      ],
+      "text": [
+        "Two parts wear out, and neither gets to fail",
+        "Sensor readings and the fitted trend",
+        "No trend line",
+        "days of warning, fan",
+        "no alert yet"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=predictive-failure&phase=fan-alert",
+      "name": "scenario-predictive-alert",
+      "svg": true,
+      "visible": [
+        ".poweron-desc",
+        ".pf-trend",
+        ".pf-crossing",
+        ".pf-mark-alert"
+      ],
+      "text": [
+        "the fan's line reaches the limit within 7 days",
+        "5 days (alert day 35, failure day 40)",
+        "alert raised"
+      ]
+    },
+    {
+      "hash": "#scenario=predictive-failure&step=64",
+      "name": "scenario-predictive-end",
+      "svg": true,
+      "visible": [
+        ".poweron-desc",
+        ".pf-mark-swap",
+        ".pf-mark-fail",
+        ".pf-dead"
+      ],
+      "text": [
+        "sixty days, two swaps, no failure",
+        "off, supply tripped",
+        "5 days (alert day 49, failure day 54)",
+        "Readings as a table"
       ]
     },
     {

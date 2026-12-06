@@ -647,3 +647,39 @@ select:hover {
   font-variant-numeric: tabular-nums;
   color: var(--dell-text);
 }
+
+/* --- The credit ledger on the fabric map (DCI-021) ---
+   Links and meters are drawn by FabricView from the trace's linkStates; their
+   colours come from the shared palette and the chrome tokens, set as SVG
+   attributes. Only the motion lives here. A link whose sender is waiting for
+   a credit is dashed, and the dashes walk slowly back toward the sender: held,
+   not flowing. Under reduced motion the dashes stay and nothing moves. */
+.credit-links,
+.credit-marks {
+  pointer-events: none;
+}
+.credit-link {
+  stroke-linecap: butt;
+}
+.credit-link-waiting {
+  animation: credit-held 3.2s linear infinite;
+}
+@keyframes credit-held {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credit-link-waiting {
+    animation: none;
+  }
+}
+.credit-meter-zero {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.credit-legend {
+  margin: 8px 0 0;
+}

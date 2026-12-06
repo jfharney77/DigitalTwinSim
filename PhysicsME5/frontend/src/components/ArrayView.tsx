@@ -1,6 +1,19 @@
 import type { ArrayMap, ArrayRegion, SimState } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 
+// Label ink: black or white, whichever contrasts more with the fill under it.
+// One of the two always reaches 4.58:1 on any opaque colour, so a label stays
+// readable at every point of the activity ramp (DCI-035).
+function inkFor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return "#ffffff";
+  const lin = (i: number) => {
+    const c = parseInt(fill.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
+
 // The ME5 enclosure, painted by state: 24 drive slots across the top,
 // controllers / cache / PSUs along the bottom. Clicking a healthy drive
 // fails it; clicking a failed one replaces it; clicking a controller
@@ -25,6 +38,31 @@ const STATE_BADGE: Record<string, string> = {
   queued: "…",
 };
 
+// The rebuild's fan-in (DCI-046): one line from every drive the rebuild reads
+// to the drive it writes, and a dashed tie from the slot the lost member sat
+// in. Which drives those are comes from the trace (rebuildReads,
+// rebuildTarget, rebuildReplaces); nothing here guesses a RAID layout.
+const slotNo = (id: string) => Number(id.split("-")[1]) + 1;
+
+export function rebuildCaption(
+  state: SimState,
+  raidLevel: string,
+  driveTb: number,
+): string | null {
+  if (!state.rebuilding || !state.rebuildTarget || state.rebuildReads.length === 0) return null;
+  const n = state.rebuildReads.length;
+  const target = slotNo(state.rebuildTarget);
+  const lost = state.rebuildReplaces ? slotNo(state.rebuildReplaces) : target;
+  const where = lost === target
+    ? `onto the fresh drive in slot ${target}`
+    : `onto slot ${target}, which takes over from slot ${lost}`;
+  const head = `RAID ${raidLevel} rebuild reads ${n} drive${n === 1 ? "" : "s"} × ${driveTb} TB to write 1 × ${driveTb} TB ${where}.`;
+  if (raidLevel === "5" || raidLevel === "6") {
+    return `${head} Until it finishes, every host read of the lost member is rebuilt from the same ${n} drives.`;
+  }
+  return `${head} The one drive read is its mirror partner, slot ${slotNo(state.rebuildReads[0])}. Pairs follow slot order here, which is a modelling convention and not Dell's published layout.`;
+}
+
 // A narrow region (a cache module) shrinks its state label to fit.
 const stLabel = (st: string) => (st === "failed" ? "✕ failed" : st);
 
@@ -35,6 +73,9 @@ export function ArrayView({
   onSelect,
   onDriveClick,
   onControllerClick,
+  showRebuildFlows,
+  raidLevel,
+  driveTb,
 }: {
   anatomy: ArrayMap;
   state: SimState | null;
@@ -42,6 +83,11 @@ export function ArrayView({
   onSelect?: (id: string | null) => void;
   onDriveClick?: (index: number) => void;
   onControllerClick?: (id: string) => void;
+  // Draw what the running rebuild reads and writes, with a caption under
+  // the map. The caption needs the build's RAID level and drive size.
+  showRebuildFlows?: boolean;
+  raidLevel?: string;
+  driveTb?: number;
 }) {
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
   const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
@@ -50,7 +96,27 @@ export function ArrayView({
   const rx = (r: ArrayRegion) => r.x + MARGIN;
   const ry = (r: ArrayRegion) => r.y + MARGIN;
 
+  const byId = new Map(anatomy.regions.map((r) => [r.id, r]));
+  const caption =
+    showRebuildFlows && state && raidLevel && driveTb
+      ? rebuildCaption(state, raidLevel, driveTb)
+      : null;
+  const target = caption && state?.rebuildTarget ? byId.get(state.rebuildTarget) : undefined;
+  const lost = caption && state?.rebuildReplaces ? byId.get(state.rebuildReplaces) : undefined;
+  const reads = target && state
+    ? state.rebuildReads.map((id) => byId.get(id)).filter((r): r is ArrayRegion => !!r)
+    : [];
+  const cx = (r: ArrayRegion) => rx(r) + r.w / 2;
+  const span = Math.max(1, ...reads.map((r) => (target ? Math.abs(cx(r) - cx(target)) : 0)));
+  // The dashes move toward the target as the rebuild advances. No timer:
+  // the offset is a function of the state.
+  const dashOffset = -(((state?.rebuildPct ?? 0) * 0.7) % 1.4);
+  const showTie =
+    !!target && !!lost && lost.id !== target.id &&
+    state?.regionStates[lost.id] === "failed";
+
   return (
+    <>
     <MapFrame map={a11yMap}>
     <svg
       {...a11yMap.svgProps}
@@ -67,6 +133,7 @@ export function ArrayView({
         const isSel = r.id === selected;
         const isDrive = r.kind === "drive";
         const fill = STATE_FILL[st] ?? "#2596be";
+        const ink = inkFor(fill);
         const badge = STATE_BADGE[st];
         return (
           <g
@@ -95,7 +162,7 @@ export function ArrayView({
               <>
                 <text
                   x={rx(r) + r.w / 2} y={ry(r) + 3}
-                  textAnchor="middle" fill="#0d1420"
+                  textAnchor="middle" fill={ink}
                   fontSize={1.6} fontWeight={600}
                 >
                   {r.label}
@@ -104,7 +171,7 @@ export function ArrayView({
                   <text
                     x={rx(r) + r.w / 2} y={ry(r) + r.h / 2 + 1}
                     textAnchor="middle"
-                    fill="#0d1420" fontSize={2.6} fontWeight={700}
+                    fill={ink} fontSize={2.6} fontWeight={700}
                   >
                     {badge}
                   </text>
@@ -123,7 +190,7 @@ export function ArrayView({
               <text
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + 0.7 : 3)}
-                textAnchor="middle" fill="#0d1420"
+                textAnchor="middle" fill={ink}
                 fontSize={Math.min(1.9, (r.w - 1) / (r.label.length * 0.62))}
                 fontWeight={600}
               >
@@ -133,7 +200,7 @@ export function ArrayView({
             {!isDrive && st !== "ok" && st !== "empty" && (
               <text
                 x={rx(r) + r.w / 2} y={ry(r) + r.h - 2}
-                textAnchor="middle" fill="#0d1420"
+                textAnchor="middle" fill={ink}
                 fontSize={Math.min(1.7, (r.w - 1) / (stLabel(st).length * 0.62))}
                 fontWeight={700}
               >
@@ -143,8 +210,49 @@ export function ArrayView({
           </g>
         );
       })}
+      {target && (
+        <g className="rebuild-flows" aria-hidden="true" pointerEvents="none" fill="none">
+          {/* No <title>: the caption is the paragraph under the map, and a
+              hover title here would repeat it to a screen reader. */}
+          {reads.map((r) => {
+            const x0 = cx(r);
+            const x1 = cx(target);
+            const y = ry(r) + r.h;
+            // Far drives bow deeper, so 22 lines fan out instead of stacking.
+            const depth = 1.5 + 4.5 * (Math.abs(x0 - x1) / span);
+            return (
+              <path
+                key={r.id}
+                className="rebuild-read"
+                d={`M ${x0} ${y} Q ${(x0 + x1) / 2} ${y + depth} ${x1} ${ry(target) + target.h}`}
+                stroke={STATE_FILL.rebuilding}
+                strokeOpacity={0.55}
+                strokeWidth={0.25}
+                strokeDasharray="0.8 0.6"
+                strokeDashoffset={dashOffset}
+              />
+            );
+          })}
+          {showTie && lost && (
+            <>
+              <path
+                className="rebuild-tie"
+                d={`M ${cx(lost)} ${ry(lost)} Q ${(cx(lost) + cx(target)) / 2} ${ry(lost) - 3.6} ${cx(target)} ${ry(target)}`}
+                stroke={STATE_FILL.failed}
+                strokeWidth={0.3}
+                strokeDasharray="0.9 0.6"
+              />
+              <path
+                d={`M ${cx(target) - 0.7} ${ry(target) - 1} L ${cx(target)} ${ry(target)} L ${cx(target) + 0.7} ${ry(target) - 1}`}
+                stroke={STATE_FILL.failed}
+                strokeWidth={0.3}
+              />
+            </>
+          )}
+        </g>
+      )}
       {/* Legend. */}
-      <g fontSize={1.7} fill="#5a6b82">
+      <g fontSize={1.7} fill="#8494aa">
         {(
           [
             ["ok", "healthy"],
@@ -168,5 +276,7 @@ export function ArrayView({
       </g>
     </svg>
     </MapFrame>
+    {caption && <p className="mini rebuild-caption">{caption}</p>}
+    </>
   );
 }

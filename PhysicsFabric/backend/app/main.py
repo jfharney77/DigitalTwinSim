@@ -13,6 +13,7 @@ from .anatomy import MAPS
 from .constants import CONSTANTS
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
+from .linkreport import REPORT as LINK_HEALTH_REPORT
 from .media import MEDIA
 from .leveling import leveled, leveled_all, resolve
 from .models import (
@@ -20,6 +21,7 @@ from .models import (
     Explain,
     FabricMap,
     GuidedScenario,
+    LinkHealthReport,
     Scenario,
     SimResponse,
     WorkloadPreset,
@@ -87,6 +89,13 @@ def get_intro(level: int = Level) -> dict[str, str]:
 @app.get("/api/explain", response_model=list[Explain])
 def get_explain(level: int = Level) -> list[Explain]:
     return leveled_all(EXPLAINS, level)
+
+
+@app.get("/api/linkhealth", response_model=LinkHealthReport)
+def get_link_health() -> LinkHealthReport:
+    """The FEC cliff as a table, its crossing margins and a worked drain
+    forecast (DCI-033). Built once from the pure link model."""
+    return LINK_HEALTH_REPORT
 
 
 def _run(scenario: Scenario) -> SimResponse:

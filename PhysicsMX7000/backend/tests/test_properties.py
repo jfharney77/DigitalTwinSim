@@ -19,6 +19,7 @@ example database. A failure worth keeping goes in ``tests/regressions/``.
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 from fastapi.testclient import TestClient
 from hypothesis import Phase, given, settings
 from hypothesis import strategies as st
@@ -111,21 +112,16 @@ ANYTHING = scenarios(
 INVALID = invalid_payloads(Scenario, SCENARIOS)
 
 # The shared wild draw keeps lists short, so it never fills more bays than
-# the chassis has. The model puts no length on the sled list, so this draw
-# does: nine to twelve sleds of any kind.
+# the chassis has. This draw does: nine to twelve sleds of any kind, as a raw
+# payload, because the model now refuses to build one.
 MORE_BAYS_THAN_THE_CHASSIS = st.builds(
-    lambda scenario, sleds: Scenario(
-        config=ChassisConfig(
-            sleds=sleds,
-            psu_count=scenario.config.psu_count,
-            redundancy=scenario.config.redundancy,
-            power_cap_w=scenario.config.power_cap_w,
-        ),
-        workload=scenario.workload,
-        environment=scenario.environment,
-        duration_s=scenario.duration_s,
-        events=scenario.events,
-    ),
+    lambda scenario, sleds: {
+        **scenario.model_dump(by_alias=True),
+        "config": {
+            **scenario.config.model_dump(by_alias=True),
+            "sleds": [s.model_dump(by_alias=True) for s in sleds],
+        },
+    },
     ANYTHING,
     st.lists(
         model_strategy(SledConfig, wild=True),
@@ -133,8 +129,7 @@ MORE_BAYS_THAN_THE_CHASSIS = st.builds(
     ),
 )
 
-# For the property that carries a finding: the shrunk example is already
-# saved as a fixture, so do not spend the budget shrinking it again each run.
+# Kept from when this property carried a finding: generate, do not shrink.
 FIND_ONLY = settings(property_settings(), phases=(Phase.explicit, Phase.generate))
 
 # Eight sled powers, fabric, management and fans are each rounded to 0.1 W
@@ -204,6 +199,29 @@ def check_every_tick(scenario: Scenario) -> None:
         # shared fans are inside the sum, billed to the chassis.
         parts = sum(s.sled_power_w) + s.fabric_power_w + s.mgmt_power_w + s.fan_power_w
         assert_close(parts, s.dc_power_w, ROUND_TOL, "component powers vs DC total", at=t)
+
+        # The fan bill is an allocation of exactly those fan watts: both
+        # splits sum to the fan line whenever a bay is occupied, an empty
+        # bay is never billed, and an empty chassis bills nobody.
+        kinds = [x.kind for x in sleds] + ["empty"] * (SLED_COUNT - len(sleds))
+        for bill, name in (
+            (s.sled_fan_bill_w, "Shapley fan bill"),
+            (s.sled_fan_bill_by_power_w, "by-power fan bill"),
+        ):
+            assert len(bill) == SLED_COUNT
+            for i, kind in enumerate(kinds):
+                if kind == "empty":
+                    assert bill[i] == 0, f"t={t}: empty bay {i + 1} billed for fans"
+            if any(k != "empty" for k in kinds):
+                assert_close(sum(bill), s.fan_power_w, 0.1, f"{name} vs fan power", at=t)
+            else:
+                assert sum(bill) == 0, f"t={t}: fans billed with no sled to bill"
+        for i, kind in enumerate(kinds):
+            need = s.sled_fan_need_pct[i]
+            if kind == "empty" or not s.powered_on:
+                assert need == 0, f"t={t}: bay {i + 1} has a fan need with nothing running"
+            else:
+                assert C("fan_floor_pct") <= need <= 100, f"t={t}: need {need} out of range"
 
         computed = was_on and s.dc_power_w > 0
         if not was_on:
@@ -346,25 +364,31 @@ def test_the_http_edge_answers_an_invalid_scenario_with_422(case):
     assert_http_rejects(CLIENT, "/api/simulate", payload, label)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=IndexError,
-    reason=(
-        "finding 2026-12-05: ChassisConfig.sleds has no maximum length in "
-        "the model, and a ninth sled indexes past the engine's eight-bay "
-        "lists (IndexError in engine.py, a 500 from POST /api/simulate). "
-        "Saved as regressions/nine-sleds.json. The engine is not this "
-        "test's to change; remove the mark when the model bounds the list."
-    ),
-)
 @FIND_ONLY
 @known_failures(__file__, "accepted-runs", Scenario)
-@given(st.one_of(ANYTHING, MORE_BAYS_THAN_THE_CHASSIS))
+@given(ANYTHING)
 def test_anything_the_model_accepts_runs(scenario):
     """Whatever passes validation must not crash the engine: the HTTP edge
     hands the engine every scenario the model accepts."""
     describe(scenario)
     simulate(scenario)
+
+
+@property_settings(25)
+@given(MORE_BAYS_THAN_THE_CHASSIS)
+def test_more_sleds_than_bays_is_a_validation_error(payload):
+    """Finding 2026-12-05: the sled list had no maximum length and a ninth
+    sled indexed past the engine's eight-bay lists (IndexError, a 500).
+    The model bounds the list now, so the edge answers 422."""
+    with pytest.raises(ValidationError):
+        Scenario.model_validate(payload)
+    assert CLIENT.post("/api/simulate", json=payload).status_code == 422
+
+
+@pytest.mark.parametrize("payload", regression_params(__file__, "more-bays"))
+def test_saved_more_bays_regressions(payload):
+    with pytest.raises(ValidationError):
+        Scenario.model_validate(payload)
 
 
 @pytest.mark.parametrize("payload", regression_params(__file__, "every-tick"))

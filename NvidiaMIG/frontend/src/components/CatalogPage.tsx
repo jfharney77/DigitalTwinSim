@@ -59,6 +59,11 @@ export function CatalogPage() {
             <h3 className="cat-name">{cat.name}</h3>
             <p className="cat-blurb">{cat.blurb}</p>
             {cat.limits && <div className="mini cat-limits">{cat.limits}</div>}
+            {cat.link && (
+              <p className="cat-link">
+                <a href={cat.link.href}>{cat.link.label}</a>
+              </p>
+            )}
             <div className="cat-grid">
               {cat.options.map((opt) => (
                 <article key={opt.id} className="cat-card">

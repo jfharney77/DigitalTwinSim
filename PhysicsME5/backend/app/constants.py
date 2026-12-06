@@ -151,6 +151,66 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Exposure-index points per hour of remaining rebuild window, "
               "scaled by the RAID level's exposure factor.",
     ),
+    # --- Durability model (durability.py, MODEL.md) ---------------------------
+    "hdd_afr_pct": Constant(
+        value=1.57, unit="% of drives per year",
+        source="Backblaze Drive Stats for 2024, all drive models, 298,954 "
+               "drives: https://www.backblaze.com/blog/backblaze-drive-stats-for-2024/ "
+               "(a measured fleet figure for nearline drives in Backblaze's "
+               "pods; applying it to an ME5's SAS drives is this model's "
+               "choice, so it is carried as an estimate. Seagate's Exos X20 "
+               "datasheet rates 0.35%.)",
+        estimated=True,
+        blurb="Share of spinning drives that fail in a year. Measured fleets "
+              "run several times above datasheet ratings, so the model uses "
+              "a measured figure.",
+    ),
+    "ssd_afr_pct": Constant(
+        value=0.90, unit="% of drives per year",
+        source="Backblaze SSD Edition, 2023 mid-year review, lifetime AFR of "
+               "3,144 SSDs: https://www.backblaze.com/blog/ssd-edition-2023-mid-year-drive-stats-review/ "
+               "(boot drives in a small fleet, not enterprise SAS SSDs under "
+               "array load, so an estimate here)",
+        estimated=True,
+        blurb="Share of SSDs that fail in a year.",
+    ),
+    "hdd_ure_bits": Constant(
+        value=1e15, unit="bits read per unrecoverable sector",
+        source="Seagate Exos X20 datasheet, 'Nonrecoverable Read Errors per "
+               "Bits Read: 1 sector per 10E15': https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/datasheets/pdfs/exos-x20-channel-DS2080-2111US-en_US.pdf "
+               "(a guaranteed ceiling, not a measured rate; using it as an "
+               "estimate of the rate is pessimistic)",
+        estimated=True,
+        blurb="How many bits a spinning drive reads, at worst, per sector "
+              "it cannot read back. A rebuild with no redundancy left has "
+              "to read every surviving bit without meeting one.",
+    ),
+    "ssd_ure_bits": Constant(
+        value=1e17, unit="bits read per unrecoverable sector",
+        source="estimate: the figure enterprise SSD datasheets commonly "
+               "print; no datasheet was read for this value",
+        estimated=True,
+        blurb="The same ceiling for an enterprise SSD, a hundred times "
+              "better than a spinning drive's.",
+    ),
+    "replacement_delay_h": Constant(
+        value=24, unit="hours",
+        source="estimate: a next-day part and someone to fit it",
+        estimated=True,
+        blurb="With no hot spare, how long a failed drive waits for its "
+              "replacement before the rebuild can start.",
+    ),
+    "correlated_failure_factor": Constant(
+        value=2.0, unit="multiple of the failure rate",
+        source="estimate anchored to Schroeder and Gibson, FAST '07, who "
+               "found two replacements within 10 hours about twice as likely "
+               "in field data as independent failures predict (four times "
+               "within one hour): https://www.usenix.org/legacy/event/fast07/tech/schroeder/schroeder_html/index.html "
+               "(cluster-wide data, not a per-group measurement)",
+        estimated=True,
+        blurb="How much likelier a drive is to fail while the group is "
+              "already rebuilding, for the model's correlated figure.",
+    ),
 }
 
 # Second-failure exposure factor by RAID level while one drive is out.

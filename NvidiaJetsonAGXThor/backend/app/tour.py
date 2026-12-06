@@ -9,7 +9,7 @@ about time, IO or the web (AST-checked in ``tests/test_tour.py``, the same
 rule as ``engine.py``).
 
 The signature beat is ``loop-closes-on-the-robot``: joint targets leave on
-the CAN bus, the ledger stands at 48,000 of 50,000 microseconds, and both
+the CAN bus, the ledger stands at 46,900 of 50,000 microseconds, and both
 hero counters read zero. Every claim the scripts make is one the engine, the
 anatomy or ``tests/test_engine.py`` already makes; each beat's
 ``trace_cursor`` is the step whose description says the same thing.
@@ -188,37 +188,19 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "pictures and the instruction the robot was given and "
                     "works out what the scene means. It runs on the "
                     "module's own graphics processor, the big block in the "
-                    "drawing, and it takes 15 thousandths of a second. The "
-                    "second half of the model comes next and takes longer. "
-                    "A computer in a server room would do both about three "
-                    "times faster. The robot does them here anyway, and "
-                    "the rest of the tour shows why. These times were "
-                    "measured by an independent developer with his own "
-                    "software; NVIDIA's own published software has been "
-                    "slower on this model. The module draws its highest "
+                    "drawing, and it takes a little under 14 thousandths of a second. The second half of the model comes next and takes longer. A computer in a server room would do both in about 25, against 40 here. The robot does them here anyway, and the rest of the tour shows why. These are NVIDIA's own published times for its newest robot model, in the fastest setup NVIDIA publishes: the model squeezed into a compact number format, and the computer in its top power setting. In NVIDIA's slower setups the trip would not finish in time. The module draws its highest "
                     "power in this stage, about 118 watts in this "
                     "illustration, and the fan runs."
                 ),
                 standard=(
                     "The honest cost begins. The model's vision-language "
                     "backbone runs on the module's Blackwell GPU for "
-                    "15,000 µs. With the next stage it makes 41 ms of "
-                    "inference, the figure an independent developer "
-                    "posted for GR00T N1.6 on this hardware, measured with "
-                    "his own engine, FlashRT, which also publishes the "
-                    "split. The same post puts a desktop RTX 5090 about "
-                    "three times faster. NVIDIA's own figures differ: its "
-                    "Isaac-GR00T repository reports 92 ms for N1.6 on Thor "
-                    "with TensorRT, which would not fit this period, and "
-                    "35.6 ms for the current N1.7. Either way the module "
-                    "is the slow option, and the robot uses it anyway. The "
+                    "13,600 µs. With the next stage it makes 39.9 ms of inference: NVIDIA's published figure for GR00T N1.7 on this hardware, with TensorRT and mixed NVFP4 quantization in the MAXN power mode (13.6 ms backbone, 17.2 ms action head, 39.9 ms end to end). It is the fastest configuration NVIDIA publishes, and the loop depends on it: NVIDIA's unquantized TensorRT figure is about 81 ms and its older N1.6 figure 92 ms, and neither fits this period. NVIDIA's table gives a server GPU 24.7 ms for the same model, so the module is the slow option, and the robot uses it anyway. The "
                     "frames are read from the shared memory where they "
                     "landed. Module power peaks at 118 W (illustrative)."
                 ),
                 expert=(
-                    "VLM backbone on the Blackwell GPU: 15,000 µs. 41 ms "
-                    "total inference (third-party engine; NVIDIA's own "
-                    "N1.6 figure is 92 ms). 118 W illustrative."
+                    "VLM backbone on the Blackwell GPU: 13,600 µs. 39.9 ms total inference (NVIDIA, N1.7, TRT + mixed NVFP4, MAXN; bf16 TRT ~81 ms would miss). 118 W illustrative."
                 ),
             ),
             camera=frame("gpu", "pva", "cpu", "lpddr5x"),
@@ -234,32 +216,32 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                 prompt=L(
                     novice=(
                         "The robot has 50,000 microseconds for each cycle. So far the "
-                        "stages add up to 45,000, the safety check on the processor "
+                        "stages add up to 43,900, the safety check on the processor "
                         "cores takes 2,000 more, and the commands still have to be "
                         "sent out to the joints. Where do you think the total ends up "
                         "when the cycle is finished?"
                     ),
                     standard=(
-                        "The running total is 45,000 µs, the limit check takes 2,000 "
+                        "The running total is 43,900 µs, the limit check takes 2,000 "
                         "µs, and the write to the joints is still to come. Against a "
                         "50,000 µs period, where does the on-robot ledger end?"
                     ),
                     expert=(
-                        "45,000 µs cumulative, 2,000 µs check, CAN write pending. "
+                        "43,900 µs cumulative, 2,000 µs check, CAN write pending. "
                         "Final ledger versus the 50,000 µs period?"
                     ),
                 ),
                 choices=[
                     TourChoice(correct=True, text=L(
                         novice=(
-                            "At 48,000 microseconds. The cycle finishes inside its time, "
+                            "At 46,900 microseconds. The cycle finishes inside its time, "
                             "and no deadline is missed"
                         ),
                         standard=(
-                            "48,000 µs: inside the period, with no deadline missed"
+                            "46,900 µs: inside the period, with no deadline missed"
                         ),
                         expert=(
-                            "48,000 µs; fits, zero misses"
+                            "46,900 µs; fits, zero misses"
                         ),
                     )),
                     TourChoice(text=L(
@@ -277,14 +259,14 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     )),
                     TourChoice(text=L(
                         novice=(
-                            "At 54,000 microseconds. The cycle runs past its time, and "
+                            "At 65,700 microseconds. The cycle runs past its time, and "
                             "one deadline is missed"
                         ),
                         standard=(
-                            "54,000 µs: past the period, one deadline missed"
+                            "65,700 µs: past the period, one deadline missed"
                         ),
                         expert=(
-                            "54,000 µs; one miss"
+                            "65,700 µs; one miss"
                         ),
                     )),
                 ],
@@ -294,53 +276,34 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                         "the CAN bus, the two-wire connection to the joints, and the "
                         "motor controllers at the joints take them. The twin allows "
                         "1,000 microseconds for that, an illustrative figure. The "
-                        "total for the cycle done on the robot comes to 48,000 "
-                        "microseconds, and the cycle has 50,000. Both of the main "
+                        "total for the cycle done on the robot comes to 46,900 microseconds, and the cycle has 50,000. Both of the main "
                         "counters read zero. No stage ran past the deadline, and no "
                         "stage used anything on the far side of the gap in the "
-                        "drawing. The 54,000 belongs to the other ledger, the one "
+                        "drawing. The 65,700 belongs to the other ledger, the one "
                         "where the model runs on a computer off the robot."
                     ),
                     standard=(
                         "A CPU core writes the first targets to the CAN bus and the "
                         "joint drives take them; the twin charges 1,000 µs "
-                        "(illustrative). The on-robot ledger stands at 48,000 µs of a "
-                        "50,000 µs period, and both hero counters read zero: no "
-                        "stage ran past the deadline and none lit a region on the far "
-                        "side of the gap. The offloaded ledger stands at 54,000 µs."
+                        "(illustrative). The on-robot ledger stands at 46,900 µs of a 50,000 µs period, and both hero counters read zero: no stage ran past the deadline and none lit a region on the far side of the gap. The offloaded ledger stands at 65,700 µs."
                     ),
                     expert=(
-                        "CAN write, 1,000 µs (illustrative): on-robot ledger 48,000 "
-                        "of 50,000 µs, both hero counters zero. 54,000 µs is the "
-                        "offloaded ledger."
+                        "CAN write, 1,000 µs (illustrative): on-robot ledger 46,900 of 50,000 µs, both hero counters zero. 65,700 µs is the offloaded ledger."
                     ),
                 ),
             ),
-            title="The longest stage: a chunk of sixteen actions",
+            title="The longest stage: a chunk of forty actions",
             script=L(
                 novice=(
                     "The second half of the model turns that understanding "
                     "into movement. It does not write one command. It "
-                    "writes sixteen in a row, describing how every joint "
-                    "should move over the next fraction of a second, so "
-                    "the motors always have a little of the future in "
-                    "hand. That takes 26 thousandths of a second on the "
-                    "same chip, more than half the time available. It is "
-                    "the longest stage of the loop. Forty-five of the "
-                    "fifty are now used. Then "
-                    "the ordinary processor cores, below the graphics "
-                    "chip, check the sixteen movements against the limits "
+                    "writes forty in a row, describing how every joint should move over the next moments, so the motors always have a little of the future in hand. With the rest of the model's work that takes 26 thousandths of a second on the same chip, more than half the time available. It is the longest stage of the loop. Just under 44 of the fifty are now used. Then the ordinary processor cores, below the graphics chip, check the movements against the limits "
                     "of each joint before anything is allowed to move."
                 ),
                 standard=(
                     "The action head runs next on the same GPU: a "
                     "diffusion transformer that refines noise into a chunk "
-                    "of 16 future joint targets in four passes. It takes "
-                    "26,000 µs, more than half the period and the longest "
-                    "stage in the trace (FlashRT's published figure; "
-                    "NVIDIA's own table gives this stage 49 ms on Thor). "
-                    "The running total is 45,000. Because a chunk "
-                    "covers more than one period, the joint drives always "
+                    "of 40 future joint targets in four passes. The stage is charged 26,300 µs, more than half the period and the longest in the trace: NVIDIA's 17.2 ms for the action head plus the 9.1 ms of its 39.9 ms call that its table assigns to neither half. The running total is 43,900. Because a chunk covers more than one period, the joint drives always "
                     "hold targets slightly ahead of the present. The "
                     "real-time CPU cores then clamp the chunk to joint "
                     "limits in 2,000 µs. That check is conventional, "
@@ -348,8 +311,7 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "has to be boring."
                 ),
                 expert=(
-                    "Action head: 16-action chunk, 26,000 µs, max dwell, "
-                    "cum. 45,000. RT-core limit check follows, 2,000 µs."
+                    "Action head: 40-action chunk, 26,300 µs (17,200 + 9,100 unattributed), max dwell, cum. 43,900. RT-core limit check follows, 2,000 µs."
                 ),
             ),
             camera=frame("gpu", "cpu", "lpddr5x", pad=3.0),
@@ -369,11 +331,7 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "that is lit: cameras and joints, into the computer, "
                     "through the model, and back out to the motors. It is "
                     "a closed loop, and all of it is inside the robot. "
-                    "Forty-eight of the fifty thousandths of a second are "
-                    "used, so the trip finishes on time. Deadlines missed: "
-                    "zero. Trips over a radio link: zero. The radio at the "
-                    "edge of the robot and the big computer beyond the gap "
-                    "were never used."
+                    "Just under 47 of the fifty thousandths of a second are used, so the trip finishes on time. Deadlines missed: zero. Trips over a radio link: zero. The radio at the edge of the robot and the big computer beyond the gap were never used. The first zero depends on NVIDIA's fastest published setup for the model. The second does not depend on speed at all."
                 ),
                 standard=(
                     "The twin's one idea. A CPU core writes the first "
@@ -382,15 +340,10 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "carrier board, vision engines, shared memory, GPU, "
                     "CPU, and back out to the joints. Every region on it "
                     "is to the left of the gap. The ledger stands at "
-                    "48,000 µs of a 50,000 µs period. Deadlines missed "
-                    "reads zero, computed from the running total. Network "
-                    "hops in the loop reads zero, computed from the "
-                    "regions each stage lit. The radio and the remote GPU "
-                    "were never touched."
+                    "46,900 µs of a 50,000 µs period. Deadlines missed reads zero, computed from the running total. Network hops in the loop reads zero, computed from the regions each stage lit. The radio and the remote GPU were never touched. The hop count holds whatever the model costs. The deadline holds on NVIDIA's 39.9 ms, its mixed NVFP4 build in MAXN, and not on its slower published builds."
                 ),
                 expert=(
-                    "Targets out on CAN. Whole path on-robot, 48,000 of "
-                    "50,000 µs. deadlinesMissed = 0, networkHopsInLoop = "
+                    "Targets out on CAN. Whole path on-robot, 46,900 of 50,000 µs (NVIDIA's 39.9 ms NVFP4 MAXN build). deadlinesMissed = 0, networkHopsInLoop = "
                     "0, both computed."
                 ),
             ),
@@ -406,32 +359,28 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
             script=L(
                 novice=(
                     "Now suppose the AI model ran on the bigger computer "
-                    "past the gap instead. That computer is faster: 13 "
-                    "thousandths of a second where the robot's own chip "
-                    "takes 41. But the pictures would first have to be "
+                    "past the gap instead. That computer is faster: about 25 thousandths of a second where the robot's own chip takes about 40. But the pictures would first have to be "
                     "squeezed down, sent out by radio, and the answer sent "
                     "back. With a good radio link that round trip takes "
                     "about 30 thousandths of a second. Add it all up and "
-                    "this version of the trip takes 54, not 48, and the "
+                    "this version of the trip takes almost 66, not 47, and the "
                     "deadline was 50. It crossed the radio link twice and "
                     "finished late. And a radio link is not always good."
                 ),
                 standard=(
                     "The counterfactual, computed by the same ledger. Move "
-                    "inference to a remote GPU: 13,000 µs there against "
-                    "41,000 on the module. Add 4,000 µs to compress and "
+                    "inference to a remote GPU: 24,700 µs there (NVIDIA's figure for an RTX PRO 6000 Blackwell server GPU) against 39,900 on the module. Add 4,000 µs to compress and "
                     "unpack the images and a 30,000 µs wireless round "
                     "trip, an illustrative figure for a good link. The "
-                    "cycle now takes 54,000 µs against a 50,000 µs period: "
+                    "cycle now takes 65,700 µs against a 50,000 µs period: "
                     "two hops, and one missed deadline. It would fit only "
-                    "with a round trip of 26,000 µs or less, and the "
+                    "with a round trip of 14,300 µs or less, and the "
                     "figure used here is fixed, where a real link also "
                     "jitters and drops out. On a wired tether the remote "
                     "GPU would win."
                 ),
                 expert=(
-                    "Offloaded: 13,000 remote + 4,000 codec + 30,000 RTT; "
-                    "54,000 µs, 2 hops, 1 miss. Break-even RTT 26,000 µs."
+                    "Offloaded: 24,700 remote + 4,000 codec + 30,000 RTT; 65,700 µs, 2 hops, 1 miss. Break-even RTT 14,300 µs."
                 ),
             ),
             camera=frame("gpu", "wifi", "round-trip", "remote-gpu"),
@@ -445,11 +394,10 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
             title="Slack, and what the watts buy",
             script=L(
                 novice=(
-                    "Back on the robot, two thousandths of a second are "
-                    "left before the next tick. That spare time is the "
+                    "Back on the robot, about three thousandths of a second are left before the next tick. That spare time is the "
                     "margin, and all eight stages now add up to exactly "
                     "fifty. The trip used a little over five joules of "
-                    "energy, an average of about 103 watts, taken from the "
+                    "energy, an average of about 102 watts, taken from the "
                     "same battery that drives the motors. The module can "
                     "be told to use less, as little as 40 watts. Then the "
                     "AI steps take longer, the trip no longer fits, and "
@@ -457,23 +405,21 @@ def build_tour(anatomy: RobotAnatomy) -> Tour:
                     "and on a robot both come out of one battery."
                 ),
                 standard=(
-                    "What is left is slack: 2,000 µs, derived as the "
+                    "What is left is slack: 3,100 µs, derived as the "
                     "period minus the work. The eight durations sum to "
                     "exactly 50,000 µs. The energy ledger closes too: "
-                    "5,162,500 µJ this cycle, an average of 103.25 W "
+                    "5,077,100 µJ this cycle, an average of 101.54 W "
                     "inside NVIDIA's 40 to 130 W range, with illustrative "
                     "per-stage watts. That is the second lesson. Cap the "
                     "module lower to spare the battery and, on the twin's "
                     "simple model, the same joules take longer, so the "
-                    "rate the loop can hold falls: about 13.5 Hz at a 70 W "
-                    "cap. NVIDIA's real modes (MAXN, 120W by default, 90W "
+                    "rate the loop can hold falls: about 13.9 Hz at a 70 W cap. NVIDIA's real modes (MAXN, 120W by default, 90W "
                     "and 70W) cap clocks and switch off cores instead, and "
                     "the default 120W mode clocks the GPU lower than MAXN, "
-                    "which the twin's model does not show."
+                    "which the twin's model does not show. NVIDIA measured the 39.9 ms in MAXN."
                 ),
                 expert=(
-                    "Slack 2,000 µs, derived; Σ = 50,000 µs. 5.1625 J, "
-                    "103.25 W average. Lower cap, lower loop rate."
+                    "Slack 3,100 µs, derived; Σ = 50,000 µs. 5.0771 J, 101.54 W average. Lower cap, lower loop rate."
                 ),
             ),
             camera=frame("power-tree", "battery", "lpddr5x", "fan"),

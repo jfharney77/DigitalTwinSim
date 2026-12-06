@@ -1,11 +1,14 @@
 """Failure scenario: the loop overruns, with NVIDIA's own inference figure.
 
 A second pure trace over the same robot-and-module map as
-``engine.simulate()``. The happy path closes its 50 ms loop with 41 ms of
-inference, an independent developer's figure. NVIDIA's own table for the
-same model on the same hardware (GR00T N1.6 on Jetson AGX Thor with
-TensorRT) gives 38 ms for the backbone and 49 ms for the action head, 92 ms
-end to end. This trace runs the same ledger with those two stage times.
+``engine.simulate()``. The happy path closes its 50 ms loop with 39.9 ms
+of inference: NVIDIA's published figure for the current GR00T N1.7 with
+TensorRT and mixed NVFP4 quantization in MAXN. NVIDIA's table for the older
+GR00T N1.6 on the same hardware with TensorRT gives 38 ms for the backbone
+and 49 ms for the action head, 92 ms end to end. This trace runs the same
+ledger with those two stage times. (The scenario was written on 4 December
+2026 against a default that used an independent developer's 41 ms; DCI-020
+moved the default the next day and this module's numbers did not change.)
 
 What must still hold, and is computed, not declared: the durations sum
 exactly to the time used, the deadline that passes during the action head
@@ -30,8 +33,8 @@ cycle is 94 ms of work where NVIDIA's end-to-end figure is 92 ms.
 
 from __future__ import annotations
 
+from .developer import SCENARIO as DEVELOPER_SCENARIO
 from .engine import (
-    ACTIONS_PER_CHUNK,
     DECODE_US,
     ENCODE_US,
     ENVELOPE_MAX_W,
@@ -61,6 +64,9 @@ NVIDIA_REMOTE_US = 31_000
 REMOTE_REASON_US = 13_500
 REMOTE_ACT_US = NVIDIA_REMOTE_US - REMOTE_REASON_US
 
+#: GR00T N1.6 predicts 16 actions per call (the default trace's N1.7: 40).
+ACTIONS_PER_CHUNK = 16
+
 #: Stages kept from the happy path unchanged, prose included: nothing in
 #: them depends on how long the model takes.
 _KEPT = ("tick", "sense", "ingest")
@@ -84,8 +90,10 @@ LOOP = ScenarioInfo(
     ),
     hero_metric="deadlines missed",
     basis=(
-        "The module's specifications are NVIDIA's. The 41 ms of inference "
-        "is an independent developer's figure; every other stage time is "
+        "The module's specifications are NVIDIA's. The 39.9 ms of "
+        "inference is NVIDIA's published figure for GR00T N1.7 on Jetson "
+        "AGX Thor with TensorRT and mixed NVFP4 quantization in MAXN, the "
+        "fastest configuration it publishes; every other stage time is "
         "illustrative."
     ),
 )
@@ -95,7 +103,7 @@ SCENARIO = ScenarioInfo(
     name="The loop overruns",
     summary=(
         "The same cycle with NVIDIA's own published stage times for the "
-        "model. The work takes 94 ms, the 50 ms deadline passes during the "
+        "older GR00T N1.6 with plain TensorRT. The work takes 94 ms, the 50 ms deadline passes during the "
         "action head, and the robot acts on every second tick."
     ),
     hero_metric="deadlines missed",
@@ -112,7 +120,7 @@ SCENARIO = ScenarioInfo(
     sources=[_N1D6],
 )
 
-SCENARIOS = [LOOP, SCENARIO]
+SCENARIOS = [LOOP, SCENARIO, DEVELOPER_SCENARIO]
 
 
 def _stages() -> list[dict]:
@@ -127,22 +135,23 @@ def _stages() -> list[dict]:
                     "Now the AI model starts work on the robot's own "
                     "graphics chip. The first half of the model looks at "
                     "the camera pictures and the instruction and works out "
-                    "what is going on. In the main story this takes 15 "
-                    "thousandths of a second, a figure from an outside "
-                    "developer who wrote his own faster software. NVIDIA's "
-                    "own published figure for the same model on this same "
-                    "computer is 38. This story uses NVIDIA's. When this "
+                    "what is going on. In the main story this takes under 14 "
+                    "thousandths of a second: NVIDIA's figure for its "
+                    "newest model, squeezed into a compact number format. "
+                    "NVIDIA's published figure for the model before it, "
+                    "without that squeezing, on this same computer is 38. "
+                    "This story uses that one. When this "
                     "stage ends, 42 of the 50 thousandths are gone, with "
                     "the slower half of the model still to run. Nothing "
                     "has been missed yet, and no radio link is involved."
                 ),
                 standard=(
                     "The vision-language backbone runs on the module's "
-                    "GPU. The happy path charges it 15,000 µs, from an "
-                    "independent engine. NVIDIA's Isaac-GR00T deployment "
-                    "guide gives 38 ms for the same model, GR00T N1.6, on "
-                    "Jetson AGX Thor with TensorRT, and this trace uses "
-                    "that: 38,000 µs. The running total is 42,000 µs of "
+                    "GPU. The happy path charges it 13,600 µs, NVIDIA's "
+                    "figure for GR00T N1.7 with mixed NVFP4 quantization. "
+                    "NVIDIA's Isaac-GR00T deployment guide gives 38 ms for "
+                    "the older GR00T N1.6 on Jetson AGX Thor with "
+                    "TensorRT, and this trace uses that: 38,000 µs. The running total is 42,000 µs of "
                     "50,000, with the action head still to come. Deadlines "
                     "missed: 0 so far. Network hops: 0. The offloaded "
                     "ledger beside it uses NVIDIA's 31 ms for an RTX 5090, "
@@ -285,10 +294,10 @@ _WAIT = dict(
             "waits. One trip has used two ticks. The robot is deciding "
             "ten times a second, not twenty. Every thousandth is "
             "accounted for: 94 of work and 6 of waiting make exactly 100. "
-            "This is why the main story used the outside developer's "
-            "faster figure, and why it says so. NVIDIA's newer model is "
-            "reported to run in under 36 on this computer, which would "
-            "fit."
+            "This is why the main story names its conditions. It "
+            "uses NVIDIA's newer model in its fastest published setup, "
+            "just under 40, which fits. This older model, set up the "
+            "ordinary way, does not."
         ),
         standard=(
             "The cycle that overran cannot start again until a tick. The "
@@ -299,8 +308,9 @@ _WAIT = dict(
             "taken, and the loop runs at 10 Hz where 20 was asked for. "
             "Skipping the missed tick is the twin's rule; NVIDIA quotes "
             "10.9 Hz for the model running back to back. NVIDIA's later "
-            "GR00T N1.7 figure on this module, 35.6 ms with TensorRT and "
-            "mixed NVFP4, would fit the period."
+            "GR00T N1.7 figure on this module, 39.9 ms with TensorRT and "
+            "mixed NVFP4 in MAXN, is what the default trace uses, and it "
+            "fits the period."
         ),
         expert=(
             "Idle 6,000 µs to the tick at 100,000. Σ = 2 periods. Missed "

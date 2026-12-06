@@ -180,6 +180,135 @@ SCENARIOS: list[ScenarioInfo] = [
             ),
         ],
     ),
+    ScenarioInfo(
+        id="predictive-failure",
+        name="Predictive failure",
+        summary=L(
+            novice=(
+                "Over sixty days a cooling fan and a power supply slowly "
+                "wear out. The management computer's readings show it "
+                "happening, a line drawn through the readings says when "
+                "each part will give up, and both are changed before that "
+                "day. Beside it is the same sixty days with no line drawn, "
+                "which ends with the server losing power. The wear and the "
+                "line are a teaching model, not a Dell feature."
+            ),
+            standard=(
+                "Sixty days of daily readings on a working host. A fan "
+                "bearing and a power supply wear along a knee-shaped curve; "
+                "a rolling trend line projects when each reaches its limit; "
+                "each is swapped in a planned window first. The same wear "
+                "without the trend ends in a host outage. The detector and "
+                "the wear model are illustrative."
+            ),
+            expert=(
+                "Fan-bearing and supply wear over 60 days; rolling "
+                "least-squares projection triggers planned swaps; "
+                "counterfactual ends in an overcurrent trip. Illustrative "
+                "model."
+            ),
+        ),
+        intro=L(
+            novice=(
+                "A server's parts rarely fail without warning. A fan "
+                "bearing gets stiff and the fan turns a little slower each "
+                "week. A power supply wastes a little more electricity as "
+                "heat. iDRAC, the small management computer inside the "
+                "server, reads these things all day. This page plays sixty "
+                "days of those readings. Watch the dots fall, watch the "
+                "line that is fitted through them reach forward to the "
+                "limit, and watch each part get changed before it stops. "
+                "The second chart shows the same days when nobody draws "
+                "the line. The wear, the limits and the line are a model "
+                "built for this lesson. Dell documents the readings, the "
+                "logbook and the alerts, not this prediction."
+            ),
+            standard=(
+                "iDRAC's day job is watching hardware. This trace plays "
+                "sixty days of it: a fan bearing and a power supply wear "
+                "slowly, then faster, and seeded noise hides the start. A "
+                "rolling least-squares line through the last ten days "
+                "projects when each reading reaches its limit; when that "
+                "is a week away or less, a warning is logged, an alert "
+                "goes out and a service window is booked. Beside it runs "
+                "the same seed with no trend line, which ends with a "
+                "seized fan and a host that loses power. The readings, the "
+                "System Event Log, the alert routes and telemetry "
+                "streaming are Dell's. The wear model and the detector are "
+                "this twin's illustration."
+            ),
+            expert=(
+                "Sixty daily readings of fan speed and supply efficiency "
+                "under seeded noise; power-law wear after onset; rolling "
+                "ten-day least-squares fit on the linearised wear index; "
+                "alert at a projected crossing within seven days. "
+                "Counterfactual on the same seed ends in an overcurrent "
+                "trip. Detector illustrative."
+            ),
+        ),
+        phases=[
+            "baseline",
+            "fan-alert",
+            "fan-window",
+            "psu-watch",
+            "psu-alert",
+            "psu-window",
+            "renewed",
+        ],
+        hero_label="days of warning",
+        basis=(
+            "Sourced: iDRAC monitors fans and power supplies without an "
+            "agent, keeps a System Event Log and Lifecycle Controller "
+            "logs, and sends alerts by email, SNMP and remote syslog; "
+            "telemetry streaming needs the Datacenter licence and pushes "
+            "reports over Redfish server-sent events, a Redfish "
+            "subscription or remote syslog; the Fan Sensor report carries one "
+            "metric, RPMReading, sensed every five seconds; FAN0000 and "
+            "FAN0001 report fan speed below the lower warning and lower "
+            "critical thresholds; one of two supplies in redundant mode "
+            "can be removed without shutting the server down. Sourced with "
+            "a qualification: Dell's telemetry article says the stream can "
+            "be fed to analytics tools to predict failures, so the "
+            "prediction it describes is done outside iDRAC. Not found in "
+            "any Dell document read for this scenario: a fan-bearing or "
+            "power-supply trend predictor inside iDRAC. Dell's support "
+            "page lists predictive failures and names drive SMART alerts "
+            "as the example. Not confirmed: which metrics the PSU Metrics "
+            "telemetry report carries. Illustrative: the wear curves, "
+            "every threshold value, the efficiency sensor and its noise, "
+            "the trend detector and its rule, the log wording, the load, "
+            "the two-day service window and every day number. The fan "
+            "airflow, fan power, heat balance, supply efficiency curve and "
+            "overcurrent trip are copied from this repo's R760 thermal "
+            "twin, where most are estimates. The derivation is in MODEL.md."
+        ),
+        sources=[
+            SourceLink(
+                label="Dell iDRAC Telemetry Reference Guide: telemetry requires an iDRAC Datacenter license; lists the Fan Sensor and PSU Metrics reports",
+                url="https://www.dell.com/support/manuals/en-us/oth-r760xl/idrac_telemetry_reference_guide_pub",
+            ),
+            SourceLink(
+                label="Dell iDRAC Telemetry Reference Guide, Fan Sensor: one metric, RPMReading, sensing interval 5 seconds",
+                url="https://www.dell.com/support/manuals/en-us/oth-r760xl/idrac_telemetry_reference_guide_pub/fan-sensor?guid=guid-70eed74a-9b0a-4337-8ae3-2d910ef03a74&lang=en-us",
+            ),
+            SourceLink(
+                label="Dell Info Hub: Transform Datacenter Analytics with iDRAC9 Telemetry Streaming (Datacenter licence, Redfish SSE, subscription, remote syslog; telemetry fed to analytics tools to predict failure events)",
+                url="https://www.dell.com/en-us/infohub/articles/transform-datacenter-analytics-with-idrac9-telemetry-streaming",
+            ),
+            SourceLink(
+                label="Dell KB 000178016: iDRAC9 support and management guide (agent-free monitoring of fans and PSUs, predictive failures including drive SMART alerts, SEL and Lifecycle Controller logs, email alerting, remote syslog, telemetry streaming)",
+                url="https://www.dell.com/support/kbdoc/en-us/000178016/support-for-integrated-dell-remote-access-controller-9-idrac9",
+            ),
+            SourceLink(
+                label="Dell KB 000391086: troubleshooting FAN0000 and FAN0001 (fan speed below the lower warning and lower critical thresholds)",
+                url="https://www.dell.com/support/kbdoc/en-ee/000391086/poweredge-fan0000-and-fan0001-errors",
+            ),
+            SourceLink(
+                label="Dell KB 000127944: troubleshooting a server power supply unit (one of two redundant supplies can be removed without shutting down; replace one at a time)",
+                url="https://www.dell.com/support/kbdoc/en-us/000127944/how-to-dell-server-tutorial-about-power-supply-units-psu",
+            ),
+        ],
+    ),
 ]
 
 SCENARIO_BY_ID = {s.id: s for s in SCENARIOS}

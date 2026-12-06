@@ -1,0 +1,48 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-pro-p-27-usb-c-hub-conferencing-monitor-p2726deb/apd/210-bvtq/monitors-monitor-accessories",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Product name and model: Dell Pro P 27 USB-C Hub Conferencing Monitor - P2726DEB",
+   "27-inch IPS, 2560 x 1440 at 100 Hz, 5 ms GtG (fast), 350 nits, 1500:1, 99% sRGB",
+   "Camera resolution: 4 megapixel (spec table); no 5 MP figure found on re-reading",
+   "Windows Hello compatible; two speakers, 2 x 5 W; microphone: yes",
+   "USB-C upstream power delivery 90 W; USB-C downstream 15 W; six USB ports; RJ-45 Gigabit Ethernet; HDMI 2.1",
+   "Built-in devices: KVM switch, USB hub",
+   "Operating 20.90 W, standby 0.5 W, off 0.3 W, maximum 205 W",
+   "Price US$599.99 on 2026-12-05"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.mediaexpert.pl/products/files/97/9727496/Instrukcja-obslugi-DELL-Pro-P-P3426WEB.pdf",
+  "label": null,
+  "publisher": "mediaexpert.pl",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Manual shutter: slide left to close; when closed the camera replaces the image with a black pattern; different from the OSD webcam setting, which makes the camera not visible to the system",
+   "Webcam: USB 2.0 interface, video modes up to 2560 x 1440 at 30 fps, 81 degree field of view, 2x digital zoom, AI auto framing, 0 to 20 degree tilt, in-use LED, separate IR camera and IR LED, Windows Hello certified",
+   "Two digital microphones; Mic Beamforming +/-50 degrees (off: +/-90); mute LED red; microphone signal reaches the computer over USB",
+   "Two audio paths: echo-cancelling speakerphone over USB, and display audio over HDMI/DP on which the microphone is not supported",
+   "USB-C upstream: 5 Gb/s, DisplayPort 1.4 Alt Mode, PD up to 90 W (20 V / 4.5 A top profile); USB-B upstream 5 Gb/s",
+   "Downstream: two rear USB-A at up to 0.9 A, quick-access USB-A BC 1.2 at 2 A max (10 W), quick-access USB-C up to 15 W",
+   "USB KVM supported; OSD USB item assigns an upstream port to the DP and HDMI inputs; troubleshooting for mic or webcam says to switch the USB source when both USB-C and USB-B are connected",
+   "USB-C Prioritization menu item (High Resolution or High Data Speed); USB at 480 Mb/s with High Resolution; default for this model not found",
+   "HDMI 2.1 TMDS; DisplayPort 1.4 in; DisplayPort 1.4 out with MST; RJ45 up to 1000 Mb/s, needs a USB upstream; no audio jack in the connector list; PIP/PBP on P3426WEB only",
+   "Power: 0.3 W off, 0.5 W standby, 1.0 W networked standby, 20.9 W on mode (EU 2019/2021), 205 W maximum at maximum brightness and contrast with maximum loading on all USB ports",
+   "Microsoft Teams and Zoom certification; Teams, hook, mute and volume buttons need a USB upstream",
+   "Stand: 150 mm height, tilt -5 to +21 degrees, swivel 45 degrees each way, pivot 90 degrees each way; 109 ppi; 48 to 100 Hz"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -189,6 +189,45 @@ EXPLAINS: list[Explain] = [
             expert="Four-way conservation per step, from per-request records.",
         ),
     ),
+    Explain(
+        id="delay-frontier",
+        title="What the delay buys",
+        equation="GPU time per request = 0.5 ms + 2 ms ÷ mean batch size",
+        explanation=L(
+            standard=(
+                "Each execution pays its fixed cost once, so the GPU time "
+                "one request costs falls as the mean batch grows. The "
+                "delay holds a request so the batch it leaves in is "
+                "larger, and the price is latency. On one instance the "
+                "delay hardly changes throughput, because a busy queue "
+                "fills batches without being asked. What it buys at "
+                "moderate load is GPU time left over for other models, or "
+                "for nothing. Under heavy load the batches are already "
+                "full and it buys almost nothing. The cost figures are "
+                "illustrative."
+            ),
+            novice=(
+                "Think of a shuttle bus. Every trip costs the same fuel "
+                "to start, whether one person is on board or eight. If "
+                "the driver waits a moment at the stop, more people get "
+                "on, and the fuel for each rider goes down. The delay is "
+                "that wait. It does not make the bus carry more people in "
+                "an hour when the stop is already crowded, because a "
+                "crowded stop fills every bus anyway. It helps when "
+                "riders come at a moderate pace: fewer trips are made for "
+                "the same riders, and the bus is free for other work in "
+                "between. The riders pay with a slightly longer journey. "
+                "When the stop is packed, waiting changes almost nothing. "
+                "Here the bus is the GPU, a trip is one run of the model, "
+                "and the fuel figures are made up to show the shape."
+            ),
+            expert=(
+                "Per-request GPU time is base ÷ mean batch + per-item. "
+                "Delay raises mean batch at moderate load for p99; "
+                "throughput is flat on one instance. Illustrative costs."
+            ),
+        ),
+    ),
 ]
 
 EXPLAINS_BY_ID = {e.id: e for e in EXPLAINS}

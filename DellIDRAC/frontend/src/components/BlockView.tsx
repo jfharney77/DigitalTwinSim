@@ -161,7 +161,9 @@ export function BlockView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.2}
                 textAnchor="middle"
-                fill="var(--dell-error)"
+                // The diagram is dark in both page themes, so the tag takes the
+                // dark-theme error red, not the page's (#ce1126 here was 2.9:1).
+                fill="#ff7d8c"
                 fontSize={Math.min(1.3, r.w / 10)}
                 letterSpacing={0.1}
               >
@@ -206,7 +208,7 @@ export function BlockView({
       <text
         x={MARGIN}
         y={H + 2.6}
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >
@@ -216,7 +218,7 @@ export function BlockView({
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

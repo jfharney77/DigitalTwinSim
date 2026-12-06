@@ -17,8 +17,15 @@ firmware three times (1.1.4, 1.1.6, 1.1.8 on its update page). The twin builds
 on that current form and draws the 2013 module as history.
 
 **The 48 Hz floor is the twin's, not these monitors'.** TFTCentral reports
-that since firmware 1.1.4 they offer the driver a 1 to 360 Hz range. See
-"Where the documents differ from the model" below.
+that since firmware 1.1.4 they offer the driver a 1 to 360 Hz range, and
+NVIDIA's own monitor list gives all four 1 to 360 Hz (its 18 November
+2026 list also carries a fifth Pulsar model, the 5K AOC AGP327KG, listed only
+as 144Hz). A 48 Hz
+minimum is real on other shipped monitors: the same list gives it for 1,053
+of its 1,258 G-SYNC Compatible monitors, 20 of them at 48 to 360 Hz. The
+twin's panel pairs Pulsar's ceiling and strobing with that minimum, which no
+shipped monitor does. See "Trace decision" and "Where the documents differ
+from the model" below.
 
 The one idea: **the display waits for the GPU.** A fixed-refresh display scans
 out on its own clock, so a frame that finishes mid-scan either tears (shown at
@@ -112,6 +119,27 @@ on a 60 Hz fixed display wait 753 ms in this model.
   "Uneven frames — the display waits for the GPU"; its lit path starts at the
   scan trigger and ends at the panel; every number a script quotes is checked
   against the engine.
+
+## Trace decision (DCI-020, 5 December 2026): relabel
+
+The trace keeps every number. What changed is how it is named on screen. The
+hero text above the map, the first trace step, the first tour beat, both hero
+counter captions and all three lab statements now say that the panel is the
+twin's own (48 to 360 Hz), where the 48 Hz minimum comes from (NVIDIA's
+G-SYNC monitor list, read 5 December 2026: 1,053 of 1,258 G-SYNC Compatible
+monitors), and that the January 2026 Pulsar monitors are listed at 1 to 360 Hz.
+
+The verdict is the one DCI-020 suggested, carried out before the owner
+confirmed it. It is recorded in `trace_decision.json` and kept by
+`backend/tests/test_trace_decision.py`, which asserts the headline figures, a
+numbers-only digest of the trace taken before the edit, and the presence of
+the caveat at every reading level. The repo-wide table is
+[`docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md).
+
+What the list does not settle: it gives the range a monitor accepts, not what
+the monitor does with a frame slower than its minimum. That G-SYNC Compatible
+monitors repeat frames below 48 Hz is still the twin's reading of NVIDIA's
+2.4 to 1 rule.
 
 ## Where research changed the brief
 
@@ -223,6 +251,10 @@ Opened and read as raw text on 27 November 2026:
 - https://tftcentral.co.uk/articles/nvidia-g-sync-pulsar-explored-a-new-standard-for-monitor-motion-blur-reduction
 - https://tftcentral.co.uk/reviews/asus-rog-strix-pulsar-xg27aqngv
 - https://pcper.com/2015/03/dissecting-g-sync-and-freesync-how-the-technologies-differ/
+
+Opened and read as raw data on 5 December 2026 (the list's JSON data file, counted locally):
+
+- https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/specs/
 
 Read through a summarising fetch, quotations only (27 November 2026):
 

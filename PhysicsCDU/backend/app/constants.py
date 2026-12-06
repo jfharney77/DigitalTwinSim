@@ -27,25 +27,65 @@ CONSTANTS: dict[str, Constant] = {
         estimated=False,
         blurb="Nameplate heat-moving capacity class of the CDU.",
     ),
-    "hx_ua_kw_per_k": Constant(
-        value=7.0, unit="kW/K",
-        source="estimate — chosen so the rated 220 kW class binds "
-               "plausibly against chilled facility water", estimated=True,
-        blurb="Overall heat-exchanger conductance (UA) at nominal flow. "
-              "Approach temperature = Q ÷ (UA × flow factor).",
+    "hx_ua0_kw_per_k": Constant(
+        value=47.3, unit="kW/K",
+        source="estimate, calibrated: the clean conductance that gives a "
+               "3.0 K approach at the design point (220 kW, 340 L/min of "
+               "PG25, facility branch wide open at a 6 K rise) in the "
+               "counterflow effectiveness-NTU model; cross-checked by "
+               "Q ÷ LMTD in tests/test_hx.py. Dell publishes no approach "
+               "for the C7000. Liquid-to-liquid CDUs of other makes are "
+               "rated at 4–5 K: Delta's SuperCDU-1200 specification "
+               "lists 1200 kW at a 5 °C approach with 1200 L/min on each "
+               "side and 900 kW at 4 °C with 1350 L/min of 25% PG "
+               "(https://deltapowersolutions.com/en/mcis/liquid-to-liquid-coolant-distribution-unit-1200kw-specifications.php, "
+               "page opened), and tests/test_hx.py reproduces that "
+               "table's three rows from its first with this model's flow "
+               "law to within 0.25 K. 3 K is a tighter exchanger than "
+               "Delta's, inside the 2–5 K usually quoted; 2 K would need "
+               "61.5 kW/K and 5 K 32.7. "
+               "Was a 7 kW/K lump (a 31 K approach) until December 2026.",
+        estimated=True,
+        blurb="Overall heat-exchanger conductance (UA) when clean, at the "
+              "design flows on both sides.",
     ),
-    "flow_ff_exponent": Constant(
-        value=0.6, unit="—",
-        source="estimate — heat-transfer coefficient rises sublinearly "
-               "with flow (Dittus–Boelter-flavored)", estimated=True,
-        blurb="Exponent of the flow factor applied to UA: "
-              "ff = (flow/nominal)^0.6.",
+    "hx_film_exponent": Constant(
+        value=0.65, unit="—",
+        source="estimate — chevron-plate correlations have the form "
+               "Nu ∝ Re^n·Pr^(1/3) with n between about 0.6 and 0.75 in "
+               "turbulent flow (the family of correlations surveyed in "
+               "Kakaç, Liu and Pramuanjaroenkij, 'Heat Exchangers: "
+               "Selection, Rating, and Thermal Design'); tests sweep "
+               "0.5–0.8", estimated=True,
+        blurb="How each side's film coefficient grows with its flow: "
+              "h ∝ flow^0.65, so that side's resistance ∝ flow^−0.65.",
+    ),
+    "hx_split_secondary": Constant(
+        value=0.55, unit="fraction",
+        source="estimate — PG25 is more viscous and less conductive than "
+               "water, so its film is the larger resistance",
+        estimated=True,
+        blurb="Share of the clean design resistance in the coolant-side "
+              "film.",
+    ),
+    "hx_split_primary": Constant(
+        value=0.40, unit="fraction",
+        source="estimate — the water-side film", estimated=True,
+        blurb="Share of the clean design resistance in the facility-water "
+              "film.",
+    ),
+    "hx_split_wall": Constant(
+        value=0.05, unit="fraction",
+        source="estimate — thin stainless plates conduct well; the wall "
+               "is a small share", estimated=True,
+        blurb="Share of the clean design resistance in the plate metal.",
     ),
     # --- Secondary (rack) loop ----------------------------------------------
     "flow_nominal_lpm": Constant(
         value=340, unit="L/min", source="estimate — sized for ~220 kW at "
         "a ~10 K loop rise in PG25", estimated=True,
-        blurb="Nominal secondary flow the UA figure is quoted at.",
+        blurb="Design secondary flow: the flow the exchanger's UA₀ and the "
+              "cold-plate resistance are quoted at.",
     ),
     "pump_single_flow_lpm": Constant(
         value=210, unit="L/min", source="estimate", estimated=True,
@@ -74,11 +114,39 @@ CONSTANTS: dict[str, Constant] = {
         source="typical PG25 property — estimate", estimated=True,
         blurb="Density of the treated rack coolant.",
     ),
+    "loop_volume_l": Constant(
+        value=200, unit="L",
+        source="estimate — coolant held in a rack's manifolds, hoses, "
+               "cold plates and the CDU's own reservoir", estimated=True,
+        blurb="Coolant inventory of the rack loop. It is what has to warm "
+              "before the supply temperature can.",
+    ),
+    "hx_metal_kg": Constant(
+        value=40, unit="kg",
+        source="estimate — plate pack of a brazed exchanger of this duty",
+        estimated=True,
+        blurb="Metal in the exchanger that warms and cools with the "
+              "coolant.",
+    ),
+    "c_steel": Constant(
+        value=0.5, unit="kJ/(kg·K)",
+        source="specific heat of stainless steel (AISI 316, about 0.50 "
+               "kJ/(kg·K) at room temperature) — physical constant",
+        estimated=False,
+        blurb="Specific heat of the exchanger's plates.",
+    ),
     "tau_loop_s": Constant(
-        value=60, unit="s", source="estimate — loop volume + HX metal "
-        "thermal inertia", estimated=True,
-        blurb="First-order time constant of the coolant supply "
-              "temperature.",
+        value=47, unit="s",
+        source="estimate, derived and not read by the engine: loop heat capacity "
+               "(200 L × 1.04 kg/L × 3.8 + 40 kg × 0.5 = 810 kJ/K) ÷ the "
+               "exchanger's transfer rate ε·C_min at the design point "
+               "(17.2 kW/K). The engine integrates the stored heat "
+               "directly, so the lag is longer when the facility branch "
+               "is starved (about 110 s at 20% flow); "
+               "tests/test_engine.py checks this figure against the "
+               "trace", estimated=True,
+        blurb="How long the coolant supply takes to follow a change when "
+              "the facility valve is wide open, at the design point.",
     ),
     # --- Primary (facility) loop ---------------------------------------------
     "cp_water": Constant(
@@ -94,8 +162,9 @@ CONSTANTS: dict[str, Constant] = {
     "fac_design_dt_c": Constant(
         value=6.0, unit="K", source="estimate — common TCS design point",
         estimated=True,
-        blurb="Facility-side design temperature rise; the CDU's valve "
-              "modulates primary flow to hold it.",
+        blurb="Facility-side design temperature rise. It sizes the "
+              "branch: wide open, the valve passes the flow that carries "
+              "the rated heat at this rise (36.7 kW/K).",
     ),
     # --- Rack payload --------------------------------------------------------
     "group_kw": Constant(
@@ -132,7 +201,26 @@ CONSTANTS: dict[str, Constant] = {
                "every published figure.",
         estimated=True,
         blurb="Hottest-silicon rise above local coolant per kW of bank "
-              "heat.",
+              "heat, at the nominal flow.",
+    ),
+    "r_chip_conduction_fraction": Constant(
+        value=0.6, unit="fraction",
+        source="estimate — the share of the package's resistance in the "
+               "die, thermal interface and plate base, which coolant flow "
+               "cannot change. The MSI plate curve cited under "
+               "r_chip_k_per_kw (0.017 → 0.012 °C/W from 1.5 to 3 L/min) "
+               "fits a fixed share of 0.31–0.44 for the plate alone at a "
+               "0.8 exponent; die and interface add to the fixed part. "
+               "Tests sweep 0.3–0.8", estimated=True,
+        blurb="Share of the cold-plate resistance that does not depend on "
+              "flow.",
+    ),
+    "r_chip_flow_exponent": Constant(
+        value=0.8, unit="—",
+        source="estimate — turbulent channel convection, h ∝ flow^0.8 "
+               "(Dittus–Boelter)", estimated=True,
+        blurb="How the convective share of the cold-plate resistance "
+              "falls as flow rises.",
     ),
     "tau_chip_s": Constant(
         value=15, unit="s", source="estimate — silicon + cold plate mass",

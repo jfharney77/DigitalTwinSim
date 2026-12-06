@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from twinkit.models import CamelModel
 
@@ -273,3 +273,137 @@ class Explain(CamelModel):
     equation: str
     inputs: list[str]
     explanation: str
+
+
+# --- The balancer (app/balance.py, DCI-009) -----------------------------------
+
+BalanceObjective = Literal["tokens-per-dollar"]
+BalanceKnob = Literal["storage", "fabric", "racks", "checkpoint"]
+BalanceConstraint = Literal["data", "fabric", "power", "failures"]
+BalanceStatus = Literal[
+    "balanced",            # at least one step was taken and the result is feasible
+    "already-balanced",    # no step was worth taking
+    "no-feasible-build",   # even one rack does not fit the power budget
+    "no-training-hours",   # the run ends before the first training hour
+]
+AlternativeVerdict = Literal[
+    "taken", "better", "no-gain", "loses-tokens", "more-idle", "over-budget",
+    "out-of-range",
+]
+
+
+class BalanceBudget(CamelModel):
+    """What the balancer may not exceed, and what it is asked to reach."""
+
+    # MW the facility may draw. None keeps the build's own facility budget.
+    mw: float | None = Field(None, ge=0.1, le=200)
+    # Cost target: $ per million tokens over the run. Reported as met or
+    # not met; None means no target was set.
+    usd_per_mtok: float | None = Field(None, gt=0, le=1e9)
+
+
+class BalanceRequest(CamelModel):
+    # Extra keys are refused so a Scenario (which carries events) is never
+    # mistaken for a balance request: the balancer sizes for nominal
+    # conditions and takes no timed events.
+    model_config = ConfigDict(extra="forbid")
+
+    config: FactoryConfig = FactoryConfig()
+    job: TrainingJob = TrainingJob()
+    duration_h: int = Field(720, ge=24, le=4320)
+    objective: BalanceObjective = "tokens-per-dollar"
+    budget: BalanceBudget = BalanceBudget()
+
+
+class BalanceKnobs(CamelModel):
+    """The four values the balancer searches."""
+
+    racks: int
+    storage_gbps: float
+    oversubscription: float
+    checkpoint_interval_min: int
+
+
+class BuildMetrics(CamelModel):
+    """One build's whole-run figures, measured from its trace."""
+
+    tokens_b: float                 # billions of tokens kept, net of rollbacks
+    cost_usd_m: float               # $M over the run: energy + amortization
+    usd_per_mtok: float | None      # None when the run produced no tokens
+    idle_data_pct: float            # mean over training hours
+    fabric_loss_pct: float          # 100 - fabric efficiency
+    overhead_pct: float             # mean checkpoint + restart share
+    peak_facility_mw: float
+    steady_facility_mw: float       # the sizing review's nominal draw
+    mw_budget: float
+    power_capped_hours: int
+    feasible: bool                  # no validation error, never capped
+
+
+class BalanceAlternative(CamelModel):
+    """One single-knob neighbour of a build and what it would have done."""
+
+    knob: BalanceKnob
+    direction: Literal["up", "down"]
+    # One increment, or (storage only, while short of data) a longer stride.
+    size: Literal["one-increment", "quarter-gap", "half-gap", "whole-gap"] = "one-increment"
+    knobs: BalanceKnobs | None      # None when the move leaves the model's range
+    tokens_b: float | None = None
+    usd_per_mtok: float | None = None
+    idle_data_pct: float | None = None
+    # % by which $/Mtok would fall (negative: it would rise).
+    gain_pct: float | None = None
+    verdict: AlternativeVerdict
+
+
+class BalanceStep(CamelModel):
+    index: int
+    knob: BalanceKnob
+    direction: Literal["up", "down"]
+    constraint: BalanceConstraint   # the subsystem that was holding the build back
+    forced: bool                    # taken to fit the budget, not for gain
+    before: BalanceKnobs
+    after: BalanceKnobs
+    metrics_before: BuildMetrics
+    metrics: BuildMetrics           # after the step
+    gain_pct: float | None          # % fall in $/Mtok (trace-measured)
+    alternatives: list[BalanceAlternative]
+    narration: str = ""
+
+
+class CheckpointReport(CamelModel):
+    """The checkpoint interval for the final build, seeded and refined."""
+
+    t_ckpt_s: float                 # one checkpoint write, seconds
+    mtbf_cluster_h: float           # one failure somewhere every this many hours
+    young_daly_min: float           # the seed: sqrt(2 * t_ckpt * MTBF_cluster)
+    refined_min: float              # the minimiser of the waste function
+    chosen_min: int                 # refined, as a whole minute inside 5..1440
+    start_min: int
+    bound: Literal["min", "max"] | None   # the model's range clipped the choice
+    within_20_pct: bool             # chosen vs the Young/Daly seed
+    waste_start_pct: float          # expected time lost at the start interval
+    waste_chosen_pct: float         # and at the chosen one
+    note: str = ""
+
+
+class BalanceResult(CamelModel):
+    status: BalanceStatus
+    objective: BalanceObjective
+    label: str = "best found"       # a greedy search does not prove a global optimum
+    min_gain_pct: float             # a step must cut $/Mtok by at least this much
+    start_knobs: BalanceKnobs
+    start: BuildMetrics
+    steps: list[BalanceStep]
+    final_knobs: BalanceKnobs | None
+    final: BuildMetrics | None
+    final_config: FactoryConfig | None
+    # The local check: every single-knob neighbour of the final build.
+    neighbours: list[BalanceAlternative]
+    locally_optimal: bool
+    checkpoint: CheckpointReport | None
+    cost_target_usd_per_mtok: float | None
+    cost_target_met: bool | None
+    evaluations: int                # distinct builds simulated
+    headline: str = ""
+    notes: list[str] = Field(default_factory=list)

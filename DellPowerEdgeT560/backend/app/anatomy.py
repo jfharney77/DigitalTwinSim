@@ -533,7 +533,7 @@ ANATOMY = TowerAnatomy(
             id="boss", kind="boot", label="BOSS-N1",
             x=72, y=44, w=18, h=6,
             description=(
-                "The BOSS-N1 (Boot Optimized Storage Subsystem): two M.2 "
+                "The BOSS-N1 (Boot Optimized Storage Solution): two M.2 "
                 "NVMe drives in a hardware mirror that hold the operating "
                 "system, leaving the front bays for data. If one of the "
                 "pair fails the server still boots."

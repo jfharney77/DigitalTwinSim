@@ -49,7 +49,8 @@ def test_whole_map_first_and_last():
 
 def test_the_signature_step_pins_the_empty_queue():
     """Narration and trace agree at the same moment: the frame is handed to
-    the GPU with 0 ms in the render queue, where the counterfactual has 15."""
+    the GPU with 0 ms in the render queue, where the counterfactual waits 16
+    (6 blocked, 10 queued)."""
     trace = simulate()
     i = STEPS[SIGNATURE_STEP_ID].trace_cursor
     assert trace[i].phase == "queue"
@@ -57,8 +58,8 @@ def test_the_signature_step_pins_the_empty_queue():
     assert trace[i].ms_waiting_in_render_queue == 0
     assert trace[i].ms_blocked_by_back_pressure == 0
     assert trace[i].cf_ms_waiting_in_render_queue == 10.0
-    assert trace[i].cf_ms_blocked_by_back_pressure == 5.0
-    assert trace[i].cf_click_age_ms - trace[i].click_age_ms == 15.0
+    assert trace[i].cf_ms_blocked_by_back_pressure == 6.0
+    assert trace[i].cf_click_age_ms - trace[i].click_age_ms == 16.0
     assert trace[i - 1].cf_click_age_ms == trace[i - 1].click_age_ms
 
 
@@ -161,6 +162,8 @@ def test_click_endpoint_serves_the_hero_counter_and_both_ledgers():
     body = client.get("/api/click?level=1").json()
     state = body["trace"][6]
     for key in ("stageMs", "cfStageMs", "clickAgeMs", "cfClickAgeMs",
+                "stageStartMs", "stageEndMs", "cfStageStartMs", "cfStageEndMs",
+                "overlapMs", "cfOverlapMs", "stageSumMs", "cfStageSumMs",
                 "msWaitingInRenderQueue", "cfMsWaitingInRenderQueue",
                 "msBlockedByBackPressure", "cfMsBlockedByBackPressure",
                 "pacerSleepMs", "framesPerSecond", "cfFramesPerSecond",
@@ -169,8 +172,9 @@ def test_click_endpoint_serves_the_hero_counter_and_both_ledgers():
         assert key in state, key
     assert state["msWaitingInRenderQueue"] == 0
     assert state["cfMsWaitingInRenderQueue"] == 10.0
-    assert body["endToEndMs"] == 25.0 and body["cfEndToEndMs"] == 40.0
-    assert body["savedMs"] == 15.0
+    assert body["endToEndMs"] == 23.5 and body["cfEndToEndMs"] == 40.0
+    assert body["stageSumMs"] == 25.0 and body["cfStageSumMs"] == 41.0
+    assert body["savedMs"] == 16.5
     assert [m["id"] for m in body["modes"]] == [
         "gpu-off", "gpu-driver-ultra", "gpu-reflex", "cpu-off", "cpu-reflex",
     ]

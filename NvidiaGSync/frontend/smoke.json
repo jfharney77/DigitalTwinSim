@@ -11,7 +11,10 @@
       "text": [
         "Telemetry",
         "torn frames, in range",
-        "The desktop — the display on its own clock"
+        "The desktop — the display on its own clock",
+        "which NVIDIA's monitor list gives for 1,053 of its 1,258 G-SYNC Compatible monitors",
+        "the twin's illustrative 48 to 360 Hz range",
+        "The Pulsar monitors themselves are listed at 1 to 360 Hz."
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -125,7 +128,8 @@
       ],
       "text": [
         "The display waits for the GPU",
-        "Two clocks that do not agree"
+        "Two clocks that do not agree",
+        "a 360 Hz ceiling with a 48 Hz minimum"
       ],
       "play": {
         "click": "button:text-is('Next')",

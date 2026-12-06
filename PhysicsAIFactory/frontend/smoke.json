@@ -125,6 +125,67 @@
         "watch": ".lab-results",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=starved-cluster&hour=300",
+      "name": "gauges-starved-hour",
+      "svg": true,
+      "visible": [
+        ".cg-gauge.cg-data .cg-short",
+        ".cg-gauge.cg-power",
+        ".factory-readout",
+        ".rack-lit"
+      ],
+      "text": [
+        "65% idle",
+        "comms tax",
+        "1/PUE"
+      ]
+    },
+    {
+      "hash": "#scenario=warm-day&hour=300",
+      "name": "gauges-capped-hour",
+      "svg": true,
+      "visible": [
+        ".cg-gauge.cg-power .cg-cap.cg-alarm",
+        ".factory-readout"
+      ],
+      "text": [
+        "at the wall"
+      ]
+    },
+    {
+      "hash": "#scenario=stand-up&hour=300",
+      "name": "racks-failure-hour",
+      "svg": true,
+      "visible": [
+        ".factory-racks .rack-lit",
+        ".factory-readout"
+      ],
+      "text": [
+        "8 racks running, 0 down"
+      ],
+      "play": {
+        "click": "button:text-is('Fail 2 racks of GPUs')",
+        "watch": ".factory-readout",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=starved-cluster&hour=300",
+      "name": "balancer-starved",
+      "svg": true,
+      "visible": [
+        ".balance-panel .balance-run"
+      ],
+      "text": [
+        "Balance this factory"
+      ],
+      "play": {
+        "click": "button:text-is('Balance this factory')",
+        "watch": ".balance-panel",
+        "times": 1
+      }
     }
   ]
 }

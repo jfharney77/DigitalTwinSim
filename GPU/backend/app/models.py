@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_serializer, model_validator
 
 from twinkit.models import CamelModel
 
@@ -131,6 +131,26 @@ class TensorSpec(CamelModel):
     multipliers: dict[DType, float]
 
 
+class Thermal(CamelModel):
+    """DCI-001: a two-node thermal network (die with its package, then the
+    heatsink or cold plate, then air or coolant), leakage, and a throttle.
+    Every value is an estimate with its reasoning in profiles.THERMAL_SOURCES
+    and the README; none is a vendor specification."""
+
+    cooling: Literal["air", "liquid"]
+    r_ds: float = Field(gt=0)  # K/W, junction to sink: package + interface
+    r_sa: float = Field(gt=0)  # K/W, sink to air or coolant
+    c_die: float = Field(gt=0)  # J/K, die + package lump
+    c_sink: float = Field(gt=0)  # J/K, heatsink or cold plate
+    t_ambient: float  # C, inlet air or coolant
+    t_throttle: float  # C, the governor's limit
+    hysteresis: float = Field(default=3.0, gt=0)  # K below the limit to recover
+    clock_floor: float = Field(default=0.3, gt=0, le=1)  # lowest clock factor
+    leak_fraction: float = Field(default=0.5, ge=0, lt=1)  # of idle_w at t_ref
+    t_ref: float = 40.0  # C, where idle_w was set
+    leak_doubling_k: float = Field(default=25.0, gt=0)  # K per doubling
+
+
 class GpuProfile(CamelModel):
     """Describes the die. Everything structural derives from this (spec §3)."""
 
@@ -161,6 +181,15 @@ class GpuProfile(CamelModel):
     power: Power = Field(default_factory=Power)
     # Die-to-die link (spec_27). None = no scale-up path on this die.
     link: Link | None = None
+    # DCI-044: the most shared memory one SM can give a kernel, in bytes,
+    # filled only from the source named in profiles.SMEM_SOURCES. None = no
+    # sourced figure (the generic teaching dies); the fused-attention books
+    # then use llm's stated illustrative 100 KB. Plain to_camel gives
+    # "smemBytesPerSm" (checked by hand against types.ts).
+    smem_bytes_per_sm: int | None = Field(default=None, ge=1)
+    # DCI-001: the die's thermal network. None = no thermal model (thermal
+    # requests 422 in main.py).
+    thermal: Thermal | None = None
 
     def envelope_watts(self) -> float:
         """spec_25 derived ceiling: every lane computing while foreground
@@ -213,6 +242,51 @@ class Workload(CamelModel):
     # of the same profile, with an explicit trailing exchange phase. Default 1
     # keeps every existing trace byte-identical (the spec_05/spec_23 pattern).
     gpus: int = Field(default=1, ge=1, le=2)
+    # DCI-016: ask for Summary.tile_points, the roofline chart's sweep over
+    # every tile size the slider offers. Off by default, so every earlier
+    # request gets the summary it always got, byte for byte.
+    roofline: bool = False
+    # DCI-019: how the A tile is stored in shared memory. "row" (the default)
+    # is conflict-free and reproduces every earlier trace byte for byte;
+    # "transposed" serialises each warp's stores gcd(T, 32) ways;
+    # "transposed_padded" adds one word per row and gets every cycle back.
+    smem_layout: Literal["row", "transposed", "transposed_padded"] = "row"
+    # DCI-019: ask for Summary.smem (the bank read-out) even for "row". Off by
+    # default so earlier requests get the summary they always got.
+    banks: bool = False
+    # DCI-024: ask for Summary.waves (per-SM work, makespans, stream-K).
+    waves: bool = False
+    # DCI-029: an illustrative LRU L2 of `l2_blocks` operand blocks (0 = no
+    # cache: every load goes to memory, as before) and the order the output
+    # tiles are visited. Row-major with no cache is the earlier trace exactly.
+    l2_blocks: int = Field(default=0, ge=0, le=4096)
+    tile_order: Literal["row", "col", "grouped"] = "row"
+    group_rows: int = Field(default=2, ge=1, le=16)
+    # DCI-040: pipeline parallelism for mlp_step on two dies. None keeps
+    # mlp_step single-die (and gpus=2 refused for it, as spec_27 had it).
+    pipeline: Literal["gpipe", "1f1b"] | None = None
+    microbatches: int = Field(default=1, ge=1, le=32)
+    # DCI-044: llm_decode's attention as three ops (S, softmax, P·V: the
+    # default, every earlier trace) or one fused op that streams K and V
+    # through on-chip blocks and never writes S or P. Other kinds ignore it.
+    attention: Literal["unfused", "fused"] = "unfused"
+    # DCI-044: ask for Summary.attention (the two kernels' books) even when
+    # unfused. Off by default so earlier summaries keep their bytes.
+    attention_books: bool = False
+    # DCI-045: speculative decoding for llm_decode. 0 = off (every earlier
+    # trace); k > 0 drafts k tokens per pass with a perturbed copy of the
+    # target and verifies them in one k+1-row pass. draft_noise is the
+    # perturbation's scale in units of each weight matrix's rms (0 = the
+    # draft is the target). Explicit aliases:
+    # to_camel gives "speculativeK" and "draftNoise", checked by hand.
+    speculative_k: int = Field(default=0, ge=0, le=8, alias="speculativeK")
+    draft_noise: float = Field(default=1.0, ge=0.0, le=2.0, alias="draftNoise")
+    # DCI-001: run this matmul back to back for thermal_seconds and report the
+    # die's temperature, leakage and clock (Summary.thermal). Off by default;
+    # the trace itself never changes. ambient_c overrides the profile's inlet.
+    thermal: bool = False
+    thermal_seconds: int = Field(default=300, ge=10, le=900)
+    ambient_c: float | None = Field(default=None, ge=-20.0, le=60.0)
 
     @field_validator("m", "k_dim")
     @classmethod
@@ -233,11 +307,33 @@ class Workload(CamelModel):
             )
         if self.kind == "llm_decode" and self.n > 8:
             raise ValueError("llm_decode caps N at 8 (spec_26 §5)")
+        if self.thermal and (self.kind != "matmul" or self.gpus != 1):
+            # DCI-001: one kernel on one die, back to back. Chained workloads
+            # and two dies are decisions left for later (README).
+            raise ValueError("thermal mode runs a single matmul on one die")
+        if self.kind == "llm_decode" and self.speculative_k and (
+            self.prefill or self.attention == "fused"
+        ):
+            # DCI-045: speculation is a decode technique on the three-op path.
+            raise ValueError(
+                "speculative decoding needs decode (prefill off) and unfused attention"
+            )
         # spec_27: the spec models one matmul across two dies; the chained
         # workloads (mlp_step, llm_decode) would need an exchange per op —
         # a different lesson (pipeline/tensor parallelism, deferred in §4).
         # Refuse loudly rather than sharding only some of the chain.
-        if self.kind in ("mlp_step", "llm_decode") and self.gpus > 1:
+        if self.pipeline is not None:
+            # DCI-040: layer 1 on die 0, layer 2 on die 1, the batch cut into
+            # microbatches of at least two rows (spec_22's minimum M).
+            if self.kind != "mlp_step" or self.gpus != 2:
+                raise ValueError("pipeline needs kind mlp_step and gpus 2")
+            if self.n % self.microbatches or self.n // self.microbatches < 2:
+                raise ValueError(
+                    "microbatches must divide N into slices of at least two rows"
+                )
+        if self.kind in ("mlp_step", "llm_decode") and self.gpus > 1 and (
+            self.pipeline is None
+        ):
             raise ValueError(
                 f"{self.kind} is single-GPU only: spec_27 scale-up applies to "
                 "the plain matmul (sharding a chained workload is pipeline "
@@ -307,6 +403,212 @@ class SimulateRequest(CamelModel):
     workload: Workload
 
 
+class RooflinePoint(CamelModel):
+    """One tile size placed on the roofline (DCI-016): the workload's
+    arithmetic intensity at that T, and the throughput the roof allows there,
+    min(effective MACs per cycle, bytes per cycle x intensity). Illustrative
+    units, like every other roofline figure."""
+
+    tile_size: int
+    arithmetic_intensity: float  # MACs per byte
+    attainable_macs_per_cycle: float  # the roof's height at that intensity
+
+
+class SmemInfo(CamelModel):
+    """Shared-memory bank read-out (DCI-019, app/smem.py). Present when the
+    layout is not "row" or the request set `banks`, so earlier summaries keep
+    their bytes."""
+
+    layout: Literal["row", "transposed", "transposed_padded"]
+    banks: int
+    conflict_degree: int  # worst warp's cycles for one full A-tile store
+    replay_cycles: int  # extra cycles over the whole run (Σ over loads)
+    store_stride_elements: int  # distance between consecutive lanes' stores
+    bytes_per_tile: int  # shared memory for one full A + B tile pair
+    bank_loads: list[int]  # distinct words per bank, worst warp, full tile
+
+
+class PipelineOp(CamelModel):
+    """One block of the DCI-040 schedule: an op (F0, B0, S1, U) or a link
+    transfer (fwd, bwd) on the event schedule's clock, and the trace states
+    it covers."""
+
+    op: Literal["F0", "B0", "S1", "U", "fwd", "bwd"]
+    microbatch: int | None
+    die: int | None
+    start: int
+    end: int
+    first_state: int
+    last_state: int
+    step: int
+
+
+class PipelineInfo(CamelModel):
+    """DCI-040 read-out (app/pipeline.py)."""
+
+    schedule: Literal["gpipe", "1f1b"]
+    microbatches: int
+    rows_per_microbatch: int
+    stage_cycles: list[int]  # [die 0, die 1] per microbatch
+    op_cycles: list[int]  # [F0, B0, S1] per microbatch
+    transfer_cycles: int  # each way, per microbatch
+    makespan_cycles: int  # the two dies running at once
+    one_die_cycles: int  # the same microbatches on one die
+    speedup: float
+    bubble_fraction: float  # idle share of the two dies
+    stash_bytes: int  # activations die 0 holds at its peak
+    timeline: list[PipelineOp]
+
+
+class L2Info(CamelModel):
+    """DCI-029 read-out (app/l2.py). Blocks are A or B operand slices at one
+    tile and k-step; capacity is illustrative, in blocks, not real MB."""
+
+    capacity_blocks: int
+    tile_order: Literal["row", "col", "grouped"]
+    group_rows: int
+    block_loads: int  # 2 per load state: hits + misses
+    hits: int
+    misses: int
+    compulsory_misses: int  # each block once
+    hit_rate: float
+    dram_bytes: int  # what actually crossed from memory
+    compulsory_bytes: int
+    no_cache_bytes: int  # = bytes_moved, every load from memory
+    # per load in visit order: bit 0 = A hit, bit 1 = B hit (0..3)
+    load_hits: list[int]
+
+
+class WaveInfo(CamelModel):
+    """Wave quantization read-out (DCI-024, app/waves.py). Cycles are the
+    Counters' compute-cycle unit; the animation still draws one tile at a
+    time, while these numbers assume every SM runs at once."""
+
+    sms: int
+    tiles: int
+    waves: int  # ceil(tiles / sms)
+    idle_sms: int  # SMs with no tile at all under data-parallel
+    wave_efficiency: float  # (mac_total / S) / busiest SM's MACs, in (0, 1]
+    ideal_cycles: int  # = compute_cycles_total, the even-spread figure
+    makespan_dp_cycles: int
+    makespan_sk_cycles: int  # includes fixup_cycles
+    split_tiles: int
+    fixup_cycles: int
+    schedule: Literal["data_parallel", "stream_k"]  # the faster one
+    serial_cycles_waves: int  # serial_cycles with the makespan as compute
+    pipelined_cycles_waves: int
+    sm_work_macs: list[int]  # data-parallel, per SM (capped at 512)
+    sm_work_macs_sk: list[int]  # stream-K, per SM (capped at 512)
+
+
+class AttentionScale(CamelModel):
+    """One row of the DCI-044 books at a real size (app/attention.py): one
+    head of seq_len tokens, head dimension head_dim, on `smem_bytes` of
+    on-chip memory with the FlashAttention block rule."""
+
+    seq_len: int
+    head_dim: int
+    dtype_bytes: float
+    smem_bytes: int
+    block_rows: int  # B_r
+    block_cols: int  # B_c
+    query_blocks: int  # T_r
+    unfused_bytes: int
+    fused_bytes: int
+    ratio: float  # unfused / fused: above 1 the fused kernel moves less
+    footprint_unfused: int  # S in memory
+    footprint_fused: int  # on-chip blocks, per SM
+    this_die: bool  # uses this die's smem (else a reference capacity)
+
+
+class AttentionInfo(CamelModel):
+    """DCI-044 read-out: the attention kernels' memory books for this run
+    (the toy's blocks are the tile size) and at real sizes on this die."""
+
+    mode: Literal["unfused", "fused"]
+    block_rows: int  # B_r in this run (prefill: T; decode: one query row)
+    block_cols: int  # B_c in this run (= T)
+    query_blocks: int  # T_r per step (prefill) or per stream (decode)
+    key_blocks: int  # T_c at the last step
+    unfused_bytes: int  # attention traffic over the run, unfused kernel
+    fused_bytes: int  # the same, fused kernel
+    footprint_unfused: int  # largest S held in memory at once
+    footprint_fused: int  # on-chip working set per SM
+    smem_bytes_per_sm: int  # the die's sourced figure, or the illustrative one
+    smem_sourced: bool
+    scale: list[AttentionScale]
+
+
+class SpecK(CamelModel):
+    """DCI-045: the closed form at one draft length, at the measured alpha."""
+
+    k: int
+    verify_cost: float  # v(k): the k+1-row pass in plain decode steps
+    expected_tokens: float  # (1 - a^(k+1)) / (1 - a)
+    speedup: float  # expected_tokens / (k c + v(k))
+
+
+class SpecInfo(CamelModel):
+    """DCI-045 read-out (app/spec_decode.py)."""
+
+    k: int
+    draft_noise: float
+    draft_cost: float  # c: one draft token in plain decode steps (illustrative)
+    passes: int
+    proposed: int  # draft tokens made (k per pass)
+    evaluated: int  # proposals the rule tested (it stops at a rejection)
+    accepted: int
+    measured_alpha: float  # accepted / evaluated
+    tokens: int  # tokens emitted over the run
+    tokens_per_pass: float  # measured
+    expected_tokens_per_pass: float  # closed form at the measured alpha
+    cycles_per_token: float  # drafts + verification, per emitted token
+    plain_cycles_per_token: float  # one plain decode step per token
+    speedup_vs_plain_decode: float
+    best_k: int  # closed form at the measured alpha, k in 1..8
+    by_k: list[SpecK]
+
+
+class ThermalSample(CamelModel):
+    """DCI-001: the die at the end of one sampled second."""
+
+    t: float  # s since the start
+    t_die: float  # C
+    t_sink: float  # C
+    power_w: float  # heat into the die now
+    leak_w: float  # of which leakage
+    clock: float  # clock factor, 1 = full
+    throughput: float  # work done this second relative to full clock
+
+
+class ThermalInfo(CamelModel):
+    """DCI-001 read-out (app/thermal.py)."""
+
+    cooling: Literal["air", "liquid"]
+    seconds: int
+    sample_seconds: float
+    substep_seconds: float
+    t_ambient: float
+    t_throttle: float
+    hysteresis: float
+    clock_floor: float
+    r_total: float  # K/W, die to ambient
+    tau_die_s: float  # R_ds C_d
+    tau_sink_s: float  # R_sa C_s
+    duty_compute: float  # u_c at full clock
+    duty_memory: float  # u_m at full clock
+    steady_t_die: float | None  # fixed point at full clock, no governor; None = runaway
+    peak_t_die: float
+    throttled_fraction: float  # share of time below full clock
+    leak_energy_joules: float
+    energy_in_joules: float
+    energy_out_joules: float
+    stored_joules: float
+    balance_error: float  # (in - out - stored) / in
+    sustained_vs_burst: float  # last quarter's mean throughput / full clock
+    samples: list[ThermalSample]
+
+
 class Summary(CamelModel):
     """Analytical roofline read-out for the whole workload (spec_04)."""
 
@@ -335,6 +637,49 @@ class Summary(CamelModel):
     # Both keep their neutral defaults when gpus=1.
     exchange_cycles: int = 0
     scaleup_speedup: float = 1.0
+    # DCI-016: the same workload at every tile size the slider offers, for the
+    # roofline chart's hollow dots. None unless Workload.roofline asked for it
+    # (and for llm_decode's decode accounting, which tile size does not move).
+    tile_points: list[RooflinePoint] | None = None
+    # DCI-019: shared-memory banks. None for "row" unless Workload.banks.
+    smem: SmemInfo | None = None
+    # DCI-024: wave quantization. None unless Workload.waves (single die).
+    waves: WaveInfo | None = None
+    # DCI-029: the L2 read-out. None unless the request has a cache.
+    l2: L2Info | None = None
+    # DCI-040: the pipeline read-out. None unless the request pipelines.
+    pipeline: PipelineInfo | None = None
+    # DCI-044: attention books. None unless fused or Workload.attention_books.
+    attention: AttentionInfo | None = None
+    # DCI-045: speculative decoding. None unless speculativeK > 0.
+    speculative: SpecInfo | None = None
+    # DCI-001: the die's temperature over a long run. None unless thermal.
+    thermal: ThermalInfo | None = None
+
+    @model_serializer(mode="wrap")
+    def _lean_wire(self, handler):
+        """Leave tilePoints off the wire when nobody asked for it, so a
+        summary for an earlier request serialises to the bytes it always did
+        (the golden dumps and digests compare whole objects)."""
+        data = handler(self)
+        if self.tile_points is None:
+            data.pop("tilePoints", None)
+            data.pop("tile_points", None)
+        if self.smem is None:
+            data.pop("smem", None)
+        if self.waves is None:
+            data.pop("waves", None)
+        if self.l2 is None:
+            data.pop("l2", None)
+        if self.pipeline is None:
+            data.pop("pipeline", None)
+        if self.attention is None:
+            data.pop("attention", None)
+        if self.speculative is None:
+            data.pop("speculative", None)
+        if self.thermal is None:
+            data.pop("thermal", None)
+        return data
 
 
 class MlpOp(CamelModel):
@@ -342,7 +687,8 @@ class MlpOp(CamelModel):
     operand snapshots (display-rounded); pointwise ops carry none."""
 
     name: str
-    kind: Literal["matmul", "pointwise"]
+    # DCI-044: "fused" is the one-op attention (a = Q, b = K, no C panel).
+    kind: Literal["matmul", "pointwise", "fused"]
     a: list[list[float]] | None = None
     b: list[list[float]] | None = None
     a_label: str | None = None
@@ -359,6 +705,34 @@ class MlpInfo(CamelModel):
     eta: float
 
 
+class FusedBlock(CamelModel):
+    """One (query block i, key block j) step of the fused attention op
+    (DCI-044): the online softmax's running row maximum m, running sum l and
+    unnormalised partial output O after this key block. Display-rounded."""
+
+    op_index: int
+    state_index: int  # trace position of this block's compute state
+    row0: int
+    row1: int
+    col0: int
+    col1: int
+    m: list[float]
+    l: list[float]  # noqa: E741 (the paper's letter)
+    o: list[list[float]]
+
+
+class SpecPass(CamelModel):
+    """DCI-045: one speculative pass. Tokens are ids in the toy's N-token
+    vocabulary; ratio[i] = min(1, p(x)/q(x)) for proposal i (the acceptance
+    probability the rejection rule drew against)."""
+
+    proposed: list[int]
+    ratio: list[float]
+    accepted: int
+    emitted: list[int]  # accepted prefix + one target token
+    kv_len: int  # target cache length when the pass began
+
+
 class LlmInfo(CamelModel):
     """LLM decode metadata riding in the simulate response (spec_26). Ops
     reuse the MlpOp wire shape so OpPipeline renders them unchanged."""
@@ -369,6 +743,22 @@ class LlmInfo(CamelModel):
     intensity: list[float]  # the number to watch, as loss was for spec_06
     softmax_row: list[float]  # final token's stream-0 attention weights
     prefill: bool
+    # DCI-044: the fused op's running statistics, one entry per (i, j) block.
+    # None unless attention is fused, and then left off the wire otherwise.
+    fused_blocks: list[FusedBlock] | None = None
+    # DCI-045: the speculative passes. None unless speculativeK > 0.
+    spec_passes: list[SpecPass] | None = None
+
+    @model_serializer(mode="wrap")
+    def _lean_wire(self, handler):
+        data = handler(self)
+        if self.fused_blocks is None:
+            data.pop("fusedBlocks", None)
+            data.pop("fused_blocks", None)
+        if self.spec_passes is None:
+            data.pop("specPasses", None)
+            data.pop("spec_passes", None)
+        return data
 
 
 class SimulateResponse(CamelModel):
@@ -388,3 +778,44 @@ class SimulateResponse(CamelModel):
     trace: list[SimState]
     mlp: MlpInfo | None = None  # spec_06
     llm: LlmInfo | None = None  # spec_26
+
+
+class TuneConfig(CamelModel):
+    """One searched configuration (DCI-005). `cycles` is the Counters panel's
+    figure (serial or pipelined cycles); `energy_joules` is the spec_25 ledger
+    the same run would report, evaluated in closed form by app/tune.py."""
+
+    tile_size: int  # the slider value searched (0 = whole matrix)
+    effective_tile: int  # T after clamping
+    double_buffer: bool
+    execution: Execution
+    cycles: int
+    energy_joules: float
+    joules_per_mac: float
+    ledger_cycles: int  # Σ cycleCost of the trace the energy is billed over
+    bytes_moved: int
+    load_cycles: int
+    compute_cycles: int
+    hidden_load_fraction: float  # share of load cycles overlapped with compute
+    regime: Regime
+
+
+class TuneSkip(CamelModel):
+    execution: Execution
+    reason: str
+
+
+class TuneResult(CamelModel):
+    """The whole search: every configuration, the winner per objective (an
+    index into `configs`), the cycles-vs-energy Pareto front, and what was
+    skipped and why."""
+
+    dtype: DType
+    configs: list[TuneConfig]
+    best_cycles: int
+    best_energy: int
+    best_joules_per_mac: int
+    pareto: list[int]
+    reason_cycles: str
+    reason_energy: str
+    skipped: list[TuneSkip]

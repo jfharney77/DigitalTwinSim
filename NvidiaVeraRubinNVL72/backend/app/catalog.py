@@ -6,7 +6,7 @@ NVIDIA has published nothing in the sources read, the entry says so."""
 from __future__ import annotations
 
 from twinkit.glossary import term
-from .anatomy import NIC_IDS, SUPERCHIP_IDS
+from .anatomy import NIC_BAY_IDS, SUPERCHIP_IDS
 from .models import CatalogCategory, CatalogOption
 from .leveling import L
 
@@ -68,7 +68,8 @@ CATALOG: list[CatalogCategory] = [
                     "tray. The twin "
                     "does not reconstruct that tray. Its counterfactual "
                     "is this twin's module list joined with discrete "
-                    "cables, which comes to 38."
+                    "cables and hoses, which comes to 10 of each and "
+                    "leaves power wiring out."
                 ),
             ),
         ],
@@ -96,8 +97,9 @@ CATALOG: list[CatalogCategory] = [
                                 + (
                                     ". A blind mate is "
                                     + term("blind mate", "a connector pair that aligns itself on guide pins as a part slides in, so nobody needs to see or reach the joint")
-                                    + ". Together they replace the harness: power, data and "
-                                    "management all cross one connector per module. NVIDIA says "
+                                    + ". Together they replace the harness: data and "
+                                    "management cross one connector per module, and cooling liquid "
+                                    "crosses a quick disconnect beside it. NVIDIA says "
                                     "this took tray assembly from nearly two hours to five "
                                     "minutes. In NVIDIA's MGX 1.2 specification the midplane "
                                     "carries 'IO and management signals between modules and HPMs' "
@@ -118,8 +120,9 @@ CATALOG: list[CatalogCategory] = [
                             "pins as a part slides into place, so that nobody has to see "
                             "the joint or reach it. Together, the two replace the bundle of "
                             "cables, called a harness, that would otherwise join the "
-                            "parts. Power, data and management signals all pass through a "
-                            "single connector on each module. NVIDIA says this cut the time "
+                            "parts. Data and management signals pass through a "
+                            "single connector on each module, and cooling liquid passes "
+                            "through a self-sealing coupling beside it. NVIDIA says this cut the time "
                             "to put a tray together from nearly two hours to five minutes. "
                             "In NVIDIA's MGX 1.2 specification, the midplane carries 'IO "
                             "and management signals between modules and HPMs'. HPM stands "
@@ -137,7 +140,8 @@ CATALOG: list[CatalogCategory] = [
                         ),
                         expert=(
                             "A midplane with blind-mate connectors replaces the harness: "
-                            "power, data and management cross one connector per module. "
+                            "data and management cross one connector per module, liquid one "
+                            "quick disconnect. "
                             "NVIDIA says tray assembly went from nearly two hours to five "
                             "minutes. In MGX 1.2 the midplane carries 'IO and management "
                             "signals between modules and HPMs' and is one assembly with the "
@@ -151,7 +155,7 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="cabled-harness",
                 name="Discrete cables and hoses (the counterfactual)",
-                summary="One cable per power, data and management link; two hoses per coolant coupling.",
+                summary="One cable per data and management link; two hoses per coolant coupling.",
                 details=(
                     L(
                         standard=(
@@ -160,8 +164,9 @@ CATALOG: list[CatalogCategory] = [
                             "Each electrical medium a module needs is a separate "
                             "cable that a person routes, dresses and connects, "
                             "and each coolant coupling is a supply and a return "
-                            "hose. For this drawing's fourteen modules that is "
-                            "38 cables and 4 hoses. A cable has real virtues: it "
+                            "hose. For this drawing's five modules that is 10 "
+                            "cables and 10 hoses, with power wiring left out "
+                            "because the tray's power path is not published. A cable has real virtues: it "
                             "can be seen, reseated and replaced on its own, and "
                             "it tolerates parts that do not line up exactly. It "
                             "is also the slow, error-prone part of assembly."
@@ -173,8 +178,9 @@ CATALOG: list[CatalogCategory] = [
                             "cable. A person has to lay each cable along its path, tidy it "
                             "and plug it in. Every connection for cooling liquid is a pair "
                             "of hoses, one bringing liquid in and one taking it away. For "
-                            "the fourteen modules in this drawing, that comes to 38 cables "
-                            "and 4 hoses. Cables do have real advantages. A cable can be "
+                            "the five modules in this drawing, that comes to 10 cables and "
+                            "10 hoses. Power wiring is left out, because how power travels "
+                            "inside the tray is not published. Cables do have real advantages. A cable can be "
                             "seen. It can be unplugged and plugged in again, or replaced, "
                             "without disturbing anything else. And it copes when two parts "
                             "do not line up exactly. It is also the slow part of putting a "
@@ -184,7 +190,7 @@ CATALOG: list[CatalogCategory] = [
                             "The older method, and the model behind the twin's second "
                             "counters: one hand-routed cable per electrical medium per "
                             "module, and a supply and return hose per coolant coupling. For "
-                            "these fourteen modules, 38 cables and 4 hoses. Cables are "
+                            "these five modules, 10 cables and 10 hoses, power excluded. Cables are "
                             "visible, individually replaceable and tolerant of "
                             "misalignment, and they are the slow, error-prone part of "
                             "assembly."
@@ -216,8 +222,8 @@ CATALOG: list[CatalogCategory] = [
                                 "NVIDIA counts about 17,000 components per superchip and uses "
                                 "socketed SOCAMM memory modules on the CPU side so that "
                                 "memory can be serviced. In the tray each module makes one "
-                                "electrical mate to the midplane, one fluid mate to the "
-                                "coolant rail, and one NVLink mate to the rack's spine."
+                                "IO mate and one liquid mate to the manifold and midplane "
+                                "assembly, and one NVLink mate to the rack's spine."
                             )
                         ),
                         novice=(
@@ -230,8 +236,8 @@ CATALOG: list[CatalogCategory] = [
                             "the processor side, the memory comes on modules of a type "
                             "called SOCAMM that plug into sockets, so that memory can be "
                             "replaced. In the tray, each superchip module makes three "
-                            "connections as it slides in: one electrical connection to the "
-                            "midplane, one liquid connection to the coolant rail, and one "
+                            "connections as it slides in: one signal connection and one liquid connection to the "
+                            "assembly in the middle of the tray, and one "
                             "connection for NVLink, NVIDIA's link between GPUs, to the "
                             "bundle of cables at the back of the rack."
                         ),
@@ -239,8 +245,8 @@ CATALOG: list[CatalogCategory] = [
                             "The board pairing Rubin GPUs with a Vera CPU (88 Arm cores of "
                             "NVIDIA's own design). About 17,000 components per superchip, "
                             "with socketed SOCAMM memory on the CPU side for "
-                            "serviceability. Per module: one electrical mate to the "
-                            "midplane, one fluid mate to the coolant rail, one NVLink mate "
+                            "serviceability. Per module: one IO mate and one liquid mate to the "
+                            "manifold and midplane assembly, one NVLink mate "
                             "to the spine."
                         ),
                     )
@@ -251,9 +257,9 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="scale-out-nic",
         name="Scale-out network modules",
-        blurb="Eight SuperNICs in the front bays carry traffic to other racks.",
+        blurb="Eight SuperNICs in the front bays carry traffic to other racks; here, four in each Type B bay.",
         limits="8 per tray (NVIDIA); connected through the midplane",
-        region_ids=NIC_IDS,
+        region_ids=NIC_BAY_IDS,
         options=[
             CatalogOption(
                 id="connectx-9",
@@ -268,10 +274,12 @@ CATALOG: list[CatalogCategory] = [
                                 + ", with remote direct memory access (RDMA, which moves data "
                                 "between machines without involving their operating systems). "
                                 "NVIDIA places eight in the tray's front modular bays and "
-                                "says they connect through the midplane. In this twin each "
-                                "one is a module with one blind mate inside the tray and one "
-                                "cable on its faceplate, and one of them is the module the "
-                                "service trace replaces."
+                                "says they connect through the midplane. In this twin four of "
+                                "them share each of the two Type B front bay modules, a split "
+                                "NVIDIA has not published. A bay module has two blind mates "
+                                "inside the tray, IO and liquid, and one cable per card on its "
+                                "faceplate, and the left one is the module the service trace "
+                                "replaces."
                             )
                         ),
                         novice=(
@@ -281,16 +289,20 @@ CATALOG: list[CatalogCategory] = [
                             "another's without their operating systems taking part. NVIDIA "
                             "puts eight of these in the bays at the front of the tray and "
                             "says they connect through the midplane, the circuit board in "
-                            "the middle of the tray. In this twin, each one is a module "
-                            "with one self-aligning connection inside the tray and one "
-                            "cable plugged into its front face. One of them is the module "
-                            "that gets replaced in the service trace."
+                            "the middle of the tray. In this twin, four of them share "
+                            "each of the two outer parts at the front. NVIDIA has not said "
+                            "how the eight are divided, so that is this twin's choice. Each "
+                            "of those parts has two self-aligning connections inside the "
+                            "tray, one for signals and one for cooling liquid, and one "
+                            "cable per card plugged into its front face. The left one is "
+                            "the part that gets replaced in the service trace."
                         ),
                         expert=(
                             "A NIC for inter-rack GPU traffic with RDMA. NVIDIA places "
                             "eight in the front bays, connected through the midplane. Here "
-                            "each is a module with one blind mate inside and one faceplate "
-                            "cable, and one is the module the service trace replaces."
+                            "four share each Type B bay module (the twin's split): two "
+                            "blind mates inside, one faceplate cable per card. The left "
+                            "bay is the one the service trace replaces."
                         ),
                     )
                 ),
@@ -302,7 +314,7 @@ CATALOG: list[CatalogCategory] = [
         name="Data processing unit",
         blurb="One DPU per tray runs infrastructure services apart from the host.",
         limits="1 per tray (NVIDIA)",
-        region_ids=["dpu"],
+        region_ids=["bay-center"],
         options=[
             CatalogOption(
                 id="bluefield-4",
@@ -339,89 +351,11 @@ CATALOG: list[CatalogCategory] = [
         ],
     ),
     CatalogCategory(
-        id="local-modules",
-        name="Storage and management modules",
-        blurb="The drawing's two stand-in modules, labelled illustrative.",
-        limits="Not described in the sources this twin read",
-        region_ids=["ssd", "bmc"],
-        options=[
-            CatalogOption(
-                id="nvme-module",
-                name="Local NVMe module (illustrative)",
-                summary="Boot and scratch storage as a front-bay module.",
-                details=(
-                    L(
-                        standard=(
-                            "Compute trays carry a small amount of local "
-                            "solid-state storage for the operating system and "
-                            "scratch data, while the datasets live on external "
-                            "storage. The sources read for this twin do not say "
-                            "where the Vera Rubin tray keeps it. The drawing "
-                            "gives it a front bay and a two-medium mate (power "
-                            "and data) so that the ledger has a module that is "
-                            "not a three-medium one."
-                        ),
-                        novice=(
-                            "A compute tray holds a small amount of solid-state storage of "
-                            "its own, for the operating system and for temporary working "
-                            "files. The large collections of data are kept on storage "
-                            "outside the rack. The sources read for this twin do not say "
-                            "where the Vera Rubin tray keeps its storage. The drawing puts "
-                            "it in a front bay and gives it a connection that carries two "
-                            "things, power and data. That way the twin's count has one "
-                            "module whose connection is not the three-part kind."
-                        ),
-                        expert=(
-                            "A little local SSD for OS and scratch; datasets live "
-                            "externally. The sources read do not say where the tray keeps "
-                            "it. The drawing gives it a front bay and a two-medium mate "
-                            "(power and data) so the ledger has a module that is not "
-                            "three-medium."
-                        ),
-                    )
-                ),
-            ),
-            CatalogOption(
-                id="management-module",
-                name="Management module (illustrative)",
-                summary="The tray's management controller, drawn as its own module.",
-                details=(
-                    L(
-                        standard=(
-                            "The controller that sequences power, reads sensors "
-                            "and reports health independently of the host. Its "
-                            "packaging in the Vera Rubin tray is not published "
-                            "in what was read. It appears here because the "
-                            "management path through the midplane is how a "
-                            "failing module is identified by slot."
-                        ),
-                        novice=(
-                            "This is the controller that switches the tray's parts on in "
-                            "the right order, reads its sensors, and reports on its health. "
-                            "It does this whether or not the main processors are running. "
-                            "How it is packaged in the Vera Rubin tray is not published in "
-                            "the sources that were read. It is included here because of the "
-                            "management signal that runs through the midplane to each "
-                            "module. That signal is how a failing module is identified by "
-                            "the position it sits in."
-                        ),
-                        expert=(
-                            "Sequences power, reads sensors and reports health "
-                            "independently of the host. Its packaging in this tray is not "
-                            "published in what was read. Included because the midplane's "
-                            "management path is how a failing module is identified by slot."
-                        ),
-                    )
-                ),
-            ),
-        ],
-    ),
-    CatalogCategory(
         id="cooling",
         name="Liquid cooling",
         blurb="Coolant reaches the modules through an internal manifold and blind-mate couplings.",
         limits="45 °C coolant supply by design (NVIDIA); fully liquid-cooled, no fans in the tray",
-        region_ids=["liquid-rail", "rack-coolant"],
+        region_ids=["midplane", "manifold", "rack-coolant"],
         options=[
             CatalogOption(
                 id="hose-free-tray",
@@ -441,10 +375,10 @@ CATALOG: list[CatalogCategory] = [
                     "that let a cold plate be swapped without spillage. "
                     "StorageReview's launch report says two liquid "
                     "hoses remain at the tray's exterior. The twin "
-                    "counts couplings only for the two superchip "
-                    "modules. That undercounts: the specification's "
-                    "front bays are liquid-cooled through their own "
-                    "quick disconnects. A machine with no "
+                    "counts one liquid blind mate for each of the five "
+                    "modules, the three front bays included, because the "
+                    "specification's front bays are liquid-cooled "
+                    "through their own quick disconnects. A machine with no "
                     "fans is the subject of DellPowerEdgeXE8812/, and "
                     "the loop outside the rack of DellIR7000/."
                 ),
@@ -454,13 +388,13 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="power",
         name="Power entry",
-        blurb="Direct current arrives on a busbar; in this drawing the midplane distributes it.",
+        blurb="Direct current arrives on a busbar; the path from the clip to the modules is not published.",
         limits="Busbar rated up to 5,000 A, liquid-cooled (NVIDIA); MGX 1.2 supports racks up to 250 kW",
-        region_ids=["power-board", "rack-busbar"],
+        region_ids=["busbar-clip", "rack-busbar"],
         options=[
             CatalogOption(
                 id="busbar-entry",
-                name="Busbar clip and power entry board",
+                name="Busbar clip",
                 summary="The tray clips onto the rack's busbar as it slides in.",
                 details=(
                     L(
@@ -471,9 +405,10 @@ CATALOG: list[CatalogCategory] = [
                                 + term("busbar", "a metal bar running the rack's height")
                                 + ". NVIDIA's design for this generation includes a "
                                 "liquid-cooled busbar rated up to 5,000 amps, and adds energy "
-                                "storage in the rack to smooth the load GPUs present. The "
-                                "tray's power stage as a separate board is the drawing's "
-                                "simplification."
+                                "storage in the rack to smooth the load GPUs present. How power "
+                                "passes from the tray's busbar clip to its modules is not "
+                                "described in the specification text, and the twin does not "
+                                "count it."
                             )
                         ),
                         novice=(
@@ -483,15 +418,17 @@ CATALOG: list[CatalogCategory] = [
                             "every tray. NVIDIA's design for this generation includes a "
                             "busbar that is cooled by liquid and rated for up to 5,000 "
                             "amps. It also puts energy storage in the rack, to even out the "
-                            "swings in the power that GPUs draw. Showing the tray's power "
-                            "stage as a separate board is a simplification made by this "
-                            "drawing."
+                            "swings in the power that GPUs draw. How the power "
+                            "gets from the clip on the back of the tray to the parts inside "
+                            "is not published, so this twin leaves that path out of its "
+                            "count."
                         ),
                         expert=(
                             "Power shelves rectify to DC and feed a full-height busbar. "
                             "This generation's design includes a liquid-cooled busbar rated "
                             "to 5,000 A and in-rack energy storage to smooth GPU load. The "
-                            "separate power-stage board is the drawing's simplification."
+                            "clip-to-module power path inside the tray is unpublished and "
+                            "uncounted."
                         ),
                     )
                 ),
@@ -591,7 +528,7 @@ CATALOG: list[CatalogCategory] = [
         id="fabric",
         name="Scale-out network cabling",
         blurb="The cables that do exist at the tray: on the faceplate, to other racks.",
-        limits="Nine cables in this drawing, one per front network module (illustrative)",
+        limits="Nine cables in this drawing, one per card: four on each Type B bay and one on the Type C bay (illustrative)",
         region_ids=["fabric"],
         options=[
             CatalogOption(

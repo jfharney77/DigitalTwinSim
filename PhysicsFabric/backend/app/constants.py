@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from .models import Constant
 
+_DCQCN = ("Zhu et al., Congestion Control for Large-Scale RDMA Deployments, SIGCOMM 2015, "
+          "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf")
+
 CONSTANTS: dict[str, Constant] = {
     # --- Congestion mechanics ---------------------------------------------
     "queue_onset": Constant(
@@ -22,27 +25,30 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="Per-hop latency at an idle fabric.",
     ),
-    # --- ECMP & adaptive routing -----------------------------------------
-    "imbalance_uniform": Constant(
-        value=0.25, unit="fraction over fair share",
-        source="estimate — hash-collision skew, uniform traffic", estimated=True,
-        blurb="Worst-link excess over fair ECMP share, static hashing.",
-    ),
-    "imbalance_alltoall": Constant(
-        value=0.50, unit="fraction over fair share",
-        source="estimate — many synchronized flows collide harder", estimated=True,
-        blurb="Worst-link excess under all-to-all, static hashing.",
-    ),
-    "imbalance_elephant": Constant(
-        value=0.85, unit="fraction over fair share",
-        source="estimate — a few huge flows pin whole links", estimated=True,
-        blurb="Worst-link excess with elephant flows, static hashing.",
-    ),
-    "adaptive_residual": Constant(
-        value=0.15, unit="fraction of static imbalance",
-        source="estimate — Spectrum-X-style adaptive routing rebalances most of the skew",
+    # --- ECMP & adaptive routing (DCI-048, MODEL.md section 3) -------------
+    # The imbalance is no longer a constant: ecmp.py computes the expected
+    # most-loaded link from the fabric's dials. These set the flow counts.
+    "flows_per_endpoint_mice": Constant(
+        value=8, unit="flows per endpoint",
+        source=("estimate: RoCE traffic usually rides several queue pairs per connection; "
+                "eight per endpoint for the uniform and incast patterns is illustrative. "
+                "The Traffic panel's flows-per-endpoint dial overrides it"),
         estimated=True,
-        blurb="Residual imbalance with adaptive routing on.",
+        blurb="Default flows per endpoint for the uniform and incast patterns.",
+    ),
+    "flows_per_endpoint_elephant": Constant(
+        value=1, unit="flows per endpoint",
+        source="definition: the elephant pattern is one large flow per endpoint",
+        estimated=False,
+        blurb="Default flows per endpoint for the elephant pattern.",
+    ),
+    "adaptive_chunks": Constant(
+        value=8, unit="chunks per flow",
+        source=("estimate: adaptive routing modelled as flowlet or per-chunk rebalancing onto "
+                "the least-loaded link, eight chunks per flow; per-packet spraying would be "
+                "many more and closer to zero imbalance. Illustrative"),
+        estimated=True,
+        blurb="Chunks per flow that adaptive routing places on the least-loaded link.",
     ),
     "incast_concentration": Constant(
         value=4.0, unit="× fair share",
@@ -55,21 +61,217 @@ CONSTANTS: dict[str, Constant] = {
         source="1500 B packets — arithmetic", estimated=False,
         blurb="Packet rate per Gbps at 1500-byte packets, for the drop counter.",
     ),
-    "pause_spread_factor": Constant(
-        value=1.5, unit="× congested links",
-        source="estimate — PFC head-of-line spreading", estimated=True,
-        blurb="How far pause frames spread congestion upstream.",
-    ),
-    "gray_loss_fraction": Constant(
-        value=0.001, unit="fraction", source="spec 03 — 0.1% silent loss",
+    # --- Lossless Ethernet under overload: ECN, DCQCN, PFC (DCI-038) -------
+    # Replaces pause_spread_factor and, on lossless Ethernet only,
+    # incast_concentration. Derivation: MODEL.md section 2.
+    "ecn_kmin_kb": Constant(
+        value=5, unit="kB",
+        source=(f"{_DCQCN}: \"We set Kmin = 5KB since we found it sufficient to maintain "
+                "100% throughput\" (section 5)"),
         estimated=False,
-        blurb="Loss rate of the gray-failed link. Nothing reports down.",
+        blurb="RED/ECN: below this queue depth nothing is marked.",
     ),
-    "gray_goodput_penalty": Constant(
-        value=35, unit="% goodput lost on affected flows",
-        source="estimate — TCP/RoCE retransmit collapse under 0.1% loss",
+    "ecn_kmax_kb": Constant(
+        value=200, unit="kB",
+        source=(f"{_DCQCN}: \"we configure RED-ECN on switches with Kmax = 200KB and "
+                "Pmax = 1%\" (section 5)"),
+        estimated=False,
+        blurb="RED/ECN: above this queue depth every packet is marked.",
+    ),
+    "ecn_pmax": Constant(
+        value=0.01, unit="probability",
+        source=f"{_DCQCN}: Kmax = 200KB and Pmax = 1% (section 5)",
+        estimated=False,
+        blurb="RED/ECN: marking probability just below Kmax.",
+    ),
+    "dcqcn_cnp_interval_us": Constant(
+        value=50, unit="µs",
+        source=(f"{_DCQCN}: \"the NIC generates at most one CNP packet every N microseconds "
+                "for the flow ... We use N = 50µs in our deployment\" (section 3)"),
+        estimated=False,
+        blurb="Default CNP interval: a flow can be told to slow down at most once per interval.",
+    ),
+    "dcqcn_alpha_timer_us": Constant(
+        value=55, unit="µs",
+        source=f"{_DCQCN}: \"Our implementation uses K = 55µs\" (alpha update interval, section 3)",
+        estimated=False,
+        blurb="Interval of DCQCN's alpha decay.",
+    ),
+    "dcqcn_g": Constant(
+        value=1 / 256, unit="—",
+        source=f"{_DCQCN}: \"g = 1/256\" (section 5)",
+        estimated=False,
+        blurb="Gain of DCQCN's alpha update.",
+    ),
+    "dcqcn_rate_timer_us": Constant(
+        value=55, unit="µs",
+        source=f"{_DCQCN}: \"We also set rate increase timer as 55us, and byte counter to 10MB\"",
+        estimated=False,
+        blurb="Rate-increase timer T.",
+    ),
+    "dcqcn_byte_counter_mb": Constant(
+        value=10, unit="MB",
+        source=f"{_DCQCN}: byte counter 10MB (section 5)",
+        estimated=False,
+        blurb="Rate-increase byte counter B.",
+    ),
+    "dcqcn_fast_recovery_stages": Constant(
+        value=5, unit="stages",
+        source=f"{_DCQCN}: \"Fast recovery steps (fixed at 5)\" (Table 1)",
+        estimated=False,
+        blurb="Fast-recovery steps F before additive increase.",
+    ),
+    "dcqcn_rai_mbps": Constant(
+        value=40, unit="Mb/s",
+        source=f"{_DCQCN}: \"Rate increase step (fixed at 40Mbps)\" (Table 1)",
+        estimated=False,
+        blurb="Additive-increase step R_AI.",
+    ),
+    "dcqcn_feedback_delay_us": Constant(
+        value=4, unit="µs",
+        source=("estimate: one round trip inside a two-tier fabric plus NIC processing. "
+                "The paper's fluid model assumes 50 µs, \"the maximum possible delay of CNP "
+                "generation\"; a smaller value gives the smaller, kinder peak. Illustrative"),
         estimated=True,
-        blurb="Goodput penalty for flows crossing the gray link.",
+        blurb="Marked packet to rate cut (tau-star).",
+    ),
+    "pfc_shared_buffer_mb": Constant(
+        value=64, unit="MB per leaf switch",
+        source=("estimate: tens of megabytes of shared packet buffer is the order of current "
+                "data-centre switch ASICs. Dell's SN6000 pages read for this twin give no "
+                "buffer size, so the app teaches senders-until-pause, not megabytes. Illustrative"),
+        estimated=True,
+        blurb="Shared buffer the lossless ports' XOFF thresholds and headroom come out of.",
+    ),
+    "pfc_cable_m": Constant(
+        value=30, unit="m", source="estimate: a leaf-to-spine run inside one hall; illustrative",
+        estimated=True,
+        blurb="Cable length in the headroom term (bytes still on the wire after XOFF).",
+    ),
+    "pfc_response_us": Constant(
+        value=1.0, unit="µs",
+        source="estimate: the peer's time to act on a pause frame; illustrative",
+        estimated=True,
+        blurb="PFC response time in the headroom term.",
+    ),
+    "pfc_xon_fraction": Constant(
+        value=0.5, unit="fraction of XOFF",
+        source="estimate: XON at half of XOFF (hysteresis), a modeling choice; illustrative",
+        estimated=True,
+        blurb="A paused port resumes when its share falls below this fraction of XOFF.",
+    ),
+    "signal_m_per_s": Constant(
+        value=2e8, unit="m/s",
+        source="physics: light in glass fibre, about two thirds of c (refractive index near 1.5)",
+        estimated=False,
+        blurb="Propagation speed in the headroom term.",
+    ),
+    "incast_bursts_per_s": Constant(
+        value=1, unit="bursts per second",
+        source=("modeling choice: each one-second tick that is overloaded begins with one "
+                "synchronized burst; a workload with a burst every collective step would "
+                "multiply the pause count by its step rate"),
+        estimated=False,
+        blurb="Synchronized bursts per tick in the congestion episode.",
+    ),
+    # --- The gray link: SNR margin to goodput (DCI-033, MODEL.md) ----------
+    "fec_n": Constant(
+        value=544, unit="symbols per codeword",
+        source=("IEEE 802.3 RS(544,514) \"KP4\" FEC (Clause 91 for 100G, Clause 119 PCS for 200G and 400G, "
+                "Clause 134 for 50G), as described in IEEE 802.3ck task-force material: "
+                "https://grouper.ieee.org/groups/802/3/ck/public/19_05/nicholl_3ck_01b_0519.pdf ; "
+                "t = 15 correctable symbols in "
+                "https://www.ieee802.org/3/cd/public/adhoc/archive/nicholl_062817_3cd_adhoc.pdf"),
+        estimated=False,
+        blurb="Reed-Solomon codeword length of the Ethernet RS(544,514) FEC.",
+    ),
+    "fec_k": Constant(
+        value=514, unit="data symbols per codeword",
+        source=("IEEE 802.3 RS(544,514) \"KP4\" FEC (Clause 91 for 100G, Clause 119 PCS for 200G and 400G, "
+                "Clause 134 for 50G), as described in IEEE 802.3ck task-force material: "
+                "https://grouper.ieee.org/groups/802/3/ck/public/19_05/nicholl_3ck_01b_0519.pdf ; "
+                "t = 15 correctable symbols in "
+                "https://www.ieee802.org/3/cd/public/adhoc/archive/nicholl_062817_3cd_adhoc.pdf"),
+        estimated=False,
+        blurb="Data symbols per codeword; the other 30 are parity, so 15 wrong symbols can be corrected.",
+    ),
+    "fec_symbol_bits": Constant(
+        value=10, unit="bits per symbol",
+        source=("estimate: ten-bit symbols, GF(2^10), is the usual description of RS(544,514) "
+                "but was not confirmed on a page read for this build; illustrative"),
+        estimated=True,
+        blurb="RS(544,514) works over GF(2^10): one symbol is ten bits.",
+    ),
+    "ber_threshold": Constant(
+        value=2.4e-4, unit="bit error ratio before FEC",
+        source=("IEEE P802.3df logic ad hoc, June 2022: 100G/lane PMDs assume BERin = 2.4E-4 or "
+                "better at the FEC input (a PMD budget figure, not a normative clause sentence): "
+                "https://www.ieee802.org/3/df/public/adhoc/logic/22_0630/opsasnick_3df_logic_220630a.pdf"),
+        estimated=False,
+        blurb="Pre-FEC bit error ratio the FEC is specified for. Margin is measured from the SNR that produces it.",
+    ),
+    "lane_line_rate_gbps": Constant(
+        value=106.25, unit="Gb/s per lane on the wire",
+        source=("arithmetic: 53.125 GBd PAM4 at 2 bits per symbol. Signaling rate from NVIDIA's "
+                "400G DR4 transceiver specification: "
+                "https://networking-docs.nvidia.com/MMS1V00WM10/Specifications"),
+        estimated=False,
+        blurb="Line rate of one 100 Gb/s PAM4 lane, FEC overhead included.",
+    ),
+    "lane_gbps": Constant(
+        value=100, unit="Gb/s of data per lane",
+        source=("modeling choice: every port is treated as 100 Gb/s PAM4 lanes (an 800G "
+                "port as eight). 200 Gb/s lanes add an inner code on some optics and are "
+                "outside the model"),
+        estimated=False,
+        blurb="Data rate per electrical lane; sets the lane count of a port.",
+    ),
+    "roce_payload_bytes": Constant(
+        value=4096, unit="bytes",
+        source="modeling choice: a 4 KiB RDMA path MTU, the largest InfiniBand and RoCE allow",
+        estimated=False,
+        blurb="RoCE payload per frame.",
+    ),
+    "roce_header_bytes": Constant(
+        value=62, unit="bytes",
+        source=("arithmetic: Ethernet 14 + IPv4 20 + UDP 8 + InfiniBand BTH 12 + ICRC 4 + "
+                "FCS 4 for a RoCEv2 data frame"),
+        estimated=False,
+        blurb="Headers and checksums around the payload; the frame spans 7 codewords.",
+    ),
+    "gbn_window_rtt_us": Constant(
+        value=5, unit="µs",
+        source=("estimate: round trip inside one fabric, a few switch hops and tens of "
+                "metres of fibre. It sets the frames in flight that go-back-N resends; "
+                "illustrative"),
+        estimated=True,
+        blurb="Round-trip time used for the go-back-N window (bandwidth times this delay).",
+    ),
+    "gray_margin_db": Constant(
+        value=-1.11, unit="dB against the FEC threshold",
+        source=("derived: the margin at which the model's frame loss ratio is 0.1%, the "
+                "silent loss physics_specs/03 asked for (linkphy.margin_for_flr(1e-3) = "
+                "-1.107 dB)"),
+        estimated=False,
+        blurb="Default margin of a gray link when the event names none.",
+    ),
+    "margin_watch_db": Constant(
+        value=0.5, unit="dB",
+        source="estimate: policy default from DCI-033, watch a lane at or below +0.5 dB",
+        estimated=True,
+        blurb="At or below this margin a lane is on watch.",
+    ),
+    "margin_drain_db": Constant(
+        value=0.0, unit="dB",
+        source=("estimate: policy default from DCI-033, drain at the design threshold, where the "
+                "frame loss ratio is about 6e-12 and no job has felt it yet"),
+        estimated=True,
+        blurb="At or below this margin a lane should be drained.",
+    ),
+    "gray_goodput_floor": Constant(
+        value=0.01, unit="fraction", source="divergence guard on the FCT readout: modeling choice",
+        estimated=False,
+        blurb="Smallest goodput factor the flow-completion-time proxy divides by.",
     ),
     "sharp_link_relief": Constant(
         value=0.5, unit="fraction of collective traffic",

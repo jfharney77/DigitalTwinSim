@@ -52,7 +52,6 @@ _EQ: dict[str, str] = {e.id: e.equation for e in EXPLAINS}
 EQ_RATIO = _EQ["dedupe-ratio"]
 EQ_NOVEL = _EQ["novelty"]
 EQ_CF = _EQ["compression"]
-EQ_INDEX = _EQ["index-pressure"]
 EQ_WINDOW = _EQ["backup-window"]
 
 
@@ -117,7 +116,6 @@ def measure(
         "maxEntropyPct": round(max_entropy, 1),
         "applianceUsableTb": float(APPLIANCES[scenario.appliance].usable_tb),
         "peakCapacityPct": round(max(s.capacity_used_pct for s in trace), 2),
-        "peakIndexPressurePct": round(max(s.index_pressure_pct for s in trace), 1),
         "peakWindowHours": round(max(s.backup_window_hours for s in trace), 3),
         "peakPhysicalTb": round(max(s.physical_tb for s in trace), 1),
         "finalRatio": float(trace[-1].dedupe_ratio),
@@ -295,30 +293,35 @@ def _capacity(pct: int) -> Criterion:
     )
 
 
-def _rated_ingest() -> Criterion:
+def _window(hours: float) -> Criterion:
     return Criterion(
-        id="rated-ingest", label="Fingerprint index never outgrows its RAM",
-        metric="peakIndexPressurePct", op="<=", threshold=0, unit="%", weight=2.0,
-        explain_id="index-pressure", equation=EQ_INDEX,
+        id="window", label=f"Longest nightly ingest at most {hours:g} hours",
+        metric="peakWindowHours", op="<=", threshold=hours, unit="h", weight=2.0,
+        explain_id="backup-window", equation=EQ_WINDOW,
         why=L(
             standard=(
-                "Every unique chunk costs an index entry, and the index "
-                "lives in RAM. Once index/RAM passes 1 the max(0, …) term "
-                "wakes up and ingest falls below the rated figure — on a "
-                "small appliance this knee arrives long before the disks "
-                "fill. The index figures are flagged estimates."
+                "Ingest time is the night's logical size over the lowest of "
+                "three ceilings. On hard drives the disk ceiling is the one "
+                "that moves: it is the drives' random reads over the reads "
+                "each chunk needs, and those reads rise as the Summary "
+                "Vector fills with stored chunks and as the image fragments. "
+                "More retention means more stored chunks behind the same "
+                "filter. The drive counts and RAM figures are flagged "
+                "estimates."
             ),
             novice=(
-                "To spot a duplicate, the appliance looks every chunk up in "
-                "a list of fingerprints, and it keeps that list in fast "
-                "memory (RAM). Each new unique chunk makes the list longer. "
-                "When the list no longer fits in memory, lookups go to disk "
-                "and the whole appliance slows down. On a small appliance "
-                "this happens well before the disks are full, so watch the "
-                "Index pressure readout, not just the capacity bar. The "
+                "The backup has to be taken in within the hours the "
+                "customer allows. What slows it down is looking pieces up "
+                "on the disks. The appliance keeps a compact summary in "
+                "memory so that it rarely has to look, but the more pieces "
+                "it stores, the more often that summary is wrong, and "
+                "every mistake is a slow disk read. Keeping more daily "
+                "copies means storing more pieces, so it makes each night "
+                "a little slower. Watch the appliance ingest time readout "
+                "on the right, on the last day of the run. The drive and "
                 "memory sizes here are estimates."
             ),
-            expert="max(index/RAM − 1) ≤ 0: ingest stays at base. Index constants are estimates.",
+            expert=f"max over days of L_TB ÷ min(Q·S/L, W ÷ (novel/logical), G_boost) ≤ {hours:g} h.",
         ),
     )
 
@@ -354,7 +357,7 @@ _BRANCH_DATA = Dataset(full_tb=20, daily_change_pct=2.0, entropy_pct=30)
 
 _BRANCH_START = Scenario(
     appliance="dd3410", dataset=_BRANCH_DATA,
-    schedule=Schedule(retention_days=90), duration_days=120,
+    schedule=Schedule(retention_days=80), duration_days=120,
 )
 
 BRANCH_MEMORY = Lab(
@@ -367,7 +370,7 @@ BRANCH_MEMORY = Lab(
                 "Retention is the ratio's engine, so turn it up — on the "
                 "entry appliance, protecting 20 TB that changes 2% a day. "
                 "Get the highest dedupe ratio you can while the store stays "
-                "under 85% and the fingerprint index never outgrows its RAM."
+                "under 85% and the nightly ingest stays inside 4 hours."
             ),
             novice=(
                 "The more daily copies an appliance keeps, the better its "
@@ -376,12 +379,12 @@ BRANCH_MEMORY = Lab(
                 "smallest appliance (the DD3410) can really keep of a 20 TB "
                 "dataset that changes 2% a day. Push the dedupe ratio as "
                 "high as you can, but the disks must stay under 85% full "
-                "and the appliance must never slow down because its "
-                "fingerprint list has outgrown its memory."
+                "and no night's backup may take the appliance longer than "
+                "4 hours to take in."
             ),
             expert=(
                 "DD3410, 20 TB, 2%/day, entropy 30: maximize final ratio "
-                "with capacity ≤ 85% and zero index pressure."
+                "with capacity ≤ 85% and ingest time ≤ 4 h."
             ),
         ),
         constraints=[
@@ -391,6 +394,9 @@ BRANCH_MEMORY = Lab(
             L(standard="The dataset is given: at least 20 TB, at least 2% daily change, entropy at least 30.",
               novice="The data belongs to the customer: keep Full backup at 20 TB or more, Daily change at 2% or more, and Entropy at 30 or more.",
               expert="full ≥ 20 TB, c ≥ 2%/day, entropy ≥ 30."),
+            L(standard="Every nightly ingest finishes within 4 hours, and the store never passes 85%.",
+              novice="No single night's backup may take the appliance longer than 4 hours, and the disks may never be more than 85% full.",
+              expert="max ingest time ≤ 4 h; max capacity ≤ 85%."),
             L(standard="Run at least 120 days, with no validation errors.",
               novice="Let the run last at least 120 days so the appliance reaches its settled size, and keep the Planning review free of red errors.",
               expert="≥ 120 days, zero errors."),
@@ -403,7 +409,7 @@ BRANCH_MEMORY = Lab(
     ),
     criteria=[
         _work(500),
-        _rated_ingest(),
+        _window(4),
         _capacity(85),
         Criterion(
             id="entry-appliance", label="Appliance no larger than 40 TB usable",
@@ -412,17 +418,17 @@ BRANCH_MEMORY = Lab(
             why=L(
                 standard=(
                     "The lab is about what the entry box can hold. A larger "
-                    "appliance has more disk and more index RAM, which moves "
-                    "both limits without explaining either."
+                    "appliance has more disk and more drives to look things "
+                    "up on, which moves both limits without explaining either."
                 ),
                 novice=(
                     "This lab is about the smallest appliance, the DD3410, "
                     "with 40 TB of usable disk. Picking a bigger appliance "
-                    "gives you more disk and more memory, so both limits "
+                    "gives you more disk and more drives, so both limits "
                     "move out of the way and you never find out where they "
                     "were."
                 ),
-                expert="usable ≤ 40 TB; the DD3410's 8 GB index RAM is the point.",
+                expert="usable ≤ 40 TB; the DD3410's twelve drives are the point.",
             ),
         ),
         _dataset_size(20),
@@ -433,61 +439,66 @@ BRANCH_MEMORY = Lab(
     ],
     objective=Objective(
         label="Final dedupe ratio", metric="finalRatio", direction="maximize",
-        par=35.7, worst=31.0, unit="×",
+        par=47.7, worst=41.0, unit="×",
         explain_id="dedupe-ratio", equation=EQ_RATIO,
     ),
     hints=[
         L(
             standard=(
                 "Run the start as it is and read the Planning review and the "
-                "Index pressure instrument. The capacity bar never reaches "
-                "85%. Something else is failing first."
+                "appliance ingest time on the last day. The capacity bar "
+                "never reaches 85%. Something else is failing first."
             ),
             novice=(
-                "Press Run and grade on the start as it is, then look at two "
-                "places: the Planning review on the left, and the Index "
-                "pressure readout on the right. Notice that the disks never "
-                "get near 85% full. The plan fails for a different reason, "
-                "and the yellow warning names it."
+                "Press Run and grade on the start as it is, then drag the "
+                "playback slider to the last day and look at two places: "
+                "the Planning review on the left, and the appliance ingest "
+                "time readout on the right. Notice that the disks never get "
+                "to 85% full. The plan fails for a different reason, and "
+                "the yellow warning about the Summary Vector points at it."
             ),
-            expert="The 90-generation start fails on index pressure, not capacity.",
+            expert="The 80-generation start fails on ingest time (4.2 h), not capacity (79%).",
         ),
         L(
             standard=(
-                "Two limits grow with the same physical terabytes: the "
-                "disks (40 TB) and the index (8 GB of RAM, an estimate). At "
-                "8 KiB chunks the index fills at about 25 TB of stored "
-                "data — well short of 85% of the disks. The binding limit "
-                "on this box is RAM."
+                "Open Explain mode and read the disk reads per chunk. Two "
+                "terms add up. The cache term depends on how many days of "
+                "log the image is spread over, and retention does not "
+                "change it. The filter term does depend on retention: more "
+                "generations mean more unique chunks behind the same 4 GB "
+                "Summary Vector, fewer bits per chunk, and more false "
+                "positives on each night's new data."
             ),
             novice=(
-                "Every terabyte the appliance stores uses up two things at "
-                "once: disk space, and room in the fingerprint list that "
-                "lives in memory. The DD3410 has 40 TB of disk but only "
-                "8 GB of memory for that list, and the list is full when "
-                "about 25 TB is stored. So memory runs out first, long "
-                "before the disks reach 85%. That is the limit you have to "
-                "plan around on this appliance."
+                "Switch on Explain mode and find the line about disk reads "
+                "per chunk. There are two reasons the appliance has to "
+                "read the disks. One comes from the data being scattered, "
+                "and the Retention slider does not change it. The other "
+                "comes from the summary in memory being crowded, and "
+                "Retention does change that one: every extra daily copy "
+                "you keep adds pieces to the summary, so it is wrong more "
+                "often. That is the part you can do something about."
             ),
-            expert="Index knee ≈ 25.6 TB stored (8 GB ÷ 0.3125 GB/TB) < 0.85 × 40 TB.",
+            expert="L = ν·f + (1−ν)·2m: m is set by chain depth, f by b = vector bits ÷ unique chunks ∝ 1/(1 + (R−1)c).",
         ),
         L(
             standard=(
-                "Stored data settles at (full ÷ cf) × (1 + (R − 1) × c). "
-                "With 20 TB, cf = 1.7 and c = 2%, solve for the largest R "
-                "that keeps it under the index knee, then check one "
-                "generation either side with the Retention slider."
+                "The longest night is the last one. Lower Retention until "
+                "the day-120 ingest time is under 4 hours, then go back up "
+                "a generation at a time. The best answer is the last "
+                "retention that still fits the window; it is well short "
+                "of what the disks alone would allow."
             ),
             novice=(
-                "The stored size settles at the first backup's squeezed "
-                "size (20 TB ÷ 1.7, about 11.8 TB) plus 2% of that for "
-                "every extra copy kept. Work out how many copies fit before "
-                "the total reaches about 25 TB, set the Retention slider "
-                "there, and then try one more and one fewer. The best "
-                "answer is the last one where Index pressure still reads "
-                "zero."
+                "The slowest night is always the last one of the run, so "
+                "that is the only one you need to check. Lower the "
+                "Retention slider until the ingest time on day 120 reads "
+                "under 4 hours. Then raise it again one step at a time. "
+                "The best answer is the highest setting that still stays "
+                "under 4 hours. You will find the disks still have plenty "
+                "of room at that point."
             ),
-            expert="Largest R with (20/1.7)(1 + 0.02(R − 1)) ≤ 25.6; step the slider by one.",
+            expert="Largest R with window(day 120) ≤ 4 h; the disks alone would allow R = 89.",
         ),
     ],
     start=_BRANCH_START.model_dump(by_alias=True),
@@ -581,29 +592,32 @@ ENCRYPTED_TENANT = Lab(
             ),
         ),
         Criterion(
-            id="window", label="Longest backup window at most 2 hours",
+            id="window", label="Longest nightly ingest at most 2 hours",
             metric="peakWindowHours", op="<=", threshold=2.0, unit="h", weight=2.0,
             explain_id="backup-window", equation=EQ_WINDOW,
             why=L(
                 standard=(
-                    "Ciphertext removes the dedupe speedup (it falls to 1) "
-                    "and floods the fingerprint index with unique chunks, so "
-                    "ingest falls below the rated figure as well. Both "
-                    "terms of the denominator shrink at once. The window "
-                    "depends on how much is stored, which is retention × "
-                    "full size."
+                    "With ciphertext every chunk is novel, so every chunk "
+                    "asks the Summary Vector, and each false positive is a "
+                    "disk read. The filter thins as the store fills with "
+                    "retention × full size of unmatched chunks, so on hard "
+                    "drives the disk ceiling falls with every generation "
+                    "kept. On flash a read is cheap and the same false "
+                    "positives cost almost nothing."
                 ),
                 novice=(
-                    "A night's backup normally finishes fast because the "
-                    "appliance only has to store the small part that "
-                    "changed. Encrypted data takes that shortcut away: "
-                    "everything has to be stored. It also fills the "
-                    "fingerprint list with chunks that will never match "
-                    "anything, and once that list outgrows memory the "
-                    "appliance slows down. So the more encrypted copies "
-                    "you keep, the longer each night's backup takes."
+                    "A night's backup normally finishes fast because most "
+                    "of it is already stored. Encrypted data takes that "
+                    "away: every piece is new. For each new piece the "
+                    "appliance asks its in-memory summary whether it has "
+                    "seen it, and the more pieces are stored, the more "
+                    "often the summary wrongly says 'maybe', which sends "
+                    "the appliance to look on the disks. On spinning hard "
+                    "drives each look takes about a hundredth of a second "
+                    "and they add up to hours. On flash drives a look is "
+                    "hundreds of times quicker."
                 ),
-                expert="Speedup → 1 and ingest = base ÷ (1 + k × pressure); pressure ∝ R × full.",
+                expert="ν = 1: G_disk = Q·S/f(b), b ∝ 1/(R × full). HDD Q = 18k; flash Q = 3M.",
             ),
         ),
         _capacity(85),
@@ -621,55 +635,59 @@ ENCRYPTED_TENANT = Lab(
             standard=(
                 "Run the start and scrub to day 60. The ratio has collapsed "
                 "to about 1, as the guided scenario promised. Now read the "
-                "Backup window and Index pressure instruments: capacity is "
+                "appliance ingest time and which ceiling binds: capacity is "
                 "not the line that fails."
             ),
             novice=(
                 "Press Run and grade, then drag the playback slider to "
                 "about day 60. The dedupe ratio has fallen to about 1, "
                 "which means the appliance is storing everything in full. "
-                "Now look at the Backup window and Index pressure readouts "
-                "on the right. The disks are not full yet. It is the "
-                "nightly backup that has become too slow."
+                "Now look at the appliance ingest time on the right, and "
+                "the line under it that says what is holding ingest back. "
+                "The disks are not full yet. It is the nightly backup that "
+                "has become too slow."
             ),
-            expert="At R = 30 the store is 74% full but the window is 3.8 h: index-bound.",
+            expert="At R = 30 the DD9910 is 74% full but the window is 13 h: disk-read bound.",
         ),
         L(
             standard=(
-                "The obvious fix is the faster appliance. Try it. The "
-                "all-flash box has a higher rated ingest and half the index "
-                "RAM, and under ciphertext the index is what sets ingest. "
-                "Compare the two boxes at the same retention."
+                "The obvious fix is the bigger appliance, and you are "
+                "already on it. Its hard drives are the problem: under "
+                "ciphertext every chunk is a filter lookup and the false "
+                "positives land on spinning disks. Try the all-flash box "
+                "at the same retention and compare the two limits."
             ),
             novice=(
-                "The natural idea is to pick the fastest appliance, the "
-                "all-flash one. Try it and look at the Backup window again. "
-                "It is rated faster, but it has only half as much memory "
-                "for the fingerprint list, and with encrypted data it is "
-                "that memory, not the rated speed, that decides how fast "
-                "backups go. Compare both appliances with the same "
-                "Retention setting."
+                "You are already on the biggest appliance, so a bigger one "
+                "is not the answer. The trouble is its spinning hard "
+                "drives, which are slow at looking single pieces up. Try "
+                "the all-flash appliance with the same Retention setting. "
+                "Its ingest time is no longer a problem. Now look at the "
+                "capacity bar instead: the all-flash box holds about half "
+                "as much, so a different limit takes over."
             ),
-            expert="20 GB/s with 96 GB of index RAM loses to 15 GB/s with 192 GB here.",
+            expert="DD9910F: Q ≈ 3M reads/s, window flat at 0.39 h; 1.1 PB is the new bound.",
         ),
         L(
             standard=(
                 "With the ratio at 1, stored data is simply retention × "
-                "50 TB, and retention is the one lever left. On the "
-                "appliance with the most index RAM, lower it a generation "
-                "at a time until the window is back under 2 hours, and "
-                "stop there."
+                "50 TB plus metadata, and retention is the one lever left. "
+                "On the flash box, lower it a generation at a time until "
+                "the store is back under 85%, and stop there. Check that "
+                "the best the disk flagship can do inside 2 hours protects "
+                "less."
             ),
             novice=(
                 "With encrypted data, the amount stored is just the number "
                 "of copies you keep times 50 TB. So the Retention slider is "
-                "the only thing left to change. Choose the appliance with "
-                "the most memory (the DD9910), then lower Retention one "
-                "step at a time until the longest Backup window is under "
-                "2 hours. Stop as soon as it passes, because every copy you "
-                "give up is protection you lose."
+                "the only thing left to change. On the all-flash appliance, "
+                "lower Retention one step at a time until the disks stay "
+                "under 85% full. Stop as soon as it passes, because every "
+                "copy you give up is protection you lose. Then try the "
+                "same on the DD9910 with the 2-hour limit and see that it "
+                "ends up keeping fewer copies."
             ),
-            expert="DD9910; largest R with window ≤ 2 h. Smaller full would help but is fixed.",
+            expert="DD9910F, largest R with R × 50 × 1.04 ≤ 0.85 × 1100. DD9910 inside 2 h keeps fewer.",
         ),
     ],
     start=_TENANT_START.model_dump(by_alias=True),
@@ -698,7 +716,7 @@ LATE_ALARM = Lab(
                 "entropy alarm reads the changed data, and here honest churn "
                 "dilutes the ciphertext. Make sure that when the alarm does "
                 "fire, at least 7 clean generations are still on the shelf, "
-                "at the rated ingest, with the smallest store you can."
+                "with the smallest store you can."
             ),
             novice=(
                 "Ransomware starts on day 30 and quietly encrypts 1% of the "
@@ -709,13 +727,13 @@ LATE_ALARM = Lab(
                 "so the alarm fires late. An alarm only helps if a clean "
                 "copy from before the attack is still being kept. Make a "
                 "plan where at least 7 clean daily copies are still on the "
-                "shelf on the day the alarm fires, without slowing the "
-                "appliance down, and using as little disk as you can."
+                "shelf on the day the alarm fires, using as little disk as "
+                "you can."
             ),
             expert=(
                 "1%/day ransomware from day 30 under 5%/day churn: ≥ 7 "
-                "pre-attack generations retained at the alarm, zero index "
-                "pressure, minimize peak physical."
+                "pre-attack generations retained at the alarm, minimize "
+                "peak physical."
             ),
         ),
         constraints=[
@@ -725,9 +743,9 @@ LATE_ALARM = Lab(
             L(standard="The dataset is given: at least 100 TB, at least 5% daily change, entropy exactly 30, never host-encrypted.",
               novice="The data belongs to the customer: keep Full backup at 100 TB or more, Daily change at 5% or more, and Entropy at 30, and do not switch on source encryption.",
               expert="full ≥ 100 TB, c ≥ 5%/day, entropy = 30, encryptedDays = 0."),
-            L(standard="The index never outgrows its RAM and the store never passes 85%.",
-              novice="The appliance must never slow down (Index pressure stays at zero), and the disks may never be more than 85% full.",
-              expert="Zero index pressure; capacity ≤ 85%."),
+            L(standard="The store never passes 85%.",
+              novice="The disks may never be more than 85% full.",
+              expert="Capacity ≤ 85%."),
             L(standard="Run at least 150 days, with no validation errors.",
               novice="Let the run last at least 150 days, and keep the Planning review free of red errors.",
               expert="≥ 150 days, zero errors."),
@@ -780,7 +798,6 @@ LATE_ALARM = Lab(
                 ),
             ),
         ),
-        _rated_ingest(),
         _capacity(85),
         Criterion(
             id="attack-runs", label="Ransomware active at least 120 days",
@@ -926,8 +943,7 @@ LATE_ALARM = Lab(
                 "You cannot make the alarm earlier, so retention has to "
                 "outlast the dwell time: the alarm lag plus the 7 clean "
                 "generations. Every extra generation also strands "
-                "incompressible ciphertext, so go no longer than you must "
-                "— and check which appliance's index RAM carries it."
+                "incompressible ciphertext, so go no longer than you must."
             ),
             novice=(
                 "Nothing you are allowed to change makes the alarm fire "
@@ -935,12 +951,10 @@ LATE_ALARM = Lab(
                 "Retention has to be longer than the time the attack goes "
                 "unnoticed (about 52 days) plus the 7 clean copies you "
                 "need. But encrypted data cannot be squeezed, so each "
-                "extra copy costs real disk and real fingerprint memory. "
-                "Set Retention just long enough, and then check Index "
-                "pressure: one of the appliances does not have the memory "
-                "for it."
+                "extra copy costs real disk. Set Retention just long "
+                "enough and no longer."
             ),
-            expert="R ≥ lag + 7 + 1; minimize beyond that. The all-flash index knees near R = 59.",
+            expert="R ≥ lag + 7 + 1; minimize beyond that.",
         ),
     ],
     start=_LATE_START.model_dump(by_alias=True),
@@ -955,11 +969,11 @@ LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {
     "branch-box-memory": _BRANCH_START.model_copy(update={
-        "schedule": Schedule(retention_days=38)}),
+        "schedule": Schedule(retention_days=69)}),
     "encrypted-tenant": _TENANT_START.model_copy(update={
-        "schedule": Schedule(retention_days=17)}),
+        "appliance": "dd-all-flash", "schedule": Schedule(retention_days=17)}),
     "late-alarm": _LATE_START.model_copy(update={
-        "appliance": "dd9910", "schedule": Schedule(retention_days=60)}),
+        "schedule": Schedule(retention_days=60)}),
 }
 
 _TINY = Dataset(full_tb=0.1, daily_change_pct=0.0, entropy_pct=30)
@@ -994,6 +1008,8 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             "events": [SimEvent(at_day=120, action="enable-host-encryption")]}),
         "the faster appliance": _TENANT_START.model_copy(update={
             "appliance": "dd-all-flash"}),
+        "long retention on the disk flagship": _TENANT_START.model_copy(update={
+            "schedule": Schedule(retention_days=17)}),
         "a smaller dataset": _TENANT_START.model_copy(update={
             "dataset": Dataset(full_tb=20, daily_change_pct=1.0, entropy_pct=30)}),
         "short run": _TENANT_START.model_copy(update={
@@ -1030,8 +1046,8 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "attack from day zero": _LATE_START.model_copy(update={
             "appliance": "dd9910", "schedule": Schedule(retention_days=60),
             "events": [SimEvent(at_day=0, action="ransomware-start", value=1)]}),
-        "long retention on the flash box": _LATE_START.model_copy(update={
-            "schedule": Schedule(retention_days=60)}),
+        "one generation short": _LATE_START.model_copy(update={
+            "schedule": Schedule(retention_days=59)}),
         "short run": _LATE_START.model_copy(update={
             "appliance": "dd9910", "schedule": Schedule(retention_days=60),
             "duration_days": 90}),

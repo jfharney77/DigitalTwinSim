@@ -21,6 +21,136 @@
       }
     },
     {
+      "hash": "#sim",
+      "name": "sim-trail",
+      "svg": true,
+      "visible": [
+        ".trail-toggle"
+      ],
+      "text": [
+        "Trail",
+        "Legend"
+      ],
+      "play": {
+        "click": "button.trail-toggle",
+        "watch": ".trail-status",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-roofline",
+      "svg": true,
+      "visible": [
+        "svg.roofline-chart",
+        ".roofline-chart .rf-roof",
+        ".roofline-chart .rf-dot",
+        ".roofline-chart .rf-tile-dot",
+        ".roofline-caption"
+      ],
+      "text": [
+        "Roofline (illustrative)",
+        "ridge",
+        "MACs per byte"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-fetch-counts",
+      "svg": true,
+      "visible": [
+        ".panels .fetch-legend"
+      ],
+      "text": [
+        "With no reuse at all",
+        "Darker cells have crossed from memory more often"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-tuner",
+      "svg": true,
+      "visible": [
+        ".tuner button"
+      ],
+      "text": [
+        "Best setting",
+        "Find the best setting"
+      ],
+      "play": {
+        "click": "button:text-is('Find the best setting')",
+        "watch": ".tuner",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-banks",
+      "svg": true,
+      "visible": [
+        ".bank-strip svg",
+        ".bank-caption",
+        ".smem-conflict"
+      ],
+      "text": [
+        "Shared-memory layout of the A tile",
+        "Shared-memory banks",
+        "shared-memory conflict"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-waves",
+      "svg": true,
+      "visible": [
+        ".sm-strip",
+        ".sm-toggle",
+        ".sm-eff"
+      ],
+      "text": [
+        "Work per SM",
+        "wave efficiency",
+        "makespan, stream-K"
+      ],
+      "play": {
+        "click": "button.sm-toggle",
+        "watch": ".sm-view",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-l2",
+      "svg": true,
+      "visible": [
+        ".controls select"
+      ],
+      "text": [
+        "L2 cache: none",
+        "Tile order"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -94,6 +224,74 @@
       "play": {
         "click": "button:text-is('Next')",
         "watch": ".stage h4",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#attention",
+      "name": "sim-attention",
+      "svg": true,
+      "visible": [
+        ".attention-select",
+        ".attention-books",
+        ".attention-books .ab-bar.ab-fused",
+        ".attention-books .ab-table"
+      ],
+      "text": [
+        "Attention traffic",
+        "At real sizes on",
+        "fused moves"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#speculative",
+      "name": "sim-speculative",
+      "svg": true,
+      "visible": [
+        ".spec-k",
+        ".draft-noise",
+        ".spec-panel",
+        ".spec-panel .spec-pass",
+        ".spec-panel .spec-bar-row.now"
+      ],
+      "text": [
+        "Speculative decoding",
+        "tokens per pass",
+        "speedup against plain decode",
+        "speculative pass 1"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#thermal",
+      "name": "sim-thermal",
+      "svg": true,
+      "visible": [
+        ".thermal-toggle",
+        ".thermal-ambient",
+        ".thermal-panel",
+        "svg.thermal-strip",
+        ".thermal-strip .th-die"
+      ],
+      "text": [
+        "Die temperature",
+        "peak die temperature",
+        "time below full clock",
+        "sustained against burst throughput",
+        "limit 87 C"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
         "times": 2
       }
     }

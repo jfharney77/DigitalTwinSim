@@ -358,7 +358,7 @@ export function App() {
                       {state.clickAgeMs} ms (Reflex off {state.cfClickAgeMs} ms) ·
                       in render queue {state.msWaitingInRenderQueue} ms (Reflex
                       off {state.cfMsWaitingInRenderQueue} ms) ·{" "}
-                      {state.framesPerSecond} fps in both (timings illustrative)
+                      {Number.isInteger(state.framesPerSecond) ? state.framesPerSecond : state.framesPerSecond.toFixed(1)} fps in both (timings illustrative; ages read off one clock, not added)
                     </p>
                   )}
                   {selectedRegion && (

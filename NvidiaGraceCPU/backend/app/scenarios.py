@@ -67,16 +67,24 @@ HAPPY = ScenarioInfo(
     id=DEFAULT_SCENARIO_ID,
     name="Memory on the module",
     summary=(
-        "A rack is filled with Grace nodes to its 20,000 W budget, and one "
-        "node's memory fails."
+        "A rack is filled with Grace nodes to its 20,000 W budget. Then, as "
+        "a what-if, one node's memory fails and the whole module is "
+        "replaced; NVIDIA's datasheet says that repair should not be needed."
     ),
     hero_metric="DIMM slots",
     holds="Cores plus memory plus the rest equal the node's watts on every step.",
     basis=(
         "The 16 W per processor and the one-fifth ratio are NVIDIA's. The "
-        "rack budget, the other watts and the service times are illustrative."
+        "rack budget, the other watts and the service times are "
+        "illustrative. The memory fault and the module swap are this twin's "
+        "what-if, not a reported event: NVIDIA's datasheet says the memory's "
+        "provisioning and error detection remove the need to service or "
+        "replace failed memory in the field."
     ),
-    sources=[_source("nvidia.com/en-us/data-center/grace-cpu-superchip")],
+    sources=[
+        _source("nvidia.com/en-us/data-center/grace-cpu-superchip"),
+        _source("NVIDIA_Grace_CPU_Superchip_Datasheet"),
+    ],
 )
 
 SCENARIO = ScenarioInfo(

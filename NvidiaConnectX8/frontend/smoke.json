@@ -42,7 +42,9 @@
         ".phase"
       ],
       "text": [
-        "Register \u2014 64 GB of GPU memory pinned on each server"
+        "Register \u2014 64 GB of GPU memory pinned on each server",
+        "taking up to milliseconds",
+        "The trace uses 8 ms, the twin's own choice inside the bound"
       ]
     },
     {

@@ -894,6 +894,9 @@ CATALOG: list[CatalogCategory] = [
                     standard=(
                         "The case NVIDIA aims 6X at. At 240 Hz a 4X multiplier "
                         "needs 60 rendered frames a second and 6X needs 40. "
+                        "At NVIDIA's published model costs the trace's scene "
+                        "reaches 59 at 4X and its heavier scene 38 at 6X, so "
+                        "the panel is a few frames short both times. "
                         "High-refresh OLED monitors are the usual example; "
                         "see DellAlienwareOLED39 for what such a panel does "
                         "with the pixels it is sent."

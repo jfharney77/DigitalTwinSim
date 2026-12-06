@@ -11,7 +11,8 @@
       "text": [
         "Telemetry",
         "Every pixel rendered — 20 frames a second",
-        "Same second, seven settings"
+        "Same second, seven settings",
+        "RTX 5090 rows at 4K"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -29,7 +30,7 @@
       "text": [
         "Three frames generated for each one rendered — 1 pixel in 16",
         "1 in 16",
-        "124,416,000 rendered + 373,248,000 upscaled + 1,492,992,000 generated = 1,990,656,000"
+        "122,342,400 rendered + 367,027,200 upscaled + 1,468,108,800 generated = 1,957,478,400"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -45,8 +46,22 @@
         ".phase"
       ],
       "text": [
-        "The cost: input is read 60 times a second, not 240",
-        "60 Hz / 240 Hz"
+        "The cost: input is read 59 times a second, not 236",
+        "59 Hz / 236 Hz"
+      ]
+    },
+    {
+      "hash": "#phase=display",
+      "name": "phase-display-nvidia-costs",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The panel is sent 1,957,478,400 pixels; 122,342,400 were rendered",
+        "236 for 240 a second",
+        "33,177,600",
+        "RTX 5090 rows at 4K"
       ]
     },
     {
@@ -71,8 +86,8 @@
         "[data-flow-path='upscaled-pixels']"
       ],
       "text": [
-        "Frames made by frame generation: 180 frames a second",
-        "Pixels filled in by Super Resolution: 373,248,000 pixels a second",
+        "Frames made by frame generation: 177 frames a second",
+        "Pixels filled in by Super Resolution: 367,027,200 pixels a second",
         "faster means more, not a measured velocity"
       ]
     },
@@ -87,9 +102,9 @@
       ],
       "text": [
         "1 / 4",
-        "60 rendered frames, four shown for each: 240 on the panel",
+        "Dynamic mode picks 5X: 48 rendered, 240 on the panel",
         "When it goes wrong: The input starves",
-        "60 Hz / 240 Hz"
+        "48 Hz / 240 Hz"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -107,9 +122,9 @@
       ],
       "text": [
         "4 / 4",
-        "30 rendered at 6X: 180 frames for 240 slots",
-        "30 Hz / 180 Hz",
-        "497,664,000"
+        "29 rendered at 6X: 174 frames for 240 slots",
+        "29 Hz / 174 Hz",
+        "547,430,400"
       ],
       "play": {
         "click": "button:text-is('Reset')",

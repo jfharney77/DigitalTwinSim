@@ -92,3 +92,68 @@ conventional DDR5") and are now verbatim.
 read first-hand shows Isambard 3's real nodes carry 256 GB (240 GB usable),
 not 480 GB, so that page should not let the twin's 480 GB be taken for
 Isambard's.
+
+## Trace decision, 5 December 2026
+
+DCI-020 asked for a verdict on each trace its own sources undercut. This
+twin's row, also in [`../docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md)
+and, in machine-readable form, in [`trace_decision.json`](trace_decision.json):
+
+| Twin | Verdict | Source | Date | Who decided |
+|---|---|---|---|---|
+| `NvidiaGraceCPU` | **Relabel.** The memory fault and the whole-module swap stay in the trace as the twin's what-if against NVIDIA's claim, and the page says so above the fold | NVIDIA Grace CPU Superchip datasheet, October 2023 (archived reseller mirror, URL in the table above) | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+The datasheet was downloaded again with `curl` on 2026-12-05 and its text
+extracted with `mutool draw -F txt`. The sentence is unchanged: "The
+co-packaged memory employs a novel provisioning and error-detection
+technique, which eliminates the need to service or replace failed memory in
+the field. This offers improved reliability and allows Grace to be deployed
+in scenarios where serviceability is difficult or costly." NVIDIA's product
+page was fetched the same day; "in only about 16W, approximately one fifth
+the power of conventional DDR5 memory" and "requiring only 500W for the CPU
+and memory" are still there.
+
+Why relabel and not rebuild: there is no sourced figure to rebuild on. NVIDIA
+says the repair is not needed and describes no case where it is, so the swap
+can only be the twin's reasoning from the layout.
+
+No trace number moved. `tests/test_scenarios.py` pins a digest of every
+field of the happy path except the prose `description`, and it equals the
+digest computed on 2026-12-05 from the engine committed at HEAD before this
+change. The full digests (prose included, five levels) were retaken because
+step 0's description gained the caveat; that is the only prose in the trace
+that changed.
+
+What changed:
+
+- `GET /api/watts` carries four new optional fields: `premiseTitle`,
+  `premise` and `heroCaption` (levels 1, 3 and 5) and `premiseSource`. The
+  trace page prints the premise under the introduction, above the map, and
+  the caption directly under the DIMM-slots hero counter. Neither is behind
+  an InfoDot.
+- The first trace step served (step 0, "An empty rack with a power
+  budget") ends, at all five levels, by saying the later fault and swap are
+  the twin's what-if and that NVIDIA's datasheet claims no field memory
+  service.
+- The first tour beat (`a-rack-and-a-budget`) now warns, at levels 1, 3 and
+  5, that the fault and swap near the end are a what-if and that NVIDIA's
+  datasheet says no field memory service is needed. Its duration went from
+  28 to 40 seconds for the longer script.
+- The happy-path entry in `GET /api/scenarios` names the what-if in its
+  summary and basis and cites the datasheet.
+- The timeline's note on the longest stage says the swap is the twin's
+  what-if.
+- `tests/test_trace_decision.py` reads `trace_decision.json` and asserts the
+  default trace's headline figures, that the caveat is served with the trace
+  and the first tour beat at every level, and that the standard premise
+  quotes NVIDIA verbatim.
+- `frontend/smoke.json` asserts the premise, the caption and step 0's
+  caveat are visible on the trace page.
+
+Whether the twin's other claims stand: `memory-on-the-module` (co-packaged
+LPDDR5X, no slots, 2 x 16 W) rests on NVIDIA's page and datasheet and holds.
+33 against 27 nodes is the twin's arithmetic on NVIDIA's one-fifth ratio
+inside an illustrative 20,000 W budget with an illustrative 100 W for the
+rest of the node, and was already labelled so. The half of the one-line
+description that says a memory fault "costs the whole module" is the
+what-if; the catalog line in `components.json` still states it as fact.

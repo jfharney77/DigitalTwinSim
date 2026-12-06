@@ -49,6 +49,62 @@ export interface GpuProfile {
   // spec_27: die-to-die link. null/absent = no scale-up path (gpus=2 422s);
   // rates illustrative, ratios honest (NVLink5 = 2x NVLink4).
   link?: { label: string; bytesPerCycle: number } | null;
+  // DCI-044: most shared memory one SM can give a kernel, in bytes; sourced
+  // (profiles.SMEM_SOURCES) or null for the generic teaching dies.
+  smemBytesPerSm?: number | null;
+  thermal?: Thermal | null; // DCI-001
+}
+
+// DCI-001: the die's thermal network (all estimates).
+export interface Thermal {
+  cooling: "air" | "liquid";
+  rDs: number;
+  rSa: number;
+  cDie: number;
+  cSink: number;
+  tAmbient: number;
+  tThrottle: number;
+  hysteresis: number;
+  clockFloor: number;
+  leakFraction: number;
+  tRef: number;
+  leakDoublingK: number;
+}
+
+export interface ThermalSample {
+  t: number;
+  tDie: number;
+  tSink: number;
+  powerW: number;
+  leakW: number;
+  clock: number;
+  throughput: number;
+}
+
+export interface ThermalInfo {
+  cooling: "air" | "liquid";
+  seconds: number;
+  sampleSeconds: number;
+  substepSeconds: number;
+  tAmbient: number;
+  tThrottle: number;
+  hysteresis: number;
+  clockFloor: number;
+  rTotal: number;
+  tauDieS: number;
+  tauSinkS: number;
+  dutyCompute: number;
+  dutyMemory: number;
+  steadyTDie: number | null;
+  peakTDie: number;
+  throttledFraction: number;
+  leakEnergyJoules: number;
+  energyInJoules: number;
+  energyOutJoules: number;
+  storedJoules: number;
+  balanceError: number;
+  sustainedVsBurst: number;
+  samples: ThermalSample[];
 }
 
 export type WorkloadKind = "matmul" | "mlp_step" | "llm_decode";
@@ -78,6 +134,31 @@ export interface Workload {
   // spec_27: 1 (default) or 2 — split C's rows across two dies of this
   // profile, then pay an explicit exchange over the link. matmul only.
   gpus?: number;
+  // DCI-016: ask for summary.tilePoints (the roofline chart's tile sweep).
+  // Off by default server-side, so older requests get the older summary.
+  roofline?: boolean;
+  // DCI-019: how the A tile sits in shared memory ("row" default) and the
+  // opt-in for summary.smem (the bank read-out) when the layout is "row".
+  smemLayout?: SmemLayout;
+  banks?: boolean;
+  waves?: boolean; // DCI-024: ask for summary.waves
+  // DCI-029: illustrative L2 (blocks; 0 = none) and the tile visit order.
+  l2Blocks?: number;
+  tileOrder?: TileOrder;
+  groupRows?: number;
+  // DCI-040: pipeline parallelism (mlp_step on two dies).
+  pipeline?: "gpipe" | "1f1b" | null;
+  microbatches?: number;
+  // DCI-044: llm_decode's attention kernel, and the books even when unfused.
+  attention?: AttentionMode;
+  attentionBooks?: boolean;
+  // DCI-045: speculative decoding (llm_decode, decode, unfused only).
+  speculativeK?: number; // 0 = off
+  draftNoise?: number; // perturbation scale, in units of each weight's rms
+  // DCI-001: the long run's temperature (matmul, one die).
+  thermal?: boolean;
+  thermalSeconds?: number;
+  ambientC?: number | null;
 }
 
 export interface SimState {
@@ -121,7 +202,7 @@ export interface SimState {
 
 export interface MlpOp {
   name: string;
-  kind: "matmul" | "pointwise";
+  kind: "matmul" | "pointwise" | "fused"; // DCI-044: "fused" attention op
   a: number[][] | null;
   b: number[][] | null;
   aLabel: string | null;
@@ -145,6 +226,91 @@ export interface LlmInfo {
   intensity: number[]; // MACs/byte per token — the number to watch
   softmaxRow: number[]; // final token's stream-0 attention weights
   prefill: boolean;
+  fusedBlocks?: FusedBlock[] | null; // DCI-044: only for fused attention
+  specPasses?: SpecPass[] | null; // DCI-045: only when speculativeK > 0
+}
+
+// DCI-045: one speculative pass (token ids in the toy's N-token vocabulary).
+export interface SpecPass {
+  proposed: number[];
+  ratio: number[]; // min(1, p/q) per tested proposal
+  accepted: number;
+  emitted: number[]; // accepted prefix + one target token
+  kvLen: number;
+}
+
+export interface SpecK {
+  k: number;
+  verifyCost: number;
+  expectedTokens: number;
+  speedup: number;
+}
+
+export interface SpecInfo {
+  k: number;
+  draftNoise: number;
+  draftCost: number;
+  passes: number;
+  proposed: number;
+  evaluated: number;
+  accepted: number;
+  measuredAlpha: number;
+  tokens: number;
+  tokensPerPass: number;
+  expectedTokensPerPass: number;
+  cyclesPerToken: number;
+  plainCyclesPerToken: number;
+  speedupVsPlainDecode: number;
+  bestK: number;
+  byK: SpecK[];
+}
+
+// DCI-044: one (query block, key block) step of the fused attention op —
+// the online softmax's running max m, running sum l and unnormalised O.
+export interface FusedBlock {
+  opIndex: number;
+  stateIndex: number; // trace position of this block's compute state
+  row0: number;
+  row1: number;
+  col0: number;
+  col1: number;
+  m: number[];
+  l: number[];
+  o: number[][];
+}
+
+// DCI-044: the attention kernels' memory books at one real size.
+export interface AttentionScale {
+  seqLen: number;
+  headDim: number;
+  dtypeBytes: number;
+  smemBytes: number;
+  blockRows: number;
+  blockCols: number;
+  queryBlocks: number;
+  unfusedBytes: number;
+  fusedBytes: number;
+  ratio: number;
+  footprintUnfused: number;
+  footprintFused: number;
+  thisDie: boolean;
+}
+
+export type AttentionMode = "unfused" | "fused";
+
+export interface AttentionInfo {
+  mode: AttentionMode;
+  blockRows: number;
+  blockCols: number;
+  queryBlocks: number;
+  keyBlocks: number;
+  unfusedBytes: number;
+  fusedBytes: number;
+  footprintUnfused: number;
+  footprintFused: number;
+  smemBytesPerSm: number;
+  smemSourced: boolean;
+  scale: AttentionScale[];
 }
 
 // spec_24: the launch's resident-warp budget. Fixed at launch, so it rides on
@@ -155,6 +321,13 @@ export interface Occupancy {
   blocksResident: number;
   occupancyPct: number;
   limiter: "threads" | "blocks" | "none";
+}
+
+// DCI-016: one tile size placed on the roofline (backend RooflinePoint).
+export interface RooflinePoint {
+  tileSize: number;
+  arithmeticIntensity: number; // MACs per byte at that T
+  attainableMacsPerCycle: number; // the roof's height there
 }
 
 export interface Summary {
@@ -175,6 +348,16 @@ export interface Summary {
   // — always < 2. Neutral 0 / 1.0 when gpus=1.
   exchangeCycles: number;
   scaleupSpeedup: number;
+  // DCI-016: present only when the request set workload.roofline, and never
+  // for llm_decode's decode accounting. Absent means: draw no hollow dots.
+  tilePoints?: RooflinePoint[] | null;
+  smem?: SmemInfo | null; // DCI-019
+  waves?: WaveInfo | null; // DCI-024
+  l2?: L2Info | null; // DCI-029
+  pipeline?: PipelineInfo | null; // DCI-040
+  attention?: AttentionInfo | null; // DCI-044
+  speculative?: SpecInfo | null; // DCI-045
+  thermal?: ThermalInfo | null; // DCI-001
 }
 
 export interface SimulateResponse {
@@ -383,4 +566,115 @@ export function dieForDevice(
     if (p.deviceMatch.some((m) => deviceName.includes(m))) return p.dieId;
   }
   return null;
+}
+
+// DCI-005: POST /api/tune — the tile / double-buffer / execution search.
+export interface TuneConfig {
+  tileSize: number; // slider value searched (0 = whole matrix)
+  effectiveTile: number;
+  doubleBuffer: boolean;
+  execution: Execution;
+  cycles: number; // serialCycles or pipelinedCycles, as the Counters show
+  energyJoules: number; // the spec_25 ledger the run would report
+  joulesPerMac: number;
+  ledgerCycles: number;
+  bytesMoved: number;
+  loadCycles: number;
+  computeCycles: number;
+  hiddenLoadFraction: number;
+  regime: Regime;
+}
+
+export interface TuneSkip {
+  execution: Execution;
+  reason: string;
+}
+
+export interface TuneResult {
+  dtype: DType;
+  configs: TuneConfig[];
+  bestCycles: number; // index into configs
+  bestEnergy: number;
+  bestJoulesPerMac: number;
+  pareto: number[];
+  reasonCycles: string;
+  reasonEnergy: string;
+  skipped: TuneSkip[];
+}
+
+// DCI-019: shared-memory banks.
+export type SmemLayout = "row" | "transposed" | "transposed_padded";
+
+export interface SmemInfo {
+  layout: SmemLayout;
+  banks: number;
+  conflictDegree: number; // worst warp's cycles for one full A-tile store
+  replayCycles: number; // extra cycles over the whole run
+  storeStrideElements: number;
+  bytesPerTile: number;
+  bankLoads: number[]; // distinct words per bank, worst warp, full tile
+}
+
+// DCI-024: wave quantization (summary.waves, opt-in with workload.waves).
+export interface WaveInfo {
+  sms: number;
+  tiles: number;
+  waves: number;
+  idleSms: number;
+  waveEfficiency: number;
+  idealCycles: number;
+  makespanDpCycles: number;
+  makespanSkCycles: number;
+  splitTiles: number;
+  fixupCycles: number;
+  schedule: "data_parallel" | "stream_k";
+  serialCyclesWaves: number;
+  pipelinedCyclesWaves: number;
+  smWorkMacs: number[];
+  smWorkMacsSk: number[];
+}
+
+// DCI-029: the L2 read-out.
+export type TileOrder = "row" | "col" | "grouped";
+
+export interface L2Info {
+  capacityBlocks: number;
+  tileOrder: TileOrder;
+  groupRows: number;
+  blockLoads: number;
+  hits: number;
+  misses: number;
+  compulsoryMisses: number;
+  hitRate: number;
+  dramBytes: number;
+  compulsoryBytes: number;
+  noCacheBytes: number;
+  loadHits: number[]; // per load in visit order: bit 0 = A hit, bit 1 = B hit
+}
+
+// DCI-040: the pipeline read-out.
+export interface PipelineOp {
+  op: "F0" | "B0" | "S1" | "U" | "fwd" | "bwd";
+  microbatch: number | null;
+  die: number | null;
+  start: number;
+  end: number;
+  firstState: number;
+  lastState: number;
+  step: number;
+}
+
+export interface PipelineInfo {
+  schedule: "gpipe" | "1f1b";
+  microbatches: number;
+  rowsPerMicrobatch: number;
+  stageCycles: number[];
+  opCycles: number[];
+  transferCycles: number;
+  makespanCycles: number;
+  oneDieCycles: number;
+  speedup: number;
+  bubbleFraction: number;
+  stashBytes: number;
+  timeline: PipelineOp[];
 }

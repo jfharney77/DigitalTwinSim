@@ -28,6 +28,10 @@ export interface Workload {
   gpuPct: number;
   cpuPct: number;
   dataFeedPct: number;
+  parallelism: "independent" | "sync_training";
+  jitterPct: number;
+  memBoundFraction: number;
+  paceSteering: boolean;
 }
 
 export interface Environment {
@@ -57,7 +61,10 @@ export interface Scenario {
   environment: Environment;
   durationS: number;
   events: SimEvent[];
+  solder?: SolderSet;
 }
+
+export type SolderSet = "sac305" | "snpb";
 
 export type RuleLevel = "ok" | "warning" | "error";
 
@@ -97,6 +104,16 @@ export interface SimState {
   gpuHoursWasted: number;
   coolingOverheadPct: number;
   regionTemps: Record<string, number>;
+  // Pace model (MODEL.md). Fractions of an unclamped, jitter-free step rate.
+  paceSync: number;
+  paceIndependent: number;
+  paceSetterPosition: number | null;
+  clockByPosition: number[];
+  paceByPosition: number[];
+  barrierWaitW: number;
+  joulesPerToken: number;
+  fatigueClosedRef: number;
+  fatigueOpenRef: number;
 }
 
 export interface LogEntry {
@@ -114,6 +131,18 @@ export interface Summary {
   throttleSeconds: number;
   shutdown: boolean;
   shutdownReason: string;
+  stragglerLossPct: number;
+  limitCycleLossPct: number;
+  tokensTotal: number;
+  joulesPerToken: number;
+  barrierWaitWh: number;
+  bestFanPct: number | null;
+  bestTokensPerJoule: number | null;
+  bestPace: number | null;
+  bestClamp: number | null;
+  throughputFreeFanPct: number | null;
+  throughputFreeTokensPerJoule: number | null;
+  wearRefCyclesPerDay: number;
 }
 
 export interface SimResponse {
@@ -121,6 +150,30 @@ export interface SimResponse {
   trace: SimState[];
   log: LogEntry[];
   summary: Summary;
+  fatigue: FatigueLedger[];
+}
+
+// Solder-wear ledger (MODEL.md section 2). Comparative, never a lifetime.
+export interface FatigueCycle {
+  rangeK: number;
+  meanC: number;
+  peakC: number;
+  weight: number;
+  damageRef: number;
+}
+
+export interface FatigueLedger {
+  position: "hot" | "cool";
+  countedFromS: number;
+  cycles: FatigueCycle[];
+  cyclesOmitted: number;
+  omittedDamageRef: number;
+  fullCycles: number;
+  cyclesPerDay: number;
+  maxRangeK: number;
+  damageRef: number;
+  wearRefCyclesPerDay: number;
+  parameterSet: SolderSet;
 }
 
 export type RegionKind =

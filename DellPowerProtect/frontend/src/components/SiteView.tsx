@@ -238,7 +238,7 @@ export function SiteView({
         <text
           x={zoomed ? viewLeft + MARGIN * zoom : MARGIN}
           y={labelY}
-          fill="#5a6b82"
+          fill="#8494aa"
           fontSize={labelSize}
           letterSpacing={0.3 * zoom}
         >
@@ -250,7 +250,7 @@ export function SiteView({
           x={zoomed ? viewRight - MARGIN * zoom : W - MARGIN}
           y={labelY}
           textAnchor="end"
-          fill="#5a6b82"
+          fill="#8494aa"
           fontSize={labelSize}
           letterSpacing={0.3 * zoom}
         >

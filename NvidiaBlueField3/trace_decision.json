@@ -1,0 +1,83 @@
+{
+ "twin": "NvidiaBlueField3",
+ "spec": "DCI-020",
+ "verdict": "rebuild",
+ "reason": "A missing beat, not a contradiction. NVIDIA says the Zero Trust restriction takes effect only after the Arm and NIC components are reset and recommends a power cycle. The trace stated that in prose and did not draw it. It is now a trace step of its own, between the mlxprivhost command and the policy being programmed.",
+ "source": {
+  "title": "BlueField Modes of Operation, DOCA documentation 3.6.0 (NVIDIA, page updated 16 November 2026)",
+  "url": "https://networking-docs.nvidia.com/doca/sdk/bluefield+modes+of+operation",
+  "howRead": "curl, tags stripped locally, read as raw text",
+  "dateRead": "2026-12-05",
+  "quote": "For the configuration to take effect, Arm and NIC components must undergo a reset. Power cycle is recommended."
+ },
+ "decided": "2026-12-05",
+ "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+ "headline": [
+  {
+   "what": "steps in the default trace",
+   "where": "len(trace)",
+   "value": 14,
+   "unit": "steps"
+  },
+  {
+   "what": "index of the power-cycle step",
+   "where": "trace[4].label == POWER_CYCLE_LABEL",
+   "value": 4,
+   "unit": "step index"
+  },
+  {
+   "what": "duration of the power-cycle step (illustrative: the twin's 60 s standby plus 180 s boot, repeated; NVIDIA publishes none)",
+   "where": "trace[4].elapsedMs - trace[3].elapsedMs",
+   "value": 240000,
+   "unit": "ms"
+  },
+  {
+   "what": "step at which dpuMode becomes zero-trust",
+   "where": "first step with dpuMode == zero-trust",
+   "value": 4,
+   "unit": "step index"
+  },
+  {
+   "what": "policy changes from the host at the end",
+   "where": "trace[-1].policyChangesFromHost",
+   "value": 0,
+   "unit": "changes"
+  },
+  {
+   "what": "attempts from the host at the end",
+   "where": "trace[-1].hostAttemptsTotal",
+   "value": 6,
+   "unit": "attempts"
+  },
+  {
+   "what": "elapsed time at the end",
+   "where": "trace[-1].elapsedMs",
+   "value": 795002,
+   "unit": "ms"
+  }
+ ],
+ "was": [
+  {
+   "what": "steps in the default trace",
+   "value": 13,
+   "unit": "steps"
+  },
+  {
+   "what": "step at which dpuMode becomes zero-trust",
+   "value": 3,
+   "unit": "step index"
+  },
+  {
+   "what": "unique longest stage",
+   "value": 180000,
+   "unit": "ms (the DPU's first boot, step 2)"
+  },
+  {
+   "what": "elapsed time at the end",
+   "value": 555002,
+   "unit": "ms"
+  }
+ ],
+ "signatureClaimHolds": true,
+ "note": "Six attempts, 0 changes and 0 reads in Zero Trust mode; 3 changes and 2 reads in the shipped DPU mode. Unchanged. The unique longest stage moved from the DPU's first boot (180 s) to the power cycle (240 s). NVIDIA does not say who issues the power cycle or how; the operator doing it out of band with the host off is the twin's reading. Old step N is new step N for N <= 3 and N + 1 for N >= 4."
+}

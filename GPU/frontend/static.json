@@ -55,7 +55,22 @@
       "laneW": 0.5,
       "byteW": 2.0
      },
-     "link": null
+     "link": null,
+     "smemBytesPerSm": null,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.15,
+      "rSa": 0.6,
+      "cDie": 20.0,
+      "cSink": 120.0,
+      "tAmbient": 30.0,
+      "tThrottle": 85.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
     },
     "workload": {
      "kind": "matmul",
@@ -69,7 +84,14 @@
      "steps": 1,
      "blockSize": 0,
      "execution": "cuda",
-     "gpus": 1
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2
     }
    },
    {
@@ -102,7 +124,22 @@
       "laneW": 0.5,
       "byteW": 2.0
      },
-     "link": null
+     "link": null,
+     "smemBytesPerSm": null,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.05,
+      "rSa": 0.2,
+      "cDie": 40.0,
+      "cSink": 300.0,
+      "tAmbient": 30.0,
+      "tThrottle": 85.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
     },
     "workload": {
      "kind": "matmul",
@@ -116,7 +153,14 @@
      "steps": 1,
      "blockSize": 0,
      "execution": "cuda",
-     "gpus": 1
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2
     }
    },
    {
@@ -159,7 +203,22 @@
       "laneW": 0.02,
       "byteW": 3.0
      },
-     "link": null
+     "link": null,
+     "smemBytesPerSm": 102400,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.2,
+      "rSa": 0.6,
+      "cDie": 15.0,
+      "cSink": 100.0,
+      "tAmbient": 35.0,
+      "tThrottle": 87.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
     },
     "workload": {
      "kind": "matmul",
@@ -173,7 +232,14 @@
      "steps": 1,
      "blockSize": 0,
      "execution": "cuda",
-     "gpus": 1
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2
     }
    },
    {
@@ -220,6 +286,21 @@
      "link": {
       "label": "NVLink4",
       "bytesPerCycle": 4
+     },
+     "smemBytesPerSm": 233472,
+     "thermal": {
+      "cooling": "liquid",
+      "rDs": 0.04,
+      "rSa": 0.02,
+      "cDie": 60.0,
+      "cSink": 400.0,
+      "tAmbient": 35.0,
+      "tThrottle": 87.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
      }
     },
     "workload": {
@@ -234,7 +315,14 @@
      "steps": 1,
      "blockSize": 0,
      "execution": "cuda",
-     "gpus": 1
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2
     }
    },
    {
@@ -281,6 +369,21 @@
      "link": {
       "label": "NVLink5",
       "bytesPerCycle": 8
+     },
+     "smemBytesPerSm": 233472,
+     "thermal": {
+      "cooling": "liquid",
+      "rDs": 0.02,
+      "rSa": 0.012,
+      "cDie": 80.0,
+      "cSink": 500.0,
+      "tAmbient": 30.0,
+      "tThrottle": 87.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
      }
     },
     "workload": {
@@ -295,7 +398,14 @@
      "steps": 1,
      "blockSize": 0,
      "execution": "cuda",
-     "gpus": 1
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2
     }
    },
    {
@@ -338,7 +448,22 @@
       "laneW": 0.093,
       "byteW": 5.0
      },
-     "link": null
+     "link": null,
+     "smemBytesPerSm": 102400,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.04,
+      "rSa": 0.045,
+      "cDie": 50.0,
+      "cSink": 600.0,
+      "tAmbient": 30.0,
+      "tThrottle": 87.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
     },
     "workload": {
      "kind": "matmul",
@@ -352,7 +477,14 @@
      "steps": 1,
      "blockSize": 0,
      "execution": "cuda",
-     "gpus": 1
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2
     }
    },
    {
@@ -396,7 +528,22 @@
       "laneW": 0.121,
       "byteW": 6.0
      },
-     "link": null
+     "link": null,
+     "smemBytesPerSm": 65536,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.03,
+      "rSa": 0.04,
+      "cDie": 60.0,
+      "cSink": 900.0,
+      "tAmbient": 30.0,
+      "tThrottle": 90.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
     },
     "workload": {
      "kind": "matmul",
@@ -410,7 +557,243 @@
      "steps": 1,
      "blockSize": 0,
      "execution": "cuda",
-     "gpus": 1
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2
+    }
+   },
+   {
+    "profile": {
+     "name": "Generic-128",
+     "sm": {
+      "rows": 2,
+      "cols": 4
+     },
+     "coresPerSM": {
+      "rows": 4,
+      "cols": 4
+     },
+     "memory": {
+      "stacks": 2,
+      "label": "HBM"
+     },
+     "hasL2Bus": true,
+     "bandwidth": {
+      "bytesPerCycle": 8,
+      "macsPerCycle": 4
+     },
+     "maxThreadsPerSm": 1536,
+     "maxBlocksPerSm": 24,
+     "warpSize": 32,
+     "tensor": null,
+     "dieId": null,
+     "power": {
+      "idleW": 10.0,
+      "laneW": 0.5,
+      "byteW": 2.0
+     },
+     "link": null,
+     "smemBytesPerSm": null,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.15,
+      "rSa": 0.6,
+      "cDie": 20.0,
+      "cSink": 120.0,
+      "tAmbient": 30.0,
+      "tThrottle": 85.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
+    },
+    "workload": {
+     "kind": "llm_decode",
+     "N": 4,
+     "M": 0,
+     "K": 0,
+     "dtype": "fp32",
+     "seed": 0,
+     "tileSize": 2,
+     "doubleBuffer": false,
+     "steps": 1,
+     "blockSize": 0,
+     "kvLen": 8,
+     "prefill": true,
+     "execution": "cuda",
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2,
+     "attention": "fused",
+     "attentionBooks": true
+    }
+   },
+   {
+    "profile": {
+     "name": "Generic-128",
+     "sm": {
+      "rows": 2,
+      "cols": 4
+     },
+     "coresPerSM": {
+      "rows": 4,
+      "cols": 4
+     },
+     "memory": {
+      "stacks": 2,
+      "label": "HBM"
+     },
+     "hasL2Bus": true,
+     "bandwidth": {
+      "bytesPerCycle": 8,
+      "macsPerCycle": 4
+     },
+     "maxThreadsPerSm": 1536,
+     "maxBlocksPerSm": 24,
+     "warpSize": 32,
+     "tensor": null,
+     "dieId": null,
+     "power": {
+      "idleW": 10.0,
+      "laneW": 0.5,
+      "byteW": 2.0
+     },
+     "link": null,
+     "smemBytesPerSm": null,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.15,
+      "rSa": 0.6,
+      "cDie": 20.0,
+      "cSink": 120.0,
+      "tAmbient": 30.0,
+      "tThrottle": 85.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
+    },
+    "workload": {
+     "kind": "llm_decode",
+     "N": 4,
+     "M": 0,
+     "K": 0,
+     "dtype": "fp32",
+     "seed": 0,
+     "tileSize": 2,
+     "doubleBuffer": false,
+     "steps": 6,
+     "blockSize": 0,
+     "kvLen": 8,
+     "prefill": false,
+     "execution": "cuda",
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2,
+     "attention": "unfused",
+     "attentionBooks": true,
+     "speculativeK": 4,
+     "draftNoise": 1
+    }
+   },
+   {
+    "profile": {
+     "name": "RTX-4060-Laptop",
+     "sm": {
+      "rows": 4,
+      "cols": 6
+     },
+     "coresPerSM": {
+      "rows": 8,
+      "cols": 16
+     },
+     "memory": {
+      "stacks": 2,
+      "label": "GDDR6 128-bit"
+     },
+     "hasL2Bus": true,
+     "bandwidth": {
+      "bytesPerCycle": 4,
+      "macsPerCycle": 8
+     },
+     "maxThreadsPerSm": 1536,
+     "maxBlocksPerSm": 24,
+     "warpSize": 32,
+     "tensor": {
+      "unitsPerSM": 4,
+      "mmaM": 16,
+      "mmaN": 16,
+      "mmaK": 16,
+      "multipliers": {
+       "fp16": 4.0,
+       "int8": 8.0,
+       "fp8": 8.0
+      }
+     },
+     "dieId": null,
+     "power": {
+      "idleW": 5.0,
+      "laneW": 0.02,
+      "byteW": 3.0
+     },
+     "link": null,
+     "smemBytesPerSm": 102400,
+     "thermal": {
+      "cooling": "air",
+      "rDs": 0.2,
+      "rSa": 0.6,
+      "cDie": 15.0,
+      "cSink": 100.0,
+      "tAmbient": 35.0,
+      "tThrottle": 87.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
+    },
+    "workload": {
+     "kind": "matmul",
+     "N": 32,
+     "M": 0,
+     "K": 0,
+     "dtype": "fp32",
+     "seed": 0,
+     "tileSize": 16,
+     "doubleBuffer": true,
+     "steps": 1,
+     "blockSize": 0,
+     "execution": "cuda",
+     "gpus": 1,
+     "roofline": true,
+     "smemLayout": "row",
+     "banks": true,
+     "waves": true,
+     "l2Blocks": 0,
+     "tileOrder": "row",
+     "groupRows": 2,
+     "thermal": true,
+     "thermalSeconds": 300
     }
    }
   ]

@@ -378,6 +378,49 @@ EXPLAINS = [
         ),
     ),
     Explain(
+        id="neutral-current",
+        title="Neutral current",
+        equation="I_N = √(I_A² + I_B² + I_C² − I_A·I_B − I_B·I_C − I_C·I_A)",
+        inputs=["phase A amps", "phase B amps", "phase C amps"],
+        explanation=L(
+            novice=(
+                "The three feeds share one return wire, called the neutral. "
+                "The three currents do not flow in step: each one peaks a "
+                "third of a cycle after the one before. Draw each current "
+                "as an arrow, turn each arrow 120 degrees from the last, "
+                "and lay them tip to tail. Three equal arrows close into a "
+                "triangle and nothing is left for the neutral to carry. "
+                "Unequal arrows leave a gap, and the arrow that closes the "
+                "gap is the neutral current. With only one feed loaded, the "
+                "neutral carries that feed's whole current. Three limits "
+                "apply. This is the mains-frequency current only. Real "
+                "power supplies also draw small currents at three times "
+                "that frequency, which add up in the neutral and do not "
+                "cancel, and this model leaves them out. And no breaker "
+                "watches the neutral here: the wire is sized to carry this "
+                "current, so the number is never a trip limit."
+            ),
+            standard=(
+                "On a wye feed the neutral carries the phasor sum of the "
+                "three phase currents, which sit 120° apart. Equal currents "
+                "sum to zero; unequal ones leave the closing side of the "
+                "triangle, and with two phases empty the neutral carries "
+                "the whole of the third. Every load here has the same power "
+                "factor, so the common lag rotates all three arrows "
+                "together and does not change the sum. Limits: this is the "
+                "fundamental only. Triplen harmonics from switch-mode "
+                "supplies add in the neutral and are not modelled. The "
+                "neutral has no breaker in this twin: the conductor is "
+                "sized for the current, not tripped by it."
+            ),
+            expert=(
+                "I_N = |I_A + I_B∠−120° + I_C∠+120°|, one PF for all "
+                "loads. Fundamental only; triplen harmonics not modelled. "
+                "No neutral breaker: sized for, not tripped by."
+            ),
+        ),
+    ),
+    Explain(
         id="breaker-trip",
         title="Breaker trip curve",
         equation="heat += (I/I_rated)² − 1 per second → trips at threshold",

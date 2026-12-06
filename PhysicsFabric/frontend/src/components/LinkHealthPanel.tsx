@@ -1,0 +1,186 @@
+import type { Explain, LinkHealthReport, LinkHealthState } from "../types";
+
+// The FEC cliff and the sick link's counters (DCI-033). Every number drawn
+// here comes from GET /api/linkhealth or from the trace's linkHealth field.
+
+const W = 260;
+const H = 96;
+const PAD_L = 30;
+const PAD_B = 14;
+const LOG_MIN = -15;
+
+function sci(v: number): string {
+  if (v === 0) return "0";
+  if (v >= 0.01 && v < 1000) return v.toPrecision(3);
+  return v.toExponential(1).replace("e+", "e");
+}
+
+function perSecond(v: number): string {
+  if (v >= 1e9) return `${(v / 1e9).toFixed(2)} billion/s`;
+  if (v >= 1e6) return `${(v / 1e6).toFixed(1)} million/s`;
+  if (v >= 1e3) return `${(v / 1e3).toFixed(1)} thousand/s`;
+  if (v >= 1) return `${v.toFixed(1)}/s`;
+  if (v >= 1 / 3600) return `${(v * 3600).toFixed(1)} per hour`;
+  return v > 0 ? "less than one per hour" : "0";
+}
+
+function pct(v: number): string {
+  const p = 100 * v;
+  if (p === 0) return "0%";
+  if (p < 0.001) return `${sci(p)}%`;
+  return `${p < 1 ? p.toPrecision(2) : p.toFixed(1)}%`;
+}
+
+const STATE_LABEL: Record<LinkHealthState["state"], string> = {
+  healthy: "healthy",
+  watch: "watch",
+  drain: "drain it",
+};
+
+export function LinkHealthPanel({
+  report,
+  health,
+  margin,
+  onMargin,
+  explains = [],
+  explainOn = false,
+}: {
+  report: LinkHealthReport | null;
+  health: LinkHealthState | null;
+  margin: number;
+  onMargin: (m: number) => void;
+  explains?: Explain[];
+  explainOn?: boolean;
+}) {
+  if (!report) return null;
+  const pts = report.cliff;
+  const m0 = pts[0].marginDb;
+  const m1 = pts[pts.length - 1].marginDb;
+  const x = (m: number) => PAD_L + ((m - m0) / (m1 - m0)) * (W - PAD_L - 4);
+  const y = (flr: number) => {
+    const lg = Math.max(LOG_MIN, Math.log10(Math.max(flr, 1e-300)));
+    return 4 + (-lg / -LOG_MIN) * (H - PAD_B - 4);
+  };
+  const d = pts
+    .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.marginDb).toFixed(1)},${y(p.frameLossRatio).toFixed(1)}`)
+    .join(" ");
+  const shown = health ? health.marginDb : margin;
+  const clamped = Math.max(m0, Math.min(m1, shown));
+  const hist = health?.codewordHistogramPerS ?? null;
+  const HH = 54;
+  const histMax = hist ? Math.log10(Math.max(...hist, 1)) : 1;
+  const f = report.forecast;
+  const Info = ({ id }: { id: string }) => {
+    const e = explains.find((x) => x.id === id);
+    if (!explainOn || !e) return null;
+    return (
+      <div className="mini explain-card">
+        <div className="explain-eq">{e.equation}</div>
+        <div>{e.explanation}</div>
+        <div className="explain-chain">{e.inputs.join(" → ")}</div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="an-panel link-health">
+      <h2>Link health</h2>
+      <label className="field">
+        Gray-link margin {margin >= 0 ? "+" : ""}{margin.toFixed(2)} dB
+        <input
+          type="range" min={-2} max={2} step={0.05} value={margin}
+          aria-label="Gray-link margin in decibels"
+          onChange={(e) => onMargin(+e.target.value)}
+        />
+      </label>
+      <div className="mini">
+        Sets the margin the next gray failure starts at. The default,{" "}
+        {report.defaultMarginDb.toFixed(2)} dB, is where this model loses 0.1% of frames.
+      </div>
+      <svg
+        className="cliff-chart" viewBox={`0 0 ${W} ${H}`} role="img"
+        aria-label={`Frame loss ratio against margin. It falls from one in a thousand at ${report.crossings[3].marginDb} dB to one in a trillion at ${report.crossings[0].marginDb} dB, ${report.cliffWidthDb} dB apart.`}
+      >
+        <rect x={0} y={0} width={W} height={H} fill="#0d1420" stroke="#1f2935" strokeWidth={0.5} />
+        {[0, -3, -6, -9, -12, -15].map((lg) => (
+          <g key={lg}>
+            <line x1={PAD_L} x2={W - 4} y1={y(10 ** lg)} y2={y(10 ** lg)} stroke="#1f2935" strokeWidth={0.5} />
+            <text x={PAD_L - 3} y={y(10 ** lg) + 2.5} textAnchor="end" fill="#8a95a5" fontSize={6.5} fontFamily="monospace">
+              {lg === 0 ? "1" : `1e${lg}`}
+            </text>
+          </g>
+        ))}
+        {[-2, -1, 0, 1, 2].map((m) => (
+          <text key={m} x={x(m)} y={H - 3} textAnchor="middle" fill="#8a95a5" fontSize={6.5} fontFamily="monospace">
+            {m > 0 ? `+${m}` : m} dB
+          </text>
+        ))}
+        <line x1={x(report.drainDb)} x2={x(report.drainDb)} y1={4} y2={H - PAD_B} stroke="#e8c33d" strokeWidth={0.7} strokeDasharray="3 2" />
+        <text x={x(report.drainDb) + 3} y={11} fill="#e8c33d" fontSize={6.5} fontFamily="monospace">drain line</text>
+        <path d={d} fill="none" stroke="#2596be" strokeWidth={1.4} />
+        <line x1={x(clamped)} x2={x(clamped)} y1={4} y2={H - PAD_B} stroke={health ? "#e07b28" : "#8fa3bd"} strokeWidth={1} />
+        <text x={x(clamped) + (clamped > 1 ? -3 : 3)} y={H - PAD_B - 3} textAnchor={clamped > 1 ? "end" : "start"} fill={health ? "#e07b28" : "#8fa3bd"} fontSize={6.5} fontFamily="monospace">
+          {health ? "sick link" : "next failure"}
+        </text>
+      </svg>
+      <div className="mini">
+        Frame loss ratio against margin. One in a trillion at +{report.crossings[0].marginDb} dB,
+        one in a thousand at {report.crossings[3].marginDb} dB: {report.cliffWidthDb} dB apart.
+      </div>
+      <Info id="link-margin" />
+      <Info id="fec-cliff" />
+      {!health && (
+        <div className="mini">No gray link in this run yet. Start a gray failure to read its counters.</div>
+      )}
+      {health && (
+        <>
+          <div className="stat"><span>margin</span><span>{health.marginDb >= 0 ? "+" : ""}{health.marginDb.toFixed(2)} dB · {STATE_LABEL[health.state]}</span></div>
+          <div className="stat"><span>pre-FEC bit error ratio</span><span>{sci(health.preFecBer)}</span></div>
+          <div className="stat"><span>symbols corrected ({health.lanes} lanes)</span><span>{perSecond(health.correctedSymbolsPerS)}</span></div>
+          <div className="stat"><span>uncorrectable codewords</span><span>{perSecond(health.uncorrectableCodewordsPerS)}</span></div>
+          <div className="stat"><span>frames lost</span><span>{pct(health.frameLossRatio)}</span></div>
+          <div className="stat">
+            <span>goodput kept, go-back-N (window {health.windowFrames.toFixed(0)})</span>
+            <span>{(100 * health.goodputGoBackN).toFixed(1)}%</span>
+          </div>
+          <div className="stat"><span>goodput kept, selective repeat</span><span>{(100 * health.goodputSelective).toFixed(1)}%</span></div>
+          {hist && (
+            <svg
+              className="fec-histogram" viewBox={`0 0 ${W} ${HH + 12}`} role="img"
+              aria-label={`FEC histogram: codewords per second by symbols corrected. ${perSecond(hist[16])} could not be corrected.`}
+            >
+              <rect x={0} y={0} width={W} height={HH + 12} fill="#0d1420" stroke="#1f2935" strokeWidth={0.5} />
+              {hist.map((v, k) => {
+                const lg = v >= 1 ? Math.log10(v) : 0;
+                const bh = (lg / histMax) * (HH - 6);
+                const bw = (W - 10) / 17;
+                return (
+                  <g key={k}>
+                    <rect x={5 + k * bw + 1} y={HH - bh} width={bw - 2} height={bh} fill={k === 16 ? "#c8281e" : k >= 8 ? "#e8c33d" : "#2596be"} />
+                    <text x={5 + k * bw + bw / 2} y={HH + 8} textAnchor="middle" fill="#8a95a5" fontSize={6} fontFamily="monospace">
+                      {k === 16 ? "x" : k}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+          <div className="mini">
+            Codewords per second by symbols corrected, log scale. Bar x is the codewords FEC could not repair.
+            This transport uses {health.retransmit === "selective" ? "selective repeat" : "go-back-N"}.
+          </div>
+          <Info id="fec-histogram" />
+        </>
+      )}
+      <div className="mini link-forecast">
+        Worked forecast: a link read hourly for {f.observedDays} days from +{f.startMarginDb.toFixed(1)} dB
+        is falling {Math.abs(f.slopeDbPerDay).toFixed(2)} dB a day and now sits at +{f.marginNowDb.toFixed(2)} dB.
+        {f.daysToDrain !== null && ` It reaches the drain line in ${f.daysToDrain.toFixed(0)} days`}
+        {f.daysToGray !== null && ` and the 0.1% loss band in ${f.daysToGray.toFixed(0)}.`}
+      </div>
+      <div className="mini">
+        Illustrative model. {report.assumptions.join(" ")}
+      </div>
+    </div>
+  );
+}

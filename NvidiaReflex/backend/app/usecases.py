@@ -25,10 +25,10 @@ USE_CASES: list[UseCase] = [
                     "per frame than the CPU. Left alone, the CPU runs ahead: it "
                     "samples the mouse, finishes its work, and then waits "
                     "behind a full render queue. In the twin's model that is "
-                    "15 ms of a 40 ms click-to-photon chain in which nothing is "
-                    "computed. Turning Reflex on moves the CPU's 5 ms of spare "
+                    "16 ms of a 40 ms click-to-photon chain in which nothing is "
+                    "computed. Turning Reflex on moves the CPU's 6 ms of spare "
                     "time in front of the input sample and leaves the queue "
-                    "empty, for 25 ms. A gaming PC such as the one in the "
+                    "empty, for 23.5 ms. A gaming PC such as the one in the "
                     "DellAlienwareArea51 twin, or a laptop like the "
                     "DellAlienware twin's, is in this state whenever its "
                     "settings ask more of the GPU than of the CPU."
@@ -39,19 +39,19 @@ USE_CASES: list[UseCase] = [
                     "main processor (CPU) does. Left alone, the CPU gets ahead. It "
                     "reads the mouse, finishes its work, and then waits behind a full "
                     "line of frames, the render queue. In the twin's model that "
-                    "waiting is 15 milliseconds out of the 40 between click and "
+                    "waiting is 16 milliseconds out of the 40 between click and "
                     "light, and nothing is being worked out during it. Turning Reflex "
-                    "on moves the CPU's 5 spare milliseconds to before it reads the "
-                    "mouse and leaves the line empty, for 25 milliseconds in all. A "
+                    "on moves the CPU's 6 spare milliseconds to before it reads the "
+                    "mouse and leaves the line empty, for 23.5 milliseconds in all. A "
                     "gaming PC like the one in the DellAlienwareArea51 twin, or a "
                     "laptop like the DellAlienware twin's, is in this state whenever "
                     "its settings ask more of the GPU than of the CPU."
                 ),
                 expert=(
                     "GPU slower than CPU: unpaced, the CPU samples, finishes and "
-                    "waits behind a full render queue, 15 ms of a 40 ms chain with "
-                    "nothing computed. Reflex moves the CPU's 5 ms of slack ahead of "
-                    "the input sample and empties the queue: 25 ms. Any gaming PC "
+                    "waits behind a full render queue, 16 ms of a 40 ms chain with "
+                    "nothing computed. Reflex moves the CPU's 6 ms of slack ahead of "
+                    "the input sample and empties the queue: 23.5 ms. Any gaming PC "
                     "whose settings load the GPU more than the CPU is in this state."
                 ),
             ),
@@ -85,22 +85,23 @@ USE_CASES: list[UseCase] = [
         ],
         config=[
             UseCaseItem(category_id="bottleneck", option_id="gpu-bound", qty=1,
-                        rationale="5 ms of CPU work against 10 ms of GPU work: the condition under which a queue forms."),
+                        rationale="A CPU side that spans 4 ms against 10 ms of GPU work: the condition under which a queue forms."),
             UseCaseItem(category_id="reflex-mode", option_id="reflex-on", qty=1,
-                        rationale="Moves the CPU's wait ahead of the input sample; the queue line goes from 15 ms to 0."),
+                        rationale="Moves the CPU's wait ahead of the input sample; the wait at the hand-off goes from 16 ms to 0."),
             UseCaseItem(category_id="frame-rate-cap", option_id="uncapped", qty=1,
                         rationale="No cap is needed to keep the queue empty, so the GPU's full frame rate is kept."),
             UseCaseItem(category_id="peripheral", option_id="mouse-1000hz", qty=1,
-                        rationale="1.5 ms of the ledger, unchanged by Reflex."),
+                        rationale="1.5 ms of the click's timeline, unchanged by Reflex."),
             UseCaseItem(category_id="display", option_id="vrr-240", qty=1,
                         rationale="Scanout starts when the frame is ready; 3.5 ms for scanout and panel together."),
             UseCaseItem(category_id="gpu-support", option_id="gtx-900-up", qty=1,
                         rationale="NVIDIA states support back to the GeForce GTX 900 Series."),
         ],
         outcomes=[
-            Stat(label="Click to photons, Reflex on (illustrative)", value="25 ms"),
+            Stat(label="Click to photons, Reflex on (illustrative)", value="23.5 ms"),
             Stat(label="Click to photons, Reflex off (illustrative)", value="40 ms"),
-            Stat(label="Time in the render queue", value="0 ms, against 10 ms queued and 5 ms blocked"),
+            Stat(label="Sum of the stage times, Reflex on", value="25 ms: not the latency, because stages overlap"),
+            Stat(label="Time in the render queue", value="0 ms, against 10 ms queued and 6 ms blocked"),
             Stat(label="Frame rate", value="100 per second in both"),
             Stat(label="NVIDIA's own example (THE FINALS, 4K, RTX 5070)", value="56 ms without Reflex, 27 ms with"),
         ],
@@ -119,10 +120,10 @@ USE_CASES: list[UseCase] = [
                     "Competitive players often lower the settings until the GPU "
                     "has time to spare. The game is then CPU-bound: every frame "
                     "is taken by the GPU the moment it is ready. The twin's "
-                    "contrast rows model this with 8 ms of CPU work and 4 ms of "
-                    "GPU work. The render queue line is 0 ms with Reflex off, "
-                    "and turning Reflex on gives the same ledger, to the "
-                    "half-millisecond. NVIDIA says as much: Low Latency mode is "
+                    "contrast rows model this with a CPU side that spans 7 ms "
+                    "and 4 ms of GPU work. The render queue wait is 0 ms with "
+                    "Reflex off, and turning Reflex on gives the same "
+                    "timeline, to the half-millisecond. NVIDIA says as much: Low Latency mode is "
                     "most effective when a PC is GPU bottlenecked."
                 ),
                 novice=(
@@ -130,7 +131,7 @@ USE_CASES: list[UseCase] = [
                     "the graphics processor (GPU) has time to spare. The game is then "
                     "limited by the main processor (CPU), and the GPU takes every "
                     "frame the moment it is ready. The twin's comparison rows model "
-                    "this with 8 milliseconds of CPU work and 4 of GPU work. The line "
+                    "this with 7 milliseconds of CPU work and 4 of GPU work. The line "
                     "of waiting frames is 0 milliseconds long with Reflex off, and "
                     "turning Reflex on gives the same result, to within half a "
                     "millisecond. NVIDIA says as much: its Low Latency mode is most "
@@ -138,8 +139,8 @@ USE_CASES: list[UseCase] = [
                 ),
                 expert=(
                     "Settings lowered until the GPU has slack: CPU-bound, every frame "
-                    "taken at once. Contrast rows: 8 ms CPU, 4 ms GPU, render queue 0 "
-                    "ms with Reflex off, identical ledger with it on. NVIDIA: most "
+                    "taken at once. Contrast rows: 7 ms CPU span, 4 ms GPU, render queue 0 "
+                    "ms with Reflex off, identical timeline with it on. NVIDIA: most "
                     "effective when GPU bottlenecked."
                 ),
             ),
@@ -191,7 +192,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="Saved by Reflex Low Latency (model)", value="0 ms"),
             Stat(label="Time in the render queue, Reflex off", value="0 ms: the GPU is waiting"),
-            Stat(label="Frame rate", value="125 per second in both (illustrative)"),
+            Stat(label="Frame rate", value="About 143 per second in both (illustrative)"),
             Stat(label="NVIDIA's Frame Warp claim (VALORANT, RTX 5090)", value="Under 3 ms; not released"),
         ],
     ),
@@ -199,25 +200,31 @@ USE_CASES: list[UseCase] = [
         id="measure-then-tune",
         title="Measuring a setup before changing it (representative)",
         summary=(
-            "Someone who wants a lower latency and does not know which line "
-            "of the ledger is the large one. The tools come first."
+            "Someone who wants a lower latency and does not know which stage "
+            "holds the time. The tools come first."
         ),
         narrative=[
             L(
                 standard=(
-                    "The ledger in this twin is the point of the exercise: "
-                    "latency is a sum, and only its largest lines are worth "
-                    "attacking. A game with the Reflex SDK can report its PC "
+                    "The stage table in this twin is the point of the exercise: "
+                    "latency is one interval made of stages, and only the "
+                    "longest stages are worth attacking. The stage times are "
+                    "not to be added: NVIDIA says they overlap, and in the "
+                    "trace they add to 25 ms for a click that takes 23.5. A "
+                    "game with the Reflex SDK can report its PC "
                     "stages from latency markers, which shows at once whether "
-                    "the render queue line is large (GPU-bound, turn Reflex on) "
+                    "the render queue stage is large (GPU-bound, turn Reflex on) "
                     "or already zero (CPU-bound, look elsewhere). NVIDIA's "
                     "Reflex Analyzer, in compatible monitors with a compatible "
                     "mouse, measures the whole chain from click to pixels."
                 ),
                 novice=(
-                    "The ledger in this twin, its list of where each millisecond "
-                    "goes, is the point of the exercise. The delay is a sum, and only "
-                    "its biggest lines are worth attacking. A game that includes "
+                    "The stage table in this twin, its list of when each step "
+                    "starts and ends, is the point of the exercise. The delay is one "
+                    "stretch of time made of steps, and only the longest steps are "
+                    "worth attacking. Do not add the step times together: NVIDIA says "
+                    "the steps overlap, and in the trace they add to 25 milliseconds "
+                    "for a click that takes 23.5. A game that includes "
                     "NVIDIA's Reflex software kit can report how long each step "
                     "inside the PC takes. That shows at once whether the line for "
                     "waiting frames is large or already zero. If it is large, the "
@@ -228,8 +235,9 @@ USE_CASES: list[UseCase] = [
                     "journey from click to pixels."
                 ),
                 expert=(
-                    "Latency is a sum; attack the largest lines. SDK latency markers "
-                    "show whether the render queue line is large (GPU-bound: enable "
+                    "Latency is an interval, not a stage sum (stages overlap); attack "
+                    "the longest stages. SDK latency markers "
+                    "show whether the render queue stage is large (GPU-bound: enable "
                     "Reflex) or zero (CPU-bound: look elsewhere). Reflex Analyzer "
                     "measures click to pixels end to end."
                 ),
@@ -238,7 +246,7 @@ USE_CASES: list[UseCase] = [
                 standard=(
                     "For a game without Reflex, the driver's Ultra Low Latency "
                     "setting is the fallback. In the twin's model it removes "
-                    "the 10 ms queue wait and leaves the 5 ms of back pressure, "
+                    "the 10 ms queue wait and leaves the 6 ms of back pressure, "
                     "30 ms end to end, which is NVIDIA's own account of it: the "
                     "driver can reduce the queue but cannot remove the back "
                     "pressure, because it cannot tell the game when to sample "
@@ -248,7 +256,7 @@ USE_CASES: list[UseCase] = [
                     "For a game without Reflex, the fallback is the Ultra Low Latency "
                     "setting in NVIDIA's driver, the software that runs the graphics "
                     "card. In the twin's model it removes the 10-millisecond wait in "
-                    "the line of frames but leaves 5 milliseconds in which the game "
+                    "the line of frames but leaves 6 milliseconds in which the game "
                     "is held up, for 30 milliseconds from click to light. That "
                     "matches NVIDIA's own account. The driver can shorten the line, "
                     "but it cannot remove the hold-up, because it has no way to tell "
@@ -256,7 +264,7 @@ USE_CASES: list[UseCase] = [
                 ),
                 expert=(
                     "Without Reflex, fall back to the driver's Ultra Low Latency: in "
-                    "the model the 10 ms queue wait goes, 5 ms of back pressure "
+                    "the model the 10 ms queue wait goes, 6 ms of back pressure "
                     "stays, 30 ms end to end. As NVIDIA says, the driver cannot tell "
                     "the game when to sample input."
                 ),
@@ -268,13 +276,13 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(category_id="measurement", option_id="reflex-analyzer", qty=1,
                         rationale="The end-to-end number, including the mouse and the display that software cannot see."),
             UseCaseItem(category_id="driver-mode", option_id="driver-llm-ultra", qty=1,
-                        rationale="The fallback where a game has no Reflex support: 30 ms in the model, between 40 and 25."),
+                        rationale="The fallback where a game has no Reflex support: 30 ms in the model, between 40 and 23.5."),
             UseCaseItem(category_id="companions", option_id="with-upscaling", qty=1,
                         rationale="If the GPU line is the large one, rendering fewer pixels shortens it; Reflex cannot."),
         ],
         outcomes=[
-            Stat(label="Driver Ultra only (model)", value="30 ms: queue 0, back pressure 5 ms"),
-            Stat(label="Reflex on (model)", value="25 ms: queue 0, back pressure 0"),
+            Stat(label="Driver Ultra only (model)", value="30 ms: queue 0, back pressure 6 ms"),
+            Stat(label="Reflex on (model)", value="23.5 ms: queue 0, back pressure 0"),
             Stat(label="What markers cannot see", value="The mouse and the display"),
         ],
     ),

@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   SliceResponse,
   GpuAnatomy,
+  PlanOptions,
+  PlanResponse,
   RunResponse,
   Scenario,
   ScenarioInfo,
@@ -76,5 +78,23 @@ export async function runSlice(scenario: Scenario): Promise<RunResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`slice ${r.status}`);
+  return r.json();
+}
+
+// The placement planner. GET is the profile table, the worked examples
+// already computed and the scope notes; POST runs a reader's own list.
+export async function fetchPlanOptions(): Promise<PlanOptions> {
+  const r = await apiFetch(url("/plan"));
+  if (!r.ok) throw new Error(`plan ${r.status}`);
+  return r.json();
+}
+
+export async function postPlan(requests: string[]): Promise<PlanResponse> {
+  const r = await apiFetch(url("/plan"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requests }),
+  });
+  if (!r.ok) throw new Error(`plan ${r.status}`);
   return r.json();
 }

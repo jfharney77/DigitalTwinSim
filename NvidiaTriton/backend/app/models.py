@@ -337,6 +337,71 @@ class Explain(CamelModel):
     explanation: str
 
 
+class FrontierPoint(CamelModel):
+    """One (arrival rate, delay) cell of the batch-delay sweep
+    (``app/frontier.py``). Times are whole microseconds; GPU time per
+    request is total GPU time divided by requests answered."""
+
+    rate_per_s: float
+    delay_us: int
+    requests: int
+    executions: int
+    gpu_us: int
+    gpu_us_per_request: float
+    mean_batch: float
+    p50_us: int
+    p99_us: int
+    throughput_per_s: float
+
+
+class FrontierPick(CamelModel):
+    """One step of ``recommend`` as a lookup table: for this rate, a p99
+    target of at least ``from_p99_us`` selects ``delay_us``, until the next
+    row for the same rate takes over. The saving and the latency cost are
+    measured against delay 0 at the same rate."""
+
+    rate_per_s: float
+    from_p99_us: int
+    delay_us: int
+    gpu_us_per_request: float
+    p99_us: int
+    gpu_saving_pct: float
+    p99_cost_us: int
+
+
+class FrontierArrivalModel(CamelModel):
+    """The sweep under one arrival model."""
+
+    id: str
+    name: str
+    description: str
+    seed: int | None = None
+    points: list[FrontierPoint]
+    picks: list[FrontierPick]
+
+
+class FrontierResponse(CamelModel):
+    """``GET /api/frontier``: the sweep, the lookup table for the
+    recommendation, and the prose that says what the model is."""
+
+    title: str
+    intro: str
+    explain: Explain
+    cost_note: str
+    limits: list[str]
+    instance_count: int
+    max_batch: int
+    exec_base_us: int
+    exec_per_item_us: int
+    rates: list[float]
+    delays: list[int]
+    requests_per_run: int
+    warmup: int
+    default_rate_per_s: float
+    default_p99_target_ms: float
+    models: list[FrontierArrivalModel]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

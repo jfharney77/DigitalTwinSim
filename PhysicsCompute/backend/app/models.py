@@ -51,21 +51,31 @@ SHELF_KW = [66, 132, 198]                # 2, 4 or 6 of Dell's 33 kW power shelv
 
 
 class SystemConfig(CamelModel):
+    """A wattage, a capacity or a flow below zero describes no machine, and a
+    negative GPU TDP drove the silicon below absolute zero in the fatigue
+    model (OverflowError, a 500 from POST /api/simulate; pinned in
+    tests/test_properties.py). The tiers above are what the
+    presets ship; the floor is the only bound the physics gives."""
+
     product: Product = "xe9680"
-    cpu_tdp_w: int = 350                 # per socket, 2 sockets (air products)
+    cpu_tdp_w: int = Field(350, ge=0)    # per socket, 2 sockets (air products)
     # XE7745 only:
     pcie_gpus: int = Field(8, ge=0, le=8)
-    pcie_gpu_tdp_w: int = 450
-    psu_capacity_w: int = 2800           # per PSU, N+N (XE7745/XE9680)
+    pcie_gpu_tdp_w: int = Field(450, ge=0)
+    psu_capacity_w: int = Field(2800, ge=0)  # per PSU, N+N (XE7745/XE9680)
     # XE9680 only:
-    sxm_gpu_tdp_w: int = 1000            # ×8, fixed count
+    sxm_gpu_tdp_w: int = Field(1000, ge=0)  # ×8, fixed count
     nics: int = Field(8, ge=0, le=10)    # one 400G NIC per GPU
     # XE9712 / IR7000 rack:
     trays: int = Field(18, ge=1, le=18)  # 4 GPUs + 2 CPUs per tray
-    shelf_capacity_kw: int = 132         # power-shelf budget (IR7000 rule)
-    manifold_capacity_lpm: int = 200     # coolant the manifolds can carry
+    shelf_capacity_kw: int = Field(132, ge=0)  # power-shelf budget (IR7000 rule)
+    manifold_capacity_lpm: int = Field(200, ge=0)  # coolant the manifolds can carry
     coolant_supply_c: float = Field(25, ge=17, le=45)
     coolant_flow_lpm: int = Field(120, ge=30, le=240)
+
+
+Parallelism = Literal["independent", "sync_training"]
+SolderSet = Literal["sac305", "snpb"]
 
 
 class Workload(CamelModel):
@@ -76,6 +86,18 @@ class Workload(CamelModel):
     gpu_pct: int = Field(0, ge=0, le=100)
     cpu_pct: int = Field(0, ge=0, le=100)
     data_feed_pct: int = Field(100, ge=0, le=100)
+    # The pace model (MODEL.md). ``independent`` is the original ledger:
+    # replicas that never wait for each other, throughput following the mean
+    # power clamp. ``sync_training`` puts a barrier at the end of every step,
+    # so the slowest GPU sets the pace and the others wait for it.
+    parallelism: Parallelism = "independent"
+    # Run-to-run spread of one GPU's step time, as a standard deviation in
+    # percent of its mean. Sync training only.
+    jitter_pct: float = Field(0, ge=0, le=15)
+    # Share of an unclamped step that does not speed up with the clock.
+    mem_bound_fraction: float = Field(0.3, ge=0, le=0.9)
+    # Cap every GPU to the slowest one's clock. Sync training only.
+    pace_steering: bool = False
 
 
 class Environment(CamelModel):
@@ -107,6 +129,9 @@ class Scenario(CamelModel):
     environment: Environment = Environment()
     duration_s: int = Field(900, ge=10, le=7200)
     events: list[SimEvent] = Field(default_factory=list)
+    # Which published Norris-Landzberg parameter set the solder-wear ledger
+    # uses (MODEL.md section 2). Post-processing only: it never moves the trace.
+    solder: SolderSet = "sac305"
 
 
 RuleLevel = Literal["ok", "warning", "error"]
@@ -156,6 +181,21 @@ class SimState(CamelModel):
     gpu_hours_wasted: float    # cumulative, stalls × GPUs
     cooling_overhead_pct: float  # (fan + pump) / IT power
     region_temps: dict[str, float]
+    # Pace model (MODEL.md), reported in both parallelism modes from this
+    # tick's clamps. Paces are fractions of an unclamped, jitter-free step
+    # rate; zero when the system is off or carries no GPU.
+    pace_sync: float = 0.0           # 1 / E[slowest GPU's step time]
+    pace_independent: float = 0.0    # mean of each GPU's own rate
+    pace_setter_position: int | None = None  # slowest position; None when all agree
+    clock_by_position: list[float] = Field(default_factory=list)
+    pace_by_position: list[float] = Field(default_factory=list)  # each position alone
+    barrier_wait_w: float = 0.0      # GPU watts spent waiting at the barrier
+    joules_per_token: float = 0.0    # DC watts over tokens/s; 0 when no tokens
+    # Solder-wear ledger (MODEL.md section 2) for the hottest GPU, counted on
+    # the trace up to this tick, in reference cycles. Closed cycles never
+    # come back; the open residue can merge into a full cycle later.
+    fatigue_closed_ref: float = 0.0
+    fatigue_open_ref: float = 0.0
 
 
 class LogEntry(CamelModel):
@@ -173,6 +213,47 @@ class Summary(CamelModel):
     throttle_seconds: int
     shutdown: bool
     shutdown_reason: str = ""
+    # Pace model (MODEL.md). Losses are over the powered-on ticks of the run.
+    straggler_loss_pct: float = 0.0      # 1 - sum(pace_sync) / sum(pace_independent)
+    limit_cycle_loss_pct: float = 0.0    # 1 - mean_t(min_i pace) / min_i(mean_t pace)
+    tokens_total: float = 0.0
+    joules_per_token: float = 0.0        # DC energy over tokens, whole run
+    barrier_wait_wh: float = 0.0
+    # The steering optimizer's answer for the workload and inlet the run
+    # ends on (air-cooled products with GPUs under load; None otherwise).
+    best_fan_pct: float | None = None
+    best_tokens_per_joule: float | None = None
+    best_pace: float | None = None
+    best_clamp: float | None = None
+    throughput_free_fan_pct: float | None = None
+    throughput_free_tokens_per_joule: float | None = None
+    # Solder wear of the hottest GPU (MODEL.md section 2), in reference
+    # cycles per day. Comparative, never a lifetime.
+    wear_ref_cycles_per_day: float = 0.0
+
+
+class FatigueCycle(CamelModel):
+    range_k: float
+    mean_c: float
+    peak_c: float
+    weight: float          # 1.0 full, 0.5 half
+    damage_ref: float      # this cycle's contribution in reference cycles
+
+
+class FatigueLedger(CamelModel):
+    """Solder-joint wear for one GPU temperature series (MODEL.md section 2).
+    Comparative: in reference cycles, never a lifetime."""
+    position: Literal["hot", "cool"]
+    counted_from_s: float        # end of the cold-start warm-up; earlier is not counted
+    cycles: list[FatigueCycle]   # the largest by damage, at most 200
+    cycles_omitted: int          # counted but left out of ``cycles``
+    omitted_damage_ref: float
+    full_cycles: float           # full cycles plus half the half cycles
+    cycles_per_day: float        # the one frequency used for every cycle
+    max_range_k: float
+    damage_ref: float
+    wear_ref_cycles_per_day: float
+    parameter_set: SolderSet
 
 
 class SimResponse(CamelModel):
@@ -180,6 +261,7 @@ class SimResponse(CamelModel):
     trace: list[SimState]
     log: list[LogEntry]
     summary: Summary
+    fatigue: list[FatigueLedger] = Field(default_factory=list)
 
 
 # --- System maps ----------------------------------------------------------

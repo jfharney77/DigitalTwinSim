@@ -116,7 +116,10 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "one server seen from the top, front on the left. "
                     "This tour measures that server, fills the rack with "
                     "it, and then shows what one design choice inside it "
-                    "saves and what it costs."
+                    "saves and what it costs. One warning first. The "
+                    "cost is shown as a repair near the end, and that "
+                    "repair is a what-if this project made up. NVIDIA "
+                    "says this memory never needs repair on site."
                 ),
                 standard=(
                     "The strip at the bottom is a rack and its power "
@@ -127,18 +130,24 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "draw. Above the strip is one node from the top, "
                     "front on the left, built on an NVIDIA Grace CPU "
                     "Superchip. The node layout is this project's "
-                    "drawing; every counter reads zero."
+                    "drawing; every counter reads zero. One caution "
+                    "before it plays: the memory fault and module swap "
+                    "near the end are the twin's what-if, not a reported "
+                    "event. NVIDIA's datasheet says failed memory on "
+                    "this module needs no service in the field."
                 ),
                 expert=(
                     "Empty rack, 20 kW budget (illustrative). One Grace "
-                    "node above, top-down, layout illustrative. All zero."
+                    "node above, top-down, layout illustrative. All zero. "
+                    "The later fault and swap are a what-if; NVIDIA's "
+                    "datasheet claims no field memory service."
                 ),
             ),
             camera=whole_map(anatomy),
             region_ids=[],
             layer_reveal=_OUTSIDE,
             trace_cursor=0,
-            duration_ms=28_000,
+            duration_ms=40_000,
         ),
         TourStep(
             id="two-processors-one-module",

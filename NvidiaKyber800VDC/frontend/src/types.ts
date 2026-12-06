@@ -170,6 +170,8 @@ export interface PowerPathResponse {
   // Leveled landing prose (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // The two busbars' copper for the to-scale drawing (crossSection.ts).
+  crossSection?: import("./crossSection").CrossSectionBlock | null;
 }
 
 export interface CatalogOption {
@@ -258,4 +260,80 @@ export interface Explain {
   title: string;
   equation: string;
   explanation: string;
+}
+
+// --- The power swing on the DC bus (DCI-043, backend app/swing_presets.py) ---
+
+export interface SwingPresetInfo {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export interface SwingSample {
+  t: number;
+  loadWatts: number;
+  gridWatts: number;
+  capacitorWatts: number;
+  supercapacitorWatts: number;
+  batteryWatts: number;
+  capacitorJoules: number;
+  supercapacitorJoules: number;
+  batteryJoules: number;
+  busVolts: number;
+}
+
+export interface SwingLayer {
+  kind: "capacitor" | "supercapacitor" | "battery";
+  label: string;
+  band: string;
+  tauSeconds: number;
+  swingJoules: number;
+  peakWatts: number;
+  farads?: number | null;
+  storedAtVMaxJoules?: number | null;
+  suppliesIfUsable?: number | null;
+  suppliesIfTotal?: number | null;
+  cyclesPerYear?: number | null;
+  depthLimit?: number | null;
+  ratedForEnergyJoules?: number | null;
+  lifeNRef?: number | null;
+  lifeK?: number | null;
+  lifeKAlt?: number | null;
+  ratedForLifeJoules?: number | null;
+  ratedForLifeAltJoules?: number | null;
+  ratedJoules?: number | null;
+  binding?: string | null;
+  impliedCRate?: number | null;
+  note: string;
+}
+
+export interface SwingResponse {
+  preset: SwingPresetInfo;
+  presets: SwingPresetInfo[];
+  introTitle: string;
+  intro: string;
+  segments: { seconds: number; watts: number }[];
+  periodSeconds: number;
+  periodsShown: number;
+  pHiWatts: number;
+  pLoWatts: number;
+  meanWatts: number;
+  loadPpWatts: number;
+  gridTauSeconds: number;
+  gridPpWatts: number;
+  gridMinWatts: number;
+  gridMaxWatts: number;
+  totalSwingJoules: number;
+  fullSwingJoules: number;
+  vNominal: number;
+  vMin: number;
+  vMax: number;
+  designYears: number;
+  layers: SwingLayer[];
+  tauTable: { tauSeconds: number; gridPpWatts: number; storageSwingJoules: number }[];
+  harmonics: { n: number; hertz: number; loadWatts: number; gridWatts: number }[];
+  samples: SwingSample[];
+  provenance: { basis: "nvidia" | "twin" | "illustrative"; title: string; text: string }[];
+  limits: string[];
 }

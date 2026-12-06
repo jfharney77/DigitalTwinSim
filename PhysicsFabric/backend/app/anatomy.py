@@ -193,11 +193,14 @@ SN6000 = _leafspine(
         ),
         standard=(
             "Spectrum-X Ethernet as flow physics: static ECMP models "
-            "hash collisions as a worst-link excess over fair share "
-            "(up to +85% with elephant flows); adaptive routing "
-            "leaves ~15% of that skew. Lossless RoCE swaps drops for "
-            "PFC pauses that spread congestion upstream — visible in "
-            "the pause counter and the latency multiplier. The optics "
+            "hash collisions as the expected most-loaded of the "
+            "fabric's equal-cost links, computed from the flow and "
+            "spine counts (about 2x fair share with one elephant per "
+            "endpoint on four spines); adaptive routing removes nearly "
+            "all of it. Lossless RoCE swaps drops for DCQCN throttling, "
+            "and PFC pauses only when a synchronized burst outruns "
+            "DCQCN's reaction, visible in the senders-until-pause "
+            "readout and the pause counter. The optics "
             "ledger is the other lesson: ~18 W per pluggable port "
             "rivals the ASIC at 128 ports; the CPO toggle drops it to "
             "~6 W (both per-port figures are estimates; Dell's SN6000 "
@@ -206,8 +209,8 @@ SN6000 = _leafspine(
             "traffic — the suite's best A/B."
         ),
         expert=(
-            "ECMP skew +25/+50/+85% by pattern; AR ×0.15 residual. "
-            "RoCE: drops→pauses, HoL spread ×1.5. Optics: 18 W/port "
+            "ECMP: E[max] of hashed flows, AR ≤ S/(8F). "
+            "RoCE: DCQCN throttles; PFC iff burst/port > XOFF. Optics: 18 W/port "
             "pluggable vs 6 CPO (estimates; vendor claims 5x) — "
             "Σoptics ≈ ASIC at scale. A/B "
             "against IB is the point."

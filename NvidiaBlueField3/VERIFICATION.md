@@ -93,3 +93,63 @@ tour step `host-owned-policy-holds` are as they were. Tests: 93 → 96.
 - The per-attempt outcomes in NIC mode, and the split of the five channels
   into three "changes" and two "reads": the twin's reading.
 - Dell's BlueField advisories and Dell's XE9680 BlueField-3 option: not opened.
+
+## Trace decision, 5 December 2026 (DCI-020)
+
+Decision table: [`../docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md).
+The machine-read record is `trace_decision.json`, and
+`backend/tests/test_trace_decision.py` holds the default trace to it.
+
+| Twin | Verdict | Source | Date | Decided by |
+|---|---|---|---|---|
+| NvidiaBlueField3 | Rebuild (draw the missing beat) | NVIDIA, BlueField Modes of Operation, DOCA 3.6.0, `networking-docs.nvidia.com/doca/sdk/bluefield+modes+of+operation`: "For the configuration to take effect, Arm and NIC components must undergo a reset. Power cycle is recommended." | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+Sources re-read on 2026-12-05, with `curl`, tags stripped locally, read as raw
+text:
+
+- The modes page (still DOCA 3.6.0, still "Last updated: November 16, 2026").
+  The sentence above is under "Changing Mode". The Arm OS command line row for
+  DPU Mode to DPU Mode with Zero Trust is still
+  `mlxprivhost -d /dev/mst/<device> r --disable_rshim --disable_tracer --disable_counter_rd --disable_port_owner`,
+  and from the external host the same change is still "N/A". The page does not
+  say who issues the reset, by what means, or how long it takes.
+- The mlxprivhost manual, MFT 4.38.0: "Restrict configuration takes effect
+  immediately, but disabling/enabling RShim requires power cycle";
+  `--disable_rshim` "(power cycle is required to apply changes)"; the tracer,
+  counter and port-owner flags each "(requires FW reset to be applied)".
+
+What changed in the twin:
+
+| Item | Before | After |
+|---|---|---|
+| Steps in the default trace | 13 | 14 |
+| The restart after the restriction | stated in prose, not drawn | step 4, phase `lockdown`, "The card is power cycled, and only then is the restriction in force" |
+| Step indices | 0 to 12 | old N is new N for N ≤ 3, new N + 1 for N ≥ 4 |
+| Step at which `dpuMode` becomes `zero-trust` | 3 (the command) | 4 (the power cycle) |
+| Step 3 label | "The operator takes the host's privileges away" | "The operator sets Zero Trust mode from the card's own side" |
+| Unique longest stage | step 2, the DPU's boot, 180,000 ms, `cycleCost` 6 | step 4, the power cycle, 240,000 ms, `cycleCost` 7 |
+| `elapsedMs`, every step from the old step 4 on | e.g. 555,002 at the end | plus 240,000 (795,002 at the end) |
+| Tour cursors | 0, 2, 3, 4, 5, 7, 8, 11, 12 | 0, 2, 4, 5, 6, 8, 9, 12, 13 |
+| Tour beat for the longest stage | `the-dpu-boots-first` | `the-host-loses-its-privileges`, now paused on the power cycle |
+| Failure scenario `left-in-dpu-mode` | 13 steps, 7 rewritten | 14 steps, 8 rewritten; the new one says no power cycle follows because nothing was set |
+| Happy-path digest | `7962cb81…2d95cb` | `tests/test_scenarios.py::HEALTHY_SHA256`, re-pinned on purpose |
+
+Unchanged: every counter at every surviving step (checked field by field
+against the previous engine: the only non-prose difference on an old step is
+`dpuMode` on step 3), phase names and order, the mode table (0,0,0) /
+(0,3,2) / (5,4,2), the packet ledger, the signature step id
+`host-owned-policy-holds` and its claim, `leveling.py`.
+
+The twin's own, labelled so in the copy: the 240 s (the twin's 60 s of
+standby and 180 s of boot, repeated, computed in the engine from those two
+constants); the operator issuing the power cycle out of band with the host
+off; and keeping `dpuMode` at `dpu` until the power cycle although the manual
+says the restrict level itself is immediate (the four flags, which are the
+channels the attempts test, are not).
+
+Still unverified: how long a BlueField-3 power cycle takes; whether a
+firmware reset without a power cycle would be shorter (it would leave RShim
+open, per the manual); who can issue the power cycle on a server whose host
+is off (NVIDIA's BlueField BMC documentation was not opened).
+
+Checks run: see the DCI-020 report. `python3 -m pytest -q -p no:cacheprovider NvidiaBlueField3`: 128 passed.

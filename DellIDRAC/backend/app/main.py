@@ -13,6 +13,7 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate_scenario
 from .leveling import leveled, leveled_all
+from .predictive import prognosis
 from .models import (
     BringUpResponse,
     CatalogCategory,
@@ -22,7 +23,7 @@ from .models import (
 )
 from .scenarios import DEFAULT_SCENARIO, SCENARIOS
 from .tour import TOUR_RESPONSE
-from .viz import VIZ
+from .viz import VIZ, VIZ_PREDICTIVE
 from .usecases import USE_CASES
 
 app = make_app(
@@ -47,7 +48,8 @@ def get_bringup(
     scenario: str = Query(DEFAULT_SCENARIO),
 ) -> dict:
     """The trace. ``?scenario=firmware-update-rollback`` serves the failure
-    scenario; without it this is the bring-up, as it always was."""
+    scenario and ``?scenario=predictive-failure`` the sixty days of wear;
+    without it this is the bring-up, as it always was."""
     try:
         trace = simulate_scenario(scenario)
     except KeyError:
@@ -55,7 +57,13 @@ def get_bringup(
     # Returned as the already-dumped dict (None fields dropped) so the static
     # snapshot builder, which calls this function directly, writes exactly what
     # FastAPI's response_model_exclude_none path serves. See docs/STATIC_HOSTING.md.
-    return leveled(BringUpResponse(trace=trace, viz=VIZ), level).model_dump(
+    if scenario == "predictive-failure":
+        # The chart's fixed facts (limits, alert and swap days, the days the
+        # parts fail in the other branch) ride beside the trace.
+        response = BringUpResponse(trace=trace, viz=VIZ_PREDICTIVE, prognosis=prognosis())
+    else:
+        response = BringUpResponse(trace=trace, viz=VIZ)
+    return leveled(response, level).model_dump(
         mode="json", by_alias=True, exclude_none=True
     )
 

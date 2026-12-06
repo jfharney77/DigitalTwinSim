@@ -129,6 +129,11 @@ export interface WattsResponse {
   // Leveled landing prose (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // The fault and swap are a what-if against NVIDIA's datasheet (DCI-020).
+  premiseTitle?: string;
+  premise?: string;
+  heroCaption?: string;
+  premiseSource?: { label: string; url: string } | null;
 }
 
 export interface CatalogOption {

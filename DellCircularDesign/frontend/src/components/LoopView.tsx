@@ -322,7 +322,7 @@ export function LoopView({
       })}
 
       {/* Orientation: what kind of diagram this is. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         A LOOP, NOT A LINE — two returns, at two radii
       </text>
       {/* Second line, right-aligned: the two captions together are wider

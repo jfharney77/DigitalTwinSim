@@ -25,6 +25,7 @@ from app.engine import (
     arithmetic,
     assembly_seconds,
     disturbed,
+    hoses_disturbed,
     service_seconds,
     simulate,
     tray_ledger,
@@ -38,7 +39,7 @@ from twinkit.testing import (
 )
 
 PHASE_ORDER = [
-    "kit", "midplane", "power", "compute", "frontbays", "test",
+    "kit", "midplane", "compute", "frontbays", "test",
     "insert", "fabric", "run", "fault", "service", "returned",
 ]
 
@@ -77,7 +78,7 @@ def test_no_cable_is_ever_inside_the_tray():
 def test_the_hero_counter_is_counted_not_asserted():
     """Recount the zero independently from each state's own list of mated
     connections, then show the ledger is not a constant: the same function
-    under the cabled design reports 38 cables and 4 hoses."""
+    under the cabled design reports 10 cables and 10 hoses."""
     for s in simulate():
         internal = [CONN[cid] for cid in s.mated_connections if CONN[cid].scope == "internal"]
         assert s.internal_mates == len(internal)
@@ -86,24 +87,25 @@ def test_the_hero_counter_is_counted_not_asserted():
         assert s.cf_internal_cables == sum(cables_in(c, "cabled") for c in internal)
         assert s.cf_internal_hoses == sum(hoses_in(c, "cabled") for c in internal)
     assert tray_ledger("run", "midplane").cables == 0
-    assert tray_ledger("run", "cabled").cables == 38
-    assert tray_ledger("run", "cabled").hoses == 4
+    assert tray_ledger("run", "cabled").cables == 10
+    assert tray_ledger("run", "cabled").hoses == 10
 
 
 def test_the_counterfactual_is_one_cable_per_medium():
     """The cabled count is the module list's media, summed: nothing else."""
     electrical = [c for c in INTERNAL if c.carrier == "electrical"]
     fluid = [c for c in INTERNAL if c.carrier == "fluid"]
-    assert sum(len(c.media) for c in electrical) == 38
-    assert 2 * len(fluid) == 4
+    assert sum(len(c.media) for c in electrical) == 10
+    assert 2 * len(fluid) == 10
     run = simulate()[_first(simulate(), "run")]
-    assert (run.cf_internal_cables, run.cf_internal_hoses) == (38, 4)
+    assert (run.cf_internal_cables, run.cf_internal_hoses) == (10, 10)
 
 
 def test_the_counterfactual_diverges_as_soon_as_something_is_joined():
     trace = simulate()
     assert trace[_first(trace, "midplane")].cf_internal_cables == 0
-    assert trace[_first(trace, "power")].cf_internal_cables == 1
+    assert trace[_first(trace, "compute")].cf_internal_cables == 4
+    assert trace[_first(trace, "compute")].cf_internal_hoses == 4
     for s in trace:
         if s.internal_mates:
             assert s.cf_internal_cables > s.internal_cables_in_tray
@@ -112,7 +114,7 @@ def test_the_counterfactual_diverges_as_soon_as_something_is_joined():
 def test_every_part_is_seated_exactly_once():
     seated = [p for phase in PHASES for p in SEATS.get(phase, [])]
     assert sorted(seated) == sorted(["midplane"] + MODULE_IDS)
-    assert len(seated) == PARTS == 15
+    assert len(seated) == PARTS == 6
     assert set(SEATS) <= set(ASSEMBLY)
 
 
@@ -122,7 +124,7 @@ def test_every_module_to_midplane_mate_is_counted_once():
     trace = simulate()
     built = trace[_first(trace, LAST_ASSEMBLY_PHASE)]
     assert sorted(built.mated_connections) == sorted(c.id for c in INTERNAL)
-    assert built.internal_mates == built.mates_made_total == len(INTERNAL) == 16
+    assert built.internal_mates == built.mates_made_total == len(INTERNAL) == 10
     for s in trace:
         assert len(s.mated_connections) == len(set(s.mated_connections))
         assert len(s.mated_connections) == s.internal_mates + s.edge_mates + s.faceplate_cables
@@ -149,21 +151,26 @@ def test_assembly_time_is_exact_arithmetic():
             )
             assert s.elapsed_seconds == s.assembly_seconds
         else:
-            assert s.assembly_seconds == 300 and s.cf_assembly_seconds == 6000
-    assert assembly_seconds(15, 0, 0) == 300
-    assert assembly_seconds(15, 38, 4) == 6000
+            assert s.assembly_seconds == 120 and s.cf_assembly_seconds == 2470
+    assert assembly_seconds(6, 0, 0) == 120
+    assert assembly_seconds(6, 10, 10) == 2470
 
 
-def test_the_fitted_totals_land_on_nvidias_published_times():
-    """Five minutes for this tray is NVIDIA's figure and about 100 minutes
-    for the GB300 tray is StorageReview's report of NVIDIA's CES 2026
-    launch; the constants are fitted to them, and the ratio matches
-    NVIDIA's 'up to 20x'."""
+def test_the_time_constants_were_not_refitted_to_nvidias_claims():
+    """The three constants are the first build's, which were fitted to a
+    fifteen-part list the specification contradicts. On the specification's
+    six parts they give 120 s and 2,470 s. Those are not NVIDIA's five
+    minutes and 'more than 1.5 hours', and this test keeps anyone from
+    quietly tuning them back: the constants stay, and the copy must say the
+    totals are the model's."""
+    assert (SEAT_SECONDS, CABLE_SECONDS, HOSE_SECONDS) == (20, 140, 95)
     a = arithmetic()
-    assert a.assembly_seconds == 5 * 60
-    assert a.cf_assembly_seconds == 100 * 60
-    assert a.cf_assembly_seconds == 20 * a.assembly_seconds
-    assert (a.parts, a.internal_mates, a.cf_cables, a.cf_hoses) == (15, 16, 38, 4)
+    assert (a.parts, a.internal_mates, a.cf_cables, a.cf_hoses) == (6, 10, 10, 10)
+    assert a.assembly_seconds == 120 != 5 * 60
+    assert a.cf_assembly_seconds == 2470 < 90 * 60
+    built = simulate()[_first(simulate(), LAST_ASSEMBLY_PHASE)]
+    assert "Neither total is NVIDIA's" in built.description
+    assert "not refitted" in built.description
 
 
 def test_every_second_of_the_difference_is_a_cable_or_a_hose():
@@ -218,20 +225,24 @@ def test_coolant_is_joined_before_the_tray_serves():
     for s in trace:
         if s.tray_serving:
             assert "edge-coolant" in s.mated_connections
-            assert {"fluid-superchip-a", "fluid-superchip-b"} <= set(s.mated_connections)
+            assert {f"fluid-{m}" for m in MODULE_IDS} <= set(s.mated_connections)
 
 
-def test_service_disturbs_one_mate_and_only_the_failed_module():
+def test_service_disturbs_only_the_failed_module_and_its_two_mates():
+    """A bay module leaves with its IO mate, its liquid mate and the
+    faceplate cables on its own face, and nothing else moves."""
     trace = simulate()
     fault, svc, back = (trace[_first(trace, p)] for p in ("fault", "service", "returned"))
     assert fault.mated_connections == trace[_first(trace, "run")].mated_connections
     gone = set(fault.mated_connections) - set(svc.mated_connections)
-    assert gone == {f"mate-{SERVICED}", f"cable-{SERVICED}"}
-    assert svc.internal_mates == 15 and svc.faceplate_cables == 8 and svc.parts_seated == 14
+    assert gone == {c.id for c in CONNECTIONS if c.source == SERVICED}
+    assert {f"mate-{SERVICED}", f"fluid-{SERVICED}"} <= gone and len(gone) == 6
+    assert svc.internal_mates == 8 and svc.faceplate_cables == 5 and svc.parts_seated == 5
     assert sorted(back.mated_connections) == sorted(fault.mated_connections)
-    assert back.internal_mates == 16 and back.mates_made_total == 17
-    assert svc.mates_disturbed == back.mates_disturbed == disturbed(SERVICED, "midplane") == 1
-    assert svc.cf_cables_disturbed == disturbed(SERVICED, "cabled") == 3
+    assert back.internal_mates == 10 and back.mates_made_total == 12
+    assert svc.mates_disturbed == back.mates_disturbed == disturbed(SERVICED, "midplane") == 2
+    assert svc.cf_cables_disturbed == disturbed(SERVICED, "cabled") == 2
+    assert svc.cf_hoses_disturbed == hoses_disturbed(SERVICED, "cabled") == 2
     assert SERVICED in svc.active_regions
 
 
@@ -241,11 +252,12 @@ def test_service_time_is_the_same_model_run_on_one_module():
         if s.phase not in ("service", "returned"):
             assert s.service_seconds == 0 and s.cf_service_seconds == 0
             assert s.mates_disturbed == 0 and s.cf_cables_disturbed == 0
+            assert s.cf_hoses_disturbed == 0
     svc, back = (trace[_first(trace, p)] for p in ("service", "returned"))
     assert svc.service_seconds == SEAT_SECONDS == 20
     assert back.service_seconds == 2 * SEAT_SECONDS == 40
-    assert svc.cf_service_seconds == SEAT_SECONDS + 3 * CABLE_SECONDS == 440
-    assert back.cf_service_seconds == 880
+    assert svc.cf_service_seconds == SEAT_SECONDS + 2 * CABLE_SECONDS + 2 * HOSE_SECONDS == 490
+    assert back.cf_service_seconds == 980
     assert service_seconds(SERVICED, "cabled", 2) == 2 * service_seconds(SERVICED, "cabled", 1)
     assert back.cf_service_seconds > 20 * back.service_seconds
 
@@ -260,8 +272,8 @@ def test_the_signature_step_is_run():
     trace = simulate()
     s = trace[_first(trace, "run")]
     assert s.label == "Running: no cable inside the tray"
-    assert s.internal_cables_in_tray == 0 and s.internal_mates == 16
-    assert s.cf_internal_cables == 38
+    assert s.internal_cables_in_tray == 0 and s.internal_mates == 10
+    assert (s.cf_internal_cables, s.cf_internal_hoses) == (10, 10)
     assert set(s.active_regions) == {r.id for r in ANATOMY.regions}
 
 
@@ -271,5 +283,6 @@ def test_camel_case_wire_format():
                 "internalMates", "matesMadeTotal", "edgeMates", "faceplateCables",
                 "assemblySeconds", "cfAssemblySeconds", "serviceSeconds",
                 "cfServiceSeconds", "matesDisturbed", "cfCablesDisturbed",
+                "cfHosesDisturbed",
                 "matedConnections", "trayInRack", "elapsedSeconds", "cycleCost"):
         assert key in data, key

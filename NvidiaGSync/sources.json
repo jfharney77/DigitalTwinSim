@@ -232,6 +232,26 @@
   ]
  },
  {
+  "url": "https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/specs/",
+  "label": "NVIDIA, G-SYNC monitor list (variable refresh range per model; list dated 18 November 2026: 48 Hz minimum on 1,053 of 1,258 G-SYNC Compatible monitors, 1 to 360 Hz on the four 360 Hz Pulsar monitors)",
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Page downloaded with curl; its table is built from the data file g-sync-monitors-specs-18112026.json named in the page source, which was downloaded and counted with a local script (1,381 rows).",
+   "Tiers: 1,258 G-SYNC Compatible, 92 G-SYNC, 24 G-SYNC ULTIMATE, 7 G-SYNC Compatible TV",
+   "1,053 of the 1,258 G-SYNC Compatible monitors list a variable refresh range starting at 48 Hz; the commonest range is 48-240Hz (254), and 20 are 48-360Hz",
+   "The four 360 Hz Pulsar monitors (Acer Predator XB273U F5, AOC AGON PRO AG276QSG2, ASUS ROG Strix Pulsar XG27AQNGV, MSI MPG 272QRF X36) are listed at 1-360Hz, panel type IPS/Pulsar",
+   "A fifth IPS/Pulsar row, AOC AGP327KG (31.5-inch, 5120x2880), is listed with vrr range '144Hz' and no minimum",
+   "91 of 92 G-SYNC and 23 of 24 G-SYNC ULTIMATE monitors are listed from 1 Hz",
+   "The list gives the accepted range only; it does not say how a monitor treats frames below its minimum"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/update/",
   "label": "NVIDIA — G-SYNC Pulsar monitor firmware update (versions 1.1.4, 1.1.6 and 1.1.8 and what each changes; the four supported monitors)",
   "publisher": "NVIDIA",

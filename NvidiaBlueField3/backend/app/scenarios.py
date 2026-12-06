@@ -61,6 +61,7 @@ PHASES = [
 ]
 
 SKIPPED_LABEL = "The lockdown is skipped, and the card stays in the mode it shipped in"
+NO_RESTART_LABEL = "No power cycle follows, because nothing was set that needs one"
 HANDOVER_LABEL = "The host is handed to the tenant with the card still host-trusted"
 BREACH_LABEL = "Root on the host tries five ways into the card, and all five work"
 TRAFFIC_LABEL = "It sends traffic the old rules forbid, and the pipeline still drops it"
@@ -106,8 +107,8 @@ def _rewrites() -> dict[tuple[str, int], dict]:
                 ),
                 standard=(
                     "On the happy path the operator runs the mlxprivhost "
-                    "restriction here and resets the card. In this scenario "
-                    "that step never happens: a provisioning job that "
+                    "restriction here and power cycles the card on the next "
+                    "step. In this scenario neither happens: a provisioning job that "
                     "stopped early or a card replaced by hand is enough. "
                     "Nothing reports an error, because nothing is broken. "
                     "The card stays in DPU mode, the default for DPU models. "
@@ -128,6 +129,46 @@ def _rewrites() -> dict[tuple[str, int], dict]:
             ),
             active_regions=["dpu-os", "arm-cores"],
             duration=1_000, cost=2,
+        ),
+        ("lockdown", 1): dict(
+            label=NO_RESTART_LABEL,
+            description=L(
+                novice=(
+                    "On the healthy run the card is now switched off and on "
+                    "again, because NVIDIA says the locking command only "
+                    "takes hold after a restart. That restart is the longest "
+                    "wait of the healthy run, four minutes in this twin. "
+                    "Here the command was never given, so there is nothing "
+                    "for a restart to apply, and nobody does one. The card "
+                    "simply stays up. Notice what that means: this run "
+                    "reaches the customer four minutes sooner than the "
+                    "healthy one. A setup that skips the lock is not slower "
+                    "or noisier than one that does it properly. It is "
+                    "quicker, and every light is still green. The server is "
+                    "still switched off and both counters still read 0. The "
+                    "one second shown is made up for the example."
+                ),
+                standard=(
+                    "On the happy path the operator power cycles the card "
+                    "here, because NVIDIA says the restriction takes effect "
+                    "only after the Arm and NIC parts are reset. That power "
+                    "cycle is the happy path's longest stage, 240 seconds in "
+                    "this twin. With no restriction set there is nothing for "
+                    "a restart to apply, so none happens and the card stays "
+                    "up in DPU mode. The skipped lockdown therefore costs "
+                    "nothing at the time and saves four minutes of "
+                    "provisioning, which is the twin's reading of why the "
+                    "omission is easy to miss. The host is still off, the "
+                    "attempt ledger is empty and both hero counters read 0. "
+                    "The one second shown is illustrative."
+                ),
+                expert=(
+                    "No restrict set, so no power cycle. Card stays up, "
+                    "ECPF, host-trusted. 240 s saved. Host off."
+                ),
+            ),
+            active_regions=["dpu-os", "arm-cores"],
+            duration=1_000, cost=1,
         ),
         ("handover", 0): dict(
             label=HANDOVER_LABEL,
@@ -366,7 +407,7 @@ def _rewrites() -> dict[tuple[str, int], dict]:
                     "rule set is at version 5: 2 changes from the cloud "
                     "company and 3 from the server, and the twin never mixed "
                     "the two up. The cloud company's software used 0 of the "
-                    "customer's processor cores on all thirteen steps. On "
+                    "customer's processor cores on all fourteen steps. On "
                     "the healthy run the server is wiped and the card needs "
                     "nothing. Here the card cannot be trusted either. It has "
                     "to be rebuilt from the cloud company's side, through "
@@ -383,7 +424,7 @@ def _rewrites() -> dict[tuple[str, int], dict]:
                     "1,007,001 from the host equals 1,000,001 forwarded plus "
                     "7,000 dropped, and equals 51 by way of the Arm cores "
                     "plus 1,006,950 in hardware, the happy path's figures. "
-                    "Host cores spent on infrastructure: 0 on all thirteen "
+                    "Host cores spent on infrastructure: 0 on all fourteen "
                     "steps. On the happy path the host is wiped and the DPU "
                     "needs nothing. Here the DPU has taken an image and "
                     "firmware from a hostile host, so it is reprovisioned "
@@ -396,7 +437,7 @@ def _rewrites() -> dict[tuple[str, int], dict]:
                 ),
                 expert=(
                     "6 attempts: 3 changes, 2 reads, 1 drop. Policy v5 = 2 "
-                    "operator + 3 host. Host infra cores 0 of 13 steps. "
+                    "operator + 3 host. Host infra cores 0 of 14 steps. "
                     "Reprovision the DPU out of band, then restrict."
                 ),
             ),

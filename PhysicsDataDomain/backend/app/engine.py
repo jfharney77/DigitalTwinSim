@@ -29,12 +29,27 @@ generation). Novel bytes enter the image; replaced bytes migrate from the
 image into history; cleaning (GC) pops history entries as generations age
 out of retention. Each flow is conserved, so the identity above holds by
 construction.
+
+Ingest (DCI-053) is the lowest of three ceilings, each from a stated
+quantity: the disks' random reads spent on fingerprint lookups (Summary
+Vector false positives on novel chunks, cache misses on duplicates, the
+second growing as the image fragments across more days of log), the
+sequential write rate over what is novel, and Dell's published maximum with
+DD Boost. The mechanism is in ``index_model.py`` and derived in MODEL.md.
+
+Licensed capacity (DCI-052): on an appliance with capacity tiers the store
+is full at the licence, the installed disks set how far a licence can be
+raised, and a shelf raises that ceiling when it arrives.
 """
 
 from __future__ import annotations
 
+import math
+
 from .constants import APPLIANCES, value as C
+from .index_model import bloom_fpr, ingest_ceilings, io_per_chunk, segment_miss_rate
 from .models import (
+    Appliance,
     LogEntry,
     Scenario,
     SimState,
@@ -46,6 +61,37 @@ def local_compression(entropy_pct: float) -> float:
     """Local (lz) compression factor: lz_max at entropy 0, 1.0 at 100."""
     lz_max = C("lz_max_ratio")
     return 1.0 + (lz_max - 1.0) * (1.0 - entropy_pct / 100.0)
+
+
+def snap_licence(appliance: Appliance, tbu: float, ceiling: float) -> float:
+    """A licence figure the appliance can hold: a whole number of steps
+    (rounded up), at least the minimum, at most the installed ceiling."""
+    step = appliance.licence_step_tbu or 1.0
+    low = appliance.min_licence_tbu or step
+    snapped = math.ceil(tbu / step - 1e-9) * step
+    return max(low, min(snapped, ceiling))
+
+
+def resolve_capacity(scenario: Scenario) -> tuple[float, float | None, int | None]:
+    """(usable TB the store is full at, installed ceiling, tier index).
+
+    An appliance sold at one size returns its usable capacity and two Nones.
+    One with tiers returns the licence (the scenario's, snapped; the whole
+    installed ceiling when the scenario names none)."""
+    appliance = APPLIANCES[scenario.appliance]
+    if not appliance.tiers:
+        return appliance.usable_tb, None, None
+    tier = scenario.installed_tier
+    if tier is None:
+        tier = appliance.default_tier or 0
+    tier = max(0, min(tier, len(appliance.tiers) - 1))
+    ceiling = appliance.tiers[tier].active_tbu
+    wanted = scenario.licensed_tbu if scenario.licensed_tbu is not None else ceiling
+    return snap_licence(appliance, wanted, ceiling), ceiling, tier
+
+
+def _gbps(bytes_per_s: float | None) -> float | None:
+    return None if bytes_per_s is None else round(bytes_per_s / 1e9, 3)
 
 
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
@@ -62,20 +108,49 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     ovh = C("metadata_overhead_fraction")
     chunk_bytes = C("avg_chunk_kb") * 1024.0
     entry_bytes = C("index_entry_bytes")
-    ram_fraction = C("ram_resident_fraction")
-    knee = C("index_knee_factor")
     alarm_delta = C("entropy_alarm_delta")
     alarm_floor = C("entropy_alarm_floor_pct")
-    boost_cap = C("boost_max_speedup")
+
+    # The index's fixed quantities (DCI-053).
+    region_chunks = C("change_region_kib") * 1024.0 / chunk_bytes
+    # Chunk slots in a container before compression packs more in.
+    container_slots = C("container_mb") * 1024.0 * 1024.0 / chunk_bytes
+    hashes = C("summary_vector_hashes")
+    vector_bits = appliance.index_ram_gb * 1e9 * 8.0 * C("filter_ram_fraction")
+    cache_bytes = appliance.index_ram_gb * 1e9 * (1.0 - C("filter_ram_fraction"))
+    lpc_containers = cache_bytes / (
+        container_slots * C("lz_max_ratio") * entry_bytes
+    )
+    flash = appliance.drive_kind == "ssd"
+    drive_iops = C("ssd_random_iops") if flash else C("hdd_random_iops")
+    drive_write = (C("ssd_seq_write_mbps") if flash else C("hdd_seq_write_mbps")) * 1e6
+    cpu_ceiling = appliance.boost_max_tb_per_hr * 1e12 / 3600.0
+
+    # Licensed capacity (DCI-052).
+    usable, ceiling, tier = resolve_capacity(scenario)
+    tiers = appliance.tiers or []
+    licensed = usable if tiers else None
+    data_drives = tiers[tier].data_drives if tier is not None else appliance.data_drives
+    shelves_due: list[int] = []      # arrival days of shelves on order
+    planning_logged = False
+    lead_time = C("shelf_lead_time_days")
 
     # Mutable estate state.
     host_encrypted = False
+    rebaseline_due = False   # the next clear backup matches no ciphertext
     rw_rate = 0.0            # ransomware: fraction of dataset newly encrypted per day
     enc_fraction = 0.0       # F: fraction of the dataset sitting encrypted at rest
     # The store ledger (physical TB, before metadata overhead).
     image_clean_phys = 0.0   # current image, clean portion (compresses)
     image_enc_phys = 0.0     # current image, ciphertext portion (cf = 1)
     history: list[float] = []  # stranded old-version physical, one per older gen
+    # The same strandings in logical TB: with the image, the unique chunks.
+    history_logical: list[float] = []
+    # The log, one segment per day that wrote anything, as fractions of the
+    # image: [size, still-live clean part, still-live ciphertext part,
+    # chunks per container]. Ciphertext at rest is never rewritten.
+    segments: list[list[float]] = []
+    chain_depth = 0
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -95,8 +170,24 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     warned_capacity = False
     gc_started = False
     peak_entropy = 0.0
+    peak_window = 0.0
+    last_limit = "idle"
 
     for day in range(scenario.duration_days + 1):
+        # Shelves on order arrive before the day's events and backup.
+        while shelves_due and shelves_due[0] <= day and tier is not None:
+            shelves_due.pop(0)
+            tier += 1
+            ceiling = tiers[tier].active_tbu
+            data_drives = tiers[tier].data_drives
+            planning_logged = False
+            log.append(LogEntry(
+                day=day, severity="info",
+                message=f"Shelf arrived ({tiers[tier].label}): the installed "
+                        f"disks now allow up to {ceiling:g} TBu. The licence "
+                        f"is still {licensed:g} TBu",
+            ))
+
         # Apply due events (they take effect before the day's backup).
         while ei < len(events) and events[ei].at_day <= day:
             ev = events[ei]
@@ -145,76 +236,186 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         f"comes from the clean {100.0 * (1.0 - enc_fraction):.0f}% only"
                     ),
                 ))
+            elif ev.action == "add-licence":
+                asked = ev.value if ev.value is not None else (appliance.licence_step_tbu or 0.0)
+                if tier is None or licensed is None or ceiling is None:
+                    log.append(LogEntry(
+                        day=day, severity="info",
+                        message=f"{appliance.name} is sold at one capacity: "
+                                "there is no licence to raise",
+                    ))
+                elif not math.isfinite(asked) or asked <= 0:
+                    log.append(LogEntry(
+                        day=day, severity="info",
+                        message="Licence request ignored: it asked for no capacity",
+                    ))
+                else:
+                    step = appliance.licence_step_tbu or 1.0
+                    wanted = licensed + math.ceil(min(asked, 1e6) / step - 1e-9) * step
+                    if wanted > ceiling + 1e-9:
+                        log.append(LogEntry(
+                            day=day, severity="warning",
+                            message=f"Licence request refused: {wanted:g} TBu is "
+                                    f"more than the installed disks hold "
+                                    f"({ceiling:g} TBu, {tiers[tier].label}). "
+                                    "A shelf has to arrive first",
+                        ))
+                    else:
+                        licensed = wanted
+                        usable = wanted
+                        warned_capacity = False
+                        log.append(LogEntry(
+                            day=day, severity="info",
+                            message=f"Licence raised to {licensed:g} TBu with a "
+                                    f"key. Nothing was installed; the disks "
+                                    f"allow up to {ceiling:g} TBu",
+                        ))
+            elif ev.action == "add-shelf":
+                if tier is None:
+                    log.append(LogEntry(
+                        day=day, severity="info",
+                        message=f"{appliance.name} has no capacity tiers in "
+                                "this model: no shelf was ordered",
+                    ))
+                elif tier + len(shelves_due) >= len(tiers) - 1:
+                    log.append(LogEntry(
+                        day=day, severity="warning",
+                        message="Shelf order refused: the appliance is already "
+                                f"at its largest configuration "
+                                f"({tiers[-1].label}, {tiers[-1].active_tbu:g} TBu)",
+                    ))
+                else:
+                    lead = ev.value if ev.value is not None else lead_time
+                    if not math.isfinite(lead):
+                        lead = lead_time
+                    lead_days = int(math.ceil(max(0.0, min(lead, 3650.0))))
+                    shelves_due.append(day + lead_days)
+                    shelves_due.sort()
+                    log.append(LogEntry(
+                        day=day, severity="info",
+                        message=f"Shelf ordered: it arrives on day "
+                                f"{day + lead_days} ({lead_days} days). Until "
+                                f"then the disks hold {ceiling:g} TBu at most",
+                    ))
+                    # A shelf with no lead time is there for today's backup.
+                    while shelves_due and shelves_due[0] <= day:
+                        shelves_due.pop(0)
+                        tier += 1
+                        ceiling = tiers[tier].active_tbu
+                        data_drives = tiers[tier].data_drives
+                        planning_logged = False
 
         cf = local_compression(entropy)
         gc_reclaimed = 0.0
         todays_novel = 0.0
         todays_logical = 0.0
+        todays_unique = 0.0      # logical TB that matched nothing stored
+        todays_stranded = 0.0    # physical TB moved from the image to history
         stream_entropy = 0.0
+        miss_rate = 0.0
 
         if day == 0:
             # Empty store — the state before the first backup.
             pass
-        elif day == 1:
-            # First full: the whole image is novel.
+        elif host_encrypted or day == 1 or rebaseline_due:
+            # A backup in which nothing matches what is stored: the first
+            # full, every host-encrypted backup (fresh session keys), and the
+            # first clear backup after encryption is switched off.
             todays_logical = full
+            todays_unique = full
+            if day > 1:
+                todays_stranded = image_clean_phys + image_enc_phys
+                history.append(todays_stranded)
+                history_logical.append(full)
             if host_encrypted:
+                image_clean_phys = 0.0
                 image_enc_phys = full
-                todays_novel = full
                 stream_entropy = enc_entropy
+                rebaseline_due = True
             else:
                 image_clean_phys = (1.0 - enc_fraction) * full / cf
                 image_enc_phys = enc_fraction * full
-                todays_novel = image_clean_phys + image_enc_phys
                 stream_entropy = (
                     (1.0 - enc_fraction) * entropy + enc_fraction * enc_entropy
                 )
-            log.append(LogEntry(day=day, severity="info",
-                                message=f"First full backup: {full:g} TB logical, "
-                                        f"{todays_novel:.1f} TB stored"))
+                if day > 1:
+                    log.append(LogEntry(
+                        day=day, severity="info",
+                        message=f"Re-baseline in clear: {full:g} TB logical "
+                                "matched nothing in the encrypted store",
+                    ))
+                rebaseline_due = False
+            todays_novel = image_clean_phys + image_enc_phys
+            if day == 1:
+                log.append(LogEntry(day=day, severity="info",
+                                    message=f"First full backup: {full:g} TB logical, "
+                                            f"{todays_novel:.1f} TB stored"))
+            segments = [[
+                1.0, 1.0 - enc_fraction, enc_fraction,
+                container_slots * full / todays_novel
+                if todays_novel > 0 else container_slots,
+            ]]
+            chain_depth = 0
         else:
             todays_logical = full
-            if host_encrypted:
-                # Fresh session keys: nothing matches yesterday's ciphertext.
-                stranded = image_clean_phys + image_enc_phys
-                history.append(stranded)
-                image_clean_phys = 0.0
-                image_enc_phys = full
-                todays_novel = full
-                stream_entropy = enc_entropy
-            else:
-                clean_frac = 1.0 - enc_fraction
-                clean_logical = clean_frac * full
-                clean_density = (
-                    image_clean_phys / clean_logical if clean_logical > 0 else 0.0
-                )
-                # Ordinary churn in the clean portion of the estate.
-                churn_logical = change * clean_frac * full
-                # Ransomware converts clean data to ciphertext.
-                newly = min(rw_rate, 1.0 - enc_fraction)
-                newly_logical = newly * full
+            clean_frac = 1.0 - enc_fraction
+            clean_logical = clean_frac * full
+            clean_density = (
+                image_clean_phys / clean_logical if clean_logical > 0 else 0.0
+            )
+            # Ransomware converts clean data to ciphertext; ordinary churn
+            # rewrites other clean data, and can take no more than ransomware
+            # left clean. A byte is charged to one or the other, never both,
+            # so the day's changed data never exceeds the day's backup.
+            newly = min(rw_rate, clean_frac)
+            newly_logical = newly * full
+            churn_frac = min(change * clean_frac, clean_frac - newly)
+            churn_logical = churn_frac * full
+            changed_frac = churn_frac + newly
 
-                stranded = (churn_logical + newly_logical) * clean_density
-                churn_novel = churn_logical / cf
-                rw_novel = newly_logical * 1.0
+            stranded = (churn_logical + newly_logical) * clean_density
+            churn_novel = churn_logical / cf
+            rw_novel = newly_logical * 1.0
 
-                image_clean_phys += churn_novel - (churn_logical + newly_logical) * clean_density
-                image_enc_phys += newly_logical
-                enc_fraction += newly
+            image_clean_phys = max(0.0, image_clean_phys + churn_novel - stranded)
+            image_enc_phys += newly_logical
+            enc_fraction += newly
 
-                history.append(stranded)
-                todays_novel = churn_novel + rw_novel
-                changed_logical = churn_logical + newly_logical
-                stream_entropy = (
-                    (churn_logical * entropy + newly_logical * enc_entropy)
-                    / changed_logical
-                    if changed_logical > 0 else entropy
-                )
+            history.append(stranded)
+            history_logical.append(churn_logical + newly_logical)
+            todays_stranded = stranded
+            todays_novel = churn_novel + rw_novel
+            changed_logical = churn_logical + newly_logical
+            todays_unique = changed_logical
+            stream_entropy = (
+                (churn_logical * entropy + newly_logical * enc_entropy)
+                / changed_logical
+                if changed_logical > 0 else entropy
+            )
 
+            # The log: every clean region is rewritten today with the same
+            # probability, so each segment's live clean part shrinks by it.
+            hazard = changed_frac / clean_frac if clean_frac > 0 else 0.0
+            keep = max(0.0, 1.0 - hazard)
+            for seg in segments:
+                seg[1] *= keep
+            miss_rate, _dup = segment_miss_rate(
+                ((seg[0], seg[1] + seg[2], seg[3]) for seg in segments),
+                region_chunks,
+            )
+            if changed_frac > 0 and todays_novel > 0:
+                segments.append([
+                    changed_frac, churn_frac, newly,
+                    container_slots * changed_logical / todays_novel,
+                ])
+            chain_depth += 1
+
+        if day >= 2:
             # Cleaning: generations aging out of retention free their
             # stranded old versions.
             while len(history) > retention - 1:
                 gc_reclaimed += history.pop(0)
+                history_logical.pop(0)
             if gc_reclaimed > 0 and not gc_started:
                 gc_started = True
                 log.append(LogEntry(
@@ -228,7 +429,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         physical_data = image_clean_phys + image_enc_phys + sum(history)
         physical = physical_data * (1.0 + ovh)
         ratio = (logical / physical) if physical > 0 else 0.0
-        capacity_used = 100.0 * physical / appliance.usable_tb
+        capacity_used = 100.0 * physical / usable
 
         # The smoke alarm: entropy of what *changed* in today's stream.
         peak_entropy = max(peak_entropy, stream_entropy)
@@ -249,14 +450,22 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             warned_capacity = True
             log.append(LogEntry(
                 day=day, severity="warning",
-                message=f"Store at {capacity_used:.0f}% of "
-                        f"{appliance.usable_tb:g} TB usable",
+                message=(
+                    f"Store at {capacity_used:.0f}% of the {usable:g} TBu licence"
+                    if licensed is not None else
+                    f"Store at {capacity_used:.0f}% of {usable:g} TB usable"
+                ),
             ))
         if capacity_used >= 100.0 and capacity_full_day < 0:
             capacity_full_day = day
             log.append(LogEntry(
                 day=day, severity="critical",
-                message="Store full — in production, backups now fail",
+                message=(
+                    f"Store full at the {usable:g} TBu licence — in "
+                    "production, backups now fail"
+                    if licensed is not None else
+                    "Store full — in production, backups now fail"
+                ),
             ))
 
         # Capacity-side detection: physical vs the pre-disturbance trend.
@@ -285,20 +494,73 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                             f"pre-event trend ({trend_tb:.0f} TB)",
                 ))
 
-        # Fingerprint index vs RAM: the ingest knee.
-        unique_chunks = physical_data * 1e12 / chunk_bytes
-        index_gb = unique_chunks * entry_bytes * ram_fraction / 1e9
-        pressure = max(0.0, index_gb / appliance.index_ram_gb - 1.0)
-        ingest = appliance.base_ingest_gbps / (1.0 + knee * pressure)
-        dedupe_speedup = (
-            min(todays_logical / todays_novel, boost_cap)
-            if todays_novel > 0 else 1.0
-        )
-        logical_ingest = ingest * dedupe_speedup
-        window_h = (
-            todays_logical * 1000.0 / (logical_ingest * 3600.0)
-            if logical_ingest > 0 and todays_logical > 0 else 0.0
-        )
+        # The planning line (DCI-052): growth that reaches the installed
+        # disks sooner than a shelf can be delivered.
+        if (
+            ceiling is not None and tier is not None and not planning_logged
+            and not shelves_due and day >= 3
+        ):
+            back = min(trend_window, day - 1)
+            slope = (physical - trace[-back].physical_tb) / back
+            if slope > 0 and physical < ceiling:
+                days_left = (ceiling - physical) / slope
+                if days_left <= lead_time:
+                    planning_logged = True
+                    by_day = day + int(math.ceil(days_left))
+                    last = tier >= len(tiers) - 1
+                    key = (
+                        f"The licence can be raised to {ceiling:g} TBu today; "
+                        "past that, "
+                        if licensed is not None and licensed < ceiling else
+                        f"The licence is already the full {ceiling:g} TBu, so "
+                        "no key helps: "
+                    )
+                    log.append(LogEntry(
+                        day=day, severity="warning",
+                        message=(
+                            f"Growing {slope:.2f} TB a day, the store reaches "
+                            f"the installed disks' {ceiling:g} TBu around day "
+                            f"{by_day}. " + key
+                            + ("there is no larger configuration to order"
+                               if last else
+                               f"a shelf must arrive by day {by_day}")
+                        ),
+                    ))
+
+        # The fingerprint index and the three ingest ceilings (DCI-053).
+        image_logical = full if day >= 1 else 0.0
+        unique_chunks = (image_logical + sum(history_logical)) * 1e12 / chunk_bytes
+        index_gb = unique_chunks * entry_bytes / 1e9
+        bits_per_chunk = vector_bits / unique_chunks if unique_chunks > 0 else 0.0
+        fpr = bloom_fpr(bits_per_chunk, hashes) if unique_chunks > 0 else 0.0
+        reads = 0.0
+        disk_c: float | None = None
+        write_c: float | None = None
+        limit = "idle"
+        rate = 0.0
+        window_h = 0.0
+        if todays_logical > 0:
+            reads = io_per_chunk(todays_unique / todays_logical, fpr, miss_rate)
+            disk_c, write_c, _cpu, limit, rate = ingest_ceilings(
+                reads_per_chunk=reads,
+                chunk_bytes=chunk_bytes,
+                random_iops=data_drives * drive_iops,
+                seq_write_bytes_per_s=data_drives * drive_write,
+                novel_physical_per_logical=todays_novel / todays_logical,
+                cpu_bytes_per_s=cpu_ceiling,
+            )
+            window_h = todays_logical * 1e12 / rate / 3600.0
+            if limit == "disk" and last_limit != "disk":
+                log.append(LogEntry(
+                    day=day, severity="info",
+                    message=f"Lookups now set the pace: {1000.0 * reads:.1f} "
+                            "disk reads per 1,000 chunks, and the drives' "
+                            f"random reads allow {rate / 1e9:.1f} GB/s",
+                ))
+            last_limit = limit
+        peak_window = max(peak_window, window_h)
+        logical_ingest = rate / 1e9
+        ingest = logical_ingest * (todays_novel / todays_logical if todays_logical > 0 else 0.0)
 
         region_load = {
             "streams": 1.0 if day >= 1 else 0.0,
@@ -306,7 +568,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 min(1.0, todays_novel / todays_logical) if todays_logical > 0 else 0.0, 3,
             ),
             "chunker": 1.0 if day >= 1 else 0.0,
-            "index": round(min(1.0, index_gb / appliance.index_ram_gb), 3),
+            # Share of the drives' random reads the lookups are using.
+            "index": round(min(1.0, rate / disk_c), 3) if disk_c else 0.0,
             "store": round(min(1.0, capacity_used / 100.0), 3),
             "cleaner": 1.0 if gc_reclaimed > 0 else 0.0,
         }
@@ -320,7 +583,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             todays_logical_tb=round(todays_logical, 3),
             todays_novel_physical_tb=round(todays_novel, 4),
             gc_reclaimed_tb=round(gc_reclaimed, 4),
+            todays_unique_logical_tb=round(todays_unique, 4),
+            todays_stranded_tb=round(todays_stranded, 4),
             capacity_used_pct=round(capacity_used, 2),
+            licensed_tbu=licensed,
+            installed_ceiling_tbu=ceiling,
+            ceiling_used_pct=(
+                round(100.0 * physical / ceiling, 2) if ceiling is not None else None
+            ),
             capacity_trend_tb=round(trend_tb, 3),
             capacity_noticed=capacity_notice_day >= 0,
             stream_entropy_pct=round(stream_entropy, 1),
@@ -330,9 +600,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             encrypted_fraction_pct=round(100.0 * enc_fraction, 2),
             unique_chunks_m=round(unique_chunks / 1e6, 1),
             index_gb=round(index_gb, 2),
-            index_pressure_pct=round(100.0 * pressure, 1),
+            chain_depth=chain_depth,
+            lpc_miss_rate=round(miss_rate, 6),
+            filter_bits_per_chunk=round(min(bits_per_chunk, 1e6), 2),
+            filter_fpr=round(fpr, 6),
+            io_per_chunk=round(reads, 6),
+            disk_ceiling_gbps=_gbps(disk_c),
+            write_ceiling_gbps=_gbps(write_c),
+            cpu_ceiling_gbps=round(cpu_ceiling / 1e9, 3),
+            ingest_limit=limit,
             ingest_gbps=round(ingest, 3),
-            logical_ingest_gbps=round(logical_ingest, 2),
+            logical_ingest_gbps=round(logical_ingest, 3),
             backup_window_hours=round(window_h, 3),
             region_load=region_load,
         ))
@@ -347,5 +625,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         capacity_full_day=capacity_full_day,
         capacity_notice_day=capacity_notice_day,
         final_capacity_used_pct=last.capacity_used_pct,
+        peak_backup_window_hours=round(peak_window, 3),
+        summary_vector_gb=round(vector_bits / 8e9, 2),
+        lpc_containers=round(lpc_containers, 0),
     )
     return trace, log, summary

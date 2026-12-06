@@ -53,11 +53,19 @@ export interface SimEvent {
   workload?: Workload | null;
 }
 
+// Turns the flash write-amplification model on. A null dial means "use the
+// backend's constant"; the page never holds those numbers itself.
+export interface FlashSettings {
+  overprovisionPct: number | null;
+  peCycles: number | null;
+}
+
 export interface Scenario {
   config: StorageConfig;
   workload: Workload;
   durationH: number;
   events: SimEvent[];
+  flash: FlashSettings | null;
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -100,6 +108,16 @@ export interface SimState {
   poolUtilPct: Record<string, number>;
   gpuIdleDueToDataPct: number;
   regionLoad: Record<string, number>;
+  flashModel: boolean;
+  liveFraction: number;
+  writeAmplification: number;
+  writeCostFactor: number;
+  ceilingFactor: number;
+  hostTbDay: number;
+  flashTbDay: number;
+  wearPctPerYear: number;
+  yearsToRatedWear: number | null;
+  wearPct: number;
 }
 
 export interface LogEntry {
@@ -116,6 +134,34 @@ export interface Summary {
   rebuildHours: number;
   finalUsedPct: number;
   dataSurvived: boolean;
+  peakWriteAmplification: number;
+  minCeilingFactor: number;
+  finalWearPct: number;
+}
+
+export interface FlashCurvePoint {
+  usedPct: number;
+  liveFraction: number;
+  writeAmplification: number;
+  writeCostFactor: number;
+}
+
+// Everything the Flash panel draws that is not per-tick, from the backend.
+export interface FlashReadout {
+  enabled: boolean;
+  flashPool: boolean;
+  overprovisionPct: number;
+  peCycles: number;
+  defaultOverprovisionPct: number;
+  defaultPeCycles: number;
+  overprovisionPctRange: [number, number];
+  peCyclesRange: [number, number];
+  referenceUsedPct: number;
+  waReference: number;
+  alertUsedPct: number[];
+  waLogThresholds: number[];
+  curve: FlashCurvePoint[];
+  estimated: string[];
 }
 
 export interface SimResponse {
@@ -123,6 +169,7 @@ export interface SimResponse {
   trace: SimState[];
   log: LogEntry[];
   summary: Summary;
+  flash: FlashReadout | null;
 }
 
 export type RegionKind =

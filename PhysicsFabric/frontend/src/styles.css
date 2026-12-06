@@ -646,3 +646,14 @@ label.field.cfg-row { flex-direction: row; }
 /* The 128px label basis left the Fabric select too narrow to read its value
    in the 300px build column. */
 .app.dell .cfg-label { flex-basis: 104px; }
+
+/* DCI-033: link health. The two charts are diagrams and stay dark. */
+.link-health svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 6px 0 2px;
+}
+.link-health .link-forecast {
+  margin-top: 6px;
+}

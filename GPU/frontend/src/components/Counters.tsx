@@ -10,6 +10,7 @@ import type {
 } from "../types";
 import { InfoDot } from "./InfoDot";
 import { Leveled } from "./Leveled";
+import { RooflineChart } from "./RooflineChart";
 
 export function Counters({
   state,
@@ -18,6 +19,7 @@ export function Counters({
   losses,
   profile,
   llm,
+  tileSize,
   execution,
   dtype,
   trace,
@@ -41,6 +43,8 @@ export function Counters({
     regime: "memory" | "compute";
     prefill: boolean;
   } | null;
+  // DCI-016: the run's effective tile size, labelling the roofline dot.
+  tileSize?: number | null;
   // spec_23: tensor-core mode read-outs (ranks/step + effective MACs/cycle).
   execution?: Execution;
   dtype?: DType;
@@ -393,37 +397,71 @@ export function Counters({
                     <p>
                       A chip can be held back by one of two things: how fast it
                       does arithmetic, or how fast memory can hand it numbers.
-                      The roofline model is a way to tell which. Picture a
-                      graph whose line rises like a sloped roof and then goes
-                      flat. On the slope, memory is the limit (memory-bound).
-                      On the flat part, arithmetic is the limit (compute-bound).
+                      The roofline model is a way to tell which, and the chart
+                      below draws it. The line rises like a sloped roof and
+                      then goes flat. On the slope, memory is the limit
+                      (memory-bound). On the flat part, arithmetic is the limit
+                      (compute-bound). The bend between them is the ridge.
                     </p>
                     <p>
-                      This page does not draw the graph. It gives you the two
-                      numbers that place a workload on it — intensity and the
-                      ridge point, each explained by its own dot below — and
-                      the verdict on the regime line.
+                      The filled dot is this workload. How far right it sits is
+                      its intensity: how much arithmetic it gets from each byte
+                      it fetches. The hollow dots are the same workload at the
+                      other tile sizes, so dragging the tile slider moves the
+                      filled dot from one to the next. Shrink the tile and the
+                      dot slides left, down the slope. Both axes are
+                      logarithmic: each mark is double the one before it.
+                    </p>
+                    <p>
+                      Switching to tensor mode lifts the flat roof and pushes
+                      the ridge right, and a dashed line shows where the roof
+                      used to be. The dots do not move, because the bytes they
+                      fetch are the same. In LLM decode the filled dot is the
+                      token being decoded, with a fading trail of the tokens
+                      before it. The units are illustrative, so compare
+                      positions with each other and not with a datasheet.
                     </p>
                   </>
                 }
                 standard={
-                  <p>
-                    The roofline model bounds throughput by min(compute rate,
-                    memory bandwidth × arithmetic intensity): a sloped memory
-                    roof that meets a flat compute roof at the ridge point. The
-                    page does not plot it; it reports the two numbers that place
-                    this workload on it, and the regime they imply.
-                  </p>
+                  <>
+                    <p>
+                      The roofline model bounds throughput by min(compute rate,
+                      memory bandwidth × arithmetic intensity). The chart draws
+                      that bound on log-log axes: a sloped memory roof that
+                      meets a flat compute roof at the ridge point. The filled
+                      dot is this workload, placed at its intensity; the hollow
+                      dots are the same workload at every other tile size.
+                    </p>
+                    <p>
+                      Tensor mode raises the compute roof and moves the ridge
+                      right by the dtype multiplier, leaving the scalar roof
+                      dashed and every dot where it was. In LLM decode the
+                      filled dot is the current token with a trail of earlier
+                      ones, and the square is the whole run. Units are
+                      illustrative: MACs per cycle and MACs per byte.
+                    </p>
+                  </>
                 }
                 expert={
                   <p>
-                    Throughput ≤ min(compute rate, bandwidth × intensity). Not
-                    plotted; intensity, ridge and regime are reported.
+                    Throughput ≤ min(compute rate, bandwidth × intensity),
+                    plotted log-log. Filled dot: this run (in decode, the
+                    current token). Hollow dots: the tile sweep. Dashed: the
+                    scalar roof under tensor mode. Illustrative units.
                   </p>
                 }
               />
             </InfoDot>
           </h2>
+          {profile && (
+            <RooflineChart
+              summary={summary}
+              profile={profile}
+              tileSize={tileSize}
+              llm={llm}
+            />
+          )}
           <div className="stat">
             <span>regime{llm ? " (whole trace)" : ""}</span>
             <span>{summary.regime === "memory" ? "memory-bound" : "compute-bound"}</span>
@@ -615,6 +653,54 @@ export function Counters({
                 : ""}
             </span>
           </div>
+          {summary.l2 && (() => {
+            // DCI-029: which blocks of the current load hit (serial traces
+            // carry one load state per entry of loadHits, in visit order).
+            const l2 = summary.l2;
+            let li = -1;
+            const tr = trace ?? [];
+            const cur = cursor ?? 0;
+            for (let i = 0; i <= cur && i < tr.length; i++)
+              if (tr[i].phase === "load") li++;
+            const bits =
+              state?.phase === "load" && li >= 0 && li < l2.loadHits.length
+                ? l2.loadHits[li]
+                : null;
+            const word = (hit: boolean) => (hit ? "L2 hit" : "memory");
+            return (
+              <>
+                <div className="stat l2-traffic" data-misses={l2.misses}>
+                  <span>memory traffic (blocks)</span>
+                  <span>
+                    {l2.misses} of {l2.blockLoads}
+                  </span>
+                </div>
+                <div className="mini">
+                  {`compulsory ${l2.compulsoryMisses}, no cache ${l2.blockLoads}; L2 hit rate ${Math.round(l2.hitRate * 100)}%. Illustrative cache of ${l2.capacityBlocks} blocks.`}
+                </div>
+                {bits !== null && (
+                  <div className="stat l2-now">
+                    <span>this load</span>
+                    <span>
+                      A {word((bits & 1) === 1)}, B {word((bits & 2) === 2)}
+                    </span>
+                  </div>
+                )}
+              </>
+            );
+          })()}
+          {summary.smem && (
+            <>
+              <div className="stat smem-conflict" data-degree={summary.smem.conflictDegree}>
+                <span>shared-memory conflict</span>
+                <span>×{summary.smem.conflictDegree}</span>
+              </div>
+              <div className="stat">
+                <span>bank replay cycles</span>
+                <span>{summary.smem.replayCycles}</span>
+              </div>
+            </>
+          )}
           {summary.exchangeCycles > 0 && (
             <>
               <div className="stat">

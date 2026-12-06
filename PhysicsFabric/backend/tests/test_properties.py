@@ -15,10 +15,14 @@ example database. A failure worth keeping goes in ``tests/regressions/``.
 
 from __future__ import annotations
 
+import functools
+
 import pytest
 from fastapi.testclient import TestClient
 from hypothesis import given
+from hypothesis import strategies as st
 
+from app import linkphy
 from app.constants import value as C
 from app.engine import oversub_ratio, simulate
 from app.main import app
@@ -51,7 +55,8 @@ ACTIONS = {
     "kill-spine": {},
     "restore-spine": {},
     "kill-uplink": {},
-    "gray-failure": {},
+    # The value is the sick link's margin in dB; the engine clamps it to +-3.
+    "gray-failure": {"value": st.one_of(st.none(), st.floats(-4.0, 4.0))},
     "clear-gray": {},
     "toggle-adaptive": {},
     "toggle-sharp": {},
@@ -72,6 +77,11 @@ INVALID = invalid_payloads(Scenario, SCENARIOS)
 # 0.01, watts to 1.
 GBPS = 0.05
 LOST = 0.005
+
+
+@functools.lru_cache(maxsize=None)
+def _reference_health(margin_db: float, window: float) -> linkphy.LinkHealth:
+    return linkphy.link_health(margin_db, frame_bytes=4158, window_frames=window)
 
 
 def check_every_tick(scenario: Scenario) -> None:
@@ -99,17 +109,43 @@ def check_every_tick(scenario: Scenario) -> None:
     min_ratio = 1.0
     for s in trace:
         demand = s.demanded_gbps
-        # The gray link takes its penalty from the affected flows' goodput
-        # and touches no counter: 35% on one leaf's share of the traffic.
-        gray = s.affected_flow_penalty_pct > 0
+        # The gray link (DCI-033): its margin sets the frame loss, the frame
+        # loss sets the goodput the flows crossing it keep, and those flows
+        # are one leaf's share. It touches no drop or status counter.
+        h = s.link_health
+        gray = h is not None
+        factor = 1.0
         if gray:
-            assert s.affected_flow_penalty_pct == C("gray_goodput_penalty"), f"t={s.t}"
-        keep = 1.0 - (C("gray_goodput_penalty") / cfg.leaves / 100.0 if gray else 0.0)
-        assert_close(
-            s.goodput_penalty_pct,
-            C("gray_goodput_penalty") / cfg.leaves if gray else 0.0, 0.051,
-            "fabric goodput penalty vs one leaf's share", at=s.t,
-        )
+            assert not campus, f"t={s.t}: a gray-link model on the campus tree"
+            assert -3.0 <= h.margin_db <= 3.0, f"t={s.t}: margin {h.margin_db}"
+            ref = _reference_health(h.margin_db, h.window_frames)
+            assert_close(h.frame_loss_ratio, ref.flr, 2e-3 * ref.flr + 1e-300,
+                         "frame loss ratio vs the chain from margin", at=s.t)
+            assert 0.0 <= h.goodput_go_back_n <= h.goodput_selective <= 1.0, f"t={s.t}"
+            assert_close(h.goodput_selective, 1.0 - h.frame_loss_ratio, 2e-6,
+                         "selective repeat keeps 1 - FLR", at=s.t)
+            assert_close(
+                h.goodput_go_back_n,
+                (1.0 - h.frame_loss_ratio) / (1.0 + h.frame_loss_ratio * h.window_frames),
+                2e-3, "go-back-N keeps (1 - FLR) / (1 + FLR W)", at=s.t,
+            )
+            factor = h.goodput_selective if cfg.selective_retransmit else h.goodput_go_back_n
+            assert h.goodput_factor == factor, f"t={s.t}"
+            assert len(h.codeword_histogram_per_s) == 17, f"t={s.t}"
+            assert h.lanes == max(1, round(cfg.uplink_gbps / C("lane_gbps"))), f"t={s.t}"
+            assert h.state == ("drain" if h.margin_db <= 0 else "watch" if h.margin_db <= 0.5 else "healthy")
+        hit = gray and s.delivered_gbps > 0
+        if demand > 0 and s.delivered_gbps > 0:
+            assert_close(s.affected_flow_penalty_pct, 100.0 * (1.0 - factor), 0.051,
+                         "affected-flow penalty vs 1 - goodput factor", at=s.t)
+        keep = 1.0 - (1.0 - factor) / cfg.leaves
+        if s.delivered_gbps > 0:
+            assert_close(
+                s.goodput_penalty_pct, 100.0 * (1.0 - factor) / cfg.leaves, 0.051,
+                "fabric goodput penalty vs one leaf's share", at=s.t,
+            )
+        if not hit:
+            assert s.goodput_penalty_pct == 0 or gray, f"t={s.t}: a penalty with no gray link"
         # A spanning-tree outage on the campus tree: nothing is delivered.
         outage = campus and demand > 0 and s.delivered_gbps == 0 and s.lost_gbps == demand
 
@@ -130,12 +166,33 @@ def check_every_tick(scenario: Scenario) -> None:
                 )
             else:
                 assert s.stall_us_per_s == 0, f"t={s.t}: Ethernet has no credits"
-                held = s.pause_events_s / (1000.0 * C("pause_spread_factor"))
-                assert_close(
-                    s.delivered_gbps, demand * (1 - held) * keep,
-                    GBPS + demand * 0.05 / (1000.0 * C("pause_spread_factor")) + 1e-9,
-                    "delivered vs demand x (1 - paused share)", at=s.t,
-                )
+                # DCI-038: DCQCN holds the excess at the senders; PFC fires
+                # iff a burst's share per ingress port passes XOFF, and the
+                # paused ports' time is not delivered.
+                e = s.episode
+                assert s.pfc is not None, f"t={s.t}: lossless Ethernet without a PFC readout"
+                if e is None:
+                    assert s.pause_events_s == 0, f"t={s.t}: pauses with no episode"
+                    assert_close(s.delivered_gbps, demand * keep, GBPS + 1e-9,
+                                 "delivered vs demand below 100%", at=s.t)
+                else:
+                    if e.per_port_kb > e.xoff_kb + 0.1:
+                        assert e.pfc_fired, f"t={s.t}: past XOFF and no PFC"
+                    if e.per_port_kb < e.xoff_kb - 0.1:
+                        assert not e.pfc_fired, f"t={s.t}: PFC below XOFF"
+                    if not e.pfc_fired:
+                        assert e.pause_us == 0 and e.ports_paused == 0, f"t={s.t}"
+                    assert s.pause_events_s == e.ports_paused * C("incast_bursts_per_s")
+                    assert e.peak_queue_kb <= e.peak_queue_fluid_kb + 0.1, (
+                        f"t={s.t}: per-CNP halving is the sharper reaction"
+                    )
+                    assert_close(
+                        s.delivered_gbps,
+                        max(0.0, demand * (1 - e.throttled_share)
+                            - e.paused_capacity_gbps * C("incast_bursts_per_s")) * keep,
+                        GBPS + demand * 1e-6 + 0.01,
+                        "delivered vs demand x (1 - throttled) - paused", at=s.t,
+                    )
         else:
             assert s.pause_events_s == 0 and s.stall_us_per_s == 0, f"t={s.t}"
             assert_close(
@@ -160,6 +217,20 @@ def check_every_tick(scenario: Scenario) -> None:
                 f"t={s.t}: loss or back-pressure at {s.worst_link_pct}% utilisation"
             )
 
+        # DCI-048: the hash model behind the worst link.
+        if campus:
+            assert s.ecmp is None, f"t={s.t}: an ECMP group on the campus tree"
+        else:
+            e = s.ecmp
+            assert e is not None and e.groups == 2 * cfg.leaves, f"t={s.t}"
+            assert e.links_per_group == s.spines_alive, f"t={s.t}"
+            assert 0.0 <= e.imbalance <= e.imbalance_static + 1e-9, f"t={s.t}: adaptive made it worse"
+            assert e.worst_link_flows >= e.fair_flows - 1e-6, f"t={s.t}: max below the mean"
+            assert e.worst_link_flows <= e.flows_per_group + 1e-6, f"t={s.t}: more flows than exist"
+            assert 0.0 <= e.p_no_collision <= 1.0, f"t={s.t}"
+            if s.spines_alive == 1:
+                assert e.imbalance_static == 0, f"t={s.t}: one path cannot collide"
+
         # Links: the worst is at least the mean, and no drawn link beats it.
         assert s.worst_link_pct <= 200 and s.mean_link_pct <= 100, f"t={s.t}"
         assert s.worst_link_pct >= s.mean_link_pct - 0.1, f"t={s.t}: mean above worst"
@@ -178,9 +249,9 @@ def check_every_tick(scenario: Scenario) -> None:
 
         # Latency never beats the unloaded path, and stays finite under the clamp.
         assert s.latency_us >= hops * C("base_hop_us") - 0.005, f"t={s.t}: latency {s.latency_us}"
-        assert s.latency_us <= hops * C("base_hop_us") / (1 - C("rho_clamp")) * C(
-            "pause_spread_factor"
-        ) + 0.005, f"t={s.t}: latency {s.latency_us}"
+        burst_us = s.episode.queue_delay_us if s.episode is not None else 0.0
+        assert s.latency_us <= hops * C("base_hop_us") / (1 - C("rho_clamp")) \
+            + burst_us + 0.005, f"t={s.t}: latency {s.latency_us}"
         assert s.fct_ms > 0, f"t={s.t}: flow completion time {s.fct_ms}"
 
         # Collectives: the all-reduce rate is the collective share of what was

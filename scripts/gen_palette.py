@@ -124,9 +124,11 @@ def shades(base: str) -> dict[str, str]:
     return {
         "base": base,
         "fill": mix(base, DIAGRAM_BACKGROUND, 0.20),
-        "activeFill": mix(base, DIAGRAM_BACKGROUND, 0.42),
+        # 0.36, not 0.42: with the lightened text below, a family's label reads at
+        # 5.3:1 or better on its own lit fill (e2e/check_diagram_contrast.py).
+        "activeFill": mix(base, DIAGRAM_BACKGROUND, 0.36),
         "stroke": mix(base, DIAGRAM_BACKGROUND, 0.62),
-        "text": base,
+        "text": mix(base, "#ffffff", 0.60),
     }
 
 

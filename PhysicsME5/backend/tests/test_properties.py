@@ -100,16 +100,15 @@ ANYTHING = scenarios(
 ).map(_bounded_steps)
 INVALID = invalid_payloads(Scenario, SCENARIOS)
 
-# Nothing in this trace is a signed quantity by design. drives_failed is here
-# only because the engine can report it below zero (a finding: see
-# test_a_rebuild_never_restores_more_drives_than_failed); the drive ledger
-# it belongs to is still checked on every tick.
-SIGNED = ("drives_failed",)
+# Nothing in this trace is a signed quantity. (drives_failed used to be listed
+# here: the engine could report it below zero until the finding of 2026-12-05
+# was fixed; see test_a_rebuild_never_restores_more_drives_than_failed.)
+SIGNED = ()
 
-# The finding needs one slot to fail and be replaced while a hot spare is
+# The finding needed one slot to fail and be replaced while a hot spare was
 # already rebuilding for it, which a draw over 24 slots reaches rarely. This
-# draw stays there, so the property that carries the xfail mark fails on the
-# first few examples instead of passing by luck.
+# draw stays there, so the property is exercised on every example instead of
+# passing by luck.
 REPLACED_WHILE_SPARE_REBUILDS = st.builds(
     lambda raid, slot, gap, offered: Scenario(
         config=ArrayConfig(
@@ -128,8 +127,8 @@ REPLACED_WHILE_SPARE_REBUILDS = st.builds(
     st.floats(0.0, 20.0),
 )
 
-# For the property that carries a finding: the shrunk example is already
-# saved as a fixture, so do not spend the budget shrinking it again each run.
+# The shrunk example of the 2026-12-05 finding is saved as a fixture, so do
+# not spend the budget shrinking again.
 FIND_ONLY = settings(property_settings(), phases=(Phase.explicit, Phase.generate))
 
 PER_DRIVE = {
@@ -171,9 +170,12 @@ def check_every_tick(scenario: Scenario) -> None:
     prev = None
     for s in trace:
         t = s.t
+        replaced_now = 0
         while ei < len(events) and events[ei].at_min <= t:
             ev = events[ei]
             ei += 1
+            if ev.action == "replace-drive":
+                replaced_now += 1
             if ev.action == "set-workload":
                 wl = ev.workload
             elif ev.action == "set-offered":
@@ -244,8 +246,13 @@ def check_every_tick(scenario: Scenario) -> None:
 
         # --- Hardware ledger ------------------------------------------------
         assert 0 <= s.controllers_alive <= cfg.controllers, f"t={t}: controllers"
-        assert s.spares_left <= spares_left, f"t={t}: a spare came back"
+        # A spare comes back only as a fresh drive put into a failed slot
+        # that no missing member was waiting for, and never past the build's
+        # own count: the enclosure holds the same number of drives throughout.
+        assert s.spares_left <= spares_left + replaced_now, f"t={t}: a spare came back"
+        assert s.spares_left <= cfg.spares, f"t={t}: more spares than the build has"
         spares_left = s.spares_left
+        check_rebuild_fan_in(s, cfg, group_n)
         if not was_online:
             assert not s.online, f"t={t}: array back online with no event that restores it"
         if s.online:
@@ -295,6 +302,36 @@ def check_every_tick(scenario: Scenario) -> None:
     assert all(0 <= e.t <= scenario.duration_min for e in log)
 
 
+def check_rebuild_fan_in(s, cfg: ArrayConfig, group_n: int) -> None:
+    """DCI-046: what the running rebuild reads and writes, on one tick."""
+    t = s.t
+    if not s.rebuilding:
+        assert s.rebuild_target is None and s.rebuild_replaces is None, (
+            f"t={t}: a rebuild target with no rebuild running"
+        )
+        assert s.rebuild_reads == [], f"t={t}: rebuild reads with no rebuild running"
+        return
+    # A rebuild with nothing to read is data loss, which takes the array
+    # offline before a rebuild can be reported.
+    assert s.rebuild_reads, f"t={t}: rebuilding from no drive at all"
+    assert s.region_states[s.rebuild_target] == "rebuilding", f"t={t}: target state"
+    assert s.rebuild_replaces in s.region_states, f"t={t}: replaces an unknown slot"
+    assert s.rebuild_target not in s.rebuild_reads, f"t={t}: the rebuild reads its own target"
+    assert s.rebuild_reads == sorted(set(s.rebuild_reads), key=lambda r: int(r.split("-")[1])), (
+        f"t={t}: reads not in slot order or repeated"
+    )
+    for rid in s.rebuild_reads:
+        assert s.region_states[rid] == "ok", f"t={t}: reads {rid}, which is {s.region_states[rid]}"
+    if cfg.raid_level in ("5", "6"):
+        # Every surviving member, and nothing else.
+        assert len(s.rebuild_reads) == group_n - s.drives_failed, (
+            f"t={t}: parity rebuild reads {len(s.rebuild_reads)} of "
+            f"{group_n - s.drives_failed} survivors"
+        )
+    else:
+        assert len(s.rebuild_reads) == 1, f"t={t}: mirror rebuild reads {len(s.rebuild_reads)} drives"
+
+
 def check_drive_ledger_floor(scenario: Scenario) -> None:
     trace, _, _ = simulate(scenario)
     group_n = scenario.config.drive_count - scenario.config.spares
@@ -314,18 +351,13 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
     check_every_tick(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: a failed drive that is replaced while a hot "
-        "spare is already rebuilding for it queues a second rebuild for the "
-        "same failure; when that one completes, failures_outstanding goes to "
-        "-1 and the group serves one more drive than it has members. Saved "
-        "as regressions/replaced-while-spare-rebuilds.json. The engine is "
-        "not this test's to change."
-    ),
-)
+# Finding 2026-12-05, fixed the same day (DCI-046): a failed drive replaced
+# while a hot spare was already rebuilding for it used to queue a second
+# rebuild for the same failure; when that one completed, failures_outstanding
+# went to -1 and the group served one more drive than it had members. The
+# engine now tracks which missing member each rebuild fills, and a fresh
+# drive that no member is waiting for stands by as a hot spare. The shrunk
+# example is regressions/replaced-while-spare-rebuilds.json.
 @FIND_ONLY
 @given(REPLACED_WHILE_SPARE_REBUILDS)
 def test_a_rebuild_never_restores_more_drives_than_failed(scenario):

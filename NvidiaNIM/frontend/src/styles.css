@@ -655,3 +655,43 @@ select:hover {
   font-size: 13px;
   color: var(--dell-blue);
 }
+
+/* --- The context arithmetic (DCI-039): the "fits up to" line under a
+ * verdict, and the Explain panel. Theme tokens only. */
+.app.dell .verdicts .ctx-fit {
+  display: block;
+  font-weight: 400;
+  color: var(--dell-text);
+}
+.app.dell .context-fit .an-desc {
+  margin: 8px 0;
+}
+.app.dell .context-fit .ctx-formula {
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.app.dell .context-fit .ctx-rows {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.app.dell .context-fit .ctx-row-head {
+  display: block;
+  font-weight: 500;
+  color: var(--dell-text);
+  overflow-wrap: anywhere;
+}
+.app.dell .context-fit .ctx-row-body {
+  display: block;
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  color: var(--dell-text);
+  overflow-wrap: anywhere;
+}
+.app.dell .context-fit .an-sources a {
+  overflow-wrap: anywhere;
+}

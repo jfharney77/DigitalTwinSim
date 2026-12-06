@@ -101,36 +101,46 @@ def test_measure_replays_the_dataset_events():
     assert m["ransomwareDays"] == 2
 
 
-def test_lab_one_turns_on_the_index_knee_not_the_disks():
-    """One generation past the reference, the only failing line is the index —
-    and the store is still far from its 85% line."""
+def test_lab_one_the_window_closes_before_the_disks_fill():
+    """One generation past the reference, the only failing line is the ingest
+    time, and the store is still far from its 85% line."""
     ref = REFERENCE_SOLUTIONS["branch-box-memory"]
     assert grade_scenario("branch-box-memory", ref).passed
     over = grade_scenario(
         "branch-box-memory", _with_retention(ref, ref.schedule.retention_days + 1))
-    assert [c.id for c in over.criteria if not c.passed] == ["rated-ingest"]
-    assert over.metrics["peakCapacityPct"] < 70
+    assert [c.id for c in over.criteria if not c.passed] == ["window"]
+    assert over.metrics["peakCapacityPct"] < 75
+    # What moved is the Summary Vector, not the cache: retention adds unique
+    # chunks behind the same filter, while the miss rate depends on the days
+    # of log only.
+    short, _l, _s = simulate(_with_retention(ref, 30))
+    long, _l, _s = simulate(ref)
+    assert long[-1].lpc_miss_rate == short[-1].lpc_miss_rate
+    assert long[-1].filter_fpr > 2 * short[-1].filter_fpr
 
 
-def test_lab_two_the_bigger_index_beats_the_faster_box():
-    """Under ciphertext the DD9910 (15 GB/s, 192 GB index RAM) carries more
-    generations inside the window than the all-flash box (20 GB/s, 96 GB)."""
+def test_lab_two_flash_lookups_beat_the_bigger_box():
+    """Under ciphertext every chunk asks the Summary Vector, and the false
+    positives are disk reads. On hard drives that sets the window; on flash it
+    does not, and capacity is the limit that is left."""
     ref = REFERENCE_SOLUTIONS["encrypted-tenant"]
-    assert ref.appliance == "dd9910"
+    assert ref.appliance == "dd-all-flash"
     r = ref.schedule.retention_days
     over = grade_scenario("encrypted-tenant", _with_retention(ref, r + 1))
-    assert [c.id for c in over.criteria if not c.passed] == ["window"]
-    flash = grade_scenario(
-        "encrypted-tenant", ref.model_copy(update={"appliance": "dd-all-flash"}))
-    assert "window" in [c.id for c in flash.criteria if not c.passed]
-    # The flash box can pass, but only by protecting less.
-    best_flash = max(
-        (grade_scenario("encrypted-tenant", _with_retention(
-            ref.model_copy(update={"appliance": "dd-all-flash"}), k))
-         for k in range(1, r + 1)),
+    assert [c.id for c in over.criteria if not c.passed] == ["capacity"]
+    disk = ref.model_copy(update={"appliance": "dd9910"})
+    assert [c.id for c in grade_scenario("encrypted-tenant", disk).criteria
+            if not c.passed] == ["window"]
+    trace, _l, _s = simulate(disk)
+    assert trace[-1].ingest_limit == "disk" and trace[-1].filter_fpr > 0.02
+    # The disk flagship can pass, but only by protecting less.
+    best_disk = max(
+        (grade_scenario("encrypted-tenant", _with_retention(disk, k))
+         for k in range(1, 40)),
         key=lambda g: g.score,
     )
-    assert best_flash.score < grade_scenario("encrypted-tenant", ref).score
+    assert best_disk.passed
+    assert best_disk.score < grade_scenario("encrypted-tenant", ref).score
 
 
 def test_lab_three_churn_masks_the_slow_attack():

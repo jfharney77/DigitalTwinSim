@@ -19,12 +19,16 @@ export interface FabricConfig {
   poePhones: number;
   poeBudgetW: number;
   psuRedundant: boolean;
+  selectiveRetransmit?: boolean;
+  cnpIntervalUs?: number;
 }
 
 export interface Workload {
   demandGbps: number;
   pattern: Pattern;
   collectivePct: number;
+  senders?: number;
+  flowsPerEndpoint?: number | null;
 }
 
 export type EventAction =
@@ -88,6 +92,106 @@ export interface SimState {
   devicesTotal: number;
   regionLoad: Record<string, number>;
   linkLoad: Record<string, number>;
+  linkHealth?: LinkHealthState | null;
+  episode?: CongestionEpisode | null;
+  ecmp?: EcmpState | null;
+  pfc?: PfcReadout | null;
+}
+
+export interface EcmpState {
+  flowsPerGroup: number;
+  groups: number;
+  linksPerGroup: number;
+  fairFlows: number;
+  worstLinkFlows: number;
+  imbalanceStatic: number;
+  imbalance: number;
+  adaptive: boolean;
+  pNoCollision: number;
+}
+
+export interface CongestionEpisode {
+  senders: number;
+  linkGbps: number;
+  peakQueueKb: number;
+  peakQueueFluidKb: number;
+  ingressPorts: number;
+  perPortKb: number;
+  xoffKb: number;
+  xonKb: number;
+  headroomKb: number;
+  pfcFired: boolean;
+  pauseUs: number;
+  portsPaused: number;
+  reactionCuts: number;
+  timeToPeakUs: number;
+  timeToDrainUs: number;
+  queueDelayUs: number;
+  throttledShare: number;
+  pausedCapacityGbps: number;
+}
+
+export interface PfcReadout {
+  sendersUntilPause: number | null;
+  maxSenders: number;
+  xoffKb: number;
+  headroomKb: number;
+  sharedBufferMb: number;
+  losslessPorts: number;
+  perSenderKb: number;
+}
+
+export interface LinkHealthState {
+  marginDb: number;
+  preFecBer: number;
+  meanCorrectedPerCodeword: number;
+  correctedSymbolsPerS: number;
+  uncorrectableCodewordsPerS: number;
+  codewordHistogramPerS: number[];
+  frameLossRatio: number;
+  goodputGoBackN: number;
+  goodputSelective: number;
+  goodputFactor: number;
+  retransmit: "go-back-n" | "selective";
+  windowFrames: number;
+  lanes: number;
+  state: "healthy" | "watch" | "drain";
+}
+
+export interface CliffPoint {
+  marginDb: number;
+  preFecBer: number;
+  correctedSymbolsPerS: number;
+  frameLossRatio: number;
+  goodputGoBackN: number;
+  goodputSelective: number;
+}
+
+export interface LinkHealthReport {
+  defaultMarginDb: number;
+  marginMinDb: number;
+  marginMaxDb: number;
+  watchDb: number;
+  drainDb: number;
+  snrThresholdDb: number;
+  berThreshold: number;
+  referenceUplinkGbps: number;
+  windowFrames: number;
+  cliff: CliffPoint[];
+  crossings: { frameLossRatio: number; marginDb: number }[];
+  cliffWidthDb: number;
+  forecast: {
+    startMarginDb: number;
+    observedDays: number;
+    samples: number;
+    slopeDbPerDay: number;
+    marginNowDb: number;
+    daysToDrain: number | null;
+    daysToGray: number | null;
+    state: "healthy" | "watch" | "drain";
+    stepDetected: boolean;
+  };
+  assumptions: string[];
 }
 
 export interface LogEntry {

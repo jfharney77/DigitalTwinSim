@@ -636,6 +636,7 @@ ANATOMY = ChainAnatomy(
         Stat(label="Motion clarity", value="'Over 1,000 Hz' effective: NVIDIA's claim"),
         Stat(label="Variable refresh range, Pulsar monitors", value="1 to 360 Hz since firmware 1.1.4; 75 to 360 Hz at launch (TFTCentral, ASUS model)"),
         Stat(label="Panel hold limit", value="Not published; the twin uses 48 Hz, illustrative"),
+        Stat(label="Where a 48 Hz minimum is real", value="1,053 of 1,258 G-SYNC Compatible monitors in NVIDIA's list, 20 of them 48 to 360 Hz; the four 360 Hz Pulsar monitors are listed at 1 to 360 Hz, and a fifth Pulsar model, the 5K AOC AGP327KG, is listed only as 144Hz (NVIDIA, list dated 18 November 2026)"),
         Stat(label="Frame times in the trace", value="Illustrative"),
     ],
     sources=[
@@ -684,6 +685,10 @@ ANATOMY = ChainAnatomy(
             url="https://pcper.com/2015/03/dissecting-g-sync-and-freesync-how-the-technologies-differ/",
         ),
         SourceLink(
+            label="NVIDIA, G-SYNC monitor list (variable refresh range per model; list dated 18 November 2026: 48 Hz minimum on 1,053 of 1,258 G-SYNC Compatible monitors, 1 to 360 Hz on the four 360 Hz Pulsar monitors)",
+            url="https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/specs/",
+        ),
+        SourceLink(
             label="VESA — Adaptive-Sync added to the DisplayPort 1.2a standard (12 May 2014)",
             url="https://vesa.org/featured-articles/vesa-adds-adaptive-sync-to-popular-displayport-video-standard/",
         ),
@@ -716,7 +721,15 @@ FRAMES_INTRO = L(
         "G-SYNC does: both counters stay at zero. Then come the two "
         "places where that stops working, frames that are too slow and "
         "frames that are too fast, and last the newest feature, a "
-        "backlight that flashes in step with the frames."
+        "backlight that flashes in step with the frames. One thing to "
+        "know first: the monitor on this page is made up for the lesson. "
+        "It can redraw as fast as 360 times a second, like the January 2026 "
+        "G-SYNC Pulsar monitors, and no slower than 48 times a second, "
+        "which is the slowest rate NVIDIA lists for most G-SYNC "
+        "Compatible monitors (1,053 of 1,258). No monitor you can buy has "
+        "both. NVIDIA lists the real Pulsar monitors as going all the way "
+        "down to 1 redraw a second, so the too-slow part of this page "
+        "does not happen on them."
     ),
     plain=(
         "One list of 68 frames with uneven render times, presented three "
@@ -728,7 +741,12 @@ FRAMES_INTRO = L(
         "milliseconds waited: both are zero for every frame inside the "
         "panel's range on the variable-refresh path, and not zero on the "
         "other two. The trace then leaves the range at both ends and "
-        "finishes with G-SYNC Pulsar. Frame times are illustrative."
+        "finishes with G-SYNC Pulsar. Frame times are illustrative, and "
+        "so is the panel: a 360 Hz ceiling like the January 2026 Pulsar monitors "
+        "with the 48 Hz minimum NVIDIA lists for most G-SYNC Compatible "
+        "monitors (1,053 of 1,258). The Pulsar monitors themselves are "
+        "listed at 1 to 360 Hz, so the below-range step is not what they "
+        "do."
     ),
     standard=(
         "One list of 68 frames with uneven render times, presented three "
@@ -744,7 +762,11 @@ FRAMES_INTRO = L(
         "repeats frames, and above its maximum the old trade returns. It "
         "ends with G-SYNC Pulsar strobing the backlight per frame. Time "
         "is kept in ticks of 1/72,000 s and every time ledger sums "
-        "exactly. Frame times and the 48 Hz floor are illustrative."
+        "exactly. Frame times are illustrative. The panel is the twin's "
+        "own: the 360 Hz ceiling of the January 2026 Pulsar monitors with a 48 Hz "
+        "minimum, which NVIDIA's monitor list gives for 1,053 of its "
+        "1,258 G-SYNC Compatible monitors, 20 of them 48 to 360 Hz. It is "
+        "not the Pulsar monitors, which NVIDIA lists at 1 to 360 Hz."
     ),
     technical=(
         "68 frames, fixed render times, three presentations: fixed 360 Hz "
@@ -754,10 +776,13 @@ FRAMES_INTRO = L(
         "throughout. Below range: LFC repeats. Above: V-SYNC wait or "
         "tear. Pulsar: 25% backlight duty per frame at 90 fps and above. "
         "Integer ticks of 1/72,000 s; elapsed = render + wait on every "
-        "path."
+        "path. Panel is the twin's: 48 Hz minimum as on 1,053 of 1,258 "
+        "G-SYNC Compatible listings (NVIDIA), not the Pulsar monitors' "
+        "listed 1 to 360 Hz."
     ),
     expert=(
         "68 frames; fixed tear, fixed V-SYNC, VRR. In-range VRR: 0 torn, "
-        "0 waited. LFC below, V-SYNC above, Pulsar last."
+        "0 waited. LFC below, V-SYNC above, Pulsar last. Twin's panel: "
+        "48 to 360 Hz; Pulsar monitors list 1 to 360 Hz."
     ),
 )

@@ -285,6 +285,51 @@ GUIDED_SCENARIOS = [
         question="What did the same worn battery cost each design, in kilograms and dollars?",
         scenario=Scenario(config=SEALED, duration_d=1600),
     ),
+    GuidedScenario(
+        id="keep-or-replace",
+        title="Keep it or replace it",
+        narration=[
+            L(
+                novice=(
+                    "This laptop still works. It is used hard, about "
+                    "200 kWh a year, and it is plugged into a grid that "
+                    "burns a lot of coal. A newer model would use less "
+                    "electricity. Would swapping it be better for the "
+                    "climate? Look at the Keep or replace panel. Making "
+                    "a new laptop releases carbon before it is ever "
+                    "switched on, and the only way to earn that back is "
+                    "to use less power for years. Here that is possible, "
+                    "and the panel says how much less the new one must "
+                    "use. Now move the grid to average or clean, or the "
+                    "usage down to 60 kWh, and the answer changes to "
+                    "never. The panel counts carbon and nothing else."
+                ),
+                standard=(
+                    "A working laptop at 200 kWh a year on the coal "
+                    "grid. The Keep or replace panel gives the "
+                    "break-even saving s* = E ÷ (u × L): the new "
+                    "device's embodied carbon over the use carbon it "
+                    "could save while it is kept. Here s* is below 1, "
+                    "so a replacement can pay back if it is efficient "
+                    "enough. On the average grid at 60 kWh it is far "
+                    "above 1 and nothing can. The table under it prices "
+                    "a fleet policy of replacing every T years over the "
+                    "run. Carbon only: performance, security support "
+                    "and repair cost are separate reasons."
+                ),
+                expert=(
+                    "s* = E/(u·L) on coal at 200 kWh: below 1, so "
+                    "feasible. Drop the grid or the kWh and it passes "
+                    "1. C(T) below. Carbon only."
+                ),
+            ),
+        ],
+        question="How much less must a new laptop use to repay its manufacture here, and on which grids can none?",
+        scenario=Scenario(
+            config=SERVICEABLE.model_copy(update={"grid": "coal", "annual_kwh": 200}),
+            duration_d=2920,
+        ),
+    ),
 ]
 
 # --- Explain-mode entries --------------------------------------------------
@@ -404,6 +449,42 @@ EXPLAINS = [
             expert=(
                 "t* = E/(kWh·g): ∞ on clean, ~2.4 y on coal here. "
                 "The lever depends on the grid, not the laptop."
+            ),
+        ),
+    ),
+    Explain(
+        id="keep-or-replace",
+        title="Keep it or replace it",
+        equation="s* = E ÷ (u × L),  u = kWh/yr × grid;  s* ≥ 1 means never",
+        inputs=["annual kWh", "grid intensity", "years kept", "embodied carbon", "break-even saving"],
+        explanation=L(
+            novice=(
+                "Your laptop still works, and a new one uses less "
+                "electricity. Making the new one releases carbon before "
+                "you ever switch it on. The only way it can earn that "
+                "back is by using less power than the old one, year "
+                "after year, for as long as you keep it. So divide the "
+                "carbon of making it by the carbon your old laptop's "
+                "electricity causes over those years. If the answer is "
+                "more than one, even a laptop that used no power at all "
+                "could not earn it back. This is about carbon only. "
+                "Speed, security updates and repair bills are separate "
+                "reasons to replace a machine."
+            ),
+            standard=(
+                "Replacing a working device costs the new one's embodied "
+                "carbon E and saves a fraction s of the old one's yearly "
+                "use carbon u for the L years the new one is kept. It "
+                "breaks even at s* = E ÷ (u × L). At 1 or more, no "
+                "replacement can pay back on carbon, because a device "
+                "that drew nothing would save only u × L. The answer "
+                "moves with the grid and the usage, not with the "
+                "product. Carbon only: performance, security support "
+                "and repair cost are separate reasons."
+            ),
+            expert=(
+                "s* = E/(u·L); s* ≥ 1 is infeasible. A grid-and-usage "
+                "question. Carbon only."
             ),
         ),
     ),

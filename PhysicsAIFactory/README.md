@@ -85,6 +85,33 @@ and model-card throughput, ~140 tokens/s per H100, rounded to an
 illustrative 200) and every estimate says so. Sub-hour losses round to the 1-hour
 tick, which flatters checkpoint intervals at or below an hour.
 
+## The map's coupling gauges
+
+Each connector on the factory map is a gauge of what crosses it, read from
+the current hour of the trace (`frontend/src/components/factoryCouplings.ts`,
+tested by `npm test` in `frontend/` against traces saved from the engine;
+`backend/tests/test_frontend_fixture.py` keeps that file equal to what the
+engine emits). Data to compute: storage supply against demand, the shortfall
+hatched and labelled with the idle-for-data share. Fabric and compute: the
+share of each step the network keeps; the rest is the communication tax.
+Power to compute: facility draw against the budget, its end turning red
+when the engine caps clocks. Cooling and compute: the IT share of facility
+power, 1/PUE, which is a share of power and not cooling capacity. The rack
+grid lights the racks whose GPUs are online and outlines the ones that are
+down. Block labels sit on a dark plate so they keep at least 4.5:1 contrast
+on any fill.
+
+## The balancer
+
+"Balance this factory" (`POST /api/balance`, `backend/app/balance.py`)
+searches storage bandwidth, oversubscription, rack count and checkpoint
+interval for the lowest $/Mtok inside the power budget, and names the
+constraint at each step: data, fabric, power or failures. It calls the
+engine for every build it scores and adds no physics. The checkpoint
+interval is set from the expected-waste arithmetic, seeded at Young/Daly.
+The derivation, the hand checks and what the search does not capture are
+in [`MODEL.md`](MODEL.md). The panel is hidden while the labs are open.
+
 ## Companion twins
 
 The narrative twins this dashboard aggregates (linked from the app

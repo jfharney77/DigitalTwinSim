@@ -68,6 +68,16 @@ export type FabricPhase =
   | "burst"
   | "steady";
 
+// One drawn link's entry in the credit ledger (backend models.LinkState).
+// Illustrative values: the legend under the map says so.
+export interface LinkState {
+  a: string; // region id, upstream end (spine or leaf): the sender
+  b: string; // region id, downstream end (leaf or endpoint): the receiver
+  loadPercent: number; // 0..100
+  creditFill: number; // 0..1, free receive buffer at b, as credits
+  waiting: boolean; // the sender at a holds data and has no credit
+}
+
 export interface FabricState {
   step: number;
   phase: FabricPhase;
@@ -81,6 +91,8 @@ export interface FabricState {
   allreduceGbps: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Empty before the credits phase; absent on a response from an older backend.
+  linkStates?: LinkState[];
 }
 
 export interface FabricResponse {

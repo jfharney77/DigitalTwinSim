@@ -1020,7 +1020,7 @@ CATALOG: list[CatalogCategory] = [
                         "measurement worth watching is not a peak figure but "
                         "the absence of decline — a wattage that holds for the "
                         "length of a generation. This repo's IR7000 twin is the "
-                        "same argument at 200 kW, where sustained AI load is "
+                        "same argument at 264 kW, where sustained AI load is "
                         "what forces liquid cooling on an entire rack."
                     ),
                     novice=(
@@ -1031,7 +1031,7 @@ CATALOG: list[CatalogCategory] = [
                         "mind. The thing to watch is not the highest number "
                         "reached. It is whether the power stays level for the "
                         "whole time an answer is being written. The IR7000 "
-                        "twin in this project makes the same argument at 200 "
+                        "twin in this project makes the same argument at 264 "
                         "kilowatts, where steady AI work is the reason a whole "
                         "rack of servers has to be cooled with liquid."
                     ),
@@ -1039,7 +1039,7 @@ CATALOG: list[CatalogCategory] = [
                         "A flat, moderate, long duty cycle. The measure is the "
                         "absence of decline: wattage that holds for the "
                         "generation. The IR7000 twin is the same argument at "
-                        "200 kW."
+                        "264 kW."
                     ),
                 ),
             ),

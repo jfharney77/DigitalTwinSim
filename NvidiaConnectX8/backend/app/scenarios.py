@@ -94,8 +94,10 @@ TRANSFER_INFO = ScenarioInfo(
     hero_metric="host-memory copies per byte",
     basis=(
         "The control and data path split follows the kernel's verbs "
-        "documentation and NVIDIA's GPUDirect RDMA guide. Sizes and timings "
-        "are illustrative."
+        "documentation and NVIDIA's GPUDirect RDMA guide. NVIDIA bounds "
+        "pinning at \"up to milliseconds\" and gives no figure; the 8 ms "
+        "registration is this twin's choice inside that bound. Sizes and "
+        "the other timings are illustrative."
     ),
     sources=[_GUIDE],
 )

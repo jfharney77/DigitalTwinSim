@@ -1,0 +1,27 @@
+{
+  "twin": "NvidiaConnectX8",
+  "spec": "DCI-020",
+  "verdict": "rebuild",
+  "reason": "The trace pinned 64 GB of GPU memory in 1,500 ms. NVIDIA's GPUDirect RDMA guide bounds a pin at \"up to milliseconds\", so the old figure was about three orders above the only published statement. The register stage now sits inside the bound.",
+  "source": {
+    "title": "NVIDIA GPUDirect RDMA guide (CUDA documentation, release 13.5), sections 3.1 Lazy Unpinning Optimization, 3.2 Registration Cache, 3.5 PCI BAR sizes",
+    "url": "https://docs.nvidia.com/cuda/gpudirect-rdma/index.html",
+    "howRead": "curl, HTML stripped to text locally, searched and read directly",
+    "dateRead": "2026-12-05"
+  },
+  "decided": "2026-12-05",
+  "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+  "headline": [
+    {"what": "registration (pin and register) time", "where": "trace: elapsedMs at the register step minus elapsedMs at the open step", "value": 8, "unit": "ms"},
+    {"what": "setup time before the first byte", "where": "arithmetic.setupMs", "value": 108, "unit": "ms"},
+    {"what": "first tensor delivered, setup included", "where": "trace: elapsedMs at the second transfer step", "value": 749, "unit": "ms"}
+  ],
+  "bound": {"what": "NVIDIA's bound on one pin, read as single-digit milliseconds", "exclusiveMaxMs": 10},
+  "was": [
+    {"what": "registration time", "value": 1500, "unit": "ms"},
+    {"what": "setup time before the first byte", "value": 1600, "unit": "ms"},
+    {"what": "first tensor delivered, setup included", "value": 2241, "unit": "ms"}
+  ],
+  "signatureClaimHolds": true,
+  "note": "NVIDIA publishes a bound and no figure, and no region size. The 8 ms is the twin's choice inside the bound, not a measurement, and the screen says so. The signature claim (kernel-leaves-the-data-path: 0 host-memory copies and 0 kernel crossings per message) does not depend on the figure and holds. What no longer holds is the secondary claim that registration is the longest stage and outlasts the transfer: setup is now 108 ms against 640 ms on the wire, and the longest step is the reuse step. The tour beats pinning-is-the-price and paid-once-used-again keep their ids and now teach what the source supports: pinning is the expensive control-path operation, paid per call and not per byte, which NVIDIA says to cache (lazy unpinning, registration cache)."
+}

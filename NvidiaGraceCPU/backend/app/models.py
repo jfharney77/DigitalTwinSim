@@ -209,6 +209,12 @@ class WattsResponse(CamelModel):
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # DCI-020 (relabel): the fault and swap are a what-if against NVIDIA's
+    # datasheet. Said on the page above the fold and under the hero counter.
+    premise_title: str = ""
+    premise: str = ""
+    hero_caption: str = ""
+    premise_source: SourceLink | None = None
 
 
 class CatalogOption(CamelModel):

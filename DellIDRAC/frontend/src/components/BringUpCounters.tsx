@@ -40,7 +40,7 @@ export function BringUpCounters({
       <h2>Telemetry</h2>
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>{state ? (PHASE_LABEL as Record<string, string>)[state.phase] ?? state.phase : "—"}</span>
       </div>
       <div className="stat">
         <span>step</span>

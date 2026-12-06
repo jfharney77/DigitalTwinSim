@@ -5,8 +5,16 @@ HTML pages were stripped to text locally; the PDF was extracted with
 `mutool draw -F txt`. No summarising fetch was used for any claim. Two web
 searches were used only to look for a Frame Warp release after July 2026.
 
-No trace number changed. Phase order, the unique longest stage (GPU render),
-the signature tour step id (`queue-deleted`) and `leveling.py` are unchanged.
+No trace number changed in this pass. Phase order, the unique longest stage
+(GPU render), the signature tour step id (`queue-deleted`) and `leveling.py`
+are unchanged.
+
+**Superseded in part on December 5, 2026.** The default trace was rebuilt
+under DCI-020 so that latency is an interval on one clock and not a sum of
+stage times; the headline moved from 25 ms to 23.5 ms. See "Trace decision,
+5 December 2026" at the end of this file. Statements below that the twin's
+ledger "sums exactly" or "has no overlap" describe the twin as it was on
+November 27.
 
 ## Sources
 
@@ -94,3 +102,101 @@ it is in the Hardware Busters article the twin already cited.
   document history still ends at v1.6, June 2023).
 - How much latency DLSS Frame Generation adds with Reflex on (left to
   `NvidiaDLSS/`).
+
+## Trace decision, 5 December 2026 (DCI-020)
+
+The table of all eight decisions is in
+[`../docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md); this
+twin's row is also in `trace_decision.json`, which
+`backend/tests/test_trace_decision.py` reads.
+
+| Twin | Verdict | Source | Date | Decided by |
+|---|---|---|---|---|
+| NvidiaReflex | Rebuild | NVIDIA, "Introducing NVIDIA Reflex" (September 1, 2020), "Diving Into PC Latency and Overlap"; NVIDIA Reflex SDK Integration Guide, document v1.6 | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+**What was wrong.** The trace added its stage times and reported the sum as
+click-to-photon latency ("a ledger that sums exactly"). NVIDIA says the
+stages overlap and that adding them is not a correct total. The November pass
+labelled this in the copy and left the trace alone.
+
+**Both sources were fetched again today** with `curl` (the launch post as raw
+HTML stripped to text; the SDK guide as the 37-page PDF, text by `mutool`).
+What they say about overlap, verbatim:
+
+- Launch post: "Note that while there is overlap between these stages, they
+  do need to start and finish in left-to-right order."
+- Launch post, CPU stage: "The CPU section finishes when the driver is done
+  submitting work to the GPU. In reality, there is overlap with the render
+  queue, but we will get into that later."
+- Launch post: "As you can see, the majority of the overlap happens in the
+  core of PC Latency between simulation and the GPU render being complete."
+  "Frames are rendered in small pieces of work called drawcalls. These calls
+  are eventually grouped together into packets of work. Those packets of work
+  are then sent by the graphics driver to the GPU to be rendered. This allows
+  each of the stages to start working before the prior stage has finished".
+  "Often game latency and render latency overlap, which means simply adding
+  them together won't produce a correct latency sum."
+- SDK guide: "It is also likely that the work executing for some pipeline
+  regions will be overlapped with work for other regions, so it is not safe
+  to assume that the sum of all regions' latency marker timings will provide
+  an accurate Game->Render latency measurement."
+- SDK guide, Simulation End marker: "This may overlap in time with the render
+  submission region ... or may be done over a frame in advance (especially if
+  Low Latency mode is off)".
+
+Neither source gives an amount of overlap, in milliseconds or as a share.
+
+**What was built.** Every stage has a start and an end on one clock.
+Submission starts 0.5 ms before simulation ends; the driver starts 0.5 ms
+before submission ends; a GPU that is free starts on the frame's first
+packets 0.5 ms before the driver finishes. Latency is the last end less the
+first start. The stage durations did not change, so their sum (25 ms) is
+still computed and is shown beside the latency as the figure not to use. The
+three 0.5 ms amounts are the twin's, labelled illustrative wherever they
+appear. No other constant was changed.
+
+**Numbers that moved** (default trace, GPU-bound):
+
+| Item | Before | After |
+|---|---|---|
+| Click to photons, Reflex on | 25 ms (sum of stage times) | 23.5 ms (interval); stage sum 25 ms shown beside it |
+| Click to photons, Reflex off | 40 ms | 40 ms; stage sum 41 ms |
+| Saved by Reflex | 15 ms | 16.5 ms |
+| Driver Ultra Low Latency only | 30 ms, 5 ms back pressure | 30 ms, 6 ms back pressure |
+| CPU side per frame | 5 ms | 4 ms on the clock (stage times still 2 + 2 + 1) |
+| Reflex sleep before the sample | 5 ms | 6 ms |
+| Back pressure with Reflex off | 5 ms | 6 ms |
+| Wait at the hand-off with Reflex off | 15 ms (5 + 10) | 16 ms (6 + 10) |
+| Time in the render queue, on / off | 0 / 10 ms | unchanged |
+| Frame rate | 100 fps both | unchanged |
+| Click age after submit, driver, queue, render, scanout, photons (on) | 10.5, 11.5, 11.5, 21.5, 23.5, 25 | 10, 10.5, 10.5, 20, 22, 23.5 |
+| Same, Reflex off | 10.5, 11.5, 26.5, 36.5, 38.5, 40 | 10, 10.5, 26.5, 36.5, 38.5, 40 |
+| Step label, step 9 | "Photons — the ledger closes at 25 ms" | "Photons: 23.5 ms after the click" |
+| Tour beat titles | "Five milliseconds of CPU work"; "The ledger closes at 25 ms" | "Three CPU stages in four milliseconds"; "23.5 ms on the clock, 25 if you add". Step ids unchanged |
+
+Failure scenario `cpu-bound`: CPU 8 ms became a 7 ms span (stage times still
+4 + 3 + 1); frame period 8 to 7 ms; 125 fps to about 143 (1000/7); sample
+wait 4 to 3.5 ms; click ages 5.5, 9.5, 12.5, 13.5, 13.5, 17.5, 19.5, 21
+became 5, 9, 11.5, 12, 12, 15.5, 17.5, 19; end to end 21 to 19 ms in both
+runs (stage sum 20.5); GPU idle between frames 4 to 3 ms. The saving is
+still 0 ms.
+
+**Does the signature claim hold?** Yes. `queue-deleted`: 0 ms in the render
+queue with Reflex on at every step; the same frame loop with Reflex off
+blocks the frame 6 ms and queues it 10 ms; the sleep (6 ms) equals the
+back pressure it replaces; the frame rate is 100 per second in both runs;
+the saving is 0 ms when CPU-bound. The former invariant "the ledger sums
+exactly" is withdrawn and replaced by "latency is an interval on one clock,
+at most the sum of the stage times, and strictly less where stages overlap".
+
+**Still the twin's, or not modelled.** The overlap amounts. That the three
+CPU stages overlap pairwise by the same amount on both machines. The overlap
+NVIDIA mentions between the CPU section and the render queue when a queue
+exists (with Reflex off the model starts the wait when the driver finishes).
+Simulation of the next frame running alongside rendering of the current one.
+Composition. The saving's extra 0.5 ms (16.5 against a 16 ms wait) follows
+from the modelled head start and is not an NVIDIA figure.
+
+**Checks run** are in the helper's report to `settle` (pytest for this twin,
+`npm run build`, and `scripts/smoke.sh NvidiaReflex` in light, dark, mobile
+and keyboard modes).

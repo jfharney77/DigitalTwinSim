@@ -1,0 +1,269 @@
+"""Data models for the Dell PowerScale H710 and A310 twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, filePool, readMbps, pathChanges ...),
+so the React frontend consumes responses directly.
+
+The twin's one idea: **a tier is the computer in front of the disks, not the
+disks.** Dell's product pages give the H710 (hybrid) and the A310 (archive)
+the same chassis: four nodes, sixty 3.5-inch hard drives, fifteen per node.
+What differs is the node: sixteen cores and 192 GB against eight cores and
+96 GB. One file is followed through a OneFS cluster of three node pools. A
+SmartPools file pool policy moves it from pool to pool as it cools, its path
+never changes, and its read rate falls at each move for a reason the state
+names (``read_limiter``).
+
+Two counters carry the argument. ``path_changes`` is 0 on every step, and
+``moves_done`` climbs to 3: the file changed hardware three times and was
+never anywhere else in the directory tree.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.models import CamelModel
+from twinkit.viz import Viz
+
+RegionKind = Literal[
+    "namespace",     # the one file system, spanning every pool
+    "pool",          # a node pool: nodes of one kind
+    "cpu",           # the processors of a pool's nodes
+    "media",         # the drives of a pool's nodes
+    "cache",         # the cache SSDs of the hard-disk nodes
+    "metrics",       # a pool's three read ceilings
+    "interconnect",  # the back-end network between nodes
+    "policy",        # the SmartPools file pool policy and its job
+]
+
+NodeKind = Literal["flash", "h710", "a310"]
+Limiter = Literal["disk", "cpu", "network"]
+
+# One file's life on the cluster, in order.
+FilePhase = Literal[
+    "ingest",      # the file is written and lands in the flash pool
+    "age-flash",   # thirty days pass; reads fall
+    "policy-h",    # the SmartPools job moves it to the H710 pool
+    "age-hybrid",  # months pass with no read
+    "policy-a",    # the job moves it to the A310 pool
+    "recall",      # a read burst; the file is read where it is
+    "steady",      # the job moves it back to the H710 pool; same path
+]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class ClusterRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class Constant(CamelModel):
+    """One number the read-rate model uses, with its unit and where it came
+    from. ``estimated`` constants are illustrative and the UI says so."""
+
+    id: str
+    value: float
+    unit: str
+    source: str
+    estimated: bool
+    blurb: str
+
+
+class Pool(CamelModel):
+    """A node pool: nodes of one kind, and the three ceilings on a sequential
+    read striped across all of them. Hardware counts are from Dell's product
+    pages; the rates are the model's (``engine.pool_ceilings``)."""
+
+    id: NodeKind
+    kind: NodeKind
+    name: str            # "H710 pool"
+    platform: str        # "PowerScale H710"
+    nodes: int = Field(ge=1)
+    drives_per_node: int = Field(ge=1)
+    drive_kind: str      # "3.5-inch HDD" | "NVMe SSD"
+    drive_tb: float = Field(gt=0)
+    cores_per_node: int = Field(ge=1)
+    memory_gb: int = Field(ge=1)
+    front_end_ports: int = Field(ge=1)
+    front_end_gbps: int = Field(ge=1)
+    cpu_label: str       # the page's own words for the processor
+    # Derived by the engine, never typed in:
+    drives: int
+    raw_tb: float
+    disk_ceiling_mbps: int
+    cpu_ceiling_mbps: int
+    network_ceiling_mbps: int
+    read_mbps: int
+    read_limiter: Limiter
+
+
+class PolicyRule(CamelModel):
+    """One file pool policy rule. Rules are tried in order and the first that
+    matches wins."""
+
+    order: int
+    name: str
+    matches: str     # the criterion, in words
+    target: NodeKind
+
+
+class SweepPool(CamelModel):
+    pool_id: NodeKind
+    read_mbps: int
+    read_limiter: Limiter
+
+
+class SweepRow(CamelModel):
+    """The three pools' binding ceilings at one value of the per-core
+    constant. The row whose ``is_default`` is true is what the trace uses."""
+
+    mbps_per_core: int
+    is_default: bool
+    pools: list[SweepPool]
+
+
+class ClusterAnatomy(CamelModel):
+    """The cluster map. ``width``/``height`` set the viewBox.
+
+    ``pools`` rides with the map because the renderer draws each pool's disk
+    count and its three ceiling bars from it: numbers on the drawing come
+    from the backend, never from frontend constants.
+    """
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[ClusterRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+    pools: list[Pool] = Field(default_factory=list)
+
+
+class FileState(CamelModel):
+    """One step in the file's life; pure data the renderer consumes.
+
+    ``path_changes`` is the field this twin exists for. With a separate
+    archive system it would climb with every move (``cf_path_changes``).
+    Here it is 0 on every step, because a node pool is not a place in the
+    directory tree.
+    """
+
+    step: int
+    phase: FilePhase
+    label: str
+    description: str
+    # Region ids in the cluster map lit up at this step.
+    active_regions: list[str]
+    # Days since the file was written. The clock of this trace.
+    elapsed_days: int = Field(ge=0)
+    # UI dwell ticks; the long stage is the months on the hybrid pool.
+    cycle_cost: int = 1
+    file_path: str
+    file_size_gb: int = Field(ge=1)
+    # The node pool holding the file's blocks.
+    file_pool: NodeKind
+    # True on a step where the SmartPools job moved the file.
+    moved: bool = False
+    # Exists to be 0. The file's path never changes.
+    path_changes: int = Field(ge=0)
+    # The same count if each tier were a separate system with its own
+    # namespace: one new path per move.
+    cf_path_changes: int = Field(ge=0)
+    # Policy moves so far.
+    moves_done: int = Field(ge=0)
+    days_since_access: int = Field(ge=0)
+    reads_per_day: int = Field(ge=0)
+    # The three ceilings of the pool the file is on, and the least of them.
+    disk_ceiling_mbps: int
+    cpu_ceiling_mbps: int
+    network_ceiling_mbps: int
+    read_mbps: int
+    read_limiter: Limiter
+    # Seconds to read the whole file at ``read_mbps``.
+    read_seconds: float
+    # Used capacity by pool, and their sum (which a move never changes).
+    flash_used_tb: float
+    h710_used_tb: float
+    a310_used_tb: float
+    used_tb: float
+    # Raw capacity of the whole cluster: the three pools' raw, summed.
+    cluster_raw_tb: float
+
+
+class NamespaceResponse(CamelModel):
+    trace: list[FileState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
+    pools: list[Pool] = Field(default_factory=list)
+    policy: list[PolicyRule] = Field(default_factory=list)
+    constants: list[Constant] = Field(default_factory=list)
+    # The binding ceiling of each pool as the one illustrative constant
+    # moves. Computed by the engine; the frontend only chooses a row.
+    ceiling_sweep: list[SweepRow] = Field(default_factory=list)
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Cluster regions this category slots into (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

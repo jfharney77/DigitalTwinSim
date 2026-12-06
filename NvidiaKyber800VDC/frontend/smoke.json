@@ -6,7 +6,8 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".xsec-svg"
       ],
       "text": [
         "Telemetry",
@@ -24,10 +25,16 @@
       "name": "phase-load",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".xsec-svg",
+        ".xsec-bar-cf"
       ],
       "text": [
-        "One megawatt on the busbar: 1,250 A, not 18,519 A"
+        "One megawatt on the busbar: 1,250 A, not 18,519 A",
+        "Busbar copper, cut across and drawn to scale",
+        "3,822 W",
+        "258 W",
+        "6,173 mm²"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -93,7 +100,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA 800 VDC power architecture \u00b7 Kyber rack",
+        "NVIDIA 800 VDC power architecture · Kyber rack",
         "Sources"
       ]
     },
@@ -214,6 +221,45 @@
         "watch": ".lab-results",
         "times": 1
       }
+    },
+    {
+      "hash": "#swing",
+      "name": "power-swing",
+      "svg": true,
+      "visible": [
+        ".swing-chart-power svg",
+        ".swing-chart-layers svg",
+        ".swing-chart-volts svg",
+        ".swing-layer-capacitor",
+        ".swing-layer-battery",
+        ".swing-basis-illustrative"
+      ],
+      "text": [
+        "A two-second training step",
+        "Whose numbers these are",
+        "8.7 kW",
+        "11.2 kJ",
+        "0.175 F"
+      ],
+      "play": {
+        "click": ".swing-presets button:nth-child(2)",
+        "watch": ".swing-grid-pp",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#swing/checkpoint",
+      "name": "power-swing-checkpoint",
+      "svg": true,
+      "visible": [
+        ".swing-chart-power svg",
+        ".swing-tau-table"
+      ],
+      "text": [
+        "Sixty seconds of training, then a checkpoint",
+        "316.5 kW",
+        "8.54 MJ"
+      ]
     }
   ]
 }

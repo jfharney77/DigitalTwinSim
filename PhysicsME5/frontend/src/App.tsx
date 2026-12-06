@@ -383,6 +383,9 @@ export function App() {
                 onSelect={setRegionId}
                 onDriveClick={driveClick}
                 onControllerClick={controllerClick}
+                showRebuildFlows
+                raidLevel={config.raidLevel}
+                driveTb={config.driveTb}
               />
             )}
             <div className="btnrow playback-row">
@@ -521,6 +524,7 @@ export function App() {
             explains={explains}
             explainOn={explainOn}
             controllersConfigured={config.controllers}
+            durability={result?.summary.durability ?? null}
           />
           <StripCharts trace={trace} cursor={cursor} />
         </div>

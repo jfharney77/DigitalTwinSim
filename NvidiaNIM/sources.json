@@ -153,6 +153,7 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py",
+   "backend/app/context.py",
    "backend/app/nofit.py"
   ]
  },
@@ -176,7 +177,38 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py",
+   "backend/app/context.py",
    "backend/app/nofit.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/vllm-project/vllm/v0.32.0/vllm/config/cache.py",
+  "label": null,
+  "publisher": "vLLM project (github.com/vllm-project/vllm)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The KV cache block size defaults to 16 tokens in vLLM 0.32.0: `DEFAULT_BLOCK_SIZE: ClassVar[int] = 16`, applied when `block_size` is None",
+   "The twin's KV_BLOCK_TOKENS = 16, attributed to the vLLM version the NIM 2.1.6 release notes name",
+   "`gpu_memory_utilization` is a fraction of GPU memory given to the model executor, which the twin does not model"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/context.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/vllm-project/vllm/v0.34.0/vllm/config/cache.py",
+  "label": null,
+  "publisher": "vLLM project (github.com/vllm-project/vllm)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "vLLM 0.34.0 sets `DEFAULT_BLOCK_SIZE: ClassVar[int] = 64`, so 16 is not the default of every vLLM release"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/context.py"
   ]
  }
 ]

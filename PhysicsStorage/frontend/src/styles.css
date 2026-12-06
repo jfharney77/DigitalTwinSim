@@ -659,3 +659,13 @@ label.field.cfg-row { flex-direction: row; }
 /* The build column is 300px; a 128px label left the selects too narrow to
    show their option text. */
 .cfg-label { flex-basis: 96px; }
+
+/* Flash write-amplification panel (spec_flash_wear.md). The curve is an
+   instrument on the diagram's dark ground, like the strips and gauges. */
+label.field.flash-toggle { flex-direction: row; align-items: center; gap: 8px; margin-bottom: 8px; }
+.flash-toggle input { accent-color: var(--dell-blue); width: 16px; height: 16px; flex: 0 0 auto; margin: 0; }
+.flash-panel label.field { margin-bottom: 8px; }
+.flash-note { margin-bottom: 8px; }
+.flash-curve { margin-bottom: 8px; }
+.flash-curve svg { width: 100%; display: block; border-radius: 4px; }
+.flash-caveat { margin-top: 8px; }

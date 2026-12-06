@@ -87,11 +87,13 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".an-region"
+        ".an-region",
+        ".replace-panel"
       ],
       "text": [
         "Sealed vs serviceable, 8 years",
-        "Design decisions"
+        "Design decisions",
+        "No replacement can repay its manufacture"
       ],
       "play": {
         "click": "button:text-is('Pause')",
@@ -130,6 +132,27 @@
       "text": [
         "The battery year",
         "Design decisions"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=keep-or-replace",
+      "name": "scenario-keep-or-replace",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".replace-panel",
+        ".replace-table tr.replace-best"
+      ],
+      "text": [
+        "Keep or replace",
+        "would have to use about 36% less",
+        "Replace every",
+        "lowest"
       ],
       "play": {
         "click": "button:text-is('Pause')",

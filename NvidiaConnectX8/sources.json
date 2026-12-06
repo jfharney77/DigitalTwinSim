@@ -48,9 +48,12 @@
   "label": "NVIDIA — GPUDirect RDMA guide, CUDA documentation (same upstream PCIe root complex; pinning GPU memory takes up to milliseconds; lazy unpinning and registration caches; BAR size limits)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "Release 13.5, dated November 2, 2026",
+   "Re-read 2026-12-05 for the DCI-020 trace decision: the 8 ms registration time is the twin's choice inside this bound",
+   "Verbatim: 'lazily unpinning memory is key to a high performance RDMA implementation'",
+   "Verbatim: 'The maximum BAR size available for GPUDirect RDMA differs from GPU to GPU'; 'On some Tesla-class GPUs a large BAR feature is enabled, e.g. BAR1 size is set to 16GB or larger'",
    "Verbatim: 'the two devices must share the same upstream PCI Express root complex'",
    "Verbatim: 'Pinning GPU device memory in BAR is an expensive operation, taking up to milliseconds'",
    "Lazy unpinning and registration caches recommended; pinnable amount limited by the GPU's BAR size",

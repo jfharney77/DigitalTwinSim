@@ -104,4 +104,6 @@ def test_api_surface_snapshot() -> None:
         # snapshot builder can enumerate it — the deliberate 24 -> 25 addition.
         "/api/tour/recording",
         "/api/tour/recordings/{lesson_id}",
+        # DCI-005: the autotuner, the deliberate 25 -> 26 addition.
+        "/api/tune",
     ]

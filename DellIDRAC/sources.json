@@ -11,12 +11,52 @@
   ]
  },
  {
+  "url": "https://en.wikipedia.org/wiki/Aluminum_electrolytic_capacitor",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/prognostics.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/community/en/conversations/poweredge-hardware-general/idrac9-update-to-ver7000000-problems-reconnecting-to-management-port-after-flash/64c105fcf4ccf8a8decf4e66",
   "label": "Dell Community: reconnecting to the management port after an iDRAC9 7.00 update",
   "publisher": "dell.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/transform-datacenter-analytics-with-idrac9-telemetry-streaming",
+  "label": "Dell Info Hub: Transform Datacenter Analytics with iDRAC9 Telemetry Streaming (Datacenter licence, Redfish SSE, subscription, remote syslog; telemetry fed to analytics tools to predict failure events)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "telemetry streaming is enabled by the Datacenter licence",
+   "streams over Redfish SSE, Redfish subscription or remote syslog",
+   "telemetry can be fed to analytics tools to predict failure events"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ee/000391086/poweredge-fan0000-and-fan0001-errors",
+  "label": "Dell KB 000391086: troubleshooting FAN0000 and FAN0001 (fan speed below the lower warning and lower critical thresholds)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "FAN0000: fan speed below the lower warning threshold",
+   "FAN0001: fan speed below the lower critical threshold"
+  ],
   "citedIn": [
    "backend/app/scenarios.py"
   ]
@@ -39,6 +79,20 @@
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000127944/how-to-dell-server-tutorial-about-power-supply-units-psu",
+  "label": "Dell KB 000127944: troubleshooting a server power supply unit (one of two redundant supplies can be removed without shutting down; replace one at a time)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "one of two supplies in redundant mode can be removed without shutting the server down",
+   "replace only one supply at a time on a powered-on system"
+  ],
   "citedIn": [
    "backend/app/scenarios.py"
   ]
@@ -69,11 +123,15 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000178016/support-for-integrated-dell-remote-access-controller-9-idrac9",
   "label": "Support for iDRAC9 (Dell knowledge base)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "agent-free monitoring of fans and PSUs; predictive failures including drive Smart Alerts",
+   "SEL and Lifecycle Controller logs; email alerting; remote syslog; telemetry streaming over Redfish SSE, subscription or rsyslog"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -151,6 +209,32 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r760xl/idrac_telemetry_reference_guide_pub",
+  "label": "Dell iDRAC Telemetry Reference Guide: telemetry requires an iDRAC Datacenter license; lists the Fan Sensor and PSU Metrics reports",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "telemetry streaming requires the iDRAC Datacenter licence; the guide lists the Fan Sensor and PSU Metrics reports"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r760xl/idrac_telemetry_reference_guide_pub/fan-sensor?guid=guid-70eed74a-9b0a-4337-8ae3-2d910ef03a74&lang=en-us",
+  "label": "Dell iDRAC Telemetry Reference Guide, Fan Sensor: one metric, RPMReading, sensing interval 5 seconds",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "the Fan Sensor report carries one metric, RPMReading, with a 5-second sensing interval"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
   ]
  }
 ]

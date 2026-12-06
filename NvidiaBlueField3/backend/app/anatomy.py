@@ -121,7 +121,8 @@ ANATOMY = DpuAnatomy(
             "flashing firmware. NVIDIA's table calls both NIC mode and "
             "DPU mode host-trusted, and says the restriction takes "
             "effect only after the card is reset, with a power cycle "
-            "recommended. The trace runs in Zero Trust mode and the "
+            "recommended. The trace draws that power cycle as a step of "
+            "its own, and it is the longest one. From there the trace runs in Zero Trust mode and the "
             "page shows the same six attempts under the other two. The copy "
             "does not claim the card cannot be broken: NVIDIA's July 2026 "
             "security bulletin (CVE-2026-65094) is in the trace. BlueField-4 was announced in October 2025 and has had an "
@@ -901,8 +902,9 @@ TENANT_INTRO = L(
         "is labelled."
     ),
     technical=(
-        "Trace: standby, DPU BMC on OOB, Arm OS boot (longest stage), "
-        "mlxprivhost restriction from the Arm side, policy programmed over "
+        "Trace: standby, DPU BMC on OOB, Arm OS boot, "
+        "mlxprivhost restriction from the Arm side, power cycle to apply "
+        "it (longest stage), policy programmed over "
         "OOB, host power-on with SNAP boot volume, first-packet miss to the "
         "Arm vswitch, ASAP2 offload, six host attempts (RShim, firmware "
         "flash, port owner, counters, tracer, forbidden traffic), operator "

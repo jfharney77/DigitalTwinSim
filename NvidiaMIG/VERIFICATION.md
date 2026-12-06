@@ -71,3 +71,43 @@ phrase in the copy is on the page it is attributed to.
 - `python -m pytest -q compose` from the repo root: 110 passed (only prose in
   `engine.py` changed; coupling c9's inputs are untouched).
 - `python3 scripts/gen_sources.py --check`: no NvidiaMIG entries reported.
+
+## December 5, 2026: the placement planner (DCI-049)
+
+Three guide pages and the H100 diagram were downloaded again with `curl`
+(the old URLs now redirect to `.../mig-user-guide/latest/...`; all three
+pages still say "Last updated on Nov 04, 2026") and read as raw page text;
+the diagram was read as an image.
+
+| Source | Outcome | What it settled |
+|---|---|---|
+| Supported MIG profiles page | confirmed | The H100 80 GB combinations are given only as the figure "Profiles on H100". There is no enumerated list in text. |
+| H100 profile diagram (`_images/h100-profiles-v1.png`) | transcribed | 19 rows, as SM-slice counts left to right, now `anatomy.SUPPORTED`: 7; 4+3; 4+2+1; 4+1+1+1; 3+3; 3+2+1; 3+1+1+1; 2+2+3; 2+1+1+3; 1+1+2+3; 1+1+1+1+3; 2+2+2+1; 2+1+1+2+1; 1+1+2+2+1; 2+1+1+1+1+1; 1+1+2+1+1+1; 1+1+1+1+2+1; 1+1+1+1+1+2; seven 1s. Columns are "GPC Slice #0" to "#6". Rows 5 to 7 draw slice 6 grey. A "1" is not labelled 1g.10gb or 1g.20gb. |
+| Getting started, "Instance Geometry" | new, and it limits a claim | "If a mixed geometry of the profiles is specified by the user, then the NVIDIA driver chooses the placement of the various profiles." A100-40GB example 1: `-cgi 19,14,5` then `-lgi` shows 1g at 6:1, 2g at 4:2, 4g at 0:4. Example 2: `-cgi 19,19,14,9` fails with "Insufficient Resources" ("a known issue with the APIs"); `-cgi 9,19,14,19` works, 3g at 4:4, 2g at 2:2, 1g at 0:1 and 1:1. |
+| Concepts, "Profile Placement" | confirmed | "As GPU Instances are created and destroyed at different locations, fragmentation can occur, and the physical position of one GPU Instance will play a role in which other GPU Instances can be instantiated next to it." The 4+3 restriction ended with driver R510. |
+
+What follows from it:
+
+- **First-fit is not the driver.** The spec's headline (a 1g then a 4g, the
+  4g refused with seven memory slices free) is what a lowest-position-first
+  allocator does. NVIDIA's own example shows the driver placing that 1g at
+  position 6, where both fit. The UI, the tour beat and the README call
+  first-fit a naive allocator and quote the example. No source was found
+  saying nvidia-smi or any NVIDIA tool places lowest-first.
+- **`PLACEMENTS` was not changed.** NVIDIA still prints no `-lgipp` listing
+  for an H100. The diagram neither confirms nor contradicts the listing as
+  a whole, because it is drawn in compute slices. One row does not line up:
+  config 18 draws a 2g in compute slices 5 and 6, and the A100 listing has
+  2g only at memory positions 0, 2 and 4. The mix itself is placeable.
+  `test_one_diagram_row_cannot_be_read_left_to_right_as_memory_positions`
+  records it.
+- **Not established by any source read:** `1g.10gb` and `1g.20gb` on one
+  GPU; that part of a diagram row is itself "supported"; that `1g.20gb` may
+  stand wherever the diagram draws a "1" (the twin's existing reading, from
+  November 27). The planner refuses the first, and the README labels the
+  other two as the twin's reading.
+- **Not opened:** nvidia-smi's manual page, for whether a placement can be
+  given by hand. Nothing in the twin says it can or cannot.
+
+Checks run on December 5, 2026: see the README's test list; `pytest
+NvidiaMIG` 176 passed; `npm run build` succeeded.

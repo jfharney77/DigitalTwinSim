@@ -79,6 +79,9 @@ export interface NamespaceState {
   rebalancing: boolean;
   elapsedSeconds: number;
   cycleCost: number;
+  // Per-node fill, keyed by node region id (node_used_tb / node_capacity_tb).
+  nodeUsedTb?: Record<string, number>;
+  nodeCapacityTb?: Record<string, number>;
 }
 
 export interface NamespaceResponse {

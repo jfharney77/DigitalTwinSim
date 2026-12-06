@@ -1,4 +1,5 @@
-import type { Explain, SimState } from "../types";
+import { useState } from "react";
+import type { Explain, SimState, Summary } from "../types";
 
 // The instruments column: live readouts with explain-mode ⓘ cards that
 // show the governing equation with live values substituted. The fan-power
@@ -17,6 +18,11 @@ function substituted(id: string, s: SimState): string {
     }
     case "fan-tax":
       return `${s.fanPowerW.toFixed(1)} W = ${s.aliveFans} × P_max × (${s.fanRpmPct.toFixed(0)}%)³ · driven by sled ${s.hottestSlot || "—"}`;
+    case "fan-bill": {
+      const top = Math.max(...s.sledFanNeedPct);
+      const payer = s.sledFanBillW.indexOf(Math.max(...s.sledFanBillW));
+      return `largest need ${top.toFixed(0)}% · sled ${payer + 1} pays ${s.sledFanBillW[payer].toFixed(1)} W of ${s.fanPowerW.toFixed(1)} W`;
+    }
     case "wall-power":
       return `${fmtW(s.acPowerW)} = ${fmtW(s.dcPowerW)} / ${s.psuEfficiency.toFixed(3)}`;
     case "redundancy":
@@ -35,8 +41,10 @@ export function Instruments({
   sledKinds,
   selectedSlot,
   onSelectSlot,
+  summary,
 }: {
   state: SimState | null;
+  summary: Summary | null;
   explains: Explain[];
   explainOn: boolean;
   sledKinds: ("compute" | "storage" | "empty")[];
@@ -44,6 +52,13 @@ export function Instruments({
   onSelectSlot: (slot: number) => void;
 }) {
   const s = state;
+  // Which split of the fan watts the bill shows. Both come from the trace.
+  const [billMode, setBillMode] = useState<"need" | "power">("need");
+  const bill = s ? (billMode === "need" ? s.sledFanBillW : s.sledFanBillByPowerW) : [];
+  const billWh = summary
+    ? billMode === "need" ? summary.fanBillWh : summary.fanBillByPowerWh
+    : [];
+  const billTop = s ? Math.max(s.fanPowerW, 0.001) : 1;
   const ex = (id: string) => explains.find((e) => e.id === id);
 
   const Info = ({ id }: { id: string }) => {
@@ -107,6 +122,58 @@ export function Instruments({
         <span className="fan-overhead">{s ? `${s.fanPowerW.toFixed(1)} W` : "—"}</span>
       </div>
       <Info id="fan-tax" />
+      {/* The fan bill: the same fan watts, split among the sleds. */}
+      <div className="fan-bill" role="group" aria-label="Fan bill per sled">
+        <div className="fan-bill-head">
+          <span>fan bill</span>
+          <span className="fan-bill-toggle">
+            <button
+              type="button"
+              className={billMode === "need" ? "active" : ""}
+              aria-pressed={billMode === "need"}
+              onClick={() => setBillMode("need")}
+            >
+              By need
+            </button>
+            <button
+              type="button"
+              className={billMode === "power" ? "active" : ""}
+              aria-pressed={billMode === "power"}
+              onClick={() => setBillMode("power")}
+            >
+              By sled power
+            </button>
+          </span>
+        </div>
+        <div className="fan-bill-rows">
+          {sledKinds.map((kind, i) => {
+            const w = s && kind !== "empty" ? bill[i] ?? 0 : 0;
+            const pct = Math.max(0, Math.min(100, (100 * w) / billTop));
+            return (
+              <div className="fan-bill-row" key={i}>
+                <span className="fan-bill-name">sled {i + 1}</span>
+                <span className="fan-bill-track" aria-hidden="true">
+                  <span className="fan-bill-fill" style={{ width: `${pct}%` }} />
+                </span>
+                <span className="fan-bill-value">
+                  {s && kind !== "empty"
+                    ? `${w.toFixed(1)} W${billWh.length ? ` · ${(billWh[i] ?? 0).toFixed(1)} Wh` : ""}`
+                    : "—"}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mini fan-bill-note">
+          {billMode === "need"
+            ? "Each step up in fan power is split equally among the sleds that need the fans at least that fast, so a sled that only needs the floor pays only its part of the floor."
+            : "The same fan watts split in proportion to each sled's power, for comparison. A quiet sled is charged for air it did not need."}{" "}
+          Watts are for this moment and watt-hours for the whole run. This is
+          the simulator's own allocation of the fan watts. It is not a
+          measurement and not a Dell billing method.
+        </div>
+      </div>
+      <Info id="fan-bill" />
       <div className="stat">
         <span>fans</span>
         <span>{s ? `${s.fanRpmPct.toFixed(0)}% · ${s.aliveFans}/9 alive` : "—"}</span>

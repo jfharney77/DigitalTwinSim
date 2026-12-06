@@ -85,9 +85,21 @@ export interface ClickState {
   // What this stage adds, with Reflex on and (cf) off.
   stageMs: number;
   cfStageMs: number;
-  // The running ledger.
+  // When the stage starts and ends, in ms since the click, on one clock.
+  // Neighbouring stages may overlap.
+  stageStartMs: number;
+  stageEndMs: number;
+  cfStageStartMs: number;
+  cfStageEndMs: number;
+  // How long the stage runs alongside the one before it.
+  overlapMs: number;
+  cfOverlapMs: number;
+  // The click's age, read off the clock (the latest stage end so far).
   clickAgeMs: number;
   cfClickAgeMs: number;
+  // The running sum of stage times: more than the age where stages overlap.
+  stageSumMs: number;
+  cfStageSumMs: number;
   // The hero counter and its counterfactual.
   msWaitingInRenderQueue: number;
   cfMsWaitingInRenderQueue: number;
@@ -107,7 +119,9 @@ export interface ModeRow {
   label: string;
   bottleneck: "gpu-bound" | "cpu-bound";
   mode: "off" | "driver-ultra" | "reflex";
+  // Clock span of the CPU side, and the (larger) sum of its stage times.
   cpuMs: number;
+  cpuStageSumMs: number;
   gpuMs: number;
   framePeriodMs: number;
   framesPerSecond: number;
@@ -115,6 +129,8 @@ export interface ModeRow {
   queueMs: number;
   pacerSleepMs: number;
   endToEndMs: number;
+  stageSumMs: number;
+  overlapMs: number;
   savedMs: number;
   basis: string;
 }
@@ -135,9 +151,12 @@ export interface ClickResponse {
   scenario?: ScenarioInfo;
   trace: ClickState[];
   viz?: Viz | null;
+  // Click to photons as an interval on one clock, not a sum of stage times.
   endToEndMs: number;
   cfEndToEndMs: number;
   savedMs: number;
+  stageSumMs: number;
+  cfStageSumMs: number;
   modes: ModeRow[];
   // Leveled landing prose for the click page (backend/app/anatomy.py).
   introTitle: string;

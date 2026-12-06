@@ -1,0 +1,327 @@
+"""Data models for the PowerEdge T160 digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, wallWatts, exposedSinglePoints,
+...), so the React frontend can consume responses directly. Field names were
+chosen so none camelizes ambiguously. If you add one that does, pin it with
+``twinkit.models.camel(...)`` and check frontend/src/types.ts by hand.
+
+The subject is the Dell PowerEdge T160: a single-socket 3U tower for a small
+business or a branch office. It has one cabled power supply, one processor
+and cabled drives, so there is no spare for most of what can fail. The trace
+follows one year of one build at a branch office and keeps four ledgers the
+whole way: the parts whose single failure stops the server, hours of
+downtime, watts at the wall, and degrees of headroom under the ambient class
+the box was ordered for.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.flow import FlowPath
+from twinkit.models import CamelModel
+from twinkit.viz import Viz
+
+RegionKind = Literal[
+    "room",        # the air of the room or closet the tower breathes
+    "outlet",      # one wall socket
+    "storage",     # the 3.5-inch drive bays and the 2.5-inch cage
+    "raid",        # the chipset SATA controller that S160 software RAID uses
+    "cooling",     # one standard fan, and one optional PCIe fan
+    "cpu",         # one processor under its heat sink
+    "memory",      # four DDR5 UDIMM sockets
+    "power",       # one cabled power supply
+    "management",  # iDRAC9 and its dedicated network port
+    "network",     # the two 1 GbE ports on the board
+    "expansion",   # two PCIe slots
+    "boot",        # the optional BOSS-N1 boot module
+]
+
+#: Everything that is part of the server. The other two kinds are the
+#: building: the room's air and one wall socket.
+CHASSIS_KINDS = frozenset(
+    {
+        "storage", "raid", "cooling", "cpu", "memory", "power", "management",
+        "network", "expansion", "boot",
+    }
+)
+
+# The phases of one year at a branch office, in order.
+YearPhase = Literal[
+    "delivered",    # on the floor of the back office, unplugged
+    "standby",      # the one cord goes in: iDRAC9 wakes on standby power
+    "poweron",      # power button: main rails up, the fan starts
+    "post",         # self-test: memory, drives, network ports
+    "idle",         # operating system up, nothing asked of it
+    "workday",      # office hours (the long stage)
+    "closet",       # a summer afternoon in a closed closet
+    "psufail",      # the power supply fails: the server is down
+    "waiting",      # waiting for the replacement part
+    "repaired",     # new supply fitted, server back up
+    "drivefail",    # months later, one of the two mirrored drives fails
+    "driveswap",    # a planned shutdown to change the cabled drive
+    "rebuild",      # the mirror rebuilds onto the new drive
+    "yearend",      # the year's ledger
+]
+
+ServerState = Literal["off", "standby", "running", "down"]
+ArrayState = Literal["none", "optimal", "degraded", "rebuilding", "failed"]
+Outage = Literal["none", "unplanned", "planned"]
+
+PsuId = Literal["300W", "500W"]
+AmbientClass = Literal["A2", "A3", "A4"]
+BootDevice = Literal["data-drives", "single-drive", "boss"]
+RepairPolicy = Literal[
+    "next-business-day", "four-hour", "spare-on-shelf", "second-server",
+]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class TowerRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class TowerAnatomy(CamelModel):
+    """The tower's side view, annotated. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[TowerRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+    # Where power travels on the map (twinkit.flow); the rate is a trace field.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
+
+
+class Build(CamelModel):
+    """One way to order and look after a T160. The engine's only input."""
+
+    id: str
+    name: str
+    psu: PsuId
+    ambient_class: AmbientClass
+    # Drives in the 3.5-inch bays (1-3) and whether the first two are an
+    # S160 software RAID 1 mirror.
+    data_drives: int = Field(ge=1, le=3)
+    mirrored: bool
+    # Where the operating system lives: on the data drives, on one drive of
+    # its own in the 2.5-inch cage, or on a BOSS-N1 mirrored pair.
+    boot: BootDevice = "data-drives"
+    repair: RepairPolicy = "next-business-day"
+
+
+class OfficeState(CamelModel):
+    """One stretch of the year; pure data the renderer consumes."""
+
+    step: int
+    phase: YearPhase
+    label: str
+    description: str
+    # Region ids in the anatomy lit up at this step.
+    active_regions: list[str]
+    server_state: ServerState
+    # Ledger 1, the hero counter: parts whose single failure stops the
+    # server, computed from the build and the state of its drives on every
+    # step. ``exposed`` names them. ``exposed_one_drive`` is the same count
+    # for the same box bought with one drive and no RAID.
+    exposed_single_points: int = Field(ge=0)
+    exposed: list[str] = Field(default_factory=list)
+    exposed_one_drive: int = Field(ge=0)
+    # Ledger 2: hours the server has been unavailable so far this year.
+    # The two parts sum to the total.
+    downtime_hours: float = Field(ge=0)
+    unplanned_downtime_hours: float = Field(ge=0)
+    planned_downtime_hours: float = Field(ge=0)
+    outage: Outage = "none"
+    # Ledger 3: the DC load (illustrative watts; the three terms sum to
+    # dc_watts), what the wall supplies for it, and that draw held for a
+    # year. wall_watts = dc_watts + conversion_loss_watts.
+    standby_watts: int = Field(ge=0)
+    host_watts: int = Field(ge=0)
+    peripheral_watts: int = Field(ge=0)
+    dc_watts: int = Field(ge=0)
+    wall_watts: int = Field(ge=0)
+    conversion_loss_watts: int = Field(ge=0)
+    # DC load as a share of the supply's rating, and the efficiency the
+    # engine used there. ``efficiency_published`` is False below 20% load,
+    # where Dell's table has no figure and the engine holds the 20% value.
+    load_percent: float = Field(ge=0)
+    efficiency_percent: float = Field(ge=0, le=100)
+    efficiency_published: bool
+    kwh_per_year: int = Field(ge=0)
+    # Ledger 4: the limit of the ambient class the box was ordered for,
+    # minus the temperature of the air it is breathing.
+    room_temp_c: int
+    ambient_limit_c: int
+    ambient_headroom_c: int
+    in_spec: bool
+    # The drives in the 3.5-inch bays.
+    drives_healthy: int = Field(ge=0)
+    array_state: ArrayState
+    # Illustrative days since delivery, and hours for the strict clock.
+    elapsed_days: int = Field(ge=0)
+    elapsed_hours: float = Field(ge=0)
+    # UI dwell ticks; the long stages get more.
+    cycle_cost: int = 1
+
+
+class PsuRow(CamelModel):
+    """One of the two supplies Dell lists, with Dell's efficiency targets
+    and what this twin's office load costs through it."""
+
+    id: str
+    name: str
+    efficiency_class: str
+    rated_watts: int
+    heat_btu_per_hour: int
+    max_amps_low_line: float
+    max_amps_high_line: float
+    # Dell's efficiency targets at 115 V AC (Technical Guide, Table 27).
+    target_20_percent: float
+    target_50_percent: float
+    target_100_percent: float
+    # The twin's arithmetic on those targets, for its illustrative loads.
+    idle_load_percent: float
+    idle_wall_watts: int
+    idle_published: bool
+    work_load_percent: float
+    work_wall_watts: int
+    work_published: bool
+    year_kwh: int
+    year_kwh_is_best_case: bool
+
+
+class AmbientRow(CamelModel):
+    """One ASHRAE class Dell states for the T160, judged against the closet
+    afternoon of the trace."""
+
+    ambient_class: str
+    min_c: int
+    max_c: int
+    offered_as: str
+    restrictions: str
+    closet_temp_c: int
+    closet_headroom_c: int
+    closet_in_spec: bool
+
+
+class BuildRow(CamelModel):
+    """The same year lived by another build. Every figure is the engine's,
+    run on that build."""
+
+    id: str
+    name: str
+    summary: str
+    psu: str
+    ambient_class: str
+    storage: str
+    repair: str
+    exposed_single_points: int
+    exposed: list[str]
+    peak_exposed_single_points: int
+    psu_fault_down: bool
+    psu_fault_hours: float
+    drive_fault_hours: float
+    downtime_hours: float
+    year_kwh: int
+    closet_headroom_c: int
+    closet_in_spec: bool
+    traced: bool = False
+
+
+class Constant(CamelModel):
+    """A number the engine uses, with its unit and where it came from."""
+
+    name: str
+    value: float
+    unit: str
+    estimated: bool
+    source: str
+
+
+class OfficeResponse(CamelModel):
+    trace: list[OfficeState]
+    # The landing prose, leveled like every other block of text in the app
+    # (authored in ``anatomy.py``).
+    intro_title: str = ""
+    intro: str = ""
+    # The build the trace follows, and the tables it is one row of.
+    build: Build | None = None
+    builds: list[BuildRow] = Field(default_factory=list)
+    supplies: list[PsuRow] = Field(default_factory=list)
+    ambient: list[AmbientRow] = Field(default_factory=list)
+    constants: list[Constant] = Field(default_factory=list)
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to the product;
+    # spell out Dell jargon (PERC, BOSS, iDRAC, ...) on first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str
+    # Regions this category slots into (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

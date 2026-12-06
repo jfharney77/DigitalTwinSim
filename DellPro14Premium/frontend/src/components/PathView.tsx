@@ -169,7 +169,7 @@ export function PathView({
                 ? b.y1 + MARGIN + BAND_PAD + 1.7
                 : b.y0 + MARGIN - BAND_PAD - 0.5
             }
-            fill="#5a6b82"
+            fill="#8494aa"
             fontSize={1.2}
             letterSpacing={0.2}
           >
@@ -269,14 +269,14 @@ export function PathView({
           ))}
         </g>
       )}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         LEFT — the company and the home network
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

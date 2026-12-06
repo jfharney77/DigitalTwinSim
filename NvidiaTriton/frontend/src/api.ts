@@ -3,6 +3,7 @@ import type {
   Counterfactual,
   ScenarioInfo,
   CatalogCategory,
+  FrontierResponse,
   BatchResponse,
   PipelineAnatomy,
   RunResponse,
@@ -71,6 +72,13 @@ export async function fetchScenarios(): Promise<ScenarioInfo[]> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+// The batch-delay sweep: every number on the #frontier page.
+export async function fetchFrontier(): Promise<FrontierResponse> {
+  const r = await apiFetch(url("/frontier"));
+  if (!r.ok) throw new Error(`frontier ${r.status}`);
   return r.json();
 }
 

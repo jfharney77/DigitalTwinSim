@@ -35,8 +35,8 @@ def validate(scenario: Scenario) -> list[Validation]:
                 f"the room dew point ({env.dew_point_c:g} °C) plus the "
                 f"{C('dew_margin_c'):g} K margin. Coolant that cold "
                 "condenses room moisture onto cold plates and manifolds — "
-                "water, dripping inside a live rack. The CDU's mixing "
-                "valve will refuse the setpoint and hold "
+                "water, dripping inside a live rack. The CDU "
+                "will refuse the setpoint and hold "
                 f"{floor:g} °C."
             ),
             source="ASHRAE liquid-cooling guidance — supply above dew "
@@ -67,9 +67,11 @@ def validate(scenario: Scenario) -> list[Validation]:
             rule_id="pump-redundancy", level="warning",
             message=(
                 "Two pumps is N, not N+1: both are needed to hold the "
-                "flow setpoint, so the first failure derates the loop. "
-                "The simulator will let you try it — fail a pump and "
-                "watch capacity bind."
+                "flow setpoint, so the first failure leaves one pump "
+                "at about 62% flow and costs about 6 K of silicon "
+                "margin. The simulator will let you try it: fail a "
+                "pump and watch the loop rise and the cold plate, not "
+                "the exchanger, take the loss."
             ),
             source="estimate — CDU redundancy practice; warn, don't block",
         ))
@@ -90,31 +92,32 @@ def validate(scenario: Scenario) -> list[Validation]:
             message=L(
                 standard=(
                     f"Worst-case rack heat ≈ {worst:.0f} kW exceeds the "
-                    f"CDU's {rated:.0f} kW class. Nothing explodes — the "
-                    "coolant supply runs warmer and the silicon with it. "
-                    "On cool facility water this model still has margin "
-                    "(a full rack caps from about 26 °C water); past that "
-                    "the IRC (Integrated Rack Controller) sheds load, or, "
-                    "uncoordinated, tray banks trip. Watch the trip-"
-                    "margin bar and the IRC cap readout."
+                    f"CDU's {rated:.0f} kW class. Nothing explodes. The "
+                    "facility valve opens further, and wide open the "
+                    "facility water leaves with more than its 6 K "
+                    "design rise. In this model a healthy branch still "
+                    "carries a full rack on any water up to 45 °C; the "
+                    "margin goes when the branch is starved or the "
+                    "plates foul. Watch the facility valve position: it "
+                    "is the spare capacity."
                 ),
                 novice=(
                     f"At full speed this rack makes about {worst:.0f} kW "
                     f"of heat, more than the {rated:.0f} kW the cooling "
-                    "box is built to move. Nothing breaks. The coolant "
-                    "and the chips run warmer. On cool building water "
-                    "there is still room; on warm water (from about "
-                    "26 °C) the rack controller (the Integrated Rack "
-                    "Controller, IRC) slows the computers a little. With "
-                    "the controller off, banks of computers shut "
-                    "themselves down instead. Watch the 'speed limit' "
-                    "readout: 100% means no slowdown."
+                    "box is built to move. Nothing breaks. The box opens "
+                    "its valve wider and uses more of the building's "
+                    "water. While the building delivers all the water "
+                    "it promised, that is enough even on warm water. It "
+                    "stops being enough if the water supply runs short "
+                    "or the plates inside get dirty. Watch the valve "
+                    "reading: the further open it is, the less room is "
+                    "left."
                 ),
                 expert=(
                     f"Worst case ≈ {worst:.0f} kW > {rated:.0f} kW class: "
-                    "supply and silicon float up; cap = 1 holds to "
-                    "T_fac ≈ 25.6 °C at 6 banks, then the IRC caps (or "
-                    "banks trip, uncoordinated)."
+                    "valve saturates at ΔT_fac > 6 K; cap = 1 holds "
+                    "through W45 on a healthy branch (chip 73.6 °C at "
+                    "6 banks)."
                 ),
             ),
             source="Dell DTW 2026 announcement — C7000 220 kW class; "
@@ -156,15 +159,38 @@ def validate(scenario: Scenario) -> list[Validation]:
             rule_id="facility-class", level="warning",
             message=(
                 f"Facility supply {env.facility_supply_c:g} °C is a "
-                "W40-class warm-water design: efficient (no chillers), "
-                "but the approach temperature comes straight off your "
-                "silicon margin. This model's approach is about 30 K at "
-                "rated load where a real plate exchanger runs 2–5 K, so "
-                "a full rack will not ride water this warm here; a real "
-                "C7000's tighter exchanger is what Dell's 40 °C figure "
-                "rests on."
+                "W40-class warm-water design: efficient (no chillers). "
+                "The facility valve runs wide open and the coolant "
+                "supply rides about 3 K above the water, so every "
+                "kelvin of facility water lands on the silicon. A "
+                "full rack still has margin here; a starved branch or "
+                "a fouled exchanger on top of it does not."
             ),
             source="ASHRAE W-class envelopes",
+        ))
+
+    # Rule 4b — the facility branch and the plates, as the run starts.
+    if env.facility_flow_pct < 100:
+        out.append(Validation(
+            rule_id="facility-flow", level="warning",
+            message=(
+                f"The facility branch delivers at most "
+                f"{env.facility_flow_pct:g}% of its design flow. The "
+                "valve reaches wide open sooner, and once it has, the "
+                "water's own temperature rise sets the coolant supply."
+            ),
+            source="estimate — illustrative starved-branch condition",
+        ))
+    if env.hx_fouling_pct > 0:
+        out.append(Validation(
+            rule_id="hx-fouling", level="warning",
+            message=(
+                f"The exchanger starts fouled: {env.hx_fouling_pct:g}% "
+                "added to its clean resistance. The valve hides it "
+                "until it runs out of travel."
+            ),
+            source="estimate — illustrative fouling level, not a "
+                   "measured fouling rate",
         ))
 
     # Rule 5 — flow setpoint reachable with the installed pumps.
@@ -189,21 +215,22 @@ def validate(scenario: Scenario) -> list[Validation]:
                 standard=(
                     "Uncoordinated mode: no rack-level policy, so the "
                     "IRC cap reads 'off' and each tray bank self-protects "
-                    "on its own firmware trip. On water warm enough to "
-                    "matter (about 28 °C for a full rack) this "
-                    "becomes a staggered cascade of trips instead of a "
-                    "graceful shed. The model's trays are trip-only: "
-                    "real trays throttle their own clocks before a hard "
-                    "trip, so read this mode as the worst case. Run both."
+                    "on its own firmware trip. When the loop cannot "
+                    "carry the heat (a starved facility branch on warm "
+                    "water, in this model) this becomes a staggered "
+                    "cascade of trips instead of a graceful shed. The "
+                    "model's trays are trip-only: real trays throttle "
+                    "their own clocks before a hard trip, so read this "
+                    "mode as the worst case. Run both."
                 ),
                 novice=(
                     "The rack controller is switched off, so nothing "
                     "slows the computers down together and the speed "
                     "limit reads 'off'. Each bank of computers looks "
                     "after only itself: when its chips get too hot it "
-                    "shuts off completely. When the building water gets "
-                    "warm enough (about 28 °C for a full rack) the banks "
-                    "shut off one after another instead of all slowing a "
+                    "shuts off completely. If the building cannot "
+                    "deliver enough water on a warm day, the banks shut "
+                    "off one after another instead of all slowing a "
                     "little. In this model a bank is either at full "
                     "speed or off. Real computers also slow themselves "
                     "first, so this is the worst case. Run both modes "
@@ -211,8 +238,8 @@ def validate(scenario: Scenario) -> list[Validation]:
                 ),
                 expert=(
                     "Uncoordinated: cap off, per-bank firmware trip only "
-                    "(no local throttling modeled — worst case). Warm "
-                    "water → staggered trip cascade, not a shed."
+                    "(no local throttling modeled — worst case). Loop "
+                    "shortfall → staggered trip cascade, not a shed."
                 ),
             ),
             source="estimate — the IRC's coordinated-response claim, "

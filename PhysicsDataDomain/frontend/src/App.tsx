@@ -45,7 +45,7 @@ const ALARM_FLOOR = 85; // mirrors entropy_alarm_floor_pct for the chart line
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: thirty-fulls, encrypted-source, entropy-alarm,
-// index-knee, retention-dial). Returns null when the hash names no scenario.
+// index-knee, retention-dial, licence-bump, installed-ceiling). Returns null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
   return m ? m[1] : null;
@@ -76,6 +76,9 @@ export function App() {
   const [schedule, setSchedule] = useState<Schedule>(DEFAULT_SCHEDULE);
   const [durationDays, setDurationDays] = useState(90);
   const [events, setEvents] = useState<SimEvent[]>([]);
+  // Licensed capacity (DCI-052): null means the appliance's default.
+  const [licensedTbu, setLicensedTbu] = useState<number | null>(null);
+  const [installedTier, setInstalledTier] = useState<number | null>(null);
 
   const [result, setResult] = useState<SimResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -126,8 +129,10 @@ export function App() {
       schedule,
       durationDays,
       events,
+      ...(licensedTbu !== null ? { licensedTbu } : {}),
+      ...(installedTier !== null ? { installedTier } : {}),
     }),
-    [applianceId, dataset, schedule, durationDays, events],
+    [applianceId, dataset, schedule, durationDays, events, licensedTbu, installedTier],
   );
 
   // Debounced re-simulation on any scenario change.
@@ -173,6 +178,8 @@ export function App() {
     setSchedule(g.scenario.schedule);
     setDurationDays(g.scenario.durationDays);
     setEvents(g.scenario.events);
+    setLicensedTbu(g.scenario.licensedTbu ?? null);
+    setInstalledTier(g.scenario.installedTier ?? null);
     setCursor(0);
     setRunning(true);
   }, []);
@@ -207,6 +214,8 @@ export function App() {
     setSchedule(lab.start.schedule);
     setDurationDays(lab.start.durationDays);
     setEvents(lab.start.events);
+    setLicensedTbu(lab.start.licensedTbu ?? null);
+    setInstalledTier(lab.start.installedTier ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
@@ -250,6 +259,7 @@ export function App() {
   const selectedRegion = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const visibleLog = (result?.log ?? []).filter((e) => e.day <= (state?.day ?? 0));
   const appliance = appliances.find((a) => a.id === applianceId);
+  const maxLogicalTb = Math.max(0, ...trace.map((s) => s.todaysLogicalTb));
 
   return (
     <div className="app dell thermal-app">
@@ -352,8 +362,16 @@ export function App() {
             durationDays={durationDays}
             presets={presets}
             validations={result?.validations ?? []}
+            licensedTbu={licensedTbu}
+            installedTier={installedTier}
+            onCapacity={(l, t) => {
+              setLicensedTbu(l);
+              setInstalledTier(t);
+            }}
             onAppliance={(id) => {
               setApplianceId(id);
+              setLicensedTbu(null);
+              setInstalledTier(null);
               setActiveScenario(null);
             }}
             onDataset={setDataset}
@@ -361,6 +379,8 @@ export function App() {
             onDuration={setDurationDays}
             onPreset={(p) => {
               setApplianceId(p.appliance);
+              setLicensedTbu(null);
+              setInstalledTier(null);
               setDataset(p.dataset);
               setSchedule(p.schedule);
               setActiveScenario(null);
@@ -398,6 +418,7 @@ export function App() {
               <PipelineView
                 anatomy={anatomy}
                 state={state}
+                maxLogicalTb={maxLogicalTb}
                 selected={regionId}
                 onSelect={setRegionId}
               />
@@ -452,6 +473,16 @@ export function App() {
                   ? "Halt ransomware"
                   : "Unleash ransomware (3%/day)"}
               </button>
+              {appliance?.tiers && (
+                <>
+                  <button onClick={() => addEventNow("add-licence", appliance.licenceStepTbu ?? 4)}>
+                    Add {appliance.licenceStepTbu ?? 4} TBu licence now
+                  </button>
+                  <button onClick={() => addEventNow("add-shelf", 21)}>
+                    Order a shelf now (21-day lead)
+                  </button>
+                </>
+              )}
             </div>
             {selectedRegion && (
               <div className="mini region-card">
@@ -486,7 +517,11 @@ export function App() {
           <div className="mini footnote">
             What we don't model: real hashing or chunk boundaries (novelty
             is closed-form from change rate and entropy), compression-region
-            layout, replication, Cloud Tier, or restore paths. Appliance ingest
+            layout, replication, Cloud Tier, or restore paths. Ingest follows
+            the published Summary Vector and locality-cache design (FAST
+            2008) with no cleaning defragmentation, so it is an upper bound on
+            fragmentation; Data Domain's real cache and prefetch policies are
+            not public. Appliance ingest
             time covers the appliance only: the clients' time to read and
             fingerprint every logical byte is not modelled, so a real backup
             window is longer. Encrypted files stop churning, and the capacity

@@ -10,14 +10,25 @@ NVIDIA's own Reflex page still read "coming soon" when re-read on November 27,
 2026. A source-verification pass on that date is recorded in
 `VERIFICATION.md`.
 
+**The default trace was rebuilt on December 5, 2026 (DCI-020).** Until then
+the trace added its stage times and called the sum the click's latency:
+25 ms. NVIDIA says its pipeline stages overlap, so that "simply adding them
+together won't produce a correct latency sum". Every stage now has a start
+and an end on one clock, three neighbouring pairs overlap, and click to
+photons is the interval from the first start to the last end: **23.5 ms**
+with Reflex on, 40 ms with it off. The sum of the stage times (25 ms) is
+still shown, as the wrong answer beside the right one. The decision, its
+source and the numbers that moved are in `trace_decision.json` and the last
+section of `VERIFICATION.md`.
+
 The one idea: **the render queue is deleted.** When the GPU is the bottleneck,
 the CPU finishes each frame's work early. Finished frames wait in the render
 queue, and the CPU, blocked behind a full queue, has already sampled the input
 for the frame after, so every click is old before its frame starts to render.
 Reflex has the game sleep before it samples input, sized so the CPU's work
 lands just as the GPU comes free. The trace follows one mouse click to photons
-as a millisecond ledger that sums exactly to end-to-end latency, beside the
-same click with Reflex off. The hero counter is `msWaitingInRenderQueue`,
+on one clock, each stage with a start and an end, beside the same click with
+Reflex off. The hero counter is `msWaitingInRenderQueue`,
 which exists to be 0; `cfMsWaitingInRenderQueue` is the counterfactual.
 "Deleted" is the twin's word. NVIDIA's launch post says "eliminating the GPU
 render queue" and is exact about it elsewhere: "The Reflex SDK doesn't disable
@@ -25,15 +36,46 @@ it though, it just empties it." The map keeps the queue drawn, dashed and
 never lit, for that reason, and the copy says so.
 
 Nothing about the queue is authored. `engine.frame_timing(mode, cpu_ms,
-gpu_ms)` runs a frame loop (CPU work, an optional queue, GPU work) until it
-settles, in three modes, and the trace is built from two of its ledgers:
+gpu_ms, lead_ms)` runs a frame loop (CPU work, an optional queue, GPU work)
+until it settles, in three modes, and the trace is built from two of its
+timelines. `cpu_ms` is the clock time the CPU side spans (`cpu_span`), which
+is less than the sum of its three stage times because they overlap.
 
-| Mode | How it is modelled | Back pressure | Queue | Click to photons |
-|---|---|---|---|---|
-| `off` | CPU starts as soon as it can; one frame may wait in the queue | 5 ms | 10 ms | 40 ms |
-| `driver-ultra` | queue depth 0; the game still samples early | 5 ms | 0 | 30 ms |
-| `reflex` | sleep before the sample, sized to finish as the GPU frees | 0 | 0 | 25 ms |
-| CPU-bound, `off` or `reflex` | GPU waits for the CPU, nothing queues | 0 | 0 | 21 ms both |
+| Mode | How it is modelled | Back pressure | Queue | Click to photons | Stage times added |
+|---|---|---|---|---|---|
+| `off` | CPU starts as soon as it can; one frame may wait in the queue | 6 ms | 10 ms | 40 ms | 41 ms |
+| `driver-ultra` | queue depth 0; the game still samples early | 6 ms | 0 | 30 ms | 31 ms |
+| `reflex` | sleep before the sample, sized so the frame arrives as the GPU frees | 0 | 0 | 23.5 ms | 25 ms |
+| CPU-bound, `off` or `reflex` | GPU waits for the CPU, nothing queues | 0 | 0 | 19 ms both | 20.5 ms |
+
+## The model: intervals, not a sum
+
+- Each stage has a duration and a span `(start, end)` in milliseconds since
+  the click (`engine.ledger(...)["_spans"]`).
+- Peripheral, the wait to be sampled, and simulation run one after another.
+- Render submission starts `SIM_SUBMIT_OVERLAP_MS` (0.5) before simulation
+  ends. The driver starts `SUBMIT_DRIVER_OVERLAP_MS` (0.5) before submission
+  ends. So the CPU side spans `sim + submit + driver - 1.0` ms: 4 ms on the
+  default machine, 7 ms on the CPU-bound one.
+- The frame's first packets exist `DRIVER_GPU_LEAD_MS` (0.5) before the
+  driver finishes, and a GPU that is free then starts on them. With Reflex on
+  (and when CPU-bound) it is free; with Reflex off the frame is blocked and
+  queued, and the GPU starts only when the wait is over.
+- Scanout and the display follow the GPU with no overlap.
+- `end_to_end(row)` is the last end less the first start. `stage_sum(row)` is
+  the naive sum. `overlap_total(row)` is the difference: 1.5 ms with Reflex
+  on, 1.0 ms with it off.
+
+Sourced: that the stages overlap, where ("the majority of the overlap happens
+in the core of PC Latency between simulation and the GPU render being
+complete"), why (a frame is sent on in packets, which "allows each of the
+stages to start working before the prior stage has finished"), that
+simulation's end "may overlap in time with the render submission region", and
+that the stages "do need to start and finish in left-to-right order". Not
+sourced, and the twin's: every overlap amount. NVIDIA publishes none. Not
+modelled: the overlap NVIDIA mentions between the CPU section and the render
+queue when a queue exists, simulation of the next frame running alongside
+rendering of this one, and composition.
 
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
@@ -57,19 +99,22 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 Phase order: `idle → peripheral → sample → simulate → submit → driver → queue
 → render → scanout → photons → warp`. One step per phase.
 
-| Step | Phase | What happens | Adds (on / off) | Click age (on / off) |
-|---|---|---|---|---|
-| 0 | idle | GPU-bound game: CPU 5 ms, GPU 10 ms, 100 fps | — | 0 / 0 |
-| 1 | peripheral | switch, mouse MCU, USB poll wait | 1.5 / 1.5 | 1.5 / 1.5 |
-| 2 | sample | click waits half a frame to be sampled; Reflex sleeps here | 5 / 5 | 6.5 / 6.5 |
-| 3 | simulate | game logic | 2 / 2 | 8.5 / 8.5 |
-| 4 | submit | render submission | 2 / 2 | 10.5 / 10.5 |
-| 5 | driver | driver builds command buffers | 1 / 1 | 11.5 / 11.5 |
-| 6 | queue | hand-off: no wait with Reflex; 5 blocked + 10 queued without | 0 / 15 | 11.5 / 26.5 |
-| 7 | render | GPU render (max dwell) | 10 / 10 | 21.5 / 36.5 |
-| 8 | scanout | to mid-screen on a 240 Hz variable-refresh monitor | 2 / 2 | 23.5 / 38.5 |
-| 9 | photons | display processing and pixel response; ledger closes | 1.5 / 1.5 | 25 / 40 |
-| 10 | warp | epilogue: Frame Warp, announced and not released | 0 / 0 | 25 / 40 |
+| Step | Phase | What happens | Lasts (on / off) | Span with Reflex on | Span with Reflex off | Click age (on / off) |
+|---|---|---|---|---|---|---|
+| 0 | idle | GPU-bound game: CPU span 4 ms, GPU 10 ms, 100 fps, sleep 6 ms | — | — | — | 0 / 0 |
+| 1 | peripheral | switch, mouse MCU, USB poll wait | 1.5 / 1.5 | 0 to 1.5 | 0 to 1.5 | 1.5 / 1.5 |
+| 2 | sample | click waits half a frame to be sampled; Reflex sleeps here | 5 / 5 | 1.5 to 6.5 | 1.5 to 6.5 | 6.5 / 6.5 |
+| 3 | simulate | game logic | 2 / 2 | 6.5 to 8.5 | 6.5 to 8.5 | 8.5 / 8.5 |
+| 4 | submit | render submission, 0.5 ms alongside simulation | 2 / 2 | 8.0 to 10.0 | 8.0 to 10.0 | 10 / 10 |
+| 5 | driver | driver builds command buffers, 0.5 ms alongside submission | 1 / 1 | 9.5 to 10.5 | 9.5 to 10.5 | 10.5 / 10.5 |
+| 6 | queue | hand-off: no wait with Reflex; 6 blocked + 10 queued without | 0 / 16 | at 10.0 | 10.5 to 26.5 | 10.5 / 26.5 |
+| 7 | render | GPU render (max dwell); 0.5 ms alongside the driver with Reflex | 10 / 10 | 10.0 to 20.0 | 26.5 to 36.5 | 20 / 36.5 |
+| 8 | scanout | to mid-screen on a 240 Hz variable-refresh monitor | 2 / 2 | 20.0 to 22.0 | 36.5 to 38.5 | 22 / 38.5 |
+| 9 | photons | display processing and pixel response | 1.5 / 1.5 | 22.0 to 23.5 | 38.5 to 40.0 | 23.5 / 40 |
+| 10 | warp | epilogue: Frame Warp, announced and not released | 0 / 0 | — | — | 23.5 / 40 |
+
+The "Lasts" column adds to 25 ms (on) and 41 ms (off). Those are not the
+latencies.
 
 Key invariants (enforced in `backend/tests/`):
 
@@ -80,32 +125,47 @@ Key invariants (enforced in `backend/tests/`):
   counterfactual counters in the trace come from that model.
 - **The render-queue region is never lit** by the trace; at the hand-off the
   driver and the GPU are.
-- **The ledger sums exactly**: click age is the running sum of the stage lines
-  with no tolerance (every figure is a multiple of 0.5 ms), closing at 25.0 ms
-  and 40.0 ms.
-- **The two ledgers agree until the hand-off and differ only there**, by
-  15 ms from then on.
+- **Latency is an interval on one clock, not a sum of stage times**
+  (`test_latency_is_an_interval_on_one_clock_not_a_sum_of_stage_times`):
+  end to end is the last stage's end less the first stage's start, 23.5 ms
+  and 40.0 ms; it equals the union of the stage intervals (no gap, nothing
+  counted twice); and the naive sum (25.0 and 41.0 ms) overshoots it by
+  exactly the overlap. No tolerance: every figure is a multiple of 0.5 ms.
+- **The overlaps are the ones NVIDIA names and nowhere else**: submission
+  with simulation, the driver with submission, GPU render with the driver
+  when the GPU is free. Nothing overlaps at the mouse, the sample wait or the
+  display.
+- **Stages start and finish in left-to-right order**, NVIDIA's own
+  constraint, in every mode on both machines.
+- **The trace carries the naive sum beside the clock** (`stageSumMs`), and
+  the click's age never exceeds it.
+- **The two runs agree until the hand-off and differ only there**: by 16 ms
+  at the hand-off (6 blocked, 10 queued) and by 16.5 ms from GPU render on,
+  the extra half millisecond being the head start a free GPU takes.
+- **The headline figures are the decided ones**
+  (`tests/test_trace_decision.py` reads `trace_decision.json`).
 - **The frame rate does not rise**: 100 fps in both runs and in all three
   GPU-bound mode rows.
 - **GPU render is the unique longest stage** (`cycleCost` max) and Reflex
-  leaves it alone: the honest cost is that the largest line in the ledger is
+  leaves it alone: the honest cost is that the longest stage on the timeline is
   untouched.
 - **The idle time is moved, not destroyed**: Reflex's sleep equals the
-  counterfactual's back pressure (`g - c`), and sits before the input sample.
+  counterfactual's back pressure (`g - c`, with `c` the CPU's 4 ms span:
+  6 ms), and sits before the input sample.
 - **The wait to be sampled is half a frame in both runs.**
-- **Reflex saves nothing when CPU-bound**: the two CPU-bound ledgers are
+- **Reflex saves nothing when CPU-bound**: the two CPU-bound timelines are
   identical.
 - **The driver's setting removes the queue but not the back pressure**
-  (40 → 30 → 25 ms), which is NVIDIA's own account of Ultra Low Latency Mode.
+  (40 → 30 → 23.5 ms), which is NVIDIA's own account of Ultra Low Latency Mode.
 - **The model holds for other machines**: parametrized over six CPU/GPU pairs.
-- **Frame Warp is outside the ledger and never claimed to ship**:
+- **Frame Warp is outside the timeline and never claimed to ship**:
   `frameWarpShipping` is false on every step, the epilogue adds 0 ms, and its
   6 ms "aim age" is the model's arithmetic, served only on that step.
 - **Claims are labelled**: any trace step or tour beat that quotes a
   percentage names NVIDIA; every level of the Frame Warp step states its
   status and the date of the reporting.
 - **Geometry** (`tests/test_anatomy.py`): the click's path is one row, left to
-  right, in ledger order; the render queue is the only region between the
+  right, in stage order; the render queue is the only region between the
   driver and the GPU and the thinnest on the row; the Reflex pacer is off the
   row, over the input buffer and wholly upstream of simulation; the GPU is the
   widest stage; the latency markers span simulation to GPU and stop short of
@@ -118,7 +178,7 @@ Key invariants (enforced in `backend/tests/`):
   Hardware Busters report dated July 28, 2026 found no public release, no
   driver toggle and no shipping game, and NVIDIA's Reflex page still read
   "coming soon" when fetched for this twin. The twin therefore keeps Frame
-  Warp out of the ledger, as an epilogue step, a dashed region and a catalog
+  Warp out of the timeline, as an epilogue step, a dashed region and a catalog
   entry, each stating the status. Re-checked on November 27, 2026: NVIDIA's
   Reflex page still says "Frame Warp (coming soon!)", NVIDIA's developer page
   still says "Sign up to be notified when Frame Warp is available for general
@@ -160,13 +220,14 @@ re-read as raw page text or PDF text; details are in `VERIFICATION.md`.
   unread "Expert Mode" section of the 2020 post makes the comparison itself:
   "this is like using a good in-game framerate limiter", and Reflex is "a
   'dynamic' framerate limiter".
-- **A documented caution against the twin's own ledger, now in the copy.**
+- **A documented caution against the twin's own ledger.**
   NVIDIA says twice that real stages overlap: "simply adding them together
   won't produce a correct latency sum" (2020 post) and "it is not safe to
   assume that the sum of all regions' latency marker timings will provide an
-  accurate Game->Render latency measurement" (SDK guide). The twin's ledger
-  adds non-overlapping stages exactly; the overview, the markers region, the
-  catalog and the closing trace step now say this is a simplification.
+  accurate Game->Render latency measurement" (SDK guide). In November the
+  copy was changed to call the twin's exact sum a simplification. On
+  December 5, 2026 the trace itself was rebuilt to follow NVIDIA (see the
+  top of this file).
 - **The frame rate is "not raised", and NVIDIA allows a small cost.** The
   SDK's QA checklist asks that Reflex "does not significantly impact FPS (more
   than 4%)". The model holds the rate exactly equal; the GPU region and the
@@ -203,16 +264,18 @@ re-read as raw page text or PDF text; details are in `VERIFICATION.md`.
   Analyzer.
 - **Illustrative, all of it the twin's**: every stage time (mouse 1 ms, poll
   wait 0.5 ms, simulation 2, submission 2, driver 1, GPU 10, scanout 2,
-  display 1.5), the CPU-bound machine (8 ms / 4 ms), the 240 Hz monitor, and
-  therefore the 25 / 30 / 40 ms totals. They were not fitted to NVIDIA's
-  figures.
+  display 1.5), the three overlap amounts (0.5 ms each), the CPU-bound
+  machine (stages of 4, 3 and 1 ms spanning 7 ms, against a 4 ms GPU), the
+  240 Hz monitor, and therefore the 23.5 / 30 / 40 ms latencies. They were not
+  fitted to NVIDIA's figures.
 - **The twin's own model and reading**: a render queue one frame deep with
   Reflex off (real depths vary by game and driver; NVIDIA's illustration uses
   two); the driver setting as exactly depth 0 (NVIDIA documents "minimize",
   not zero); Reflex's sleep landing exactly on the GPU's free time (NVIDIA
-  documents a dynamically adapted sleep, which will not be exact); stages that
-  never overlap (NVIDIA says they do); a frame rate exactly unchanged (NVIDIA
-  allows up to 4%); and that Frame Warp does not help a click.
+  documents a dynamically adapted sleep, which will not be exact); how much
+  the stages overlap (NVIDIA says they do and gives no amount); a frame rate
+  exactly unchanged (NVIDIA allows up to 4%); and that Frame Warp does not
+  help a click.
 - **Unpublished, stood in for and labelled**: the cost of a Frame Warp pass
   (1 ms stand-in), from which the 6 ms modelled aim age follows. NVIDIA has
   published no such figure.
@@ -271,12 +334,14 @@ Searched on Commons, 2026-11-27 and 2026-11-30: "Nvidia Reflex", "Nvidia Reflex 
 
 `GET /api/click?scenario=cpu-bound` (listed by `GET /api/scenarios`, 404 for an
 unknown id, `#scenario=cpu-bound` in the UI) plays the same click on the
-engine's own CPU-bound machine (CPU 8 ms, GPU 4 ms). Nothing breaks; the
-precondition is missing. No frame queues with Reflex on or off, the sleep is
-0 ms, both ledgers sum to 21 ms and the saving is 0 ms, all from
-`engine.ledger(**CPU_BOUND)`. The trace lives in `backend/app/scenarios.py`
+engine's own CPU-bound machine (CPU stages of 4, 3 and 1 ms that overlap and
+span 7 ms; GPU 4 ms; about 143 fps). Nothing breaks; the precondition is
+missing. No frame queues with Reflex on or off, the sleep is 0 ms, both
+timelines end at 19 ms (the stage times add to 20.5) and the saving is 0 ms,
+all from `engine.ledger(**CPU_BOUND)`. Before the December 5, 2026 rebuild
+this scenario read 21 ms and 125 fps. The trace lives in `backend/app/scenarios.py`
 (pure) and is tested in `backend/tests/test_scenarios.py`, which also pins the
-GPU-bound trace to a digest at every reading level.
+GPU-bound trace to a digest at every reading level (re-pinned at the rebuild).
 
 Documented: NVIDIA's Streamline Reflex guide lists no latency reduction when
 CPU bound, and the Reflex 2 post says Reflex is most effective when GPU

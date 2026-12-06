@@ -114,7 +114,7 @@ def test_scenarios_cap_the_duration_and_keep_overrides_and_event_ranges(toy):
             assert e.value is None
 
 
-def drawn(strategy, n: int = 300) -> list:
+def drawn(strategy, n: int = 800) -> list:
     """What one derandomised run of ``n`` examples draws."""
     out = []
 

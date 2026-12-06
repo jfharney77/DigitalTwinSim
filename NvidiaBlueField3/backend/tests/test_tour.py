@@ -90,8 +90,9 @@ def test_tour_beats_light_only_what_the_trace_lights():
 def test_the_longest_stage_gets_a_beat_and_lights_nothing_of_the_hosts():
     trace = simulate()
     longest = max(range(len(trace)), key=lambda i: trace[i].cycle_cost)
-    step = STEPS["the-dpu-boots-first"]
+    step = STEPS["the-host-loses-its-privileges"]
     assert longest == step.trace_cursor
+    assert "power cycle" in step.script and "longest" in step.script
     assert trace[longest].label == LONGEST_LABEL and not trace[longest].host_powered
     for rid in step.region_ids:
         assert BOXES[rid].x > LINK.x + LINK.w, rid
@@ -173,7 +174,7 @@ def test_every_lit_region_is_on_camera():
 def test_tenant_endpoint_serves_the_hero_counters_and_the_ledgers():
     client = TestClient(api)
     body = client.get("/api/tenant?level=1").json()
-    state = body["trace"][8]
+    state = body["trace"][9]
     for key in ("hostCoresSpentOnInfrastructure", "policyChangesFromHost",
                 "hostAttemptsTotal", "hostReadsOfDpuState", "hostCores",
                 "hostCoresForTenant", "dpuArmCoresBusy", "policyRules",
@@ -188,7 +189,7 @@ def test_tenant_endpoint_serves_the_hero_counters_and_the_ledgers():
     assert state["policyChangesFromHost"] == 0 and state["hostAttemptsTotal"] == 5
     assert {"regionId", "cores"} <= set(state["tasks"][0])
     assert {"channel", "effect", "outcome"} <= set(state["attempts"][0])
-    assert {"count", "path", "verdict"} <= set(body["trace"][6]["batches"][0])
+    assert {"count", "path", "verdict"} <= set(body["trace"][7]["batches"][0])
     assert body["hostCores"] == 64 and body["dpuArmCores"] == 16
     assert [m["id"] for m in body["modes"]] == ["zero-trust", "dpu", "nic"]
     assert {"armCores", "attemptsMade", "policyChangesFromHost",

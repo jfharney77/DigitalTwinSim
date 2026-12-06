@@ -6,6 +6,7 @@ import {
   fetchConfigPresets,
   fetchExplain,
   fetchIntro,
+  fetchLinkHealth,
   fetchScenarios,
   fetchWorkloadPresets,
   simulate,
@@ -16,6 +17,7 @@ import { FabricView } from "./components/FabricView";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { LinkHealthPanel } from "./components/LinkHealthPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
@@ -28,6 +30,7 @@ import type {
   FabricConfig,
   FabricMap,
   GuidedScenario,
+  LinkHealthReport,
   Pattern,
   Scenario,
   SimEvent,
@@ -167,6 +170,14 @@ return () => {
     }, 500);
     return () => clearInterval(id);
   }, [running, speed, trace.length]);
+
+  // DCI-033: the cliff table, and the margin the next gray failure starts at
+  // (null until the reader moves the slider: the engine's default applies).
+  const [linkReport, setLinkReport] = useState<LinkHealthReport | null>(null);
+  const [grayMargin, setGrayMargin] = useState<number | null>(null);
+  useEffect(() => {
+    fetchLinkHealth().then(setLinkReport).catch(() => setLinkReport(null));
+  }, []);
 
   const nowEvent = (e: Omit<SimEvent, "atS">) => {
     setEvents((evs) => [...evs, { atS: state?.t ?? 0, ...e }]);
@@ -502,6 +513,35 @@ return () => {
                 <option value="elephant">Elephant flows</option>
               </select>
             </label>
+            {dc && (
+              <label className="field">
+                Flows per endpoint{" "}
+                {workload.flowsPerEndpoint == null ? "(pattern default)" : workload.flowsPerEndpoint}
+                <input
+                  type="range" min={0} max={64}
+                  value={workload.flowsPerEndpoint ?? 0}
+                  aria-label="Flows per endpoint; zero uses the pattern's default"
+                  onChange={(e) =>
+                    setWorkload({
+                      ...workload,
+                      flowsPerEndpoint: +e.target.value === 0 ? null : +e.target.value,
+                    })
+                  }
+                />
+              </label>
+            )}
+            {dc && workload.pattern === "incast" && (
+              <label className="field">
+                Senders per receiver {workload.senders ?? 8}
+                <input
+                  type="range" min={2} max={64} value={workload.senders ?? 8}
+                  aria-label="Synchronized senders per receiver"
+                  onChange={(e) =>
+                    setWorkload({ ...workload, senders: +e.target.value })
+                  }
+                />
+              </label>
+            )}
             <label className="field">
               Collective share {workload.collectivePct}%
               <input
@@ -520,7 +560,7 @@ return () => {
                   <button onClick={() => nowEvent({ action: "kill-spine" })}>
                     Kill a spine
                   </button>
-                  <button onClick={() => nowEvent({ action: "gray-failure" })}>
+                  <button onClick={() => nowEvent({ action: "gray-failure", value: grayMargin })}>
                     Start a gray failure
                   </button>
                 </>
@@ -554,6 +594,16 @@ return () => {
             product={config.product}
             baselineFctMs={baselineFctMs}
           />
+          {dc && (
+            <LinkHealthPanel
+              report={linkReport}
+              health={state?.linkHealth ?? null}
+              margin={grayMargin ?? linkReport?.defaultMarginDb ?? 0}
+              onMargin={setGrayMargin}
+              explains={explains}
+              explainOn={explainOn}
+            />
+          )}
           <StripCharts trace={trace} cursor={cursor} />
         </div>
       </div>

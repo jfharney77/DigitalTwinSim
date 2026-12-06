@@ -1,8 +1,8 @@
 {
-  "property": "accepted-runs",
-  "reason": "nine compute sleds pass validation (ChassisConfig.sleds has no max length) and the engine indexes its eight-bay lists with the ninth: IndexError in simulate, a 500 from POST /api/simulate",
+  "property": "more-bays",
+  "reason": "nine compute sleds used to pass validation and crash the engine with IndexError (a 500). Fixed 2026-12-05: ChassisConfig.sleds has max_length 8, so this payload must be a validation error.",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "sleds": [

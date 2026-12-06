@@ -937,6 +937,24 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
 
 # --- Grading ----------------------------------------------------------------
 
+_ORIGINAL = {"parallelism": "independent", "jitter_pct": 0.0, "pace_steering": False}
+
+
+def original_ledger(scenario: Scenario) -> Scenario:
+    """The labs were written against the original throughput ledger, and
+    their references are pinned to it. The pace controls (MODEL.md) are a
+    different ledger, so a lab is graded with them off: switching one on in
+    the workload panel cannot move a grade either way."""
+    return scenario.model_copy(update={
+        "workload": scenario.workload.model_copy(update=_ORIGINAL),
+        "events": [
+            e.model_copy(update={"workload": e.workload.model_copy(update=_ORIGINAL)})
+            if e.workload is not None else e
+            for e in scenario.events
+        ],
+    })
+
+
 def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     """Run the engine on the learner's scenario and grade the trace.
 
@@ -945,6 +963,7 @@ def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     unknown lab id (``main.py`` turns that into a 404).
     """
     lab = LABS_BY_ID[lab_id]
+    scenario = original_ledger(scenario)
     trace, _log, summary = simulate(scenario)
     metrics = measure(scenario, trace, summary, validate(scenario))
     return grade(lab, metrics)

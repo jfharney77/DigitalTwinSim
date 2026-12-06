@@ -9,6 +9,7 @@ from .leveling import L
 from .models import (
     ConfigPreset,
     Explain,
+    FlashSettings,
     GuidedScenario,
     Scenario,
     SimEvent,
@@ -501,6 +502,58 @@ GUIDED_SCENARIOS = [
             workload=AI_READ, duration_h=48,
         ),
     ),
+    GuidedScenario(
+        id="same-load-fuller-array",
+        title="Same load, fuller array",
+        narration=[
+            L(
+                novice=(
+                    "Nothing about the workload changes in this run. The "
+                    "same database asks for the same 480 thousand reads "
+                    "and writes every second from start to finish. The "
+                    "only thing that changes is how full the flash is: "
+                    "data arrives at 56 TB a day and the array fills up. "
+                    "Flash cannot overwrite in place. It writes new data "
+                    "somewhere empty and later tidies up, copying the "
+                    "pages that are still wanted out of a block before "
+                    "erasing it. The fuller the flash, the more of each "
+                    "block is still wanted, so the more copying every "
+                    "write causes. Watch the write amplification gauge "
+                    "climb and the utilization gauge follow it, with no "
+                    "extra demand at all. This is a simple model of one "
+                    "idea, not a measurement of any product."
+                ),
+                standard=(
+                    "A constant 480k IOPS at 70/30 read/write on a "
+                    "two-appliance array while 56 TB/day of ingest fills "
+                    "it. The flash model is on: the live fraction of "
+                    "flash α sets write amplification, WA = 1/(1 − x) "
+                    "with x = e^(−(1 − x)/α), and each write costs "
+                    "WA/WA₅₀ of what it cost at 50% used. Utilization "
+                    "is 57% empty, 60% half full, 68% at 73% used and "
+                    "past 99% at 95% used. The demand line never moves; "
+                    "the ceiling comes down to meet it. The years-to-"
+                    "rated-wear read-out falls in the same ratio. One "
+                    "log layer, uniform overwrites, oldest-first "
+                    "cleaning: a mental model, not any array's measured "
+                    "behaviour."
+                ),
+                expert=(
+                    "Constant 480k at 70/30, fill by ingest. FIFO-cleaned "
+                    "log: WA(α) from x = e^(−(1−x)/α); write cost WA/WA₅₀ "
+                    "in the harmonic mix. ρ 0.57 → 0.60 → 1.0 at 0/50/95% "
+                    "used. Wear scales with WA. Illustrative."
+                ),
+            ),
+        ],
+        question="At what fill does utilization pass 80%, and which capacity alert has fired by then?",
+        scenario=Scenario(
+            config=POWERSTORE_2,
+            workload=OLTP.model_copy(update={"iops_demand_k": 480, "ingest_tb_day": 56}),
+            duration_h=336,
+            flash=FlashSettings(),
+        ),
+    ),
 ]
 
 # --- Explain-mode entries --------------------------------------------------
@@ -658,6 +711,53 @@ EXPLAINS = [
                 "1 − min(D,C)/D on the read stream, pool-shared. "
                 "Compute app's feed slider, inverted. Lightning "
                 "binds first; checkpoints stress-test the split."
+            ),
+        ),
+    ),
+    Explain(
+        id="flash-wear",
+        title="Flash write amplification",
+        equation="WA = 1 / (1 − x),  x = e^(−(1 − x)/α);  ceiling = ceiling₅₀ / (reads + writes × WA / WA₅₀)",
+        inputs=["used %", "over-provisioning", "live fraction α", "WA", "write cost", "ceiling", "wear"],
+        explanation=L(
+            novice=(
+                "Flash cannot change data where it sits. A changed page "
+                "is written somewhere empty and the old copy is marked "
+                "stale. Empty space is recovered a whole block at a time, "
+                "and before a block is erased every page in it that is "
+                "still wanted has to be copied somewhere else first. So "
+                "one write from the application becomes more than one "
+                "write to the flash. That ratio is write amplification "
+                "(WA). When the flash is half empty, a block is mostly "
+                "stale by the time it is erased and little is copied. "
+                "When the flash is nearly full, most of each block is "
+                "still wanted and nearly all of it is copied. Every copy "
+                "takes time the array could have spent on your writes, "
+                "and every copy wears the flash. The curve here is a "
+                "simple model with estimated inputs, not a measurement "
+                "of any product."
+            ),
+            standard=(
+                "One log-structured layer, cleaned oldest-first under "
+                "uniform random overwrites. α is live data over physical "
+                "flash, used % ÷ (1 + over-provisioning). A block still "
+                "holds a fraction x of valid pages when the cleaner "
+                "reaches it, where x = e^(−(1 − x)/α), and WA = 1/(1 − x). "
+                "Write cost is taken relative to 50% used, so the ceiling "
+                "is the reference ceiling over (reads + writes × WA/WA₅₀). "
+                "Flash written per day is host writes × protection "
+                "multiplier × WA ÷ reduction, and years to rated wear is "
+                "rated cycles over cycles per year. Over-provisioning and "
+                "rated cycles are estimates and vary widely by drive. Real "
+                "arrays stack two log layers and separate hot from cold "
+                "data; this is a mental model, not a product's behaviour."
+            ),
+            expert=(
+                "FIFO-cleaned log, uniform overwrites: x = e^(−(1−x)/α), "
+                "WA = 1/(1−x), α = used/(1+OP). Cost g = WA/WA₅₀ in the "
+                "harmonic mix. Wear = host × m × WA / r over physical "
+                "flash. One layer, no hot/cold split; OP and P/E are "
+                "estimates."
             ),
         ),
     ),

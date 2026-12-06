@@ -1,0 +1,5 @@
+{
+  "routes": [
+    { "hash": "", "name": "fixture", "svg": true, "visible": ["#diagram"], "text": ["SVG label contrast fixture"] }
+  ]
+}

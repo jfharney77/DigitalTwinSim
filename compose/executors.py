@@ -328,7 +328,7 @@ def run_c4(chain: Chain) -> CoupledTrace:
                "regime and the traces are spliced at the boundaries.",
                "The fabric run stands for the factory's training span, start to end."],
         estimated_constants=K.estimated_names("comm_fraction")
-        + _estimated(("PhysicsFabric", "gray_goodput_penalty")),
+        + _estimated(("PhysicsFabric", "gbn_window_rtt_us")),
     )
 
 
@@ -566,6 +566,12 @@ def run_c8(chain: Chain) -> CoupledTrace:
         warm_cdu.setdefault("events", []).append(
             {"atS": int(warm.get("atS", 120)), "action": "set-facility-supply",
              "value": float(warm["facilitySupplyC"])})
+        if warm.get("facilityFlowPct") is not None:
+            # Since PhysicsCDU's counterflow exchanger (DCI-018) warm water
+            # alone is absorbed; a starved facility branch is what binds.
+            warm_cdu["events"].append(
+                {"atS": int(warm.get("flowAtS", 300)), "action": "set-facility-flow-cap",
+                 "value": float(warm["facilityFlowPct"])})
         warm_loop = fixed_point(compute_base, warm_cdu, chain.max_iter, chain.damping,
                                 chain.tol, racks_per_cdu)
         from .resample import steady_window

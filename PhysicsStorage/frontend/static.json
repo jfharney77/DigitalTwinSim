@@ -40,7 +40,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -71,7 +72,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -102,7 +104,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -133,7 +136,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -164,7 +168,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -195,7 +200,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -226,7 +232,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -257,7 +264,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -288,7 +296,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -319,7 +328,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -350,7 +360,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -381,7 +392,8 @@
      "reductionRatio": 3
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -412,7 +424,8 @@
      "reductionRatio": 3.0
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -443,7 +456,8 @@
      "reductionRatio": 6.0
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -474,7 +488,8 @@
      "reductionRatio": 8.0
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -505,7 +520,8 @@
      "reductionRatio": 1.2
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -536,7 +552,8 @@
      "reductionRatio": 1.5
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    },
    {
     "config": {
@@ -567,7 +584,8 @@
      "reductionRatio": 2.5
     },
     "durationH": 168,
-    "events": []
+    "events": [],
+    "flash": null
    }
   ]
  }

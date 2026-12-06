@@ -93,11 +93,24 @@ class SimEvent(CamelModel):
     workload: Workload | None = None
 
 
+class FlashSettings(CamelModel):
+    """Turns the flash write-amplification model on for a scenario
+    (``spec_flash_wear.md``). Both dials default to the constants
+    ``flash_overprovision`` and ``flash_pe_cycles``; both are estimates,
+    which is why they are dials."""
+
+    overprovision_pct: float | None = Field(None, ge=0, le=50)
+    pe_cycles: int | None = Field(None, ge=500, le=100000)
+
+
 class Scenario(CamelModel):
     config: StorageConfig = StorageConfig()
     workload: Workload = Workload()
     duration_h: int = Field(168, ge=6, le=2160)   # a week by default
     events: list[SimEvent] = Field(default_factory=list)
+    # None: fill does not move the ceiling and no wear is reported, which is
+    # how every scenario behaved before the model existed.
+    flash: FlashSettings | None = None
 
 
 RuleLevel = Literal["ok", "warning", "error"]
@@ -148,6 +161,19 @@ class SimState(CamelModel):
     pool_util_pct: dict[str, float]
     gpu_idle_due_to_data_pct: float
     region_load: dict[str, float]   # map coloring, 0–100
+    # Flash write amplification and wear (spec_flash_wear.md). Neutral unless
+    # the scenario sets ``flash`` and the pool is flash: an HDD pool reports
+    # write amplification 1 and no wear.
+    flash_model: bool = False          # the scenario asked for the model
+    live_fraction: float = 0.0         # alpha: live data / physical flash
+    write_amplification: float = 1.0   # flash pages programmed per host page
+    write_cost_factor: float = 1.0     # g: write cost vs the reference fill
+    ceiling_factor: float = 1.0        # ceiling vs the reference fill, this mix
+    host_tb_day: float = 0.0           # delivered host writes
+    flash_tb_day: float = 0.0          # host x protection x WA / reduction
+    wear_pct_per_year: float = 0.0     # share of rated P/E cycles per year
+    years_to_rated_wear: float | None = None   # None: nothing is being written
+    wear_pct: float = 0.0              # rated cycles used so far in this run
 
 
 class LogEntry(CamelModel):
@@ -164,6 +190,39 @@ class Summary(CamelModel):
     rebuild_hours: float
     final_used_pct: float
     data_survived: bool
+    # Flash model (neutral when the scenario leaves it off).
+    peak_write_amplification: float = 1.0
+    min_ceiling_factor: float = 1.0
+    final_wear_pct: float = 0.0
+
+
+class FlashCurvePoint(CamelModel):
+    used_pct: float
+    live_fraction: float
+    write_amplification: float
+    write_cost_factor: float
+
+
+class FlashReadout(CamelModel):
+    """What the flash panel draws that is not per-tick: the dials as the
+    engine resolved them, their allowed ranges, the reference fill, the
+    alert lines, and write amplification against fill for this scenario's
+    over-provisioning. Built in ``main.py`` from the pure ``flash`` module."""
+
+    enabled: bool
+    flash_pool: bool                  # False for an HDD pool: model not applied
+    overprovision_pct: float
+    pe_cycles: int
+    default_overprovision_pct: float
+    default_pe_cycles: int
+    overprovision_pct_range: list[float]
+    pe_cycles_range: list[int]
+    reference_used_pct: float
+    wa_reference: float
+    alert_used_pct: list[int]
+    wa_log_thresholds: list[float]
+    curve: list[FlashCurvePoint]
+    estimated: list[str]              # which of the above are estimates
 
 
 class SimResponse(CamelModel):
@@ -171,6 +230,7 @@ class SimResponse(CamelModel):
     trace: list[SimState]
     log: list[LogEntry]
     summary: Summary
+    flash: FlashReadout | None = None
 
 
 # --- Product maps ----------------------------------------------------------

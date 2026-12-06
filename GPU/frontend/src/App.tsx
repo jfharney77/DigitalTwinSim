@@ -9,16 +9,28 @@ import { MatrixPanels } from "./components/MatrixPanels";
 import { Controls } from "./components/Controls";
 import { Counters } from "./components/Counters";
 import { Legend } from "./components/Legend";
+import { TunerPanel } from "./components/TunerPanel";
+import { BankStrip } from "./components/BankStrip";
+import { SmStrip } from "./components/SmStrip";
+import { PipelineStrip } from "./components/PipelineStrip";
 import { OpPipeline } from "./components/OpPipeline";
+import { FusedPanel } from "./components/FusedPanel";
+import { AttentionBooks } from "./components/AttentionBooks";
+import { SpecPanel } from "./components/SpecPanel";
+import { ThermalStrip } from "./components/ThermalStrip";
 import { LevelControl } from "./components/LevelControl";
-import { ThemeToggle } from "@twinsim/twin-ui";
+import { ThemeToggle, useReducedMotion } from "@twinsim/twin-ui";
+import { useLaneHeat } from "./laneHeat";
 import type {
+  AttentionMode,
   DType,
   Execution,
   GpuProfile,
   LlmInfo,
   MlpInfo,
   MlpOp,
+  SmemLayout,
+  TileOrder,
   SimState,
   Summary,
   WorkloadKind,
@@ -37,6 +49,18 @@ function phaseLabel(
   // MLP/LLM pointwise ops are one flash state; the op name is the whole story.
   if (ops && s.opIndex !== null && ops[s.opIndex]?.kind === "pointwise") {
     return s.opName ?? "pointwise op";
+  }
+  // DCI-044: the fused attention op names its blocks, not C-tiles.
+  if (ops && s.opIndex !== null && ops[s.opIndex]?.kind === "fused") {
+    const qb = `query block ${(s.tileRow ?? 0) + 1}`;
+    if (s.phase === "load")
+      return s.kTile == null
+        ? `attention (fused) · loading Q for ${qb}`
+        : `attention (fused) · loading K and V block ${s.kTile + 1} for ${qb}`;
+    if (s.phase === "compute")
+      return `attention (fused) · scores on chip, running max and sum updated · ${qb}, key block ${(s.kTile ?? 0) + 1}`;
+    if (s.phase === "writeback")
+      return `attention (fused) · writing O for ${qb}; S and P never left the chip`;
   }
   const op = s.opName ? `${s.opName} · ` : "";
   const die = s.gpu != null ? `GPU ${s.gpu} · ` : "";
@@ -113,13 +137,32 @@ export function App() {
     document.title = titles[page];
   }, [page]);
 
-  // Sim settings survive a reload (spec_21 #2).
+  // Sim settings survive a reload (spec_21 #2). DCI-044: the #attention
+  // deep link opens a fused prefill run on top of them (the hash itself is
+  // cleared by the page effect above, as every sim hash is).
   const saved = (() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let stored: any = {};
     try {
-      return JSON.parse(localStorage.getItem("twin.simSettings") ?? "{}");
+      stored = JSON.parse(localStorage.getItem("twin.simSettings") ?? "{}");
     } catch {
-      return {};
+      stored = {};
     }
+    if (window.location.hash === "#attention")
+      return { ...stored, kind: "llm_decode", prefill: true, attention: "fused",
+        n: 4, tileSize: 2, steps: 1, execution: "cuda", gpus: 1, specK: 0 };
+    // DCI-045: #speculative opens a speculative decode run the same way.
+    if (window.location.hash === "#speculative")
+      return { ...stored, kind: "llm_decode", prefill: false, attention: "unfused",
+        n: 4, tileSize: 2, steps: 6, kvLen: 8, execution: "cuda", gpus: 1,
+        specK: 4, draftNoise: 1 };
+    // DCI-001: #thermal opens a long compute-bound matmul on the laptop die.
+    if (window.location.hash === "#thermal")
+      return { ...stored, kind: "matmul", n: 32, m: 0, k: 0, tileSize: 16,
+        doubleBuffer: true, dtype: "fp32", execution: "cuda", gpus: 1,
+        profileName: "RTX-4060-Laptop", thermal: true, thermalSeconds: 300,
+        ambientC: null, l2Blocks: 0, smemLayout: "row", tileOrder: "row" };
+    return stored;
   })();
   const [profiles, setProfiles] = useState<GpuProfile[]>([]);
   const [profile, setProfile] = useState<GpuProfile | null>(null);
@@ -133,6 +176,19 @@ export function App() {
   // spec_26: LLM decode — starting KV-cache length and the prefill contrast.
   const [kvLen, setKvLen] = useState<number>(saved.kvLen ?? 8);
   const [prefill, setPrefill] = useState<boolean>(saved.prefill ?? false);
+  // DCI-044: "unfused" keeps every earlier trace; "fused" is one blocked op.
+  const [attention, setAttention] = useState<AttentionMode>(
+    saved.attention ?? "unfused",
+  );
+  // DCI-045: draft length (0 = off) and the draft's weight noise.
+  const [specK, setSpecK] = useState<number>(saved.specK ?? 0);
+  const [draftNoise, setDraftNoise] = useState<number>(saved.draftNoise ?? 1);
+  // DCI-001: the long run's temperature (matmul, one die).
+  const [thermal, setThermal] = useState<boolean>(saved.thermal ?? false);
+  const [thermalSeconds, setThermalSeconds] = useState<number>(saved.thermalSeconds ?? 300);
+  const [ambientC, setAmbientC] = useState<number | null>(saved.ambientC ?? null);
+  const speculating =
+    kind === "llm_decode" && !prefill && attention === "unfused" && specK > 0;
   const [llm, setLlm] = useState<LlmInfo | null>(null);
   const [tileSize, setTileSize] = useState<number>(saved.tileSize ?? 2);
   const [dtype, setDtype] = useState<DType>(saved.dtype ?? "fp32");
@@ -147,19 +203,43 @@ export function App() {
   const [blockSize, setBlockSize] = useState<number>(saved.blockSize ?? 0);
   // spec_27: 1 or 2 GPUs; 2 splits C's rows across two dies over the link.
   const [gpus, setGpus] = useState<number>(saved.gpus ?? 1);
+  // DCI-029: illustrative L2 capacity in blocks (0 = none) and tile order.
+  const [l2Blocks, setL2Blocks] = useState<number>(saved.l2Blocks ?? 0);
+  const [tileOrder, setTileOrder] = useState<TileOrder>(saved.tileOrder ?? "row");
+  const [groupRows, setGroupRows] = useState<number>(saved.groupRows ?? 2);
+  // DCI-040: "" = off; otherwise the schedule for mlp_step on two dies.
+  const [pipeline, setPipeline] = useState<"" | "gpipe" | "1f1b">(
+    saved.pipeline ?? "",
+  );
+  const [microbatches, setMicrobatches] = useState<number>(saved.microbatches ?? 2);
+  // DCI-019: how the A tile is stored in shared memory.
+  const [smemLayout, setSmemLayout] = useState<SmemLayout>(
+    saved.smemLayout ?? "row",
+  );
   const [speed, setSpeed] = useState<number>(saved.speed ?? 8);
+  // DCI-003: lane afterglow. null = no choice made yet, so the default
+  // follows prefers-reduced-motion (on, unless the reader asked for less
+  // motion). Only an explicit choice is persisted.
+  const [trailPref, setTrailPref] = useState<boolean | null>(
+    typeof saved.trail === "boolean" ? saved.trail : null,
+  );
+  const reducedMotion = useReducedMotion();
+  const trail = trailPref ?? !reducedMotion;
   useEffect(() => {
     localStorage.setItem(
       "twin.simSettings",
       JSON.stringify({
         n, m: mDim, k: kDim, kind, steps, tileSize, dtype, doubleBuffer,
-        blockSize, speed, kvLen, prefill, execution, gpus,
+        blockSize, speed, kvLen, prefill, execution, gpus, smemLayout,
+        l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention,
+        specK, draftNoise, thermal, thermalSeconds, ambientC,
         // spec_30: the selected die survives too — and "simulate this die"
         // on the anatomy page writes this key before navigating here.
         profileName: profile?.name,
+        trail: trailPref ?? undefined, // dropped from the JSON until chosen
       }),
     );
-  }, [n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, speed, kvLen, prefill, execution, gpus, profile]);
+  }, [n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, speed, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, specK, draftNoise, thermal, thermalSeconds, ambientC, profile, trailPref]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [trace, setTrace] = useState<SimState[]>([]);
   const [operands, setOperands] = useState<{ a: number[][]; b: number[][] }>({
@@ -240,6 +320,17 @@ export function App() {
       setGpus(1);
       return; // state change re-runs this effect
     }
+    // DCI-040: a pipeline needs mlp_step, a link, and microbatches that cut
+    // N into slices of at least two rows; otherwise switch it off.
+    const piped = pipeline !== "" && kind === "mlp_step" && !!profile.link;
+    if (pipeline !== "" && !piped) {
+      setPipeline("");
+      return;
+    }
+    if (piped && (n % microbatches !== 0 || n / microbatches < 2)) {
+      setMicrobatches(1);
+      return;
+    }
     stop();
     setCursor(0);
     simulate(profile, {
@@ -258,7 +349,24 @@ export function App() {
       kvLen: kind === "llm_decode" ? kvLen : undefined,
       prefill: kind === "llm_decode" ? prefill : undefined,
       execution, // spec_23
-      gpus: kind === "matmul" ? gpus : 1, // spec_27
+      gpus: kind === "matmul" ? gpus : pipeline !== "" ? 2 : 1, // spec_27, DCI-040
+      roofline: true, // DCI-016: the tile sweep for the roofline chart
+      smemLayout, // DCI-019
+      banks: true, // DCI-019: the bank read-out, even for "row"
+      waves: true, // DCI-024: per-SM work and makespans (matmul, one die)
+      l2Blocks, // DCI-029
+      tileOrder,
+      groupRows,
+      // DCI-040: only sent when on, so other requests keep their bytes.
+      ...(pipeline !== "" ? { pipeline, microbatches } : {}),
+      // DCI-044: only the LLM workload carries the attention knob and books.
+      ...(kind === "llm_decode" ? { attention, attentionBooks: true } : {}),
+      // DCI-045: only sent when speculating, so other requests keep their bytes.
+      ...(speculating ? { speculativeK: specK, draftNoise } : {}),
+      // DCI-001: only sent when on, for the single-die matmul.
+      ...(thermal && kind === "matmul" && gpus === 1 && profile.thermal
+        ? { thermal: true, thermalSeconds, ...(ambientC != null ? { ambientC } : {}) }
+        : {}),
     })
       .then((res) => {
         setTrace(res.trace);
@@ -270,7 +378,7 @@ export function App() {
         setLlm(res.llm ?? null);
       })
       .catch((e) => setError(String(e)));
-  }, [profile, n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, kvLen, prefill, execution, gpus, stop]);
+  }, [profile, n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, speculating, specK, draftNoise, thermal, thermalSeconds, ambientC, stop]);
 
   const state = trace[cursor] ?? null;
   const done = state?.phase === "done";
@@ -290,6 +398,25 @@ export function App() {
   const dieDimmed = (d: number) =>
     exchanging || (state?.gpu != null && state.gpu !== d);
 
+  // DCI-003: afterglow per die, from the trace and the cursor alone. In
+  // two-die mode each die's heat counts only the states that paint it.
+  const heatLanes = profile
+    ? profile.sm.rows * profile.sm.cols * profile.coresPerSM.rows * profile.coresPerSM.cols
+    : 0;
+  const heatPerSM = profile ? profile.coresPerSM.rows * profile.coresPerSM.cols : 0;
+  const heat0 = useLaneHeat(trace, cursor, {
+    enabled: trail,
+    lanes: heatLanes,
+    lanesPerSM: heatPerSM,
+    gpu: scaleup ? 0 : null,
+  });
+  const heat1 = useLaneHeat(trace, cursor, {
+    enabled: trail && scaleup,
+    lanes: heatLanes,
+    lanesPerSM: heatPerSM,
+    gpu: 1,
+  });
+
   // spec_06/spec_26: the op list driving the panels and pipeline — mlp and
   // llm ops share the MlpOp wire shape, so everything downstream is common.
   const opsList = mlp?.ops ?? llm?.ops ?? null;
@@ -299,7 +426,7 @@ export function App() {
   const displayOpIdx = (() => {
     if (!opsList) return null;
     let i = state?.opIndex ?? (done ? opsList.length - 1 : 0);
-    while (i > 0 && opsList[i].kind !== "matmul") i--;
+    while (i > 0 && opsList[i].kind === "pointwise") i--; // DCI-044: fused shows too
     return i;
   })();
 
@@ -315,11 +442,12 @@ export function App() {
       return {
         a: operands.a, b: operands.b, trace, cursor,
         aLabel: "A", bLabel: "B", cLabel: "C",
+        fused: null,
       };
     }
     const opIdx = displayOpIdx ?? 0;
     const op = opsList[opIdx];
-    if (!op || op.kind !== "matmul" || !op.a || !op.b) return null;
+    if (!op || op.kind === "pointwise" || !op.a || !op.b) return null;
     const start = trace.findIndex((s) => s.opIndex === opIdx);
     let end = start;
     while (end + 1 < trace.length && trace[end + 1].opIndex === opIdx) end++;
@@ -328,6 +456,7 @@ export function App() {
     return {
       a: op.a, b: op.b, trace: slice, cursor: slice.length - 1,
       aLabel: op.aLabel ?? "A", bLabel: op.bLabel ?? "B", cLabel: op.cLabel ?? "C",
+      fused: op.kind === "fused" ? { opIdx, start } : null,
     };
   })();
 
@@ -405,8 +534,11 @@ export function App() {
   const rm = dims?.m ?? n; // resolved dims; fall back to n pre-fetch
   const rk = dims?.k ?? n;
   const rn = dims?.n ?? n;
+  // DCI-044: the fused op has query and key blocks, not C-tiles; its
+  // counters live in the fused panel and the attention books instead.
   const tilingActive =
-    effTileSize > 0 && effTileSize < Math.max(rm, rk, rn);
+    effTileSize > 0 && effTileSize < Math.max(rm, rk, rn) &&
+    !(displayOpIdx !== null && opsList?.[displayOpIdx]?.kind === "fused");
   const tilingScope = trace
     .slice(0, cursor + 1)
     .filter((s) => displayOpIdx === null || s.opIndex === displayOpIdx);
@@ -567,7 +699,7 @@ export function App() {
       <div className="stage">
         <div className="an-card" id="sim-stage">
         {error && <div className="mini an-error">{error}</div>}
-        {profile && !scaleup && <DieView profile={profile} state={state} />}
+        {profile && !scaleup && <DieView profile={profile} state={state} heat={heat0} />}
         {profile && scaleup && (
           <>
             <div className="scaleup-row">
@@ -576,6 +708,7 @@ export function App() {
                 state={dieState(0)}
                 label="GPU 0"
                 dimmed={dieDimmed(0)}
+                heat={heat0}
               />
               <div className={`link-strip${exchanging ? " exchanging" : ""}`}>
                 <span>{profile.link?.label ?? "LINK"}</span>
@@ -585,6 +718,7 @@ export function App() {
                 state={dieState(1)}
                 label="GPU 1"
                 dimmed={dieDimmed(1)}
+                heat={heat1}
               />
             </div>
             <div className="mini">
@@ -606,6 +740,9 @@ export function App() {
             Download die SVG
           </button>
         )}
+        {summary?.smem && !scaleup && (
+          <BankStrip smem={summary.smem} loading={state?.phase === "load"} />
+        )}
         {mlp && (
           <OpPipeline mlp={mlp} currentOp={state?.opIndex ?? null} done={done} />
         )}
@@ -614,7 +751,9 @@ export function App() {
             <div className="mini">
               {llm?.prefill
                 ? `prompt block ${llmPipeline.token + 1}`
-                : `token ${llmPipeline.token + 1}`}{" "}
+                : llm?.specPasses
+                  ? `speculative pass ${llmPipeline.token + 1}`
+                  : `token ${llmPipeline.token + 1}`}{" "}
               of {llm?.opsPerToken.length}
             </div>
             <OpPipeline
@@ -630,7 +769,16 @@ export function App() {
             so switch back to 1 GPU to watch C fill cell by cell
           </div>
         )}
-        {panel && (
+        {panel?.fused && llm?.fusedBlocks && (
+          <FusedPanel
+            q={panel.a}
+            k={panel.b}
+            blocks={llm.fusedBlocks.filter((b) => b.opIndex === panel.fused?.opIdx)}
+            cursor={panel.fused.start + panel.cursor}
+            state={panel.trace[panel.cursor] ?? null}
+          />
+        )}
+        {panel && !panel.fused && (
           <MatrixPanels
             a={panel.a}
             b={panel.b}
@@ -661,6 +809,18 @@ export function App() {
           prefill={prefill}
           onKvLen={setKvLen}
           onPrefill={setPrefill}
+          attention={attention}
+          onAttention={setAttention}
+          thermal={thermal}
+          onThermal={setThermal}
+          thermalSeconds={thermalSeconds}
+          onThermalSeconds={setThermalSeconds}
+          ambientC={ambientC}
+          onAmbientC={setAmbientC}
+          specK={specK}
+          onSpecK={setSpecK}
+          draftNoise={draftNoise}
+          onDraftNoise={setDraftNoise}
           tileSize={tileSize}
           dtype={dtype}
           execution={execution}
@@ -694,10 +854,39 @@ export function App() {
           onDtype={setDtype}
           onDoubleBuffer={setDoubleBuffer}
           onBlockSize={setBlockSize}
+          smemLayout={smemLayout}
+          onSmemLayout={setSmemLayout}
+          l2Blocks={l2Blocks}
+          onL2Blocks={setL2Blocks}
+          tileOrder={tileOrder}
+          onTileOrder={setTileOrder}
+          groupRows={groupRows}
+          onGroupRows={setGroupRows}
+          pipeline={pipeline}
+          onPipeline={setPipeline}
+          microbatches={microbatches}
+          onMicrobatches={setMicrobatches}
+          hasLink={!!profile?.link}
           onSpeed={setSpeed}
           onRun={run}
           onStep={step}
           onReset={reset}
+        />
+        <TunerPanel
+          profile={profile}
+          workload={{
+            kind, N: n, M: mDim, K: kDim, dtype, seed: 0, tileSize,
+            doubleBuffer, steps, blockSize, execution, gpus: 1, smemLayout,
+            l2Blocks, tileOrder, groupRows,
+          }}
+          current={{ effectiveTile: effTileSize, doubleBuffer, execution }}
+          onApply={(c) => {
+            // DCI-005: load a searched configuration into the player.
+            setGpus(1);
+            setExecution(c.execution);
+            setDoubleBuffer(c.doubleBuffer);
+            setTileSize(c.tileSize);
+          }}
         />
         <Counters
           state={state}
@@ -706,12 +895,53 @@ export function App() {
           losses={lossesSoFar}
           profile={profile}
           llm={llmLive}
+          tileSize={effTileSize}
           execution={execution}
           dtype={dtype}
           trace={trace}
           cursor={cursor}
         />
-        <Legend />
+        {summary?.attention && kind === "llm_decode" && (
+          <AttentionBooks books={summary.attention} profileName={profile?.name ?? ""} />
+        )}
+        {summary?.thermal && kind === "matmul" && <ThermalStrip t={summary.thermal} />}
+        {summary?.speculative && llm?.specPasses && (
+          <SpecPanel
+            spec={summary.speculative}
+            passes={llm.specPasses}
+            pass={Math.min(state?.stepIndex ?? (done ? llm.specPasses.length - 1 : 0), llm.specPasses.length - 1)}
+          />
+        )}
+        {summary?.waves && <SmStrip waves={summary.waves} />}
+        {summary?.pipeline && (
+          <div className="an-panel">
+            <h2>Pipeline</h2>
+            <PipelineStrip p={summary.pipeline} cursor={cursor} />
+            <div className="stat pipe-speedup" data-speedup={summary.pipeline.speedup}>
+              <span>speedup against one die</span>
+              <span>×{summary.pipeline.speedup.toFixed(2)}</span>
+            </div>
+            <div className="stat">
+              <span>dies idle (bubble)</span>
+              <span>{Math.round(summary.pipeline.bubbleFraction * 100)}%</span>
+            </div>
+            <div className="stat">
+              <span>cycles, two dies · one die</span>
+              <span>
+                {summary.pipeline.makespanCycles} · {summary.pipeline.oneDieCycles}
+              </span>
+            </div>
+            <div className="stat">
+              <span>activations held on die 0</span>
+              <span>{summary.pipeline.stashBytes} B</span>
+            </div>
+            <div className="stat">
+              <span>link transfer, each way</span>
+              <span>{summary.pipeline.transferCycles} cycles</span>
+            </div>
+          </div>
+        )}
+        <Legend trail={trail} onTrail={setTrailPref} />
       </aside>
         </>
       )}

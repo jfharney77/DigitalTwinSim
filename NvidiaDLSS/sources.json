@@ -32,13 +32,13 @@
   "label": "NVIDIA — DLSS Frame Generation SDK Programming Guide, version 310.7.0 (June 2026: frame generation's inputs, the held-back rendered frame and presentation order, execution times, 598 MB at 4K)",
   "publisher": "github.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "frame generation is interpolation; the later rendered frame 'is essentially held back'",
    "Multi Frame Generation paces 'three generated frames followed by one rendered frame'; added latency 'minimal'",
    "inputs: current and previous colour buffers, depth, motion vectors, camera matrices, optional UI hints, predicted optical flow",
    "VRAM estimate 598 MB at 4K, not significantly different for multi-frame generation (engine constant 598)",
-   "execution time at 4K: RTX 5090 1.72 ms (2x) / 3.32 ms (4x); RTX 5080 2.84 / 5.25 ms"
+   "execution time at 4K: RTX 5090 1.72 ms (2x) / 3.32 ms (4x); RTX 5080 2.84 / 5.25 ms. Re-read 2026-12-05; since the trace decision of that day the RTX 5090 row is the engine's frame generation cost (engine constants 1,720 and 3,320 us)"
   ],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -49,13 +49,13 @@
   "label": "NVIDIA — DLSS Super Resolution Programming Guide, revision 310.6.0 (March 2026: the scaling ratio of each mode, the required inputs and sub-pixel jitter, motion vector definition, execution times and video memory per preset)",
   "publisher": "github.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-05",
   "supports": [
    "scaling ratio per mode: 3.0 Ultra Performance, 2.0 Performance, 1.724 Balanced, 1.5 Quality",
    "inputs on every frame: colour, motion vectors, depth; sub-pixel jitter",
    "motion vectors map a pixel to its position in the previous frame",
    "video memory: Preset M at 3840x2160 on RTX 40/50, 456.02 MB (engine constant 456)",
-   "execution times at 4K, Preset M: 1.05 ms RTX 5090, 1.74 ms RTX 5080, 2.98 ms RTX 5070, 11.10 ms RTX 3060; Preset K 5.05 ms RTX 3060"
+   "execution times at 4K, Preset M: 1.05 ms RTX 5090, 1.74 ms RTX 5080, 2.98 ms RTX 5070, 11.10 ms RTX 3060; Preset K 5.05 ms RTX 3060. Re-read 2026-12-05; the RTX 5090 figure is the engine's Super Resolution cost (engine constant 1,050 us)"
   ],
   "citedIn": [
    "backend/app/anatomy.py"

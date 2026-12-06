@@ -99,6 +99,11 @@ export interface SimState {
   deltaTC: number;
   chassisCapped: boolean;
   regionTemps: Record<string, number>;
+  // The fan bill: an allocation of fanPowerW, not a measurement. Need is
+  // the rpm that would hold that sled alone at target (0 for an empty bay).
+  sledFanNeedPct: number[];
+  sledFanBillW: number[];
+  sledFanBillByPowerW: number[];
 }
 
 export interface LogEntry {
@@ -116,6 +121,8 @@ export interface Summary {
   throttleSeconds: number;
   shutdown: boolean;
   shutdownReason: string;
+  fanBillWh: number[];
+  fanBillByPowerWh: number[];
 }
 
 export interface SimResponse {

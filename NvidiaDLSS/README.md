@@ -29,24 +29,40 @@ share is 1 in 24, and NVIDIA states that complement too: DLSS 4.5 "can use AI
 to draw 23 out of every 24 pixels seen on the screen" (its DLSS 5 pages).
 
 The trace is one second of 3840 x 2160 at 240 Hz, 1,990,656,000 pixels,
-assembled a stage at a time, with the costs on screen:
+assembled a stage at a time, with the costs on screen.
+
+**Trace decision, 5 December 2026 (DCI-020, `trace_decision.json`): rebuilt.**
+The two model run times are NVIDIA's published figures, the GeForce RTX 5090
+rows at 4K in its programming guides: 1.05 ms per frame for Super Resolution
+(Preset M) and 3.32 ms per rendered frame for 4X frame generation. Before
+this the trace used 1.6 ms and 2.4 ms, and the second was below anything
+NVIDIA lists. Nothing else was tuned. At NVIDIA's costs a rendered frame
+takes 12.5 + 1.05 + 3.32 = 16.87 ms, so the second holds **59 rendered frames
+and 236 on the panel, four short of its 240**, and 38 and 228 at 6X. The
+signature claim is unaffected: 1 pixel in 16 is a ratio and does not depend
+on the frame count. What no longer holds is "the ledger meets the panel".
+
+The ledgers:
 
 - **pixels**: `displayedPixels == renderedPixels + upscaledPixels +
-  generatedPixels`, exactly, on every step. At 4X: 124,416,000 + 373,248,000 +
-  1,492,992,000 = 1,990,656,000. `pixelsUnaccounted` exists to be 0.
+  generatedPixels`, exactly, on every step. At 4X: 122,342,400 + 367,027,200 +
+  1,468,108,800 = 1,957,478,400, with `pixelsShortOfPanel` 33,177,600 (four
+  frames). `pixelsUnaccounted` exists to be 0.
 - **the hero counter**: `renderedPixelShare` (with `renderedShareNum` /
   `renderedShareDen` in lowest terms), computed from that ledger: 1/1, 1/1,
   1/4, 1/16, and 1/24 at 6X.
-- **frames**: rendered + generated frames fill the panel's 240 refresh slots,
-  one frame per slot.
-- **latency**: input is read once per rendered frame, so 60 Hz under a 240 Hz
-  picture (40 Hz at 6X), and interpolation holds the newest rendered frame
-  back by `multiplier - 1` display intervals: 12.5 ms at 4X, 20.833 ms at 6X.
+- **frames**: once generation runs, the rendered frames are the most that
+  fit in the GPU's second (`engine.max_rendered_fps`), and rendered +
+  generated never exceed the panel's 240 slots: 59 + 177 = 236 at 4X.
+- **latency**: input is read once per rendered frame, so 59 Hz under a 236 Hz
+  picture (38 Hz under 228 at 6X), and interpolation holds the newest rendered
+  frame back by `multiplier - 1` display intervals: 12.712 ms at 4X, 21.93 ms
+  at 6X.
   NVIDIA documents the ordering (the rendered frame "is essentially held
   back" and shown after the generated ones); the milliseconds are the twin's.
 - **GPU time**: `renderUs + upscaleUs + generateUs + unspentUs == 1,000,000`.
   The models take about a quarter of the second, which is why the frame-rate
-  multiple over native is 12 where the pixel multiple is 16.
+  multiple over native is 11.8 where the pixel multiple is 16.
 
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
@@ -74,12 +90,12 @@ Phase order: `native → render → upscale → generate → pace → display �
 | 0 | native | every pixel rendered at 4K (the counterfactual) | 20 | 20 | 1/1 | 20 Hz | 0 |
 | 1 | render | 1920 x 1080 with depth and motion vectors | 60 | 60 (1080p) | 1/1 | 60 Hz | 0 |
 | 2 | upscale | Super Resolution to 3840 x 2160 | 60 | 60 | 1/4 | 60 Hz | 0 |
-| 3 | generate | Multi Frame Generation 4X; the ledger meets the panel | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
-| 4 | pace | flip metering: one frame per refresh slot | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
-| 5 | display | on the panel; 12x frames from 16x pixels | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
-| 6 | latency | the cost: input at the rendered rate (max dwell) | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
-| 7 | cost | the cost: 750 + 96 + 144 + 10 ms, 1,054 MB | 60 | 240 | 1/16 | 60 Hz | 12.5 ms |
-| 8 | shift | heavier scene; Dynamic MFG shifts to 6X | 40 | 240 | 1/24 | 40 Hz | 20.833 ms |
+| 3 | generate | Multi Frame Generation 4X at NVIDIA's 3.32 ms; four frames short of the panel | 59 | 236 | 1/16 | 59 Hz | 12.712 ms |
+| 4 | pace | flip metering spaces 236 frames for 240 slots | 59 | 236 | 1/16 | 59 Hz | 12.712 ms |
+| 5 | display | on the panel; 11.8x frames from 16x pixels | 59 | 236 | 1/16 | 59 Hz | 12.712 ms |
+| 6 | latency | the cost: input at the rendered rate (max dwell) | 59 | 236 | 1/16 | 59 Hz | 12.712 ms |
+| 7 | cost | the cost: 737.5 + 61.95 + 195.88 + 4.67 ms, 1,054 MB | 59 | 236 | 1/16 | 59 Hz | 12.712 ms |
+| 8 | shift | heavier scene; Dynamic MFG shifts to 6X | 38 | 228 | 1/24 | 38 Hz | 21.93 ms |
 
 A step authors only the scene, the render mode, the rendered frame rate, the
 multiplier and which stages are running. Pixel counts, the share, frame and
@@ -91,8 +107,9 @@ Key invariants (enforced in `backend/tests/`):
 - **The pixel ledger closes on every step, with no tolerance**, and every term
   is recomputed in the test from the resolutions and frame counts.
   `pixelsUnaccounted` is 0 throughout.
-- **The pipeline meets the panel from the generate step on and not before**:
-  `pixelsShortOfPanel` falls to 0 and stays there.
+- **The pipeline comes within frames of the panel and counts the rest**:
+  `displayedPixels + pixelsShortOfPanel` is the panel's total on every step;
+  the shortfall is 33,177,600 (4 frames) at 4X and 99,532,800 (12) at 6X.
 - **The hero counter is the ledger's ratio in lowest terms**, equals render
   scale squared over the multiplier, and reproduces NVIDIA's 15 of 16 at
   Performance + 4X and NVIDIA's 23 of 24 at Performance + 6X.
@@ -115,8 +132,15 @@ Key invariants (enforced in `backend/tests/`):
   all of it on 20 frames; the frame-rate multiple is smaller than the pixel
   multiple, and the renderer's lost pixel rate equals the share of the second
   the models took.
-- **The shift to 6X holds the displayed rate and moves every cost**: share,
-  input rate and hold-back all get worse while 240 Hz does not change.
+- **The shift to 6X nearly holds the displayed rate and moves every cost**:
+  the picture loses 8 frames in 236 while the input loses 21 reads in 59, and
+  share and hold-back get worse.
+- **The model costs are NVIDIA's and nothing is tuned around them**: the
+  constants equal the published RTX 5090 rows, the unpublished multipliers lie
+  on the line through NVIDIA's two points, the scene costs are unchanged, and
+  once generation runs the rendered rate is the most that fits.
+- **Every row of the mode table is what filling the panel asks** (60 rendered
+  at 4X, 40 at 6X); the trace reaches 59 and 38.
 - **Every row of the mode table sums to the panel**: 1/1, 4/9, 1/4, 1/8, 1/16,
   1/24, 1/54.
 - **Geometry** (`tests/test_anatomy.py`): the rendered quarter is exactly one
@@ -138,28 +162,44 @@ Tour: 8 beats, 250 s, signature step **`one-pixel-in-sixteen`**, pinned to the
 (`backend/app/scenarios.py`, pure, run through the same ledgers by
 `engine.run_steps`); `GET /api/scenarios` lists it, an unknown id is a 404,
 and `#scenario=input-starved` opens it in the UI. The happy path is pinned
-byte-identical by digest in `tests/test_scenarios.py`.
+byte-identical by digest in `tests/test_scenarios.py` (digests re-taken on
+5 December 2026, when the trace was rebuilt).
 
-| Phase | Rendered × multiplier | Shown | Input read | Rendered share |
-|---|---|---|---|---|
-| `steady` | 60 × 4X | 240 Hz | 60 Hz | 1 in 16 |
-| `heavier` | 48 × 5X | 240 Hz | 48 Hz | 1 in 20 |
-| `ceiling` | 40 × 6X | 240 Hz | 40 Hz | 1 in 24 |
-| `starved` | 30 × 6X | 180 Hz | 30 Hz | 1 in 24 |
+The scenario was rebuilt on the same NVIDIA costs. It no longer starts from
+the happy path's fixed 4X (59 rendered, 236 shown). It starts with Dynamic
+mode on, which by this twin's rule takes 5X: 48 rendered frames fill the
+panel, and the input rate has already fallen from 59 to 48.
+
+| Phase | Scene (ms per 1080p frame) | Rendered × multiplier | Shown | Input read | Rendered share |
+|---|---|---|---|---|---|
+| `steady` | 12.5 | 48 × 5X | 240 Hz | 48 Hz | 1 in 20 |
+| `heavier` | 16 | 40 × 6X | 240 Hz | 40 Hz | 1 in 24 |
+| `ceiling` | 20 | 38 × 6X | 228 Hz | 38 Hz | 1 in 24 |
+| `starved` | 28 | 29 × 6X | 174 Hz | 29 Hz | 1 in 24 |
+
+The rule (the twin's reading, tested in
+`test_the_multiplier_is_the_smallest_that_fills_the_panel`): the smallest
+multiplier whose rendered frames fit in the GPU's second and fill the panel,
+rendering only the frames it needs; the highest multiplier and every frame
+that fits when none does. No frame rate is authored outside it.
 
 What still holds, as tests: input is read once per rendered frame on every
-step; rendered + upscaled + generated pixels equal the displayed pixels; and
-on the last step the 497,664,000 pixels (60 frames) the panel does not get
-are counted in `pixelsShortOfPanel`, not hidden.
+step; rendered + upscaled + generated pixels equal the displayed pixels; the
+panel holds 240 on two steps while the input rate falls; and the pixels the
+panel does not get (99,532,800, 12 frames, at `ceiling`; 547,430,400, 66
+frames, at `starved`) are counted in `pixelsShortOfPanel`, not hidden.
 
 - **Documented by NVIDIA:** the 5X and 6X modes, that Dynamic Multi Frame
   Generation changes the multiplier as the game runs, and that the newest
-  rendered frame is held back.
-- **The twin's reading:** which multiplier Dynamic mode picks at each frame
-  rate (NVIDIA publishes no rule), and what a panel does with 180 frames in
-  240 slots. Scene costs and frame rates are illustrative.
-- The spec asked for output held at 240 Hz throughout. The last step goes one
-  further on purpose, so that the loss appears as a row in the ledger.
+  rendered frame is held back; the Super Resolution run time and the 2X and
+  4X frame generation run times on a GeForce RTX 5090 at 4K.
+- **The twin's reading:** which multiplier Dynamic mode picks (NVIDIA
+  publishes no rule); the 5X and 6X run times, 4.12 and 4.92 ms, a straight
+  line through NVIDIA's 1.72 and 3.32 ms; and what a panel does with 228 or
+  174 frames in 240 slots. Scene render times are illustrative.
+- The spec asked for output held at 240 Hz throughout. At NVIDIA's costs it
+  is held on two steps, and the last two show the loss as a row in the
+  ledger.
 
 ## Where research changed the brief
 
@@ -174,7 +214,7 @@ are counted in `pixelsShortOfPanel`, not hidden.
   arithmetic. The copy says so.
 - **The frame-rate gain is not the pixel ratio.** NVIDIA claims up to 8X over
   brute-force rendering for DLSS 4, not 16X. The twin models why: the models
-  take GPU time. Its own 12X is illustrative.
+  take GPU time. Its own 11.8X rests on an illustrative scene.
 - **Counting "rendered" and "upscaled" pixels separately inside one frame is
   an accounting convention.** The network writes every output pixel. The copy
   says so at the upscale step and on the map.
@@ -204,14 +244,14 @@ invented. What changed:
   300 + 500 = 800 MB (illustrative) became 456 + 598 = 1,054 MB (NVIDIA's
   approximate 4K figures for Super Resolution Preset M and for frame
   generation).
-- **NVIDIA does publish model run times, and one contradicts the twin's
-  illustrative figure.** The frame generation guide lists 3.32 ms for 4X at 4K
-  on a GeForce RTX 5090 and 5.25 ms on an RTX 5080; the trace uses 2.4 ms per
-  rendered frame. The trace was not changed (with NVIDIA's figure the
-  illustrative second no longer fits 60 rendered frames), and the copy says
-  at the generate and cost steps that the figure is optimistic. The 1.6 ms
-  for Super Resolution is inside NVIDIA's range (1.05 ms on an RTX 5090 to
-  2.98 ms on an RTX 5070, Preset M, 4K).
+- **NVIDIA does publish model run times, and the trace now uses them**
+  (trace decision of 5 December 2026). The frame generation guide lists 3.32
+  ms for 4X at 4K on a GeForce RTX 5090 and 5.25 ms on an RTX 5080; the trace
+  used 2.4 ms per rendered frame until then, below anything NVIDIA lists, and
+  the November pass left it with a caveat. It is now 3.32 ms, and Super
+  Resolution moved from an illustrative 1.6 ms to the same card's published
+  1.05 ms so that both model times are one card's rows. The second no longer
+  fits 60 rendered frames: it fits 59, and the panel is four frames short.
 - **Second-generation Ray Reconstruction** is confirmed on NVIDIA's own page
   (25 August 2026), no longer second-hand.
 - **The map's flip-metering text** no longer gives flip metering as the reason
@@ -242,17 +282,28 @@ invented. What changed:
   order; execution times and video memory at 4K; Reflex required with frame
   generation; 2X on RTX 40 or higher and Dynamic / 3X to 6X on RTX 50.
 - **Exact arithmetic**: every pixel, frame and slot count; every share.
-- **Illustrative**: the scene and its frame rates (20 native, 60 and 40
-  rendered); every GPU microsecond (12.5 ms and 20 ms per 1080p frame, 1.6 ms
-  upscale, 1.2 ms + 0.4 ms per generated frame); render cost linear in pixel
-  count; the narration clock and dwell costs; the 4K 240 Hz panel as the
+- **Sourced since 5 December 2026**: the two model run times in the trace,
+  1.05 ms Super Resolution and 3.32 ms 4X frame generation (1.72 ms at 2X),
+  NVIDIA's GeForce RTX 5090 rows at 4K. NVIDIA calls the first "a rough
+  estimate" measured "without a 3D renderer" and the second "representative
+  data" benchmarked "across multiple games".
+- **Derived from those, and the twin's**: the 3X, 5X and 6X generation times
+  (2.52, 4.12, 4.92 ms), on the straight line through NVIDIA's two points;
+  the rendered frame rates once generation runs (59, 38, and the scenario's),
+  which are the most that fit; reading NVIDIA's "4x Cost (ms)" as a cost per
+  rendered frame.
+- **Illustrative**: the scene and its render time (12.5 ms and 20 ms per
+  1080p frame; 16 and 28 ms in the failure scenario), so also the 20 native
+  frames and the 60 rendered before generation is on; render cost linear in
+  pixel count; the narration clock and dwell costs; the 4K 240 Hz panel as the
   example display.
 - **The twin's own reading, labelled in the copy**: the hold-back in
   milliseconds, `multiplier - 1` display intervals (arithmetic on NVIDIA's
   documented order, assuming even spacing; it leaves out the model's run time
   and anything Reflex does); "responsiveness follows the rendered rate"; that
-  Dynamic Multi Frame Generation would choose 6X at 40 rendered frames a
-  second on a 240 Hz panel.
+  Dynamic Multi Frame Generation would choose 6X in the heavier scene, and the
+  rule the failure scenario gives it; what a panel does with 236 frames in
+  240 slots.
 - **Not published by NVIDIA in anything read, and not invented**: any latency
   figure per multiplier; frame generation run times at 5X or 6X; Dynamic
   mode's lowest multiplier and its switching rule; the derivation of 15 of 16

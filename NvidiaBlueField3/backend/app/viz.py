@@ -23,5 +23,5 @@ HERO_COUNTERS = [
 # The playback note's own words for why the longest step is long.
 VIZ = Viz(
     hero_counters=HERO_COUNTERS,
-    timeline=TimelineSpec(longest_reason="the DPU booting its own operating system while the host is still off"),
+    timeline=TimelineSpec(longest_reason="the card being power cycled so the Zero Trust restriction takes effect, which starts the DPU a second time while the host is still off"),
 )

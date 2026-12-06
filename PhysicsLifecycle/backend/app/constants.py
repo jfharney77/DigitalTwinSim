@@ -79,6 +79,53 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="Embodied carbon of manufacturing one laptop.",
     ),
+    "embodied_low_kg": Constant(
+        value=209, unit="kgCO2e",
+        source=(
+            "estimate — low end of the range the embodied_kg source cites. "
+            "Dell's Latitude 7290 report (December 2018, read 2026-12-05) "
+            "gives 209 kgCO2e +/- 45 for the whole life, use included "
+            "(4 years, EU, yearly TEC 17.5 kWh), so as an embodied figure it "
+            "is a little high: "
+            "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7290.pdf "
+            "Used only to show how far the replacement break-even moves "
+            "with the guess"
+        ),
+        estimated=True,
+        blurb="Low end of the embodied-carbon range, for the break-even's sensitivity.",
+    ),
+    "embodied_high_kg": Constant(
+        value=364, unit="kgCO2e",
+        source=(
+            "estimate — high end of the range the embodied_kg source cites "
+            "(Latitude 5420 whole-life footprint; that report was not "
+            "located or re-read for DCI-055), used only to show how "
+            "far the replacement break-even moves with the guess"
+        ),
+        estimated=True,
+        blurb="High end of the embodied-carbon range, for the break-even's sensitivity.",
+    ),
+    "device_efficiency_gain_per_year": Constant(
+        value=0.045, unit="fraction per year",
+        source=(
+            "estimate — from two Dell product carbon footprint reports read "
+            "on 2026-12-05: Latitude 5480 (report dated December 2018) "
+            "assumes a yearly TEC of 25.06 kWh, "
+            "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-5480.pdf "
+            "and Latitude 5440 (report dated February 2023) assumes 19 kWh, "
+            "read from a reseller's copy of Dell's PDF, "
+            "https://cdn.iceshop.nl/objects/mmo_110478059_1701772404_325_998574.pdf "
+            "— a ratio of 0.758. Spread over the six model generations "
+            "between them that is 4.5% a year (over the 4.2 years between "
+            "the report dates, 6.4%). Two differently configured machines "
+            "are not a trend, so this stays an estimate"
+        ),
+        estimated=True,
+        blurb=(
+            "How much less electricity a laptop on sale uses each year "
+            "than the year before. Used only by the refresh-interval curve."
+        ),
+    ),
     "recycled_chassis_saving": Constant(
         value=0.12, unit="fraction of embodied",
         source="estimate — recycled-content aluminum saving", estimated=True,

@@ -49,7 +49,11 @@ ORIGINAL_FIELDS = [
     "policyChangesFromHost", "policyChangesFromOperator", "policyRules",
     "policyVersion", "quarantined", "step", "tasks", "tenantHasRoot",
 ]
-HEALTHY_SHA256 = "7962cb816a57b48496b91755ac905d17cb3a105a93a1d75c85f60db51f2d95cb"
+# Re-pinned on purpose on 5 December 2026 (DCI-020): the power cycle NVIDIA
+# requires after the restriction became step 4, so the trace has 14 steps,
+# the mode changes on that step and not on the command, and every later step
+# index and elapsed time moved. Was 7962cb81...2d95cb for the 13-step trace.
+HEALTHY_SHA256 = "5ac2d0e0427b05d7aa5f50266b15d979e293f127c02ed1d01e189eb70c85f82e"
 # Added since, for the flow markers (future_enhancements/52): this step's
 # share of the packet ledger. Nothing else may appear.
 ADDED_FIELDS = {"packetsForwardedAtStep", "packetsDroppedAtStep"}
@@ -65,7 +69,7 @@ def _digest(trace) -> str:
 # --- the happy path is untouched ---------------------------------------------
 
 
-def test_the_happy_path_is_byte_identical_to_before():
+def test_the_happy_path_is_byte_identical_to_the_pinned_trace():
     assert _digest(simulate()) == HEALTHY_SHA256
 
 
@@ -205,7 +209,7 @@ def test_the_registry_lists_the_happy_path_first():
 def test_the_new_steps_are_written_at_levels_one_three_and_five():
     healthy = {s.description for s in simulate()}
     new = [s for s in simulate_left_in_dpu_mode() if s.description not in healthy]
-    assert len(new) == 7
+    assert len(new) == 8
     for s in new:
         novice = variant_for(s.description, 1)
         expert = variant_for(s.description, 5)

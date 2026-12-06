@@ -1,0 +1,130 @@
+{
+  "about": "DCI-035 static registry: local activity ramps that diagrams paint labels on. Read by e2e/check_diagram_contrast.py. ramps[]: component, file, stops (constant holding the ramp), text (constants or #hex drawn straight on it), ink (two colours the view's inkFor() picks between per fill; the test checks the view has inkFor), plate {rgb, alpha} (a translucent plate under the labels), fills (other constants the labels sit on), large (true: 3:1). allow[]: source (regex on the pair's source), reason.",
+  "ramps": [
+    {
+      "component": "PhysicsAIFactory",
+      "file": "PhysicsAIFactory/frontend/src/components/factoryCouplings.ts",
+      "stops": "STOPS",
+      "text": [
+        "LABEL_COLOR",
+        "STAT_COLOR"
+      ],
+      "plate": {
+        "rgb": "PLATE_RGB",
+        "alpha": "PLATE_ALPHA"
+      },
+      "fills": [
+        "LIMITING"
+      ]
+    },
+    {
+      "component": "DellPowerEdgeR760Thermal",
+      "file": "DellPowerEdgeR760Thermal/frontend/src/components/ThermalChassisView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsCDU",
+      "file": "PhysicsCDU/frontend/src/components/LoopView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsClient",
+      "file": "PhysicsClient/frontend/src/components/DeviceView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "PhysicsCompute/frontend/src/components/SystemView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsData",
+      "file": "PhysicsData/frontend/src/components/DataView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsFabric",
+      "file": "PhysicsFabric/frontend/src/components/FabricView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsFleet",
+      "file": "PhysicsFleet/frontend/src/components/FleetView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsLifecycle",
+      "file": "PhysicsLifecycle/frontend/src/components/LifecycleView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsMX7000",
+      "file": "PhysicsMX7000/frontend/src/components/ChassisView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsResilience",
+      "file": "PhysicsResilience/frontend/src/components/ResilienceView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsStorage",
+      "file": "PhysicsStorage/frontend/src/components/ProductView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    },
+    {
+      "component": "PhysicsXR",
+      "file": "PhysicsXR/frontend/src/components/ThermalChassisView.tsx",
+      "stops": "STOPS",
+      "ink": [
+        "#000000",
+        "#ffffff"
+      ]
+    }
+  ],
+  "allow": []
+}

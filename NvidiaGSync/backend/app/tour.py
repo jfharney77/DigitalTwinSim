@@ -86,7 +86,13 @@ def build_tour(anatomy: ChainAnatomy) -> Tour:
                     "the work is done. A monitor normally redraws its "
                     "screen to a steady beat of its own. They do not "
                     "agree, and G-SYNC, from NVIDIA, is about which one "
-                    "gives way."
+                    "gives way. One note before we start. The monitor in "
+                    "this tour is made up for the lesson. It is as fast "
+                    "as the January 2026 G-SYNC Pulsar monitors, but it cannot "
+                    "redraw slower than 48 times a second, which is the "
+                    "limit NVIDIA lists for most G-SYNC Compatible "
+                    "monitors. The real Pulsar monitors are listed as "
+                    "going down to 1."
                 ),
                 standard=(
                     "NVIDIA G-SYNC, drawn as the path a frame takes: the "
@@ -96,11 +102,17 @@ def build_tour(anatomy: ChainAnatomy) -> Tour:
                     "The GPU finishes frames at uneven moments. A "
                     "fixed-refresh display scans out on its own clock, "
                     "every 2.78 ms at 360 Hz. Nothing is being rendered "
-                    "yet and every counter reads zero."
+                    "yet and every counter reads zero. The panel in this "
+                    "tour is the twin's own: a 360 Hz ceiling with a 48 "
+                    "Hz minimum, the figure NVIDIA lists for most G-SYNC "
+                    "Compatible monitors. The January 2026 Pulsar monitors are "
+                    "listed at 1 to 360 Hz."
                 ),
                 expert=(
                     "Signal chain, source to panel. GPU frame completion "
-                    "is aperiodic; fixed scan-out is periodic. Idle."
+                    "is aperiodic; fixed scan-out is periodic. Idle. "
+                    "Panel is the twin's, 48 to 360 Hz; Pulsar monitors "
+                    "list 1 to 360 Hz."
                 ),
             ),
             camera=whole_map(anatomy),

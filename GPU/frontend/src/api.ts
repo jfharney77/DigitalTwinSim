@@ -10,6 +10,7 @@ import type {
   Measurements,
   SessionSummary,
   SimulateResponse,
+  TuneResult,
   Workload,
 } from "./types";
 
@@ -182,5 +183,19 @@ export async function simulate(
     body: JSON.stringify({ profile, workload }),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// DCI-005: search tile size x double buffering x execution for one matmul.
+export async function tune(
+  profile: GpuProfile,
+  workload: Workload,
+): Promise<TuneResult> {
+  const r = await apiFetch(`${BASE}/tune`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile, workload }),
+  });
+  if (!r.ok) throw new Error(`tune ${r.status}`);
   return r.json();
 }

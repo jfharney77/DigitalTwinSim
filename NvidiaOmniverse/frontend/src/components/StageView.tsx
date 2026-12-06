@@ -321,7 +321,7 @@ export function StageView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + 5.3}
                 textAnchor="middle"
-                fill={op.wins ? "#e6edf7" : "#7a8799"}
+                fill={op.wins ? "#e6edf7" : "#a3afc0"}
                 fontSize={1.6}
                 fontFamily="ui-monospace, Menlo, Consolas, monospace"
               >
@@ -333,7 +333,7 @@ export function StageView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.3}
                 textAnchor="middle"
-                fill={state?.winningLayer === r.id ? "var(--accent)" : "#5a6b82"}
+                fill={state?.winningLayer === r.id ? "var(--accent)" : "#a3afc0"}
                 fontSize={1.35}
               >
                 {line}
@@ -358,7 +358,7 @@ export function StageView({
           <text
             x={rx(stage) + stage.w / 2}
             y={cy(stage) - 4}
-            fill="#7b8bb5"
+            fill="#a3b0d6"
             fontSize={1.5}
           >
             robot speed limit
@@ -378,7 +378,7 @@ export function StageView({
           <text
             x={rx(stage) + stage.w / 2}
             y={cy(stage) + 5}
-            fill="#7b8bb5"
+            fill="#a3b0d6"
             fontSize={1.4}
           >
             {winner
@@ -390,7 +390,7 @@ export function StageView({
           <text
             x={rx(stage) + stage.w / 2}
             y={cy(stage) + 10}
-            fill="#5a6b82"
+            fill="#a3afc0"
             fontSize={1.3}
           >
             stored in no file
@@ -399,14 +399,14 @@ export function StageView({
       )}
 
       {/* Orientation: the two directions the map reads in. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         AUTHORS → FILES → COMPOSITION → STAGE
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

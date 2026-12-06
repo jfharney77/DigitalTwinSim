@@ -101,3 +101,112 @@ were imprecise or unsupported as written and were corrected:
 - The exact DLSS 5 availability date: NVIDIA's page is dated 1 September 2026
   and says "available starting now"; Wikipedia gives 3 September. The copy
   says "September 2026".
+
+## Trace decision, 5 December 2026 (DCI-020): rebuilt
+
+Row in [`../docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md);
+the machine-readable copy is [`trace_decision.json`](trace_decision.json), and
+`backend/tests/test_trace_decision.py` holds the default trace to it.
+
+| Twin | Verdict | Source | Date | Decided by |
+|---|---|---|---|---|
+| `NvidiaDLSS` | Rebuild | NVIDIA, DLSS Frame Generation SDK Programming Guide 310.7.0, "Execution Time" (RTX 5090, 4k: 2x 1.72 ms, 4x 3.32 ms); NVIDIA, DLSS Super Resolution Programming Guide, "DLSS Execution Times & GPU RAM Usage" (RTX 5090, Preset M, 3840x2160: 1.05 ms) | 2026-12-05 | DCI-020's suggested verdict, carried out by agent `settle`; awaiting the owner's confirmation |
+
+Both guides were downloaded again on 5 December 2026 with `curl` from
+`raw.githubusercontent.com/NVIDIA/DLSS/main/doc/` and read as text extracted
+with `mutool draw -F txt`. The frame generation guide is still version
+310.7.0 and its table reads, verbatim: "RTX 5090 / 4k / 1.72 / 3.32" under
+"GeForce SKU / Resolution / 2x Cost (ms) / 4x Cost (ms)", introduced by
+"NVIDIA has benchmarked DLSS-FG across multiple games ... representative
+data for execution times". The Super Resolution guide (dated 31 March 2026)
+lists "RTX 5090 ... M 0.35 ms 0.51 ms 1.05 ms" for 1920x1080, 2560x1440 and
+3840x2160, measured "using a command line utility (i.e. without a 3D
+renderer)" as "a rough estimate".
+
+### What moved
+
+| Item | Before | After |
+|---|---|---|
+| 4X frame generation, per rendered frame | 2,400 us (illustrative; below NVIDIA's figure) | 3,320 us (NVIDIA, RTX 5090, 4k) |
+| Frame generation model | 1,200 us + 400 us per generated frame | 920 us + 800 us per generated frame: the line through NVIDIA's 1,720 (2X) and 3,320 (4X) |
+| 6X frame generation | 3,200 us (illustrative) | 4,920 us (the twin's extension of NVIDIA's two points; NVIDIA publishes no 6X time) |
+| Super Resolution, per frame | 1,600 us (illustrative, inside NVIDIA's range) | 1,050 us (NVIDIA, RTX 5090, Preset M, 3840x2160) |
+| Rendered / generated / displayed frames, steps 3 to 7 | 60 / 180 / 240 | 59 / 177 / 236 |
+| Pixels at 4X | 124,416,000 + 373,248,000 + 1,492,992,000 = 1,990,656,000 | 122,342,400 + 367,027,200 + 1,468,108,800 = 1,957,478,400 |
+| Short of the panel at 4X | 0 | 33,177,600 (4 frames) |
+| Input / display interval at 4X | 16.667 ms / 4.167 ms | 16.949 ms / 4.237 ms |
+| Hold-back at 4X | 12.5 ms | 12.712 ms |
+| GPU second at 4X | 750,000 + 96,000 + 144,000 + 10,000 us | 737,500 + 61,950 + 195,880 + 4,670 us |
+| Frame-rate multiple over native at 4X | 12 | 11.8 |
+| Upscale step (step 2) GPU time | 96,000 us Super Resolution, 154,000 unspent | 63,000 us, 187,000 unspent |
+| Shift step: rendered / generated / displayed | 40 / 200 / 240 | 38 / 190 / 228 |
+| Shift step pixels | 82,944,000 + 248,832,000 + 1,658,880,000 = 1,990,656,000 | 78,796,800 + 236,390,400 + 1,575,936,000 = 1,891,123,200 |
+| Shift step: short of the panel | 0 | 99,532,800 (12 frames) |
+| Shift step: input interval, hold-back | 25 ms, 20.833 ms | 26.316 ms, 21.93 ms |
+| Shift step GPU second | 800,000 + 64,000 + 128,000 + 8,000 us | 760,000 + 39,900 + 186,960 + 13,140 us |
+| Shift step frame-rate multiple | 19.2 | 18.24 |
+| Step labels | "Flip metering spaces 240 frames evenly"; "The panel shows 1,990,656,000 pixels; 124,416,000 were rendered"; "The cost: input is read 60 times a second, not 240" | "... 236 frames evenly"; "The panel is sent 1,957,478,400 pixels; 122,342,400 were rendered"; "... 59 times a second, not 236" |
+
+Unchanged: phase order, step count, the unique longest stage (latency), the
+scene render times (12,500 and 20,000 us per 1080p frame; 16,000 and 28,000
+in the failure scenario), the video memory (456 + 598 = 1,054 MB), every
+share (1/1, 1/1, 1/4, 1/16, 1/24), the mode table, steps 0 and 1, the
+signature tour step id `one-pixel-in-sixteen` and the tour question's
+answer. `leveling.py` is untouched and `engine.py` is still pure.
+
+### What holds and what does not
+
+- **The signature claim holds.** One pixel in sixteen is render scale squared
+  over the multiplier. It is exactly 1/16 at 59 rendered frames as it was at
+  60, and NVIDIA's "15 out of every 16 pixels" is unaffected.
+- **"The ledger meets the panel" does not hold any more.** With NVIDIA's
+  costs a rendered frame takes 12.5 + 1.05 + 3.32 = 16.87 ms, and 60 of them
+  would need 1,012.2 ms. The trace says so at the generate, pace, display and
+  cost steps, and counts the four missing frames in `pixelsShortOfPanel`. The
+  scene's 12.5 ms was not lowered to make 60 fit.
+- **Changing Super Resolution to 1.05 ms moved the result towards fitting,
+  and did not make it fit.** It was changed so that both model times are one
+  card's published rows. With the old 1.6 ms and NVIDIA's 3.32 ms the second
+  would hold 57 rendered frames and 228 displayed; with 1.05 ms it holds 59
+  and 236. Neither fills 240.
+
+### The failure scenario was rebuilt with it
+
+`input-starved` was built on 60, 48, 40 and 30 rendered frames, each chosen
+to make a round product with its multiplier. On NVIDIA's costs those rates do
+not fit. The scenario keeps its four scene costs and takes every frame rate
+from one rule, tested: the smallest multiplier whose rendered frames fit in
+the second and fill the panel, rendering only the frames needed; otherwise
+the highest multiplier and every frame that fits.
+
+| Phase | Before (rendered x multiplier = shown) | After |
+|---|---|---|
+| `steady` | 60 x 4X = 240, input 60 Hz, share 1/16 | 48 x 5X = 240, input 48 Hz, share 1/20 (Dynamic mode on the happy path's scene) |
+| `heavier` | 48 x 5X = 240, input 48 Hz, share 1/20 | 40 x 6X = 240, input 40 Hz, share 1/24 (5X reaches only 235) |
+| `ceiling` | 40 x 6X = 240, input 40 Hz | 38 x 6X = 228, input 38 Hz, 99,532,800 pixels short |
+| `starved` | 30 x 6X = 180, input 30 Hz, 497,664,000 pixels short | 29 x 6X = 174, input 29 Hz, 547,430,400 pixels short |
+
+The panel now holds 240 on two steps, not three, and the scenario no longer
+opens on the happy path's display step: the happy path at a fixed 4X is four
+frames short, and Dynamic mode fills the panel only by dropping to 48
+rendered frames.
+
+### Still the twin's own
+
+- Reading "4x Cost (ms)" as a cost per rendered frame. The guide does not
+  define the column. NVIDIA Research's "around 1ms" per generated frame on an
+  RTX 5090 is consistent with it (3 x 0.8 ms + 0.92 ms here).
+- The 3X, 5X and 6X times. NVIDIA publishes 2X and 4X only.
+- NVIDIA measured Super Resolution without a game and frame generation in
+  games; adding the two to an illustrative render time is the twin's model.
+- The card. The twin's use case names an RTX 50 Series card and its photo is
+  an RTX 5090; the RTX 5080 row (2.84 / 5.25 ms) would leave fewer frames.
+- What a panel does with 236 frames in 240 slots.
+
+### Checks run
+
+- `python3 -m pytest -q -p no:cacheprovider NvidiaDLSS`: see the report; one
+  test cannot pass from inside this directory, because its fixture
+  (`packages/twin-ui/test/fixtures/ledger-NvidiaDLSS.json`) is the old
+  trace's numbers and belongs to another owner. Rewrite it with
+  `VIZ_WRITE_FIXTURES=1`.

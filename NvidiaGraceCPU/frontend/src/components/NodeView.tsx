@@ -175,7 +175,7 @@ export function NodeView({
             <text
               x={box.x0 + MARGIN - MODULE_PAD + 0.8}
               y={box.y0 + MARGIN - MODULE_PAD - 0.2}
-              fill={moduleLit ? "var(--accent)" : "#6b7f9c"}
+              fill={moduleLit ? "var(--accent)" : "#8fa3c0"}
               fontSize={1.25}
               letterSpacing={0.15}
             >
@@ -352,7 +352,7 @@ export function NodeView({
       <text
         x={MARGIN}
         y={MARGIN + nodeBottom + 2.6}
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.5}
         letterSpacing={0.3}
       >
@@ -362,7 +362,7 @@ export function NodeView({
         x={W - MARGIN}
         y={MARGIN + nodeBottom + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.5}
         letterSpacing={0.3}
       >

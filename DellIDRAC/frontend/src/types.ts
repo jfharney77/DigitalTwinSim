@@ -75,7 +75,82 @@ export type UpdatePhase =
   | "rollback"
   | "restored";
 
-export type ScenarioId = "bring-up" | "firmware-update-rollback";
+// The predictive-failure scenario: sixty days on a working host.
+export type PredictPhase =
+  | "baseline"
+  | "fan-alert"
+  | "fan-window"
+  | "psu-watch"
+  | "psu-alert"
+  | "psu-window"
+  | "renewed";
+
+export type ScenarioId =
+  | "bring-up"
+  | "firmware-update-rollback"
+  | "predictive-failure";
+
+export type PartStatus =
+  | "healthy"
+  | "alert"
+  | "scheduled"
+  | "replaced"
+  | "failed"
+  | "off";
+
+export interface PartHealth {
+  status: PartStatus;
+  /** Fan: rpm. Supply: efficiency in percent. Absent when the host is off. */
+  reading?: number;
+  /** The fitted trend in the reading's units: [day, value] pairs. */
+  trend?: [number, number][];
+  projectedLimitDay?: number;
+  daysToLimit?: number;
+}
+
+export interface HealthSnapshot {
+  fan: PartHealth;
+  psu: PartHealth;
+  fanDutyPercent: number;
+  aliveFans: number;
+  airflowCfm: number;
+  fanPowerWatts: number;
+  hostDcWatts: number;
+  wallAcWatts: number;
+  exhaustCelsius: number;
+  psuRippleMillivolts?: number;
+  psuInternalCelsius?: number;
+  alivePsus: number;
+  hostPowered: boolean;
+}
+
+export interface PartPrognosis {
+  label: string;
+  unit: string;
+  decimals: number;
+  healthyValue: number;
+  limitValue: number;
+  limitLabel: string;
+  warningValue?: number;
+  warningLabel?: string;
+  alertDay?: number;
+  projectedDayAtAlert?: number;
+  swapDay?: number;
+  counterfactualFailureDay?: number;
+  leadDays?: number;
+}
+
+export interface Prognosis {
+  seed: number;
+  days: number;
+  windowDays: number;
+  horizonDays: number;
+  persistDays: number;
+  fan: PartPrognosis;
+  psu: PartPrognosis;
+  counterfactualOutageDay?: number;
+  basis: string;
+}
 
 export interface ScenarioInfo {
   id: ScenarioId;
@@ -91,7 +166,7 @@ export interface ScenarioInfo {
 
 export interface BringUpState {
   step: number;
-  phase: BringUpPhase | UpdatePhase;
+  phase: BringUpPhase | UpdatePhase | PredictPhase;
   label: string;
   description: string;
   activeRegions: string[];
@@ -110,10 +185,15 @@ export interface BringUpState {
   managementOutageSeconds?: number;
   failedRegions?: string[];
   logEntry?: string;
+  // Predictive-failure fields: absent from the other two traces.
+  day?: number;
+  health?: HealthSnapshot;
+  counterfactual?: HealthSnapshot;
 }
 
 export interface BringUpResponse {
   trace: BringUpState[];
+  prognosis?: Prognosis;
   viz?: Viz | null;
 }
 

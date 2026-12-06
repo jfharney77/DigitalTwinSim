@@ -1,0 +1,138 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "poweron",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line"
+      ],
+      "text": [
+        "Power budget",
+        "Racked, with the GPU cage empty",
+        "One box, two ways to fill it"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=psufail",
+      "name": "phase-psufail",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".headroom-short"
+      ],
+      "text": [
+        "One GPU-zone supply fails",
+        "FAILED",
+        "(short)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The same supply fails, and the grids still hold",
+        "1,240 W"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".pop-switch",
+        ".pop-facts"
+      ],
+      "text": [
+        "Overview",
+        "PowerEdge XE7740 · PCIe accelerator server",
+        "Sources",
+        "Eight double-wide cards"
+      ],
+      "play": {
+        "click": "button:text-is('Sixteen single-wide cards')",
+        "watch": ".pop-facts",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Accelerator cards",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One box, two zones"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/one-supply-fails",
+      "name": "tour-question-beat",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One supply fails"
+      ]
+    },
+    {
+      "hash": "#tour/same-box-a-quarter-of-the-watts",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The same box, a quarter of the watts"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

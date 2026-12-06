@@ -85,10 +85,21 @@ export function BringUpControls({
       onSpeed={onSpeed}
       note={
         <>
-          The sequence is a fixed trace computed by the backend; Run only plays
-          it back. Step walks one event at a time — the longer real-world stage
-          ({failure ? "writing the image to flash" : "Lifecycle Controller init"})
-          dwells on screen longer.
+          {scenario === "predictive-failure" ? (
+            <>
+              The sixty days are a fixed trace computed by the backend from a
+              fixed seed; Run only plays it back. Step walks one day at a
+              time, and the days on which something is decided dwell on
+              screen longer.
+            </>
+          ) : (
+            <>
+              The sequence is a fixed trace computed by the backend; Run only plays
+              it back. Step walks one event at a time — the longer real-world stage
+              ({failure ? "writing the image to flash" : "Lifecycle Controller init"})
+              dwells on screen longer.
+            </>
+          )}
         </>
       }
     />

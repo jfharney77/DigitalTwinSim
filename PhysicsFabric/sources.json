@@ -1,5 +1,38 @@
 [
  {
+  "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+  "label": null,
+  "publisher": "conferences.sigcomm.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://grouper.ieee.org/groups/802/3/ck/public/19_05/nicholl_3ck_01b_0519.pdf",
+  "label": null,
+  "publisher": "grouper.ieee.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/MMS1V00WM10/Specifications",
+  "label": null,
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://networking-docs.nvidia.com/xdrswitcheshw/introduction",
   "label": null,
   "publisher": "networking-docs.nvidia.com",
@@ -63,6 +96,28 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.ieee802.org/3/cd/public/adhoc/archive/nicholl_062817_3cd_adhoc.pdf",
+  "label": null,
+  "publisher": "ieee802.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.ieee802.org/3/df/public/adhoc/logic/22_0630/opsasnick_3df_logic_220630a.pdf",
+  "label": null,
+  "publisher": "ieee802.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  },
  {

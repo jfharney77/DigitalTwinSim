@@ -629,3 +629,67 @@ select:hover {
   font-weight: 500;
   color: var(--dell-text);
 }
+
+/* --- Live gauges on the floorplan: fans, PSU load, wake rings --- */
+.pm-fan,
+.pm-psu,
+.an-region .pm-wake {
+  pointer-events: none;
+}
+.pm-fan-blades {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pm-fan-spin 0.6s linear infinite;
+}
+@keyframes pm-fan-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* The still drawing: no turning, the blades rest at an angle set from the
+   percentage (inline), and the percentage is written under the glyph. */
+.pm-fan-label {
+  display: none;
+}
+.pm-fan-still .pm-fan-blades,
+.tour-reduced .pm-fan-blades {
+  animation: none;
+}
+.pm-fan-still .pm-fan-label,
+.tour-reduced .pm-fan-label {
+  display: inline;
+}
+/* A region that became active on this step. The ring stays unless the trace
+   is playing, when it fades over the step's dwell (duration set inline). */
+.an-region .pm-wake {
+  animation: none;
+}
+.an-region .pm-wake-fade {
+  animation: pm-wake-fade 0.6s linear forwards;
+}
+@keyframes pm-wake-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The lit-region pulse is motion too. */
+  .region-active rect {
+    animation: none;
+  }
+  .pm-fan-blades {
+    animation: none;
+  }
+  .pm-fan-label {
+    display: inline;
+  }
+  .an-region .pm-wake-fade {
+    animation: none;
+  }
+}

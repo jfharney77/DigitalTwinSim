@@ -601,3 +601,11 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .flow-mid line { animation: flowdash 1.5s linear infinite; }
 .flow-fast line { animation: flowdash 0.6s linear infinite; }
 @keyframes flowdash { to { stroke-dashoffset: -9; } }
+/* The rebuild's fan-in: the caption under the enclosure always shows; the
+   lines themselves are dropped on a phone, where 22 of them are only noise. */
+.rebuild-caption { margin: 8px 0 0; }
+@media (max-width: 480px) { .rebuild-flows { display: none; } }
+/* Durability read-out: the model's MTTDL beside the exposure index. */
+.durability { margin-top: 10px; }
+.durability .stat span:first-child { flex: 1 1 auto; }
+.durability-alt-head { margin-top: 8px; }

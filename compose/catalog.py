@@ -207,7 +207,9 @@ COUPLINGS: list[CouplingInfo] = [
                 "stretch = 0.75 + 0.25·fct/fct₀ (comm_fraction estimated); tokens_scale = 1/stretch. "
                 "No degrade-fabric event in PhysicsAIFactory, so one factory run per regime, "
                 "spliced with cumulative tokens and cost restamped. PhysicsFabric's fct proxy is "
-                "product-independent under incast, so Ethernet and InfiniBand stretch alike here."
+                "stretch fct/fct₀ is the same for Ethernet and InfiniBand at one link speed, because "
+                "PhysicsFabric recovers InfiniBand's losses by go-back-N like Ethernet's (×1.15 "
+                "all-to-all, ×1.16 under incast), even where their absolute FCTs differ."
             ),
         ),
     ),
@@ -405,12 +407,12 @@ _CHAIN_PROSE: dict[str, tuple[str, str]] = {
           expert="Per-tick error stays under 1.15 kW; the air share never crosses."),
     ),
     "closed-loop": (
-        L(standard="The same ramp, but the building's water turns 12 °C warmer at 200 s. The CDU caps the racks, the racks make less heat, and the loop is iterated until it settles.",
-          novice="The same two racks, but partway through the building's cooling water turns warm. The cooling unit asks the computers to slow down, which changes the heat, which changes what it asks for. The loop repeats until it settles.",
-          expert="C1 + C2 closed; facility supply 17 → 29 °C at t = 200 s; damping 0.5, tol 0.5%; settles in five passes."),
-        L(standard="Step through the iterations: the cap the CDU still asks for shrinks toward zero as the racks absorb it.",
+        L(standard="The same ramp, but the building's water turns to 40 °C at 200 s and the facility branch is starved to 18% of its design flow at 300 s. The CDU's supply climbs, the racks' own coolant-return throttle holds their GPUs back, the racks make less heat, and the loop is iterated until it settles.",
+          novice="The same two racks, but partway through the building's cooling water turns warm, and then the building sends only about a fifth of the water it should. The liquid reaching the racks gets hot, so the computers slow themselves down, which changes the heat, which changes how hot the liquid gets. The loop repeats until the two simulators agree.",
+          expert="C1 + C2 closed; facility supply 17 → 40 °C at t = 200 s, facility flow cap 18% at t = 300 s; damping 0.5, tol 0.5%; settles in 16 passes."),
+        L(standard="Step through the iterations: the CDU never caps or trips, so what comes back is its supply temperature, and the residual rings down inside a shrinking envelope.",
           novice="Use the iteration control to step through the passes and watch the two simulators come to agree.",
-          expert="Residuals halve per pass; tokens integral drops about 10% against open loop."),
+          expert="Cap 100% on every pass, 0 trips; 402 ticks throttled; tokens 5.84 M against 7.32 M open loop (about −20%)."),
     ),
     "storage-feed": (
         L(standard="An Exascale rack serves an AI read workload for three days, with checkpoint bursts every six hours and a demand surge at hour 40.",
@@ -426,7 +428,7 @@ _CHAIN_PROSE: dict[str, tuple[str, str]] = {
           expert="C4; gray-failure at 200–400 s of 600 maps to the middle third of the training span."),
         L(standard="The fabric's status line stays at 1 while the factory's token ratio drops to the predicted scale.",
           novice="The 'all green' line never moves, and the factory's output drops anyway.",
-          expert="fct ×2.63 → stretch 1.41 → scale 0.710; ratio matches to 1e-6."),
+          expert="fct ×1.15 (0.73 → 0.84 ms) → stretch 1.04 → scale 0.964; ratio matches to 1e-6."),
     ),
     "wall-watts": (
         L(standard="Three R760 servers on one rack PDU. Two ramp to full load; one loses a fan at 200 s.",
@@ -461,12 +463,12 @@ _CHAIN_PROSE: dict[str, tuple[str, str]] = {
           expert="facility_mw +18%, named gpu_tier_vs_detailed."),
     ),
     "factory-fed-bad-day": (
-        L(standard="The same factory with a gray link and a warm-water afternoon in the last week of the run.",
-          novice="The same factory on a bad week: a slightly faulty network link and warm cooling water.",
-          expert="C8 with gray-failure from 60% of the fabric run and facility supply 29 °C over h 480–720."),
-        L(standard="The aggregate model sees none of it. The fed run loses about forty percent of its tokens and names the fabric and the cooling cap as the causes.",
+        L(standard="The same factory with a gray link and a warm, starved facility-water supply in the last ten days of the run.",
+          novice="The same factory on a bad stretch: a slightly faulty network link, and warm cooling water that arrives in a trickle.",
+          expert="C8 with gray-failure from 60% of the fabric run, and 40 °C facility water with the facility branch starved to 18% over h 480–720."),
+        L(standard="The aggregate model sees none of it. The fed run loses about a third of its tokens and names the cooling as the main cause, with the gray link's smaller stretch noted.",
           novice="The rough model notices nothing. The detailed one shows a large loss and says which two things caused it.",
-          expert="tokens −38%, named gray_fabric with the cap noted; MW still gpu_tier_vs_detailed."),
+          expert="tokens −36%, named cap_vs_shed (racks held at 66%) with the gray stretch ×1.04 noted; MW still gpu_tier_vs_detailed."),
     ),
     "partition-to-pool": (
         L(standard="Eight H100s, each cut into the MIG twin's four instances, become the 32 devices Run:ai schedules for a day under its reclaim policy.",

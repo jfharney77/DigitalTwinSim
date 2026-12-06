@@ -99,13 +99,24 @@ def test_the_counterfactual_beat_lights_what_the_trace_never_does():
             assert not kinds & {"hostmemory", "kernelstack"}, step.id
 
 
-def test_the_longest_stage_gets_a_beat():
+def test_registration_and_the_longest_stage_each_get_a_beat():
     trace = simulate()
-    longest = max(range(len(trace)), key=lambda i: trace[i].cycle_cost)
     step = STEPS["pinning-is-the-price"]
-    assert step.trace_cursor == longest
-    assert trace[longest].phase == "register"
+    assert trace[step.trace_cursor].phase == "register"
     assert "gpu-mem-a" in step.region_ids and "rdma-control-a" in step.region_ids
+    # Since the 2026-12-05 rebuild the longest stage is the reuse step.
+    longest = max(range(len(trace)), key=lambda i: trace[i].cycle_cost)
+    assert STEPS["paid-once-used-again"].trace_cursor == longest
+    assert trace[longest].phase == "reuse"
+
+
+def test_the_pinning_beat_says_whose_figure_it_is():
+    from app.leveling import leveled
+
+    for level in (1, 3, 5):
+        text = leveled(STEPS["pinning-is-the-price"], level).script
+        assert "8 m" in text and "illiseconds" in text, level
+        assert "second and a half" not in text and "1.5" not in text, level
 
 
 def test_the_reuse_beat_is_the_reuse_step():

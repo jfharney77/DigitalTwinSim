@@ -34,17 +34,20 @@ export function WattsCounters({
   viz,
   trace,
   stepCount,
+  heroCaption,
 }: {
   state: WattsState | null;
   stepIndex: number;
   viz?: Viz | null;
   trace?: readonly object[];
   stepCount: number;
+  heroCaption?: string;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace ?? []} cursor={stepIndex} />
+      {heroCaption && <p className="mini hero-caption">{heroCaption}</p>}
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>

@@ -620,3 +620,42 @@ label.field.cfg-row, .cfg-row { display: flex; flex-direction: row; align-items:
 .app.dell .sled-picker { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
 .app.dell .sled-picker button { min-width: 30px; padding: 3px 0; }
 .app.dell div.field { font-size: 11px; color: var(--dell-muted); margin-top: 8px; }
+
+/* Fan bill in Instruments: the fan watts split among the eight sleds. */
+.app.dell .fan-bill { margin: 4px 0 6px 10px; }
+.app.dell .fan-bill-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  padding: 3px 4px;
+}
+.app.dell .fan-bill-toggle { display: inline-flex; gap: 4px; }
+.app.dell .fan-bill-toggle button { font-size: 11.5px; padding: 3px 8px; }
+.app.dell .fan-bill-toggle button.active { outline: 2px solid var(--dell-blue); }
+.app.dell .fan-bill-row {
+  display: grid;
+  grid-template-columns: 44px minmax(40px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  padding: 2px 4px;
+}
+.app.dell .fan-bill-track {
+  display: block;
+  height: 6px;
+  background: var(--dell-track);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.app.dell .fan-bill-fill {
+  display: block;
+  height: 100%;
+  background: var(--dell-warning);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.app.dell .fan-bill-value { text-align: right; font-variant-numeric: tabular-nums; }
+.app.dell .fan-bill-note { margin: 4px 4px 0; line-height: 1.45; }

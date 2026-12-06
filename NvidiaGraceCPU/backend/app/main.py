@@ -8,7 +8,15 @@ from fastapi import HTTPException
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
-from .anatomy import ANATOMY, WATTS_INTRO, WATTS_INTRO_TITLE
+from .anatomy import (
+    ANATOMY,
+    HERO_CAPTION,
+    PREMISE,
+    PREMISE_SOURCE,
+    PREMISE_TITLE,
+    WATTS_INTRO,
+    WATTS_INTRO_TITLE,
+)
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
@@ -62,6 +70,10 @@ def get_watts(
             viz=VIZ,
             intro_title=WATTS_INTRO_TITLE,
             intro=WATTS_INTRO,
+            premise_title=PREMISE_TITLE,
+            premise=PREMISE,
+            hero_caption=HERO_CAPTION,
+            premise_source=PREMISE_SOURCE,
         ),
         level,
     )

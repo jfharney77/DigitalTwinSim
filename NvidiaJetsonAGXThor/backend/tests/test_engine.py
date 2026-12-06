@@ -150,9 +150,12 @@ def test_only_inference_differs_in_the_counterfactual():
 
 def test_the_remote_gpu_is_faster_and_still_loses():
     """Honesty check: the counterfactual is not rigged with a slow server.
-    The remote GPU beats the module by about three to one, and the round
-    trip is what loses."""
-    assert remote_inference_us() * 3 <= onboard_inference_us()
+    The remote GPU's time is NVIDIA's published figure for the same model
+    on a server GPU, it beats the module, and the round trip is what loses."""
+    from app.engine import NVIDIA_REMOTE_US
+
+    assert remote_inference_us() == NVIDIA_REMOTE_US == 24_700
+    assert remote_inference_us() < onboard_inference_us()
     saved = onboard_inference_us() - remote_inference_us()
     spent = ROUND_TRIP_US + ENCODE_US + DECODE_US
     assert spent > saved
@@ -175,31 +178,53 @@ def test_offloading_fits_exactly_when_the_round_trip_is_short_enough():
 
 def test_on_board_inference_is_the_longest_stage():
     """The action-head stage holds the unique longest dwell and the longest
-    duration, and inference is most of the cycle. (Until the November 2026
-    source check this was the vision-language stage; the published stage
-    breakdown of the 41 ms puts the action head at 26 ms.)"""
+    duration, and inference is most of the cycle. The total is NVIDIA's
+    published end-to-end figure (DCI-020, 5 December 2026)."""
     trace = simulate()
     max_cost = max(s.cycle_cost for s in trace)
     longest = [s for s in trace if s.cycle_cost == max_cost]
     assert len(longest) == 1 and longest[0].phase == "act"
     assert longest[0].duration_us == max(s.duration_us for s in trace)
-    assert onboard_inference_us() == 41_000
+    assert onboard_inference_us() == 39_900
     assert onboard_inference_us() > PERIOD_US // 2
 
 
 def test_the_inference_split_is_the_published_breakdown():
-    """FlashRT's GR00T N1.6 breakdown on Thor at an action horizon of 16:
-    6.0 ms vision encoder + 8.8 ms language model (rounded to 15 ms of
-    backbone) and 26 ms of action head, 41 ms end to end. The remote split
-    has no published breakdown and keeps the on-board proportion."""
-    from app.engine import REMOTE_ACT_US, REMOTE_REASON_US
+    """NVIDIA's Jetson AI Lab recipe for GR00T N1.7 on Thor, TensorRT
+    optimized + mixed NVFP4 in MAXN: backbone 13.6 ms, action head 17.2 ms,
+    39.9 ms end to end. The backbone stage is the backbone figure; the
+    action stage carries the action head and the unattributed rest of the
+    call, so nothing NVIDIA measured is dropped. The remote split has no
+    published breakdown and keeps the on-board proportion."""
+    from app.engine import (
+        NVIDIA_ACTION_HEAD_US,
+        NVIDIA_BACKBONE_US,
+        NVIDIA_E2E_US,
+        REMOTE_ACT_US,
+        REMOTE_REASON_US,
+    )
 
     by_phase = {s.phase: s for s in simulate()}
-    assert by_phase["reason"].duration_us == 15_000
-    assert by_phase["act"].duration_us == 26_000
-    assert abs(by_phase["reason"].duration_us - (6_000 + 8_800)) <= 200
-    assert REMOTE_REASON_US + REMOTE_ACT_US == remote_inference_us() == 13_000
-    assert abs(REMOTE_REASON_US * 26 - REMOTE_ACT_US * 15) <= 26 * 100
+    assert (NVIDIA_BACKBONE_US, NVIDIA_ACTION_HEAD_US, NVIDIA_E2E_US) == (
+        13_600, 17_200, 39_900)
+    assert by_phase["reason"].duration_us == NVIDIA_BACKBONE_US
+    assert by_phase["act"].duration_us == NVIDIA_E2E_US - NVIDIA_BACKBONE_US == 26_300
+    assert by_phase["act"].duration_us >= NVIDIA_ACTION_HEAD_US
+    assert by_phase["reason"].duration_us + by_phase["act"].duration_us == NVIDIA_E2E_US
+    assert REMOTE_REASON_US + REMOTE_ACT_US == remote_inference_us() == 24_700
+    assert abs(REMOTE_REASON_US * 26_300 - REMOTE_ACT_US * 13_600) <= 26_300 * 100
+
+
+def test_nvidias_slower_published_configurations_would_miss():
+    """No constant was tuned to rescue the loop: with the twin's other
+    stages unchanged, only NVIDIA's mixed NVFP4 figures fit the period.
+    Its FP8, unquantized TensorRT and N1.6 figures do not."""
+    other = work_us() - onboard_inference_us()
+    assert other == 7_000
+    for fits_ms in (39.9, 35.6):
+        assert other + int(fits_ms * 1000) <= PERIOD_US
+    for misses_ms in (44.0, 76.8, 81.0, 92.0, 100.5, 106.8):
+        assert other + int(misses_ms * 1000) > PERIOD_US
 
 
 def test_the_power_table_names_nvidias_stock_modes():
@@ -248,7 +273,7 @@ def test_the_energy_ledger_closes():
     for s in simulate():
         running += s.module_watts * s.duration_us
         assert s.energy_uj == running, s.step
-    assert arithmetic().energy_per_cycle_uj == running == 5_162_500
+    assert arithmetic().energy_per_cycle_uj == running == 5_077_100
 
 
 def test_the_module_stays_inside_nvidias_envelope():
@@ -293,9 +318,9 @@ def test_the_arithmetic_block_is_the_trace():
     a = arithmetic()
     trace = simulate()
     assert a.period_us == PERIOD_US and a.rate_hz == 20.0
-    assert a.work_us == trace[-2].cumulative_us == 48_000
-    assert a.slack_us == trace[-1].duration_us == 2_000
-    assert a.offloaded_total_us == trace[-1].cf_cumulative_us == 54_000
-    assert a.offloaded_overrun_us == trace[-1].cf_overrun_us == 4_000
-    assert a.break_even_round_trip_us == 26_000
-    assert a.actions_per_chunk == ACTIONS_PER_CHUNK == 16
+    assert a.work_us == trace[-2].cumulative_us == 46_900
+    assert a.slack_us == trace[-1].duration_us == 3_100
+    assert a.offloaded_total_us == trace[-1].cf_cumulative_us == 65_700
+    assert a.offloaded_overrun_us == trace[-1].cf_overrun_us == 15_700
+    assert a.break_even_round_trip_us == 14_300
+    assert a.actions_per_chunk == ACTIONS_PER_CHUNK == 40

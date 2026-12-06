@@ -236,6 +236,18 @@ class OverrunResponse(CamelModel):
     intro: str = ""
 
 
+class ScenarioLoopResponse(CamelModel):
+    """``GET /api/loop?scenario=developer-engine``: the default response's
+    shape and state type, plus which scenario it is."""
+
+    scenario: ScenarioInfo
+    trace: list[LoopState]
+    viz: Viz | None = None
+    arithmetic: LoopArithmetic
+    intro_title: str = ""
+    intro: str = ""
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

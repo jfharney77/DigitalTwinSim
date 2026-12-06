@@ -22,12 +22,18 @@ from .models import (
     CoreState,
     GpuProfile,
     Power,
+    RooflinePoint,
     SimState,
+    L2Info,
+    SmemInfo,
     Summary,
     Workload,
     state_power_watts,
 )
 from .occupancy import theoretical_occupancy
+from . import smem
+from .waves import wave_info
+from . import l2 as l2mod
 
 
 def effective_tile_size(n: int, tile_size: int) -> int:
@@ -48,6 +54,62 @@ def resolve_dims(workload: Workload) -> tuple[int, int, int]:
 def _ranges(n: int, t: int) -> list[tuple[int, int]]:
     """Tile spans along one dimension; the last tile may be a partial edge."""
     return [(s, min(s + t, n)) for s in range(0, n, t)]
+
+
+def span_counts(n: int, t: int) -> list[tuple[int, int]]:
+    """(span length, how many) for the tiles along one dimension: the full
+    spans and, when T does not divide n, the one ragged edge."""
+    full, rest = divmod(n, t)
+    out = [(t, full)] if full else []
+    if rest:
+        out.append((rest, 1))
+    return out
+
+
+def smem_replay_total(
+    workload: Workload, m_dim: int, k_dim: int, n: int, t: int
+) -> int:
+    """DCI-019: extra shared-memory cycles over every A-tile store of the run.
+    A store's replay depends only on the A tile's rows x depth, so sum per
+    shape x count (the C column tiles each repeat the same A stores)."""
+    if workload.smem_layout == "row":
+        return 0
+    bits = DTYPE_BITS[workload.dtype]
+    return sum(
+        nr * nk * nc
+        * smem.replay_cycles(workload.smem_layout, t, r, d, bits)
+        for r, nr in span_counts(m_dim, t)
+        for d, nk in span_counts(k_dim, t)
+        for _c, nc in span_counts(n, t)
+    )
+
+
+def l2_plan(
+    workload: Workload, m_dim: int, k_dim: int, n: int, t: int, db: int, bpc: int
+):
+    """DCI-029: (visit order, {(ti, tj, tk): load cycles}, [(ti, tj, tk, a_hit,
+    b_hit)]) or None when the order is row-major and there is no cache, which
+    keeps every earlier trace and summary exactly as it was. Without a cache
+    (l2_blocks = 0) only the visit order changes; costs stay spec_04's."""
+    if workload.tile_order == "row" and workload.l2_blocks == 0:
+        return None
+    rows, cols, ks = _ranges(m_dim, t), _ranges(n, t), _ranges(k_dim, t)
+    visit = l2mod.tile_order(len(rows), len(cols), workload.tile_order,
+                             workload.group_rows)
+    if workload.l2_blocks == 0:
+        return visit, None, None
+    loads = l2mod.replay_order(len(rows), len(cols), len(ks), workload.l2_blocks,
+                               workload.tile_order, workload.group_rows)
+    fast = bpc * l2mod.L2_SPEEDUP
+    costs = {}
+    for ti, tj, tk, a_hit, b_hit in loads:
+        (r0, r1), (c0, c1), (k0, k1) = rows[ti], cols[tj], ks[tk]
+        a_bytes = math.ceil((r1 - r0) * (k1 - k0) * db / 8)
+        b_bytes = math.ceil((k1 - k0) * (c1 - c0) * db / 8)
+        costs[(ti, tj, tk)] = max(1, math.ceil(a_bytes / (fast if a_hit else bpc))) + max(
+            1, math.ceil(b_bytes / (fast if b_hit else bpc))
+        )
+    return visit, costs, loads
 
 
 def _load_bytes(
@@ -178,6 +240,7 @@ def _die_serial_cycles(
         for k0, k1 in _ranges(k_dim, t)
     )
     load = math.ceil(bytes_moved / bw.bytes_per_cycle)
+    load += smem_replay_total(workload, m_dim, k_dim, n, t)  # DCI-019
     compute = math.ceil(
         m_dim * k_dim * n / effective_macs_per_cycle(profile, workload)
     )
@@ -196,15 +259,20 @@ def analyze(profile: GpuProfile, workload: Workload) -> Summary:
     # is untouched (same bytes, same MACs). In cuda mode this is 1.0×.
     eff_macs = effective_macs_per_cycle(profile, workload)
 
-    bytes_moved = 0
-    first_load_bytes = 0
-    for ri, (r0, r1) in enumerate(_ranges(m_dim, t)):
-        for ci, (c0, c1) in enumerate(_ranges(n, t)):
-            for ki, (k0, k1) in enumerate(_ranges(k_dim, t)):
-                lb = _load_bytes(r0, r1, c0, c1, k0, k1, db)
-                bytes_moved += lb
-                if ri == 0 and ci == 0 and ki == 0:
-                    first_load_bytes = lb
+    # Σ over every (row, col, k) tile pair of its load bytes. A pair's bytes
+    # depend only on its three span lengths, and each dimension has at most
+    # two (full and ragged edge), so sum per shape x count: the same integers
+    # as the triple loop, without its O((N/T)^3) cost (DCI-005 calls this
+    # once per tile size).
+    bytes_moved = sum(
+        nr * nc * nk * _load_bytes(0, r, 0, c, 0, kk, db)
+        for r, nr in span_counts(m_dim, t)
+        for c, nc in span_counts(n, t)
+        for kk, nk in span_counts(k_dim, t)
+    )
+    first_load_bytes = _load_bytes(
+        0, min(t, m_dim), 0, min(t, n), 0, min(t, k_dim), db
+    )
 
     load_cycles_total = math.ceil(bytes_moved / bw.bytes_per_cycle)
     compute_cycles_total = math.ceil(mac_total / eff_macs)
@@ -215,9 +283,68 @@ def analyze(profile: GpuProfile, workload: Workload) -> Summary:
     # Scheduling estimates (spec_05). Serial pays for every load and every
     # compute; double-buffering hides all but the prologue load behind compute.
     first_load = max(1, math.ceil(first_load_bytes / bw.bytes_per_cycle))
-    serial_cycles = load_cycles_total + compute_cycles_total
+
+    # DCI-029: with an L2, a block that hits streams at L2 speed and only the
+    # misses cross from memory. Load cycles become the per-load sum the trace
+    # charges, and intensity is MACs per DRAM byte, so the roofline point moves
+    # right when the order keeps the working set in cache.
+    l2_info = None
+    plan = (
+        l2_plan(workload, m_dim, k_dim, n, t, db, bw.bytes_per_cycle)
+        if workload.gpus == 1
+        else None
+    )
+    if plan is not None and plan[1] is not None:
+        visit, costs, loads = plan
+        rows, cols, ks = _ranges(m_dim, t), _ranges(n, t), _ranges(k_dim, t)
+
+        def a_bytes(ti, tk):
+            return math.ceil((rows[ti][1] - rows[ti][0]) * (ks[tk][1] - ks[tk][0]) * db / 8)
+
+        def b_bytes(tk, tj):
+            return math.ceil((ks[tk][1] - ks[tk][0]) * (cols[tj][1] - cols[tj][0]) * db / 8)
+
+        dram = sum(
+            (0 if ah else a_bytes(ti, tk)) + (0 if bh else b_bytes(tk, tj))
+            for ti, tj, tk, ah, bh in loads
+        )
+        compulsory = sum(
+            a_bytes(ti, tk) for ti in range(len(rows)) for tk in range(len(ks))
+        ) + sum(b_bytes(tk, tj) for tk in range(len(ks)) for tj in range(len(cols)))
+        hits = sum(ah + bh for *_x, ah, bh in loads)
+        load_cycles_total = sum(costs.values())
+        first_load = costs[(visit[0][0], visit[0][1], 0)]
+        intensity = mac_total / dram if dram else 0.0
+        regime = "memory" if intensity < ridge else "compute"
+        l2_info = L2Info(
+            capacity_blocks=workload.l2_blocks,
+            tile_order=workload.tile_order,
+            group_rows=workload.group_rows,
+            block_loads=2 * len(loads),
+            hits=hits,
+            misses=2 * len(loads) - hits,
+            compulsory_misses=len(rows) * len(ks) + len(ks) * len(cols),
+            hit_rate=hits / (2 * len(loads)),
+            dram_bytes=dram,
+            compulsory_bytes=compulsory,
+            no_cache_bytes=bytes_moved,
+            load_hits=[int(ah) + 2 * int(bh) for *_x, ah, bh in loads],
+        )
+    # DCI-019: bank-conflict replays lengthen the load side (they move no HBM
+    # bytes, so intensity and the roofline do not change). Zero for "row".
+    replays = smem_replay_total(workload, m_dim, k_dim, n, t)
+    first_replay = (
+        smem.replay_cycles(
+            workload.smem_layout, t, min(t, m_dim), min(t, k_dim), db
+        )
+        if replays
+        else 0
+    )
+    load_side = load_cycles_total + replays
+    first_load += first_replay
+    serial_cycles = load_side + compute_cycles_total
     pipelined_cycles = first_load + max(
-        compute_cycles_total, load_cycles_total - first_load
+        compute_cycles_total, load_side - first_load
     )
 
     # Occupancy (spec_24): fixed at launch. block_size == 0 derives today's
@@ -244,7 +371,33 @@ def analyze(profile: GpuProfile, workload: Workload) -> Summary:
         )
         speedup = serial_cycles / (die_cycles + xc)
 
+    smem_info = None
+    if workload.smem_layout != "row" or workload.banks:
+        full = min(t, m_dim), min(t, k_dim)
+        degree, _r, loads = smem.tile_store(workload.smem_layout, t, *full, db)
+        smem_info = SmemInfo(
+            layout=workload.smem_layout,
+            banks=smem.BANKS,
+            conflict_degree=degree,
+            replay_cycles=replays,
+            store_stride_elements=(
+                1 if workload.smem_layout == "row"
+                else smem.row_length(workload.smem_layout, t, db)
+            ),
+            bytes_per_tile=smem.tile_bytes(workload.smem_layout, t, db),
+            bank_loads=loads,
+        )
+
+    wave = None
+    if workload.waves and workload.gpus == 1:
+        wave = wave_info(
+            profile, workload, m_dim, k_dim, n, t, eff_macs, load_side, first_load
+        )
+
     return Summary(
+        l2=l2_info,
+        waves=wave,
+        smem=smem_info,
         bytes_moved=bytes_moved,
         load_cycles_total=load_cycles_total,
         compute_cycles_total=compute_cycles_total,
@@ -257,6 +410,34 @@ def analyze(profile: GpuProfile, workload: Workload) -> Summary:
         exchange_cycles=xc,
         scaleup_speedup=speedup,
     )
+
+
+def roofline_points(profile: GpuProfile, workload: Workload) -> list[RooflinePoint]:
+    """The workload placed on the roofline at every tile size the slider
+    offers, T = 1..N (DCI-016). Each point is analyze() at that T, so the
+    chart draws the engine's own arithmetic and never a second copy of it.
+
+    The roof is P(I) = min(effective MACs per cycle, bytes per cycle x I):
+    the sloped memory roof below the ridge, the flat compute roof at or above
+    it. Only tile size changes between points; dtype, shape and execution mode
+    are the workload's. Pure, and at most 64 analyze() calls.
+    """
+    bw = profile.bandwidth
+    eff_macs = effective_macs_per_cycle(profile, workload)
+    points: list[RooflinePoint] = []
+    for t in range(1, workload.n + 1):
+        at_t = analyze(profile, workload.model_copy(update={"tile_size": t}))
+        intensity = at_t.arithmetic_intensity
+        points.append(
+            RooflinePoint(
+                tile_size=t,
+                arithmetic_intensity=intensity,
+                attainable_macs_per_cycle=min(
+                    eff_macs, bw.bytes_per_cycle * intensity
+                ),
+            )
+        )
+    return points
 
 
 def attach_energy(summary: Summary, trace: list[SimState]) -> Summary:
@@ -279,7 +460,7 @@ def attach_energy(summary: Summary, trace: list[SimState]) -> Summary:
 
 def _simulate_serial(
     mk, m_dim: int, k_dim: int, n: int, t: int, db: int, bpc: int,
-    mma_k: int | None = None,
+    mma_k: int | None = None, replay=None, plan=None,
 ) -> list[SimState]:
     """Serial schedule: load (stall) then compute, per tile (spec_03/04).
     mma_k set => tensor mode (spec_23): each compute step consumes a whole
@@ -295,13 +476,23 @@ def _simulate_serial(
     )
 
     k_ranges = _ranges(k_dim, t)
-    for ti, (r0, r1) in enumerate(_ranges(m_dim, t)):
-        for tj, (c0, c1) in enumerate(_ranges(n, t)):
+    row_ranges, col_ranges = _ranges(m_dim, t), _ranges(n, t)
+    visit = plan[0] if plan else [
+        (ti, tj) for ti in range(len(row_ranges)) for tj in range(len(col_ranges))
+    ]
+    costs = plan[1] if plan else None
+    for ti, tj in visit:
+            (r0, r1), (c0, c1) = row_ranges[ti], col_ranges[tj]
             tile_cells = [(i, j) for i in range(r0, r1) for j in range(c0, c1)]
             for tk, (k0, k1) in enumerate(k_ranges):
                 cycle += 1
-                load_bytes = _load_bytes(r0, r1, c0, c1, k0, k1, db)
-                load_cost = max(1, math.ceil(load_bytes / bpc))
+                if costs is not None:  # DCI-029: L2 hit or DRAM miss per block
+                    load_cost = costs[(ti, tj, tk)]
+                else:
+                    load_bytes = _load_bytes(r0, r1, c0, c1, k0, k1, db)
+                    load_cost = max(1, math.ceil(load_bytes / bpc))
+                if replay:  # DCI-019: the A-tile store's bank-conflict replays
+                    load_cost += replay(r1 - r0, k1 - k0)
                 trace.append(
                     mk(cycle=cycle, phase="load", k=k0, mac_done=mac_done,
                        mem_active=True, cells=tile_cells, label="loading",
@@ -339,7 +530,7 @@ def _simulate_serial(
 
 def _simulate_pipelined(
     mk, m_dim: int, k_dim: int, n: int, t: int, db: int, bpc: int,
-    mma_k: int | None = None,
+    mma_k: int | None = None, replay=None, plan=None,
 ) -> list[SimState]:
     """Double-buffered schedule: one prologue load, then each compute overlaps
     the next tile's load (spec_05)."""
@@ -355,9 +546,13 @@ def _simulate_pipelined(
 
     # Flatten the tile loop into an ordered list of load/compute events.
     k_ranges = _ranges(k_dim, t)
+    row_ranges, col_ranges = _ranges(m_dim, t), _ranges(n, t)
+    visit = plan[0] if plan else [
+        (ti, tj) for ti in range(len(row_ranges)) for tj in range(len(col_ranges))
+    ]
     events = []
-    for ti, (r0, r1) in enumerate(_ranges(m_dim, t)):
-        for tj, (c0, c1) in enumerate(_ranges(n, t)):
+    for ti, tj in visit:
+            (r0, r1), (c0, c1) = row_ranges[ti], col_ranges[tj]
             cells = [(i, j) for i in range(r0, r1) for j in range(c0, c1)]
             for tk, (k0, k1) in enumerate(k_ranges):
                 events.append(
@@ -373,7 +568,13 @@ def _simulate_pipelined(
     trace.append(
         mk(cycle=cycle, phase="load", k=e0["k0"], mac_done=mac_done, mem_active=True,
            cells=e0["cells"], label="loading", tile_row=e0["ti"], tile_col=e0["tj"],
-           k_tile=e0["tk"], stalled=True, cycle_cost=max(1, math.ceil(lb / bpc)))
+           k_tile=e0["tk"], stalled=True,
+           cycle_cost=(
+               plan[1][(e0["ti"], e0["tj"], e0["tk"])]  # DCI-029: cold L2
+               if plan and plan[1] is not None
+               else max(1, math.ceil(lb / bpc))
+           )
+           + (replay(e0["r1"] - e0["r0"], e0["k1"] - e0["k0"]) if replay else 0))
     )
 
     for i, e in enumerate(events):
@@ -435,6 +636,9 @@ def _simulate_scaleup(profile: GpuProfile, workload: Workload) -> list[SimState]
     logical sequence: shared idle, die 0's states, die 1's states, exchange,
     done. mac_done stays globally monotonic; each die's subsequence
     contributes exactly its rows × K × N."""
+    # DCI-029: the L2 and tile-order model is single-die; each die of a
+    # scale-up run keeps spec_04's row-major, uncached loads.
+    workload = workload.model_copy(update={"l2_blocks": 0, "tile_order": "row"})
     m_dim, k_dim, n = resolve_dims(workload)
     mac_total = m_dim * k_dim * n
     rows0, rows1 = _split_rows(m_dim)
@@ -534,4 +738,11 @@ def _build(
         profile.power, bpc,
     )
     builder = _simulate_pipelined if workload.double_buffer else _simulate_serial
-    return builder(mk, m_dim, k_dim, n, t, db, bpc, mma_k)
+    replay = None
+    if workload.smem_layout != "row":  # DCI-019; "row" keeps the old trace
+        layout = workload.smem_layout
+        replay = functools.lru_cache(maxsize=None)(
+            lambda rows, depth: smem.replay_cycles(layout, t, rows, depth, db)
+        )
+    plan = l2_plan(workload, m_dim, k_dim, n, t, db, bpc)  # DCI-029
+    return builder(mk, m_dim, k_dim, n, t, db, bpc, mma_k, replay, plan)

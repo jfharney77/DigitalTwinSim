@@ -1,0 +1,232 @@
+/* "Try a layout", the placement planner panel. Page chrome, so scoped under
+   the Dell skin and painted with theme tokens only; no divider rules, no
+   eyebrow text, no highlighted text. The two diagrams inside are SVG and
+   stay dark in both themes, like the map above them. */
+.app.dell .plan-panel {
+  margin-top: 24px;
+  color: var(--dell-text);
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+.app.dell .plan-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 300;
+}
+.app.dell .plan-title:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 4px;
+}
+.app.dell .plan-intro {
+  margin: 8px 0 0;
+  max-width: 860px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+}
+.app.dell .plan-builder {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.app.dell .plan-group {
+  min-width: 0;
+}
+.app.dell .plan-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.app.dell .plan-panel button.active {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.app.dell .plan-panel button:focus-visible,
+.app.dell .plan-panel a:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 2px;
+}
+.app.dell .plan-panel button:disabled {
+  /* The skin's disabled look is opacity; keep the label readable instead. */
+  opacity: 1;
+  color: var(--dell-disabled);
+  border-color: var(--dell-border);
+  background: var(--dell-surface);
+}
+.app.dell .plan-requests {
+  margin: 0;
+  padding-left: 24px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.app.dell .plan-requests li {
+  padding-left: 4px;
+}
+.app.dell .plan-req-name {
+  display: inline-block;
+  min-width: 84px;
+  font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+  font-size: 14px;
+}
+.app.dell .plan-req-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  vertical-align: middle;
+}
+.app.dell .plan-req-actions button {
+  padding: 6px 12px;
+}
+.app.dell .plan-clear {
+  margin-top: 12px;
+}
+.app.dell .plan-none {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+}
+.app.dell .plan-results {
+  margin-top: 24px;
+}
+.app.dell .plan-verdict {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+.app.dell .plan-verdict-text {
+  margin: 6px 0 0;
+  max-width: 860px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.app.dell .plan-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 16px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .app.dell .plan-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.app.dell .plan-side {
+  min-width: 0;
+}
+.app.dell .plan-side h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.app.dell .plan-lanes {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.app.dell .plan-placements {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.app.dell .plan-placements .plan-refused {
+  color: var(--dell-error);
+}
+.app.dell .plan-stranded {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.app.dell .plan-stranded div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+}
+.app.dell .plan-stranded dt {
+  color: var(--dell-muted);
+}
+.app.dell .plan-stranded dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+.app.dell .plan-blocked dd {
+  color: var(--dell-error);
+}
+.app.dell .plan-caption {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+}
+.app.dell .plan-table {
+  margin-top: 24px;
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.app.dell .plan-table caption {
+  text-align: left;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.app.dell .plan-table th,
+.app.dell .plan-table td {
+  text-align: left;
+  padding: 4px 12px 4px 0;
+  font-weight: 400;
+  vertical-align: top;
+}
+.app.dell .plan-table thead th {
+  color: var(--dell-muted);
+}
+.app.dell .plan-table tbody th {
+  font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+}
+.app.dell .plan-notes {
+  margin-top: 20px;
+  max-width: 860px;
+}
+.app.dell .plan-notes p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dell-muted);
+}
+.app.dell .plan-notes a,
+.app.dell .cat-link a {
+  color: var(--dell-blue);
+}
+.app.dell .cat-link {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.app.dell .poweron-plan-link {
+  margin-left: 8px;
+}
+@media (max-width: 880px) {
+  .app.dell .plan-title {
+    font-size: 24px;
+  }
+  .app.dell .plan-requests {
+    padding-left: 20px;
+  }
+  .app.dell .plan-req-name {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .app.dell .plan-table th,
+  .app.dell .plan-table td {
+    padding-right: 8px;
+  }
+}

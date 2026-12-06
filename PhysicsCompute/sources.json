@@ -55,5 +55,21 @@
    "backend/app/anatomy.py",
    "backend/app/constants.py"
   ]
+ },
+ {
+  "url": "https://www.lamar.edu/engineering/_files/documents/mechanical/dr.-fan-publications/2008/Fan%202008_13%20ECTC_3.pdf",
+  "label": null,
+  "publisher": "IEEE ECTC 2008 (author copy, Lamar University)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Norris-Landzberg form (eq. 3)",
+   "SnPb parameters m=1/3, n=1.9, Ea/k=1414 (eq. 4)",
+   "Pan et al. 2005 SAC parameters m=0.136, n=2.65, Ea/k=2185 (eq. 5), fitted to dwell time rather than frequency",
+   "A frequency-form refit of 17 SAC test pairs returns m=0.33, n=1.9, Ea/k=1414 (eq. 12)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
  }
 ]

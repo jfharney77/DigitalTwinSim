@@ -19,18 +19,102 @@ join the drawing stands for.
   counted from the ledger (`engine.tray_ledger`), not written down: the
   engine sums the cables each mated join needs under a design. Under the
   `"midplane"` design the sum is 0. The same function under the `"cabled"`
-  design returns 38 cables and 4 hoses (`cfInternalCables`,
+  design returns 10 cables and 10 hoses (`cfInternalCables`,
   `cfInternalHoses`), and a test runs both.
-- Ledger: 16 internal mates (14 modules to the midplane, 2 superchip
-  modules to the coolant rail), each counted once; 4 rack mates and 9
+- Part list: the example fanless compute tray in NVIDIA's MGX 1.2
+  specification at the Open Compute Project (section 5.5, Figure 20). Six
+  parts: one manifold and midplane assembly, two processor modules, three
+  front bay modules (Bay B, Bay C, Bay B).
+- Ledger: 10 internal mates (each of the five modules makes an IO mate and a
+  liquid mate to the assembly), each counted once; 4 rack mates and 9
   faceplate cables at the tray's edge, counted apart and shown.
-- Secondary number: hands-on time to swap one module, 40 s against 880 s in
-  the counterfactual, with 1 internal join disturbed against 3 cables.
+- Secondary number: hands-on time to swap one bay module, 40 s against 980 s
+  in the counterfactual, with 2 internal joins disturbed against 2 cables
+  and 2 hoses.
 - Exact arithmetic: `assemblySeconds == partsSeated x 20`, and the
-  counterfactual adds `140 x cables + 95 x hoses`. No tolerance.
+  counterfactual adds `140 x cables + 95 x hoses`. No tolerance. The totals
+  are 120 s and 2,470 s. They are the model's and are not NVIDIA's figures.
 - The honest cost: verifying every mate is the unique longest stage. A
-  blind joint cannot be inspected by eye, and the midplane becomes a part
-  every module depends on.
+  blind joint cannot be inspected by eye, half of the ten carry liquid, and
+  the assembly becomes a part every module depends on.
+- Not counted: how power travels from the busbar clip to the modules inside
+  the tray. The specification text does not describe it, so the ledger has
+  no power join and NVIDIA's "cable-free" covers that path unchecked.
+
+## Trace decision, 5 December 2026 (DCI-020): rebuilt
+
+The first build drew fifteen parts: a midplane, a power entry board, two
+superchips, eight single-card SuperNIC modules, a DPU module, a storage
+module and a management module, with a coolant rail between the superchips.
+The November 2026 source pass found that NVIDIA's MGX 1.2 specification
+contradicts that list and kept the numbers, because the specification gives
+no count for the Vera Rubin tray. DCI-020 settled it the other way: follow
+the one document that draws a tray of this kind, and label what it does not
+supply. The decision record is [`trace_decision.json`](trace_decision.json),
+`backend/tests/test_trace_decision.py` holds the trace to it, and the table
+for all eight twins is `../docs/NVIDIA_TRACE_DECISIONS.md`.
+
+| | Before | After | Basis |
+|---|---|---|---|
+| Parts seated | 15 | 6 | MGX 1.2 Figure 20: assembly, 2 HPMs, 3 front bays |
+| Internal mates | 16 (14 electrical, 2 fluid) | 10 (5 IO, 5 liquid) | Section 5.5 and 7.4.8: every module has an IO connector and MQD liquid |
+| Cabled counterfactual | 38 cables, 4 hoses | 10 cables, 10 hoses | Derivation below |
+| Assembly seconds | 300 | 120 | 6 x 20 s; constants unchanged |
+| Cabled assembly seconds | 6,000 | 2,470 | 120 + 10 x 140 + 10 x 95 |
+| Module swapped | one SuperNIC (`nic-3`) | the left bay module (`bay-left`) | A bay is the published unit |
+| Mates disturbed by the swap | 1 (3 cables cabled) | 2 (2 cables and 2 hoses cabled) | The bay's IO and liquid mates |
+| Swap seconds | 40 against 880 | 40 against 980 | 2 x (20 + 2 x 140 + 2 x 95) |
+| Mating actions over the trace | 17 | 12 | 10 + 2 remade |
+| Faceplate cables during the swap | 8 of 9 | 5 of 9 | Four cards leave with the bay |
+| Trace steps | 12 (with `power`) | 11 | No power board is in any source |
+| Rack mates, faceplate cables | 4, 9 | 4, 9 | Unchanged |
+
+Removed because no source shows them: the power entry board, the storage
+module, the management module, the eleven single-card slots and the coolant
+rail between the superchips.
+
+**The cabled counterfactual, derived.** The rule is the first build's and is
+the twin's own: an internal join made the older way needs one cable for each
+signal medium it carries and, if it carries liquid, a supply hose and a
+return hose. The inputs are now the specification's:
+
+1. Modules that mate to the assembly: 2 HPMs + 3 front bays = 5 (Figure 20).
+2. Signal media per IO connector: 2. The specification says the assembly's
+   IO connectors "distribute IO and management signals between modules and
+   HPMs": data and management.
+3. Liquid joins: 5, one per module. The assembly "hosts the blind mate MQD
+   interfaces to distribute liquid to the modules", and section 7.4.8 gives
+   fanless bays "blind mate liquid cooling through MQD-03 quick
+   disconnects".
+4. Cables: 5 modules x 2 media = **10**. Hoses: 5 joins x 2 = **10**.
+
+Two things make 10 a floor. Power wiring is not counted for either design,
+because the specification text does not say how power is distributed inside
+the tray. And a bay module drawn with four ConnectX-9 cards is counted as
+one data cable, where four cards cabled separately would need at least
+four. NVIDIA's count for the real Blackwell tray is 43 cables (Jensen
+Huang). The twin does not tune towards it.
+
+**The times are no longer fitted.** The constants (20 s a seat, 140 s a
+cable, 95 s a hose) were fitted in the first build so that fifteen parts
+made NVIDIA's five minutes and 38 cables and 4 hoses made StorageReview's
+100 minutes. On the rebuilt list they give 120 s and 2,470 s (20.6 to 1).
+They were not refitted: tuning three free constants to two claimed totals
+and then showing the totals proves nothing, and the rules for this change
+were not to rescue a lesson by moving other constants. The copy says the
+totals are the model's wherever they appear.
+
+**Does `tray-without-cables` still hold?** Yes, on the specification's own
+terms. Section 5.5 describes "blind mate IO connectivity to eliminate
+cables", Figure 20 labels the zone "Cable Free Implementation", and no cable
+appears inside the example tray in the text or the figure. Three limits are
+stated on screen. The specification's wording for liquid is weaker than
+NVIDIA's "hose-free": it says "eliminate or minimize hoses". It shows a
+second example tray (Figures 22 and 23) with no midplane, where bays meet
+one large HPM through coplanar connectors, so "every module mates to a
+midplane" is true of the example drawn and not of every tray the
+specification allows. And the power path inside the tray is not described,
+so the zero is checked for signals and liquid and not for power.
 
 This twin does not repeat its neighbours. What the 72 GPUs do once joined
 is `DellPowerEdgeXE9712/` (its atomic fuse is not restated here). A machine
@@ -65,15 +149,16 @@ beyond the rack manifold is `DellIR7000/`.
   NVIDIA, July 21, 2026 (blog): "from hours to one minute". A Fast Company
   article that could not be opened is summarised by a search engine as
   "two to three hours". The 100 minutes is StorageReview's figure, not a
-  sentence NVIDIA wrote; the copy now says so. The twin fits its three time
-  constants to five minutes and 100 minutes (which gives 20x) and says in
-  the UI that the totals restate claims and measure nothing.
+  sentence NVIDIA wrote. The twin's own totals (120 s and 2,470 s) match
+  none of these and are labelled as the model's; see the trace decision
+  above.
 - **The counterfactual is a model, not the Blackwell tray.** The brief
   asked for a Blackwell-generation counterfactual "from a simple connection
-  model". The model is this drawing's module list with one cable per
-  electrical medium: 38. NVIDIA's own figure for the Blackwell tray is 43
-  cables (Jensen Huang, confirmed in the Tom's Hardware transcript). The
-  copy gives both and does not tune one to match the other.
+  model". The model is the specification's module list with one cable per
+  signal medium and two hoses per liquid join: 10 and 10. NVIDIA's own
+  figure for the Blackwell tray is 43 cables (Jensen Huang, confirmed in
+  the Tom's Hardware transcript). The copy gives both and does not tune one
+  to match the other.
 - **The tray's edge: mostly settled by NVIDIA's own specification.** The
   MGX 1.2 rack and trays specification NVIDIA contributed to the Open
   Compute Project (effective October 6, 2026) describes the coolant join as
@@ -86,25 +171,21 @@ beyond the rack manifold is `DellIR7000/`.
   only) quotes NVIDIA's Andrew Bell: "We call it cableless—it actually has
   two cables", one for power and one for networking. The twin draws the
   rack joins as edge mates, outside the internal count either way.
-- **The published design contradicts three things the drawing does.** The
-  same specification shows an example fanless tray. It does not name Vera
-  Rubin, but it is the design NVIDIA contributed as the Vera Rubin tray.
-  (1) It has three wide front bays (Bay B, Bay C, Bay B), not eleven
-  single-card slots. (2) The coolant manifold is one "manifold and midplane
-  assembly" in the former fan zone, not a rail between the superchips.
-  (3) The front bays "support blind mate liquid cooling through MQD-03
-  quick disconnects", so coolant joins exist beyond the two the twin
-  counts. The ledger (15 parts, 16 internal mates, 38 cables and 4 hoses in
-  the counterfactual) was not changed, because the specification gives no
-  module or connector count for the Vera Rubin tray to replace it with. The
-  copy states the contradiction in the overview, the region descriptions,
-  the stats, the trace and the tour.
+- **The published design, and what it leaves open.** The same
+  specification shows an example fanless tray. It does not name Vera Rubin,
+  but it is the design NVIDIA contributed as the Vera Rubin tray, and the
+  drawing now follows it: three front bays (Bay B, Bay C, Bay B), one
+  "manifold and midplane assembly" in the former fan zone, two HPMs
+  installed from the rear, and liquid to the front bays through MQD-03
+  quick disconnects. It says "specific module and IO board designs are not
+  included", so the bay contents are NVIDIA's totals from its own pages
+  divided four, one DPU, four by the twin.
 - **Service: one reading replaced by documentation.** NVIDIA's January 2026
   developer blog says "the compute tray must be taken offline during
   maintenance". The trace already drained the tray before the swap; the
   copy now cites NVIDIA for it. NVIDIA gives details of live replacement
-  only for NVLink switch trays. The front-bay swap, its times, one card
-  being a module on its own, and the tray staying racked for it are still
+  only for NVLink switch trays. The front bay swap, its times, the bay
+  module as the unit swapped, and the tray staying racked for it are still
   the twin's reading.
 - The suggested signature step id `tray-without-cables` and the suggested
   hero counters were kept.
@@ -146,10 +227,13 @@ Shipping, as of November 27, 2026.
 - "uses only PCBs and connectors"; blind-mate into the rack; approximately
   100 minutes for a GB300 tray; 18x; 88-core Vera; "two liquid inlet and
   outlet hoses" (StorageReview, CES 2026).
-- Fanless tray with a manifold and midplane assembly; three front bays in
-  the example; blind-mate quick disconnects to the modules and to the rack
-  manifold; 5,000 A busbar; 250 kW maximum rack power (OCP MGX 1.2.0
-  specification, NVIDIA).
+- The part list: a fanless tray with dual HPMs, one manifold and midplane
+  assembly in the Integrated Cooling and IO Zone, and a Bay B (130 mm), Bay
+  C (164 mm), Bay B (130 mm) front; IO connectors for "IO and management
+  signals between modules and HPMs"; blind-mate quick disconnects to every
+  module and to the rack manifold; an "IT busbar clip"; 5,000 A busbar;
+  250 kW maximum rack power (OCP MGX 1.2.0 specification, NVIDIA; re-read
+  December 5, 2026).
 - MGX 1.2, cold plates swapped "without any unwanted spillage"
   (SDxCentral's wording; the specification itself does not use it).
 - "it used to take two hours to assemble this node"; "no cables, instead
@@ -162,39 +246,44 @@ Shipping, as of November 27, 2026.
 
 **Illustrative stand-ins (labelled in the UI)**
 
-- The storage, management and power-entry modules and their place in the
-  tray; the coolant rail's shape; coolant couplings only on the superchip
-  modules; one faceplate cable per network module; all dimensions.
-- The media each connector carries, and so the 38 and the 4.
-- The three time constants (20 s a seat, 140 s a cable, 95 s a hose),
-  fitted to NVIDIA's two figures.
+- Which front bay holds which card (four ConnectX-9, the BlueField-4, four
+  ConnectX-9); one faceplate cable per card; the run of the coolant pipe to
+  the rear couplings; the busbar clip's position; all dimensions.
+- The rule that a cabled join needs one cable per medium and two hoses per
+  liquid join, and so the 10 and the 10.
+- The three time constants (20 s a seat, 140 s a cable, 95 s a hose). They
+  are not fitted to anything now.
 - The 30-minute test, the rack steps on the clock, the 90 days before the
   fault, the fault itself, and every service time.
 
 **Unpublished, and said to be**
 
-- The tray's test procedure and duration; its power stage; how the eight
-  SuperNICs and the DPU are divided among the front bays; port counts per
-  module; whether a front-bay module can be changed with the tray still
-  racked; any failure rate; module and connector counts for the Vera Rubin
-  tray (the OCP specification says specific module and IO board designs
-  are not included).
+- The tray's test procedure and duration; how power travels from the busbar
+  clip to the modules; how the eight SuperNICs and the DPU are divided among
+  the front bays; port counts per card; whether a front bay module, or a
+  card inside one, can be changed with the tray still racked; any failure
+  rate; where the tray keeps local storage and its management controller;
+  module and connector counts for the Vera Rubin tray (the OCP specification
+  says specific module and IO board designs are not included).
 
 **The twin's own reading**
 
-- That the cost of blind mates sits in test and in the midplane as a
-  single point of failure.
-- That a front-bay module is changed with the tray still in the rack.
-- That one SuperNIC is a module on its own (the published example tray has
-  three front bays, which argues against it).
+- That the cost of blind mates sits in test and in the assembly as a single
+  point of failure.
+- That a front bay module is changed with the tray still in the rack, and
+  that the bay module is the unit changed.
 - That each module needs one cable per medium when cabled. NVIDIA says only
   that the design removes "many manual PCIe, networking, and management
   connections within the tray".
 - That StorageReview's "two hoses" are the supply and return fittings.
+- That the example tray in MGX 1.2 is the Vera Rubin tray. The document
+  does not say so; NVIDIA and SDxCentral describe the contribution as the
+  Vera Rubin rack and tray designs.
 
 ## Sources
 
-All re-read on November 27, 2026; `VERIFICATION.md` has one row per source
+All re-read on November 27, 2026, and the OCP specification again on
+December 5, 2026; `VERIFICATION.md` has one row per source
 and `sources.json` the same in machine-readable form.
 
 Opened and read as raw page text or PDF text:
@@ -207,7 +296,7 @@ Opened and read as raw page text or PDF text:
   Rubin" (January 5, 2026).
 - Open Compute Project, "MGX Accelerated Computing Rack and Trays Design
   Specification", revision 1.2.0 (92 pages; text extracted with mutool,
-  figure 20 viewed as an image).
+  figures 20 and 24 rendered and viewed as images).
 - NVIDIA press release, "Vera Rubin ramps into full production" (May 31,
   2026).
 - NVIDIA press release, third-quarter fiscal 2027 results (November 17,
@@ -236,48 +325,56 @@ Read second-hand (search extracts or summaries only):
   NVIDIA's own editor's note carry the claim.
 - Implicator ("six minutes"). Not used.
 
-## Invariants (backend/tests, 73 tests)
+## Invariants (backend/tests, 104 tests)
 
 Trace (`test_engine.py`), phase order
-`kit → midplane → power → compute → frontbays → test → insert → fabric → run → fault → service → returned`:
+`kit → midplane → compute → frontbays → test → insert → fabric → run → fault → service → returned`:
 
 - `internalCablesInTray == 0` and `internalHosesInTray == 0` on every step,
   recounted independently from each state's `matedConnections`.
 - The ledger is not a constant: the same function under the cabled design
-  reports 38 cables and 4 hoses, which equal the sum of the modules' media.
+  reports 10 cables and 10 hoses, which equal the sum of the modules' media
+  and twice the liquid joins.
 - Every part is seated exactly once; after assembly the mated list is
   every internal connection, once.
-- The midplane is seated before anything mates to it.
+- The assembly is seated before anything mates to it.
 - Assembly time is exact: parts x 20 s; the counterfactual's gap is exactly
-  cables x 140 + hoses x 95. Totals are 300 s and 6,000 s.
+  cables x 140 + hoses x 95. Totals are 120 s and 2,470 s, and a test keeps
+  the constants from being refitted to NVIDIA's claims.
 - Verifying the mates is the unique longest stage, makes no mate, and takes
   longer on the clock than the assembly it checks.
 - The tray is tested before it meets the rack and serves only with every
   internal, rack and faceplate join in place, coolant included.
 - The edge is counted apart: 4 rack mates at `insert`, 9 faceplate cables
   at `fabric`, and those 9 are cables.
-- Service removes exactly the failed module's mate and its faceplate cable,
-  restores both, and totals 17 mating actions.
+- Service removes exactly the failed bay module's two mates and its four
+  faceplate cables, restores them, and totals 12 mating actions.
 - Service time is the same model on one module: 20 / 40 s against
-  440 / 880 s.
+  490 / 980 s.
 - The tray is not serving during fault and service.
 
 Geometry (`test_anatomy.py`):
 
-- Every module's edge is the midplane's edge, within the midplane's height.
-- The midplane sits strictly between the front bays and the rear modules.
-- The front bays are eleven uniform, contiguous slots.
-- The two superchip modules are twins either side of the coolant rail.
+- Every module's edge is the assembly's edge, within the assembly's height.
+- The assembly sits strictly between the front bays and the rear modules.
+- The front bays are Bay B, Bay C, Bay B: contiguous, the outer two alike,
+  the centre one wider in about 164 to 130.
+- The two superchip modules are twins, edge to edge.
+- The busbar clip and the manifold run are chassis parts: never seated and
+  never the module end of an internal join.
 - Rack-side regions lie behind the tray and the network cables in front.
 - `scope` and `join` are derived; a module-to-module join cannot be
   constructed (`scope_of` raises).
-- Every internal join is a blind mate to the midplane or the rail; the
-  cabled design turns each into cables or hoses and changes nothing at the
-  edge.
-- Region counts match NVIDIA's (2 superchips, 8 SuperNICs, 1 DPU).
-- The copy states the documented departures (three front bays, the
-  manifold-and-midplane assembly, offline for maintenance, shipped) and
+- Every internal join is a blind mate to the assembly; every module has an
+  IO mate carrying data and management and a liquid mate; no internal join
+  carries power.
+- No part without a source is drawn (no power board, storage module,
+  management module or single-card slot).
+- The copy says what is the specification's and what is the twin's, and
   names StorageReview as the source of the 100 minutes.
+
+Trace decision (`test_trace_decision.py`): the default trace's headline
+figures equal the values recorded in `trace_decision.json`.
 
 Tour (`test_tour.py`): signature step `tray-without-cables`, pinned to the
 `run` trace step by label; the longest stage has its own beat; the cables
@@ -294,8 +391,8 @@ cd NvidiaVeraRubinNVL72/frontend && npm run build
 ```
 
 Vite proxies `/api` to `http://localhost:8104`. Endpoints: `GET /api/assemble`
-(the trace, plus an `arithmetic` block with the fitted constants and
-totals), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
+(the trace, plus an `arithmetic` block with the constants and totals,
+which the counters panel reads instead of typing numbers in), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 `/api/levels`, `/api/health`; all prose endpoints take `?level=1..5`.
 
 Pages: assembly trace (landing; `#phase=<name>`, `#step=N`), `#anatomy`,
@@ -308,8 +405,9 @@ frontend/src/  App.tsx, api.ts, types.ts, level.ts, components/{TrayView,Anatomy
 
 `TrayView.tsx` derives the tray outline from the regions' `inTray` flag,
 draws a connector mark for each internal connection where the module meets
-the midplane or the rail, and draws each edge connection as a line leaving
-the outline, with faceplate cables in their own colour. All of them are
+the assembly (two per module, the liquid one in the coolant colour once
+made), and draws each edge connection as its own line leaving the outline,
+with faceplate cables in their own colour. All of them are
 drawn heavy once the trace has made them. No NVIDIA product image or logo ships
 and there is no schematic in `frontend/public/`; the two photographs there
 are listed under Photos.
@@ -339,28 +437,31 @@ Searched on Commons, 2026-11-27 and 2026-11-30: "Vera Rubin Nvidia", "Vera Rubin
 `GET /api/assemble?scenario=module-not-seated` serves a second trace beside
 the happy path (`GET /api/scenarios` lists both; an unknown id is a 404;
 `#scenario=module-not-seated` opens it in the UI, and `&phase=check-fails`
-pauses it where the check finds the fault). The first four steps are the happy
-path's own. Then one SuperNIC (`nic-6`) is pushed in short of the midplane.
+pauses it where the check finds the fault). The first three steps are the happy
+path's own. Then one front bay module (`bay-right`) is pushed in short of the
+assembly, so neither its IO mate nor its liquid mate is made.
 
 | Step | Phase | Internal mates | Mate check | Main power | Clock |
 |---|---|---|---|---|---|
-| 4 | frontbays | 15 of 16 | not run | off | 300 s |
-| 5 | check-fails | 15 of 16 | failed: 13 of 14 modules | off | 600 s |
-| 6 | held | 15 of 16 | failed | off | 900 s |
-| 7 | reseat | 16 of 16 | failed (not rerun yet) | off | 940 s |
-| 8 | retest (max dwell) | 16 of 16 | passed | sequenced | 2,740 s |
+| 3 | frontbays | 8 of 10 | not run | off | 120 s |
+| 4 | check-fails | 8 of 10 | failed: 4 of 5 modules | off | 420 s |
+| 5 | held | 8 of 10 | failed | off | 720 s |
+| 6 | reseat | 10 of 10 | failed (not rerun yet) | off | 760 s |
+| 7 | retest (max dwell) | 10 of 10 | passed | sequenced | 2,560 s |
 
 What must still hold, enforced in `backend/tests/test_scenarios.py`: main
 power, the tested flag, the rack and service all wait for a check that passes;
 `internalCablesInTray`, the same sum over the connection ledger as on the happy
 path, is 0 on every step and every connection in place is a ledger entry; the
-missing mate is exactly the unseated module's; the fix is one 40-second reseat
-(880 s in the cabled counterfactual); the happy path's trace is byte-identical
-to a pinned digest. The failure states carry the check's findings as extra
+missing mates are exactly the unseated module's two; the fix is one 40-second
+reseat (980 s in the cabled counterfactual); the happy path's trace is
+byte-identical to a pinned digest (re-pinned on 5 December 2026, when DCI-020
+rebuilt the default trace). The failure states carry the check's findings as extra
 fields; the happy path's states do not. The engine is not edited.
 
 **This scenario is illustrative.** NVIDIA documents a tray whose modules mate
-to a midplane with no cables inside. It has not published how trays are
+to a midplane with no cables inside, and its MGX 1.2 specification shows bay
+modules that blind-mate for signals and liquid. It has not published how trays are
 tested, whether a missing module blocks power sequencing, or any time used
 here; no primary source for a blind-mate interlock was found. The UI copy says
 so on the scenario note and in the steps.

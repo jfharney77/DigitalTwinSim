@@ -68,7 +68,7 @@ function hashParams(): Record<string, string> {
   return out;
 }
 
-const SCENARIO_IDS = [DEFAULT_SCENARIO, "loop-overruns"];
+const SCENARIO_IDS = [DEFAULT_SCENARIO, "loop-overruns", "developer-engine"];
 
 function scenarioFromHash(): string {
   const s = hashParams().scenario;

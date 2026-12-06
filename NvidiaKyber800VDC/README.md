@@ -51,6 +51,38 @@ It is carried three ways:
 - **Signature tour step:** `same-megawatt-fewer-amps`, whose `trace_cursor`
   is the `load` step, "One megawatt on the busbar: 1,250 A, not 18,519 A".
 
+- **Cross-section (DCI-041):** under the map on the power-path page, the
+  two busbar conductors are cut across and drawn as squares on one scale
+  (20.4 mm and 78.6 mm a side at the illustrative 3 A/mm², with a 10 mm
+  scale bar), so the ratio seen is the ratio of the areas, 800/54. Each
+  square has a heat glow whose strength is that busbar's own I²R at the
+  current step over the 54 V busbar's loss at the megawatt (258 W against
+  3,822 W at full load, 23 W against 344 W at the 300 kW step), and a table
+  gives current, cross-section, copper and loss for both. The geometry is
+  `frontend/src/crossSection.ts` (pure); the per-step busbar loss, the glow's
+  full scale and the leveled caption are the response's optional
+  `crossSection` block (`backend/app/crosssection.py`, the engine's
+  `busbar_loss_watts` and nothing else). The trace states are unchanged.
+  `tests/test_cross_section.py` ties the block to the ledger's busbar row on
+  every step and runs the TypeScript helper under node on the served trace.
+  Square bars are the drawing's assumption: no busbar dimension is published.
+
+- **Power swing (DCI-043):** the "Power swing" page (`#swing`,
+  `#swing/<preset>`) plays a training job's square-wave load (1 MW to
+  300 kW, the engine's own levels) through three storage layers and the grid
+  in periodic steady state, from `GET /api/swing?preset=`. Presets:
+  `training-step` (2 s, 75% compute), `checkpoint` (60 s on, 20 s off) and
+  `step-and-checkpoint`. The central result: a store's energy swing is its
+  time constant times the ripple it leaves on the grid. The physics is
+  `backend/app/swing.py` (exact closed forms, checked against an independent
+  Euler simulation); constants, presets and sizing are
+  `backend/app/swing_presets.py`; derivations, the NVIDIA / computed /
+  illustrative split and what the model leaves out are in
+  [`MODEL_SWING.md`](MODEL_SWING.md). The catalog's capacitor and
+  supercapacitor options quote the model's numbers. `frontend/static.json`
+  lists the presets so the hosted build snapshots each one. The power-path
+  trace is unchanged.
+
 ## Trace
 
 Phases: `off → grid → rectify → protect → busway → rack → stepdown → load → steady`

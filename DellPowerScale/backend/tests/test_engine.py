@@ -219,3 +219,119 @@ def test_every_trace_step_is_authored_at_every_level():
     for s in simulate():
         texts = {lv: resolve(s.description, lv) for lv in LEVELS}
         assert len(set(texts.values())) == len(LEVELS), s.phase
+
+
+# --- Per-node fill (DCI-007) -------------------------------------------------
+
+# Per-node values are rounded to 0.001 TB in the engine, so a sum over n
+# nodes may sit up to n * 0.0005 TB from the cluster figure.
+def _sum_tolerance(n: int) -> float:
+    return n * 0.0005 + 1e-9
+
+
+def _populated():
+    return [s for s in simulate() if s.node_used_tb]
+
+
+def _percentages(s) -> dict[str, float]:
+    return {
+        n: 100 * s.node_used_tb[n] / s.node_capacity_tb[n] for n in s.node_used_tb
+    }
+
+
+def _spread(s) -> float:
+    pct = _percentages(s).values()
+    return max(pct) - min(pct)
+
+
+def test_node_fill_is_keyed_by_the_nodes_in_the_cluster():
+    """Empty before the cluster forms; afterwards exactly the live nodes, in
+    both dicts, and every key is a node region in the map."""
+    node_ids = {r.id for r in ANATOMY.regions if r.kind == "node"}
+    for s in simulate():
+        if s.nodes == 0:
+            assert s.node_used_tb == {} and s.node_capacity_tb == {}
+            continue
+        assert list(s.node_used_tb) == ALL_NODES[: s.nodes], s.phase
+        assert list(s.node_capacity_tb) == ALL_NODES[: s.nodes], s.phase
+        assert set(s.node_used_tb) <= node_ids
+
+
+def test_node_fill_sums_to_the_cluster_used_tb():
+    """Sum of node_used_tb == capacity_tb * used_percent / 100 in every state
+    where it is populated, to the engine's 0.001 TB rounding per node."""
+    states = _populated()
+    assert len(states) == len(simulate()) - 1  # all but the unjoined state
+    for s in states:
+        cluster_used = s.capacity_tb * s.used_percent / 100
+        assert abs(sum(s.node_used_tb.values()) - cluster_used) <= _sum_tolerance(
+            s.nodes
+        ), s.phase
+
+
+def test_node_capacity_sums_to_the_cluster_capacity():
+    for s in _populated():
+        assert abs(sum(s.node_capacity_tb.values()) - s.capacity_tb) <= _sum_tolerance(
+            s.nodes
+        ), s.phase
+        assert all(c > 0 for c in s.node_capacity_tb.values())
+        assert all(
+            0 <= s.node_used_tb[n] <= s.node_capacity_tb[n] for n in s.node_used_tb
+        )
+
+
+def test_new_nodes_arrive_empty():
+    """At the first addnode state the two new nodes read 0 and the four old
+    ones still hold everything they held when the cluster was filling."""
+    trace = simulate()
+    first = next(s for s in trace if s.phase == "addnode")
+    before = trace[first.step - 1]
+    for n in ADDED_NODES:
+        assert n not in before.node_used_tb
+        assert first.node_used_tb[n] == 0
+    for n in INITIAL_NODES:
+        assert first.node_used_tb[n] == before.node_used_tb[n] > 0
+
+
+def test_rebalance_never_raises_the_spread():
+    """Fullest minus emptiest, in percentage points, never goes up across a
+    rebalancing state or the state that follows it; and the rebalance in
+    this trace strictly narrows it."""
+    trace = simulate()
+    narrowed = False
+    for prev, s in zip(trace, trace[1:]):
+        if not (s.rebalancing or prev.rebalancing):
+            continue
+        assert _spread(s) <= _spread(prev) + 1e-9, s.phase
+        narrowed = narrowed or _spread(s) < _spread(prev)
+    assert narrowed
+
+
+def test_rebalance_moves_data_onto_the_new_nodes_without_adding_any():
+    trace = simulate()
+    for prev, s in zip(trace, trace[1:]):
+        if not s.rebalancing:
+            continue
+        assert abs(
+            sum(s.node_used_tb.values()) - sum(prev.node_used_tb.values())
+        ) <= _sum_tolerance(s.nodes)
+        for n in ADDED_NODES:
+            assert s.node_used_tb[n] > prev.node_used_tb[n]
+        for n in INITIAL_NODES:
+            assert s.node_used_tb[n] < prev.node_used_tb[n]
+
+
+def test_every_node_is_level_once_served():
+    """At served, every node is within 1 percentage point of the mean."""
+    s = simulate()[-1]
+    assert s.phase == "served"
+    pct = _percentages(s)
+    mean = sum(pct.values()) / len(pct)
+    assert abs(mean - s.used_percent) < 1e-6
+    assert all(abs(p - mean) <= 1.0 for p in pct.values())
+
+
+def test_data_spreads_evenly_while_the_cluster_fills():
+    for s in simulate():
+        if s.phase in {"serve", "fill"}:
+            assert _spread(s) < 1e-6

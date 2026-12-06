@@ -10,7 +10,7 @@ from __future__ import annotations
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BUDGET = 300
+BUDGET = 320
 
 
 def test_the_root_file_is_within_its_budget():

@@ -196,7 +196,7 @@ export function StackView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
                 textAnchor="middle"
-                fill="#5a6b82"
+                fill="#8494aa"
                 fontSize={1.4}
               >
                 available
@@ -206,14 +206,14 @@ export function StackView({
         );
       })}
       {/* Orientation: what is decoupled from what. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ONE CONTROL PLANE ↑
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

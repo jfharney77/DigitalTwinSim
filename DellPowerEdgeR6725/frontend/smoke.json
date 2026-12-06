@@ -1,0 +1,148 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "cooling",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line",
+        ".verdict-grid",
+        ".tw-controls-bar"
+      ],
+      "text": [
+        "Two EPYC 9755 processors picked",
+        "Require DLC",
+        "The order"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=thermal-config",
+      "name": "phase-thermal-config",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".coolant-path"
+      ],
+      "text": [
+        "requires liquid"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".air-path",
+        ".coolant-path"
+      ],
+      "text": [
+        "Steady: the processors' heat leaves in liquid, the rest in air"
+      ]
+    },
+    {
+      "hash": "#order=9015/10x25/A2",
+      "name": "order-air",
+      "svg": true,
+      "visible": [
+        ".verdict-air",
+        ".verdict-grid"
+      ],
+      "text": [
+        "STD fan · 35 °C",
+        "Two EPYC 9015 processors picked"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#order=9355/10x25/A3",
+      "name": "order-refused",
+      "svg": true,
+      "visible": [
+        ".verdict-not-supported"
+      ],
+      "text": [
+        "order refused",
+        "is not supported, and this one is 280 W"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerEdge R6725 · 1U two-socket server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Processor thermal configuration",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "Play this order"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A thin box with two hot processors"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/cpu-picks-the-coolant",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The processor picks the coolant"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

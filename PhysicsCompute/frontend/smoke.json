@@ -201,6 +201,93 @@
         "watch": ".lab-results",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=slowest-sets-the-step",
+      "name": "scenario-slowest-sets-the-step",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".pace-strip",
+        ".pace-barrier",
+        ".pace-mode",
+        ".pace-steer input"
+      ],
+      "text": [
+        "The slowest GPU sets the step",
+        "synchronous pace",
+        "waiting at the barrier",
+        "most tokens per joule",
+        "PowerEdge XE7745"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=jitter-grows-with-gpus",
+      "name": "scenario-jitter-grows-with-gpus",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".pace-strip",
+        ".pace-barrier"
+      ],
+      "text": [
+        "More GPUs, a worse straggler",
+        "Step-time jitter 3%",
+        "synchronous pace now"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=checkpoint-every-10-min",
+      "name": "scenario-checkpoint-every-10-min",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".solder-wear",
+        ".solder-bars",
+        ".solder-set"
+      ],
+      "text": [
+        "Checkpoint every 10 minutes",
+        "wear per day",
+        "reference cycles",
+        "Solder-joint wear only",
+        "XE9712 rack"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=checkpoint-every-30-min",
+      "name": "scenario-checkpoint-every-30-min",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".solder-wear",
+        ".solder-bars"
+      ],
+      "text": [
+        "Checkpoint every 30 minutes",
+        "largest swing",
+        "Using SAC"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
     }
   ]
 }

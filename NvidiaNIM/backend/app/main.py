@@ -11,7 +11,8 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, STARTUP_INTRO, STARTUP_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import ledger, simulate
+from .context import context_fit
+from .engine import HOST_A, HOST_B, ledger, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
@@ -21,7 +22,7 @@ from .models import (
     StartupResponse,
     UseCase,
 )
-from .nofit import DEFAULT, SCENARIO, SCENARIO_ID, SCENARIOS, simulate_no_fit
+from .nofit import DEFAULT, HOST_C, SCENARIO, SCENARIO_ID, SCENARIOS, simulate_no_fit
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -40,6 +41,7 @@ def get_anatomy(level: int = Level) -> StackAnatomy:
 def startup_response() -> StartupResponse:
     return StartupResponse(
         trace=simulate(),
+        context_fit=context_fit((HOST_A, HOST_B)),
         viz=VIZ,
         ledger=ledger(),
         intro_title=STARTUP_INTRO_TITLE,
@@ -51,6 +53,7 @@ def no_fit_response() -> NoFitResponse:
     return NoFitResponse(
         scenario=SCENARIO,
         trace=simulate_no_fit(),
+        context_fit=context_fit((HOST_C,)),
         viz=VIZ,
         intro_title=STARTUP_INTRO_TITLE,
         intro=STARTUP_INTRO,

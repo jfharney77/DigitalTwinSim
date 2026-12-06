@@ -37,8 +37,8 @@ that step time-slicing delivers 700 units where MIG delivers 490.
 ## Run
 
 ```
-NvidiaMIG/backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
-NvidiaMIG/frontend/  src/{api,types,level}.ts, App.tsx, components/{GpuView,AnatomyPage,CatalogPage,UseCasePage,SliceControls,SliceCounters,LevelControl}.tsx
+NvidiaMIG/backend/   app/{models,anatomy,engine,planner,plan_view,catalog,usecases,leveling,tour,main}.py + tests/
+NvidiaMIG/frontend/  src/{api,types,level}.ts, App.tsx, components/{GpuView,AnatomyPage,CatalogPage,UseCasePage,SliceControls,SliceCounters,PlanPanel,LevelControl}.tsx
 NvidiaMIG/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -49,7 +49,7 @@ NvidiaMIG/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all
 - Vite proxies `/api` → `http://localhost:8109`. Trace endpoint is
   `GET /api/slice` returning `SliceResponse`. Pages: `/`, `#anatomy`,
   `#components`, `#usecases`, `#tour`; deep links `#phase=<name>`,
-  `#step=N`, `#tour/<stepId>`.
+  `#step=N`, `#tour/<stepId>`, `#plan`.
 
 ## The trace
 
@@ -107,6 +107,9 @@ Anatomy (`test_anatomy.py`):
 Tour (`test_tour.py`): `assert_tour_invariants`; the signature step's
 cursor is the fault step (compared by label), lights exactly the three
 surviving lanes and is the longest beat; the long stage has its own beat.
+The `seven-free-and-still-no` beat follows the ledger beat on the same
+trace step, lights only memory, and its numbers are checked against
+`planner.py`.
 
 ## When it goes wrong: `uncontained-memory-error`
 
@@ -131,6 +134,93 @@ stays at 8 of 8 and 7 of 7 throughout.
   clock is illustrative.
 - A new instance phase, `reset`, exists only in this scenario; a test holds
   the happy path free of it.
+
+## Try a layout: the placement planner
+
+`backend/app/planner.py` (pure, AST-checked) answers a question the trace
+never asks: given a list of GPU-instance requests, do they fit on one H100
+80 GB, and where does each go? `POST /api/plan` takes
+`{"requests": ["1g.10gb", "4g.40gb"]}` (at most seven names from the profile
+table; anything else is a 422) and returns two answers side by side.
+`GET /api/plan` serves the profile table, four worked cases already
+computed, and the scope notes. The panel is on the first page (`#plan`,
+`#plan=<exampleId>`), linked from "Layouts and placement" in the catalog,
+and the tour's `seven-free-and-still-no` beat points at it. The trace and
+its digest pin are untouched; `engine.py` does not import the planner.
+
+**The rules.** A layout is a list of `(profile, start)` pairs. It `fits`
+when:
+
+1. every start is one `anatomy.PLACEMENTS` lists for that profile;
+2. the memory spans `[start, start + mem)` are disjoint and inside the
+   eight memory slices;
+3. the SM slices sum to seven or fewer;
+4. the mix is shown as supported by NVIDIA's H100 diagram
+   (`anatomy.SUPPORTED`): its SM-slice counts are contained in one of the
+   diagram's 19 rows, and it does not hold both `1g.10gb` and `1g.20gb`.
+
+- `first_fit(requests)`: each request, in order, takes the lowest listed
+  start that still fits. **This is a naive allocator, an illustration. It is
+  not what the NVIDIA driver does.** NVIDIA's guide says "the NVIDIA driver
+  chooses the placement" for a mixed request, and its A100 example
+  (`-cgi 19,14,5`: a 1g, a 2g, a 4g in that order) lists the 1g at position
+  6, the 2g at 4 and the 4g at 0. So the headline refusal below is first-fit's,
+  not nvidia-smi's. What NVIDIA does document is that order can matter on a
+  real A100 (`-cgi 19,19,14,9` ends in "Insufficient Resources", which it
+  calls a known issue) and that creating and destroying instances at
+  different locations fragments the GPU.
+- `plan(requests)`: an exact depth-first search, largest profile first,
+  over every listed start. Profiles of half the GPU or more are tried low,
+  smaller ones high; that order only decides which fitting layout is found
+  first. It happens to reproduce both of NVIDIA's A100 listings above, and a
+  test pins that.
+- `stranded(layout)`: free memory and SM slices, the profiles that can
+  still be created, and the ones that cannot, each with its reason.
+
+| Requests, in order | First-fit | Planner |
+|---|---|---|
+| 1g.10gb, 4g.40gb | 1g at 0; 4g refused with 7 of 8 memory slices free | 1g at 6, 4g at 0 |
+| 2g.20gb, 4g.40gb | 2g at 0; 4g refused | 2g at 4, 4g at 0 |
+| 1g.20gb, 1g.20gb, 3g.40gb | 0, 2, then 3g at 4 | 6, 4, then 3g at 0 |
+| 1g.10gb, 3g.40gb, 3g.40gb | 1g at 0, 3g at 4, second 3g refused | no layout: 9 memory slices asked of 8 |
+
+**Where `SUPPORTED` comes from.** NVIDIA's "supported MIG profiles" page
+gives the H100's combinations only as a diagram
+(https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/h100-profiles-v1.png);
+there is no list in text. The diagram was downloaded and read on December 5,
+2026 and its 19 rows transcribed as SM-slice counts, left to right. That is
+all it states. Its columns are the seven compute slices, not the eight
+memory slices, and it does not say whether a "1" is `1g.10gb` or `1g.20gb`.
+
+**The twin's reading, on top of that source:**
+
+- A partly built row counts as supported (the diagram draws only complete
+  configurations).
+- A "1" may be either 1g profile, but not both in one layout. Nothing read
+  shows `1g.10gb` beside `1g.20gb`, so `fits` refuses it and the UI labels
+  it "not shown as supported by the source the twin read". That is a gap in
+  the source, not a claim that a driver refuses the mix.
+- Under these tables, rule 4 removes exactly the layouts that hold both 1g
+  profiles (a test pins this), and no whole mix fails on position alone:
+  position strands only what is asked after something else is in place.
+- The diagram and the placement listing disagree in one drawn position.
+  Config 18 draws its 2g instance in compute slices 5 and 6; read left to
+  right in memory slices that would be a 2g starting at position 5, which
+  the A100 listing (0, 2, 4) does not offer. The same mix is placeable
+  (configs 15 to 17 are that mix elsewhere), so the planner treats the
+  diagram as a list of mixes, not of positions. `PLACEMENTS` is unchanged.
+
+**What it does not capture.** Compute instances inside a GPU instance.
+Where SM slices sit (they are counted only). Destroying instances, so
+fragmentation over time is not played. The `+me` and `+gfx` profiles. The
+driver's own placement choice. Whether the A100 start positions hold on
+every H100 (see the caveat below).
+
+Tests: `backend/tests/test_planner.py` (the four worked cases; `fits` on
+the drawn layout; `fits` against an independent brute-force check of every
+layout of up to four profiles; `plan` against brute force in every order;
+the supported list against the diagram; `stranded`; the endpoint's 422s;
+the static dispatcher's answer equal to FastAPI's).
 
 ## Where research changed the brief
 

@@ -33,7 +33,8 @@ The twin is deliberately not a claim that the card cannot be broken:
 - **The second zero belongs to a mode.** It holds in Zero Trust (restricted)
   mode, which the operator has to set from the card's own side. DPU models ship
   in DPU mode and SuperNIC models in NIC mode. The lockdown is its own trace
-  step, and the mode table is on the page beside the zero.
+  phase of two steps, the command and the power cycle that puts it in force,
+  and the mode table is on the page beside the zero.
 - **The card is a computer with software on it.** NVIDIA's July 2026 bulletin
   (CVE-2026-65094, Virtio-Net on BlueField-3, CVSS 9.0) is in the limits step,
   the tour and the catalog. It is not on this trace's path, and the copy says
@@ -63,8 +64,13 @@ The twin is deliberately not a claim that the card cannot be broken:
   installs a new policy over the out-of-band port under a live hostile host.
   `policyVersion == policyChangesFromOperator + policyChangesFromHost` on every
   step.
-- **The longest stage is the DPU's own boot,** with the host off. That is the
-  honest cost: a second computer per server to boot, patch and power.
+- **The longest stage is the power cycle after the lockdown command,** with
+  the host off. NVIDIA says the restriction takes effect only after the Arm
+  and NIC components are reset and recommends a power cycle, so the card
+  starts a second time before the host is powered once. That is the honest
+  cost: a second computer per server to boot (twice, in Zero Trust mode),
+  patch and power. Until 5 December 2026 the trace stated the restart in
+  prose and did not draw it; see "Trace decision" below.
 - **BlueField-4** is announced (28 October 2025), with early availability
   expected "as part of NVIDIA Vera Rubin platforms in 2026" (NVIDIA). NVIDIA's
   datasheet for it is dated June 2026 (the first version of this twin said no
@@ -76,12 +82,12 @@ The twin is deliberately not a claim that the card cannot be broken:
   datasheet: the current one (July 2025) and the user guide give DPU models
   32 GB, not 16 GB, and one or two ports, not up to four. The restriction is
   not live when the command returns: NVIDIA says the card must be reset and
-  recommends a power cycle, and the trace does not draw that restart (the
-  lockdown step says so at every level). The "host holds all five in DPU mode"
+  recommends a power cycle. That pass left the restart out of the trace and
+  said so in the copy; DCI-020 drew it on 5 December 2026. The "host holds all five in DPU mode"
   reading now rests on NVIDIA's "Host-trusted" label and its mlxprivhost
   manual, not on inference alone. And BlueField-4 has a datasheet.
 
-## Invariants (`backend/tests/`, 119 tests)
+## Invariants (`backend/tests/`, 128 tests)
 
 - `hostCoresSpentOnInfrastructure == 0` on every step, recomputed from the task
   ledger and the drawing's geometry; the engine's zone table agrees with the
@@ -98,8 +104,13 @@ The twin is deliberately not a claim that the card cannot be broken:
 - Mode table: (0, 0, 0), (0, 3, 2), (5, 4, 2) for zero-trust, dpu, nic. The
   dpu and nic rows say "host-trusted" (NVIDIA's label) and say which part is
   the twin's reading.
-- The lockdown step says at every level that the restriction needs a restart
-  of the card, and at the standard level that the trace does not draw it.
+- The lockdown command step says at every level that the restriction needs a
+  restart of the card and keeps `dpuMode` at `dpu`. The next step is the power
+  cycle: it carries NVIDIA's sentence verbatim, changes `dpuMode` to
+  `zero-trust`, relights the card's own computer and nothing of the host's,
+  and lasts exactly as long as the two start-up steps together (240 s,
+  computed from them, illustrative). `tests/test_trace_decision.py` holds the
+  trace to `trace_decision.json`.
 - Policy version is a ledger of who changed it; rules do not move during the
   attack.
 - The DPU is up, restricted and programmed before the host has power, and no
@@ -113,7 +124,7 @@ The twin is deliberately not a claim that the card cannot be broken:
 - Signature step: five management attempts refused, lit set is the host plus
   the link and the devices the host sees, nothing of the DPU's own computer
   lit, policy unchanged.
-- The DPU's boot is the unique longest stage and the longest stretch of time.
+- The power cycle is the unique longest stage and the longest stretch of time.
 - Limits step names Zero Trust and CVE-2026-65094 at every level, cites the
   fixed versions, and says it is not a break of this trace.
 - Geometry: the boundary is drawn and the sides are separate; the link is the
@@ -129,7 +140,33 @@ The twin is deliberately not a claim that the card cannot be broken:
   the limits each have a beat.
 
 Phase order: `off → dpuboot → lockdown → program → handover → firstpacket →
-fastpath → compromise → quarantine → limits → aftermath` (13 steps).
+fastpath → compromise → quarantine → limits → aftermath` (14 steps; `dpuboot`,
+`lockdown` and `compromise` have two each).
+
+## Trace decision, 5 December 2026 (DCI-020)
+
+Verdict: **rebuild**, to draw a missing beat. The record is
+`trace_decision.json`; `VERIFICATION.md` has the row. It is the spec's
+suggested verdict, carried out and awaiting the owner's confirmation.
+
+- New step 4, phase `lockdown`: "The card is power cycled, and only then is
+  the restriction in force". Old step N is new step N for N ≤ 3 and N + 1 for
+  N ≥ 4. No phase was added or renamed.
+- `dpuMode` becomes `zero-trust` on step 4, not on the command (step 3).
+- Sourced: that a reset is required and a power cycle recommended (modes
+  page); that disabling RShim needs a power cycle and the other three flags a
+  firmware reset (mlxprivhost manual).
+- The twin's own: the 240 s (its 60 s of standby and 180 s of boot, repeated;
+  NVIDIA publishes no duration); that the operator issues the power cycle out
+  of band with the host off (NVIDIA's page does not say who or how); and
+  holding `dpuMode` at `dpu` until the power cycle. The mlxprivhost manual
+  says "Restrict configuration takes effect immediately, but
+  disabling/enabling RShim requires power cycle", and marks the other three
+  flags "requires FW reset to be applied", so the level is set at once and
+  the channels the six attempts test are not closed until the restart.
+- The failure scenario skips both steps and so reaches the tenant 240 s
+  sooner than the happy path, which is the twin's reading of why the omission
+  is easy to miss.
 
 ## When it goes wrong: `left-in-dpu-mode`
 
@@ -249,10 +286,10 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 - The NIC-mode row (4 changes, 2 reads). NVIDIA calls NIC mode host-trusted
   and says the card functions as a ConnectX adapter; the per-attempt outcomes
   are the twin's.
-- Leaving the post-lockdown restart out of the trace. NVIDIA documents that a
-  reset is needed; the twin states it and does not give it a step or a
-  duration. With one it would repeat much of the DPU's boot, which stays the
-  unique longest stage only because the restart is not drawn.
+- The duration of the post-lockdown power cycle (240 s, the twin's two
+  start-up stages repeated) and who issues it. NVIDIA documents that a reset
+  is needed and recommends a power cycle; it publishes no time and names no
+  actor.
 - The tenant booting from a SNAP-emulated NVMe volume; the quarantine response;
   forbidden first packets being denied on the Arm cores with a drop rule
   offloaded; the operator powering the host through the server's BMC only

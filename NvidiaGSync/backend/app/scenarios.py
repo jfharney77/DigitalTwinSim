@@ -109,7 +109,9 @@ SCENARIO = ScenarioInfo(
     basis=(
         "Documented: below its minimum refresh a variable-refresh display "
         "re-scans the previous frame, and PC Perspective measured a G-SYNC "
-        "module doing so in 2015. This twin's reading: the 48 Hz floor, the "
+        "module doing so in 2015. A 48 Hz minimum is what NVIDIA's monitor "
+        "list gives for 1,053 of 1,258 G-SYNC Compatible monitors. This "
+        "twin's reading: pairing that floor with a 360 Hz Pulsar panel, the "
         "frame times, and the rule that places the repeats. The January 2026 "
         "Pulsar monitors report 1 to 360 Hz since firmware 1.1.4 and do not "
         "use low framerate compensation, per TFTCentral, and the 2015 module "

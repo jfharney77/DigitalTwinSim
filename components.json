@@ -374,6 +374,57 @@
       }
     },
     {
+      "name": "DellPowerEdgeR570",
+      "directory": "DellPowerEdgeR570",
+      "family": "server",
+      "status": "built",
+      "description": "A one-socket 2U Xeon 6 server sized for a fleet: the core type sets the memory ceiling (1 TB on E-cores, 4 TB on P-cores), so it decides whether cores or memory run out first, and on Dell's default single 800 W supply one lost feed takes the whole fleet dark.",
+      "backendPort": 8119,
+      "frontendPort": 5292,
+      "traceEndpoint": "/api/pack",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR570/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR6715",
+      "directory": "DellPowerEdgeR6715",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U one-socket AMD server whose second DIMM on a channel doubles that channel's capacity and slows the whole memory bus: 24 DIMMs hold twice the memory of 12 and carry a lower bandwidth ceiling.",
+      "backendPort": 8114,
+      "frontendPort": 5287,
+      "traceEndpoint": "/api/populate",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR6715/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR6725",
+      "directory": "DellPowerEdgeR6725",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U two-socket server whose processor pick is also its cooling pick: Dell's own thermal tables send the 500 W EPYCs to liquid in four of eight drive chassis, and every other order to a named fan and room temperature.",
+      "backendPort": 8122,
+      "frontendPort": 5295,
+      "traceEndpoint": "/api/cooling",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR6725/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR760",
       "directory": "DellPowerEdgeR760",
       "family": "server",
@@ -442,6 +493,23 @@
       }
     },
     {
+      "name": "DellPowerEdgeR960",
+      "directory": "DellPowerEdgeR960",
+      "family": "server",
+      "status": "built",
+      "description": "A four-socket 4U server: one memory image, and most of it is remote to whichever core asks.",
+      "backendPort": 8120,
+      "frontendPort": 5293,
+      "traceEndpoint": "/api/placement",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR960/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR9810",
       "directory": "DellPowerEdgeR9810",
       "family": "server",
@@ -476,6 +544,23 @@
       }
     },
     {
+      "name": "DellPowerEdgeT160",
+      "directory": "DellPowerEdgeT160",
+      "family": "server",
+      "status": "built",
+      "description": "A small tower with one power supply and one processor and no second of either, so its ledger is hours of downtime, not watts.",
+      "backendPort": 8115,
+      "frontendPort": 5288,
+      "traceEndpoint": "/api/office",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeT160/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeT560",
       "directory": "DellPowerEdgeT560",
       "family": "server",
@@ -490,6 +575,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeT560/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeXE7740",
+      "directory": "DellPowerEdgeXE7740",
+      "family": "server",
+      "status": "built",
+      "description": "An air-cooled 4U PCIe accelerator server filled two ways: eight 600 W cards or sixteen 75 W ones, and the same supply failure leaves the GPU zone 2,360 W short with the first and 1,240 W spare with the second.",
+      "backendPort": 8121,
+      "frontendPort": 5294,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeXE7740/frontend/public/thumb.svg"
       }
     },
     {
@@ -772,6 +874,40 @@
       }
     },
     {
+      "name": "DellPowerScaleF910",
+      "directory": "DellPowerScaleF910",
+      "family": "storage",
+      "status": "built",
+      "description": "A cluster grows one node pool at a time: three denser F910 nodes join a running F600 cluster but not its pool, form a second pool because three like nodes are the minimum, and take one directory's data by policy while the namespace stays one.",
+      "backendPort": 8116,
+      "frontendPort": 5289,
+      "traceEndpoint": "/api/expand",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerScaleF910/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerScaleH710",
+      "directory": "DellPowerScaleH710",
+      "family": "storage",
+      "status": "built",
+      "description": "A hybrid and an archive node on the same sixty disks: half the processor, and the file keeps its path.",
+      "backendPort": 8123,
+      "frontendPort": 5296,
+      "traceEndpoint": "/api/namespace",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerScaleH710/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerScaleMetadataIQ",
       "directory": "DellPowerScaleMetadataIQ",
       "family": "storage",
@@ -1026,6 +1162,40 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellProMaxTowerT2/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProP27Conferencing",
+      "directory": "DellProP27Conferencing",
+      "family": "client",
+      "status": "built",
+      "description": "One video call on a shared desk: the camera, microphones and speakers sit behind the monitor's USB hub, so switching the hub to another computer takes all three from the call at once, and closing the shutter blanks the image while the camera stays connected.",
+      "backendPort": 8118,
+      "frontendPort": 5291,
+      "traceEndpoint": "/api/desk",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProP27Conferencing/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProPlusEarbuds",
+      "directory": "DellProPlusEarbuds",
+      "family": "client",
+      "status": "built",
+      "description": "One pair of earbuds and up to eight paired hosts: two hold a link at once, and only one is ever heard, so a call on the laptop takes the audio from the phone's music.",
+      "backendPort": 8117,
+      "frontendPort": 5290,
+      "traceEndpoint": "/api/day",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProPlusEarbuds/frontend/public/thumb.svg"
       }
     },
     {
@@ -1417,7 +1587,7 @@
       "directory": "NvidiaGraceCPU",
       "family": "server",
       "status": "built",
-      "description": "A CPU-only server processor whose memory is on the module: no DIMM slots and a fifth of the memory watts by NVIDIA's claim, so 33 nodes fit a rack budget that holds 27 with DIMMs, and a memory fault costs the whole module.",
+      "description": "A CPU-only server processor whose memory is on the module: no DIMM slots and a fifth of the memory watts by NVIDIA's claim, so 33 nodes fit a rack budget that holds 27 with DIMMs, and in the twin's what-if a memory fault costs the whole module.",
       "backendPort": 8102,
       "frontendPort": 5275,
       "traceEndpoint": "/api/watts",
@@ -1455,7 +1625,7 @@
       "description": "A robot's control cycle as a time ledger: sensors in, a vision-language-action model on the module's own GPU, commands out, all inside one 50 ms period with no network hop \u2014 and the same cycle offloaded to a faster remote GPU finishes late.",
       "backendPort": 8095,
       "frontendPort": 5268,
-      "traceEndpoint": "/api/loop",
+      "traceEndpoint": "/api/anatomy",
       "aliases": [],
       "decision": null,
       "spec": null,
@@ -1579,7 +1749,7 @@
       "directory": "NvidiaReflex",
       "family": "client",
       "status": "built",
-      "description": "One mouse click's journey to photons as a millisecond ledger: when the GPU is the bottleneck Reflex makes the CPU wait before it samples input, so the frame never stands in the render queue, and the frame rate does not rise.",
+      "description": "One mouse click's journey to photons as a timeline on one clock: when the GPU is the bottleneck Reflex makes the CPU wait before it samples input, so the frame never stands in the render queue, and the frame rate does not rise.",
       "backendPort": 8107,
       "frontendPort": 5280,
       "traceEndpoint": "/api/click",
@@ -1633,7 +1803,7 @@
       "directory": "NvidiaVeraRubinNVL72",
       "family": "rack",
       "status": "built",
-      "description": "One compute tray of NVIDIA's Vera Rubin NVL72 rack, assembled and then serviced: every module blind-mates to a midplane, no cable is inside the tray, and the same modules wired the older way would need 38.",
+      "description": "One compute tray of NVIDIA's Vera Rubin NVL72 rack, assembled and then serviced: every module blind-mates to a midplane for signals and for liquid, no cable is inside the tray, and the same five modules wired the older way would need at least 10 cables and 10 hoses.",
       "backendPort": 8104,
       "frontendPort": 5277,
       "traceEndpoint": "/api/assemble",
@@ -1897,7 +2067,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsStorage/spec_flash_wear.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsStorage/frontend/public/thumb.svg"

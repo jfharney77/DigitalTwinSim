@@ -157,20 +157,22 @@ CAP_UNDER_THE_CEILING = Lab(
     goal=LabGoal(
         statement=L(
             standard=(
-                "The lab starts with the trace's own panel and no "
+                "The lab starts with the trace's own panel, the twin's "
+                "illustrative 48 to 360 Hz range, and no "
                 "frame-rate cap. Some frames finish faster than the panel "
                 "can scan, and those wait or tear. Keep every frame out "
                 "of that band without giving up frames the display could "
                 "have shown."
             ),
             novice=(
-                "The starting setup is the monitor from the main page, "
+                "The starting setup is the made-up monitor from the main "
+                "page (48 to 360 redraws a second), "
                 "with no speed limit on the game. For part of the run the "
                 "game is faster than the monitor, and those frames have "
                 "to wait or get cut in two. Stop that from happening, but "
                 "do not slow the game down more than you need to."
             ),
-            expert="Default panel, no cap: fast frames land mid-scan. Remove them at the least cost in frames.",
+            expert="Twin's 48 to 360 Hz panel, no cap: fast frames land mid-scan. Remove them at the least cost in frames.",
         ),
         constraints=[
             L(
@@ -310,21 +312,26 @@ MOVE_THE_FLOOR = Lab(
     goal=LabGoal(
         statement=L(
             standard=(
-                "The lab starts with the trace's own panel. The slow "
+                "The lab starts with the trace's own panel, whose 48 Hz "
+                "minimum is the one most G-SYNC Compatible monitors list "
+                "and not the Pulsar monitors' listed 1 Hz. The slow "
                 "frames fall under its minimum refresh, so the display "
                 "re-scans old frames to fill the gaps. Choose a minimum "
                 "that needs fewer repeat scans, without more frames "
                 "arriving during a repeat."
             ),
             novice=(
-                "The starting setup is the monitor from the main page. "
+                "The starting setup is the made-up monitor from the main "
+                "page. Its slowest rate, 48 redraws a second, is what most "
+                "G-SYNC Compatible monitors list; the real Pulsar monitors "
+                "list 1. "
                 "When the game slows down, this monitor cannot wait long "
                 "enough, so it draws the old picture again to fill in. "
                 "Pick a slowest rate for the monitor that needs fewer of "
                 "those repeats, and make sure new frames do not keep "
                 "turning up in the middle of one."
             ),
-            expert="Slow frames sit under the default floor. Cut repeat scans without adding collisions.",
+            expert="Slow frames sit under the twin's 48 Hz floor (a G-SYNC Compatible figure, not Pulsar's). Cut repeat scans without adding collisions.",
         ),
         constraints=[
             L(
@@ -523,7 +530,9 @@ FIT_A_NARROWER_PANEL = Lab(
     goal=LabGoal(
         statement=L(
             standard=(
-                "The same frames now meet a panel with a narrower range. "
+                "The same frames now meet a panel with a narrower range, "
+                "48 to 240 Hz, the range NVIDIA's monitor list gives most "
+                "often for G-SYNC Compatible monitors. "
                 "More frames arrive above its ceiling, and the floor "
                 "still leaves the slow frames outside. Set the cap and "
                 "the minimum so that as little time as possible is spent "
@@ -531,13 +540,15 @@ FIT_A_NARROWER_PANEL = Lab(
             ),
             novice=(
                 "The same stretch of play is now shown on a monitor that "
-                "cannot go as fast and cannot wait very long. More frames "
+                "cannot go as fast and cannot wait very long: 48 to 240 "
+                "redraws a second, the most common range in NVIDIA's list "
+                "of G-SYNC Compatible monitors. More frames "
                 "are ready too early, and the slow ones are still too "
                 "slow. Choose a speed limit for the game and a slowest "
                 "rate for the monitor so that frames spend as little time "
                 "waiting as possible."
             ),
-            expert="Narrower range, same frames. Minimise wait outside the range with the cap and the floor.",
+            expert="48 to 240 Hz, the commonest G-SYNC Compatible listing; same frames. Minimise wait outside the range with the cap and the floor.",
         ),
         constraints=[
             L(

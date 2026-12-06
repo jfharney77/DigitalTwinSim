@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeXE7740 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="148.4" y="35.2" width="127.2" height="16.2" rx="2" fill="#a0e2fc"/>
+<rect x="44.4" y="122" width="69.4" height="20.8" rx="2" fill="#a9b1b6"/>
+<rect x="123" y="122" width="60.1" height="20.8" rx="2" fill="#87e8a2"/>
+<rect x="215.5" y="122" width="60.1" height="20.8" rx="2" fill="#87e8a2"/>
+<rect x="44.4" y="35.2" width="69.4" height="16.2" rx="2" fill="#e3c24c"/>
+<rect x="123" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="142.1" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="161.2" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="180.2" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="199.3" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="218.4" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="237.5" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="256.5" y="54.9" width="17.9" height="62.4" rx="2" fill="#70bbfb"/>
+<rect x="44.4" y="54.9" width="69.4" height="13.9" rx="2" fill="#a0e2fc"/>
+<rect x="44.4" y="146.2" width="33.5" height="27.8" rx="2" fill="#f25751"/>
+<rect x="80.2" y="146.2" width="33.5" height="27.8" rx="2" fill="#f25751"/>
+<rect x="44.4" y="72.2" width="16.2" height="46.2" rx="2" fill="#a76ff6"/>
+<rect x="97.6" y="72.2" width="16.2" height="46.2" rx="2" fill="#a76ff6"/>
+<rect x="62.9" y="72.2" width="15" height="46.2" rx="2" fill="#70bbfb"/>
+<rect x="80.2" y="72.2" width="15" height="46.2" rx="2" fill="#70bbfb"/>
+<rect x="123" y="146.2" width="23.1" height="27.8" rx="2" fill="#f25751"/>
+<rect x="148.9" y="146.2" width="23.1" height="27.8" rx="2" fill="#f25751"/>
+<rect x="174.8" y="146.2" width="23.1" height="27.8" rx="2" fill="#f25751"/>
+<rect x="200.7" y="146.2" width="23.1" height="27.8" rx="2" fill="#f25751"/>
+<rect x="226.6" y="146.2" width="23.1" height="27.8" rx="2" fill="#f25751"/>
+<rect x="252.5" y="146.2" width="23.1" height="27.8" rx="2" fill="#f25751"/>
+<rect x="185.4" y="122" width="27.8" height="20.8" rx="2" fill="#87e8a2"/>
+<rect x="123" y="35.2" width="23.1" height="16.2" rx="2" fill="#e3c24c"/>
+</g>
+</svg>

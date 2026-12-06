@@ -4,9 +4,10 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // Data-driven tray renderer: draws whatever regions the backend sends, so a
 // different module list is data (anatomy.py), not code. Three things are
 // derived here rather than drawn by hand. The tray's outline comes from the
-// regions flagged `inTray`. The small marks where a module meets the midplane
-// or the coolant rail come from the anatomy's `internal` connections: they are
-// the blind mates, the only joins inside the tray. And the lines that leave
+// regions flagged `inTray`. The small marks where a module meets the manifold
+// and midplane assembly come from the anatomy's `internal` connections: they
+// are the blind mates, the only joins inside the tray. A module has two, one
+// for signals and one for liquid, drawn side by side on the shared edge. And the lines that leave
 // the outline come from its `edge` connections: rack mates at the rear,
 // network cables at the front. With a `mated` set, each is drawn heavy once
 // the trace has made it.
@@ -15,31 +16,36 @@ const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const CABLE = "#c9a94f"; // faceplate cables: real cables, drawn in their own colour
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
-const KINDS: readonly RegionKind[] = ["midplane", "compute", "network", "dpu", "storage", "management", "power", "liquid", "rackpower", "rackspine", "rackcoolant", "fabric"];
+const KINDS: readonly RegionKind[] = ["midplane", "compute", "network", "dpu", "power", "liquid", "rackpower", "rackspine", "rackcoolant", "fabric"];
 export const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
 export const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
-// Where a module's connector meets the midplane or the rail: a small mark
-// centred on the edge the two rectangles share.
-function mateMark(s: TrayRegion, t: TrayRegion) {
+// Where a module's connector meets the assembly: a small mark on the edge the
+// two rectangles share. `slot` of `slots` spreads a module's several mates
+// along that edge so the signal mate and the liquid mate do not overlap.
+function mateMark(s: TrayRegion, t: TrayRegion, slot = 0, slots = 1) {
   const eps = 1e-6;
+  const along = (slot + 0.5) / slots; // 0..1 along the shared edge
   if (Math.abs(s.x + s.w - t.x) < eps || Math.abs(t.x + t.w - s.x) < eps) {
     const x = Math.abs(s.x + s.w - t.x) < eps ? t.x : t.x + t.w;
-    const h = Math.min(s.h * 0.5, 3);
-    return { x: x - 0.6, y: s.y + s.h / 2 - h / 2, w: 1.2, h };
+    const h = Math.min((s.h / slots) * 0.5, 3);
+    return { x: x - 0.6, y: s.y + s.h * along - h / 2, w: 1.2, h };
   }
   const y = Math.abs(s.y + s.h - t.y) < eps ? t.y : t.y + t.h;
-  return { x: s.x + s.w / 2 - 1.5, y: y - 0.6, w: 3, h: 1.2 };
+  const w = Math.min((s.w / slots) * 0.5, 3);
+  return { x: s.x + s.w * along - w / 2, y: y - 0.6, w, h: 1.2 };
 }
 
 // An edge join: a straight run from the tray-side region to the outside one.
-function edgeLine(s: TrayRegion, t: TrayRegion) {
+// `slot` of `slots` spreads several joins between the same two regions (the
+// four network cables on one bay) so each is drawn as its own line.
+function edgeLine(s: TrayRegion, t: TrayRegion, slot = 0, slots = 1) {
   const toRear = t.x > s.x;
   const lo = Math.max(s.y, t.y);
   const hi = Math.min(s.y + s.h, t.y + t.h);
-  const y = hi > lo ? (lo + hi) / 2 : s.y + s.h / 2;
+  const y = hi > lo ? lo + ((hi - lo) * (slot + 0.5)) / slots : s.y + s.h / 2;
   return {
     x1: toRear ? s.x + s.w : s.x,
     x2: toRear ? t.x : t.x + t.w,
@@ -148,7 +154,7 @@ export function TrayView({
             x={tx0 + MARGIN - 1.4}
             y={ty0 + MARGIN - 2.6}
             textAnchor="start"
-            fill="#5a6b82"
+            fill="#8494aa"
             fontSize={1.5}
             letterSpacing={0.3}
           >
@@ -158,10 +164,11 @@ export function TrayView({
       )}
       {anatomy.connections
         .filter((c) => c.scope === "edge")
-        .map((c) => {
+        .map((c, _i, edge) => {
           const e = ends(c);
           if (!e) return null;
-          const l = edgeLine(e.s, e.t);
+          const mine = edge.filter((o) => o.source === c.source && o.target === c.target);
+          const l = edgeLine(e.s, e.t, mine.indexOf(c), mine.length);
           const isMade = mated?.has(c.id) ?? false;
           const isCable = c.join === "cable";
           // A join is only as visible as the fainter of the two regions it ties.
@@ -263,11 +270,16 @@ export function TrayView({
       })}
       {anatomy.connections
         .filter((c) => c.scope === "internal")
-        .map((c) => {
+        .map((c, _i, internal) => {
           const e = ends(c);
           if (!e) return null;
-          const m = mateMark(e.s, e.t);
+          // This module's mates to the same target, in ledger order.
+          const mine = internal.filter((o) => o.source === c.source && o.target === c.target);
+          const m = mateMark(e.s, e.t, mine.indexOf(c), mine.length);
           const isMade = mated?.has(c.id) ?? false;
+          // A liquid mate keeps the coolant colour once made, so the two
+          // kinds of join can be told apart without a legend.
+          const madeColour = c.carrier === "fluid" ? "#4fb3c9" : "var(--accent)";
           return (
             <rect
               key={c.id}
@@ -277,22 +289,22 @@ export function TrayView({
               width={m.w}
               height={m.h}
               rx={0.3}
-              fill={isMade ? "var(--accent)" : "#0d1420"}
-              stroke={isMade ? "var(--accent)" : "#5a6b82"}
+              fill={isMade ? madeColour : "#0d1420"}
+              stroke={isMade ? madeColour : "#5a6b82"}
               strokeWidth={0.2}
               pointerEvents="none"
             />
           );
         })}
       {/* Orientation: front at the left, the rack at the right. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — network cables plug into the faceplate
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

@@ -17,10 +17,13 @@ mid-life event into a whole new device's embodied carbon.
 
 from __future__ import annotations
 
-from .constants import value as C
+from .breakeven import best_refresh, breakeven_saving, use_carbon_per_year
+from .constants import CONSTANTS, value as C
 from .models import (
     LifecycleConfig,
     LogEntry,
+    RefreshPoint,
+    Replacement,
     Scenario,
     SimState,
     Summary,
@@ -52,6 +55,69 @@ def refurb_success(cfg: LifecycleConfig) -> float:
         cfg.battery_replaceable, cfg.ram_socketed, cfg.ports_modular,
     ]) * C("refurb_modular_bonus")
     return min(0.95, C("refurb_base_success") + bonus)
+
+
+def embodied_per_device(cfg: LifecycleConfig, base_kg: float | None = None) -> float:
+    """E: one device's embodied carbon with the chassis choice applied."""
+    base = C("embodied_kg") if base_kg is None else base_kg
+    return base * (
+        1.0 - (C("recycled_chassis_saving") if cfg.chassis_recycled else 0.0)
+    )
+
+
+def replacement(cfg: LifecycleConfig, horizon_years: int) -> Replacement:
+    """Keep or replace (DCI-055): the break-even saving s* = E / (u L), the
+    same at both ends of the embodied range, the second-life line, and the
+    refresh-interval curve over the run's horizon. Closed forms on the
+    config and the constants; nothing here reads the trace. MODEL.md has
+    the derivation and what it leaves out."""
+    e = embodied_per_device(cfg)
+    u = use_carbon_per_year(cfg.annual_kwh, C(GRID_KEY[cfg.grid]))
+    life = cfg.first_owner_years
+    s_star = breakeven_saving(e, u, life)
+    e_low = embodied_per_device(cfg, C("embodied_low_kg"))
+    e_high = embodied_per_device(cfg, C("embodied_high_kg"))
+    s_low = breakeven_saving(e_low, u, life)
+    s_high = breakeven_saving(e_high, u, life)
+    odds = refurb_success(cfg)
+    displaced = odds * e
+    s_displaced = breakeven_saving(e, u, life, displaced)
+    gamma = C("device_efficiency_gain_per_year")
+    best, curve = best_refresh(e, u, gamma, horizon_years)
+    return Replacement(
+        embodied_kg=round(e, 1),
+        use_kg_per_year=round(u, 2),
+        payback_years=life,
+        max_saving_kg=round(u * life, 1),
+        breakeven_saving=round(s_star, 4),
+        can_pay_back=s_star < 1.0,
+        embodied_low_kg=round(e_low, 1),
+        embodied_high_kg=round(e_high, 1),
+        breakeven_saving_low=round(s_low, 4),
+        breakeven_saving_high=round(s_high, 4),
+        verdict_rests_on_estimate=(s_low < 1.0) != (s_high < 1.0),
+        second_life_odds=round(odds, 2),
+        displaced_kg=round(displaced, 1),
+        breakeven_saving_displaced=round(s_displaced, 4),
+        can_pay_back_displaced=s_displaced < 1.0,
+        efficiency_gain_per_year=gamma,
+        efficiency_gain_estimated=CONSTANTS[
+            "device_efficiency_gain_per_year"
+        ].estimated,
+        horizon_years=horizon_years,
+        best_refresh_years=best,
+        best_refresh_kg=round(dict((t, kg) for t, kg, _ in curve)[best], 1),
+    )
+
+
+def refresh_points(cfg: LifecycleConfig, horizon_years: int) -> list[RefreshPoint]:
+    _, curve = best_refresh(
+        embodied_per_device(cfg),
+        use_carbon_per_year(cfg.annual_kwh, C(GRID_KEY[cfg.grid])),
+        C("device_efficiency_gain_per_year"),
+        horizon_years,
+    )
+    return [RefreshPoint(years=t, kg=round(kg, 1), devices=n) for t, kg, n in curve]
 
 
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
@@ -317,6 +383,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         ))
 
     last = trace[-1]
+    # The refresh horizon is the run's length in whole years, at least one.
+    horizon = max(1, scenario.duration_d // 365)
+    keep_or_replace = None if telecom else replacement(cfg, horizon)
     summary = Summary(
         integration_hours=last.integration_hours_cum,
         mismatch_events=last.mismatch_events_cum,
@@ -328,5 +397,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         ewaste_kg=last.ewaste_kg,
         tco_usd=last.tco_usd,
         got_second_life=last.on_second_life,
+        breakeven_saving=(
+            keep_or_replace.breakeven_saving if keep_or_replace else None
+        ),
+        refresh_curve=[] if telecom else refresh_points(cfg, horizon),
+        replacement=keep_or_replace,
     )
     return trace, log, summary

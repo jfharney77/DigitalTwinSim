@@ -117,9 +117,14 @@ export function MonitorView({
         const showLabel = !!r.label && r.h > 2.4 && hSize >= 0.9;
         let fill = isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill;
         if (painted) fill = nits > 0 ? `hsl(210 12% ${light}%)` : "#000000";
-        const onLight = painted && light > 55;
-        const textFill = onLight
-          ? "#0d1420"
+        // A painted zone is a neutral grey of `light`% lightness. Black or
+        // white, whichever contrasts more: for this blue-grey they tie near 47% (about 4.5:1 each),
+        // so the text never drops under 4.5:1 at any brightness (DCI-035).
+        const onLight = painted && light > 47;
+        const textFill = painted
+          ? onLight
+            ? "#000000"
+            : "#ffffff"
           : isSel || isActive
             ? "var(--accent)"
             : style.text;
@@ -191,7 +196,9 @@ export function MonitorView({
                 <text
                   x={rx(r) + 1}
                   y={ry(r) + r.h - 2.5}
-                  fill={onLight ? "#3a2c10" : "#b08a3a"}
+                  // The zone's own text colour: it already flips with the
+                  // zone's brightness (the amber was under 3:1 on mid greys).
+                  fill={textFill}
                   fontSize={1.3}
                 >
                   wear {Math.round(wear)} nit-h
@@ -201,14 +208,14 @@ export function MonitorView({
           </g>
         );
       })}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         TOP — the panel: every pixel its own light
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

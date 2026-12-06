@@ -18,10 +18,10 @@ const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["compute", "cache", "memory", "engine", "host", "power", "cooling", "control"];
-const KIND_STYLE = kindStyles(KINDS);
+export const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
-const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
+export const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const INSTANCE_TAG: Record<InstancePhase, string> = {
   none: "not created",
@@ -268,6 +268,12 @@ export function GpuView({
                 fontSize={1.7}
                 letterSpacing={0.2}
                 fill={bad ? ERROR : p === "running" ? "var(--accent)" : "#7d8ea6"}
+                // A dark halo under the glyphs: the tag sits on whatever the
+                // lane is painted, lit or not (DCI-035).
+                stroke="#0d1420"
+                strokeWidth={0.5}
+                strokeLinejoin="round"
+                paintOrder="stroke"
               >
                 {INSTANCE_TAG[p]}
               </text>
@@ -276,14 +282,14 @@ export function GpuView({
         </g>
       )}
       {/* Orientation: a logical map, shared parts at the left. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         SHARED — host link, power, heat sink
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

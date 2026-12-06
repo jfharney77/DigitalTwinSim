@@ -249,45 +249,63 @@ GUIDED_SCENARIOS = [
     ),
     GuidedScenario(
         id="index-knee",
-        title="The fingerprint-index knee",
+        title="The index is on disk, and the disk gets slower",
         narration=[
             L(
                 novice=(
-                    "The little branch-office appliance is given a dataset "
-                    "on the large side for it, with a busy change rate. "
-                    "There is plenty of disk left — but watch the ingest "
-                    "speed instrument. Every piece of every backup "
-                    "requires one lookup in the fingerprint catalog, and "
-                    "that catalog must live in fast memory to keep up. As "
-                    "unique data accumulates, the catalog outgrows memory, "
-                    "lookups slow down, and backups take longer — while "
-                    "the disks sit half empty. The memory size here is an "
-                    "illustrative estimate, not a Dell figure — real "
-                    "appliances are engineered to push this limit out — "
-                    "but the lesson holds: the *index* can run out before "
-                    "the disk does."
+                    "The small branch-office appliance backs up 20 terabytes "
+                    "that change 3% a day, and keeps sixty days of copies. "
+                    "Watch the ingest time, not the capacity bar. To spot a "
+                    "duplicate the appliance must look every piece up in a "
+                    "catalog of fingerprints, and that catalog is far too big "
+                    "for memory, so it lives on the disks. Two shortcuts in "
+                    "memory keep most lookups off the disks. The first is a "
+                    "compact summary that can say 'definitely new' without "
+                    "looking. The second remembers the neighbours of a piece "
+                    "it has just found, because backups repeat in the same "
+                    "order. Both shortcuts wear out as the weeks pass. The "
+                    "summary gets crowded as more pieces are stored, so it "
+                    "is wrong more often. And yesterday's unchanged data is "
+                    "now scattered across the days it was written on, so the "
+                    "neighbours are no longer next to each other on disk. By "
+                    "day 60 the same backup takes about three and a half "
+                    "times as long as it did on day 2, and nobody added any "
+                    "data or took away any memory. The drive counts and "
+                    "memory sizes here are this simulator's estimates, not "
+                    "Dell figures."
                 ),
                 standard=(
                     "A 20 TB, 3%/day dataset on the DD3410 with 60-day "
-                    "retention. The store fills slowly — but the "
-                    "fingerprint index crosses its RAM budget around "
-                    "week two, and ingest throughput degrades past the "
-                    "knee from that day on: same disks, same network, "
-                    "slower backups. The ingest time instrument shows "
-                    "the operational symptom. In this model index "
-                    "pressure, not raw capacity, is the entry appliance's "
-                    "ceiling; the RAM budget is an illustrative estimate, "
-                    "not a Dell specification."
+                    "retention. The full fingerprint index is on disk by "
+                    "design; RAM holds a Bloom filter (the Summary Vector) "
+                    "and a cache of container metadata. A novel chunk costs "
+                    "a disk read only when the filter gives a false "
+                    "positive. A duplicate costs two reads when it misses "
+                    "the cache: one in the index, one to load its "
+                    "container's fingerprints. Both get worse with time. "
+                    "The cache misses more because today's unchanged data "
+                    "sits in containers written on many different days, so "
+                    "each container loaded serves fewer of today's chunks: "
+                    "misses per duplicate chunk go from 0.0012 on day 2 to "
+                    "0.0028 on day 60. The filter thins from 12.7 to 4.7 "
+                    "bits per chunk as unique chunks accumulate, and its "
+                    "false-positive rate climbs from 0.5% to 11%. The disk "
+                    "ceiling falls from 4.0 to 1.2 GB/s and the nightly "
+                    "ingest time grows from 1.4 to 4.8 hours. The drive "
+                    "count, the RAM split and the region size are estimates; "
+                    "the mechanism is the published one (Zhu, Li and "
+                    "Patterson, FAST 2008)."
                 ),
                 expert=(
-                    "Chunks = phys/8 KB; RAM-resident sample × 64 B ⇒ "
-                    "index > 8 GB near phys ≈ 20 TB; ingest = base/(1+k·"
-                    "pressure). Knee precedes disk-full by weeks. Size "
-                    "the index, not the shelf."
+                    "L = ν·f + (1−ν)·2m; G_disk = Q·S/L with Q = 12 × 100 "
+                    "IOPS. Day 2 → 60: m 0.0012 → 0.0028 (fragmentation, "
+                    "n = 59), f 0.5% → 11% (b 12.7 → 4.7, k = 4). L 0.0025 "
+                    "→ 0.0085, window 1.4 → 4.8 h, store 85% full. No "
+                    "cleaning defragmentation: upper bound."
                 ),
             ),
         ],
-        question="On what day does ingest first drop below 80% of its rated speed — and how full is the store that day?",
+        question="How many times longer does the day-60 backup take than the day-2 one, and which of the two shortcuts lost more?",
         scenario=Scenario(
             appliance="dd3410",
             dataset=Dataset(full_tb=20, daily_change_pct=3.0, entropy_pct=30),
@@ -336,6 +354,127 @@ GUIDED_SCENARIOS = [
             dataset=Dataset(full_tb=50, daily_change_pct=1.0, entropy_pct=30),
             schedule=Schedule(retention_days=90),
             duration_days=180,
+        ),
+    ),
+    GuidedScenario(
+        id="licence-bump",
+        title="The licence fills before the disks do",
+        narration=[
+            L(
+                novice=(
+                    "This appliance, the DD6410, is sold in an unusual way. "
+                    "The disks inside it could hold 40 terabytes, but the "
+                    "customer has only paid to use 24 of them. The paid "
+                    "amount is called the licence, and the appliance treats "
+                    "it as full. Watch the capacity chart: it has two "
+                    "lines, a red one for the licence and a grey one above "
+                    "it for the disks that are really installed. The "
+                    "stored data climbs toward the red line and a warning "
+                    "appears on day 24. Left alone, backups would start "
+                    "failing on day 34, with 16 terabytes of empty disk "
+                    "still in the box. On day 26 the customer buys a "
+                    "bigger licence. Nobody visits, nothing is plugged in, "
+                    "and the red line jumps up to meet the grey one the "
+                    "same day. The problem is gone, and it was solved with "
+                    "a key, not a delivery. The capacity figures are "
+                    "Dell's published ones; the dataset is invented."
+                ),
+                standard=(
+                    "A DD6410 with ten 8 TB drives, which Dell's Table 3 "
+                    "rates at 40 TBu, licensed for 24 TBu. Capacity on "
+                    "this model is a licence sold in 4 TBu steps from a "
+                    "12 TBu minimum, on top of disks installed in fixed "
+                    "configurations. The store is full at the licence: 20 "
+                    "TB at 3%/day crosses 85% of 24 TBu on day 24 and "
+                    "would fill it on day 34. On day 26 the licence is "
+                    "raised by 16 TBu. The denominator of the capacity "
+                    "readout steps from 24 to 40, the store drops from 88% "
+                    "to 54% full, and no hardware changed. The installed "
+                    "ceiling did not move, so the next increase would need "
+                    "disks. The licence step, minimum and tier capacities "
+                    "are from Dell's DD6410 white paper; the dataset and "
+                    "the days are this scenario's."
+                ),
+                expert=(
+                    "DD6410, 10 × 8 TB (40 TBu), licence 24 TBu. 85% on "
+                    "day 24; full day 34 without action. add-licence 16 on "
+                    "day 26: 88% → 54%, ceiling unchanged at 40 TBu, "
+                    "headroom now zero."
+                ),
+            ),
+        ],
+        question="How many days did the key buy, and how much more could a second key add?",
+        scenario=Scenario(
+            appliance="dd6410",
+            dataset=Dataset(full_tb=20, daily_change_pct=3.0, entropy_pct=30),
+            schedule=Schedule(retention_days=45),
+            duration_days=60,
+            events=[SimEvent(at_day=26, action="add-licence", value=16)],
+            licensed_tbu=24,
+            installed_tier=0,
+        ),
+    ),
+    GuidedScenario(
+        id="installed-ceiling",
+        title="Past the licence, a shelf has to arrive",
+        narration=[
+            L(
+                novice=(
+                    "Here the DD6410 has twenty drives and the customer "
+                    "has already paid for everything they can hold, 80 "
+                    "terabytes. The red licence line and the grey "
+                    "installed-disk line sit on top of each other, so "
+                    "there is nothing left for a key to unlock. The data "
+                    "grows a little every day. On day 49 the event log "
+                    "prints a planning line: at this rate the disks run "
+                    "out around day 70, and a new shelf of drives takes "
+                    "about three weeks to arrive, so it has to be ordered "
+                    "now. In this run the order goes in on day 60, eleven "
+                    "days late. The store fills on day 70 and backups "
+                    "fail until the shelf turns up on day 81. Even then "
+                    "the appliance is still full, because new disks do "
+                    "not raise the licence by themselves. A key bought "
+                    "the same day does that. A full licence is fixed in "
+                    "an afternoon; a full set of disks is fixed by a "
+                    "lorry. The three-week delivery time is this "
+                    "simulator's estimate."
+                ),
+                standard=(
+                    "A DD6410 with 20 × 8 TB (80 TBu), fully licensed, "
+                    "protecting 55 TB at 2%/day with 120-day retention. "
+                    "Growth is 0.67 TB a day. On day 49 the projected "
+                    "time to the installed ceiling drops under the shelf "
+                    "lead time (21 days, an estimate) and the log says "
+                    "so. The shelf is ordered on day 60 and arrives on "
+                    "day 81; the store reaches 100% of the licence on day "
+                    "70 and stays over it for eleven days. On arrival the "
+                    "installed ceiling rises from 80 to 120 TBu (one "
+                    "ES120 shelf of twelve drives) and the licence does "
+                    "not: a second event raises it by 40 TBu. The extra "
+                    "twelve drives also add random reads, so the ingest "
+                    "time drops the same day."
+                ),
+                expert=(
+                    "80 TBu tier, licence = ceiling. Slope 0.67 TB/day; "
+                    "planning line day 49 (≤ 21 days to 80 TBu). add-shelf "
+                    "day 60 (+21) → arrives 81; full day 70. Ceiling 80 → "
+                    "120 on arrival, licence only on add-licence 40. Q "
+                    "rises 20 → 32 drives."
+                ),
+            ),
+        ],
+        question="On what day should the shelf have been ordered, and how many days of failed backups did the delay cost?",
+        scenario=Scenario(
+            appliance="dd6410",
+            dataset=Dataset(full_tb=55, daily_change_pct=2.0, entropy_pct=30),
+            schedule=Schedule(retention_days=120),
+            duration_days=120,
+            events=[
+                SimEvent(at_day=60, action="add-shelf", value=21),
+                SimEvent(at_day=81, action="add-licence", value=40),
+            ],
+            licensed_tbu=80,
+            installed_tier=1,
         ),
     ),
 ]
@@ -422,68 +561,91 @@ EXPLAINS = [
     ),
     Explain(
         id="index-pressure",
-        title="Ingest vs index pressure",
-        equation="ingest = base ÷ (1 + k × max(0, index/RAM − 1))",
-        inputs=["unique chunks", "index GB", "index RAM", "ingest GB/s"],
+        title="Disk reads per chunk",
+        equation="reads per chunk = novel share × f + duplicate share × 2 × m",
+        inputs=["unique chunks", "Summary Vector bits per chunk",
+                "cache misses per duplicate chunk", "disk reads per chunk",
+                "disk ceiling GB/s"],
         explanation=L(
             novice=(
-                "Every piece of every backup triggers one question — seen "
-                "before? — against a catalog of fingerprints. While the "
-                "catalog fits in fast memory, the question is instant. "
-                "Once it outgrows memory, some questions go to much "
-                "slower storage, and the whole backup slows down. More "
-                "unique data means a bigger catalog, so appliances can "
-                "slow down before they fill up."
+                "Every piece of every backup raises one question: has the "
+                "appliance seen this before? The full catalog of "
+                "fingerprints is on the disks, and a disk can answer only "
+                "about a hundred questions a second, so the appliance "
+                "works hard not to ask. A new piece is usually waved "
+                "through by a compact summary kept in memory; only when "
+                "the summary is wrong (the share written f) does it cost a "
+                "disk read. A repeated piece is usually found in a small "
+                "memory of recently loaded neighbours; when it is not (the "
+                "share written m) it costs two reads. The summary is wrong "
+                "more often as more pieces are stored. The neighbours miss "
+                "more often as the data ages and scatters across the "
+                "disks. Either one makes backups slower with no change in "
+                "the amount of data."
             ),
             standard=(
-                "The fingerprint index costs ~64 B per unique chunk, with "
-                "a RAM-resident sample keeping lookups fast. Past the RAM "
-                "budget, throughput divides by (1 + k·pressure) — the "
-                "knee. Unique chunks scale with *physical* data, so low "
-                "dedupe ratios reach the knee sooner."
+                "The order of checks is the published one: segment cache, "
+                "then Summary Vector, then the on-disk index. A novel "
+                "chunk reaches disk only on a Bloom-filter false positive, "
+                "f = (1 − e^(−k/b))^k for b bits per stored chunk and k = "
+                "4 hashes. A duplicate that misses the cache costs an "
+                "index read and a container-metadata read; m is misses "
+                "per duplicate chunk, and it rises as the image "
+                "fragments: a segment written k days ago still holds "
+                "(1 − c)^k of what it held, so each container loaded "
+                "serves fewer of today's chunks. The disk ceiling is "
+                "random reads per second × chunk size ÷ reads per chunk."
             ),
             expert=(
-                "chunks = phys/8 KB; index = chunks·64 B·sample. "
-                "Pressure = index/RAM − 1; throughput hyperbolic past "
-                "the knee. Ratio collapse ⇒ index blowup — coupled "
-                "failures."
+                "L = ν·f(b,k) + (1−ν)·2·m_∞. m_∞ = Σ containers touched ÷ "
+                "duplicate chunks over the log's segments; bounded by "
+                "1/K ≤ m ≤ 1/s. G_disk = Q·S/L. SISL as published; no "
+                "cleaning defrag, no SSD metadata tier."
             ),
         ),
     ),
     Explain(
         id="backup-window",
         title="Appliance ingest time",
-        equation="ingest time = logical TB ÷ (ingest × dedupe speedup)",
-        inputs=["logical TB", "novel TB", "ingest GB/s", "window hours"],
+        equation="ingest time = logical TB ÷ min(disk, write, CPU ceilings)",
+        inputs=["logical TB", "disk ceiling", "write ceiling", "CPU ceiling",
+                "window hours"],
         explanation=L(
             novice=(
                 "How long the appliance spends taking in tonight's backup. "
-                "Because unchanged pieces never even cross the network, a "
-                "quiet night lands terabytes in minutes. This is only the "
-                "appliance's share of the night: the backup clients still "
-                "have to read and fingerprint every file first, and this "
-                "simulator does not model that time. The morning after "
-                "encryption is turned on, everything must actually travel "
-                "and be stored, and the ingest time explodes from minutes "
-                "to hours."
+                "Three things can hold it back, and the slowest one sets "
+                "the pace. The disks can only answer so many fingerprint "
+                "lookups a second. The disks can only write new data so "
+                "fast, which matters when a lot of it is new. And the "
+                "appliance has a top speed of its own, which is Dell's "
+                "published figure. The readout names which of the three "
+                "is in charge tonight. This is only the appliance's share "
+                "of the night: the backup clients still have to read and "
+                "fingerprint every file first, and this simulator does "
+                "not model that time. The morning after encryption is "
+                "turned on, everything is new, every piece has to be "
+                "checked and written, and the ingest time grows from "
+                "under an hour to many hours as the store fills."
             ),
             standard=(
-                "Effective logical throughput is physical ingest times "
-                "the day's dedupe factor (capped, because client-side "
-                "dedupe can't be infinitely fast). Ingest time is logical "
-                "size over that rate: it collapses when novelty does, which "
-                "is why an encrypted source shows up first as backups "
-                "that stop finishing overnight. It is the appliance-side "
-                "share of the backup window only. DD Boost moves the read "
-                "and fingerprint work to the clients; it does not delete "
-                "it, and the source-read time is not modelled here."
+                "Logical ingest is the lowest of three ceilings. Disk: "
+                "the drives' random reads over the reads each chunk "
+                "needs. Write: the drives' sequential rate over the "
+                "physical bytes each logical byte adds, which is tiny on "
+                "a quiet night and one for ciphertext. CPU: Dell's "
+                "published maximum with DD Boost for the model. Ingest "
+                "time is the night's logical size over that rate. It is "
+                "the appliance-side share of the backup window only. DD "
+                "Boost moves the read and fingerprint work to the "
+                "clients; it does not delete it, and the source-read "
+                "time is not modelled here."
             ),
             expert=(
-                "t = L/(ingest·min(L/novel, cap)). Novelty → 1 ⇒ "
-                "t → L/ingest: the SLA breach arrives before the "
-                "capacity alarm. Appliance side only; client read + hash "
-                "of all L bytes is unmodelled, so t is a lower bound on "
-                "the real window."
+                "t = L_TB ÷ min(Q·S/L, W ÷ (novel/logical), G_boost). "
+                "Ciphertext: ν = 1, so t → max(f(b)/(Q·S), 1/W)·L_TB and "
+                "f climbs as b falls. Appliance side only; client read + "
+                "hash of all L bytes is unmodelled, so t is a lower "
+                "bound on the real window."
             ),
         ),
     ),

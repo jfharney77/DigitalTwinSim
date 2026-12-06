@@ -6,12 +6,14 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".day-desc"
+        ".day-desc",
+        ".basis-note"
       ],
       "text": [
         "Telemetry",
         "The period timer fires",
-        "network hops in the loop"
+        "network hops in the loop",
+        "mixed NVFP4 quantization in MAXN"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -44,7 +46,8 @@
         ".phase"
       ],
       "text": [
-        "Joint targets leave on the CAN bus"
+        "Joint targets leave on the CAN bus",
+        "46,900 µs / 50,000 µs"
       ]
     },
     {
@@ -79,6 +82,25 @@
         "The action head overruns the period",
         "91,000 µs / 50,000 µs",
         "41,000 µs"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=developer-engine&phase=actuate",
+      "name": "scenario-developer-engine",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note"
+      ],
+      "text": [
+        "one developer's self-reported 41 ms",
+        "not NVIDIA's software",
+        "48,000 µs / 50,000 µs"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -140,7 +162,8 @@
       ],
       "text": [
         "Joint targets leave on the CAN bus",
-        "Network hops in the loop reads zero"
+        "Network hops in the loop reads zero",
+        "its mixed NVFP4 build in MAXN"
       ],
       "play": {
         "click": "button:text-is('Previous')",

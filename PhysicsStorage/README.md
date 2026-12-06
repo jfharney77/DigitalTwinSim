@@ -28,6 +28,19 @@ Per-product personalities, each pinned by tests:
   stampedes, and the north-star instrument: **GPU idle due to data %**,
   PhysicsCompute's data-feed slider seen from the supply side.
 
+## Flash write amplification (DCI-023)
+
+An optional model (`Scenario.flash`, off by default so every earlier trace
+is byte-identical): the live fraction of flash sets write amplification by
+the FIFO log-cleaning closed form `x = e^(-(1-x)/alpha)`, `WA = 1/(1-x)`;
+write cost relative to 50 % used lowers the ceiling for the write share of
+the mix, so the knee arrives with no extra demand; and delivered writes
+become flash wear (`host x protection x WA / reduction`). The derivation,
+the garbage-collection simulation that checks it (`backend/app/gc_sim.py`),
+sources, estimates and limits are in [`spec_flash_wear.md`](spec_flash_wear.md).
+Guided scenario and lab: `same-load-fuller-array`. Over-provisioning and
+rated P/E cycles are estimates and are dials on the Flash panel.
+
 ## Run
 
 ```

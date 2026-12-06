@@ -163,20 +163,22 @@ GUIDED_SCENARIOS = [
                     "rises without one new cable."
                 ),
                 standard=(
-                    "Elephant flows on static ECMP: the worst link "
-                    "runs +85% over fair share while the mean sits "
-                    "low — the worst-link strip vs the spine tier, "
-                    "side by side. At t=300 s adaptive routing "
-                    "engages (Spectrum-X's pitch made tangible): "
-                    "residual skew ~15% of static, the hot strip "
-                    "cools, FCT and delivered improve with zero "
+                    "Elephant flows on static ECMP: each leaf hashes "
+                    "16 elephants onto 4 spines, and across the "
+                    "fabric's 64 links the unluckiest carries about "
+                    "2.1 times its fair share, so the worst link reads "
+                    "147% while the mean sits at 70%. At t=300 s "
+                    "adaptive routing engages (Spectrum-X's pitch made "
+                    "tangible): chunks of each flow go to the least-"
+                    "loaded link, the skew falls to 3%, the worst link "
+                    "to 73%, and delivered and FCT recover with zero "
                     "hardware change. Toggle it off again live and "
                     "watch the skew return."
                 ),
                 expert=(
-                    "Elephants: worst = fair × 1.85 static → ×1.13 "
-                    "adaptive. Mean is a liar; the strip is the "
-                    "truth. Software, not cables."
+                    "F = 16, S = 4, 16 groups: worst = fair × 2.09 "
+                    "static → ×1.03 adaptive. Mean is a liar; the "
+                    "strip is the truth. Software, not cables."
                 ),
             ),
         ],
@@ -194,39 +196,50 @@ GUIDED_SCENARIOS = [
         narration=[
             L(
                 novice=(
-                    "Many machines answer one asker at once — the "
-                    "storage world's classic pile-up — and the "
-                    "receiving link is offered more than it can "
-                    "carry. On ordinary Ethernet the excess would "
-                    "simply be discarded and re-sent. This fabric "
-                    "instead sends 'pause' messages upstream: nothing "
-                    "is lost, but the congestion spreads backward "
-                    "like brake lights on a highway. Zero drops, "
-                    "wider slowdown — that is the trade, and you are "
-                    "watching both halves of it."
+                    "Sixteen machines answer one asker at the same "
+                    "moment, each at full speed, and the asker's link "
+                    "is offered sixteen times what it can carry. On "
+                    "ordinary Ethernet the excess would be thrown away "
+                    "and sent again. Here the switch first marks "
+                    "packets, and each sender is told to halve its "
+                    "speed. That message can arrive only once every 50 "
+                    "microseconds, so it takes four halvings before the "
+                    "senders fit, and the queue keeps growing meanwhile. "
+                    "With sixteen senders the queue outgrows the "
+                    "switch's share for each incoming port, and the "
+                    "switch sends 'pause' upstream. Nothing is lost, "
+                    "but the jam now reaches the switches behind it. "
+                    "Set the senders to 8 and the same overload never "
+                    "pauses: the buffer holds it."
                 ),
                 standard=(
-                    "Incast at 4× concentration on the hot leaf, RoCE "
-                    "lossless on: the drop counter holds zero while "
-                    "the pause counter climbs and the latency "
-                    "multiplier spreads (head-of-line, ×1.5 modeled). "
-                    "Rerun with lossless off — drops appear, pauses "
-                    "vanish, and the affected radius shrinks. "
-                    "Losslessness is not free; it relocates the "
-                    "damage. PhysicsStorage's fan-out reads are where "
-                    "this pattern comes from."
+                    "A synchronized 16-way incast on one 400 Gb/s "
+                    "port, RoCE lossless on. ECN marks every packet "
+                    "once the queue passes Kmax, and each flow halves "
+                    "its rate on each CNP, at most once per 50 µs CNP "
+                    "interval. It takes ceil(log2 16) = 4 cuts to fit, "
+                    "and each extra sender adds about one interval of "
+                    "line rate (2.5 MB) to the peak. The peak, about "
+                    "31 MB, is shared over the four spine uplinks it "
+                    "arrives on; each share passes XOFF, so those four "
+                    "ports pause for about 0.7 ms. Drops stay at zero. "
+                    "With 8 senders the same buffer absorbs the burst "
+                    "and PFC never fires: the readout shows how many "
+                    "senders this switch takes before it pauses. "
+                    "Rerun with lossless off and drops appear instead."
                 ),
                 expert=(
-                    "Incast ×4: PFC → drops 0, pauses > 0, HoL "
-                    "spread ×1.5 on latency. Drop mode inverts it. "
-                    "Losslessness relocates, never removes."
+                    "N = 16, C = 400G: q_peak = (N-1)C tau* + Kmax + "
+                    "tau C sum(N 2^-k - 1) = 30.7 MB, /4 ingress > "
+                    "XOFF, PFC on 4 ports. N = 8 stays under XOFF. "
+                    "The lever is tau, not Kmin or Kmax."
                 ),
             ),
         ],
-        question="With PFC on, what do the drop and pause counters read — and what happened to latency's radius?",
+        question="With 16 senders, does PFC fire, and how many senders does this switch take before it pauses?",
         scenario=Scenario(
             config=SN6000_ADAPTIVE,
-            workload=INCAST.model_copy(update={"demand_gbps": 40000}),
+            workload=INCAST.model_copy(update={"demand_gbps": 40000, "senders": 16}),
             duration_s=600,
         ),
     ),
@@ -323,60 +336,66 @@ GUIDED_SCENARIOS = [
         narration=[
             L(
                 novice=(
-                    "At three minutes (t=180 s), one link begins "
-                    "silently losing one packet in a thousand. No "
-                    "alarm sounds, and the status readout stays green "
-                    "for the rest of the run. Even the row labeled "
-                    "drops (switch-reported) stays at 0, because that "
-                    "row is the switches' own count and the switches "
-                    "do not notice this loss. The damage shows "
-                    "elsewhere. FCT, short for flow completion time, "
-                    "is how long one 64 MB transfer takes to finish; "
-                    "it more than doubles, from about 0.7 ms to about "
-                    "1.7 ms. The flows crossing the sick link keep "
-                    "re-sending lost packets and lose about 35% of "
-                    "their useful traffic (the affected flows row). "
-                    "They are only one eighth of this fabric, so the "
-                    "delivered gauge slips just 4%. Nothing is down, "
-                    "and something is wrong. Only software that "
-                    "watches how these numbers change over time "
-                    "catches it, which is the job of the PhysicsData "
-                    "app in this repo."
+                    "Every link in this fabric makes bit errors all the "
+                    "time, and a repair code called FEC fixes them before "
+                    "anyone notices. How much room the link has before the "
+                    "repair code runs out is its margin, measured in "
+                    "decibels. At three minutes (t=180 s) one link's margin "
+                    "falls to -1.11 dB and it starts silently losing about "
+                    "one frame in a thousand. No alarm sounds, the status "
+                    "readout stays green for the rest of the run, and the "
+                    "row labeled drops (switch-reported) stays at 0. The "
+                    "flows crossing the sick link keep re-sending and lose "
+                    "about 11% of their useful traffic (the affected flows "
+                    "row). FCT, the time one 64 MB transfer takes on that "
+                    "link, goes from about 0.68 ms to 0.78 ms. At t=400 s "
+                    "the margin slips another 0.14 dB, to -1.25 dB. That "
+                    "small step multiplies the frame loss by five, to "
+                    "0.56%, and the affected flows now lose about 41%. FCT "
+                    "reaches 1.21 ms. This is the cliff: a link is either "
+                    "perfect or nearly useless, and the gap between the two "
+                    "is about one decibel. The only instrument that saw it "
+                    "coming is the link-health panel, which counts the "
+                    "errors FEC repaired."
                 ),
                 standard=(
-                    "At t=180 s one link starts silently losing 0.1% "
-                    "of its packets. The status light stays green for "
-                    "the rest of the run, and the switch-reported "
-                    "drops row stays at 0, because the switches do "
-                    "not count this loss. Flow completion time (FCT) "
-                    "for a 64 MB transfer more than doubles, from "
-                    "about 0.7 ms to about 1.7 ms. Goodput, the "
-                    "useful traffic left after retransmissions, falls "
-                    "about 35% on the flows crossing the sick link "
-                    "(the affected flows row). Those flows are one "
-                    "leaf's share, one eighth of this fabric, so "
-                    "fabric-wide delivery falls only about 4%. The "
-                    "fabric's self-report and the user's experience "
-                    "have parted company, and the event log admits "
-                    "what happened only in parentheses. Catching this "
-                    "takes telemetry that watches trends, which is "
-                    "what the PhysicsData app's anomaly feed models. "
-                    "Penalty figures are estimates."
+                    "At t=180 s one link's SNR margin falls to -1.11 dB "
+                    "against the FEC threshold and it starts silently "
+                    "losing 0.1% of its frames. The status light stays "
+                    "green for the rest of the run and the switch-reported "
+                    "drops row stays at 0. Under go-back-N, each lost frame "
+                    "costs the 122 frames in flight behind it, so goodput "
+                    "on the flows crossing the link falls about 11% (the "
+                    "affected flows row) and their flow completion time "
+                    "(FCT) for a 64 MB transfer goes from 0.68 ms to "
+                    "0.78 ms. Those flows are one leaf's share, one eighth "
+                    "of this fabric, so fabric-wide delivery falls 1.4%. At "
+                    "t=400 s the margin slips 0.14 dB further, to -1.25 dB: "
+                    "frame loss rises to 0.56%, the affected flows lose "
+                    "41%, fabric-wide delivery is down 5.1% and FCT reaches "
+                    "1.21 ms. The link-health panel is the instrument that "
+                    "sees it: corrected symbols per second and the "
+                    "per-codeword histogram, whose tail reaches the "
+                    "uncorrectable bin. The chain from margin to goodput is "
+                    "derived in MODEL.md; the round trip that sets the "
+                    "go-back-N window is an estimate."
                 ),
                 expert=(
-                    "0.1% silent loss on one link: status green, "
-                    "switch-reported drops 0, affected-flow goodput "
-                    "−35% (fabric-wide −4.4% at 8 leaves), FCT ×2.4. "
-                    "Tests assert green, penalty > 0 and FCT > ×1.5. "
-                    "Estimates. Trend telemetry or nothing: "
-                    "PhysicsData's opening argument."
+                    "Margin -1.11 dB at t=180: FLR 1.0e-3, go-back-N "
+                    "(W = 122) goodput -11.4% on a 1/8 share, FCT 0.68 to "
+                    "0.78 ms. -1.25 dB at t=400: FLR 5.6e-3, -40.8%, FCT "
+                    "1.21 ms. Status green, switch drops 0. The FEC "
+                    "histogram is the only witness."
                 ),
             ),
         ],
-        question="At t=400 s, what does the status light say, and what do the FCT (64 MB) and affected flows rows read compared with t=100 s?",
+        question="At t=300 s and at t=500 s, what do the status light, the affected flows row and the link-health margin read, and how far apart are the two margins?",
         scenario=Scenario(
             config=SN6000_ADAPTIVE, workload=STEADY, duration_s=600,
-            events=[SimEvent(at_s=180, action="gray-failure")],
+            events=[
+                SimEvent(at_s=180, action="gray-failure"),
+                SimEvent(at_s=400, action="gray-failure", value=-1.25),
+            ],
         ),
     ),
 ]
@@ -445,28 +464,39 @@ EXPLAINS = [
     Explain(
         id="ecmp",
         title="ECMP & adaptive routing",
-        equation="worst link = fair share × (1 + imbalance);  adaptive ⇒ imbalance × 0.15",
+        equation="worst link = fair share × E[max flows per link] ÷ (F/S);  adaptive ⇒ imbalance ≤ S/(F·k)",
         inputs=["flows", "hash", "imbalance", "worst link", "delivered"],
         explanation=L(
             novice=(
                 "Spreading traffic by hashing flow labels is fair "
                 "only on average. A few giant flows can land on one "
                 "path and jam it while parallel paths sit idle — bad "
-                "luck, industrialized. Adaptive routing watches "
-                "actual queues and moves flows away from the heat; "
-                "in this model it removes about 85% of the unfairness."
+                "luck, industrialized. The fewer and bigger the flows, "
+                "and the more paths there are, the worse the "
+                "unluckiest path gets: sixteen elephants over eight "
+                "spines leave one link near three times its fair "
+                "share, while hundreds of small flows spread almost "
+                "evenly. Adaptive routing cuts flows into pieces and "
+                "sends each piece down the emptiest path, which "
+                "removes nearly all of it. This model assumes a "
+                "perfect hash; a poor real hash collides more."
             ),
             standard=(
-                "Static ECMP's collision skew is modeled per "
-                "pattern: +25% (uniform), +50% (all-to-all), +85% "
-                "(elephants) over fair share on the worst link. "
-                "Adaptive routing leaves 15% residual. The delivered-"
-                "bandwidth delta between the two presets is "
-                "Spectrum-X's sales pitch, reproduced as arithmetic."
+                "Static ECMP hashes each flow once onto one of S "
+                "spines, which fixes its uplink and its downlink, so "
+                "the fabric is 2L groups of S links with F flows "
+                "dealt into each. The worst link is the exact "
+                "expected maximum of that multinomial over all 2L·S "
+                "links. Imbalance grows with S for a fixed F and "
+                "shrinks like 1/sqrt(F): elephants (F = 16) collide "
+                "hard, an all-to-all (hundreds of flows) barely. "
+                "Adaptive routing is modelled as 8 chunks per flow "
+                "placed on the least-loaded link, within one chunk "
+                "of the mean: imbalance at most S/(F·8)."
             ),
             expert=(
-                "Skew {.25,.5,.85} by pattern; AR ×0.15. The delta "
-                "is the product."
+                "E[max of Multinomial(F; 1/S)] over 2L groups, exact "
+                "to F = 2,048, normal beyond. AR ≤ S/(8F). Ideal hash."
             ),
         ),
     ),
@@ -480,17 +510,20 @@ EXPLAINS = [
                 "When more arrives than a link can carry, something "
                 "must give. Plain Ethernet throws the excess away "
                 "and lets endpoints re-send. Lossless Ethernet "
-                "shouts 'pause' upstream — nothing lost, but the "
-                "jam spreads backward. InfiniBand never lets the "
+                "tells the senders to slow down and, when that is "
+                "too slow, shouts 'pause' upstream. Nothing is lost, "
+                "but the jam spreads backward. InfiniBand never lets the "
                 "excess leave the sender at all: permission comes "
                 "before transmission. Three philosophies; this app "
                 "prices all three."
             ),
             standard=(
                 "Drop mode: excess → drops (counted in pps), "
-                "delivered = capacity, radius small. PFC: drops "
-                "structurally zero, pauses spread the slowdown "
-                "(HoL ×1.5 on latency radius). Credit-based IB: the "
+                "delivered = capacity, radius small. Lossless RoCE: "
+                "drops structurally zero; DCQCN holds the excess at "
+                "the senders, and PFC pauses the ingress ports only "
+                "if a burst outruns DCQCN's reaction (see the DCQCN "
+                "card). Credit-based IB: the "
                 "violation is unexpressible — excess waits at the "
                 "source as stall-µs. Note what is conserved in all "
                 "three: demand = delivered + (lost | waiting). Flow "
@@ -500,6 +533,54 @@ EXPLAINS = [
                 "drop | pause | stall — damage relocated, never "
                 "destroyed. Conservation: D = delivered + lost + "
                 "deferred, asserted."
+            ),
+        ),
+    ),
+    Explain(
+        id="dcqcn",
+        title="How many senders until PFC fires",
+        equation=(
+            "q_peak = (N−1)·C·τ* + Kmax + τ·C·Σ_k (N·2^−k − 1);  "
+            "PFC iff q_peak ÷ ingress ports > XOFF = (B − P·H) ÷ P"
+        ),
+        inputs=["senders N", "port rate C", "CNP interval τ", "shared buffer B", "XOFF", "pauses"],
+        explanation=L(
+            novice=(
+                "When many senders answer one receiver at once, they "
+                "all start at full speed. The switch marks packets "
+                "once its queue is deep, and the receiver tells each "
+                "sender to halve its speed. It may only do that once "
+                "every 50 microseconds, so sixteen senders need four "
+                "halvings before they fit, and the queue grows the "
+                "whole time. Each extra sender adds about 50 "
+                "microseconds of a full link to the queue. Pause "
+                "frames are sent only if the queue outgrows the "
+                "switch's buffer share for each incoming port. That "
+                "is why a few senders never cause a pause and many "
+                "always do, and why a faster reaction helps more "
+                "than any marking threshold. Real senders rarely "
+                "start in perfect step, so this is the worst case."
+            ),
+            standard=(
+                "DCQCN (Zhu et al., SIGCOMM 2015) starts flows at "
+                "line rate. Past Kmax every packet is marked, so each "
+                "flow gets a CNP every τ and halves its rate on each, "
+                "the first τ* after marking starts. The aggregate fits "
+                "after ceil(log2 N) cuts, so each extra sender adds "
+                "about τ·C to the peak (2.5 MB at 400 Gb/s and 50 µs) "
+                "while Kmax appears once. The burst arrives through "
+                "the receiving leaf's spine uplinks, and PFC fires if "
+                "a port's share passes XOFF, which is what the shared "
+                "buffer leaves after every lossless port's headroom. "
+                "The buffer size is an estimate, so read the senders-"
+                "until-pause count, not the megabytes. Left out: "
+                "hyper increase, staggered starts, several "
+                "priorities, and pauses that cascade across hops."
+            ),
+            expert=(
+                "Synchronized N-way incast, per-CNP halving with α = 1. "
+                "Peak linear in τ·C·N. PFC iff peak/ingress > XOFF. "
+                "No hyper increase; worst-case alignment."
             ),
         ),
     ),
@@ -576,32 +657,202 @@ EXPLAINS += [
     Explain(
         id="gray-failure",
         title="The gray failure",
-        equation="goodput = delivered × (1 − 35% ÷ leaves);  FCT × 2.4;  status = green",
-        inputs=["silent 0.1% loss", "affected share 1 ÷ leaves", "goodput", "FCT", "status lights"],
+        equation="goodput = delivered × (1 − (1 − G) ÷ leaves);  G = (1 − FLR) ÷ (1 + FLR × W) go-back-N, 1 − FLR selective;  status = green",
+        inputs=["margin (dB)", "frame loss ratio FLR", "window W", "affected share 1 ÷ leaves", "goodput", "status lights"],
         explanation=L(
             novice=(
                 "A gray failure is a link that is not down, just slightly "
-                "broken: it quietly loses one packet in a thousand. No "
-                "alarm fires and every status light stays green. But the "
-                "flows that cross it keep re-sending and slowing down, "
-                "and they lose about 35% of their useful speed. Those "
-                "flows are the ones on one leaf switch, so the share of "
-                "the whole fabric that suffers is one divided by the "
-                "number of leaves. What you offered and what arrived "
-                "stop being the same number, and nothing tells you."
+                "broken: it quietly loses a few frames in a thousand. No "
+                "alarm fires and every status light stays green. How badly "
+                "that hurts depends on how the sender recovers. With "
+                "go-back-N, the sender does not resend only the lost frame; "
+                "it goes back and resends everything it had sent after it, "
+                "about 122 frames on an 800 gigabit link. So losing one "
+                "frame in a thousand costs about 11% of the useful speed, "
+                "and losing five in a thousand costs about 41%. With "
+                "selective repeat only the lost frame is sent again, and "
+                "the cost is the loss itself. The flows that suffer are the "
+                "ones on one leaf switch, so the share of the whole fabric "
+                "that suffers is one divided by the number of leaves."
             ),
             standard=(
-                "One link silently loses 0.1%. Flows crossing it — a "
-                "1 ÷ leaves share of the fabric — lose 35% of goodput to "
-                "retransmission, and the flow-completion-time proxy "
-                "rises ×2.4, while every device status stays green. The "
-                "fabric-wide goodput tax is therefore 35% ÷ leaves: more "
-                "leaves dilute the blast radius. Penalty figures are "
-                "estimates."
+                "One link's margin falls below the FEC threshold and it "
+                "loses a fraction FLR of its frames. Flows crossing it, a "
+                "1 ÷ leaves share of the fabric, keep a goodput factor G: "
+                "(1 − FLR) ÷ (1 + FLR × W) under go-back-N, where W is the "
+                "frames in flight (122 at 800 Gb/s and an estimated 5 µs "
+                "round trip), or 1 − FLR under selective repeat. At the "
+                "default margin of -1.11 dB, FLR is 0.1% and go-back-N "
+                "loses 11.4%; selective repeat loses 0.1%. Every device "
+                "status stays green and the switch drop counter stays at "
+                "zero. The FEC counters are the instrument that sees it."
             ),
             expert=(
-                "0.1% silent loss → −35% goodput on a 1/leaves share; "
-                "FCT ×2.4; status green. Tax = 35%/L (estimates)."
+                "FLR from margin; G = (1 − FLR)/(1 + FLR·W) go-back-N, "
+                "1 − FLR selective; tax = (1 − G)/L. Status green."
+            ),
+        ),
+    ),
+    Explain(
+        id="link-margin",
+        title="Link margin",
+        equation="margin = SNR − SNR_thr (dB);  BER = 0.75 × Q(√(SNR ÷ 5)) for PAM4;  SNR_thr = 17.66 dB at BER 2.4e-4",
+        inputs=["signal-to-noise ratio", "PAM4 levels", "pre-FEC bit error ratio", "FEC threshold", "margin (dB)"],
+        explanation=L(
+            novice=(
+                "A fast link sends each symbol as one of four voltage "
+                "levels. Noise pushes the received level around, and when "
+                "it lands closer to a neighbouring level the receiver "
+                "reads the wrong one. So every link makes bit errors all "
+                "the time, even a healthy one: about one bit in twenty "
+                "thousand is normal. A repair code then fixes them. The "
+                "link was designed so the repair code copes as long as the "
+                "signal is at least a certain strength above the noise. "
+                "Margin is how far above that line the link is, in "
+                "decibels. Plus one decibel is comfortable. Zero is the "
+                "design limit. One decibel below it, the link is losing "
+                "frames. Dirt on a connector or an ageing laser eats "
+                "margin slowly, which is why it is worth watching."
+            ),
+            plain=(
+                "A link sends four voltage levels per symbol (PAM4). Noise "
+                "makes the receiver misread some of them, so every link "
+                "has a bit error ratio before correction, set by its "
+                "signal-to-noise ratio. The repair code is specified for a "
+                "bit error ratio of 2.4e-4, which PAM4 reaches at 17.66 dB. "
+                "Margin is the link's signal-to-noise ratio minus that "
+                "figure. A dirty connector or an ageing laser lowers it a "
+                "little at a time."
+            ),
+            standard=(
+                "For Gray-coded PAM4 in Gaussian noise the pre-FEC bit "
+                "error ratio is 0.75 × Q(√(SNR ÷ 5)), with SNR on average "
+                "signal power. RS(544,514) is specified for 2.4e-4, which "
+                "that formula reaches at 17.66 dB. Margin is SNR minus "
+                "that threshold. At +1 dB the BER is 4.8e-5; at 0 dB, "
+                "2.4e-4; at -1 dB, 8.8e-4. If the receiver is thermal-noise "
+                "limited, 1 dB of optical loss costs about 2 dB of "
+                "electrical margin. That, Gaussian noise and independent "
+                "errors are modelling assumptions, listed in MODEL.md."
+            ),
+            technical=(
+                "BER = 0.75·Q(√(SNR/5)), Gray-coded PAM4, AWGN, SNR on "
+                "mean power. Threshold 2.4e-4 at 17.66 dB; margin is the "
+                "difference. +1 dB: 4.8e-5. -1 dB: 8.8e-4. Thermal-noise "
+                "limited receivers lose 2 dB electrical per optical dB. "
+                "Independent errors assumed."
+            ),
+            expert=(
+                "μ = SNR − 17.66 dB (PAM4, BER_thr 2.4e-4). AWGN, "
+                "independent errors."
+            ),
+        ),
+    ),
+    Explain(
+        id="fec-histogram",
+        title="The FEC histogram",
+        equation="corrected per codeword ~ Binomial(544, p_s);  p_s = 1 − (1 − BER)^10;  p̂_s = Σ k·n_k ÷ (544 × Σ n_k)",
+        inputs=["codewords per second", "symbols corrected per codeword", "bins 0 to 15", "uncorrectable bin", "estimated margin"],
+        explanation=L(
+            novice=(
+                "The repair code works on blocks of 544 symbols called "
+                "codewords and can fix up to 15 wrong symbols in each. A "
+                "switch can count how many codewords needed 0 fixes, how "
+                "many needed 1, how many needed 2, and so on up to 15, "
+                "plus one last count for codewords it could not fix. That "
+                "table is the FEC histogram. On a healthy link nearly "
+                "every codeword is in the first few columns, and the port "
+                "still repairs millions of symbols a second, so a counter "
+                "that is not zero means nothing by itself. What matters is "
+                "how far to the right the columns reach. When they reach "
+                "the last column, frames are being lost. Read early, the "
+                "histogram also tells you the margin, so you can see a "
+                "link getting worse weeks before it fails."
+            ),
+            plain=(
+                "A codeword is 544 symbols and up to 15 wrong ones can be "
+                "repaired. The histogram counts codewords by how many "
+                "symbols were repaired, from 0 to 15, with one more bin "
+                "for codewords that could not be repaired. A healthy port "
+                "repairs millions of symbols a second. Health is how far "
+                "the tail reaches toward bin 15, and the average of the "
+                "histogram gives the link's margin."
+            ),
+            standard=(
+                "A ten-bit symbol is wrong with probability p_s = 1 − (1 − "
+                "BER)^10, and with independent errors the number of wrong "
+                "symbols in a 544-symbol codeword is binomial. The decoder "
+                "corrects up to 15, so the histogram's bins 0 to 15 are "
+                "that binomial and the last bin is its tail. At +1 dB one "
+                "100 Gb/s lane corrects about 5 million symbols a second "
+                "and reaches bin 10 once every two days. Run backwards, "
+                "the histogram's mean gives p_s, then BER, then margin: "
+                "the estimate behind a drain date. Errors that arrive in "
+                "bursts fatten bins 8 to 15 beyond the binomial, and the "
+                "burst check reports that instead of a date."
+            ),
+            technical=(
+                "Corrected symbols per codeword ~ Binomial(544, p_s), p_s "
+                "= 1 − (1 − BER)^10; t = 15. Bins 0..15 plus the "
+                "uncorrectable tail. MLE p̂_s = Σk·n_k/(544·Σn_k) inverts "
+                "to margin. Tail bins 8..15 above the fitted binomial "
+                "mean bursts: margin optimistic."
+            ),
+            expert=(
+                "Binomial(544, p_s) truncated at t = 15; mean gives "
+                "margin, tail excess gives bursts."
+            ),
+        ),
+    ),
+    Explain(
+        id="fec-cliff",
+        title="The FEC cliff",
+        equation="P_cw = P(Binomial(544, p_s) > 15);  FLR = 1 − (1 − P_cw)^7;  1e-12 to 1e-3 in 1.19 dB",
+        inputs=["margin (dB)", "codeword failure probability", "codewords per frame", "frame loss ratio", "goodput"],
+        explanation=L(
+            novice=(
+                "The repair code fixes up to 15 wrong symbols in a "
+                "codeword and none at all if there are 16. So a link does "
+                "not get gradually worse the way a noisy phone call does. "
+                "While the margin is above the line, 16 errors in one "
+                "codeword almost never happens and the link is perfect. A "
+                "little below the line it happens thousands of times a "
+                "second. In this model the link goes from losing one frame "
+                "in a trillion to one in a thousand across about 1.2 "
+                "decibels, which is a very small change in signal "
+                "strength. That is why a link that is up and losing frames "
+                "is rare and hard to catch: it has to sit in that narrow "
+                "band. It is also why you want to see it coming from the "
+                "histogram while it is still perfect."
+            ),
+            plain=(
+                "The code repairs 15 wrong symbols per codeword and fails "
+                "at 16. Above the threshold a failure almost never "
+                "happens; just below it, failures are common. The frame "
+                "loss ratio goes from one in a trillion to one in a "
+                "thousand across about 1.2 dB of margin. A link that is up "
+                "and losing frames lives inside that band."
+            ),
+            standard=(
+                "A codeword fails when more than 15 of its 544 symbols are "
+                "wrong, a binomial tail that falls off very steeply, and a "
+                "4 KiB RoCE frame is lost when any of the 7 codewords "
+                "carrying it fails. The frame loss ratio is 1e-12 at "
+                "+0.08 dB of margin, 1e-9 at -0.25 dB, 1e-6 at -0.64 dB "
+                "and 1e-3 at -1.11 dB: nine decades in 1.19 dB. Go-back-N "
+                "then multiplies the loss by the window, so 0.56% frame "
+                "loss at -1.25 dB is a 41% goodput loss. Above the band "
+                "the link is perfect and below it useless, which is why "
+                "the drain line is the threshold itself."
+            ),
+            technical=(
+                "P_cw = P(Bin(544, p_s) > 15); FLR = 1 − (1 − P_cw)^7 for "
+                "a 4 KiB frame. FLR 1e-12 at +0.08 dB, 1e-3 at -1.11 dB. "
+                "Go-back-N: G = (1 − FLR)/(1 + 122·FLR), so 0.56% loss "
+                "costs 41%."
+            ),
+            expert=(
+                "Nine decades of FLR in 1.19 dB; go-back-N multiplies by W."
             ),
         ),
     ),

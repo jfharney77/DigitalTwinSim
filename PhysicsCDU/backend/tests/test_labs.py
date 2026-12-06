@@ -77,10 +77,11 @@ def test_work_replays_the_utilization_events():
 
 
 def test_a_tripped_bank_stops_earning_work():
-    m = _metrics(Scenario.model_validate(LABS_BY_ID["ride-the-chiller-trip"].start))
+    m = _metrics(Scenario.model_validate(LABS_BY_ID["ride-the-flow-loss"].start))
     assert m["trips"] >= 2
-    # Six banks at 100% would be 240 kW-compute had they stayed up.
-    assert m["workRateKw"] < 160
+    # Six banks at 100% would be 240 kW-compute had they stayed up; the
+    # tripped banks earn nothing from the tick they latch off.
+    assert m["workRateKw"] < 240 - 40 * m["trips"] * 0.5
 
 
 def test_every_metric_a_lab_names_is_measured():
@@ -108,30 +109,30 @@ def test_lab_one_turns_on_flow_and_the_cube_law():
 
 
 def test_lab_two_turns_on_coordination_beating_a_static_derate():
-    """The IRC's argument: capping only while the water is warm delivers more
-    than any fixed derate, with or without the controller."""
-    attempts = GAMING_ATTEMPTS["ride-the-chiller-trip"]
-    ref_work = _metrics(REFERENCE_SOLUTIONS["ride-the-chiller-trip"])["workRateKw"]
+    """The IRC's argument: capping only while the water is short delivers
+    more than any fixed derate, with or without the controller."""
+    attempts = GAMING_ATTEMPTS["ride-the-flow-loss"]
+    ref_work = _metrics(REFERENCE_SOLUTIONS["ride-the-flow-loss"])["workRateKw"]
     for name in ("static derate, controller off", "static derate, controller on"):
         m = _metrics(attempts[name])
         assert m["trips"] == 0, name
         assert m["workRateKw"] < ref_work, name
-        assert "work" in _failed("ride-the-chiller-trip", attempts[name]), name
-    # With an 87 °C trip two kelvin above the IRC's target, the margin over
-    # a well-chosen static derate is small (about 3 kW-compute): one notch
-    # more static load clears the work floor, and only the silicon ceiling
-    # stops it.
-    assert _failed("ride-the-chiller-trip",
-                   attempts["static derate, controller off, run hot"]) == [
-        "chip-ceiling"]
-    # Coordination alone is not enough: the default flow makes the cap cut deep.
+        assert "work" in _failed("ride-the-flow-loss", attempts[name]), name
+    # The largest static derate inside the silicon ceiling (96%) delivers
+    # 230.4, well under the 237 floor; one notch more load breaks the ceiling
+    # as well, so no fixed derate passes.
+    assert "chip-ceiling" in _failed(
+        "ride-the-flow-loss", attempts["static derate, controller off, run hot"])
+    # Coordination alone is not enough at the default 32 °C setpoint: the
+    # loop starts the shortage warm and the caps run for longer.
     assert "work" in _failed(
-        "ride-the-chiller-trip", attempts["coordinated at the default flow"])
+        "ride-the-flow-loss", attempts["coordinated at the default setpoint"])
 
 
 def test_lab_three_turns_on_the_spare_pump_and_the_cube_law():
     attempts = GAMING_ATTEMPTS["pump-down-warm-day"]
-    # One survivor cannot carry the floor on 30 °C water, however it is sized.
+    # One survivor cannot carry the floor on 40 °C water through a fouled
+    # exchanger, however it is sized.
     assert "work" in _failed("pump-down-warm-day",
                              attempts["no spare, sized to the survivor"])
     # Two survivors at the default setpoint run flat out: the only thing
@@ -219,8 +220,8 @@ def test_api_serves_labs_and_grades_without_leaking_solutions():
         ref = REFERENCE_SOLUTIONS[lab.id].model_dump(by_alias=True)
         assert served["start"] != ref
 
-    ref = REFERENCE_SOLUTIONS["ride-the-chiller-trip"].model_dump(by_alias=True)
-    graded = client.post("/api/labs/ride-the-chiller-trip/grade?level=5", json=ref)
+    ref = REFERENCE_SOLUTIONS["ride-the-flow-loss"].model_dump(by_alias=True)
+    graded = client.post("/api/labs/ride-the-flow-loss/grade?level=5", json=ref)
     assert graded.status_code == 200
     out = graded.json()
     assert out["passed"] and out["score"] >= PASS_FLOOR

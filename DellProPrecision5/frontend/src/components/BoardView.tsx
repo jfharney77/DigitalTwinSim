@@ -117,7 +117,7 @@ export function BoardView({
           <text
             x={board.x + MARGIN + 0.8}
             y={board.y + board.h + MARGIN - 0.7}
-            fill="#4d7a5f"
+            fill="#7fb592"
             fontSize={1.4}
             letterSpacing={0.3}
           >
@@ -216,14 +216,14 @@ export function BoardView({
         );
       })}
       {/* Orientation: what stays, and what unscrews. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         MAINBOARD — soldered parts leave only with the board
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

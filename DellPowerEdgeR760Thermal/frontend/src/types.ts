@@ -206,3 +206,30 @@ export interface ConstantsResponse {
   psuEfficiencyCurve: [number, number][];
   psuCurveSource: string;
 }
+
+// Illustrative air field (backend/app/airfield.py, POST /api/airfield).
+export interface AirKernel {
+  deadFans: number[];
+  flowShares: number[];
+  shapes: number[][];
+}
+
+export interface AirFrame {
+  t: number;
+  kernel: number;
+  inletC: number;
+  riseK: number[];
+}
+
+export interface AirFieldResponse {
+  label: string;
+  note: string;
+  cols: number;
+  rows: number;
+  width: number;
+  height: number;
+  sources: string[];
+  rowFan: number[];
+  kernels: AirKernel[];
+  frames: AirFrame[];
+}

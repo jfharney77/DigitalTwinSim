@@ -22,6 +22,10 @@ export interface Workload {
 export interface Environment {
   facilitySupplyC: number;
   dewPointC: number;
+  /** Most facility water the branch can deliver, % of design flow (10–100). */
+  facilityFlowPct: number;
+  /** Fouling added to the exchanger's clean resistance, % (0–400). */
+  hxFoulingPct: number;
 }
 
 export type EventAction =
@@ -29,6 +33,8 @@ export type EventAction =
   | "set-facility-supply"
   | "set-dew-point"
   | "set-min-supply"
+  | "set-facility-flow-cap"
+  | "set-fouling"
   | "fail-pump"
   | "restore-pump"
   | "add-tray-group"
@@ -62,6 +68,8 @@ export interface SimState {
   t: number;
   itLoadKw: number;
   heatRemovedKw: number;
+  /** Heat going into the coolant inventory; negative while it gives heat back. */
+  storageKw: number;
   hxLoadPct: number;
   facSupplyC: number;
   facReturnC: number;
@@ -69,7 +77,21 @@ export interface SimState {
   secSupplyC: number;
   secReturnC: number;
   secFlowLpm: number;
+  /** Coolant leaving the exchanger plates. */
+  hxOutC: number;
+  /** Cold-end gap: coolant out minus facility water in. */
   approachC: number;
+  /** Hot-end gap: coolant in (return) minus facility water out. */
+  hotEndGapC: number;
+  facDtC: number;
+  facValvePct: number;
+  facValveSaturated: boolean;
+  facFlowCapPct: number;
+  foulingPct: number;
+  uaKwPerK: number;
+  hxNtu: number;
+  hxEffectiveness: number;
+  rChipKPerKw: number;
   secSupplySteadyC: number;
   pumpSpeedPct: number;
   pumpsAlive: number;

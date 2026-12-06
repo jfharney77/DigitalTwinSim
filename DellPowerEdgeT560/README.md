@@ -165,6 +165,11 @@ three-phase feed and breaker curve this server does without), `DellPERC13/`
 (a cached RAID controller through a power cut), `DellIDRAC/` (iDRAC9's
 boot).
 
+At the cord-pull step (phase `cordpull`): the single-socket T160 has one
+cabled supply, so the same fault stops it; see `DellPowerEdgeT160/`
+`#tour/no-second-anything`. (This link lives here rather than in the step's
+prose because the trace prose is pinned by `tests/golden.json`.)
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

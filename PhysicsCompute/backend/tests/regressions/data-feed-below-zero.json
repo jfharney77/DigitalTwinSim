@@ -1,0 +1,66 @@
+{
+  "property": "accepted-runs",
+  "reason": "A set-data-feed event of -186 was written into dataFeedPct unclamped, so effective GPU utilization went negative and util ** exponent came out complex (TypeError comparing float and complex in engine.py, a 500 from POST /api/simulate). The engine now clamps the event to the field's 0-100 range.",
+  "found": "2026-12-05",
+  "xfail": false,
+  "scenario": {
+    "config": {
+      "product": "xe7745",
+      "cpuTdpW": 0,
+      "pcieGpus": 1,
+      "pcieGpuTdpW": 0,
+      "psuCapacityW": 0,
+      "sxmGpuTdpW": 0,
+      "nics": 0,
+      "trays": 1,
+      "shelfCapacityKw": 0,
+      "manifoldCapacityLpm": 0,
+      "coolantSupplyC": 17.0,
+      "coolantFlowLpm": 30
+    },
+    "workload": {
+      "gpuPct": 1,
+      "cpuPct": 0,
+      "dataFeedPct": 0,
+      "parallelism": "independent",
+      "jitterPct": 0.0,
+      "memBoundFraction": 0.0,
+      "paceSteering": false
+    },
+    "environment": {
+      "inletC": 15.0
+    },
+    "durationS": 10,
+    "events": [
+      {
+        "atS": 0,
+        "action": "set-workload",
+        "index": null,
+        "value": null,
+        "workload": null
+      },
+      {
+        "atS": 0,
+        "action": "set-workload",
+        "index": null,
+        "value": null,
+        "workload": null
+      },
+      {
+        "atS": 0,
+        "action": "set-workload",
+        "index": null,
+        "value": null,
+        "workload": null
+      },
+      {
+        "atS": 0,
+        "action": "set-data-feed",
+        "index": null,
+        "value": -186.0,
+        "workload": null
+      }
+    ],
+    "solder": "sac305"
+  }
+}

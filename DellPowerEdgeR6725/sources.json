@@ -1,0 +1,53 @@
+[
+ {
+  "url": "https://www.dell.com/en-uk/shop/ipovw/poweredge-r6725",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "20 processors from the EPYC 9015 (125 W) to the 9965 (500 W), with TDPs and core counts",
+   "Heatsink for 2 CPU Configuration (CPU less than or equal to 240W)",
+   "ASHRAE A2, A3 and A4 options",
+   "800 W, 1100 W and 1500 W AC and 1400 W -48 V DC supplies",
+   "Starting at GBP 26,926.21 including VAT"
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6725/r6725_ism/about-this-document",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The canonical home of the manual whose Rev. A06 PDF the tables were transcribed from; dell.com refused automated reads, address confirmed by a search result"
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
+ },
+ {
+  "url": "https://www.team.ru/manuals/dell/poweredge-r6725-ism.pdf",
+  "label": null,
+  "publisher": "team.ru (mirror of a Dell document)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Table 37 thermal restriction matrix, every cell",
+   "Tables 38 to 44 thermal air restrictions",
+   "Table 36: one T-type heat sink supports all TDPs",
+   "Tables 27 to 29 ASHRAE A2/A3/A4 ranges and 1 C per 300 m derating above 900 m",
+   "Table 12: 434.0 mm wide, 42.8 mm tall",
+   "Tables 15 and 16: 24 slots, one DIMM per channel, 16 to 256 GB RDIMMs",
+   "Up to four dual-fan modules in STD, HPR Silver and HPR Platinum; fans turn in standby",
+   "PSU ratings, the 1800 W unit not available at launch",
+   "Optional DLC for required CPU SKUs; DLC module, tubes and leak sensor"
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
+ }
+]

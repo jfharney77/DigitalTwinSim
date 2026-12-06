@@ -260,3 +260,58 @@ export interface Explain {
   equation: string;
   explanation: string;
 }
+
+// --- GET /api/frontier (backend/app/frontier.py): the batch-delay sweep -----
+
+export interface FrontierPoint {
+  ratePerS: number;
+  delayUs: number;
+  requests: number;
+  executions: number;
+  gpuUs: number;
+  gpuUsPerRequest: number;
+  meanBatch: number;
+  p50Us: number;
+  p99Us: number;
+  throughputPerS: number;
+}
+
+// The backend's recommend() as a lookup table: for one rate, a p99 target of
+// at least fromP99Us selects this row until the next row of that rate does.
+export interface FrontierPick {
+  ratePerS: number;
+  fromP99Us: number;
+  delayUs: number;
+  gpuUsPerRequest: number;
+  p99Us: number;
+  gpuSavingPct: number;
+  p99CostUs: number;
+}
+
+export interface FrontierArrivalModel {
+  id: string;
+  name: string;
+  description: string;
+  seed: number | null;
+  points: FrontierPoint[];
+  picks: FrontierPick[];
+}
+
+export interface FrontierResponse {
+  title: string;
+  intro: string;
+  explain: Explain;
+  costNote: string;
+  limits: string[];
+  instanceCount: number;
+  maxBatch: number;
+  execBaseUs: number;
+  execPerItemUs: number;
+  rates: number[];
+  delays: number[];
+  requestsPerRun: number;
+  warmup: number;
+  defaultRatePerS: number;
+  defaultP99TargetMs: number;
+  models: FrontierArrivalModel[];
+}

@@ -1,0 +1,176 @@
+[
+ {
+  "url": "https://investors.delltechnologies.com/node/16861",
+  "label": "Dell: press release of October 2024 on PowerEdge servers with 5th Generation AMD EPYC (search excerpt: R6715 announced, available from November 2024)",
+  "publisher": "investors.delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "R6715 announced October 2024, available globally from November 2024"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://lenovopress.lenovo.com/lp2283-balanced-memory-configurations-with-5th-generation-amd-epyc-processors",
+  "label": "Lenovo Press: balanced memory configurations with 5th Gen AMD EPYC (search excerpt: populated channels per socket should be 1, 2, 4, 6, 8, 10 or 12, all configured alike)",
+  "publisher": "lenovopress.lenovo.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "With 5th Gen EPYC the number of populated memory channels per socket should be 1, 2, 4, 6, 8, 10 or 12, and all populated channels should have the same memory configuration"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-in/shop/ipovw/poweredge-r6715",
+  "label": "Dell: PowerEdge R6715 product page (one EPYC 9005 up to 160 cores, 24 DDR5 slots, RDIMM 6 TB max, up to 5200 MT/s, drive bays, PSUs, dimensions, PCIe slots, iDRAC10)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "One 5th Generation AMD EPYC 9005 Series processor with up to 160 cores",
+   "24 DDR5 DIMM slots; memory type RDIMM; 'RDIMM 6 TB max'; DIMM speed 'Up to 5200 MT/s'",
+   "Front bays: up to 4 x 3.5-inch, 8 or 10 x 2.5-inch, 16 or 20 x E3.S; rear 2 x E3.S; BOSS-N1 DC-MHS",
+   "PSUs: Platinum 800 W, 1100 W; Titanium 800 W, 1100 W, 1500 W, 1800 W; 1400 W -48 Vdc",
+   "Height 42.80 mm, width 482.00 mm, depth 815.14 mm without bezel",
+   "Up to three PCIe x16 Gen5 slots; slot 3 is Gen3 x4 for BOSS; up to 3 x 75 W SW accelerators",
+   "Air cooling or direct liquid cooling; iDRAC10"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/per6715_ism_pub/cooling-fan-specifications?guid=guid-9debaa4d-62db-4fbd-ad3d-4085f7207150&lang=en-us",
+  "label": "Dell: R6715 manual, Cooling fan specifications (up to four sets of hot-swap dual-fan modules, STD and HPR Silver)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Up to four sets of hot-swappable cooling fans, each a dual fan module",
+   "Standard (STD) and high performance silver (HPR SLVR) fans"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/per6715_ism_pub/general-memory-module-installation-guidelines?guid=guid-4958ee9f-8699-4df6-8a86-bd2cf5d99b88",
+  "label": "Dell: R6715 manual, General memory module installation guidelines (allowed DIMM counts, slot order, white tabs first, no mixing, unbalanced configurations lose performance)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "'1, 2, 4, 6, 8, 10, 12 DIMMs are allowed.' for A1 to A12",
+   "'16, 20, 24 DIMMs are allowed.' for the list A1, A13, A2, A14 ... (the page text read omits A9 and A21)",
+   "'Populate all the sockets with white release tabs first, followed by the sockets with black release tabs.'",
+   "'Unbalanced or odd memory configurations result in a performance loss.'",
+   "'Always populate memory channels identically with equal DIMMs for the best performance.'",
+   "'Odd memory configuration with 3 RDIMMs is not supported.'",
+   "'DIMM mixing configurations are not supported. All DIMM slots must be populated with the exact same DIMMs.'",
+   "'The memory bus may operate at speeds of 5200 MT/s or 4000 MT/s depending on the following factors:'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/per6715_ism_pub/psu-specifications?guid=guid-e68590a1-7af2-4e93-84fc-3b86bb2b5bd8&lang=en-us",
+  "label": "Dell: R6715 manual, PSU specifications (800 W to 1,800 W supplies)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "PSU table: 800 W and 1100 W Platinum and Titanium, 1500 W Titanium, 1500 W 277 Vac and HVDC, 1800 W Titanium, 1400 W -48 Vdc",
+   "A 1500 W PSU at 100 to 120 Vac is derated to 1050 W"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/per6715_ism_pub/system-configurations-rear-view-for-poweredge-r6715-system?guid=guid-9f6edf33-acd1-40c5-8b0b-809ff31f306e&lang=en-us",
+  "label": "Dell: R6715 manual, rear view (PSU 1 and PSU 2 at either end, riser slots, OCP NIC ports, BOSS-N1 DC-MHS, dedicated BMC port)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Rear callouts: PSU 1 first and PSU 2 last, PCIe expansion card riser slots, OCP NIC ports, BOSS-N1 DC-MHS, dedicated BMC Ethernet port"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/per6715_ism_pub/system-memory-guidelines?guid=guid-be955306-a058-4a28-a34b-b69a581f60c5&lang=en-us",
+  "label": "Dell: R6715 Installation and Service Manual, System memory guidelines (channel-to-slot tables, supported memory matrix with speeds at one and two DIMMs per channel)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Memory channels table: A = A1 and A13, B = A5 and A17, C = A3 and A15, D = A9 and A21, E = A7 and A19, F = A11 and A23, G = A2 and A14, H = A6 and A18, I = A4 and A16, J = A10 and A22, K = A8 and A20, L = A12 and A24",
+   "Supported memory matrix: RDIMM 1R 16 GB, 2R 32/64/96/128 GB, 8R 256 GB, all DDR5 1.1 V rated 6400 MT/s",
+   "Operating speed 5200 MT/s at 1 DIMM per channel for every module; at 2 DIMMs per channel 4400 MT/s (1R) and 4000 MT/s (2R, 8R)",
+   "'Maximum DIMM transfer speed support dependent on CPU SKU and DIMM population.'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/per6715_ism_pub/thermal-restriction-matrix?guid=guid-ac4824e6-d4f4-4eab-a550-c4aff949a8a4&lang=en-us",
+  "label": "Dell: R6715 manual, Thermal restriction matrix (processor list to the 160-core 9845, 400 W, fan grade by RDIMM size)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Processor list for air cooling, largest the 160-core 9845 (390 W, maximum 400 W); 9575F 64 cores 400 W; 9355P 32 cores 280 W",
+   "16, 32, 64 GB RDIMM: STD fan in two configurations, HPR Silver in the third; 96, 128 and 256 GB RDIMM: HPR Silver fan in all configurations",
+   "'No thermal restriction requirement for all CPUs with liquid cooling supported config.'",
+   "Matrix labelled 'Supported at 35°C'; some configurations limited to 30°C"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/servers/technical-support/poweredge-r6715-technical-guide.pdf",
+  "label": "Dell: PowerEdge R6715 Technical Guide (not opened: the server returned 403; nothing in this twin rests on it)",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r6715-spec-sheet.pdf",
+  "label": "Dell: PowerEdge R6715 spec sheet (not opened: the server returned 403; nothing in this twin rests on it)",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-poweredge-r6715-liquid-cooled-1u-amd-epyc-review/",
+  "label": "ServeTheHome: Dell PowerEdge R6715 review, first page (power supplies on both sides of the chassis; about 815 mm deep)",
+  "publisher": "servethehome.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "'there are power supplies on both sides of the chassis'",
+   "1U, just over 815 mm deep"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

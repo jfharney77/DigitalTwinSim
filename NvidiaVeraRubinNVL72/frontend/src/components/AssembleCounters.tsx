@@ -1,11 +1,10 @@
 import { TraceHeroCounters } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import type { AssemblePhase, AssembleState } from "../types";
+import type { Arithmetic, AssemblePhase, AssembleState } from "../types";
 
 const PHASE_LABEL: Record<AssemblePhase, string> = {
   kit: "kit laid out",
-  midplane: "seating the midplane",
-  power: "mating the power board",
+  midplane: "seating the midplane assembly",
   compute: "mating the superchips",
   frontbays: "filling the front bays",
   test: "verifying every mate",
@@ -49,13 +48,22 @@ export function AssembleCounters({
   viz,
   trace,
   stepCount,
+  arithmetic,
+  rackMates,
 }: {
+  // The engine's own totals and constants; nothing here is typed in.
+  arithmetic?: Arithmetic | null;
+  // Tray-to-rack blind mates in the anatomy's ledger.
+  rackMates?: number;
   state: AssembleState | null;
   stepIndex: number;
   viz?: Viz | null;
   trace?: readonly object[];
   stepCount: number;
 }) {
+  const parts = arithmetic?.parts ?? "—";
+  const mates = arithmetic?.internalMates ?? "—";
+  const edge = rackMates ?? "—";
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -74,11 +82,11 @@ export function AssembleCounters({
       </div>
       <div className="stat">
         <span>parts seated</span>
-        <span>{state ? `${state.partsSeated} / 15` : "0 / 15"}</span>
+        <span>{`${state ? state.partsSeated : 0} / ${parts}`}</span>
       </div>
       <div className="stat">
         <span>blind mates inside the tray</span>
-        <span>{state ? `${state.internalMates} / 16` : "0 / 16"}</span>
+        <span>{`${state ? state.internalMates : 0} / ${mates}`}</span>
       </div>
       {state?.mateCheck !== undefined && (
         <>
@@ -115,7 +123,7 @@ export function AssembleCounters({
       </div>
       <div className="stat">
         <span>rack mates at the tray edge</span>
-        <span>{state ? `${state.edgeMates} / 4` : "0 / 4"}</span>
+        <span>{`${state ? state.edgeMates : 0} / ${edge}`}</span>
       </div>
       <div className="stat">
         <span>network cables on the faceplate</span>
@@ -141,7 +149,7 @@ export function AssembleCounters({
         <span>joins disturbed by the swap</span>
         <span>
           {state
-            ? `${state.matesDisturbed} mate vs ${state.cfCablesDisturbed} cables`
+            ? `${state.matesDisturbed} mates vs ${state.cfCablesDisturbed} cables, ${state.cfHosesDisturbed ?? 0} hoses`
             : "—"}
         </span>
       </div>
@@ -152,14 +160,20 @@ export function AssembleCounters({
       <div className="mini" style={{ marginTop: 8 }}>
         Cables inside the tray is counted from the engine's ledger of joins
         and is zero on every step; the cabled figures are the same ledger
-        counted with one cable per power, data and management link. That
-        model gives 38; NVIDIA's own count for the Blackwell tray is 43.
-        The time constants (20 s a seat, 140 s a cable, 95 s a hose) are
-        fitted so the totals land on NVIDIA's five minutes and on the
-        about 100 minutes reported for the older tray at NVIDIA's launch;
-        they are not measurements. Swap times, the test and the
-        clock are illustrative. The faceplate cables and the rack's spine
-        are real cables outside the tray.
+        counted with one cable per data and management link and two hoses
+        per liquid join.
+        {arithmetic
+          ? ` That model gives ${arithmetic.cfCables} cables and ${arithmetic.cfHoses} hoses. It leaves out power wiring, which is not published for this tray; `
+          : " "}
+        NVIDIA's own count for the Blackwell tray is 43 cables. The part
+        list is the example fanless tray in NVIDIA's MGX 1.2 specification;
+        which bay holds which card is this twin's choice.
+        {arithmetic
+          ? ` The time constants (${arithmetic.seatSeconds} s a seat, ${arithmetic.cableSeconds} s a cable, ${arithmetic.hoseSeconds} s a hose) are illustrative and are not fitted to NVIDIA's figures, which are five minutes for this tray and more than 1.5 hours for the one before.`
+          : ""}{" "}
+        Swap times, the test and the clock are illustrative too. The
+        faceplate cables and the rack's spine are real cables outside the
+        tray.
       </div>
     </div>
   );

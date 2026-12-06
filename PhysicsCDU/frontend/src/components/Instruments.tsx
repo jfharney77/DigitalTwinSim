@@ -7,20 +7,28 @@ import type { Explain, SimState } from "../types";
 function substituted(id: string, s: SimState): string {
   switch (id) {
     case "approach":
-      // The equation gives the settled value; the live supply lags it by
-      // about a minute, so both are shown rather than a false equality.
-      return `settled: ${s.secSupplySteadyC.toFixed(1)} °C = ${s.facSupplyC.toFixed(1)} °C + ${(s.secSupplySteadyC - s.facSupplyC).toFixed(1)} K · now ${s.secSupplyC.toFixed(1)} °C, about a minute behind`;
+      // The equation applies with the valve wide open; throttled, the
+      // approach is whatever holds the setpoint, and the card says which.
+      return s.facValveSaturated
+        ? `valve wide open: ε = ${s.hxEffectiveness.toFixed(3)}, NTU = ${s.hxNtu.toFixed(2)}, UA = ${s.uaKwPerK.toFixed(1)} kW/K → supply heading for ${s.secSupplySteadyC.toFixed(1)} °C = ${s.facSupplyC.toFixed(1)} °C + ${(s.secSupplySteadyC - s.facSupplyC).toFixed(1)} K · now ${s.secSupplyC.toFixed(1)} °C`
+        : `valve throttled to ${s.facValvePct.toFixed(0)}% to hold ${s.secSupplySteadyC.toFixed(1)} °C: approach ${s.approachC.toFixed(1)} K is a choice, not a limit (ε = ${s.hxEffectiveness.toFixed(3)}, UA = ${s.uaKwPerK.toFixed(1)} kW/K)`;
     case "loop-dt":
-      return `ΔT = ${(s.secReturnC - s.secSupplyC).toFixed(1)} K at ${s.secFlowLpm.toFixed(0)} L/min carrying ${s.heatRemovedKw.toFixed(0)} kW`;
+      return `ΔT = ${(s.secReturnC - s.secSupplyC).toFixed(1)} K at ${s.secFlowLpm.toFixed(0)} L/min carrying ${s.itLoadKw.toFixed(0)} kW · ${s.heatRemovedKw.toFixed(0)} kW crossing to facility water, ${s.storageKw.toFixed(0)} kW into the coolant`;
     case "pump-flow":
       return `${s.secFlowLpm.toFixed(0)} L/min from ${s.pumpsAlive} pump(s) at ${s.pumpSpeedPct.toFixed(0)}% → ${s.pumpPowerKw.toFixed(1)} kW`;
     case "chip-temp":
-      return `settled: ${s.chipSteadyC.toFixed(1)} °C = ${s.secSupplyC.toFixed(1)} °C supply + ${((s.secReturnC - s.secSupplyC) / 2).toFixed(1)} K half rise + ${(s.chipSteadyC - s.secSupplyC - (s.secReturnC - s.secSupplyC) / 2).toFixed(1)} K cold plate · now ${s.chipTempC.toFixed(1)} °C, about 15 s behind`;
+      return `settled: ${s.chipSteadyC.toFixed(1)} °C = ${s.secSupplyC.toFixed(1)} °C supply + ${((s.secReturnC - s.secSupplyC) / 2).toFixed(1)} K half rise + ${(s.chipSteadyC - s.secSupplyC - (s.secReturnC - s.secSupplyC) / 2).toFixed(1)} K cold plate (R_th ${s.rChipKPerKw.toFixed(3)} K/kW) · now ${s.chipTempC.toFixed(1)} °C, about 15 s behind`;
     case "dew-floor":
-      return `margin = ${s.dewMarginC.toFixed(1)} K ${s.floorActive ? "(floor holding)" : ""}`;
+      return `margin = ${s.dewMarginC.toFixed(1)} K ${dewFloorBinding(s) ? "(floor holding)" : ""}`;
     default:
       return "";
   }
+}
+
+/** The dew floor is what holds the supply when the margin sits at its
+ *  2 K minimum (dew_margin_c in the backend's constants table). */
+function dewFloorBinding(s: SimState): boolean {
+  return s.dewMarginC <= 2.05;
 }
 
 function MarginBar({ value, limit, label }: { value: number; limit: number; label: string }) {
@@ -90,12 +98,18 @@ export function Instruments({
       <div className="stat"><span>{plain ? "heat exchanger load (HX, of its 220 kW rating)" : "HX load (of 220 kW class)"}</span><span>{s ? `${s.hxLoadPct.toFixed(0)}%` : "—"}</span></div>
       <Info id="loop-dt" />
       <div className="stat"><span>facility supply → return (across the exchanger)</span><span>{s ? `${s.facSupplyC.toFixed(1)} → ${s.facReturnC.toFixed(1)} °C` : "—"}</span></div>
-      <div className="stat"><span>{plain ? "facility water flow (the valve opens and closes to keep that rise at 6 K)" : "facility flow (valve modulates to hold the 6 K design rise)"}</span><span>{s ? `${s.facFlowLpm.toFixed(0)} L/min` : "—"}</span></div>
+      <div className="stat"><span>{plain ? "facility water flow" : "facility flow"}</span><span>{s ? `${s.facFlowLpm.toFixed(0)} L/min` : "—"}</span></div>
+      <div className="stat">
+        <span>{plain ? "facility valve (how far open; fully open means no room left)" : "facility valve (of design flow)"}</span>
+        <span className="fac-valve">{s ? `${s.facValvePct.toFixed(0)}%${s.facValveSaturated ? " · wide open" : ""}${s.facFlowCapPct < 100 ? ` · branch limit ${s.facFlowCapPct.toFixed(0)}%` : ""}` : "—"}</span>
+      </div>
       <div className="stat"><span>coolant supply → return</span><span>{s ? `${s.secSupplyC.toFixed(1)} → ${s.secReturnC.toFixed(1)} °C` : "—"}</span></div>
-      <div className="stat"><span>{plain ? "approach (coolant supply minus facility supply)" : "approach (coolant − facility supply, lagging)"}</span><span>{s ? `${s.approachC.toFixed(1)} K` : "—"}</span></div>
+      <div className="stat"><span>{plain ? "approach (coolant leaving the exchanger minus building water arriving)" : "approach (cold-end gap)"}</span><span>{s ? `${s.approachC.toFixed(1)} K` : "—"}</span></div>
+      <div className="stat"><span>{plain ? "how much of the possible heat the exchanger moves" : "HX effectiveness ε · UA"}</span><span>{s ? `${s.hxEffectiveness.toFixed(2)} · ${s.uaKwPerK.toFixed(1)} kW/K${s.foulingPct > 0 ? ` · fouled +${s.foulingPct.toFixed(0)}%` : ""}` : "—"}</span></div>
       <div className="mini">
-        Deliberately wide in this model: about 30 K at rated load, where a
-        real plate exchanger runs 2–5 K. Do not size a plant from it.
+        {plain
+          ? "With the valve fully open the gap is about 3 degrees at full load. A bigger gap with the valve part open is the box holding the rack's liquid at the temperature it was asked for."
+          : "About 3 K at rated load with the valve wide open (an estimate inside the 2–5 K real units are rated at). Throttled, the approach is set by the supply setpoint."}
       </div>
       <Info id="approach" />
       <div className="stat"><span>coolant flow</span><span>{s ? `${s.secFlowLpm.toFixed(0)} L/min` : "—"}</span></div>
@@ -112,7 +126,7 @@ export function Instruments({
       <div className="stat"><span>{plain ? "banks of computers online" : "banks online"}</span><span>{s ? `${s.groupsOnline}/${s.groupsPresent}` : "—"}</span></div>
       <div className="stat">
         <span>{plain ? "dew-point margin (how far the coolant is above the temperature where pipes sweat)" : "dew-point margin"}</span>
-        <span>{s ? `${s.dewMarginC.toFixed(1)} K${s.floorActive ? " · floor" : ""}` : "—"}</span>
+        <span>{s ? `${s.dewMarginC.toFixed(1)} K${dewFloorBinding(s) ? " · floor" : ""}` : "—"}</span>
       </div>
       <Info id="dew-floor" />
       <div className="mini" style={{ marginTop: 6 }}>

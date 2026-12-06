@@ -6,9 +6,12 @@ import {
   fetchScenarios,
   fetchWorkloadPresets,
   simulate,
+  fetchAirField,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
 import { Instruments } from "./components/Instruments";
+import { airGrid, hottestText } from "./airField";
+import { marginText, throttleMargins } from "./margin";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -19,6 +22,7 @@ import type { Lab } from "./labs";
 import { fetchConstants } from "./api";
 import { useLevel } from "./level";
 import type {
+  AirFieldResponse,
   ChassisMap,
   ConfigPreset,
   Environment,
@@ -238,6 +242,58 @@ export function App() {
 
   const trace = result?.trace ?? [];
   const state = trace[cursor] ?? null;
+
+  // The illustrative air field: fetched for the same scenario while the
+  // layer is on. The choice is a per-reader convenience, so it may not
+  // persist (private windows); the page works either way.
+  const [showAir, setShowAir] = useState(() => {
+    try {
+      return window.localStorage.getItem("r760-thermal-air") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const [air, setAir] = useState<AirFieldResponse | null>(null);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("r760-thermal-air", showAir ? "on" : "off");
+    } catch {
+      /* not persisted */
+    }
+  }, [showAir]);
+  useEffect(() => {
+    if (!showAir) return;
+    let live = true;
+    const id = window.setTimeout(() => {
+      fetchAirField(scenario)
+        .then((r) => live && setAir(r))
+        .catch(() => live && setAir(null));
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [scenario, level, showAir]);
+  // Only a field computed for this trace is drawn: after an edit the old
+  // field stays hidden until the new one arrives.
+  const airForTrace = air && air.frames.length === trace.length ? air : null;
+  const grid = useMemo(
+    () => (showAir && state?.poweredOn ? airGrid(airForTrace, cursor) : null),
+    [showAir, airForTrace, cursor, state],
+  );
+  const margins = useMemo(
+    () => throttleMargins(state, config, constants),
+    [state, config, constants],
+  );
+  const tightest = margins
+    .filter((m) => m.regionIds.length > 0)
+    .sort((a, b) => a.marginC - b.marginC)[0];
+  const mapSummary = [
+    grid ? hottestText(grid) : null,
+    tightest ? `Tightest throttle margin: ${marginText(tightest)}` : null,
+  ]
+    .filter(Boolean)
+    .join(". ");
 
   // Playback clock: 500 ms real tick advances `speed / 2` sim seconds.
   useEffect(() => {
@@ -493,8 +549,24 @@ export function App() {
                 selected={regionId}
                 onSelect={setRegionId}
                 onToggleFan={toggleFan}
+                air={grid}
+                airLabel={airForTrace?.label}
+                margins={margins}
+                summary={mapSummary}
               />
             )}
+            <div className="air-row">
+              <label className="air-toggle">
+                <input
+                  type="checkbox"
+                  checked={showAir}
+                  onChange={(e) => setShowAir(e.target.checked)}
+                />
+                Show air temperature (illustrative)
+              </label>
+              {mapSummary && <p className="mini map-summary">{mapSummary}.</p>}
+              {showAir && airForTrace && <p className="mini air-note">{airForTrace.note}</p>}
+            </div>
             <div className="btnrow playback-row">
               <button
                 className="primary"
@@ -664,6 +736,7 @@ export function App() {
             explainOn={explainOn}
             config={config}
             constants={constants}
+            margins={margins}
           />
           <StripCharts trace={trace} cursor={cursor} />
         </div>

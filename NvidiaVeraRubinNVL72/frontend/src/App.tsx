@@ -22,7 +22,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { AssembleState, TrayAnatomy, } from "./types";
+import type { Arithmetic, AssembleState, TrayAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -113,6 +113,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<TrayAnatomy | null>(null);
   const [trace, setTrace] = useState<AssembleState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [arithmetic, setArithmetic] = useState<Arithmetic | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -161,6 +162,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setArithmetic(po.arithmetic ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (appliedFor.current !== liveScenario) {
           // Once per scenario: a reading-level refetch must not yank the
@@ -464,15 +466,22 @@ export function App() {
               <div className="mini an-hint">
                 Highlighted blocks are the parts being worked on at this step.
                 The outline is the tray. The small marks where a module
-                meets the midplane or the coolant rail are blind mates, and
+                meets the manifold and midplane assembly are blind mates,
+                two per module, one for signals and one for liquid, and
                 they fill in as the trace makes them. Lines that leave the
                 outline are the tray's edge: rack mates at the rear, and at
                 the front the network cables, drawn in their own colour
                 because they are real cables. Watch the counters: blind
-                mates climbs to 16, cables inside the tray stays at zero,
-                and the cabled count for the same modules climbs to 38.
-                Module counts for the superchips, SuperNICs and DPU are
-                NVIDIA's; the rest of the drawing is a stand-in. Click a
+                mates climbs
+                {arithmetic ? ` to ${arithmetic.internalMates}` : ""}, cables
+                inside the tray stays at zero, and the cabled count for the
+                same modules climbs
+                {arithmetic
+                  ? ` to ${arithmetic.cfCables} cables and ${arithmetic.cfHoses} hoses`
+                  : ""}
+                . The part list follows the example fanless tray in NVIDIA's
+                MGX 1.2 specification, which does not name Vera Rubin; which
+                front bay holds which card is this twin's choice. Click a
                 block to pin what it is; the full map lives under Inside
                 the tray.
               </div>
@@ -495,6 +504,12 @@ export function App() {
               onReset={reset}
             />
             <AssembleCounters
+              arithmetic={arithmetic}
+              rackMates={
+                anatomy?.connections.filter(
+                  (c) => c.scope === "edge" && c.join === "blindmate",
+                ).length
+              }
               viz={viz}
               trace={trace}
               state={state}

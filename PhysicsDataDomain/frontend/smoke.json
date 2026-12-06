@@ -11,12 +11,12 @@
         ".playback-row input[type=range]"
       ],
       "text": [
-        "Data Domain · Dedupe Physics",
+        "Data Domain \u00b7 Dedupe Physics",
         "Guided scenarios",
         "Instruments",
         "dedupe ratio (emergent)",
         "Planning review",
-        "Why 30 backups fit in 2×"
+        "Why 30 backups fit in 2\u00d7"
       ],
       "play": {
         "click": ".scenario-list button >> nth=0",
@@ -98,10 +98,17 @@
       "svg": true,
       "visible": [
         ".scenario-narration",
-        ".scenario-question"
+        ".scenario-question",
+        ".stream-factors",
+        ".io-per-chunk",
+        ".ingest-limit"
       ],
       "text": [
-        "The fingerprint-index knee"
+        "The index is on disk, and the disk gets slower",
+        "disk reads per 1,000 chunks",
+        "Summary Vector",
+        "dedupe",
+        "compression"
       ]
     },
     {
@@ -114,6 +121,41 @@
       ],
       "text": [
         "Retention is the ratio's engine"
+      ]
+    },
+    {
+      "hash": "#scenario=licence-bump",
+      "name": "scenario-licence-bump",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question",
+        ".tier-picker",
+        ".licence-slider"
+      ],
+      "text": [
+        "The licence fills before the disks do",
+        "Installed disks",
+        "Add 4 TBu licence now",
+        "Order a shelf now (21-day lead)"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=installed-ceiling",
+      "name": "scenario-installed-ceiling",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question"
+      ],
+      "text": [
+        "Past the licence, a shelf has to arrive",
+        "installed disks"
       ]
     },
     {

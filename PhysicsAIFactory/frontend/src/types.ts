@@ -209,3 +209,92 @@ export interface ConstantInfo {
 export interface ConstantsResponse {
   constants: Record<string, ConstantInfo>;
 }
+
+// --- The balancer (POST /api/balance, DCI-009) --------------------------------
+
+export type BalanceKnob = "storage" | "fabric" | "racks" | "checkpoint";
+export type BalanceConstraint = "data" | "fabric" | "power" | "failures";
+
+export interface BalanceRequest {
+  config: FactoryConfig;
+  job: TrainingJob;
+  durationH: number;
+  objective?: "tokens-per-dollar";
+  budget?: { mw?: number | null; usdPerMtok?: number | null };
+}
+
+export interface BalanceKnobs {
+  racks: number;
+  storageGbps: number;
+  oversubscription: number;
+  checkpointIntervalMin: number;
+}
+
+export interface BuildMetrics {
+  tokensB: number;
+  costUsdM: number;
+  usdPerMtok: number | null;
+  idleDataPct: number;
+  fabricLossPct: number;
+  overheadPct: number;
+  peakFacilityMw: number;
+  steadyFacilityMw: number;
+  mwBudget: number;
+  powerCappedHours: number;
+  feasible: boolean;
+}
+
+export interface BalanceAlternative {
+  knob: BalanceKnob;
+  direction: "up" | "down";
+  size: string;
+  knobs: BalanceKnobs | null;
+  tokensB: number | null;
+  usdPerMtok: number | null;
+  idleDataPct: number | null;
+  gainPct: number | null;
+  verdict: string;
+}
+
+export interface BalanceStep {
+  index: number;
+  knob: BalanceKnob;
+  direction: "up" | "down";
+  constraint: BalanceConstraint;
+  forced: boolean;
+  before: BalanceKnobs;
+  after: BalanceKnobs;
+  metricsBefore: BuildMetrics;
+  metrics: BuildMetrics;
+  gainPct: number | null;
+  narration: string;
+}
+
+export interface CheckpointReport {
+  tCkptS: number;
+  mtbfClusterH: number;
+  youngDalyMin: number;
+  refinedMin: number;
+  chosenMin: number;
+  startMin: number;
+  bound: "min" | "max" | null;
+  within20Pct: boolean;
+  note: string;
+}
+
+export interface BalanceResult {
+  status: "balanced" | "already-balanced" | "no-feasible-build" | "no-training-hours";
+  label: string;
+  startKnobs: BalanceKnobs;
+  start: BuildMetrics;
+  steps: BalanceStep[];
+  finalKnobs: BalanceKnobs | null;
+  final: BuildMetrics | null;
+  finalConfig: FactoryConfig | null;
+  neighbours: BalanceAlternative[];
+  locallyOptimal: boolean;
+  checkpoint: CheckpointReport | null;
+  evaluations: number;
+  headline: string;
+  notes: string[];
+}

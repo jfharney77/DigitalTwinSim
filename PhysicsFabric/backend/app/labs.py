@@ -48,14 +48,22 @@ from .validation import validate
 # The equations, exactly as the Explain entries display them.
 EQ_OVERSUB = "ratio = Σ downlink capacity ÷ Σ uplink capacity, per leaf"
 EQ_QUEUE = "latency = hops × base × 1/(1−ρ) past ~90% utilization"
-EQ_ECMP = "worst link = fair share × (1 + imbalance);  adaptive ⇒ imbalance × 0.15"
+EQ_ECMP = "worst link = fair share × E[max flows per link] ÷ (F/S);  adaptive ⇒ imbalance ≤ S/(F·k)"
 EQ_LOSSLESS = "Ethernet: drop · RoCE: pause upstream · InfiniBand: stall the sender"
 EQ_OPTICS = "P_optics = ports × (18 W pluggable | 6 W CPO);  compare P_asic"
 EQ_SHARP = (
     "all-reduce = delivered × collective share × 1.8 with SHARP;  "
     "link bytes × (1 − 0.5 × collective share)"
 )
-EQ_GRAY = "goodput = delivered × (1 − 35% ÷ leaves);  FCT × 2.4;  status = green"
+EQ_GRAY = (
+    "goodput = delivered × (1 − (1 − G) ÷ leaves);  G = (1 − FLR) ÷ (1 + FLR × W) "
+    "go-back-N, 1 − FLR selective;  status = green"
+)
+
+#: A gray link counts for the lab only when it loses at least this share of
+#: its frames (the default margin, -1.11 dB, loses 0.104%). A link moved to a
+#: margin where FEC still corrects everything is not a gray failure.
+GRAY_MIN_FLR = 1e-3
 
 #: "Never happened" for the first-event metrics, so ``<= 100`` fails honestly.
 NEVER = 9999.0
@@ -96,7 +104,12 @@ def measure(
         )
     n = len(trace)
     first_spine = next((s.t for s in trace if s.spines_alive < cfg.spines), NEVER)
-    first_gray = next((s.t for s in trace if s.goodput_penalty_pct > 0), NEVER)
+    gray_ticks = [
+        s.t for s in trace
+        if s.goodput_penalty_pct > 0 and s.link_health is not None
+        and s.link_health.frame_loss_ratio >= GRAY_MIN_FLR
+    ]
+    first_gray = gray_ticks[0] if gray_ticks else NEVER
     return {
         "durationS": float(trace[-1].t),
         "goodputRateGbps": round(sum(s.delivered_gbps for s in trace) / n, 1),
@@ -109,6 +122,9 @@ def measure(
         "damageSeconds": float(sum(
             1 for s in trace
             if s.lost_gbps > 0 or s.pause_events_s > 0 or s.stall_us_per_s > 0
+            # DCI-038: lossless Ethernet past 100% holds the excess at the
+            # senders with DCQCN even when PFC never fires.
+            or s.episode is not None
         )),
         "peakFabricPowerW": float(max(s.fabric_power_w for s in trace)),
         "peakAsicPowerW": float(max(s.asic_power_w for s in trace)),
@@ -117,7 +133,7 @@ def measure(
         "firstSpineLossS": float(first_spine),
         "spineDownSeconds": float(sum(1 for s in trace if s.spines_alive < cfg.spines)),
         "firstGrayS": float(first_gray),
-        "graySeconds": float(sum(1 for s in trace if s.goodput_penalty_pct > 0)),
+        "graySeconds": float(len(gray_ticks)),
         "validationErrors": float(sum(1 for v in validations if v.level == "error")),
     }
 
@@ -191,23 +207,25 @@ def _no_damage() -> Criterion:
         why=L(
             standard=(
                 "When a link is offered more than it can carry, the excess "
-                "goes somewhere: Ethernet drops it, lossless RoCE pauses "
-                "upstream, InfiniBand stalls the sender. All three are "
-                "damage relocated, and any second with drops, pauses or "
-                "credit stalls fails this line. Lossless is not the same as "
+                "goes somewhere: Ethernet drops it, lossless RoCE slows "
+                "the senders with DCQCN and pauses upstream if that is not "
+                "fast enough, InfiniBand stalls the sender. All three are "
+                "damage relocated, and any second with drops, throttled "
+                "senders, pauses or credit stalls fails this line. Lossless is not the same as "
                 "unharmed."
             ),
             novice=(
                 "If more traffic arrives at a link than it can carry, "
                 "something has to give. Plain Ethernet throws the extra "
-                "away. Lossless Ethernet tells the switches behind it to "
-                "pause, so the jam spreads backward. InfiniBand makes the "
+                "away. Lossless Ethernet tells the senders to slow down and, "
+                "if they do not slow fast enough, tells the switches behind "
+                "it to pause, so the jam spreads backward. InfiniBand makes the "
                 "sender wait. Nothing is lost in the last two, but work is "
                 "still delayed. This line counts the seconds in which any of "
                 "the three happened, and it must be 0. A lossless fabric "
                 "that is pausing has not solved the problem, it has moved it."
             ),
-            expert="Σ ticks with drops ∨ PFC pauses ∨ credit stalls = 0. Lossless ≠ undamaged.",
+            expert="Σ ticks with drops ∨ DCQCN throttling ∨ PFC pauses ∨ credit stalls = 0. Lossless ≠ undamaged.",
         ),
     )
 
@@ -401,9 +419,9 @@ ELEPHANTS_ON_A_BUDGET = Lab(
         L(standard="Turn on Explain mode and compare worst link with mean link: the mean is fine, so capacity is not what is missing.",
           novice="Click 'Explain mode' and look at the worst-link and mean-link numbers. The average link is only about 60% full. The fabric has enough capacity; the traffic is just landing unevenly.",
           expert="Mean ≈ 62%, worst ≈ 116%: a placement problem, not a capacity one."),
-        L(standard="Static ECMP puts elephants 85% over fair share on the worst link. Adaptive routing keeps 15% of that skew and costs no watts.",
-          novice="With ordinary hashing, elephant flows put 85% more than a fair share on the unluckiest link. Adaptive routing watches the queues and moves flows away, leaving only 15% of that unfairness. It is a setting, not a switch, so it uses no extra power.",
-          expert="imbalance 0.85 → 0.85 × 0.15 with adaptive; zero added watts."),
+        L(standard="On the start build each leaf hashes its 16 elephants onto 4 spines, and the unluckiest of the fabric's 64 links carries about 2.1 times its fair share (imbalance 1.09). Adaptive routing places each flow in 8 chunks on the least-loaded link, which leaves at most 3%, and costs no watts.",
+          novice="With ordinary hashing, each leaf's 16 big flows are dealt onto 4 spines at random, and somewhere in the fabric one link nearly always gets about twice its fair share. Adaptive routing cuts each flow into pieces and sends each piece down the emptiest link, which leaves almost no unfairness. It costs no extra power.",
+          expert="F = 16, S = 4, 2L = 16 groups: E[max]/(F/S) = 2.09. AR: ≤ S/(F·8) = 0.031; zero added watts."),
         L(standard="The start build is 10,056 W: 6,600 W of ASICs and 192 pluggable optics at 18 W. Co-packaged optics take the optics line to a third.",
           novice="The starting fabric draws 10,056 watts: 6,600 for the twelve switches and the rest for 192 port optics at 18 watts each. Switching Optics to CPO drops each one to 6 watts, which is what brings the total under 8,000.",
           expert="12 × 550 + 192 × 18 = 10,056 W; CPO → 7,752 W."),
@@ -571,9 +589,9 @@ NON_BLOCKING_MINUS_ONE = Lab(
         L(standard="128 endpoints then need leaves ≥ 128 ÷ endpoints per leaf. More spines allow fatter leaves and fewer of them; every switch is 550 W, so the cheapest shape is in the middle, not at either end.",
           novice="You still need 128 GPUs in total, so fewer GPUs per leaf means more leaves. More spines let each leaf hold more GPUs, so you need fewer leaves. Every switch costs 550 watts either way. Try a few shapes: the cheapest one is neither the most spines nor the most leaves.",
           expert="Minimize (L + S) × 550 + ports × optic subject to E ≤ 2(S − 1), L × E ≥ 128."),
-        L(standard="Seven spines, eleven leaves of 12 endpoints, adaptive routing and CPO: 1.0 : 1 on six survivors, worst link about 81%, 11,616 W.",
-          novice="One good answer: 7 spines, 11 leaves with 12 endpoints each, adaptive routing on and CPO optics. With one spine dead that is exactly 1.0 to 1, the busiest link sits near 81%, and the fabric peaks at 11,616 watts.",
-          expert="S = 7, L = 11, E = 12, AR + CPO: 1.0 : 1, ρ ≈ 0.81, 11,616 W."),
+        L(standard="Seven spines, eleven leaves of 12 endpoints, adaptive routing and CPO: 1.0 : 1 on six survivors, worst link about 76%, 11,616 W. Static hashing works here too: 1,440 small flows per group hash evenly.",
+          novice="One good answer: 7 spines, 11 leaves with 12 endpoints each, adaptive routing on and CPO optics. With one spine dead that is exactly 1.0 to 1, the busiest link sits near 76%, and the fabric peaks at 11,616 watts. Adaptive routing barely matters here, because an all-to-all is many small flows and they spread evenly on their own.",
+          expert="S = 7, L = 11, E = 12, AR + CPO: 1.0 : 1, ρ ≈ 0.76, 11,616 W; static ECMP ρ ≈ 0.88."),
     ],
     start=_L2_START.model_dump(by_alias=True),
 )
@@ -674,8 +692,8 @@ COLLECTIVES_PAST_A_LIAR = Lab(
                     "collective share): data loading and checkpoints. It "
                     "stops the collective share being pushed to 100%, and "
                     "it is where the gray failure shows: 20,000 Gb/s at 70% "
-                    "collective offers exactly 6,000, and a silent 35% ÷ "
-                    "leaves tax takes it below."
+                    "collective offers exactly 6,000, and a silent tax of "
+                    "about 11% ÷ leaves takes it below."
                 ),
                 novice=(
                     "Not all traffic is all-reduce. The rest, such as "
@@ -684,10 +702,10 @@ COLLECTIVES_PAST_A_LIAR = Lab(
                     "stops you setting the Collective share slider to 100%. "
                     "It is also where the faulty link bites: 20,000 offered "
                     "at 70% collective leaves exactly 6,000 for the rest, "
-                    "and the gray failure quietly takes 35% divided by the "
-                    "number of leaves off everything that arrives."
+                    "and the gray failure quietly takes about 11% divided by "
+                    "the number of leaves off everything that arrives."
                 ),
-                expert="mean(delivered × (1 − c)) ≥ 6,000; the 35%/L tax applies.",
+                expert="mean(delivered × (1 − c)) ≥ 6,000; the (1 − G)/L tax applies, G = 0.886.",
             ),
         ),
         Criterion(
@@ -698,18 +716,24 @@ COLLECTIVES_PAST_A_LIAR = Lab(
                 standard=(
                     "The lab is about a fabric whose status is green and "
                     "whose goodput is wrong. The first second with a "
-                    "goodput penalty must come by t+100 s. An idle fabric "
-                    "shows no penalty, so the failure has to land on live "
-                    "traffic."
+                    "goodput penalty on a link losing at least 0.1% of its "
+                    "frames must come by t+100 s. The default margin of "
+                    "the gray-failure control loses that much; a link "
+                    "moved to a margin FEC still corrects does not count. "
+                    "An idle fabric shows no penalty, so the failure has "
+                    "to land on live traffic."
                 ),
                 novice=(
                     "This lab is about a network that says it is healthy "
                     "and is not. You have to start the fault yourself: "
                     "press 'Start a gray failure' within the first 100 "
-                    "seconds. It only shows up when there is traffic to "
+                    "seconds, and leave its margin where it starts, which "
+                    "loses about one frame in a thousand. A fault set so "
+                    "mild that the link repairs every error itself does "
+                    "not count. It only shows up when there is traffic to "
                     "hurt, so the fabric must be busy when you press it."
                 ),
-                expert="First tick with goodput penalty > 0 at t ≤ 100 s.",
+                expert="First tick with goodput penalty > 0 and FLR ≥ 1e-3 at t ≤ 100 s.",
             ),
         ),
         Criterion(
@@ -728,7 +752,7 @@ COLLECTIVES_PAST_A_LIAR = Lab(
                     "least 500 seconds, and your targets have to be met "
                     "anyway."
                 ),
-                expert="Σ ticks with penalty > 0 ≥ 500.",
+                expert="Σ ticks with penalty > 0 and FLR ≥ 1e-3 ≥ 500.",
             ),
         ),
         Criterion(
@@ -768,16 +792,16 @@ COLLECTIVES_PAST_A_LIAR = Lab(
     hints=[
         L(standard="Start the gray failure on the start build and read the instruments: status stays green, and both rates fall short of what the sliders offered.",
           novice="Press 'Start a gray failure' on the starting fabric and look at the instruments. Every status light stays green. But the all-reduce rate and the delivered traffic are both lower than what the sliders asked for.",
-          expert="Green status, goodput × (1 − 0.35/8)."),
+          expert="Green status, goodput × (1 − 0.114/8)."),
         L(standard="On twelve Ethernet switches all-reduce tops out near 16,500 Gb/s whatever the sliders say. The target needs the fabric that reduces in the network: Quantum-X800 with SHARP on.",
           novice="With Ethernet and only twelve switches, no slider setting gets all-reduce past about 16,500. The target needs switches that do the adding themselves. Change Fabric to Quantum-X800 and make sure SHARP collectives is on.",
           expert="Ethernet ceiling ≈ 16,500 at L + S ≤ 12; x800 + SHARP required."),
-        L(standard="The gray link taxes 35% ÷ leaves of everything delivered, so offering exactly the target falls short. Offer more, and check the worst link: with SHARP it carries demand × (1 − 0.5 × collective share) × 1.5 ÷ (leaves × spines).",
-          novice="The faulty link takes 35% divided by the number of leaves off everything that arrives. If you offer exactly what you need, you end up short, so raise Demand. Then check the busiest link: with SHARP on, only part of the traffic rides the links, and the busiest link carries about one and a half times its fair share.",
-          expert="Offer D/(1 − 0.35/L); ρ_worst = D(1 − 0.5c) × 1.5/(L × S × 800)."),
+        L(standard="The gray link taxes about 11% ÷ leaves of everything delivered, so offering exactly the target falls short. Offer more, and check the worst link: with SHARP it carries demand × (1 − 0.5 × collective share) × (1 + imbalance) ÷ (leaves × spines), and an all-to-all of this size hashes to an imbalance near 0.1.",
+          novice="The faulty link takes about 11% divided by the number of leaves off everything that arrives. If you offer exactly what you need, you end up short, so raise Demand. Then check the busiest link: with SHARP on, only part of the traffic rides the links, and the busiest link carries about a tenth more than its fair share.",
+          expert="Offer D/(1 − 0.114/L); ρ_worst = D(1 − 0.5c)(1 + imb)/(L × S × 800), imb ≈ 0.11 at 6 × 6 × 22."),
         L(standard="Raising the collective share helps twice: more all-reduce and fewer link bytes. Six leaves of 22 and six spines give 36 paths from twelve switches; about 28,000 Gb/s at 77% collective keeps the other traffic just above 6,000.",
           novice="Moving the Collective share slider up helps in two ways: more of the traffic is all-reduce, and SHARP takes more bytes off the links. The limit is the other traffic, which must stay above 6,000. Six leaves with 22 endpoints each and six spines give 36 paths from twelve switches. About 28,000 of demand at 77% collective just fits.",
-          expert="6 × 6 × 22, D = 28,000, c = 77%: all-reduce ≈ 36,800, other ≈ 6,100."),
+          expert="6 × 6 × 22, D = 28,000, c = 77%: all-reduce ≈ 38,100, other ≈ 6,300."),
     ],
     start=_L3_START.model_dump(by_alias=True),
 )
@@ -846,9 +870,10 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             config=_AR_CPO.model_copy(update={
                 "spines": 8, "leaves": 8, "endpoints_per_leaf": 16}),
             workload=_A2A_40, events=_KILL_SPINE, duration_s=600),
-        "static hashing": Scenario(
-            config=_N_MINUS_1.model_copy(update={"adaptive_routing": False}),
-            workload=_A2A_40, events=_KILL_SPINE, duration_s=600),
+        # DCI-048 removed "static hashing" from this list: an all-to-all is
+        # 1,440 flows per ECMP group here, which hash evenly (imbalance about
+        # 0.1 on six survivors), so static ECMP is a legitimate answer to
+        # this lab rather than a trick. MODEL.md section 3.5.
         "half the endpoints": Scenario(
             config=_N_MINUS_1.model_copy(update={"endpoints_per_leaf": 6}),
             workload=_A2A_40, events=_KILL_SPINE, duration_s=600),
@@ -885,6 +910,15 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "infiniband without SHARP": Scenario(
             config=_SHARP_6X6.model_copy(update={"sharp": False}),
             workload=_TRAIN_28, events=_GRAY, duration_s=600),
+        "a gray link FEC still corrects": Scenario(
+            config=_SHARP_6X6, workload=_TRAIN_28, duration_s=600,
+            events=[SimEvent(at_s=60, action="gray-failure", value=0.5)]),
+        "a gray link at the edge of the cliff": Scenario(
+            config=X800_FABRIC, workload=_TRAIN_20, duration_s=600,
+            events=[SimEvent(at_s=60, action="gray-failure", value=-0.9)]),
+        "selective repeat on InfiniBand": Scenario(
+            config=X800_FABRIC.model_copy(update={"selective_retransmit": True}),
+            workload=_TRAIN_20, events=_GRAY, duration_s=600),
         "short run": Scenario(
             config=_SHARP_6X6, workload=_TRAIN_28, 
             events=[SimEvent(at_s=1, action="gray-failure")], duration_s=30),

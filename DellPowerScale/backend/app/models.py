@@ -158,6 +158,14 @@ class NamespaceState(CamelModel):
     # True while AutoBalance redistributes data onto new nodes — with
     # clients still being served, which the tests insist on.
     rebalancing: bool = False
+    # Terabytes held by each node in the cluster, keyed by the node's region
+    # id. Sums to capacity_tb * used_percent / 100. Empty before the cluster
+    # forms; a node that has not joined yet has no key. Derived in the
+    # engine from the cluster figures above (DCI-007).
+    node_used_tb: dict[str, float] = Field(default_factory=dict)
+    # Raw capacity of each node, same keys. Sums to capacity_tb. The gauges
+    # divide by this, so no per-node size lives in the frontend.
+    node_capacity_tb: dict[str, float] = Field(default_factory=dict)
 
 
 class NamespaceResponse(CamelModel):

@@ -19,10 +19,16 @@ Nothing here asserts that in a vacuum:
   the kernel's real work is counted, and the trace shows it flat from
   ``armed`` through ``reuse``.
 
-The honest cost is setup. Registration (pinning 64 GB of GPU memory on each
-server and programming the adapter's translation table) is the unique
-longest stage and takes longer than the transfer it enables; the ``reuse``
-step shows the other half, a second tensor that pays none of it.
+The honest cost is setup, and it is a cost in kernel calls and pinned
+memory, not in wall-clock time. Registration (pinning 64 GB of GPU memory on
+each server and programming the adapter's translation table) is the
+operation NVIDIA's GPUDirect RDMA guide calls expensive, "taking up to
+milliseconds", and tells applications to do once and cache. The trace gives
+it 8 ms: a figure inside that bound, chosen by this twin, not measured.
+Setup as a whole is 108 ms against 640 ms on the wire, so it is not the
+longest stage (the ``reuse`` step, one whole tensor in one step, is). The
+``reuse`` step shows why caching matters all the same: a second tensor that
+makes no kernel call.
 
 The 800 Gb/s link rate is NVIDIA's published figure. The tensor size, the
 message size, every millisecond and the host copy rate behind the socket
@@ -126,10 +132,17 @@ MESSAGES_PER_TENSOR = TENSOR_GB // MESSAGE_GB
 
 # Illustrative durations, milliseconds.
 OPEN_MS = 40
-REGISTER_MS = 1500   # pin 64 GB per server and program the translation tables
+#: Pin the region on each server and program the translation tables. NVIDIA's
+#: GPUDirect RDMA guide (section 3.1, read 2026-12-05) gives a bound and no
+#: figure: "Pinning GPU device memory in BAR is an expensive operation, taking
+#: up to milliseconds", with no region size. 8 is the twin's choice inside
+#: that bound: the upper end of single-digit milliseconds, because the guide
+#: says "milliseconds" and not "tens of milliseconds". It is not a
+#: measurement. Until 2026-12-05 this was 1,500, three orders above the bound.
+REGISTER_MS = 8
 CONNECT_MS = 60
 TEARDOWN_MS = 300
-SETUP_MS = OPEN_MS + REGISTER_MS + CONNECT_MS  # 1,600
+SETUP_MS = OPEN_MS + REGISTER_MS + CONNECT_MS  # 108
 
 #: Illustrative: what one stream of host memory copies sustains, GB/s. It is
 #: what bounds the socket path, far below the link.
@@ -355,18 +368,23 @@ def simulate() -> list[TransferState]:
             ),
             description=L(
                 novice=(
-                    "This is the slow step, and the price of everything "
-                    "that follows. A network card can only reach memory "
+                    "This is the price of everything that follows. A "
+                    "network card can only reach memory "
                     "directly if that memory stays exactly where it is. So "
                     "on each server the kernel, working with the GPU's "
                     "driver, locks 64 gigabytes of the GPU's memory in "
                     "place (this is called pinning), then gives the card a "
                     "table saying where every piece of it lives. It also "
                     "issues keys: numbers that prove a request is allowed "
-                    "to touch this memory. Locking and listing that much "
-                    "memory takes a while. In this example it takes longer "
-                    "than sending the data will. And while the memory is "
-                    "locked, nothing else can use it."
+                    "to touch this memory. NVIDIA calls this locking "
+                    "expensive and says it can take milliseconds. That is "
+                    "a long time for a single request, though short beside "
+                    "the 0.64 seconds the data will need. The 8 "
+                    "milliseconds shown here is this twin's own choice "
+                    "inside NVIDIA's limit, not a measurement. The real "
+                    "price is different: a request to the kernel each "
+                    "time, and while the memory is locked nothing else "
+                    "can use it. So programs lock memory once and keep it."
                 ),
                 plain=(
                     "Each server registers the 64 GB region of GPU memory "
@@ -374,13 +392,14 @@ def simulate() -> list[TransferState]:
                     "the pages so their addresses cannot change, the "
                     "adapter is given a translation table for them, and the "
                     "application gets back two keys, a local one and a "
-                    "remote one that the other side must present. This is "
-                    "the longest stage (1.5 seconds here, illustrative; "
-                    "NVIDIA says only that pinning GPU memory can take "
-                    "milliseconds and is worth doing once), "
-                    "longer than the transfer itself. Pinned memory is "
-                    "also reserved memory: it cannot be paged or reused "
-                    "until it is deregistered."
+                    "remote one that the other side must present. NVIDIA "
+                    "calls pinning GPU memory expensive, \"taking up to "
+                    "milliseconds\", and says to do it once and keep it. "
+                    "That is a bound, not a figure, and NVIDIA gives no "
+                    "region size. The 8 ms here is the twin's choice "
+                    "inside the bound, far shorter than the transfer. "
+                    "Pinned memory is also reserved memory: it cannot be "
+                    "paged or reused until it is deregistered."
                 ),
                 standard=(
                     "Each server registers a 64 GB region of GPU memory. "
@@ -391,32 +410,35 @@ def simulate() -> list[TransferState]:
                     "the adapter builds a translation table; the "
                     "application receives a local key and a remote key "
                     "(lkey and rkey). This is the honest cost of the whole "
-                    "arrangement and the longest stage of the trace: an "
-                    "illustrative 1.5 seconds, against 0.64 seconds for the "
-                    "transfer it enables. It is why RDMA suits large or "
-                    "repeated transfers and is a poor trade for one small "
-                    "message. The 1.5 seconds is this twin's figure. "
-                    "NVIDIA's GPUDirect RDMA guide says only that pinning "
-                    "GPU memory is expensive, \"taking up to "
-                    "milliseconds\", without a region size, and for that "
-                    "reason recommends keeping memory pinned between "
-                    "transfers. Pinned memory is unavailable to anything "
-                    "else until released. For host memory the kernel "
-                    "counts pinned pages against the process's "
-                    "locked-memory limit; GPU memory is limited instead by "
-                    "how much of it the GPU can expose over PCIe, and the "
-                    "twin assumes 64 GB fits. pinnedGb goes from 0 to 64 "
-                    "on each server. Two more kernel calls: 10."
+                    "arrangement, and it is a cost per call, not per byte. "
+                    "NVIDIA's GPUDirect RDMA guide says pinning GPU memory "
+                    "is expensive, \"taking up to milliseconds\", and for "
+                    "that reason recommends keeping memory pinned between "
+                    "transfers. That is a bound, not a figure, and it "
+                    "comes with no region size. The trace uses 8 ms, the "
+                    "twin's own choice inside the bound and not a "
+                    "measurement, against 640 ms for the transfer it "
+                    "enables. An application that pinned and unpinned "
+                    "around every message would pay it every time, in the "
+                    "kernel; one that pins once pays it once. Pinned "
+                    "memory is unavailable to anything else until "
+                    "released. For host memory the kernel counts pinned "
+                    "pages against the process's locked-memory limit; GPU "
+                    "memory is limited instead by how much of it the GPU "
+                    "can expose over PCIe (its BAR size, which NVIDIA says "
+                    "differs from GPU to GPU), and the twin assumes 64 GB "
+                    "fits. pinnedGb goes from 0 to 64 on each server. Two "
+                    "more kernel calls: 10."
                 ),
                 technical=(
                     "Register MR over GPU memory on both hosts (GPUDirect "
                     "RDMA; dma-buf or nvidia-peermem): pin, map for DMA, "
                     "program the adapter's translation table, return "
                     "lkey/rkey. pinnedGb 0 to 64 per host; "
-                    "controlPathKernelCalls = 10. Unique max dwell, "
-                    "1,500 ms illustrative, above the 640 ms transfer; "
-                    "NVIDIA's guide says only \"up to milliseconds\" per "
-                    "pin, no size given. Pinning is bounded by the GPU's "
+                    "controlPathKernelCalls = 10. 8 ms, the twin's value "
+                    "inside NVIDIA's bound (\"up to milliseconds\" per "
+                    "pin, no size given), against the 640 ms transfer. "
+                    "Pinning is bounded by the GPU's "
                     "BAR size (64 GB assumed to fit). RLIMIT_MEMLOCK "
                     "accounting applies to host pages pinned with "
                     "get_user_pages, not to the dma-buf path. Pinned "
@@ -424,8 +446,8 @@ def simulate() -> list[TransferState]:
                 ),
                 expert=(
                     "Reg MR on GPU memory both sides: pin, DMA map, "
-                    "lkey/rkey. 64 GB pinned each. Max dwell, longer than "
-                    "the transfer."
+                    "lkey/rkey. 64 GB pinned each. 8 ms, inside NVIDIA's "
+                    "\"up to milliseconds\"."
                 ),
             ),
             active=[*_APPS, *_CONTROL, *_NICS, *_GPU_MEMS],
@@ -434,7 +456,6 @@ def simulate() -> list[TransferState]:
             messages=0,
             link_gbps=0,
             elapsed_ms=t_register,
-            cycle_cost=6,
         ),
         _state(
             3,
@@ -651,8 +672,8 @@ def simulate() -> list[TransferState]:
                     "deliver 64, and the copying would have set the pace: "
                     "about 6.4 seconds in this example and not 0.64. Be "
                     "fair to the ordinary way, though. It would not have "
-                    "needed the 1.6 seconds of setup. For one small "
-                    "message it would have won."
+                    "needed the tenth of a second of setup. For one "
+                    "small message it would have won."
                 ),
                 plain=(
                     "All 64 messages are complete and 64 GB sits in server "
@@ -662,9 +683,9 @@ def simulate() -> list[TransferState]:
                     "128 system calls. A copy pipeline runs at its slowest "
                     "copy, an illustrative 10 GB/s, so the socket path "
                     "would have taken about 6.4 seconds. RDMA's own bill "
-                    "is the 1.6 seconds of setup before the first byte. "
-                    "For this tensor that is a good trade, and for a small "
-                    "one it would not be."
+                    "is the 108 ms of setup before the first byte. "
+                    "For this tensor that is a good trade, and for a single "
+                    "small message it would not be."
                 ),
                 standard=(
                     "64 of 64 messages complete: 64 GB delivered in 640 ms "
@@ -679,23 +700,23 @@ def simulate() -> list[TransferState]:
                     "10 GB/s for one stream of host copies, so about "
                     "6.4 seconds, with the 800 Gb/s link mostly idle. The "
                     "comparison has an honest other side: RDMA spent "
-                    "1.6 seconds on setup first, so for this single tensor "
-                    "the total is 2.24 seconds against 6.4, and for a "
-                    "small enough tensor the socket would have finished "
-                    "first."
+                    "108 ms on setup first, so for this single tensor "
+                    "the total is 0.75 seconds against 6.4, and for a "
+                    "payload of about a gigabyte or less the socket would "
+                    "have finished first."
                 ),
                 technical=(
                     "64/64 messages, 64 GB, 640 ms on the wire. Socket "
                     "path model: 4 host-memory writes/byte = 256 GB, "
                     "2 syscalls/message = 128, bounded by "
                     "min(host copy rate, link) = 10 GB/s illustrative, "
-                    "6,400 ms. RDMA total including 1,600 ms setup: "
-                    "2,241 ms. Setup dominates for small payloads; the "
+                    "6,400 ms. RDMA total including 108 ms setup: "
+                    "749 ms. Setup dominates below about 1.2 GB; the "
                     "path model ignores MSG_ZEROCOPY-style options."
                 ),
                 expert=(
                     "64 GB in 640 ms. Socket model: 256 GB host writes, "
-                    "128 syscalls, 6.4 s. RDMA incl. setup 2.24 s."
+                    "128 syscalls, 6.4 s. RDMA incl. setup 0.75 s."
                 ),
             ),
             active=list(_MOVING),
@@ -771,8 +792,8 @@ def simulate() -> list[TransferState]:
             description=L(
                 novice=(
                     "A second 64 gigabyte tensor is ready in the same "
-                    "locked memory, and this is where the slow setup pays "
-                    "for itself. Nothing needs to be locked, listed or "
+                    "locked memory, and this is why programs keep memory "
+                    "locked. Nothing needs to be locked, listed or "
                     "introduced again. The program writes its notes, the "
                     "cards move the data, and 0.64 seconds later it has "
                     "arrived. The kernel-calls counter has not moved from "
@@ -795,8 +816,10 @@ def simulate() -> list[TransferState]:
                     "region and goes over the same queue pair. It costs "
                     "640 ms and nothing else: controlPathKernelCalls is "
                     "still 16, and the time added by this step is exactly "
-                    "the transfer time. This is the amortization that "
-                    "makes the setup worth paying, and it is how the "
+                    "the transfer time. NVIDIA's guide calls this lazy "
+                    "unpinning, keeping memory pinned after a transfer "
+                    "because the same region is likely to be used again, "
+                    "and it is how the "
                     "libraries above the adapter behave. MPI and NCCL (the "
                     "message-passing and GPU collective libraries) "
                     "register buffers once, cache the registrations and "

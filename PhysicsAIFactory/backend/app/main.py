@@ -110,3 +110,22 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# The balancer (DCI-009). app/balance.py is pure and searches by calling the
+# engine; app/balance_copy.py writes its sentences at the reader's level.
+from .balance import balance  # noqa: E402
+from .balance_copy import narrate  # noqa: E402
+from .models import BalanceRequest, BalanceResult  # noqa: E402
+
+
+@app.post("/api/balance", response_model=BalanceResult)
+def post_balance(request: BalanceRequest, level: int = Level) -> BalanceResult:
+    """Search storage, oversubscription, rack count and checkpoint interval
+    for the cheapest token inside the power budget, and say why each step
+    was taken. Sized for nominal conditions: the request carries no events."""
+    return narrate(
+        balance(request.config, request.job, request.objective,
+                request.budget, request.duration_h),
+        level,
+    )

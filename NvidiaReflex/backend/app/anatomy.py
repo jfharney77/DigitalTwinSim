@@ -8,7 +8,7 @@ go, not a picture of any hardware (project scope guardrail).
 The drawing makes the twin's argument in space. The click travels left to
 right along one row, the mouse, the input buffer, simulation, render
 submission, the driver, the GPU, scanout and the panel, in the order the
-ledger adds them up. Exactly one shape lies between the driver and the GPU:
+stages start and finish. Exactly one shape lies between the driver and the GPU:
 the render queue, the thinnest thing on the row, and with Reflex on the trace
 never lights it. The Reflex frame pacer is not on the row at all. It sits
 above the input buffer, entirely to the left of simulation, because the wait
@@ -93,7 +93,7 @@ ANATOMY = PipelineAnatomy(
             "game that integrates the Reflex SDK lets it pace the CPU: the "
             "CPU waits first, samples input as late as possible, and "
             "finishes just as the GPU comes free. The queue is empty. The "
-            "map lays the stages out left to right in ledger order, with "
+            "map lays the stages out left to right in the order they run, with "
             "the render queue as the thin dashed box before the GPU and "
             "the frame pacer above the input buffer. Reflex does not raise "
             "the frame rate, and NVIDIA says it is most effective when the "
@@ -117,7 +117,7 @@ ANATOMY = PipelineAnatomy(
             "post is exact about what that means: the SDK does not disable "
             "the queue, it empties it. The map is the "
             "click's path as one row, left to right, in the order the "
-            "ledger sums it. The render queue is the only shape between "
+            "stages start and finish. The render queue is the only shape between "
             "the driver and the GPU and is drawn dashed because the trace "
             "never puts a frame in it. The frame pacer sits above the "
             "input buffer and wholly to the left of simulation: its wait "
@@ -128,20 +128,23 @@ ANATOMY = PipelineAnatomy(
             "with Frame Warp, announced in January 2025, appears below the "
             "GPU and had not been released: NVIDIA's own pages still "
             "listed it as coming soon when re-read on November 27, 2026. "
-            "All timings in the twin are illustrative, and the ledger adds "
-            "its stages end to end where NVIDIA notes that real stages "
-            "overlap."
+            "All timings in the twin are illustrative. The trace reads "
+            "the click's age off one clock and does not add stage times, "
+            "because NVIDIA notes that real stages overlap; three overlaps "
+            "of half a millisecond are modelled, and their size is the "
+            "twin's."
         ),
         technical=(
             "Reflex Low Latency: per-frame SDK sleep ahead of the input "
             "sample, so CPU work completes just in time for the GPU; the "
             "render queue and CPU back pressure go to zero when GPU-bound. "
             "Frame rate unchanged; no effect when CPU-bound. Map: pipeline "
-            "row in ledger order, render queue between driver and GPU "
+            "row in stage order, render queue between driver and GPU "
             "(dashed, never lit), pacer upstream of simulation, latency "
             "markers over the PC stages only, Frame Warp below the GPU "
             "(announced January 2025; still coming soon on NVIDIA's pages, "
-            "November 27, 2026). Timings illustrative; real stages overlap."
+            "November 27, 2026). Timings illustrative; stages overlap, so "
+            "latency is an interval and not a stage sum."
         ),
         expert=(
             "JIT frame pacing: sleep pre-sample, queue and back pressure "
@@ -221,8 +224,8 @@ ANATOMY = PipelineAnatomy(
                     "The Reflex SDK's sleep, called by the game once per frame "
                     "before it samples input. It holds the CPU back just long "
                     "enough that the frame's CPU work will finish as the GPU "
-                    "comes free: 5 ms per frame in the trace, the difference "
-                    "between a 10 ms GPU and a 5 ms CPU. NVIDIA's words are "
+                    "comes free: 6 ms per frame in the trace, the difference "
+                    "between a 10 ms GPU and a CPU side that spans 4 ms. NVIDIA's words are "
                     "that Reflex paces the CPU so it does not run ahead and "
                     "submits work to the GPU just in time. NVIDIA's Reflex SDK "
                     "integration guide places the call at the start of the "
@@ -243,9 +246,9 @@ ANATOMY = PipelineAnatomy(
                     "game asks for once in every frame, before it reads the mouse and "
                     "keyboard. It holds the main processor back just long enough that "
                     "its work for the frame will finish as the graphics processor "
-                    "becomes free. In the trace that is 5 milliseconds a frame: the "
+                    "becomes free. In the trace that is 6 milliseconds a frame: the "
                     "difference between a graphics processor that needs 10 "
-                    "milliseconds and a main processor that needs 5. In NVIDIA's "
+                    "milliseconds and a main processor that needs 4. In NVIDIA's "
                     "words, Reflex paces the CPU so it does not run ahead, and "
                     "submits work to the GPU just in time. NVIDIA's guide for game "
                     "developers says where the wait goes: at the very start of each "
@@ -264,8 +267,8 @@ ANATOMY = PipelineAnatomy(
                 ),
                 expert=(
                     "The SDK's sleep, once per frame before input sampling, sized so "
-                    "CPU work ends as the GPU frees: 5 ms here (10 ms GPU less 5 ms "
-                    "CPU). Per the integration guide it sits at the start of the main "
+                    "CPU work ends as the GPU frees: 6 ms here (10 ms GPU less 4 ms "
+                    "CPU span). Per the integration guide it sits at the start of the main "
                     "or simulation loop and absorbs what would have been a stall in "
                     "Present; the driver adapts it, so a real sleep is a prediction. "
                     "Drawn before the input buffer because the wait never ages the "
@@ -371,7 +374,7 @@ ANATOMY = PipelineAnatomy(
                     "CPU, frames pile up here, and NVIDIA defines render latency as "
                     "running from the moment a frame enters this queue until the "
                     "GPU finishes it. In the twin's counterfactual the click's "
-                    "frame waits 10 ms here, after 5 ms blocked trying to get in. "
+                    "frame waits 10 ms here, after 6 ms blocked trying to get in. "
                     "With Reflex on the trace never lights this block: the frame "
                     "arrives as the GPU comes free and time in the queue is 0. It "
                     "is drawn dashed for that reason. The block stays on the map "
@@ -388,7 +391,7 @@ ANATOMY = PipelineAnatomy(
                     "latency from the moment a frame enters this line until the "
                     "graphics processor has finished drawing it. In the twin's "
                     "'Reflex off' case, the frame with your click is first held up "
-                    "for 5 milliseconds trying to get in, and then waits here for 10. "
+                    "for 6 milliseconds trying to get in, and then waits here for 10. "
                     "With Reflex on, the trace never lights this block. The frame "
                     "arrives just as the graphics processor comes free, and its time "
                     "in the line is 0. That is why the block is drawn with a dashed "
@@ -401,7 +404,7 @@ ANATOMY = PipelineAnatomy(
                 expert=(
                     "Finished frames between CPU side and GPU; NVIDIA's render "
                     "latency runs from queue entry to GPU completion. Counterfactual: "
-                    "5 ms blocked, then 10 ms queued. With Reflex the block never "
+                    "6 ms blocked, then 10 ms queued. With Reflex the block never "
                     "lights (0 ms), hence dashed; the queue still exists, emptied not "
                     "disabled. NVIDIA's illustration runs two frames ahead; one is "
                     "the twin's choice."
@@ -415,7 +418,7 @@ ANATOMY = PipelineAnatomy(
                     "The GPU executing the frame: 10 ms in the trace "
                     "(illustrative), which makes this PC GPU-bound at 100 frames "
                     "per second. It is the widest block on the row because it is "
-                    "the largest line in the ledger, and Reflex does not shorten "
+                    "the longest stage on the click's timeline, and Reflex does not shorten "
                     "it. NVIDIA states that Reflex supports GPUs back to the "
                     "GeForce GTX 900 Series (driver 456.38 or newer, per the SDK's "
                     "documentation). The trace holds the frame rate at exactly "
@@ -428,7 +431,7 @@ ANATOMY = PipelineAnatomy(
                     "milliseconds in the trace, an illustrative figure. That makes "
                     "the graphics processor the slower side of this PC and sets the "
                     "pace at 100 frames a second. It is the widest block in the row "
-                    "because it is the biggest line in the ledger, and Reflex does "
+                    "because it is the longest stage on the click's timeline, and Reflex does "
                     "not shorten it. NVIDIA states that Reflex works on graphics "
                     "cards as far back as the GeForce GTX 900 Series, with driver "
                     "version 456.38 or newer according to the software kit's "
@@ -465,8 +468,11 @@ ANATOMY = PipelineAnatomy(
                     "Reflex Analyzer in compatible monitors is for. One caution "
                     "from the same guide applies to this twin: real stages "
                     "overlap, so NVIDIA says the sum of the marked regions is "
-                    "not an accurate total. The trace's ledger adds its stages "
-                    "end to end with no overlap, which is a simplification."
+                    "not an accurate total. The trace follows that: each stage "
+                    "has a start and an end on one clock, three neighbouring "
+                    "pairs overlap by half a millisecond, and the click's "
+                    "latency is read as an interval, 23.5 ms where the stage "
+                    "times add to 25. The overlap amounts are the twin's."
                 ),
                 novice=(
                     "Latency markers are measuring points that NVIDIA's software kit "
@@ -484,9 +490,13 @@ ANATOMY = PipelineAnatomy(
                     "hardware, which is what NVIDIA's Reflex Analyzer in compatible "
                     "monitors is for. One warning from the same guide applies to this "
                     "twin. Real steps overlap in time, so NVIDIA says adding up the "
-                    "marked sections does not give an accurate total. The trace's "
-                    "ledger adds its steps end to end with no overlap, which is a "
-                    "simplification."
+                    "marked sections does not give an accurate total. The trace "
+                    "follows that advice. Every step has a start time and an end "
+                    "time on one clock, three steps each begin half a millisecond "
+                    "before the step in front has ended, and the click's delay is "
+                    "read from the clock: 23.5 milliseconds, where adding the steps "
+                    "would give 25. How much the steps overlap is the twin's own "
+                    "figure. NVIDIA does not publish one."
                 ),
                 expert=(
                     "SDK instrumentation: input, simulation, render submission, "
@@ -495,8 +505,8 @@ ANATOMY = PipelineAnatomy(
                     "work, the OS render queue and GPU render; the input-sample "
                     "marker is deprecated. PC stages only; mouse and pixels need "
                     "Reflex Analyzer hardware. Real stages overlap, so the marked sum "
-                    "is not a true total; the trace's end-to-end ledger is a "
-                    "simplification."
+                    "is not a true total; the trace reads latency as an interval "
+                    "(23.5 ms against a 25 ms stage sum; overlap amounts the twin's)."
                 ),
             ),
         ),
@@ -635,7 +645,8 @@ ANATOMY = PipelineAnatomy(
         Stat(label="Games with Reflex (NVIDIA, January 2025)", value="Over 100"),
         Stat(label="Reflex 2 Frame Warp", value="Announced January 2025; not released (still coming soon on NVIDIA's pages, November 27, 2026)"),
         Stat(label="NVIDIA's claim, Frame Warp", value="Up to 75% lower latency"),
-        Stat(label="Click to photons in the trace", value="25 ms with Reflex, 40 ms without (illustrative)"),
+        Stat(label="Click to photons in the trace", value="23.5 ms with Reflex, 40 ms without (illustrative; read off one clock, not a sum of stage times)"),
+        Stat(label="Sum of the stage times with Reflex", value="25 ms, 1.5 ms more than the click's latency: NVIDIA says the stages overlap, the amounts are the twin's"),
         Stat(label="Every stage time in the trace", value="Illustrative"),
     ],
     sources=[
@@ -683,43 +694,54 @@ CLICK_INTRO_TITLE = L(
     novice="One click, followed all the way to the screen",
     plain="One click to photons, counted in milliseconds",
     standard="The render queue is deleted",
-    technical="Reflex click-to-photon ledger, with the queue-on counterfactual",
-    expert="Click-to-photon ledger, Reflex on vs off",
+    technical="Reflex click-to-photon timeline, with the queue-on counterfactual",
+    expert="Click-to-photon timeline, Reflex on vs off",
 )
 
 CLICK_INTRO = L(
     novice=(
         "Follow one mouse click from the finger to the flash on the screen. "
-        "At each stop the twin adds the time it took, in thousandths of a "
-        "second, to a running total: the click's age. Beside it runs a "
-        "second total for the very same click with NVIDIA Reflex switched "
-        "off. For a while the two totals are equal. Then the click's "
+        "At each stop the twin reads a clock that started when the button "
+        "went down: the click's age, in thousandths of a second. Beside it "
+        "runs a second clock for the very same click with NVIDIA Reflex "
+        "switched off. For a while the two clocks agree. Then the click's "
         "picture reaches the graphics chip. With Reflex on it goes straight "
-        "in. With Reflex off it stands in a waiting line for 15 thousandths "
-        "of a second, getting older. Watch three things as you play: the "
-        "time spent in the waiting line, which stays at zero; the two "
-        "totals, which end at 25 and 40; and the pictures per second, which "
-        "is 100 both times, because Reflex makes pictures fresher, not "
-        "more frequent."
+        "in. With Reflex off it waits 16 thousandths of a second, getting "
+        "older. Watch three things as you play: the time spent in the "
+        "waiting line, which stays at zero; the two clocks, which end at "
+        "23.5 and 40; and the pictures per second, which is 100 both times, "
+        "because Reflex makes pictures fresher, not more frequent. One "
+        "warning: do not add the stage times together. Some stages start "
+        "before the one in front has finished, so the sum (25) is more "
+        "than the clock (23.5). NVIDIA says the stages overlap; how much "
+        "they overlap here is the twin's guess."
     ),
     plain=(
         "Follow one click through the mouse, the input buffer, simulation, "
         "render submission, the driver, the GPU, scanout and the display. "
-        "Each stage adds its milliseconds to a ledger, next to a second "
-        "ledger for the same click with Reflex off. They match until the "
-        "hand-off to the GPU, where Reflex adds 0 ms and the queue adds "
-        "15 ms. The totals are 25 ms and 40 ms; the frame rate is 100 per "
-        "second in both. Figures are illustrative."
+        "Each stage has a start and an end on one clock, next to the same "
+        "click with Reflex off. The two runs match until the hand-off to "
+        "the GPU, where Reflex waits 0 ms and the queue costs 16 ms. The "
+        "click reaches the screen after 23.5 ms and 40 ms; the frame rate "
+        "is 100 per second in both. The stage times add to 25 ms, not "
+        "23.5, because NVIDIA says stages overlap and the trace models "
+        "that. Figures are illustrative."
     ),
     standard=(
-        "Follow one mouse click to photons in a GPU-bound game, as a "
-        "millisecond ledger that sums exactly to end-to-end latency. A "
-        "second ledger runs beside it: the same frame loop with Reflex off, "
-        "computed by the same model. The two agree line for line through "
+        "Follow one mouse click to photons in a GPU-bound game, on one "
+        "clock. Each stage has a start and an end, and end-to-end latency "
+        "is the interval from the first start to the last end: 23.5 ms. "
+        "It is not the sum of the stage times, which is 25 ms. NVIDIA "
+        "says the stages between simulation and the end of GPU render "
+        "overlap, so that adding them does not give a correct total; the "
+        "trace models three such overlaps of half a millisecond, an "
+        "amount that is the twin's. A second run plays beside the first: "
+        "the same frame loop with Reflex off, computed by the same model, "
+        "ending at 40 ms. The two agree stage for stage through "
         "the mouse, the wait to be sampled, simulation, render submission "
         "and the driver. They separate at the hand-off to the GPU. With "
         "Reflex the frame arrives as the GPU comes free and waits 0 ms in "
-        "the render queue; without it the frame is blocked for 5 ms and "
+        "the render queue; without it the frame is blocked for 6 ms and "
         "queued for 10. The GPU's 10 ms is the same in both, and so is the "
         "frame rate. The table underneath runs the model with only the "
         "driver's setting and with the CPU as the bottleneck, where Reflex "
@@ -727,15 +749,16 @@ CLICK_INTRO = L(
         "and the claims quoted are NVIDIA's."
     ),
     technical=(
-        "Click-to-photon trace, GPU-bound (CPU 5 ms, GPU 10 ms): "
+        "Click-to-photon trace, GPU-bound (CPU span 4 ms, GPU 10 ms): "
         "peripheral, sample wait, simulation, submission, driver, queue, "
-        "GPU, scanout, display. Reflex ledger 25.0 ms, counterfactual "
-        "40.0 ms (5 back pressure + 10 queue). Frame rate equal. Mode "
+        "GPU, scanout, display, as intervals on one clock. Reflex 23.5 ms "
+        "end to end (stage sum 25.0, overlap 1.5), counterfactual "
+        "40.0 ms (6 back pressure + 10 queue). Frame rate equal. Mode "
         "table from the same frame-loop model. Timings illustrative."
     ),
     expert=(
-        "GPU-bound click ledger: 25.0 ms Reflex, 40.0 ms off; queue 0 vs "
-        "15. fps equal. CPU-bound: nil."
+        "GPU-bound click timeline: 23.5 ms Reflex (stage sum 25.0), "
+        "40.0 ms off; wait 0 vs 16. fps equal. CPU-bound: nil."
     ),
 )
 

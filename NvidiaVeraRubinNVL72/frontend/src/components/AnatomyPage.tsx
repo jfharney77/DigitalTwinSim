@@ -23,14 +23,12 @@ function PhotoCard({ photo, small }: { photo: Photo; small?: boolean }) {
 }
 
 export const KIND_LABEL: Record<RegionKind, string> = {
-  midplane: "PCB midplane",
+  midplane: "manifold and midplane assembly",
   compute: "Vera Rubin superchip modules",
-  network: "ConnectX-9 SuperNIC modules",
-  dpu: "BlueField-4 DPU",
-  storage: "NVMe module (illustrative)",
-  management: "management module (illustrative)",
-  power: "power entry board",
-  liquid: "coolant rail",
+  network: "front bays drawn with ConnectX-9 SuperNICs",
+  dpu: "front bay drawn with the BlueField-4 DPU",
+  power: "busbar clip (chassis)",
+  liquid: "manifold run to the rear couplings (chassis)",
   rackpower: "rack busbar (outside the tray)",
   rackspine: "NVLink spine (outside the tray)",
   rackcoolant: "rack coolant manifold (outside the tray)",
@@ -43,8 +41,6 @@ export const KIND_SWATCH = kindSwatches<RegionKind>([
   "compute",
   "network",
   "dpu",
-  "storage",
-  "management",
   "power",
   "liquid",
   "rackpower",
@@ -129,17 +125,19 @@ export function AnatomyPage() {
               Hover a block to see what it is; click to pin its details. The
               layout is a stylized top-down view of one compute tray, front
               at the left. The outline is the tray. Every module touches the
-              midplane, the strip across the middle, and the small marks on
-              that shared edge are the blind-mate connectors: the only
-              joins inside the tray. The rack's busbar, NVLink spine and
-              coolant manifold are outside the outline at the rear, and the
-              network cables are outside it at the front. Module counts for
-              the superchips, SuperNICs and DPU are NVIDIA's; the storage,
-              management and power modules and all dimensions are the
-              drawing's. NVIDIA's published MGX 1.2 example tray has three
-              wide front bays where this drawing has eleven slots, and it
-              keeps the coolant manifold with the midplane. The geometry is
-              a mental model, not a service manual.
+              manifold and midplane assembly, the strip across the middle,
+              and the two small marks on that shared edge are its blind
+              mates, one for signals and one for liquid: the only joins
+              inside the tray. The rack's busbar, NVLink spine and coolant
+              manifold are outside the outline at the rear, and the network
+              cables are outside it at the front. The part list follows the
+              example fanless tray in NVIDIA's MGX 1.2 specification at the
+              Open Compute Project, which does not name Vera Rubin. The
+              counts of superchips, SuperNICs and DPU are NVIDIA's; which
+              front bay holds which card, and every dimension, are the
+              drawing's. How power travels inside the tray is not published
+              and is not drawn. The geometry is a mental model, not a
+              service manual.
             </div>
           </div>
         )}

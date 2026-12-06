@@ -1,15 +1,17 @@
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
+import type { Gauge } from "./components/ChassisView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
-import { TourPlayer, TwinLayout } from "@twinsim/twin-ui";
+import { TourPlayer, TwinLayout, useReducedMotion } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type { ChassisAnatomy, PowerOnState, RegionKind } from "./types";
@@ -69,6 +71,30 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
     return i >= 0 ? i : null;
   }
   return null;
+}
+
+// Whether the guided tour is playing. The shared player does not hand its
+// play state to the stage, so this reads the transport button it renders
+// (it says "Pause" only while playing). If that markup ever changes this
+// reads false, and the fans simply stand still in the tour.
+function useTourPlaying(root: RefObject<HTMLElement>, enabled: boolean): boolean {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const el = root.current;
+    if (!enabled || !el) {
+      setPlaying(false);
+      return;
+    }
+    const read = () =>
+      setPlaying(
+        el.querySelector(".tour-buttons button.primary")?.textContent?.trim() === "Pause",
+      );
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(el, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, [root, enabled]);
+  return playing;
 }
 
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
@@ -171,6 +197,48 @@ export function App() {
   const state = trace[cursor] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
+  // Live gauges for the floorplan, every number from the trace. Fan packs
+  // turn at the step's fanPercent. Each PSU fills to the step's powerWatts
+  // as a share of the largest powerWatts in this run: the trace carries no
+  // PSU rating, so the view does not invent one.
+  const reducedMotion = useReducedMotion();
+  const peakWatts = useMemo(
+    () => trace.reduce((peak, s) => Math.max(peak, s.powerWatts), 0),
+    [trace],
+  );
+  const gauges = useMemo(() => {
+    if (!anatomy || !state) return undefined;
+    const out: Record<string, Gauge> = {};
+    for (const r of anatomy.regions) {
+      if (r.kind === "cooling") {
+        out[r.id] = { kind: "spin", percent: state.fanPercent };
+      } else if (r.kind === "power") {
+        out[r.id] = {
+          kind: "fill",
+          fraction: peakWatts > 0 ? state.powerWatts / peakWatts : 0,
+          label: "share of this run's peak",
+        };
+      }
+    }
+    return out;
+  }, [anatomy, state, peakWatts]);
+  const activeRegions = useMemo(() => new Set(state?.activeRegions ?? []), [state]);
+  // Regions this step lights that the step before it did not. The first step
+  // has nothing before it, so whatever it lights counts as newly active (the
+  // default trace lights nothing there).
+  const woke = useMemo(() => {
+    const before = new Set(cursor > 0 ? trace[cursor - 1]?.activeRegions ?? [] : []);
+    return new Set((state?.activeRegions ?? []).filter((id) => !before.has(id)));
+  }, [trace, cursor, state]);
+  // While the trace plays, a step is held for its (capped) cycle cost in
+  // ticks; the wake ring fades over that. Stepping by hand has no dwell.
+  const wakeFadeMs =
+    running && !reducedMotion && state
+      ? Math.max(1, Math.min(state.cycleCost, MAX_DWELL)) * Math.max(40, 600 / speed)
+      : undefined;
+  const tourPage = useRef<HTMLDivElement>(null);
+  const tourPlaying = useTourPlaying(tourPage, page === "tour" && tour !== null && anatomy !== null);
+
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
     // restart if finished
@@ -238,7 +306,7 @@ export function App() {
       {page === "usecases" && <UseCasePage />}
 
       {page === "tour" && (
-        <div className="tour-page">
+        <div className="tour-page" ref={tourPage}>
           {(tourError || error) && (
             <div className="mini an-error">{tourError ?? error}</div>
           )}
@@ -270,6 +338,8 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  gauges={gauges}
+                  gaugesStill={stage.reducedMotion || !tourPlaying}
                 />
               )}
               aside={
@@ -319,9 +389,13 @@ export function App() {
               {anatomy && (
                 <ChassisView
                   anatomy={anatomy}
-                  active={new Set(state?.activeRegions ?? [])}
+                  active={activeRegions}
                   selected={regionId}
                   onSelect={setRegionId}
+                  gauges={gauges}
+                  woke={woke}
+                  gaugesStill={reducedMotion}
+                  wakeFadeMs={wakeFadeMs}
                 />
               )}
               {state && (
@@ -341,7 +415,10 @@ export function App() {
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Click a block to pin what it is; the full tour lives under
-                Inside the engine.
+                Inside the engine. A ring marks a block that started work on
+                this step. The fan glyphs turn at the trace's fan speed, and
+                each power supply fills to the step's power draw as a share of
+                this run's peak (the trace carries no power supply rating).
               </div>
             </div>
           </div>

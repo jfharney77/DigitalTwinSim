@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .models import Bandwidth, GpuProfile, Link, Memory, Power, SMGrid, TensorSpec
+from .models import Bandwidth, GpuProfile, Link, Memory, Power, SMGrid, TensorSpec, Thermal
 
 # spec_25 power blocks: every idle_w / lane_w / byte_w below is a labeled
 # ESTIMATE — teaching numbers, not measurements. What is honest is the fleet
@@ -65,6 +65,8 @@ RTX_4060_LAPTOP = GpuProfile(
     # TGP — envelope 5 + 0.02·3072 + 3·4 ≈ 78 W, a laptop-class ceiling with
     # a laptop-class single-digit idle floor.
     power=Power(idle_w=5.0, lane_w=0.02, byte_w=3.0),
+    # DCI-044: 100 KB per SM, compute capability 8.9 (SMEM_SOURCES).
+    smem_bytes_per_sm=100 * 1024,
 )
 
 # --- The wider fleet ---------------------------------------------------------
@@ -102,6 +104,8 @@ H100_SXM = GpuProfile(
     # that NVLink 5 (B300) is exactly 2x, and both sit far below HBM's
     # bytes_per_cycle — the link crosses the board, HBM sits on package.
     link=Link(label="NVLink4", bytes_per_cycle=4),
+    # DCI-044: 228 KB per SM, compute capability 9.0 (SMEM_SOURCES).
+    smem_bytes_per_sm=228 * 1024,
 )
 
 B300_ULTRA = GpuProfile(
@@ -133,6 +137,8 @@ B300_ULTRA = GpuProfile(
     # spec_27: NVLink 5 at 1.8 TB/s = exactly 2x H100's NVLink 4 (900 GB/s) —
     # the one ratio this Link block exists to keep honest.
     link=Link(label="NVLink5", bytes_per_cycle=8),
+    # DCI-044: 228 KB per SM, compute capability 10.3 (SMEM_SOURCES).
+    smem_bytes_per_sm=228 * 1024,
 )
 
 RTX_5090 = GpuProfile(
@@ -154,6 +160,8 @@ RTX_5090 = GpuProfile(
     # spec_25 (estimates): anchor is the RTX 5090's 575 W TGP — envelope
     # 30 + 0.093·5440 + 5·8 ≈ 576 W; consumer idle floor below the SXM parts.
     power=Power(idle_w=30.0, lane_w=0.093, byte_w=5.0),
+    # DCI-044: 100 KB per SM, compute capability 12.0 (SMEM_SOURCES).
+    smem_bytes_per_sm=100 * 1024,
 )
 
 MI300X = GpuProfile(
@@ -178,9 +186,71 @@ MI300X = GpuProfile(
     # spec_25 (estimates): anchor is the MI300X OAM's 750 W TDP — envelope
     # 65 + 0.121·4864 + 6·16 ≈ 750 W, idle floor in the H100's neighborhood.
     power=Power(idle_w=65.0, lane_w=0.121, byte_w=6.0),
+    # DCI-044: 64 KiB of LDS per CU (SMEM_SOURCES).
+    smem_bytes_per_sm=64 * 1024,
     # spec_27: no link yet, per the spec's own wording — "MI300X may carry an
     # Infinity-Fabric link later". Until it does, gpus=2 refuses here too.
 )
+
+# --- DCI-001: thermal networks (all estimates; reasoning below) -------------
+THERMAL: dict[str, Thermal] = {
+    "Generic-128": Thermal(cooling="air", r_ds=0.15, r_sa=0.6, c_die=20.0,
+                           c_sink=120.0, t_ambient=30.0, t_throttle=85.0),
+    "Generic-512": Thermal(cooling="air", r_ds=0.05, r_sa=0.2, c_die=40.0,
+                           c_sink=300.0, t_ambient=30.0, t_throttle=85.0),
+    "RTX-4060-Laptop": Thermal(cooling="air", r_ds=0.2, r_sa=0.6, c_die=15.0,
+                               c_sink=100.0, t_ambient=35.0, t_throttle=87.0),
+    "H100-SXM": Thermal(cooling="liquid", r_ds=0.04, r_sa=0.02, c_die=60.0,
+                        c_sink=400.0, t_ambient=35.0, t_throttle=87.0),
+    "B300-Blackwell-Ultra": Thermal(cooling="liquid", r_ds=0.02, r_sa=0.012,
+                                    c_die=80.0, c_sink=500.0, t_ambient=30.0,
+                                    t_throttle=87.0),
+    "RTX-5090": Thermal(cooling="air", r_ds=0.04, r_sa=0.045, c_die=50.0,
+                        c_sink=600.0, t_ambient=30.0, t_throttle=87.0),
+    "MI300X": Thermal(cooling="air", r_ds=0.03, r_sa=0.04, c_die=60.0,
+                      c_sink=900.0, t_ambient=30.0, t_throttle=90.0),
+}
+
+# Every thermal value is an estimate; this is the reasoning per profile (the
+# README's "Die temperature (DCI-001)" section carries the derivation).
+THERMAL_SOURCES: dict[str, str] = {
+    "Generic-128": (
+        "estimate: a teaching die with a small air cooler, sized so its ~90 W "
+        "envelope settles above its 85 C limit at full load (R total 0.75 K/W) "
+        "and the throttle shows on the default die"
+    ),
+    "Generic-512": (
+        "estimate: a teaching die with a larger air cooler (R total 0.25 K/W) "
+        "for its ~280 W envelope; it too settles above 85 C at full load"
+    ),
+    "RTX-4060-Laptop": (
+        "estimate: a laptop GPU sharing heat pipes and fans with the CPU; "
+        "R_sa 0.6 K/W puts ~45 K across the cooler at ~75 W, as laptop GPUs "
+        "commonly run in the 80s C; inlet 35 C inside the chassis; C_sink "
+        "100 J/K for roughly 100 g of copper pipes and aluminium fins; "
+        "R_ds 0.2 K/W for a small (~160 mm2) die"
+    ),
+    "H100-SXM": (
+        "estimate: a liquid cold plate (the spec's 'SXM with a liquid-cooled "
+        "sink'); R_ds 0.04 K/W for a large (~800 mm2) die through package and "
+        "interface, R_sa 0.02 K/W plate to 35 C water, C_sink 400 J/K for about "
+        "1 kg of copper and water; full load settles near 75 C"
+    ),
+    "B300-Blackwell-Ultra": (
+        "estimate: liquid-cooled like the rack it ships in; two reticle dies "
+        "spread ~1.4 kW, so R_ds 0.02 K/W and R_sa 0.012 K/W to 30 C water; "
+        "full load settles near 71 C"
+    ),
+    "RTX-5090": (
+        "estimate: a large triple-fan air cooler, R_sa 0.045 K/W at ~575 W "
+        "(about 26 K across the cooler), C_sink 600 J/K for ~1.5 kg of "
+        "aluminium and copper; inlet 30 C case air; settles near 78 C"
+    ),
+    "MI300X": (
+        "estimate: an air-cooled OAM module in a server with high airflow; "
+        "R_sa 0.04 K/W at ~750 W, inlet 30 C, a 90 C limit; settles near 80 C"
+    ),
+}
 
 PROFILES: dict[str, GpuProfile] = {
     GENERIC_128.name: GENERIC_128,
@@ -192,7 +262,54 @@ PROFILES: dict[str, GpuProfile] = {
     MI300X.name: MI300X,
 }
 
+# DCI-001: attach the thermal blocks (kept in one table above so every
+# value sits beside its reasoning).
+PROFILES = {
+    name: p.model_copy(update={"thermal": THERMAL[name]}) for name, p in PROFILES.items()
+}
+GENERIC_128 = PROFILES[GENERIC_128.name]
+GENERIC_512 = PROFILES[GENERIC_512.name]
+RTX_4060_LAPTOP = PROFILES[RTX_4060_LAPTOP.name]
+H100_SXM = PROFILES[H100_SXM.name]
+B300_ULTRA = PROFILES[B300_ULTRA.name]
+RTX_5090 = PROFILES[RTX_5090.name]
+MI300X = PROFILES[MI300X.name]
+
 DEFAULT_PROFILE = GENERIC_128
+
+# --- DCI-044: where each smem_bytes_per_sm comes from ------------------------
+# NVIDIA's "Memory Information per Compute Capability" table gives the maximum
+# shared memory per SM by compute capability: 100 KB at 8.9 and 12.x, 228 KB
+# at 9.0, 10.0 and 10.3 (read 2026-12-05):
+#   https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html
+# NVIDIA's CUDA GPUs list maps the parts to compute capabilities: H100 9.0,
+# B300 10.3, GeForce RTX 5090 12.0, GeForce RTX 4060 8.9 (the list names the
+# desktop card; the laptop part is the same Ada AD107 generation):
+#   https://developer.nvidia.com/cuda-gpus
+# AMD's GPU hardware specifications table lists MI300X with 64 KiB of LDS
+# (local data share, AMD's per-CU shared memory) and 304 CUs:
+#   https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html
+SMEM_SOURCES: dict[str, list[str]] = {
+    RTX_4060_LAPTOP.name: [
+        "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
+        "https://developer.nvidia.com/cuda-gpus",
+    ],
+    H100_SXM.name: [
+        "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
+        "https://developer.nvidia.com/cuda-gpus",
+    ],
+    B300_ULTRA.name: [
+        "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
+        "https://developer.nvidia.com/cuda-gpus",
+    ],
+    RTX_5090.name: [
+        "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
+        "https://developer.nvidia.com/cuda-gpus",
+    ],
+    MI300X.name: [
+        "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html",
+    ],
+}
 
 # --- spec_30: the profile↔die atlas ------------------------------------------
 # The reverse map is DERIVED from PROFILES at import time, never authored

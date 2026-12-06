@@ -4,8 +4,8 @@
       "hash": "",
       "name": "simulator",
       "svg": true,
-      "visible": [".gauge-row", ".gallery-cards .gallery-card", ".timeline svg", ".strip-chart", ".scenario-list button"],
-      "text": ["One knee, six architectures", "Instruments", "Event log", "IOPS delivered / demand", "Find the knee"],
+      "visible": [".gauge-row", ".gallery-cards .gallery-card", ".timeline svg", ".strip-chart", ".scenario-list button", ".flash-panel .flash-toggle", ".flash-curve svg"],
+      "text": ["One knee, six architectures", "Instruments", "Event log", "IOPS delivered / demand", "Find the knee", "Fill moves the write ceiling"],
       "play": { "click": "button:text-is('×24h')", "watch": "header .sub", "times": 1 }
     },
     {
@@ -65,6 +65,22 @@
       "svg": true,
       "visible": [".lab-goal", ".lab-run"],
       "text": ["Run and grade"],
+      "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
+    },
+    {
+      "hash": "#scenario=same-load-fuller-array",
+      "name": "scenario-same-load-fuller-array",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".flash-panel .flash-gauges .gauge", ".flash-curve svg", ".flash-curve .flash-now"],
+      "text": ["Same load, fuller array", "write amplification against fill", "flash writes per host write", "years to rated wear", "Over-provisioning 10%", "estimate"],
+      "play": { "click": "button:text-is('×24h')", "watch": "header .sub", "times": 1 }
+    },
+    {
+      "hash": "#lab=same-load-fuller-array",
+      "name": "lab-same-load-fuller-array",
+      "svg": true,
+      "visible": [".lab-goal", ".lab-run", ".flash-panel .flash-gauges .gauge"],
+      "text": ["Run and grade", "Same load, fuller array"],
       "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
     }
   ]

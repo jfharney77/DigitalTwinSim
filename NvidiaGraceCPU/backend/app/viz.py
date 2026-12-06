@@ -20,5 +20,8 @@ HERO_COUNTERS = [
 # The playback note's own words for why the longest step is long.
 VIZ = Viz(
     hero_counters=HERO_COUNTERS,
-    timeline=TimelineSpec(longest_reason="replacing a whole module to cure one memory fault"),
+    timeline=TimelineSpec(longest_reason=(
+        "replacing a whole module to cure one memory fault, which is the "
+        "twin's what-if: NVIDIA's datasheet says no field memory service is needed"
+    )),
 )

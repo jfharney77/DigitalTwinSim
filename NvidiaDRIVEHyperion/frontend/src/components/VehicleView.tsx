@@ -32,6 +32,9 @@ const CHANNEL_TAG: Record<ChannelState, string> = {
 };
 
 const ERROR = "#e0685a";
+// The same red, lifted for text on a region's fill (5.5:1 there; the line
+// colour was 3.7:1) (DCI-035).
+const ERROR_TEXT = "#ff8f80";
 
 function channelOf(id: string): string | null {
   const m = id.match(/-([ab])$/);
@@ -193,7 +196,7 @@ export function VehicleView({
             ? "var(--accent)"
             : style.stroke;
         const textFill = isFailed
-          ? ERROR
+          ? ERROR_TEXT
           : isSel || isActive
             ? "var(--accent)"
             : style.text;
@@ -285,6 +288,12 @@ export function VehicleView({
                       ? "var(--accent)"
                       : "#7d8ea6"
                 }
+                // A dark halo under the glyphs: the tag sits on whatever the
+                // lane is painted, lit or not (DCI-035).
+                stroke="#0d1420"
+                strokeWidth={0.5}
+                strokeLinejoin="round"
+                paintOrder="stroke"
               >
                 {CHANNEL_TAG[p]}
               </text>
@@ -293,14 +302,14 @@ export function VehicleView({
         </g>
       )}
       {/* Orientation: a logical map, the road at the left. */}
-      <text x={MARGIN} y={H + 2.6} fill="#5a6b82" fontSize={1.7} letterSpacing={0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         SENSING: both computers see the road
       </text>
       <text
         x={W - MARGIN}
         y={H + 2.6}
         textAnchor="end"
-        fill="#5a6b82"
+        fill="#8494aa"
         fontSize={1.7}
         letterSpacing={0.3}
       >

@@ -32,12 +32,14 @@ def test_every_constant_has_units_source_and_blurb():
 def test_appliance_table_is_honest_and_sane():
     for a in APPLIANCES.values():
         assert a.source.strip() and a.blurb.strip(), a.id
-        assert a.usable_tb > 0 and a.index_ram_gb > 0 and a.base_ingest_gbps > 0
+        assert a.usable_tb > 0 and a.index_ram_gb > 0
+        assert a.data_drives > 0 and a.boost_max_tb_per_hr > 0
         if a.estimated:
             assert "estimate" in a.source.lower(), a.id
     # The lineup keeps its shape: edge < all-flash < disk flagship on capacity.
     assert (
         APPLIANCES["dd3410"].usable_tb
+        < APPLIANCES["dd6410"].usable_tb
         < APPLIANCES["dd-all-flash"].usable_tb
         < APPLIANCES["dd9910"].usable_tb
     )
@@ -79,14 +81,77 @@ def test_high_entropy_warns():
     assert _findings(s).get("entropy") == "warning"
 
 
-def test_index_pressure_forecast_warns_on_the_knee_build():
+def test_a_thin_summary_vector_warns():
+    """8 bits per chunk is the published design point; a plan that leaves the
+    filter with fewer says so."""
     s = Scenario(
         appliance="dd3410",
         dataset=Dataset(full_tb=20, daily_change_pct=3, entropy_pct=30),
         schedule=Schedule(retention_days=60),
     )
-    assert _findings(s).get("index-pressure") == "warning"
-    assert _findings(Scenario())["index-pressure"] == "ok"
+    assert _findings(s).get("summary-vector") == "warning"
+    assert _findings(Scenario())["summary-vector"] == "ok"
+    assert "index-pressure" not in _findings(s)
+
+
+def test_the_retired_knee_constants_are_gone():
+    for name in ("ram_resident_fraction", "index_knee_factor", "boost_max_speedup"):
+        assert name not in CONSTANTS
+    for name in ("container_mb", "change_region_kib", "summary_vector_hashes",
+                 "filter_ram_fraction", "hdd_random_iops", "hdd_seq_write_mbps",
+                 "ssd_random_iops", "ssd_seq_write_mbps"):
+        assert name in CONSTANTS
+
+
+# --- The DD6410 (DCI-052) -----------------------------------------------------
+
+def test_dd6410_cites_its_sources_and_states_the_three_disagreements():
+    a = APPLIANCES["dd6410"]
+    for url in (
+        "https://www.dell.com/en-us/shop/ipovw/power-protect-dd6410",
+        "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-dd6410",
+        "dell-powerprotect-data-domain-family-datasheet.pdf",
+    ):
+        assert url in a.source
+    assert "H04492.1" in a.source
+    for pair in (("19.2 PB", "16.6 PB"), ("768 TB", "512 TBu"), ("75:1", "65x")):
+        assert all(x in a.source for x in pair), pair
+    assert "19.2 PB ÷ 256 TB = 75" in a.source
+    assert a.estimated and "estimate" in a.source
+
+
+def test_dd6410_figures_are_the_printed_ones():
+    a = APPLIANCES["dd6410"]
+    assert a.usable_tb == 256 and a.licence_step_tbu == 4 and a.min_licence_tbu == 12
+    # White paper Table 3, row for row.
+    assert [(t.raw_tb, t.active_tbu) for t in a.tiers] == [
+        (80, 40), (160, 80), (256, 120), (352, 160), (448, 200), (544, 256)]
+    assert [t.data_drives for t in a.tiers] == [10, 20, 32, 44, 56, 68]
+    assert a.tiers[a.default_tier].data_drives == a.data_drives == 20
+    # 256 GB is the installed memory, not the index figure.
+    assert a.index_ram_gb != 256
+    # Every tier is a whole number of licence steps.
+    assert all(t.active_tbu % a.licence_step_tbu == 0 for t in a.tiers)
+    # The three appliances sold at one size carry no licence fields.
+    for other in ("dd3410", "dd9910", "dd-all-flash"):
+        o = APPLIANCES[other]
+        assert o.tiers is None and o.licence_step_tbu is None and o.min_licence_tbu is None
+
+
+def test_licence_rule():
+    def lic(tbu, tier):
+        s = Scenario(appliance="dd6410", licensed_tbu=tbu, installed_tier=tier,
+                     dataset=Dataset(full_tb=5, daily_change_pct=1, entropy_pct=30))
+        return _findings(s)["licence"]
+    assert lic(24, 0) == "ok" and lic(40, 0) == "ok" and lic(None, 3) == "ok"
+    assert lic(44, 0) == "error"      # past the installed disks
+    assert lic(8, 0) == "error"       # under the minimum
+    assert lic(26, 0) == "error"      # not a 4 TBu step
+    assert "licence" not in _findings(Scenario(appliance="dd9910", licensed_tbu=24))
+    # First-fit is judged against the licence, not the disks.
+    s = Scenario(appliance="dd6410", licensed_tbu=12, installed_tier=1,
+                 dataset=Dataset(full_tb=30, daily_change_pct=1, entropy_pct=30))
+    assert _findings(s)["first-fit"] == "error"
 
 
 def test_every_rule_carries_a_source():

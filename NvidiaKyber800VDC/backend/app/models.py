@@ -217,6 +217,29 @@ class Arithmetic(CamelModel):
     cf_end_to_end_percent: float
 
 
+class BusbarCrossSection(CamelModel):
+    """What the cross-section drawing needs beyond the trace states."""
+
+    # The voltage of the solid square's busbar (800, or a lab run's own) and
+    # of the dashed one (54).
+    volts: int
+    cf_volts: int
+    # I squared R in each busbar pair at each trace step's busbar power,
+    # whole watts. Index = step.
+    loss_watts: list[int] = Field(default_factory=list)
+    cf_loss_watts: list[int] = Field(default_factory=list)
+    # The 54 V pair's loss at the rated megawatt: the glow's full scale.
+    reference_loss_watts: int
+    # Rated current of one design over the other: the ratio of the two
+    # areas, since both are sized at one current density.
+    current_ratio: float
+    # The illustrative sizing rule, so the drawing can say what it assumed.
+    current_density_a_per_mm2: float
+    busbar_length_m: float
+    # One leveled sentence on why the 54 V bar cannot simply be thinner.
+    caption: str = ""
+
+
 class PowerPathResponse(CamelModel):
     trace: list[PowerPathState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -230,6 +253,11 @@ class PowerPathResponse(CamelModel):
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # The two busbars' copper for the to-scale cross-section drawing
+    # (``app/crosssection.py``): the busbar's own loss per step, the glow's
+    # full scale and a leveled caption. Optional, so an older response
+    # draws the map with no cross-section.
+    cross_section: BusbarCrossSection | None = None
 
 
 class ScenarioInfo(CamelModel):
@@ -374,3 +402,123 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the power swing on the DC bus (DCI-043, app/swing.py) --------------------
+
+
+class SwingPresetInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+
+
+class SwingSegment(CamelModel):
+    seconds: float
+    watts: float
+
+
+class SwingSample(CamelModel):
+    """One instant of the periodic steady state. Powers are what each layer
+    supplies (positive) or absorbs (negative); energies are measured from
+    each layer's own lowest point of the period."""
+
+    t: float
+    load_watts: float
+    grid_watts: float
+    capacitor_watts: float
+    supercapacitor_watts: float
+    battery_watts: float
+    capacitor_joules: float
+    supercapacitor_joules: float
+    battery_joules: float
+    # The capacitor's voltage, which is the bus voltage: sqrt(Vmin^2 + 2E/C).
+    bus_volts: float
+
+
+class SwingLayer(CamelModel):
+    """One storage layer: what the model computes, then what it implies."""
+
+    kind: str
+    label: str
+    # The band this layer covers, in words, and whose band edges they are.
+    band: str
+    tau_seconds: float
+    swing_joules: float
+    peak_watts: float
+    # Capacitor only.
+    farads: float | None = None
+    stored_at_v_max_joules: float | None = None
+    supplies_if_usable: int | None = None
+    supplies_if_total: int | None = None
+    # Supercapacitor and battery: rainflow cycles per year, and the rated
+    # energy each constraint asks for. All life coefficients illustrative.
+    cycles_per_year: float | None = None
+    depth_limit: float | None = None
+    rated_for_energy_joules: float | None = None
+    life_n_ref: float | None = None
+    life_k: float | None = None
+    life_k_alt: float | None = None
+    rated_for_life_joules: float | None = None
+    rated_for_life_alt_joules: float | None = None
+    rated_joules: float | None = None
+    binding: str | None = None
+    # Peak power over rated energy, per hour: how hard the layer is driven.
+    implied_c_rate: float | None = None
+    note: str = ""
+
+
+class SwingTauRow(CamelModel):
+    """One storage behind one filter of this time constant."""
+
+    tau_seconds: float
+    grid_pp_watts: float
+    storage_swing_joules: float
+
+
+class SwingHarmonic(CamelModel):
+    n: int
+    hertz: float
+    load_watts: float
+    grid_watts: float
+
+
+class SwingProvenance(CamelModel):
+    # "nvidia" | "twin" | "illustrative"
+    basis: str
+    title: str
+    text: str
+
+
+class SwingResponse(CamelModel):
+    preset: SwingPresetInfo
+    presets: list[SwingPresetInfo]
+    intro_title: str
+    intro: str
+    # The load: one period, piecewise constant.
+    segments: list[SwingSegment]
+    period_seconds: float
+    periods_shown: int
+    p_hi_watts: float
+    p_lo_watts: float
+    mean_watts: float
+    load_pp_watts: float
+    # The grid, behind all three layers.
+    grid_tau_seconds: float
+    grid_pp_watts: float
+    grid_min_watts: float
+    grid_max_watts: float
+    # All three layers taken together: tau_g times the grid's peak-to-peak.
+    total_swing_joules: float
+    # What storage would swing if the grid drew only the mean.
+    full_swing_joules: float
+    v_nominal: float
+    v_min: float
+    v_max: float
+    design_years: float
+    layers: list[SwingLayer]
+    tau_table: list[SwingTauRow]
+    harmonics: list[SwingHarmonic]
+    samples: list[SwingSample]
+    provenance: list[SwingProvenance]
+    limits: list[str]

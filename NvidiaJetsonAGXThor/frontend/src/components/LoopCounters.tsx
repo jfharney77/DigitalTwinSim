@@ -126,8 +126,6 @@ export function LoopCounters({
           {us(arithmetic.roundTripUs)} round trip ={" "}
           {us(arithmetic.offloadedTotalUs)}. It fits only if the round trip
           is {us(arithmetic.breakEvenRoundTripUs)} or less.
-          {state?.overrunUs !== undefined &&
-            " In this scenario both inference figures are NVIDIA's own."}
         </div>
       )}
 
@@ -169,11 +167,10 @@ export function LoopCounters({
       <div className="mini" style={{ marginTop: 8 }}>
         Both counters are computed. A deadline is missed when the running
         total passes the period; a hop is a stage that lights the wireless
-        round trip on the map. Stage times and watts are illustrative; on
-        the default trace the 41 ms of inference and its split follow an independent developer's
-        engine (FlashRT, GR00T N1.6), not NVIDIA's stack: NVIDIA's own
-        published figures on Thor are 92 ms for that model and 35.6 ms for
-        GR00T N1.7. The module's specifications are NVIDIA's.
+        round trip on the map. Every stage time but the model's two and
+        every wattage is illustrative. Whose figure the inference time is,
+        and the configuration it was measured in, is stated under the
+        scenario picker. The module's specifications are NVIDIA's.
       </div>
     </div>
   );

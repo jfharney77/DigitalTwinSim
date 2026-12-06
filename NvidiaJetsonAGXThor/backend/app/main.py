@@ -11,6 +11,12 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, LOOP_INTRO, LOOP_INTRO_TITLE
 from .catalog import CATALOG
+from .developer import (
+    SCENARIO as DEVELOPER_SCENARIO,
+    SCENARIO_ID as DEVELOPER_ID,
+    arithmetic as developer_arithmetic,
+    simulate_developer_engine,
+)
 from .engine import arithmetic, simulate
 from .leveling import leveled, leveled_all
 from .models import (
@@ -19,6 +25,7 @@ from .models import (
     OverrunResponse,
     RobotAnatomy,
     ScenarioInfo,
+    ScenarioLoopResponse,
     UseCase,
 )
 from .scenarios import (
@@ -65,15 +72,32 @@ def overrun_response() -> OverrunResponse:
     )
 
 
-@app.get("/api/loop", response_model=LoopResponse | OverrunResponse)
+def developer_response() -> ScenarioLoopResponse:
+    return ScenarioLoopResponse(
+        scenario=DEVELOPER_SCENARIO,
+        trace=simulate_developer_engine(),
+        viz=VIZ,
+        arithmetic=developer_arithmetic(),
+        intro_title=LOOP_INTRO_TITLE,
+        intro=LOOP_INTRO,
+    )
+
+
+@app.get(
+    "/api/loop",
+    response_model=LoopResponse | OverrunResponse | ScenarioLoopResponse,
+)
 def get_loop(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> LoopResponse | OverrunResponse:
+) -> LoopResponse | OverrunResponse | ScenarioLoopResponse:
     """The trace. With no ``scenario`` (or ``loop``) this is the control
-    cycle exactly as before; ``?scenario=loop-overruns`` serves the failure
-    trace, whose states carry two extra fields."""
+    cycle on NVIDIA's published figure; ``?scenario=loop-overruns`` serves
+    the failure trace, whose states carry two extra fields, and
+    ``?scenario=developer-engine`` serves the former default."""
     if scenario == DEFAULT_ID:
         return leveled(loop_response(), level)
+    if scenario == DEVELOPER_ID:
+        return leveled(developer_response(), level)
     if scenario == SCENARIO_ID:
         return leveled(overrun_response(), level)
     raise HTTPException(
@@ -84,7 +108,8 @@ def get_loop(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    """The traces this twin can play: the control cycle and its failure."""
+    """The traces this twin can play: the control cycle, its failure, and
+    the former default as a counterfactual."""
     return leveled_all(SCENARIOS, level)
 
 

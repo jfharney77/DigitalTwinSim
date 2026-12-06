@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 from .constants import value as C
-from .engine import oversub_ratio, poe_demand_w
+from .ecmp import imbalance
+from .engine import flows_per_endpoint, oversub_ratio, poe_demand_w
 from .models import Scenario, Validation
 
+
+
+def _elephant_imbalance(cfg, wl) -> float:
+    return imbalance(cfg.endpoints_per_leaf * flows_per_endpoint(cfg, wl), cfg.spines, 2 * cfg.leaves)
 
 def validate(scenario: Scenario) -> list[Validation]:
     cfg = scenario.config
@@ -100,17 +105,27 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="spec 03",
         ))
 
+    if cfg.selective_retransmit and p != "sn6000":
+        out.append(Validation(
+            rule_id="retransmit", level="error",
+            message=(
+                "Selective retransmission is modelled for RoCE on the "
+                "Ethernet fabric only; the other fabrics recover by go-back-N here."
+            ),
+            source="MODEL.md, loss to goodput: modeling scope",
+        ))
+
     # Rule 5 — elephant flows without adaptive routing.
     if p == "sn6000" and wl.pattern == "elephant" and not cfg.adaptive_routing:
         out.append(Validation(
             rule_id="elephants", level="warning",
             message=(
                 "Elephant flows on static ECMP: expect the worst link at "
-                f"~{(1 + C('imbalance_elephant')) * 100:.0f}% of fair share "
+                f"~{100 * (1 + _elephant_imbalance(cfg, wl)):.0f}% of fair share "
                 "while its neighbors idle. Adaptive routing exists for "
                 "exactly this."
             ),
-            source="spec 03 — hash-collision lesson",
+            source="MODEL.md section 3: expected maximum of hashed flows",
         ))
 
     return out

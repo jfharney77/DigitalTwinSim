@@ -38,7 +38,18 @@ class Constant(CamelModel):
 
 # --- Configuration ---------------------------------------------------------
 
-ApplianceId = Literal["dd3410", "dd9910", "dd-all-flash"]
+ApplianceId = Literal["dd3410", "dd6410", "dd9910", "dd-all-flash"]
+
+
+class CapacityTier(CamelModel):
+    """One hardware configuration of an appliance whose capacity is sold as a
+    licence on top of installed disks (DCI-052). ``active_tbu`` is the most a
+    licence can unlock on this hardware."""
+
+    label: str
+    raw_tb: float
+    active_tbu: float
+    data_drives: int
 
 
 class Appliance(CamelModel):
@@ -49,11 +60,22 @@ class Appliance(CamelModel):
     id: ApplianceId
     name: str
     usable_tb: float
+    # RAM given to the fingerprint structures: the Summary Vector and the
+    # segment cache share it (constants: filter_ram_fraction).
     index_ram_gb: float
-    base_ingest_gbps: float
+    # What the lookups and the writes run on (DCI-053).
+    data_drives: int
+    drive_kind: Literal["hdd", "ssd"] = "hdd"
+    # The ceiling on logical ingest: Dell's maximum with DD Boost.
+    boost_max_tb_per_hr: float
     blurb: str
     source: str
     estimated: bool
+    # Licensed capacity (DCI-052). Absent on appliances sold at one size.
+    licence_step_tbu: float | None = None
+    min_licence_tbu: float | None = None
+    tiers: list[CapacityTier] | None = None
+    default_tier: int | None = None
 
 
 class Dataset(CamelModel):
@@ -76,6 +98,8 @@ EventAction = Literal[
     "disable-host-encryption",
     "ransomware-start",       # value = % of dataset newly encrypted per day
     "ransomware-stop",
+    "add-licence",            # value = TBu to add, rounded up to the licence step
+    "add-shelf",              # value = lead time in days until the shelf arrives
 ]
 
 
@@ -94,6 +118,11 @@ class Scenario(CamelModel):
     schedule: Schedule = Schedule()
     duration_days: int = Field(90, ge=2, le=730)
     events: list[SimEvent] = Field(default_factory=list)
+    # Licensed capacity (DCI-052); read only on an appliance that has tiers.
+    # Left out, the appliance's default hardware is installed and fully
+    # licensed.
+    licensed_tbu: float | None = Field(None, gt=0, le=4096)
+    installed_tier: int | None = Field(None, ge=0, le=5)
 
 
 # --- Validation rules -------------------------------------------------------
@@ -123,7 +152,18 @@ class SimState(CamelModel):
     todays_logical_tb: float
     todays_novel_physical_tb: float
     gc_reclaimed_tb: float
+    # Today's stream, stage by stage (DCI-051): logical bytes that matched
+    # nothing already stored (after dedupe, before compression), and the
+    # physical bytes that moved from the current image into history.
+    todays_unique_logical_tb: float = 0.0
+    todays_stranded_tb: float = 0.0
     capacity_used_pct: float
+    # Licensed capacity (DCI-052): what capacity_used_pct is measured against,
+    # the most the installed disks could be licensed to, and how full that
+    # is. None on an appliance sold at one size.
+    licensed_tbu: float | None = None
+    installed_ceiling_tbu: float | None = None
+    ceiling_used_pct: float | None = None
     # Capacity-side detection: the pre-disturbance straight line projected
     # forward (0 until something disturbs the estate), and whether physical
     # has left it by more than the notice margin yet.
@@ -135,12 +175,24 @@ class SimState(CamelModel):
     host_encrypted: bool
     ransomware_active: bool
     encrypted_fraction_pct: float
-    # Ingest vs fingerprint-index pressure.
+    # The fingerprint index (DCI-053). index_gb is the size of the full
+    # index, which lives on disk; RAM holds the Summary Vector and the cache.
     unique_chunks_m: float
     index_gb: float
-    index_pressure_pct: float
-    ingest_gbps: float
-    logical_ingest_gbps: float
+    # Incremental backups since the full the image descends from.
+    chain_depth: int = 0
+    lpc_miss_rate: float = 0.0          # cache misses per duplicate chunk
+    filter_bits_per_chunk: float = 0.0  # Summary Vector bits / unique chunks
+    filter_fpr: float = 0.0             # its false-positive rate
+    io_per_chunk: float = 0.0           # random disk reads per incoming chunk
+    # The three ceilings on logical ingest, GB/s; None where a ceiling does
+    # not exist today (no lookup reaches disk, nothing novel to write).
+    disk_ceiling_gbps: float | None = None
+    write_ceiling_gbps: float | None = None
+    cpu_ceiling_gbps: float = 0.0
+    ingest_limit: Literal["idle", "disk", "write", "cpu"] = "idle"
+    ingest_gbps: float                  # novel physical bytes written per second
+    logical_ingest_gbps: float          # the lowest ceiling
     backup_window_hours: float
     # Region id → activity 0..1, keys pinned to the anatomy in tests.
     region_load: dict[str, float]
@@ -161,6 +213,11 @@ class Summary(CamelModel):
     capacity_full_day: int  # -1 if the store never filled
     capacity_notice_day: int = -1  # -1 if physical never left its trend
     final_capacity_used_pct: float
+    peak_backup_window_hours: float = 0.0
+    # What the appliance's index RAM buys (DCI-053): the Summary Vector's
+    # size and the number of containers the segment cache holds.
+    summary_vector_gb: float = 0.0
+    lpc_containers: float = 0.0
 
 
 class SimResponse(CamelModel):

@@ -26,18 +26,40 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".verdicts"
+        ".verdicts",
+        ".context-fit",
+        ".verdicts .ctx-fit"
       ],
       "text": [
         "Select — the profile is chosen after the GPU is seen",
         "vllm-fp8-tp1-pp1",
-        "low memory"
+        "low memory",
+        "fits up to 81,376 of 102,400 tokens",
+        "How long a context fits",
+        "Model shape: illustrative, not a named NIM.",
+        "2 x 48 x 8 x 128 x 2 = 196,608 bytes per token"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#phase=ready",
+      "name": "phase-ready-capacity",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".session-desc",
+        ".context-fit"
+      ],
+      "text": [
+        "Ready — the readiness probe answers 200",
+        "holds 28 conversations of 8,192 tokens at once",
+        "46 GB free for the cache · up to 233,968 tokens · 2 at 102,400 · 28 at 8,192",
+        "vLLM 0.32.0"
+      ]
     },
     {
       "hash": "#phase=restart",
@@ -94,7 +116,8 @@
         "Never ready: live answers 200, ready does not",
         "fallback, with a warning",
         "14 GB short",
-        "200 · not ready"
+        "200 · not ready",
+        "fits up to 30,512 of 102,400 tokens"
       ],
       "play": {
         "click": "button:text-is('Step')",

@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://en.wikipedia.org/wiki/Write_amplification",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "static over-provisioning is typically set at 0%, 7%, 14% or 28% (flash_overprovision estimate range)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://infohub",
   "label": null,
   "publisher": "infohub",

@@ -106,11 +106,7 @@ ANATOMY = RobotAnatomy(
             "GPU over a wireless link; that one takes two hops and misses "
             "the deadline. The drawing puts everything the loop touches to "
             "the left of a gap and the remote GPU to the right of it. The "
-            "period, the stage times and the watts are illustrative; the "
-            "inference time follows an independent developer's published "
-            "measurement made with his own engine, and NVIDIA's own "
-            "figures for the same hardware differ (they are given on the "
-            "GPU block and in the trace)."
+            "period, the other stage times and the watts are illustrative; the inference time is NVIDIA's published 39.9 ms for GR00T N1.7 with TensorRT and mixed NVFP4 quantization in the MAXN power mode, the fastest configuration it publishes, and NVIDIA's slower configurations would not fit the period (they are given on the GPU block and in the trace)."
         ),
         technical=(
             "Jetson AGX Thor (T5000): 2,560-core Blackwell GPU, 96 "
@@ -432,12 +428,7 @@ ANATOMY = RobotAnatomy(
                 "format; the dense FP4 figure NVIDIA lists is 1,035). It "
                 "runs both halves of the vision-language-action model. It "
                 "is the largest block on the module because inference is "
-                "the largest share of the cycle: 41 of 50 milliseconds in "
-                "this twin. That 41 ms is an independent engine's figure "
-                "(FlashRT, GR00T N1.6). NVIDIA's own Isaac-GR00T "
-                "repository reports 92 ms for N1.6 on Jetson AGX Thor with "
-                "TensorRT, and 35.6 ms (about 28 Hz) for the current N1.7 "
-                "with TensorRT and mixed NVFP4 in MAXN. "
+                "the largest share of the cycle: 39.9 of 50 milliseconds in this twin. That 39.9 ms is NVIDIA's figure for GR00T N1.7 on Jetson AGX Thor with TensorRT optimized and mixed NVFP4 quantization in MAXN (Jetson AI Lab recipe: 13.6 ms backbone, 17.2 ms action head, 25.1 Hz). NVIDIA's Isaac-GR00T deployment guide gives the same build 35.6 ms (about 28 Hz) in a separate measurement, unquantized TensorRT 76.8 ms, and the older N1.6 92 ms; the last two would not fit this period. An independent developer's 41 ms for N1.6 with his own engine, FlashRT, was this twin's figure until December 2026 and is kept as a scenario. "
                 "NVIDIA's Multi-Instance GPU feature can split "
                 "it into isolated slices so that a second model does not "
                 "disturb the control model's timing. Why inference takes "
@@ -663,15 +654,7 @@ ANATOMY = RobotAnatomy(
             id="remote-gpu", kind="offboard", label="Remote GPU server",
             tile="offboard", x=88, y=26, w=10, h=18,
             description=(
-                "A GPU server somewhere else. It is faster than the module: "
-                "an independent developer's post on NVIDIA's developer "
-                "forum gives GR00T N1.6 76 to 80 Hz (13.08 and 12.53 ms) "
-                "on a desktop RTX 5090 against 22 to 24 Hz (45 and 41 ms) "
-                "on Jetson AGX Thor, using his own engine, and the "
-                "twin's counterfactual gives the remote GPU 13 ms where the "
-                "module takes 41. NVIDIA's own table for N1.6 with "
-                "TensorRT has the same ratio at slower speeds: 31 ms on an "
-                "RTX 5090, 92 ms on Thor. The counterfactual still misses the "
+                "A GPU server somewhere else. It is faster than the module: NVIDIA's Isaac-GR00T deployment guide gives GR00T N1.7 24.7 ms on an RTX PRO 6000 Blackwell Server Edition with TensorRT (about 40 Hz), and the twin's counterfactual gives the remote GPU that 24.7 ms where the module takes 39.9. NVIDIA publishes no mixed NVFP4 figure for the server, and its older N1.6 table has a wider gap: 31 ms on an RTX 5090, 92 ms on Thor. The counterfactual still misses the "
                 "deadline, because the round trip costs more than the "
                 "faster GPU saves. On a wired tether with a 2 ms round trip "
                 "it would win; a robot that walks is not on a tether. The "
@@ -691,9 +674,9 @@ ANATOMY = RobotAnatomy(
         Stat(label="Control I/O on the kit (NVIDIA)", value="2× CAN headers · 5 GbE RJ45 · USB"),
         Stat(label="Software (NVIDIA)", value="JetPack 7 (7.2.2 current, November 2026) · Linux 6.8 · Ubuntu 24.04 · preemptible real-time kernel"),
         Stat(label="Stock power modes (NVIDIA)", value="MAXN · 120W (default) · 90W · 70W"),
-        Stat(label="Loop in this twin (illustrative)", value="20 Hz: 50,000 µs period, 41,000 µs of inference"),
-        Stat(label="Inference time used (independent engine)", value="GR00T N1.6: 41 ms on Thor, FlashRT, action horizon 16"),
-        Stat(label="NVIDIA's own VLA timing on Thor", value="GR00T N1.6: 92 ms (TensorRT) · N1.7: 35.6 ms (TensorRT + mixed NVFP4, MAXN)"),
+        Stat(label="Loop in this twin (period illustrative)", value="20 Hz: 50,000 µs period, 39,900 µs of inference"),
+        Stat(label="Inference time used (NVIDIA)", value="GR00T N1.7: 39.9 ms on Thor, TensorRT optimized + mixed NVFP4, MAXN, JetPack 7.2, 1 camera"),
+        Stat(label="NVIDIA's other VLA timings on Thor", value="N1.7: 35.6 ms (mixed NVFP4, 2 cameras) · about 44 ms (FP8) · 76.8 to 81 ms (TensorRT) · N1.6: 92 ms (TensorRT)"),
         Stat(label="Price and availability (NVIDIA)", value="$3,499 developer kit · generally available August 25, 2025"),
         Stat(label="Family since", value="T4000 (January 2026) · T3000 and T2000 announced for Q1 2027"),
     ],
@@ -739,8 +722,12 @@ ANATOMY = RobotAnatomy(
             url="https://github.com/NVIDIA/Isaac-GR00T/blob/main/README.md",
         ),
         SourceLink(
-            label="NVIDIA Isaac-GR00T repository, main branch deployment guide — N1.7 benchmark table (AGX Thor in MAXN: 76.8 ms TensorRT, 35.6 ms TensorRT with mixed NVFP4). Read as raw Markdown, November 27, 2026.",
+            label="NVIDIA Isaac-GR00T repository, main branch deployment guide: N1.7 benchmark table (AGX Thor in MAXN: 76.8 ms TensorRT, 35.6 ms TensorRT with mixed NVFP4; RTX PRO 6000 Blackwell Server Edition: 24.7 ms TensorRT). Read as raw Markdown, November 27 and December 5, 2026.",
             url="https://github.com/NVIDIA/Isaac-GR00T/blob/main/scripts/deployment/README.md",
+        ),
+        SourceLink(
+            label="NVIDIA Jetson AI Lab: GR00T N1.7 on Thor (TensorRT optimized with mixed NVFP4 in MAXN on JetPack 7.2: backbone 13.6 ms, action head 17.2 ms, 39.9 ms end to end, 25.1 Hz; FP8 about 44 ms; unquantized TensorRT about 81 ms). Read as raw page text, December 5, 2026.",
+            url="https://www.jetson-ai-lab.com/tutorials/groot_n17_on_thor/",
         ),
         SourceLink(
             label="NVIDIA Isaac-GR00T repository, n1d6 branch deployment guide — N1.6 timing table (Thor with TensorRT: backbone 38 ms, action head 49 ms, 92 ms end to end; RTX 5090: 31 ms). Read as raw Markdown, November 27, 2026.",
@@ -776,8 +763,7 @@ LOOP_INTRO = L(
         "the motors. The shares add up to exactly the time available. Watch "
         "two counters that stay at zero: deadlines missed, and trips over a "
         "radio link. Beside them the page works out what would happen if "
-        "the AI model ran on a faster computer somewhere else. That version "
-        "finishes late."
+        "the AI model ran on a faster computer somewhere else. That version finishes late. The time the AI model takes is NVIDIA's own published figure for its newest robot model in its fastest setup. With NVIDIA's slower setups the trip would not finish in time, and the scenario picker shows one of them."
     ),
     plain=(
         "Follow one cycle of a robot's control loop on the Jetson T5000 "
@@ -787,8 +773,7 @@ LOOP_INTRO = L(
         "margin that is left. The stage times add up exactly to the "
         "period. Deadlines missed and network hops in the loop both read "
         "zero, and both are computed. The offloaded column runs the same "
-        "cycle with the model on a faster remote GPU; it takes two hops and "
-        "overruns."
+        "cycle with the model on a faster remote GPU; it takes two hops and overruns. The model's 39.9 ms is NVIDIA's figure for GR00T N1.7 with TensorRT and mixed NVFP4 in MAXN; its slower published configurations do not fit."
     ),
     standard=(
         "Follow one cycle of a robot's control loop on the Jetson T5000 "
@@ -801,19 +786,16 @@ LOOP_INTRO = L(
         "hops in the loop read zero on every step, and both are computed "
         "from the ledger and the map. The offloaded column is the same "
         "cycle with inference on a faster remote GPU over a 30 ms wireless "
-        "round trip: two hops, and a missed deadline."
+        "round trip: two hops, and a missed deadline. The 39.9 ms of inference is NVIDIA's published figure for GR00T N1.7 on this module with TensorRT and mixed NVFP4 quantization in MAXN. It is the fastest configuration NVIDIA publishes, and the loop closes by 3,100 µs because of it: NVIDIA's unquantized TensorRT build (about 81 ms) and the older N1.6 (92 ms, the loop-overruns scenario) miss."
     ),
     technical=(
         "One 50,000 µs cycle: tick, sense, ingest, reason, act, check, "
         "actuate, slack. Integer ledger, sums to the period exactly. "
         "deadlinesMissed and networkHopsInLoop computed, both 0. "
-        "Counterfactual: 13 ms remote inference + 4 ms codec + 30 ms round "
-        "trip, 2 hops, overruns by 4 ms. Stage times and watts "
-        "illustrative; the 41 ms of inference is a third-party engine's "
-        "figure, not NVIDIA's."
+        "Counterfactual: 24.7 ms remote inference + 4 ms codec + 30 ms round trip, 2 hops, overruns by 15.7 ms. Other stage times and watts illustrative; the 39.9 ms of inference is NVIDIA's GR00T N1.7 figure (TensorRT, mixed NVFP4, MAXN)."
     ),
     expert=(
         "50 ms VLA cycle, exact µs ledger; 0 misses, 0 hops. Offloaded "
-        "counterfactual: 2 hops, +4 ms over."
+        "counterfactual: 2 hops, +15.7 ms over."
     ),
 )
