@@ -39,6 +39,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-116 | Draw the promise on DellPERC13's ControllerView: the pack's joules against the arming line and the save's cost, and where every acknowledged write is | Visual | P1 | Proposed | M | 2026-12-08 | [spec](DCI-116-perc13-controllerview-pack-gauge-and-write-ledger.md) |
 | DCI-121 | Draw the chunk on DellObjectScale's ObjectPathView: three mirror copies on arrival, sixteen fragment pips dealt round the nodes, the doubled-up nodes ringed, and the half that moves when the cluster doubles | Visual | P1 | Proposed | M | 2026-12-08 | [spec](DCI-121-objectscale-pathview-chunk-pips-and-the-moving-half.md) |
 | DCI-126 | Draw the blast radius on NvidiaQuantumXPhotonics' LightpathView: 144 port ticks on the faceplate, the 8 a laser module darkens, the 6 an engine takes, and the pluggable's 2 beside them | Visual | P1 | Proposed | M | 2026-12-08 | [spec](DCI-126-quantum-x-photonics-lightpathview-port-ticks-and-blast-radius.md) |
+| DCI-131 | Draw the wall on NvidiaMIG's GpuView: one cell per SM slice filled to what it delivers, the saturated instance's 300 queued units stopped at its lane edge, and the 210 idle units next door hatched | Visual | P1 | Proposed | M | 2026-12-08 | [spec](DCI-131-mig-gpuview-slice-cells-and-the-queue-that-cannot-spill.md) |
 | DCI-035 | A contrast check for text drawn on the diagrams' own fills | Other | P1 | In progress | M | 2026-12-04 | [spec](DCI-035-svg-label-contrast-check.md) |
 | DCI-033 | The FEC cliff: a physical link-health model that predicts the gray link before it bites | Intelligence | P1 | In progress | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-04 | [spec](DCI-033-fec-cliff-link-health.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Proposed | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
@@ -64,6 +65,8 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-125 | One coolant property table in twinkit: the six liquid-cooled twins carry four different PG25 figures, none from a cited table, and Dow's rows say their heat capacity per litre is right while their density and specific heat are each off | Other | P2 | Proposed | M | 2026-12-08 | [spec](DCI-125-twinkit-coolant-property-table.md) |
 | DCI-129 | The drain line in DellVxRail: how full a vSAN ESA cluster may be before a host can leave, 75 % for the twin's four nodes, and 69.4 % for six nodes once a host is gone past 24 hours | Intelligence | P2 | Proposed | M | 2026-12-08 | [spec](DCI-129-vxrail-drain-line-adaptive-raid5.md) |
 | DCI-130 | Test NVIDIA's "10x resiliency" in NvidiaQuantumXPhotonics: port-hours lost a year from the part counts, and the engine failure rate the claim needs (parity at about 5 FIT per engine if an engine fault takes the switch out) | Intelligence | P2 | Proposed | M | 2026-12-08 | [spec](DCI-130-quantum-x-photonics-test-the-10x-resiliency-claim.md) |
+| DCI-134 | Repartition or wait in NvidiaMIG: the layout change that would end instance 2's queue, what draining the instances it touches costs, and why the twin's own 30-minute backlog is too short to pay for it | Intelligence | P2 | Proposed | M | 2026-12-08 | [spec](DCI-134-mig-repartition-or-wait.md) |
+| DCI-135 | A write burst against the destage in DellPowerStore: the NVRAM cache absorbs a burst for C / (λ − μ) seconds, and the same 6 GB/s burst fills it in about 5 s on pre-compressed data and never on 5:1 data | Intelligence | P2 | Proposed | M | 2026-12-08 | [spec](DCI-135-powerstore-write-burst-against-the-destage.md) |
 | DCI-059 | Which tour questions mislead a class: first answers in the progress file, with difficulty, discrimination and the winning wrong answer | Other | P2 | Proposed | L | 2026-12-05 | [spec](DCI-059-tour-question-item-analysis.md) |
 | DCI-079 | Free-cooling hours in PhysicsCDU: a dry cooler, a chiller trim and a year of weather bins turn the facility-water setpoint into chiller-off hours and MWh | Intelligence | P2 | Proposed | L | 2026-12-06 | [spec](DCI-079-cdu-free-cooling-hours-from-weather.md) |
 | DCI-089 | ADAPT distributed RAID in PhysicsME5: no hot spare, spare space on every drive, a rebuild every drive works on, and why 16+2 rebuilds slower than 8+2 | Intelligence | P2 | Proposed | L | 2026-12-06 | [spec](DCI-089-me5-adapt-distributed-raid.md) |
@@ -86,6 +89,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-117 | PowerEdge R760xs twin: the cheaper 2U where the drive cage, the boot card and a 75 W GPU set the room's temperature limit, not the processor | New product | P2 | Proposed | L | 2026-12-08 | [spec](DCI-117-poweredge-r760xs-drive-cage-sets-the-room.md) |
 | DCI-122 | PowerEdge R7625 twin: the two-socket server sold with one socket filled, where Riser Config 9's three slots, half the memory channels and no GPU are what the empty socket costs | New product | P2 | Proposed | L | 2026-12-08 | [spec](DCI-122-poweredge-r7625-the-empty-second-socket.md) |
 | DCI-127 | PowerEdge R660xs twin: the 1U economy server whose A3 and A4 ratings are worth nothing at 3,048 m, because Dell's three altitude slopes meet at 27.8 °C | New product | P2 | Proposed | L | 2026-12-08 | [spec](DCI-127-poweredge-r660xs-altitude-erases-the-class.md) |
+| DCI-132 | Dell UltraSharp 27 4K Thunderbolt Hub Monitor (U2725QE) in PhysicsDisplay: the room's light sets the backlight, so the same panel draws about 17 W at night and 39 W by a window | New product | P2 | Proposed | L | 2026-12-08 | [spec](DCI-132-ultrasharp-u2725qe-the-room-sets-the-backlight.md) |
 | DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | In progress | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
 | DCI-058 | Which DIMM to replace: DRAM fault modes read from correctable-error addresses, and the odds of an uncorrectable error | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-058-dram-fault-modes-and-ue-risk.md) |
 | DCI-063 | Where "battery health" comes from: calendar and cycle aging of a laptop pack under Dell's charge modes, so PhysicsClient's health slider becomes an output | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-06 | [spec](DCI-063-laptop-battery-aging-charge-modes.md) |
@@ -102,6 +106,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-118 | Voltage droop in the GPU twin: the edge where the lanes wake, a three-stage power-delivery ladder, and why a 184 ns ramp beats a 43 % guardband | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-08 | [spec](DCI-118-gpu-voltage-droop-pdn-ladder.md) |
 | DCI-123 | A slow leak found before it reaches the floor in PhysicsCDU: the expansion tank's pressure as a coolant inventory, corrected for warm coolant and a warm room, so a 0.2 mL/min weep is caught in about an hour instead of two days | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-08 | [spec](DCI-123-cdu-slow-leak-from-the-expansion-tank.md) |
 | DCI-128 | A power budget for NvidiaRunAI's pool: one clock per gang, equal throughput per marginal watt, and slowing every gang a little keeps 89.1 % at 70 % power where evicting the borrower keeps 72.6 % | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-08 | [spec](DCI-128-runai-pool-power-budget-equal-marginal-clocks.md) |
+| DCI-133 | What a clock costs in years: a silicon wear-out ledger for the GPU twin, where electromigration, gate-oxide breakdown and NBTI are summed over the thermal run, a 10 % boost costs 97 % of the chip's life, and clocking memory-bound kernels down buys the same throughput with 34 % more life | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-08 | [spec](DCI-133-gpu-silicon-wearout-budget.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -157,8 +162,8 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 
 Rows are in build order: items waiting to be built or finished first,
 highest priority first, then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 130 items in all: 52 Implemented, 3 In
-progress (DCI-035, DCI-033, DCI-008), 75 Proposed. Nothing is Suspended or Declined.
+`add-ai-factory-twins`, in ID order. 135 items in all: 52 Implemented, 3 In
+progress (DCI-035, DCI-033, DCI-008), 80 Proposed. Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -180,6 +185,7 @@ rest the same way, from that branch.
 - **DCI-116:** write `DellPERC13/frontend/src/controllerGlyphs.ts` (`packGauge`, `ledgerSegments`) with its four Vitest cases on the engine's trace, then draw the joule gauge with the 384 J arming and 307 J save ticks, the save stroke and the write ledger in `ControllerView`.
 - **DCI-121:** emit `sample_chunk` (mirror nodes, fragment nodes, moved-from) from DellObjectScale's engine with its three placement tests, write `chunkPips.ts` with its four Vitest cases on steps 1, 4 and 9, then draw the pips, rings, hollow nodes and rebalance arcs through `ObjectPathView`'s `overlay`.
 - **DCI-126:** add `failed_osa`, `dark_ports` and `crossed_ports` to the Quantum-X Photonics engine with the three invariants, write `portTicks.ts` with its Vitest cases, then draw the ticks, ELS slots, the hatched OSA, the pluggable bracket and the loss bars in `LightpathView`.
+- **DCI-131:** write `NvidiaMIG/frontend/src/sliceCells.ts` (`cellsFor`, `idleUnits`, `queueBar`) with Vitest cases on the `running`, `saturate` and `fault` states (210 idle, 300 queued), then pass the demand and delivery arrays from `App` and draw the cells, hatching, queue wall and time-slicing outline in `GpuView`.
 - **DCI-035 (In progress):** fix GPU's dim labels, add the remaining components to `e2e/svg_contrast.json`, then enforce the check repo-wide.
 - **DCI-033 (In progress):** move `PhysicsFabric/backend/app/linkphy.py` into `twinkit`, then drive `DellPowerSwitchSN6000`'s symbol-error counts from margins with its hero number re-checked.
 - **DCI-060:** keep each step's figures in `AskContext` with the prompt bytes unchanged, then the classifier with the four-sentence `DellIR7000` fixture.
@@ -205,6 +211,8 @@ rest the same way, from that branch.
 - **DCI-125:** read Dow's full DOWFROST engineering guide for more rows and viscosity, write `twinkit/fluids.py` and `tools/fluid_audit.py` with their tests, then move the five engines one per commit and recalibrate PhysicsCDU's UA₀.
 - **DCI-129:** read Broadcom's vSAN 8 ESA pages for adaptive RAID-5, the 24-hour re-layout and the slack reserves, then write `DellVxRail/backend/app/maintenance.py` with the drain-line table pinned and the `maintenance` and `too-full` scenarios.
 - **DCI-130:** look for published pluggable, laser and co-packaged engine failure rates, then write `NvidiaQuantumXPhotonics/backend/app/availability.py` on the engine's count functions with the break-even table pinned and the `resiliency` step.
+- **DCI-134:** write `NvidiaMIG/backend/app/repartition.py` (`affected`, `delivered`, `options`, `advice`) with the option table pinned (A: +78, 322·T_d, round trip 6.05 T_d; B: +72, 368·T_d) and "wait" at a 10-minute drain and 30-minute backlog, then the `PlanPanel` table with a drain-time slider.
+- **DCI-135:** look for Dell's NVRAM capacity and ingest figures in the PowerStore spec sheet, H18149 and H18157, then write `DellPowerStore/backend/app/writeburst.py` with the closed forms checked against an integrator and the three-row table pinned, and the write-burst lab with its degraded-node case.
 - **DCI-059:** write `tourAnswers.ts` (first answer wins, question hash) with its Vitest cases, then the progress-file field.
 - **DCI-079:** pick the weather dataset and stations, write `tools/make_climate_bins.py`, then `PhysicsCDU/backend/app/economizer.py` with the synthetic table pinned.
 - **DCI-089:** re-read Dell's H19551 ADAPT rules live, then add `raid_level = "adapt"` to `capacity_ledger()` and the rebuild rate (n−1)·b/(k+1) with the capacity and rebuild tables pinned.
@@ -227,6 +235,7 @@ rest the same way, from that branch.
 - **DCI-117:** re-read the R760xs thermal restriction matrix live (the copy used was stored on 2026-10-18) and reconcile Table 1's two HPR rows, then scaffold `DellPowerEdgeR760xs` with `rules.py` and the six-build table pinned first (on DCI-110's type if it has landed).
 - **DCI-122:** read the rest of the R7625 technical guide (Rev. A07) and its thermal restriction table from the PDF, and the service manual's riser pages for which slot is wired to which processor and whether Config 9's x16 slot is low profile, then scaffold `DellPowerEdgeR7625` from `DellPowerEdgeR7725` with `rules.py` and its tests first.
 - **DCI-127:** re-read the R660xs product page live and the manual's thermal restriction Tables 1 to 4 and 12 from the manual itself, then scaffold `DellPowerEdgeR660xs` from `DellPowerEdgeR570` with `rules.py` (crossings 3,000, 3,042.9 and 3,087.5 m pinned) on DCI-110's matrix type.
+- **DCI-132:** re-read the U2725QE's US dell.com page and Dell's own user's guide PDF (Table 22 power figures, Auto Brightness range levels, 28 V EPR), then add `ipsblack-27als` to PhysicsDisplay with `ambient_lux`, `auto_brightness` and the estimated sensor law behind defaults that keep every digest, and the `day-at-a-desk` scenario (15.0, 19.5, 25.5, 39.0 W) pinned; share the 140 W hub change with DCI-062.
 - **DCI-008 (In progress):** lift `PhysicsME5/backend/app/durability.py` into `twinkit/durability.py` with its tests, then build the PowerScale protection explorer on it.
 - **DCI-058:** write `DellIDRAC/spec_memfault.md` with the DDR5 device organisation, each platform's ECC coverage and the field-study rates cited, then `memfault.py` pinned to the spec's three tables.
 - **DCI-063:** write `docs/spec_battery_aging.md` with the Schmalstieg 2014 forms and constants re-checked with page numbers, then `twinkit/battery_aging.py` with the closed-form check.
@@ -243,6 +252,7 @@ rest the same way, from that branch.
 - **DCI-118:** write `GPU/spec_32_voltage_droop.md` with the ramp bound, damped peak and the stretcher result re-derived and the tables re-computed by `tools/gpu_pdn_tables.py`, then `GPU/backend/app/pdn.py` with its closed-form tests, behind `pdn = None` so every digest is unchanged.
 - **DCI-123:** write `PhysicsCDU/spec_leak.md` with the closed forms and both tables re-computed by `tools/cdu_leak_tables.py`, add compliance, transit lag, sensor drift and degassing and re-run, then `inventory.py` and the day-scale `leak` lab with every existing digest unchanged.
 - **DCI-128:** write `NvidiaRunAI/spec_power.md` with the three lemmas, the KKT theorem and both tables re-computed independently, then `power.py` (four policies, λ bisection) on `twinkit/dvfs.py` and the `power-cap` step with `wattsWastedAtBarriers`.
+- **DCI-133:** read JEDEC JEP122 and one measurement per mechanism for the EM, TDDB and NBTI constants, write `GPU/spec_33_silicon_wear.md` with Lemma 1's composition, the quasi-static bound, the equal-marginal-wear theorem and the knee corollary, re-compute the tables with an independent `tools/gpu_wear_tables.py`, then `wearout.py` behind `wear = False` with the Counters line.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -250,6 +260,40 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-08 16:00 ET slot, twenty-seventh batch (DCI-131 to DCI-135).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check first: neither branch has moved since the
+  twenty-sixth batch (`main` head 651374e, `add-ai-factory-twins` head
+  `8a5be8a`, already reviewed), so no item was started, finished or
+  suspended; DCI-008, DCI-033 and DCI-035 stay In progress. John's messages
+  in the channel's last 30 hold nothing new ("Run this slot now" and the
+  2026-12-07 approvals already recorded in the twenty-second batch), so
+  nothing was approved, suspended, declined or reprioritised. DCI-056 stays
+  first. DCI-131 goes in at P1 after DCI-126: one layout helper and four
+  layers in an existing map, with no backend change. New items checked
+  against the code: DCI-131, `GpuView.tsx` takes `instancePhases` only;
+  running the engine gives `saturate` demand [122, 500, 140, 28],
+  delivered [122, 200, 140, 28], time-slicing [96, 480, 96, 28] and 30.0 %
+  stranded, which is the 210 idle units the item hatches. DCI-132,
+  "U2725QE" appears on neither branch; dell.com's UK page (stored copy
+  retrieved 2026-12-08, part 210-BQTL, £599.40 with Add to Basket) gives
+  the panel, sensor, power and 140 W EPR figures, and the user's guide's
+  Table 22 (Pon 27.5 W, TEC 92 kWh) was read through a manuals.plus mirror,
+  so both are marked to re-read from Dell; the lux-to-brightness law and
+  the class's watts are estimates. DCI-133, no silicon wear mechanism
+  appears on either branch; the tables come from a script on the
+  H100-SXM profile's own power and thermal constants, with every wear
+  constant (activation energies, exponents, weights, the 5-year design
+  life) an estimate and the TDDB exponent and EM activation energy swept.
+  DCI-134, both candidate layouts pass `planner.fits` (checked by running
+  it); the drain time is an estimate. DCI-135, DellPowerStore has no rate
+  model; Dell's 5:1 guarantee is from the twin's own sources, and every
+  rate and capacity in the table is an estimate. None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md` or
+  `future_enhancements/`; DCI-135 is the rate-and-level complement of
+  `TWIN_IMPROVEMENTS.md`'s single-write "Write-path workload" for
+  PowerStore, and its spec says how the two fit.
 
 - **2026-12-08 12:00 ET slot, twenty-sixth batch (DCI-126 to DCI-130).**
   This slot's scheduled run could not start, so the channel started this
