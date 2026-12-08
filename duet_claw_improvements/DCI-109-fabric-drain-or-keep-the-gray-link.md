@@ -1,8 +1,8 @@
 # DCI-109 Drain or keep the gray link in PhysicsFabric: what the three surviving spines pay, why the all-reduce drain pushes the worst link past the knee, and the load-aware drain line
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** P1
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -163,3 +163,5 @@ smooth reasoning apart honestly.
   `8a5be8a`; goodput factors and preset loads from running the unchanged
   engine; the drain lines by bisection with a short script on those
   functions.
+- 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
+  the channel at 23:31 UTC; moved to P1 at the top of the build list.

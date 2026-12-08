@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -161,3 +161,5 @@ judgement call is the hatch density mapping, which is cosmetic.
 - 2026-12-08: Proposed. `FabricView.tsx`, `engine.py`, `types.ts` and the
   README read on `8a5be8a`; the load and goodput figures from running the
   unchanged engine on the `sn6000-static` preset.
+- 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
+  the channel at 23:31 UTC; kept at P1 and moved to the top of the build list.

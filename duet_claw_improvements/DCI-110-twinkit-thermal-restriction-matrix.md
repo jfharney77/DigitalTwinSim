@@ -1,8 +1,8 @@
 # DCI-110 One thermal-restriction matrix in twinkit: lift R6725's transcribed tables into a shared type, so six proposed server twins fill in a table instead of each writing a rule engine, and every cell carries its table number
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** P1
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -164,3 +164,5 @@ only external dependency.
   tests and engine read on `8a5be8a`; restriction-related code counted in
   five other server twins; the XR7620 slopes from its technical guide Rev.
   A03, read for DCI-107.
+- 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
+  the channel at 23:31 UTC; moved to P1 at the top of the build list.

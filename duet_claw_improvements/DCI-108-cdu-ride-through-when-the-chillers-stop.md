@@ -1,8 +1,8 @@
 # DCI-108 Ride-through in PhysicsCDU when the chillers stop: two minutes of coolant, the facility water's volume as the real buffer, 23 seconds if the CDU pumps are not on the UPS, and why a flat cap from the first second beats holding 85 °C
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** P1
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-08
 
@@ -355,3 +355,5 @@ reasoning and verification are the rest.
   `presets.py` read on `8a5be8a`; all tables computed with a short two-node
   script using the twin's own constants and checked against a 50 ms Euler
   simulation of the same equations.
+- 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
+  the channel at 23:31 UTC; moved to P1 at the top of the build list.

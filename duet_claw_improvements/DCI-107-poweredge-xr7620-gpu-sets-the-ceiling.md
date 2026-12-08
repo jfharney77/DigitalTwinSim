@@ -1,8 +1,8 @@
 # DCI-107 PowerEdge XR7620 in PhysicsXR: the short-depth edge box that runs at 55 °C until you add a full-length GPU, and then the card, not the processor, sets the ceiling
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** P1
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-08
 
@@ -199,3 +199,5 @@ transcription.
   example endpoint in `DellNativeEdge`; confirmed on dell.com (US product
   page, stored copy refreshed 11/26/2026) and the technical guide Rev. A03,
   read in full; Table 49's columns are marked to re-read from the PDF.
+- 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
+  the channel at 23:31 UTC; moved to P1 at the top of the build list.
