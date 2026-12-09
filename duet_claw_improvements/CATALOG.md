@@ -50,6 +50,8 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-141 | Draw the row in force on NvidiaJetsonOrinNanoSuper's KitView: each mode row's three caps as bars, the CPU bar that gets shorter when the budget grows, and the module's watts stacked in a bucket the budget line closes | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-141-jetson-kitview-budget-bucket-and-clock-rows.md) |
 | DCI-146 | Draw the gate on DellPowerEdgeXE9712's RackView: an 18-rung branch ladder on the manifold, four GPU pips in every drawn tray lit only behind a verified branch, and a domain seal that reads 72 or 0, never 68 | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-146-xe9712-rackview-branch-ladder-and-gpu-pips.md) |
 | DCI-151 | Draw the work the factory did on DellPowerRack's RackView: 70 in-rack threads that appear at the factory, a tested-at-factory seal on each rack, and a per-rack ledger chip that reads "made here / made on site" | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-151-powerrack-rackview-factory-threads-and-seals.md) |
+| DCI-156 | Draw the road out and the air on DellPowerEdgeXE9780's NodeView: each GPU's lane to its own port lit hop by hop with a "0 slots crossed" tag, air streaks at the fan speed, and a supply-bank bar that reads 13,000 of 19,200 W | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-156-xe9780-nodeview-road-out-air-and-bank.md) |
+| DCI-160 | Draw where the data lives and which door the hosts use on DellPowerStoreElite's ChassisView: bay fills that empty the prior array into the Elite (66 % moved at step 6), the host path that switches only at cutover, and the IOPS sag above its 85 % floor | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-160-powerstore-elite-chassisview-where-the-data-lives.md) |
 | DCI-035 | A contrast check for text drawn on the diagrams' own fills | Other | P1 | In progress | M | 2026-12-04 | [spec](DCI-035-svg-label-contrast-check.md) |
 | DCI-033 | The FEC cliff: a physical link-health model that predicts the gray link before it bites | Intelligence | P1 | In progress | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-04 | [spec](DCI-033-fec-cliff-link-health.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Proposed | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
@@ -83,6 +85,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-150 | A maintenance-window planner for DellOpenManageEnterprise: groups roll on their own clocks instead of in lock-step waves (515 minutes become 407 on 48 servers), load decides how many may be down, and the windows a baseline needs | Intelligence | P2 | Proposed | M | 2026-12-09 | [spec](DCI-150-ome-maintenance-window-planner.md) |
 | DCI-154 | Fill DellProMaxGB300's HBM by bytes read per token, not by kind: the KV cache outranks every routed expert, so at 128k tokens of context keeping it in HBM gives 52 tokens/s and leaving it in LPDDR5X gives 14 | Intelligence | P2 | Proposed | M | 2026-12-09 | [spec](DCI-154-gb300-hbm-by-read-density.md) |
 | DCI-155 | How long an altered BIOS goes unseen in DellSafeBIOS: 12 hours on average with the 24-hour check, about 9 with a check after every daily boot, and 22 when 3 in 10 checks find the laptop offline | Intelligence | P2 | Proposed | M | 2026-12-09 | [spec](DCI-155-safebios-blind-window.md) |
+| DCI-159 | A recabling plan from DellSmartFabricManager's mismatch table: misplaced ends form cycles, every end moves once, and the start of each cycle decides whether a rack is cut off while you work (2 of 3 starts do, in a 3-cycle) | Intelligence | P2 | Proposed | M | 2026-12-09 | [spec](DCI-159-smartfabric-recabling-plan.md) |
 | DCI-059 | Which tour questions mislead a class: first answers in the progress file, with difficulty, discrimination and the winning wrong answer | Other | P2 | Proposed | L | 2026-12-05 | [spec](DCI-059-tour-question-item-analysis.md) |
 | DCI-079 | Free-cooling hours in PhysicsCDU: a dry cooler, a chiller trim and a year of weather bins turn the facility-water setpoint into chiller-off hours and MWh | Intelligence | P2 | Proposed | L | 2026-12-06 | [spec](DCI-079-cdu-free-cooling-hours-from-weather.md) |
 | DCI-089 | ADAPT distributed RAID in PhysicsME5: no hot spare, spare space on every drive, a rebuild every drive works on, and why 16+2 rebuilds slower than 8+2 | Intelligence | P2 | Proposed | L | 2026-12-06 | [spec](DCI-089-me5-adapt-distributed-raid.md) |
@@ -109,6 +112,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-142 | PowerSwitch S5212F-ON twin: a half-width 25GbE switch with as much uplink as downlink (300 against 300 Gb/s), two in one rack unit as a VLT pair, and the third of the uplink the pair spends to stay up | New product | P2 | Proposed | L | 2026-12-09 | [spec](DCI-142-powerswitch-s5212f-half-width-vlt-pair.md) |
 | DCI-147 | Connectrix DS-7710B twin: an 8-to-24-port 64G Fibre Channel switch in 1U where ports are a licence, Dell's page lists one power-and-fan unit, and redundancy comes from a second switch on a second fabric | New product | P2 | Proposed | L | 2026-12-09 | [spec](DCI-147-connectrix-ds-7710b-entry-switch-two-fabrics.md) |
 | DCI-152 | PowerEdge XR5610 twin: the 1U short-depth edge server you order facing one way for good, where the same GPU is good to 50 °C cabled from the front and 40 °C cabled from the back | New product | P2 | Proposed | L | 2026-12-09 | [spec](DCI-152-poweredge-xr5610-which-way-it-faces.md) |
+| DCI-157 | Dell Pro Max 14 (MC14250) in PhysicsClient: a 14-inch, 1.79 kg workstation whose parts can ask for about 205 W at a burst, fed by a 100 W or 130 W USB-C adapter and a 72 Wh battery | New product | P2 | Proposed | L | 2026-12-09 | [spec](DCI-157-pro-max-14-in-physicsclient.md) |
 | DCI-008 | Durability model: MTTDL and the odds of data loss | Intelligence | P2 | In progress | XL, **Deep reasoning** (~500k to 1M tokens) | 2026-12-04 | [spec](DCI-008-durability-mttdl-model.md) |
 | DCI-058 | Which DIMM to replace: DRAM fault modes read from correctable-error addresses, and the odds of an uncorrectable error | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-05 | [spec](DCI-058-dram-fault-modes-and-ue-risk.md) |
 | DCI-063 | Where "battery health" comes from: calendar and cycle aging of a laptop pack under Dell's charge modes, so PhysicsClient's health slider becomes an output | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-06 | [spec](DCI-063-laptop-battery-aging-charge-modes.md) |
@@ -129,6 +133,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-143 | How fast a static HUD really ages on DellAlienwareOLED39: a stretched-exponential emitter, aging that grows with brightness to the 1.7 power (an 11.3 times HUD-to-scene gap, not 4.2), a compensation that spends drive headroom, and the day burn-in becomes visible | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-09 | [spec](DCI-143-oled39-aging-with-compensation-headroom.md) |
 | DCI-148 | Slow drain from credits in DellConnectrixDCX7: every flow sharing a credit queue with a slow device runs at its drain over its demand (the victim gets 3 Gb/s, not 9), no switch can protect a victim on the array's own port, and quarantine helps only past the first hop | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-09 | [spec](DCI-148-connectrix-slow-drain-from-credits.md) |
 | DCI-153 | Which snapshot to restore in DellCyberDetect, as a probability: a million files at 99.99 % give 100 false flags on every clean copy, a slow first night (20 files) leaves snapshot 4 dirty with probability 0.47, and the restore point comes from lost work against the cost of restoring the attack | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-09 | [spec](DCI-153-cyberdetect-restore-point-posterior.md) |
+| DCI-158 | How hot the 64 optics run in DellPowerSwitchZ9964F and what the fans pay: at 27 °C inlet about 105 W of fans with ports facing the cold aisle against 328 W facing the hot one, inlet ceilings of 45 against 35 °C, and why the liquid FL saves 780 W only at its worst case | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-09 | [spec](DCI-158-z9964f-optics-heat-and-fan-watts.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -217,6 +222,8 @@ rest the same way, from that branch.
 - **DCI-141:** write `NvidiaJetsonOrinNanoSuper/frontend/src/kitGlyphs.ts` (`clockBars`, `wattBucket`) with Vitest cases (the 25 W row's CPU bar shorter than the 15 W row's; step 5 bucket 3.5 / 14.0 / 3.5 / 3.0 W with 1.0 W headroom), then draw the bars in the mode rows and the bucket beside the module in `KitView`, with no change when no state is passed.
 - **DCI-146:** write `DellPowerEdgeXE9712/frontend/src/rackGlyphs.ts` (`branchRungs`, `gpuPips`, `domainSeal`) with Vitest cases on nominal steps 3 and 6 and coolant-fault steps 3 and 12 (12 lit drawn pips, t3's rung faulted, seal at 0), then add the optional `state` prop and draw the ladder, pips and seal in `RackView` with no change when no state is passed.
 - **DCI-151:** write `DellPowerRack/frontend/src/threadLayout.ts` (`threadPath`, `rackLedger`) with Vitest cases on steps 0, 1 and 7 (20/36/14 at factory, 3/3/2 on site) and the synthetic on-site internal id, then add the `validated` prop and draw the threads, seals and ledger chips in `RackView` with no backend change.
+- **DCI-156:** write `DellPowerEdgeXE9780/frontend/src/nodeGlyphs.ts` (`lanes`, `streaks`, `bankBar`) with Vitest cases on the trace fixture (eight lanes ending at ports with no slot hop; streaks 0, 0, 2, 3, 4, 4, 4, 6 per fan; bank 0.4375 at step 4 and 0.6771 at step 7), then add the optional `state` prop and draw the lanes, streaks and bank bar in `NodeView` with no change when no state is passed.
+- **DCI-160:** add `data_on_elite_pct` (0, 66 at step 6 by the trace clock, 100 from step 7) and `serving_front_end` to DellPowerStoreElite's engine with their tests and a one-commit digest update, write `chassisGlyphs.ts` with Vitest cases (floor 0.92 and 0.98 at steps 6 and 7), then draw the bay fills, host arrows and floor strip in `ChassisView`.
 - **DCI-035 (In progress):** fix GPU's dim labels, add the remaining components to `e2e/svg_contrast.json`, then enforce the check repo-wide.
 - **DCI-033 (In progress):** move `PhysicsFabric/backend/app/linkphy.py` into `twinkit`, then drive `DellPowerSwitchSN6000`'s symbol-error counts from margins with its hero number re-checked.
 - **DCI-060:** keep each step's figures in `AskContext` with the prompt bytes unchanged, then the classifier with the four-sentence `DellIR7000` fixture.
@@ -250,6 +257,7 @@ rest the same way, from that branch.
 - **DCI-150:** read the OME 4.8 user's guide on update-job concurrency, then write `DellOpenManageEnterprise/backend/app/windows.py` with today's 52 minutes, the 105/87 toy and the seeded 48-server table pinned, the 4/3 LPT property test and `down_allowed(2, 0.5) == 0`, then `/api/plan` and the `PlanPanel`.
 - **DCI-154:** write `DellProMaxGB300/backend/app/placement.py` (`place`, `decode_tps`, `model_items`) with the brute-force optimality test, zero context reproducing 12.0 / 3.0 GB and 64 tokens/s, and the context table pinned (128k: 52.3 against 14.4 tokens/s), then the `long-context` scenario and the stacked fills in `DeskView`.
 - **DCI-155:** re-read Dell's Trusted Device documentation for allowed intervals, whether the boot assessment verifies the BIOS and any retry after code 13, then write `DellSafeBIOS/backend/app/window.py` with the closed forms checked against the seeded table (12, 8.83, 22.29 h) and the `offline-laptop` scenario and `BlindWindowPanel`.
+- **DCI-159:** write `DellSmartFabricManager/backend/app/recable.py` (`misplacement` from the reading, `decompose`, `plan`, `exposure`, brute-force start choice) with the trace's 2-cycle, the synthetic 3-cycle (start `l3-s1`), a chain case and the 40,320-permutation property test, then attach `plan` to the `recable` step and the table in `FabricTables`.
 - **DCI-059:** write `tourAnswers.ts` (first answer wins, question hash) with its Vitest cases, then the progress-file field.
 - **DCI-079:** pick the weather dataset and stations, write `tools/make_climate_bins.py`, then `PhysicsCDU/backend/app/economizer.py` with the synthetic table pinned.
 - **DCI-089:** re-read Dell's H19551 ADAPT rules live, then add `raid_level = "adapt"` to `capacity_ledger()` and the rebuild rate (n−1)·b/(k+1) with the capacity and rebuild tables pinned.
@@ -276,6 +284,7 @@ rest the same way, from that branch.
 - **DCI-142:** scaffold `DellPowerSwitchS5212F/` from the generator, write `oversubscription`, `uplink_after_vlt` and `burst_absorb_ms` with tests (1.0, 1.5, about 1.02 ms), then the trace with `servers_down` 0 on every step and both Dell disagreements (880 against 440 Mpps, 1.08 Tbps) shown as open questions.
 - **DCI-147:** find a DS-7710B hardware guide or spec sheet (power-and-fan unit FRUs, maximum watts, optics), then scaffold `DellConnectrixDS7710B` with `scripts/new_twin.py` and pin the three-build table and `pod_needed` before the trace and `SanView`.
 - **DCI-152:** after DCI-110 and DCI-107, re-read the XR5610 technical guide's Tables 37 to 42 from the PDF cell by cell and the dell.com page live, settle the 4th against 5th Generation processor question, then scaffold `DellPowerEdgeXR5610` with `rules.py` (front and rear matrices, the four builds pinned, orientation cost 10 °C for the L4 build) first.
+- **DCI-157:** re-read the Pro Max 14 US page live (it showed "Unavailable" on 2026-12-08), the MC14250 owner's manual (adapter per configuration, GPU power, operating range) and Intel ARK for the 225H to 265H, then add `pm14-100w` and `pm14-130w` to PhysicsClient with sourced fields, the `pm14-burst` scenario with the 105 / 75 W deficit pinned and a re-derived 14-inch skin ceiling, keeping every digest.
 - **DCI-008 (In progress):** lift `PhysicsME5/backend/app/durability.py` into `twinkit/durability.py` with its tests, then build the PowerScale protection explorer on it.
 - **DCI-058:** write `DellIDRAC/spec_memfault.md` with the DDR5 device organisation, each platform's ECC coverage and the field-study rates cited, then `memfault.py` pinned to the spec's three tables.
 - **DCI-063:** write `docs/spec_battery_aging.md` with the Schmalstieg 2014 forms and constants re-checked with page numbers, then `twinkit/battery_aging.py` with the closed-form check.
@@ -296,6 +305,7 @@ rest the same way, from that branch.
 - **DCI-143:** write `DellAlienwareOLED39/AGING.md` with the stretched-exponential, power-law and compensation derivation and `tools/oled_aging_tables.py` re-computing the spec's tables, then `aging.py` with its property tests, keeping the session's light, watts and nit-hours unchanged.
 - **DCI-148:** write `DellConnectrixDCX7/spec_slowdrain.md` with the first-hop lemma, the coupling theorem for FIFO and VOQ, the fixed-point bound and the remedy table, check every row with a seeded frame-level `tools/dcx7_slowdrain_tables.py`, read Fabric OS for the F_Port credits, edge hold time and zero-credit tick, then `slowdrain.py` behind `slowdrain_model = "constant"`.
 - **DCI-153:** write `DellCyberDetect/spec_restore_point.md` with the count model, the change-point posterior (independent and monotone), the decision rule with its R floor and the bisection argument, re-compute every table with an independent exact-Poisson `tools/cyberdetect_tables.py`, look for how CyberSense scores a snapshot, then `restore.py` behind `verdict_model = "fixed"` and the `slow-start` scenario.
+- **DCI-158:** write `DellPowerSwitchZ9964F/spec_thermal.md` (intake closed form, exhaust convexity and the in-range condition for its minimiser, feasible interval), read Dell's Z9964F install guide, the OSFP MSA thermal section and one 1.6T module datasheet, re-compute the table with an independent grid-search `tools/z9964f_thermal_tables.py`, then `thermal.py` and the `ThermalPanel` behind an unchanged trace.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -303,6 +313,43 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-09 12:00 ET slot, thirty-second batch (DCI-156 to DCI-160).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check first: neither branch has moved since the
+  thirty-first batch (`main` head 651374e, `add-ai-factory-twins` head
+  `8a5be8a`, already reviewed), so no item was started, finished or
+  suspended; DCI-008, DCI-033 and DCI-035 stay In progress. John has
+  written nothing new in the channel's last 30 messages since "Approve
+  DCI-106, 107 108 109 110" (applied in `b518d31`); those five stay
+  Approved at the top in the order 106, 109, 110, 107, 108, then DCI-056.
+  Four new items go to twins the catalog had never touched. DCI-156 and
+  DCI-160 go in at P1 after DCI-151. DCI-156: running the XE9780 engine
+  gives power 0 to 13,000 W, fans 1,600 W at 90 % on step 7, ports up 8
+  from step 6 and 0 slots on every GPU's path; the 19,200 W bank is the
+  engine's six 3,200 W supplies and its step-7 narration. DCI-160: the
+  Elite engine has no data-location field, so 66 % at step 6 is the
+  trace's own clock (720 s to 21,600 s) under a constant-rate assumption
+  the spec states; IOPS 230k and 245k against the test's 85 % floor.
+  DCI-157: "Pro Max 14" and "MC14250" match nothing on either branch;
+  dell.com's US page (stored copy retrieved 2026-12-08, marked
+  "Unavailable" with a technical-issue notice, no price) gives the
+  processors, RTX PRO 500 Blackwell, 72 Wh, 1.79 kg and ports; the spec
+  sheet gives the 100 W and 130 W USB-C adapters and 28 W base power;
+  NVIDIA's comparison page gives 35 to 75 W graphics power. The
+  configured GPU power and the US page's "45W" against 28 W are open.
+  DCI-158: every table cell is from a scratch script; only Dell's
+  4,987 W and 4,207 W and the 64 cages are sourced, module power, fan
+  wall, airflow and case resistance are estimates, and the 772 W
+  exhaust fan bill at 35 °C landing near Dell's 780 W gap is reported as
+  a consistency check, not a calibration. DCI-159: the 2-cycle and
+  3-cycle results come from a scratch script over the twin's anatomy;
+  the engine's `cables_moved` (2) matches the plan's move count. The
+  RTX 5090 connector, PowerStore Elite rebalance throttle and Secure
+  Connect Gateway alert-delay ideas were considered and dropped (the
+  first is already in the twin's `sharing` table; the other two rest
+  almost wholly on estimates). None of the five duplicates an existing
+  item, `TWIN_IMPROVEMENTS.md` or `future_enhancements/`.
 
 - **2026-12-09 08:00 ET slot, thirty-first batch (DCI-151 to DCI-155).**
   This slot's scheduled run could not start, so the channel started this
