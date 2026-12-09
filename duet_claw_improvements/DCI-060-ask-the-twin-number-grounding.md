@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -185,3 +185,6 @@ decimals at sentence ends, ranges such as "30 to 40 °C").
 - 2026-12-05: Proposed after John's `dd881af` added Ask the twin. The
   worked example's figures were read from `DellIR7000`'s default trace on
   `add-ai-factory-twins` while writing the spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

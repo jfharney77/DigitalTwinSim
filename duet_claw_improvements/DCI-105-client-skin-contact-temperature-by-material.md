@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-07
 
@@ -158,3 +158,6 @@ time.
 - 2026-12-07: Proposed. `constants.py`, `engine.py` and `DeviceView.tsx`
   read on `8a5be8a`; both tables computed with a short script from
   textbook properties, to be re-cited.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

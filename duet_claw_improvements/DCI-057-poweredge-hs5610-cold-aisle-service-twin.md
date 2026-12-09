@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -191,3 +191,6 @@ closely and the OSM guide is where the time goes.
 - 2026-12-05: Proposed. Product page, InfoHub article and manual page read
   the same day through a fetch agent (product page from a stored copy with
   refresh date 10/02/2026; thermal page from a summary only).
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

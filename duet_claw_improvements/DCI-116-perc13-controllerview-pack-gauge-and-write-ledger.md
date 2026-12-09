@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -193,3 +193,6 @@ contrast entries (1 h).
   (20.48 s x 15 W = 307.2 J), the arming line (384 J) and the aged ceiling
   (560 J) recomputed from the engine's constants; the per-step figures are
   the README's, produced by the engine.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -194,3 +194,6 @@ defaults, and a small inset drawing.
   against the twin's `_ACOUSTICS` with a short script (8 of 10 cells exact,
   Basic operating +2 dB, Hilltop −6 dB on both); the room table computed
   with the same script for an illustrative 5 x 4 x 2.7 m office.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

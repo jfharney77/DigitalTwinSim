@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -142,3 +142,6 @@ tests (1.5 h), two scenarios (1.5 h), drawing (1 h).
 
 - 2026-12-08: Proposed (12:00 ET slot). Engine read on `8a5be8a`; the
   table by hand and by script.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

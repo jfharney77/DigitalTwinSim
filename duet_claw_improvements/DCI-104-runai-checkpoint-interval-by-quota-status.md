@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-07
 
@@ -155,3 +155,6 @@ trace untouched under the default.
 - 2026-12-07: Proposed. `engine.py` and PhysicsAIFactory's
   `validation.py` and `models.py` read on `8a5be8a`; the table computed
   with a short script.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

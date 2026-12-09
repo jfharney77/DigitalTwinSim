@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -200,3 +200,6 @@ two NVIDIA pages) are a full twin's worth of work.
   the Dell Pro Max Micro Desktop FCM2250, stored copy of 2026-12-04, read
   2026-12-06); neither branch mentions it. `DellPro5Micro`'s README and
   engine names read on `add-ai-factory-twins` at `8a5be8a`.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

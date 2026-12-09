@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-08
 
@@ -194,3 +194,6 @@ anatomy are a day following the existing server twins.
   (live) and thermal-restriction-matrix page (stored copy of 2026-10-18).
   The six-build table computed with a short script that applies Dell's
   "most restrictive component" rule to Table 3.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

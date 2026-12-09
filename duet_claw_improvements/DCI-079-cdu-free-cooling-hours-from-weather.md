@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -172,3 +172,6 @@ with a tour step add up to more than a day.
 - 2026-12-06: Proposed. `PhysicsCDU`'s `models.py`, `README.md` and the
   module list read on `add-ai-factory-twins` at `8a5be8a`; the synthetic
   table computed with a short script while writing the spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

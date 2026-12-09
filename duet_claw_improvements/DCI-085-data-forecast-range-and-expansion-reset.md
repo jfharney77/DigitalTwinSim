@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -177,3 +177,6 @@ diagnosis above; the build is small.
   on `add-ai-factory-twins` at `8a5be8a`; the table comes from running the
   `days-to-full` scenario on that branch and fitting the 24-hour column from
   its own fill trace while writing the spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

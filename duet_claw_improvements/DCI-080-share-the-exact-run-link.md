@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -142,3 +142,6 @@ there is no backend work.
   `PhysicsCDU/frontend/src/App.tsx`, `packages/twin-ui/src/staticApi.ts` and
   `PhysicsMX7000/backend/app/models.py` read on `add-ai-factory-twins` at
   `8a5be8a`.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

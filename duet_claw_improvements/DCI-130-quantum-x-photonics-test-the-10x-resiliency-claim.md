@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -141,3 +141,6 @@ M (about 4 to 6 hours): the rate search (1.5 h), the module and tests
 
 - 2026-12-08: Proposed (12:00 ET slot). Counts read on `8a5be8a`; tables
   from a script (in /tmp, not kept).
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

@@ -3,7 +3,7 @@
 - **Category:** Intelligence
 - **Tag:** **Deep reasoning**
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens: the derivations
   below must be re-checked, the solver proved convergent on every preset,
   the constants sourced, and the CDU lessons re-derived on the new model)
@@ -283,3 +283,6 @@ long part: expect several verify-and-revise passes (~400k to 700k tokens).
   coefficients, the fouled-bank cases and the pump-curve ratios were
   computed with an independent Newton solver while writing the spec
   (not committed; the spec requires re-computing them).
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

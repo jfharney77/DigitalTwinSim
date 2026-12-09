@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -229,3 +229,6 @@ fixture capture, contrast list and a browser check (1 h). No backend work.
   `engine.py` and `presets.py` read on `add-ai-factory-twins` at
   `8a5be8a`; the table comes from running `simulate()` on the
   `find-the-bottleneck` scenario on that branch while writing the spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

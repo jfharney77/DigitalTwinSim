@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -201,3 +201,6 @@ frontend and in keeping sourced and illustrative figures apart.
   modified 2026-12-06) and Dell's blog of 2026-06-10 read for the figures
   above. Both branches searched for the model numbers and "shot noise".
   The table was computed with a short script while writing the spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

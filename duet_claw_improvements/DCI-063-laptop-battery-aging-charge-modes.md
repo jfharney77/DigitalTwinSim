@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-06
 
@@ -306,3 +306,6 @@ re-deriving and cross-checking, not typing.
   `add-ai-factory-twins` at `dd881af`; the worked table and the closed-form
   check were computed while writing this spec with the illustrative
   constants above.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

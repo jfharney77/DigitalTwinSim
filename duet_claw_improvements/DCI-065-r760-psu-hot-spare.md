@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -188,3 +188,6 @@ text and lab (0.5 hours).
   read the same day through a fetch agent; the R760 thermal twin's models,
   engine, constants and anatomy read on `add-ai-factory-twins` at
   `dd881af`; the table was computed from the twin's own curve.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

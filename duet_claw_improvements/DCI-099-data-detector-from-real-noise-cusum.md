@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-07
 
@@ -182,3 +182,6 @@ two labs must be re-graded and the strip chart gains a layer.
   the twin's table comes from running `tune-the-detector` at five values
   of k; the tail rates are exact; the detection-time table was simulated
   with short seeded scripts while writing the spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

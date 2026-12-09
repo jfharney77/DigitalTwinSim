@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-07
 
@@ -214,3 +214,6 @@ check and four scenarios (half a day).
   spec sheet and technical guide Rev. A03 read the same day; the room
   table computed with a short script. "R360" searched on both branches:
   absent.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

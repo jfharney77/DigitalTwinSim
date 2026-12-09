@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-08
 
@@ -226,3 +226,6 @@ disturbing its digest, the slot strip, and pinning seeded tables.
   the saturated run, 6,000 Poisson arrivals for the open loop, reply
   lengths uniform on 16 to 512 tokens, 512-token prompts); occupancy
   checked against the closed form.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -235,3 +235,6 @@ components (4 h), tour, glossary, registry and digests (2 h).
   (stored copy of 2026-12-04, $8,229.01 shown with Add to Cart), the spec
   sheet and the first 100,000 characters of the technical guide Rev. A07;
   the R570 twin's README was read to keep the lesson distinct.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-08
 
@@ -178,3 +178,6 @@ most of a day for any new server twin.
   Manual pages "Memory specifications" and "GPU kit" read on dell.com
   support the same day. Absence checked with `git grep R7615` on `main`,
   `add-ai-factory-twins` and `duet-claw-improvements`.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

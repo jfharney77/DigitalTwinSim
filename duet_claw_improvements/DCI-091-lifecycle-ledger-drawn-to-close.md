@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -190,3 +190,6 @@ relabelling and legend (0.5 h), compare scaling and the contrast check
   `anatomy.py` and `presets.py` read on `add-ai-factory-twins` at
   `8a5be8a`; the table comes from running the engine on both presets for
   2,920 days.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -180,3 +180,6 @@ log axis. Setting up Vitest in a twin that lacks it is the main overhead.
   `StripCharts.tsx`, `engine.py`, `constants.py`, `presets.py` read on
   `add-ai-factory-twins` at `8a5be8a`; the figures above come from running
   `controller-failover` and `find-the-knee` through the engine.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

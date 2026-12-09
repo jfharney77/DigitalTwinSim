@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -145,3 +145,6 @@ one panel, tests that compare the planner with the engine. No new physics.
 - 2026-12-06: Proposed. `models.py`, `constants.py`, `presets.py` and the
   README read on `add-ai-factory-twins` at `8a5be8a`; both frontiers
   computed by exhaustive search from the twin's own constants.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

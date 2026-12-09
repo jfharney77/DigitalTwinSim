@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -145,3 +145,6 @@ sources (1 hour, mostly reading); test and lab updates across three files
 - 2026-12-06: Proposed. `engine.py`, `constants.py`, `test_engine.py` and
   `test_properties.py` read on `add-ai-factory-twins` at `dd881af`; the
   table was computed while writing this spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -170,3 +170,6 @@ trace robustly.
   `presets.py` read on `add-ai-factory-twins` at `8a5be8a`; the table and
   the lithium ratio come from running the `old-batteries`,
   `self-test-truth` and `chemistry-choice` guided scenarios.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

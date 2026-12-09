@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -177,3 +177,6 @@ sourcing for about eight constants, plus the usual anatomy, labs and copy.
   of 2026-12-04, Buy Now and Add to Basket shown); both branches searched
   for RA02260 and "Rugged 12" with no hits; `DellProRugged14` read to keep
   the story distinct.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

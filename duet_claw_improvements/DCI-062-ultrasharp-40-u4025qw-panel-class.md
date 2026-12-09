@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -192,3 +192,6 @@ drawing and inputs strip (3 hours); the lab, README and checks (2 hours).
 - 2026-12-06: Proposed. Dell's US product page read the same day through a
   fetch agent (first half verbatim, rest summarised); `PhysicsDisplay`
   backend and frontend read on `add-ai-factory-twins` at `dd881af`.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

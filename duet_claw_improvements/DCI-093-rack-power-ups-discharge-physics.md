@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-06
 
@@ -346,3 +346,6 @@ Each of those passes is long reading and re-computation, not typing.
   KiBaM fit, both tables, the power limits and the recovery runs were
   computed with short scripts while writing the spec; every battery
   constant is illustrative until step 2.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

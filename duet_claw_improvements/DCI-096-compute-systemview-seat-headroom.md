@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-07
 
@@ -166,3 +166,6 @@ conversation, not work.
   `8a5be8a`; the table comes from running the `positional` guided scenario
   with the twin's own engine. The GPU 5 description mismatch was found
   while reading the anatomy against the engine.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

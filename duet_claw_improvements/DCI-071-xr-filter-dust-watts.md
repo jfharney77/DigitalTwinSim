@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -140,3 +140,6 @@ three tests, one small pure frontend helper, and SVG additions to a single
 - 2026-12-06: Proposed. `ThermalChassisView.tsx`, `engine.py`, `models.py`
   and `constants.py` read on `add-ai-factory-twins` at `8a5be8a`; the worked
   check computed from the twin's constants while writing the spec.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

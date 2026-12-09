@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -195,3 +195,6 @@ models with tests, one new view and the usual catalog, tour and checks.
 - 2026-12-06: Proposed. Dell's R670 US product page (Add to Cart, metadata
   last modified 10/26/26, stored copy) and Intel's 6787P page read the same
   day; the lane and bandwidth arithmetic computed, not taken from Dell.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

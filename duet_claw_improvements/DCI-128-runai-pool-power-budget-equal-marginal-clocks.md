@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-08
 
@@ -282,3 +282,6 @@ Code itself is about a day.
 
 - 2026-12-08: Proposed (12:00 ET slot). Engine read on `8a5be8a`; tables
   from a script on the step-4 allocation (scripts in /tmp, not kept).
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

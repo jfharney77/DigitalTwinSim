@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -128,3 +128,6 @@ bulk, with a full frontend build to finish.
   120 times, `flowdash` 18, reduced-motion mentions in 19 directories,
   `FlowLayer` in 25), and `flowpath.css` and `ACTIVE_TWIN_SPEC.md` read for
   the existing rule and promise.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.

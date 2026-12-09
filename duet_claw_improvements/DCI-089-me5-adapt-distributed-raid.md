@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-06
 
@@ -191,3 +191,6 @@ drawing and the validator, each with tests, plus a three-level scenario.
   at `8a5be8a`. Dell's H19551 best-practices paper and support article
   000426601 (last modified 2026-09-10) read for the ADAPT rules. Tables
   computed with a short script.
+- 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
+  in the channel at 21:46 UTC, answering the list of the 100 items then
+  marked Proposed; priority unchanged.
