@@ -251,7 +251,7 @@ Structure and rules for adding or editing a setup:
 
 ## Repository state
 
-**As of 2026-12-05.** Work happens on **`add-ai-factory-twins`**, far ahead of `main`. Everything committed is on **both** remotes:
+**As of 2026-12-09.** Work happens on **`add-ai-factory-twins`**, far ahead of `main`. Everything committed is on **both** remotes:
 
 - `origin` → `git@github.com:jfharney77/DigitalTwinSim.git` (SSH; HTTPS password auth is no longer accepted and no token is configured)
 - `gitlab` → `git@gitlab.com:metsfan77/DigitalTwinSim.git`
@@ -261,7 +261,8 @@ Structure and rules for adding or editing a setup:
 ### What landed in December 2026
 
 - **`future_enhancements/` (specs 01–52):** every spec has a status line saying how far it got; none is `proposed`. Several are built on pilots only.
-- **`duet_claw_improvements/` (DCI-001 to DCI-055):** implemented on 2026-12-05. [`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`](duet_claw_improvements/IMPLEMENTATION_2026-12-05.md) is the per-spec record, with the decisions still waiting for the owner. A scheduled run rewrites `CATALOG.md` and the spec files on the `duet-claw-improvements` branch every four hours, so do not edit them here.
+- **`duet_claw_improvements/` (DCI-001 to DCI-055):** implemented on 2026-12-05. [`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`](duet_claw_improvements/IMPLEMENTATION_2026-12-05.md) is the per-spec record, with the decisions still waiting for the owner.
+- **The live backlog is [`duet_claw_improvements/CATALOG.md`](duet_claw_improvements/CATALOG.md): 165 items as merged on 2026-12-09.** 52 Implemented, 3 In progress (DCI-008 durability, DCI-033 FEC cliff, DCI-035 label contrast), 105 Approved (DCI-056 to DCI-160) and 5 Proposed (DCI-161 to DCI-165). Its rows are in build order and its "Next to build" section names the first step of each: DCI-106, 109, 110, 107 and 108 come first. Build only Approved items, from this branch. A scheduled run rewrites `CATALOG.md` and the spec files on the `duet-claw-improvements` branch every four hours and adds five items, so these counts age within hours: do not edit those files here, and merge that branch to refresh them.
 - **Checks added, all run by the root `pytest` or the smoke run:** golden digests of every served answer (`python3 scripts/golden.py --check`; an intended change is `--accept <Component>`, committed with the reason), a units check on the physics engines (`twinkit/units.py`), Hypothesis property tests (`twinkit/proptest.py`), size budgets (`scripts/check_budgets.py`), the cross-twin fact registry (`scripts/scan_facts.py --check`), the glossary conflict check (`scripts/gen_glossary.py --conflicts`), and a contrast check on diagram labels (`e2e/svg_contrast.json` lists who it is enforced for).
 - **New twins start with `scripts/new_twin.py <Name> --template <Twin>`.** After `scripts/gen_sources.py`, check that a hand-written `sources.json` survived: the scan matches whole URL literals only.
 
@@ -269,7 +270,7 @@ Structure and rules for adding or editing a setup:
 
 | Doc | Status |
 |---|---|
-| [`docs/IMPROVEMENT_SPEC_2026-09-22.md`](docs/IMPROVEMENT_SPEC_2026-09-22.md) | record — 25 improvements from six parallel surveys, with measured evidence. Superseded as the plan by [`future_enhancements/README.md`](future_enhancements/README.md): fifty specs, each with a status line. **Start there.** |
+| [`docs/IMPROVEMENT_SPEC_2026-09-22.md`](docs/IMPROVEMENT_SPEC_2026-09-22.md) | record — 25 improvements from six parallel surveys, with measured evidence. Superseded by [`future_enhancements/README.md`](future_enhancements/README.md) (52 specs, all built at least in part; each status line says what was left), which is in turn superseded as the plan by `duet_claw_improvements/CATALOG.md`. **Start there.** |
 | [`docs/STUDENT_FINDINGS.md`](docs/STUDENT_FINDINGS.md) | record — 39 simulated-student runs, 275 findings, what was fixed and what was declined. Rerunnable. |
 | [`docs/LIFECYCLE.md`](docs/LIFECYCLE.md), [`docs/STATIC_HOSTING.md`](docs/STATIC_HOSTING.md), [`docs/LAB_PATTERN.md`](docs/LAB_PATTERN.md), [`docs/COMPOSITION_DESIGN.md`](docs/COMPOSITION_DESIGN.md), [`docs/COURSE_DESIGN.md`](docs/COURSE_DESIGN.md) | live reference |
 | `IMPROVEMENT_SPEC_2026-09-11.md`, `ACTIVE_TWIN_SPEC.md`, `LOOP_LOG.md` | built — history, not plans |
