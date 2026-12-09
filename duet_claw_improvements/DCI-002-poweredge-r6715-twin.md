@@ -1,8 +1,8 @@
 # DCI-002 PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel
 
 - **Category:** New product
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -112,3 +112,4 @@ Most of the time goes to sourcing and the anatomy map.
 ## Status history
 
 - 2026-12-04: Proposed.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerEdgeR6715/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Two DIMMs per channel run at 4,000 MT/s for all but one module, not the spec's 4,400. Technical guide not opened (403).

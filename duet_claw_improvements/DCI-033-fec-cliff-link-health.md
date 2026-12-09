@@ -1,8 +1,8 @@
 # DCI-033 The FEC cliff: a physical link-health model that predicts the gray link before it bites
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** P1
+- **Status:** In progress
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-04
 
@@ -295,3 +295,4 @@ which is where the tokens go.
 
 - 2026-12-04: Proposed. PAM4 and RS(544,514) chain, histogram and crossing
   margins computed while writing the spec.
+- 2026-12-06 00:00 ET check: **In progress** after John's `8a5be8a` on `add-ai-factory-twins`. Built in PhysicsFabric only (`PhysicsFabric/backend/app/linkphy.py`, `MODEL.md`); the acceptance criterion that `DellPowerSwitchSN6000`'s symbol-error counts come from margins is not met, and the model is not in `twinkit`. Next step: move `linkphy.py` into `twinkit`, then drive the SN6000 trace's counts from margins with its hero number re-checked.

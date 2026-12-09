@@ -1,8 +1,8 @@
 # DCI-029 An L2 cache and tile launch order in the GPU twin
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -168,3 +168,4 @@ no-cache trace. Preset tuning for a clear lesson takes time.
 - 2026-12-04: Proposed. LRU table and closed forms computed while writing the
   spec.
 - 2026-12-04 20:00 ET check: still Proposed. The Visual set landed on `add-ai-factory-twins` (`aef1dbd`, merged at `41255e5`) without building this item, so any wait on it is lifted.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `GPU/backend/app/l2.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Cache size is a workload control, not a profile field.

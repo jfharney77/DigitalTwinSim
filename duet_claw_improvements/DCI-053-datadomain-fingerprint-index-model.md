@@ -1,8 +1,8 @@
 # DCI-053 The fingerprint index from first principles: summary vector, locality cache and fragmentation replace PhysicsDataDomain's ingest knee
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-05
 
@@ -258,3 +258,4 @@ mostly in steps 1, 3 and 5.
 
 - 2026-12-05: Proposed. Formulas and both tables computed while writing
   the spec (closed forms plus a seeded discrete simulation).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsDataDomain/backend/app/index_model.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built; ingest fields changed. Differs from this spec or still missing: Two labs now grade ingest time.

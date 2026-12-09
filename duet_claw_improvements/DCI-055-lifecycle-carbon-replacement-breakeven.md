@@ -1,8 +1,8 @@
 # DCI-055 Keep or replace: the carbon break-even for swapping a working laptop for a more efficient one, in PhysicsLifecycle
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -157,3 +157,4 @@ fallback.
 
 - 2026-12-05: Proposed. Table computed from the twin's constants on
   `add-ai-factory-twins` (head `bf67a14`).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsLifecycle/backend/app/breakeven.py`, `MODEL.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: The efficiency gain and one embodied-carbon figure are estimates. No lab.

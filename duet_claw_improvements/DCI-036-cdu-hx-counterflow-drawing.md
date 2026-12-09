@@ -1,8 +1,8 @@
 # DCI-036 Draw PhysicsCDU's heat exchanger as two counterflowing streams
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -161,3 +161,4 @@ layout inside a 14 × 26 region, and a check in both themes.
   region in `anatomy.py`, the engine's temperature formulas,
   `future_enhancements/10` and `/11`, and DCI-018 (which changes the model,
   not the drawing).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsCDU/frontend/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Flow directions are the reverse of the spec's picture, to match the existing pipes.

@@ -1,8 +1,8 @@
 # DCI-050 Which lessons hinge on a guess: a sensitivity sweep over every estimated constant
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -160,3 +160,4 @@ parallel runner, and writing the scenario headlines.
 - 2026-12-05: Proposed. Counted estimated constants and lab files on
   `add-ai-factory-twins` (bf67a14); checked that engines read constants via
   `value()` at call time in PhysicsFabric.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `scripts/sensitivity.py`, `docs/ESTIMATE_SENSITIVITY.md`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Six lab twins with inline constants not swept. No weekly CI job.

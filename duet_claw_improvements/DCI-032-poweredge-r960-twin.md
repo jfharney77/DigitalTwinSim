@@ -1,8 +1,8 @@
 # DCI-032 PowerEdge R960 twin: four sockets, one memory, and most of it is remote
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -171,3 +171,4 @@ tests and leveled explanations at five reading levels.
 
 - 2026-12-04: Proposed. Dell Canada product page read the same day; the
   manual's processor page seen through a summary only.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerEdgeR960/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Bus rate is 281.6 GB/s per socket at two DIMMs per channel, not 307.2. Socket-link topology marked "to confirm".

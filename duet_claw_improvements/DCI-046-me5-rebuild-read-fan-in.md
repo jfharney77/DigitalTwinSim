@@ -1,8 +1,8 @@
 # DCI-046 Draw the rebuild's reads on PhysicsME5's ArrayView: RAID 6 reads every drive, RAID 10 reads one
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-05
 
@@ -162,3 +162,4 @@ already computes. The care is in the curve routing so 22 lines stay legible.
 
 - 2026-12-05: Proposed. Checked against `ArrayView.tsx`, `engine.py` and
   `models.py` on `add-ai-factory-twins` (bf67a14).
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsME5/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built.

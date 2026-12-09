@@ -2,8 +2,8 @@
 
 - **Category:** Intelligence
 - **Tag:** Deep reasoning
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens: the derivation,
   an exact evaluator, a Monte Carlo cross-check, and re-pinning every
   PhysicsFabric lab, preset and test that reads the old constants)
@@ -251,3 +251,4 @@ re-grading three labs whose numbers were tuned to the old constants.
 
 - 2026-12-05: Proposed. Table and checks computed with an exact evaluator
   and seeded Monte Carlo while writing the spec.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `PhysicsFabric/backend/app/ecmp.py`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built; default traces changed. Differs from this spec or still missing: Random destinations sit 2 to 6% low (a tested lower bound). No elephant flows.

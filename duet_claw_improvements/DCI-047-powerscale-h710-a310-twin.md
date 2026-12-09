@@ -1,8 +1,8 @@
 # DCI-047 PowerScale H710 and A310 twin: the same sixty disks, half the processor, and the file keeps its path
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -177,3 +177,4 @@ map's pool-to-pool move animation.
 
 - 2026-12-05: Proposed. Confirmed on dell.com the same day (both product
   pages, Contact Sales); spec sheets not yet read.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerScaleH710/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: "Processor-bound at a lower node count" is impossible in the spec's own model; the page varies the per-core constant instead. Throughput constants are estimates.

@@ -1,8 +1,8 @@
 # DCI-011 PowerEdge T160 twin: one of everything, so every fault is downtime
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-04
 
@@ -165,3 +165,4 @@ every number sourced. The engine is small.
 ## Status history
 
 - 2026-12-04: Proposed. Product confirmed on dell.com the same day.
+- 2026-12-06 00:00 ET check: **Implemented** in John's `8a5be8a` on `add-ai-factory-twins` ("Implement the DCI catalog (DCI-001 to DCI-055)"). Code confirmed at `DellPowerEdgeT160/`. The commit's record (`duet_claw_improvements/IMPLEMENTATION_2026-12-05.md`) says: Built. Differs from this spec or still missing: Dell's guide read from a mirror (Dell's copy 403).
