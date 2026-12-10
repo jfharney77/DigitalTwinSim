@@ -56,6 +56,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-033 | The FEC cliff: a physical link-health model that predicts the gray link before it bites | Intelligence | P1 | In progress | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-04 | [spec](DCI-033-fec-cliff-link-health.md) |
 | DCI-161 | Draw the upgrade on DellPowerSwitchS5448F's FabricView: two member pips on every drawn bond that go hollow on the reloading leaf, a 90 s delay-restore clock on leaf B, a version badge on each leaf, and a capacity bar that halves to 4,800 Gb/s and comes back | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-161-s5448f-fabricview-bond-pips-and-restore-clock.md) |
 | DCI-166 | Draw what each collective uses on DellPowerEdgeXE9785L's NodeView: one pair lights 1 of 28 links, one ring 8, and seven directed rings all 28 in both directions | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-166-xe9785l-nodeview-collective-link-use.md) |
+| DCI-171 | Draw who holds the wheel on NvidiaDRIVEHyperion's VehicleView: an authority ribbon under the two lanes (A, A, a hatched 120 ms hold, then B), the hold as 3.0 m of road beside a car, and the standby's 660 s of unused compute as a ghost track | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-171-hyperion-vehicleview-authority-ribbon-and-hold-strip.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Approved | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
 | DCI-064 | Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-064-client-fan-noise-from-fan-laws.md) |
 | DCI-065 | PSU hot spare in the R760 thermal twin: one supply carries the light load, the other sleeps | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-065-r760-psu-hot-spare.md) |
@@ -144,6 +145,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-168 | The RTX 5090's six pins over time: an electro-thermal and aging model of the 12V-2x6 connector, where heat-driven wear evens the pins out, the whole plug can still run away, and only a near-open contact gives 22 A | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-09 | [spec](DCI-168-rtx5090-connector-electrothermal-and-aging.md) |
 | DCI-169 | An alert storm through DellSecureConnectGateway: when 400 servers raise the same alert, the last case waits on the collections, not the uplink (80 to 320 minutes by gateway concurrency) | Intelligence | P2 | Proposed | M | 2026-12-09 | [spec](DCI-169-scg-alert-storm-time-to-last-case.md) |
 | DCI-170 | The price of a fixed ratio in DellPrivateCloud: five years of growth bought as hyperconverged nodes or as separate pools, 8,877 idle cores by year five once the drive bays are full | Intelligence | P2 | Proposed | M | 2026-12-09 | [spec](DCI-170-private-cloud-stranded-capacity-planner.md) |
+| DCI-172 | Dell Pro Max Slim (FCS1250) twin: the Tower T2's processors in a 95 mm-wide box, where the half-height slot picks the card (70 W), the cooler picks the sustained watts (65 or 125 W), and the 360 W supply's 18 A rails may not feed a 250 W turbo | New product | P2 | Proposed | L | 2026-12-10 | [spec](DCI-172-dell-pro-max-slim-three-ceilings.md) |
+| DCI-173 | One Core Ultra 9 285K in three boxes: Intel's moving-average turbo budget, the heatsink's heat capacity and the supply rail as one model in twinkit, where the tower holds 250 W, the 1U and slim boxes fall to 125 W after 36.5 s, and the 65 W cooler sinks to 65 W after 122 s | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-173-turbo-budget-heatsink-and-rail-in-three-boxes.md) |
+| DCI-174 | Variant sets and payloads in NvidiaOmniverse's resolver: a "collaborative" variant cannot beat a speed the asset also authors outside it, the selection is itself an opinion, and an unloaded payload changes the prims but not the speed limit | Intelligence | P2 | Proposed | L | 2026-12-10 | [spec](DCI-174-omniverse-variant-sets-and-payloads.md) |
+| DCI-175 | How long a grant should live in DellFortZero: a stolen grant lasts T/2 without push revocation and about the detection delay with it, every renewal is a policy decision, and the engine's capacity sets the shortest TTL (2,000 sessions at 50 decisions/s saturate at 40 s) | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-175-fortzero-grant-ttl-planner.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -200,10 +205,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved items ahead of the
 Proposed ones), then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 170 items in all: 52 Implemented, 3 In
+`add-ai-factory-twins`, in ID order. 175 items in all: 52 Implemented, 3 In
 progress (DCI-035, DCI-033, DCI-008), 105 Approved (DCI-056 to DCI-160
-apart from those three and the Implemented ones), 10 Proposed (DCI-161 to
-DCI-170). Nothing is Suspended or Declined.
+apart from those three and the Implemented ones), 15 Proposed (DCI-161 to
+DCI-175). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -244,6 +249,7 @@ below is Approved unless it says In progress or Proposed. Build DCI-106,
 - **DCI-033 (In progress):** move `PhysicsFabric/backend/app/linkphy.py` into `twinkit`, then drive `DellPowerSwitchSN6000`'s symbol-error counts from margins with its hero number re-checked.
 - **DCI-161 (Proposed):** add `leaf_versions` to DellPowerSwitchS5448F's engine with its identity test and a `delayRestoreSeconds` anatomy stat, write `fabricGlyphs.ts` (`memberPips`, `restoreClock`, `versionBadges`, `capacityBar`) with Vitest cases on the trace (pips 2,2,2,1,1,1,1,2,2 on steps 4 to 12; ring 90 s at step 9, 0 s at step 10), then draw the four layers in `FabricView`.
 - **DCI-166 (Proposed):** write `DellPowerEdgeXE9785L/backend/app/patterns.py` with the four link-use patterns (the seven directed rings found by a seeded search and pinned), then the picker and the `linkUse` prop on `NodeView` with today's SVG byte-identical when no pattern is picked.
+- **DCI-171 (Proposed):** write `NvidiaDRIVEHyperion/frontend/src/authorityGlyphs.ts` (`chapters`, `holdStrip`, `shadowBar`) with Vitest cases on the trace (holders nobody, nobody, A, A, held, B, B, B; 3.0 m at 90 km/h and 120 ms; 5.0 m on the double fault), then add the optional `ledger` prop and draw the ribbon, hold strip and shadow track in `VehicleView` with today's SVG unchanged when no trace is passed.
 - **DCI-060:** keep each step's figures in `AskContext` with the prompt bytes unchanged, then the classifier with the four-sentence `DellIR7000` fixture.
 - **DCI-064:** cite a fan-law source for `K`, then write `fan_noise_dba()` in PhysicsClient with the 15.05 dB-per-halving test.
 - **DCI-065:** confirm the R760's own hot-spare thresholds on dell.com, then add `psu_mode` and the `spare_awake` state with the table pinned.
@@ -332,6 +338,10 @@ below is Approved unless it says In progress or Proposed. Build DCI-106,
 - **DCI-168 (Proposed):** write `NvidiaGeForceRTX5090/spec_contact.md` with Lemmas 1 and 2, Theorems 1 to 3 and the corollary proved and the tables re-computed by an independent `tools/rtx5090_contact_tables.py`, bound θ_s, θ_w, κ and E_a from cited measurements, then `contact.py` behind an unchanged trace.
 - **DCI-169 (Proposed):** read the SCG 5.x user guide for devices per gateway, collection throttling and duplicate suppression, then `storm.py` with the closed form as its test oracle and the `alert-storm` scenario.
 - **DCI-170 (Proposed):** take cores per server and a VxRail node's usable TB and bays from the two twins, then `planner.py` with the three-row table pinned and the five-year panel.
+- **DCI-172 (Proposed):** read the Pro Max Slim owner's manual for per-cooler processor limits, the board's power connectors (which rail feeds the processor) and each card's board power, then `scripts/new_twin.py DellProMaxSlim --template DellProMaxTowerT2` with the rail ledger and the 194.4 W one-rail cap pinned.
+- **DCI-173 (Proposed):** read Intel's Core Ultra 200S datasheet for the power-limit mechanism and default τ, write `spec_turbo.md` and `tools/turbo_tables.py`, then `twinkit/turbo.py` with t_b 36.53 / 54.72 s, the re-arm table and the 122.2 s heatsink handover pinned, adopted in DellProMaxTowerT2 and DellProPrecision7R1 behind unchanged defaults.
+- **DCI-174 (Proposed):** re-read the OpenUSD glossary and AOUSD Core Specification on variant selection and payload strength, then extend `NvidiaOmniverse`'s resolver with variant sets, selections and payloads, tested on the four behaviours (2.0, 0.25, `standard` after muting, unchanged speed after unload), in a new `variants-and-payloads` scenario.
+- **DCI-175 (Proposed):** look for Fort Zero's revocation and policy-engine figures, then write `DellFortZero/backend/app/ttl.py` with the five-row table and `storm_renewals(2000, 50, 0.5, 0.1, 120) == 7` pinned, the seeded check, and the `TtlPanel`.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -339,6 +349,41 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-10 00:00 ET slot, thirty-fifth batch (DCI-171 to DCI-175).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check: `main` is unchanged (head 651374e) and
+  `add-ai-factory-twins` is unchanged since the last run (head `5a22ed8`,
+  John's merge of this branch and a `CLAUDE.md` note); no application code
+  changed, so no item was started, finished or suspended, and DCI-008,
+  DCI-033 and DCI-035 stay In progress. John's newest channel messages
+  ("which ones have I not approved?", "how long will it take to build",
+  "are the specs there?") are questions and change no status; DCI-161 to
+  DCI-170 stay Proposed. Four of the five new items go to twins the catalog
+  had never touched (DRIVE Hyperion, Pro Precision 7 R1 through DCI-173,
+  Omniverse, Fort Zero). DCI-171: per-step holders and durations from
+  running the unchanged engine (742,120 ms; 120 ms hold, 3.0 m;
+  660,120 ms shadow); the car length is illustrative. DCI-172: "Pro Max
+  Slim" and "FCS1250" match nothing on either branch; dell.com's US page
+  (read 2026-12-10, $1,575.00, Add to Cart shown with a technical-issue
+  notice) gives the processors, 360 W Platinum supply, cooler and card
+  options, slots and size; the owner's manual's power-ratings page (stored
+  copy 2026-09-29) gives the 12VA / 12VB / 12VC rails of 18, 18 and 13 A
+  and a 260 W Bronze unit the US configurator does not list; Intel ARK
+  gives the 285K's 125 / 250 W. Which rail feeds the processor, the rest
+  of system watts and the 90 % regulator efficiency are open or estimates.
+  DCI-173: closed forms checked against a scratch simulation (dt 0.05 s);
+  τ, every thermal resistance and capacitance, idle power and leakage are
+  estimates, and reading a cooler's name as its steady state is stated as
+  circular. DCI-174: behaviours derived from OpenUSD's LIVERPS ordering as
+  the twin's own docstring states it; the selection-resolution rule is to
+  re-read. DCI-175: the table is the closed forms with S, μ and D as
+  estimates. Considered and dropped: Dell 14 Plus and Dell Pro 16 Plus
+  laptops (close to DCI-157 and PhysicsClient's presets), PowerSwitch
+  N2200 (an older campus line beside the modeled E3200), a SafeID
+  fingerprint false-accept ledger (no Dell figure for the match rate).
+  None of the five duplicates an existing item, `TWIN_IMPROVEMENTS.md` or
+  `future_enhancements/`.
 
 - **2026-12-09 20:00 ET slot, thirty-fourth batch (DCI-166 to DCI-170).**
   This slot's scheduled run could not start, so the channel started this
