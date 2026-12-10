@@ -59,6 +59,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-171 | Draw who holds the wheel on NvidiaDRIVEHyperion's VehicleView: an authority ribbon under the two lanes (A, A, a hatched 120 ms hold, then B), the hold as 3.0 m of road beside a car, and the standby's 660 s of unused compute as a ghost track | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-171-hyperion-vehicleview-authority-ribbon-and-hold-strip.md) |
 | DCI-176 | Draw what leaves with each part on DellProPrecision5's BoardView: a hatched set for the selected part (any soldered part takes the mainboard and 4 others, the memory module leaves alone), solder and screw marks on every part, and installed, usable and paged memory bars | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-176-proprecision5-boardview-what-leaves-with-it.md) |
 | DCI-181 | Draw the pressure on DellAlienwareArea51's TowerView: one arrow per fan bank as wide as its air (132 / 84 / 72 CFM at peak), the rear split 230 / 58, a pressure column on the square law up to 16 Pa, outward leak ticks on every seam, and the two other fan layouts drawn on the map | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-181-area51-towerview-bank-arrows-pressure-and-seams.md) |
+| DCI-186 | Draw what crosses the link on DellSafeID's VaultView: each step's messages as arrows on the one wire and a running tally (196 bytes of commands in, 36 bytes of handles and results out, 0 credential bytes) beside the 93,248 bytes of fingerprint data that never leave the chip | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-186-safeid-vaultview-link-traffic.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Approved | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
 | DCI-064 | Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-064-client-fan-noise-from-fan-laws.md) |
 | DCI-065 | PSU hot spare in the R760 thermal twin: one supply carries the light load, the other sleeps | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-065-r760-psu-hot-spare.md) |
@@ -159,6 +160,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-183 | "Days to full" with an honest error bar in DellCloudIQ: capacity as drifted Brownian motion, the slope you don't know as the biggest error (32 % at 90 days of history), an order-by rule that runs out 2.7 % of the time where the plain days-to-full line runs out 48 %, and a CUSUM for a new workload | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-183-cloudiq-time-to-full-with-honest-uncertainty.md) |
 | DCI-184 | What a link drop costs in DellThinClient: the broker's hold, auto-reconnect and logoff timers as bands, the trace's 40 s drop in the first, and timers that move the average by under a second but decide the 1-in-140 drop that needs a new sign-in | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-184-thinclient-what-a-link-drop-costs.md) |
 | DCI-185 | When to compact the Iceberg table in DellDataLakehouse: small files every query pays to open, a square-root rule (about 1.6 h in the worked case, a nightly job 7.5 times the cost), and pruning that cannot help because new files land in the partition most queries read | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-185-lakehouse-when-to-compact-the-iceberg-table.md) |
+| DCI-187 | Dell UltraSharp 32 4K Thunderbolt Hub Monitor (U3225QE) as DellUltraSharp52's second monitor: the same 140 W hub on a 30.5 W screen, 3.68 W per megapixel against the U52's 4.04, and a 335 W maximum that is 11 times typical because 155 W of it is passed on through Thunderbolt | New product | P2 | Proposed | L | 2026-12-10 | [spec](DCI-187-ultrasharp-32-u3225qe-second-monitor.md) |
+| DCI-188 | Replace DellPowerEdgeXR9700's flat 8 K sun with an energy balance on the shell: paint, orientation, wind and a sky colder than the air on a design day, calibrated to today's 0.05 K/W, where calm air costs 8.3 K, the sun 1.5 to 5.4 K, and a dark box in still air misses 46 °C by 6 K | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-188-xr9700-sun-wind-shell-energy-balance.md) |
+| DCI-189 | How often SyncIQ can run in DellPowerScaleAzure: worst-case loss is interval plus job time (about 24.7 h nightly, 68 min hourly, 21 min every 15 min), a fixed per-job cost sets the floor near 5 minutes with the 8 Gb/s link 5 % busy, and a 1 TB burst overruns one 15-minute job | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-189-powerscale-azure-synciq-schedule-and-rpo.md) |
+| DCI-190 | The part of a frame that doesn't shrink with resolution, in NvidiaDLSS: with 40 % of a 1080p frame's cost fixed, Performance mode speeds the standard scene up 2.6 times instead of the linear model's 3.7, and Ultra Performance 3.7 instead of 7.6 | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-190-dlss-frame-cost-that-does-not-shrink.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -215,10 +220,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved items ahead of the
 Proposed ones), then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 185 items in all: 52 Implemented, 3 In
+`add-ai-factory-twins`, in ID order. 190 items in all: 52 Implemented, 3 In
 progress (DCI-035, DCI-033, DCI-008), 105 Approved (DCI-056 to DCI-160
-apart from those three and the Implemented ones), 25 Proposed (DCI-161 to
-DCI-185). Nothing is Suspended or Declined.
+apart from those three and the Implemented ones), 30 Proposed (DCI-161 to
+DCI-190). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -362,6 +367,11 @@ below is Approved unless it says In progress or Proposed. Build DCI-106,
 - **DCI-183 (Proposed):** write `DellCloudIQ/spec_capacity.md` (first-passage law for any sign of drift, Var of the slope, predictive quadrature, CUSUM delay) and an independent `tools/cloudiq_capacity_tables.py`, then `capacity.py` with both tables pinned (seed 181) and the `capacity-forecast` scenario.
 - **DCI-184 (Proposed):** read Citrix's, Omnissa's and Microsoft's reconnect and logoff timer pages, then `DellThinClient/backend/app/drops.py` with the band shares pinned (seed 184) and `dropBand` on step 8.
 - **DCI-185 (Proposed):** read the Iceberg maintenance and Trino `optimize` pages, then `DellDataLakehouse/backend/app/compaction.py` with T* 1.614 h, J 743.6 and the 0.833 h latency cap pinned, and the opt-in `small-files` scenario.
+- **DCI-186 (Proposed):** write `DellSafeID/frontend/src/linkGlyphs.ts` (`linkLane`, `packetGlyphs`, `tally`) with Vitest cases on the trace (3 / 196 B in, 5 / 36 B out, 0 credential), then the optional `crossings` and `tally` props on `VaultView` with today's SVG unchanged when none is passed.
+- **DCI-187 (Proposed):** re-read the U3225QE dell.com page and download its user's guide for per-port USB power and KVM behaviour, then `DellUltraSharp52/backend/app/monitors.py` with the U52's constants moved unchanged and 3.68 W/MP, ratio 10.98 and the 180 W rest pinned.
+- **DCI-188 (Proposed):** write `DellPowerEdgeXR9700/spec_shell_balance.md` and an independent `tools/xr9700_shell_tables.py` reproducing both tables (A_c 2.24 m², 84.70 °C at 1 m/s with no sun), cite the convection, sky and clear-sky correlations, then `weather.py` behind `loop_point`.
+- **DCI-189 (Proposed):** read Dell's SyncIQ schedule documentation (minimum interval, run-on-change, overrun behaviour), then `DellPowerScaleAzure/backend/app/schedule.py` with the five-row table, the 5.25 min floor and the 1 TB burst pinned.
+- **DCI-190 (Proposed):** add `render_us(scene, pixels, fixed_share)` to NvidiaDLSS's engine with f = 0 reproducing every current number and the f = 0.4 row (x2.58 Performance, x3.73 Ultra Performance) pinned, then `speedup_vs_native` and the opt-in `fixed-share` scenario.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -370,6 +380,33 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-10 12:00 ET slot, thirty-eighth batch (DCI-186 to DCI-190).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
+  (head `5a22ed8`) are unchanged since the last run, so no item was started,
+  finished or suspended, and DCI-008, DCI-033 and DCI-035 stay In progress.
+  John has written nothing new in the channel since "are the specs there?";
+  DCI-161 to DCI-185 stay Proposed. All five new items go to twins the
+  catalog had never extended (SafeID, UltraSharp 52 through the new 32-inch
+  monitor, PowerEdge XR9700, PowerScale for Azure, DLSS). DCI-186: crossing
+  totals from running the unchanged engine. DCI-187: "U3225QE" and
+  "UltraSharp 32 4K" match nothing on either branch; dell.com's US page
+  (stored copy retrieved 2026-12-09, $1,029.99, Add to Cart shown) gives
+  the panel, ports, 140 W and 15 W Thunderbolt power and the 30.5 / 335 /
+  0.5 W figures; per-port USB power is still to read from the user's
+  guide. DCI-188: tables from a deterministic scratch script (quasi-steady,
+  transient checked with Euler, tau about 407 s); every constant is a
+  textbook correlation or an illustration, calibrated to the twin's
+  0.05 K/W. DCI-189: closed form on the engine's constants; the 80 % / 10 h
+  change profile and 5-minute job cost are estimates. DCI-190: computed
+  from the engine's constants; the fixed share is an illustration.
+  Considered and dropped: Dell Pro 13 Premium (close to the Pro 14 Premium
+  twin and to last slot's XPS 13 second-machine pattern), PowerEdge R260
+  (close to the T160 and R360 items), an LFC repeat-placement item for
+  NvidiaGSync (the twin already models LFC), and a SafeID fingerprint
+  false-accept item (kept SafeID to one item this slot). None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md` or
+  `future_enhancements/`.
 - **2026-12-10 08:00 ET slot, thirty-seventh batch (DCI-181 to DCI-185).**
   This slot's scheduled run could not start, so the channel started this
   run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
