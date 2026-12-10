@@ -57,6 +57,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-161 | Draw the upgrade on DellPowerSwitchS5448F's FabricView: two member pips on every drawn bond that go hollow on the reloading leaf, a 90 s delay-restore clock on leaf B, a version badge on each leaf, and a capacity bar that halves to 4,800 Gb/s and comes back | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-161-s5448f-fabricview-bond-pips-and-restore-clock.md) |
 | DCI-166 | Draw what each collective uses on DellPowerEdgeXE9785L's NodeView: one pair lights 1 of 28 links, one ring 8, and seven directed rings all 28 in both directions | Visual | P1 | Proposed | M | 2026-12-09 | [spec](DCI-166-xe9785l-nodeview-collective-link-use.md) |
 | DCI-171 | Draw who holds the wheel on NvidiaDRIVEHyperion's VehicleView: an authority ribbon under the two lanes (A, A, a hatched 120 ms hold, then B), the hold as 3.0 m of road beside a car, and the standby's 660 s of unused compute as a ghost track | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-171-hyperion-vehicleview-authority-ribbon-and-hold-strip.md) |
+| DCI-176 | Draw what leaves with each part on DellProPrecision5's BoardView: a hatched set for the selected part (any soldered part takes the mainboard and 4 others, the memory module leaves alone), solder and screw marks on every part, and installed, usable and paged memory bars | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-176-proprecision5-boardview-what-leaves-with-it.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Approved | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
 | DCI-064 | Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-064-client-fan-noise-from-fan-laws.md) |
 | DCI-065 | PSU hot spare in the R760 thermal twin: one supply carries the light load, the other sleeps | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-065-r760-psu-hot-spare.md) |
@@ -149,6 +150,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-173 | One Core Ultra 9 285K in three boxes: Intel's moving-average turbo budget, the heatsink's heat capacity and the supply rail as one model in twinkit, where the tower holds 250 W, the 1U and slim boxes fall to 125 W after 36.5 s, and the 65 W cooler sinks to 65 W after 122 s | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-173-turbo-budget-heatsink-and-rail-in-three-boxes.md) |
 | DCI-174 | Variant sets and payloads in NvidiaOmniverse's resolver: a "collaborative" variant cannot beat a speed the asset also authors outside it, the selection is itself an opinion, and an unloaded payload changes the prims but not the speed limit | Intelligence | P2 | Proposed | L | 2026-12-10 | [spec](DCI-174-omniverse-variant-sets-and-payloads.md) |
 | DCI-175 | How long a grant should live in DellFortZero: a stolen grant lasts T/2 without push revocation and about the detection delay with it, every renewal is a policy decision, and the engine's capacity sets the shortest TTL (2,000 sessions at 50 decisions/s saturate at 40 s) | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-175-fortzero-grant-ttl-planner.md) |
+| DCI-177 | PowerEdge R7725xd twin: 24 Gen5 NVMe drives and no RAID controller in 2U, where the drives can read about 3.4 times faster than 800 GbE can carry, and 176 Gen5 lanes meet Dell's "up to 128" with no stated answer | New product | P2 | Proposed | L | 2026-12-10 | [spec](DCI-177-poweredge-r7725xd-drives-outrun-the-wire.md) |
+| DCI-178 | Forty drives in front of two 500 W processors: a front-bay NVMe thermal model in twinkit for DellPowerEdgeR7725, where unthrottled-drive fan watts grow as the 3.75th power of inverse headroom, the binding part switches at 16 to 18 W a drive, and fans held at the processors' need settle every drive at that crossover | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-178-front-bay-nvme-thermal-and-fan-bill.md) |
+| DCI-179 | What one update costs in DellPowerProtectOne: both halves in one longer window, invisible to a policy only if it fits in RPO minus run time (75 min > 70 for hourly), and a planner that places it between runs | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-179-powerprotect-one-update-window-planner.md) |
+| DCI-180 | Reflex when frame times wobble, in NvidiaReflex: the sleep needs a margin, GPU idle is a normal loss function of it, the best margin is a quantile, and a 2.3 ms margin keeps most of the 10 ms the queue cost | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-180-reflex-sleep-margin-under-jitter.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -205,10 +210,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved items ahead of the
 Proposed ones), then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 175 items in all: 52 Implemented, 3 In
+`add-ai-factory-twins`, in ID order. 180 items in all: 52 Implemented, 3 In
 progress (DCI-035, DCI-033, DCI-008), 105 Approved (DCI-056 to DCI-160
-apart from those three and the Implemented ones), 15 Proposed (DCI-161 to
-DCI-175). Nothing is Suspended or Declined.
+apart from those three and the Implemented ones), 20 Proposed (DCI-161 to
+DCI-180). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -250,6 +255,7 @@ below is Approved unless it says In progress or Proposed. Build DCI-106,
 - **DCI-161 (Proposed):** add `leaf_versions` to DellPowerSwitchS5448F's engine with its identity test and a `delayRestoreSeconds` anatomy stat, write `fabricGlyphs.ts` (`memberPips`, `restoreClock`, `versionBadges`, `capacityBar`) with Vitest cases on the trace (pips 2,2,2,1,1,1,1,2,2 on steps 4 to 12; ring 90 s at step 9, 0 s at step 10), then draw the four layers in `FabricView`.
 - **DCI-166 (Proposed):** write `DellPowerEdgeXE9785L/backend/app/patterns.py` with the four link-use patterns (the seven directed rings found by a seeded search and pinned), then the picker and the `linkUse` prop on `NodeView` with today's SVG byte-identical when no pattern is picked.
 - **DCI-171 (Proposed):** write `NvidiaDRIVEHyperion/frontend/src/authorityGlyphs.ts` (`chapters`, `holdStrip`, `shadowBar`) with Vitest cases on the trace (holders nobody, nobody, A, A, held, B, B, B; 3.0 m at 90 km/h and 120 ms; 5.0 m on the double fault), then add the optional `ledger` prop and draw the ribbon, hold strip and shadow track in `VehicleView` with today's SVG unchanged when no trace is passed.
+- **DCI-176 (Proposed):** dump `repair_ledger` for every region as a fixture, write `DellProPrecision5/frontend/src/ledgerGlyphs.ts` (`retireSet`, `attachMarks`, `memoryBars`, `lensTag`) with Vitest cases (any soldered part: 5 parts and the mainboard; `lpcamm2` alone; installed 64 / usable 0 during `fit` to `train`), then the `lens` and `upgrade` props on `BoardView` with today's SVG unchanged when neither is passed.
 - **DCI-060:** keep each step's figures in `AskContext` with the prompt bytes unchanged, then the classifier with the four-sentence `DellIR7000` fixture.
 - **DCI-064:** cite a fan-law source for `K`, then write `fan_noise_dba()` in PhysicsClient with the 15.05 dB-per-halving test.
 - **DCI-065:** confirm the R760's own hot-spare thresholds on dell.com, then add `psu_mode` and the `spare_awake` state with the table pinned.
@@ -342,6 +348,10 @@ below is Approved unless it says In progress or Proposed. Build DCI-106,
 - **DCI-173 (Proposed):** read Intel's Core Ultra 200S datasheet for the power-limit mechanism and default τ, write `spec_turbo.md` and `tools/turbo_tables.py`, then `twinkit/turbo.py` with t_b 36.53 / 54.72 s, the re-arm table and the 122.2 s heatsink handover pinned, adopted in DellProMaxTowerT2 and DellProPrecision7R1 behind unchanged defaults.
 - **DCI-174 (Proposed):** re-read the OpenUSD glossary and AOUSD Core Specification on variant selection and payload strength, then extend `NvidiaOmniverse`'s resolver with variant sets, selections and payloads, tested on the four behaviours (2.0, 0.25, `standard` after muting, unchanged speed after unload), in a new `variants-and-payloads` scenario.
 - **DCI-175 (Proposed):** look for Fort Zero's revocation and policy-engine figures, then write `DellFortZero/backend/app/ttl.py` with the five-row table and `storm_renewals(2000, 50, 0.5, 0.1, 120) == 7` pinned, the seeded check, and the `TtlPanel`.
+- **DCI-177 (Proposed):** read the R7725xd technical guide's last section for a block diagram and drive attachment, AMD's two-socket lane figure and a Dell-shipped Gen5 U.2 datasheet, then `scripts/new_twin.py DellPowerEdgeR7725xd --template DellPowerEdgeR7725` with `bandwidth.py` (15.75 GB/s per x4, ratio 3.36 under the stated estimate) and the lane gap recorded as open.
+- **DCI-178 (Proposed):** read Gen5 E3.S and U.2 datasheets for power and thermal-management thresholds, write `twinkit/spec_nvme_thermal.md` with Lemmas 1 and 2 and Theorems 1 and 2 and an independent `tools/nvme_thermal_tables.py`, then `twinkit/nvme_thermal.py` with the six-row table, the crossovers (18.25 W at 25 °C, 16.48 W at 35 °C) and the fixed point pinned, adopted in DellPowerEdgeR7725 behind an off-by-default block.
+- **DCI-179 (Proposed):** look for Dell's statement of PowerProtect One update duration and job behaviour during an update, then `DellPowerProtectOne/backend/app/window.py` with the three-row table, `invisible()` at 70 / 71 min and `uniform_expectation` 231.25 pinned, and the `update-window` scenario.
+- **DCI-180 (Proposed):** write `NvidiaReflex/backend/app/jitter.py` reusing `frame_timing`'s loop, with σ = 0 reproducing the deterministic timeline and the seeded table and `margin_for(0.10, 1.803) == 2.31` pinned, then the `jitter` scenario and panel.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -349,6 +359,35 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-10 04:00 ET slot, thirty-sixth batch (DCI-176 to DCI-180).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
+  (head `5a22ed8`) are unchanged since the last run, so no item was started,
+  finished or suspended, and DCI-008, DCI-033 and DCI-035 stay In progress.
+  John has written nothing new in the channel since "are the specs there?";
+  DCI-161 to DCI-175 stay Proposed. Four of the five new items go to twins
+  the catalog had never touched (Pro Precision 5, PowerProtect One, Reflex
+  as an item of its own, and the new R7725xd). DCI-176: per-region ledger
+  and per-step memory figures from running the unchanged engine; it stops
+  at the real machine and leaves the soldered ghost to the `compare` plan
+  in `visual_adoption.json`. DCI-177: "R7725xd" is only mentioned as a host
+  in `DellExascale` and `DellObjectScale`; dell.com's US page (stored copy
+  2026-12-04, refreshed 12/03/2026, Contact Sales, no price) gives the
+  processors, memory, 24 U.2 and 40 E3.S bays, slots, supplies and size;
+  the technical guide Rev. A03 gives "up to 128 lanes", the riser table
+  and the ambient limits, lists only the 24-drive storage layout, and its
+  last 12,553 characters are still to read; the drive rate (14 GB/s) is an
+  estimate. DCI-178: table, crossovers and fixed point from a scratch
+  script; ρc_p is physics, KIOXIA's EDSFF E3 page gives the 25 W and 40 W
+  E3.S limits, every other constant is an estimate. DCI-179: table from a
+  minute-level scratch search with all durations and RPOs illustrative.
+  DCI-180: closed form checked against a seeded simulation; jitter
+  magnitudes are estimates and no NVIDIA source describes a margin.
+  Considered and dropped: building DellMDR from its spec (covered by
+  `future_enhancements/48`), a laptop skin item (DCI-105), an R7725xd lane
+  ledger on its own (DCI-067's idea). None of the five duplicates an
+  existing item, `TWIN_IMPROVEMENTS.md` or `future_enhancements/`.
 
 - **2026-12-10 00:00 ET slot, thirty-fifth batch (DCI-171 to DCI-175).**
   This slot's scheduled run could not start, so the channel started this
