@@ -61,6 +61,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-181 | Draw the pressure on DellAlienwareArea51's TowerView: one arrow per fan bank as wide as its air (132 / 84 / 72 CFM at peak), the rear split 230 / 58, a pressure column on the square law up to 16 Pa, outward leak ticks on every seam, and the two other fan layouts drawn on the map | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-181-area51-towerview-bank-arrows-pressure-and-seams.md) |
 | DCI-186 | Draw what crosses the link on DellSafeID's VaultView: each step's messages as arrows on the one wire and a running tally (196 bytes of commands in, 36 bytes of handles and results out, 0 credential bytes) beside the 93,248 bytes of fingerprint data that never leave the chip | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-186-safeid-vaultview-link-traffic.md) |
 | DCI-191 | Draw the move on DellPowerEdgeR9825's NodeView: 104 workload pips that leave the old row server by server, a 512-cell core grid on the two processors that fills to 416, and the empty old row drawn as the way back that still burns 3,250 W for 168 hours | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-191-r9825-nodeview-workload-pips-and-the-way-back.md) |
+| DCI-196 | Draw the one thing a neighbour can move on DellPowerEdgeC6600's ChassisView: a tick per sled on the shared fan bar with the hottest ringed (sled 3, whose request alone costs 21 W of fan), the fault step where sleds 1, 2 and 4 lose 12 points of air while `neighboursDisturbed` stays 0, and a supply bar at 1,034 of one 2,400 W supply | Visual | P1 | Proposed | M | 2026-12-10 | [spec](DCI-196-c6600-chassisview-fan-requests-and-supply-bar.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Approved | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
 | DCI-064 | Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-064-client-fan-noise-from-fan-laws.md) |
 | DCI-065 | PSU hot spare in the R760 thermal twin: one supply carries the light load, the other sleeps | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-065-r760-psu-hot-spare.md) |
@@ -169,6 +170,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-193 | How much dirty cache DellPowerMax's standby battery can still save: a constant-power discharge model where the pack runs out of voltage before charge (23 % stranded new, 49 % after five years at 35 °C), the safe write-pending limit falling from about 1,080 GB to 410 GB, a naive Wh-per-W estimate 2.1 times too high, and a mirrored pair about 90 times weaker than independence suggests when the batteries age together | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-193-powermax-sps-vault-energy-budget.md) |
 | DCI-194 | When a bad update hits the fleet, in DellPro14Premium: the reachability truth table as a fleet share (46 % rescuable remotely, 73 % if users plug in before calling), 37 technician-minutes per rescue from the trace, and how many of 2,000 laptops go in a box | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-194-pro14premium-fleet-rescue-planner.md) |
 | DCI-195 | How long to keep the old row powered in DellPowerEdgeR9825: 3,250 W an hour against a fading chance of rollback, T* = θ ln(Lπ/θc), about 278 h in the worked case against the trace's 168 h, and retiring on day one about ten times costlier | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-195-r9825-how-long-to-keep-the-way-back.md) |
+| DCI-197 | PowerEdge T360 twin: a one-socket tower that is Category 1 in every build Dell tested except the one with a 60 W NVIDIA A2, which takes the Feature Rich chassis from 4.7 to 7.5 B operating (631 times the sound power, Category 5), where capping the card buys back 1.6 B (Category 4), and where the 700 W Titanium supply has no 120 V rating | New product | P2 | Proposed | L | 2026-12-10 | [spec](DCI-197-poweredge-t360-one-card-sets-the-room.md) |
+| DCI-198 | Cap or count in NvidiaGraceCPU's 20 kW rack: a voltage-frequency power model and a roofline, where the right cap is the highest frequency at which the chosen count fits (a staircase), 48 capped nodes do 45 % more memory-bound work at lower cost per unit but only 7 % more compute-bound work at 28 % more, and whether compute and memory overlap flips the memory-bound verdict | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-198-grace-cap-or-count-in-a-fixed-rack.md) |
+| DCI-199 | Pin once or pin per message in NvidiaConnectX8: an 8 ms pin beside a 10 ms 1 GB write leaves 444 of 800 Gb/s, an LRU registration cache whose hit rate Che's approximation gives (61 % for 64 of 192 buffers, checked by simulation), and pipelining that hides the pin while it is shorter than the transfer | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-199-connectx8-registration-cache-and-the-pin-per-message.md) |
+| DCI-200 | Rank DellCircularDesign's levers by virgin kilograms per device-year: repair (4 to 7 years) cuts it 43 %, a three-year second life for 3,100 refurbished laptops 32 %, the recycled share 34 to 46 % 18 %, and the typed 46 % derived from the 3,350 reclaimed kilograms (it needs 54 % of them back as usable feedstock) | Intelligence | P2 | Proposed | M | 2026-12-10 | [spec](DCI-200-circular-design-levers-in-virgin-kg-per-device-year.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -225,10 +230,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved items ahead of the
 Proposed ones), then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 195 items in all: 52 Implemented, 3 In
+`add-ai-factory-twins`, in ID order. 200 items in all: 52 Implemented, 3 In
 progress (DCI-035, DCI-033, DCI-008), 105 Approved (DCI-056 to DCI-160
-apart from those three and the Implemented ones), 35 Proposed (DCI-161 to
-DCI-195). Nothing is Suspended or Declined.
+apart from those three and the Implemented ones), 40 Proposed (DCI-161 to
+DCI-200). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -382,6 +387,11 @@ below is Approved unless it says In progress or Proposed. Build DCI-106,
 - **DCI-193 (Proposed):** read Dell's PowerMax SPS, vault and write-pending documentation, write `DellPowerMax/spec_sps.md` and an independent `tools/powermax_sps_tables.py` (Gauss–Legendre) reproducing the four tables, then `sps.py` with `cutoff_soc` 0.227 new and the crossing times pinned, optional fields at the SPS step only.
 - **DCI-194 (Proposed):** write `DellPro14Premium/backend/app/fleet.py` with the share computed by enumerating `reachable()`, `rescue_minutes() == 37`, the two-row table (918 / 1,454 rescued, 46 / 73 rounds) and the 500-by-day-two cap pinned, then `/api/fleet` and `FleetPanel`.
 - **DCI-195 (Proposed):** write `DellPowerEdgeR9825/backend/app/fallback.py` with `best_hold` checked against a 0.1 h grid and the three-row table (T* 119.0 / 277.9 / 506.2 h) pinned, then `/api/fallback` and `FallbackPanel` with the trace's 168 h marker.
+- **DCI-196 (Proposed):** add `fanRequests`, `fanWinner`, `fanWattsWithoutWinner` and `supplyLoadPercent` to C6600's `PowerOnState` from `fan_percent_for` with the table pinned (75 % by sled 3 and 30 W without it at step 5), write `fanGlyphs.ts` with Vitest cases on steps 1, 5, 6 and 7, then draw the fan bar, ticks, ring, the step-6 chevrons and the supply bar in `ChassisView`.
+- **DCI-197 (Proposed):** re-read the T360 guide Rev. A06's Tables 18, 20 to 22, 30 and 42, and Rev. A03's category limits, then `scripts/new_twin.py DellPowerEdgeT360 --template DellPowerEdgeT560` with the category function shared, Dell's Category 5 and 4 reproduced, and the 700 W supply refused at 120 V.
+- **DCI-198 (Proposed):** read NVIDIA's Grace tuning and power-management guides for the real frequency range and capping interface, write `GraceCPU/spec_cap_or_count.md` with the three proofs and an independent `tools/grace_capcount_tables.py`, then `twinkit/capcount.py` with both tables pinned and the overlap model as a visible input.
+- **DCI-199 (Proposed):** write `NvidiaConnectX8/backend/app/regcache.py` with Che's approximation checked against a seeded LRU simulation, the six-row table and the 1.2 GB break-even pinned, then `/api/regcache` and `CachePanel`.
+- **DCI-200 (Proposed):** write `DellCircularDesign/backend/app/levers.py` with the six-row table pinned, derive `SECOND_PASS_RECYCLED_PERCENT` from `RECLAIMED_KG` at a labelled 0.543 yield (still 46, golden unchanged), then `/api/levers` and `LeversPanel`.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -390,6 +400,35 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-10 20:00 ET slot, fortieth batch (DCI-196 to DCI-200).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
+  (head `5a22ed8`) are unchanged since the last run, so no item was started,
+  finished or suspended, and DCI-008, DCI-033 and DCI-035 stay In progress.
+  The channel's last 30 messages hold nothing new from John; DCI-161 to
+  DCI-195 stay Proposed. All five are the first items for their twins:
+  DellPowerEdgeC6600, NvidiaGraceCPU, NvidiaConnectX8 and
+  DellCircularDesign had no catalog row; "T360" appeared only as a source
+  in DCI-120 and the T560 twin. DCI-196: per-step figures from running the
+  unchanged engine with its own `fan_percent_for`; it complements the
+  adopted sled-band visual rather than repeating it. DCI-197: the T360
+  Technical Guide Rev. A06 (March 2025) and dell.com's US page (stored copy
+  retrieved 2026-12-10, from $4,229.00); categories from the T560 twin's
+  function reproduce Dell's own Category 5 and Category 4; four conflicts
+  recorded, including that Rev. A06 carries no category-limit table.
+  DCI-198: node ledger and budget from the twin; the V/f curve, slot
+  count and prices are estimates; tables from a deterministic scratch
+  script. DCI-199: constants from the engine; the buffer mix is
+  illustrative; Che's values checked against a seeded LRU simulation.
+  DCI-200: constants from the engine; second-life years and feedstock
+  yield are estimates. Considered and dropped: a C6600 counter for air
+  (it would change the twin's thesis, so DCI-196 only draws it), Dell Pro
+  Max 18 Plus (close to the existing Pro Max Plus twin), a MetadataIQ
+  schedule item (close to DCI-189's SyncIQ schedule), and a BlueField-3
+  core-sizing item (its mode table already carries the counterfactual).
+  None of the five duplicates an existing item, `TWIN_IMPROVEMENTS.md` or
+  `future_enhancements/` (DCI-199 complements spec 51's
+  `registration-fails` scenario).
 - **2026-12-10 16:00 ET slot, thirty-ninth batch (DCI-191 to DCI-195).**
   This slot's scheduled run could not start, so the channel started this
   run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
