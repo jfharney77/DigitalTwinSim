@@ -63,6 +63,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-191 | Draw the move on DellPowerEdgeR9825's NodeView: 104 workload pips that leave the old row server by server, a 512-cell core grid on the two processors that fills to 416, and the empty old row drawn as the way back that still burns 3,250 W for 168 hours | Visual | P1 | Approved | M | 2026-12-10 | [spec](DCI-191-r9825-nodeview-workload-pips-and-the-way-back.md) |
 | DCI-196 | Draw the one thing a neighbour can move on DellPowerEdgeC6600's ChassisView: a tick per sled on the shared fan bar with the hottest ringed (sled 3, whose request alone costs 21 W of fan), the fault step where sleds 1, 2 and 4 lose 12 points of air while `neighboursDisturbed` stays 0, and a supply bar at 1,034 of one 2,400 W supply | Visual | P1 | Approved | M | 2026-12-10 | [spec](DCI-196-c6600-chassisview-fan-requests-and-supply-bar.md) |
 | DCI-201 | Draw the refusals on NvidiaBlueField3's DpuView: six arrows from root on the host that stop at the card (five management attempts refused at step 9, 5,000 forbidden packets dropped at step 10), a 16-cell Arm core gauge that fills to 5, and a slow-path tick showing 51 of 1,007,001 packets ever touched the Arm cores | Visual | P1 | Proposed | M | 2026-12-11 | [spec](DCI-201-bluefield3-dpuview-attempt-arrows-and-arm-gauge.md) |
+| DCI-206 | Draw where the watts go on DellProRugged14's PowerMapView: a load-split bar above the bus (17 W outdoors as 5 computing, 7.5 display, 4.5 radio against 8.5 W in the cab), a bus line as thick as its watts, an "alone for" clock on the feeding pack (3.1 h at 17 W with the other bay open, 6.3 h at 8.5 W), and a ledger strip that crosses the 107 Wh installed line 70 minutes into the last stretch | Visual | P1 | Proposed | M | 2026-12-11 | [spec](DCI-206-prorugged14-powermap-load-split-and-alone-clock.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Approved | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
 | DCI-064 | Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-064-client-fan-noise-from-fan-laws.md) |
 | DCI-065 | PSU hot spare in the R760 thermal twin: one supply carries the light load, the other sleeps | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-065-r760-psu-hot-spare.md) |
@@ -179,6 +180,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-203 | Deadline or buffer in NvidiaJetsonAGXThor: with 3.1 ms of slack a 4 % spread in inference time misses about one 50 ms tick in 33 and the default 120W mode nine in ten if inference is GPU-bound, while the model's own 40-action chunks make the deadline a 38-tick buffer that never runs dry in any power mode when the robot re-plans every second tick, cutting average power from 101.5 to 72.8 W for 25 ms more observation age | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-11 | [spec](DCI-203-jetson-thor-deadline-or-chunk-buffer.md) |
 | DCI-204 | Which limit binds in DellPowerEdgeM9825, and by how much: slots set today's 36,864 cores with 17.5 % coolant and 22.2 % power to spare, the reported 600 W processor rating cuts the coolant margin to 7.7 %, coolant binds first at 646 W a socket or below 102.2 L/min, a second lost shelf strands 3,072 cores, and the 28.8 kW of air is not counted as a limit | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-204-m9825-which-limit-binds-and-by-how-much.md) |
 | DCI-205 | The starved switch the rack meter cannot see, in DellPowerSwitchSN6600: a branch at four times its normal resistance gets half its neighbours' flow and runs a 16.4 °C rise instead of 8.7 °C while the rack's flow meter still reads 45.6 L/min and its mixed return 8.7 °C, and a 15 °C limit is crossed at about 3.3 times the normal resistance | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-205-sn6600-the-starved-switch-the-rack-meter-cannot-see.md) |
+| DCI-207 | Dell 14S and Dell 16S twin: one 70 Wh pack and six battery-life claims from 14 to 39 hours, which are six average powers from 1.8 to 5.0 W, and the 16S's streaming figure beating its productivity figure while the 14S's does the opposite | New product | P2 | Proposed | L | 2026-12-11 | [spec](DCI-207-dell-14s-16s-battery-claims-are-wattages.md) |
+| DCI-208 | Mixture-of-experts in the GPU twin: random routing drops only 0.58 % of tokens at capacity factor 1.0, router skew drops 21 % and needs a capacity factor of 3.74 to get under 1 %, while dropless experts placed by longest-first put the busiest GPU only 3.7 % over the mean (2.4 times over it if hot experts sit together), and one expert per GPU needs five copies of the hottest | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-11 | [spec](DCI-208-gpu-moe-capacity-factor-skew-and-expert-placement.md) |
+| DCI-209 | Dell's 70 % is a full-load number in DellPowerEdgeXE9685L: from the twin's own watts the liquid share falls to 61.7 % with the GPUs idle, so a 96-GPU rack still puts 21.6 kW into air when nothing runs and 46.6 kW at full load, and the air side swings 2.2 times while the liquid side swings 3.1 times | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-209-xe9685l-liquid-share-is-a-full-load-number.md) |
+| DCI-210 | Two nodes and a witness across DellNativeEdge's 400 sites: a second node cuts site downtime from about 2,500 to 6.9 site-hours a year, three quarters of what is left is a node failure while the witness link is down, a 99.99 % link does more than a twice-as-fast repair, and the fleet still needs about 70 repair visits a year | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-210-nativeedge-two-nodes-and-a-witness-at-400-sites.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -235,10 +240,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved items ahead of the
 Proposed ones), then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 205 items in all: 52 Implemented, 3 In
+`add-ai-factory-twins`, in ID order. 210 items in all: 52 Implemented, 3 In
 progress (DCI-035, DCI-033, DCI-008), 145 Approved (DCI-056 to DCI-200
-apart from those three and the Implemented ones) and 5 Proposed (DCI-201
-to DCI-205). Nothing is Suspended or Declined.
+apart from those three and the Implemented ones) and 10 Proposed (DCI-201
+to DCI-210). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -247,7 +252,7 @@ rest the same way, from that branch.
 
 John approved every item then marked Proposed on 2026-12-09, and again
 (DCI-161 to DCI-200) on 2026-12-10, so everything below is Approved unless
-it says In progress or Proposed (DCI-201 to DCI-205, added since and
+it says In progress or Proposed (DCI-201 to DCI-210, added since and
 waiting on John). Build DCI-106,
 109, 110, 107 and 108 first, then the rest in this order.
 
@@ -404,6 +409,11 @@ waiting on John). Build DCI-106,
 - **DCI-203 (Proposed):** read how GR00T N1.7 spaces and executes its 40 actions, write `NvidiaJetsonAGXThor/spec_chunking.md` with the three proofs and an independent `tools/thor_chunk_tables.py` (seed 203), then `chunking.py` with 3.07 % at σ = 0.04 and 101.54 / 72.80 W pinned, trace unchanged.
 - **DCI-204 (Proposed):** write `DellPowerEdgeM9825/backend/app/margins.py` over the engine's own functions with both tables pinned (84 / 88 nodes, 646 W, 102.2 L/min, 66 nodes at three usable shelves), then `/api/margins` and `MarginPanel`, the air row left unlimited until a rear-door figure is sourced.
 - **DCI-205 (Proposed):** write `DellPowerSwitchSN6600/backend/app/branches.py` with the five-row table for both pump modes and `tolerated_k` 2.04 / 3.31 pinned, then `/api/branches`, `BranchPanel` and the opt-in `starved-branch` scenario.
+- **DCI-206 (Proposed):** write `DellProRugged14/frontend/src/powerGlyphs.ts` (`splitSegments`, `busStroke`, `aloneSweep`, `ledgerSegments`, `crossesInstalledAt`) with Vitest cases on steps 2, 3, 5, 9 and 11, then the optional split, alone-clock and ledger props on `PowerMapView` with today's SVG unchanged when none is passed.
+- **DCI-207 (Proposed):** read the blog's battery footnotes and both product pages' footnotes for each claim's configuration, then `scripts/new_twin.py Dell14S --template DellXPS14` with both profiles, the six claim watts pinned (2.92, 3.89, 1.79, 5.00, 2.69, 2.41 W) and a closing pack ledger.
+- **DCI-208 (Proposed):** write `GPU/spec_moe.md` with Lemmas 1 and 2 and Theorems 1 to 3 and an independent `tools/gpu_moe_tables.py` (exact binomial, closed form, Monte Carlo seed 208), then `moe.py` with both tables pinned (20.80 % at s 0.5 and cf 1.0, cf 3.74 for 1 %, LPT 1.037) and an opt-in two-die `simulate_moe`.
+- **DCI-209 (Proposed):** write `DellPowerEdgeXE9685L/backend/app/sweep.py` over `heat_ledger` with the straight-line table pinned (61.7 % at u 0, 70.1 % at u 1, rack air 21.6 and 46.6 kW), look for the supply and fan curves in Dell's technical guide, then `/api/sweep` and `SharePanel`.
+- **DCI-210 (Proposed):** read Dell's NativeEdge / Distributed Private Cloud HA documentation for the quorum rule, then `DellNativeEdge/backend/app/availability.py` with the six-state chain and both tables pinned (6.9 site-h/yr, 2.3 at a 99.99 % witness link, 1.9 at 24 h repair), `/api/availability` and `AvailabilityPanel`.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -411,6 +421,32 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-11 04:00 ET slot, forty-second batch (DCI-206 to DCI-210).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
+  (head `5a22ed8`) are unchanged since the last run, so no item was started,
+  finished or suspended, and DCI-008, DCI-033 and DCI-035 stay In progress.
+  John has posted nothing in the channel since "Approve all" (already
+  recorded), so DCI-201 to DCI-205 stay Proposed and the build order is
+  unchanged. The five new items are Proposed. DCI-206 is the first item
+  for DellProRugged14's views; DCI-209 and DCI-210 are the first that
+  change DellPowerEdgeXE9685L and DellNativeEdge. DCI-206 and DCI-209:
+  every figure from running the unchanged engines. DCI-207: the Dell 14S
+  and 16S from Dell's blog (14 May 2026) and both US product pages
+  (stored copies dated 2026-12-10 and 2026-12-11); claim watts are exact
+  (70 Wh ÷ hours), every power coefficient is left to a fit labelled as
+  the twin's. DCI-208: the router skew is a labelled Zipf knob; tables
+  from a deterministic scratch script, the closed form checked against a
+  seeded Monte Carlo (seed 208) to 0.01 points. DCI-210: Dell KB 000457924
+  confirms NativeEdge two-node clusters use a witness node; the 2-of-3
+  quorum rule, MTBF, repair time and witness availability are estimates.
+  Considered and dropped: a catalog consistency checker (tooling for the
+  catalog, not the twins), an Exascale stripe-count
+  item (the twin's four drawn servers each outrun a client, so stripe
+  width never binds), and the RTX 5090 pin imbalance (DCI-168). None of
+  the five duplicates an existing item, `TWIN_IMPROVEMENTS.md` or
+  `future_enhancements/`.
 
 - **2026-12-11 00:00 ET slot, forty-first batch (DCI-201 to DCI-205).**
   This slot's scheduled run could not start, so the channel started this
