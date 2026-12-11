@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -117,3 +117,6 @@ an endpoint and a panel. About 4 to 5 hours.
   engine on `add-ai-factory-twins` 5a22ed8; table from a deterministic
   scratch script with a seeded LRU check (seed 196). First item for
   NvidiaConnectX8.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

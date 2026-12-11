@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -128,3 +128,6 @@ one component and one call site. No engine change.
 
 - 2026-12-10: Proposed (12:00 ET slot). Totals from running the unchanged
   engine on `add-ai-factory-twins` (head 5a22ed8).
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

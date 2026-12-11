@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -132,3 +132,6 @@ and a caption band. No backend change.
 
 - 2026-12-10: Proposed (00:00 ET slot). Per-step holders and durations from
   running the unchanged engine; DRIVE Hyperion had no catalog item before.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

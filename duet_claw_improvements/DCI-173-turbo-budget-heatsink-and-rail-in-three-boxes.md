@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -242,3 +242,6 @@ verification passes.
 - 2026-12-10: Proposed (00:00 ET slot). Intel ARK read for the 285K
   (125 / 250 W, 105 °C) and 285 (65 / 182 W); the tables are from a scratch
   simulation (dt 0.05 s) and the closed forms above, which agree.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

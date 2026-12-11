@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -125,3 +125,6 @@ counters. The open facts are two lookups, not modelling work.
   on `8a5be8a`; Scout's shape from the Transformers config docs; every
   token count and rate from a scratch script; the 12-global / 36-chunked
   split and the 0.5 GB reserve are to confirm.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -137,3 +137,6 @@ panel.
 - 2026-12-10: Proposed (08:00 ET slot). Shares from a seeded scratch
   simulation checked against the lognormal closed form; timers and outage
   figures are estimates to be confirmed.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

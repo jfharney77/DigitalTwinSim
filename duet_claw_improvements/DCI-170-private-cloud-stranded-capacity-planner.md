@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -132,3 +132,6 @@ property tests and one panel.
 - 2026-12-09: Proposed (20:00 ET slot). `engine.py` read on `5a22ed8`;
   every table figure from a scratch script; server cores, node TB, bay
   headroom and storage increment are estimates.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

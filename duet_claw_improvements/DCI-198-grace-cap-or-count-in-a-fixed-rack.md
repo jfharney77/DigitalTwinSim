@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -148,3 +148,6 @@ Expect 400k to 700k tokens of derivation and checking.
   20,000 W budget and 33 nodes from the twin on `add-ai-factory-twins`
   5a22ed8; tables from a deterministic scratch script. First intelligence
   item for NvidiaGraceCPU.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

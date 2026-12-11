@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -160,3 +160,6 @@ tests, and the serializer and UI add half a day.
 - 2026-12-10: Proposed (00:00 ET slot). Engine constants, docstring and
   trace counts read from `add-ai-factory-twins`; NVIDIA Omniverse had no
   catalog item before.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

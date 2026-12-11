@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -139,3 +139,6 @@ half.
   Guide Rev. A06 (March 2025) and the dell.com US page stored copy
   retrieved 2026-12-10; categories computed with the T560 twin's function
   on `add-ai-factory-twins` 5a22ed8.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

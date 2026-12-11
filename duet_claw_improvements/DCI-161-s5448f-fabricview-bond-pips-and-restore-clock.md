@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -139,3 +139,6 @@ existing renderer. No new data sources.
 - 2026-12-09: Proposed (16:00 ET slot). `FabricView.tsx`, `engine.py` and
   `models.py` read on `8a5be8a`; every step number and figure from
   running the unchanged engine.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

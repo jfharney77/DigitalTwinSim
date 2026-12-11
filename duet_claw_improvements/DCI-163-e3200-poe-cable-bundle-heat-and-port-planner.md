@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-09
 
@@ -280,3 +280,6 @@ read-and-verify passes (~400k to 700k tokens).
   under reading B; only the Type 4 class figures (90 / 71.3 W, 1.73 A,
   12.5 Ω), the 1600 W supply and the 4,800 W ceiling come from the twin's
   sources, and the bundle constants are estimates.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

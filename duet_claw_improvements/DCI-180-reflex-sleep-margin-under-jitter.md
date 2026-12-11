@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -129,3 +129,6 @@ the scenario and a two-curve panel.
 - 2026-12-10: Proposed (04:00 ET slot). Engine constants read on
   `add-ai-factory-twins`; table from a seeded scratch simulation checked
   against the closed form; NvidiaReflex had no item of its own before (DCI-020 only settled its trace).
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -141,3 +141,6 @@ is the geometry helper with tests, three overlay layers and the chips.
 
 - 2026-12-10: Proposed (08:00 ET slot). Per-step and per-layout figures
   from running the unchanged engine on `add-ai-factory-twins`.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

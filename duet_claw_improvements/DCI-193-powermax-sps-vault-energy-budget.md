@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -250,3 +250,6 @@ several hundred thousand tokens of derivation and checking.
   scratch script (Euler at 0.05 s; crossing times by bisection at 0.25 s);
   bivariate normal by numerical integration. All battery, vault and
   policy constants are estimates; none is Dell's.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -134,3 +134,6 @@ uncertain part.
 - 2026-12-09: Proposed (20:00 ET slot). `engine.py` read on `5a22ed8`;
   every table entry from the closed form in a scratch script; S, D and c
   are estimates.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

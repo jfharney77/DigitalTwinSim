@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-09
 
@@ -161,3 +161,6 @@ thermal matrix and turning it into honest limits is most of the second.
 - 2026-12-09: Proposed (20:00 ET slot). dell.com product page and the
   manual's expansion-card and front-view sections read; "R760xa" matches
   nothing on either branch.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

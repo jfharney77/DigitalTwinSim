@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -154,3 +154,6 @@ the rails, cooler pairings and card watts is most of the second.
 - 2026-12-10: Proposed (00:00 ET slot). dell.com US product page and the
   owner's manual's power-ratings page read; Intel ARK for the 285K and 285;
   "Pro Max Slim" matches nothing on either branch.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 - **Tag:** Deep reasoning
@@ -206,3 +206,6 @@ hundred thousand tokens of derivation and verification.
 - 2026-12-10: Proposed (12:00 ET slot). Tables from a deterministic scratch
   script (quasi-steady at 15-minute steps, transient checked with Euler);
   all constants illustrative or textbook, none Dell's.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

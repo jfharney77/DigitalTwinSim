@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -134,3 +134,6 @@ short; if Dell gives no update time, the estimates stay.
 - 2026-12-10: Proposed (04:00 ET slot). Engine phases and seams read on
   `add-ai-factory-twins`; table from a scratch script with every duration
   and RPO an estimate. PowerProtect One had no catalog item before.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

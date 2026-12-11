@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -156,3 +156,6 @@ yet (block diagram, AMD lane count, drive datasheet).
   2026-12-04, refreshed 12/03/2026) and the technical guide Rev. A03 read
   through a summarizer; ratio from the closed form with the drive rate as
   an estimate.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -113,3 +113,6 @@ derived field, one scenario and a bar group.
 
 - 2026-12-10: Proposed (12:00 ET slot). Table computed from the engine's
   constants; the fixed share is an illustration.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

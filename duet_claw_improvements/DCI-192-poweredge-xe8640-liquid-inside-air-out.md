@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -156,3 +156,6 @@ conflicts. About 1.5 days.
   page (stored copy retrieved 2026-09-30, refreshed 09/19/2026, Contact
   Sales) and in the technical guide Rev. A05 (December 2024); budget beyond
   Dell's GPU, CPU and PSU figures is illustrative.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

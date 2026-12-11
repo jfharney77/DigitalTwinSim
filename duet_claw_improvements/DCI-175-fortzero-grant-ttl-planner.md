@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -140,3 +140,6 @@ panel; no change to the engine's trace.
 - 2026-12-10: Proposed (00:00 ET slot). Engine phases and TTLs read from
   `add-ai-factory-twins`; table computed from the closed forms; Fort Zero
   had no catalog item before.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

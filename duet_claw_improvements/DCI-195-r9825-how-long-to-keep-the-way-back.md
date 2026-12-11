@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -113,3 +113,6 @@ one panel. About 3 to 4 hours.
 - 2026-12-10: Proposed (16:00 ET slot). Idle watts and soak hours from the
   unchanged engine on `add-ai-factory-twins` 5a22ed8; price, PUE, π, θ and
   L are illustrative.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

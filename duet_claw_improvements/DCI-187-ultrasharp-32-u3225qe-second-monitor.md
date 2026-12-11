@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -143,3 +143,6 @@ twin's structure already separates the ledger, so no new physics.
   US page (stored copy retrieved 2026-12-09, $1,029.99, Add to Cart
   shown); comparison computed from Dell's figures and the U52 twin's
   constants.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

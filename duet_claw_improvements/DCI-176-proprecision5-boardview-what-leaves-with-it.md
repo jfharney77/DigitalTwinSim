@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -164,3 +164,6 @@ update.
 - 2026-12-10: Proposed (04:00 ET slot). Ledger and state numbers from running
   the unchanged engine on `add-ai-factory-twins`; the Pro Precision 5 twin
   had no catalog item before.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

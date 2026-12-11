@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -213,3 +213,6 @@ the code itself is a few hundred lines.
 - 2026-12-10: Proposed (04:00 ET slot). Table, crossover and fixed point
   from a scratch script; E3.S power limits from KIOXIA's EDSFF E3 page;
   R7725xd ambient limits from its technical guide Rev. A03.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

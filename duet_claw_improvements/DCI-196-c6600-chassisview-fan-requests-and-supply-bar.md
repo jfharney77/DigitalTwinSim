@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -139,3 +139,6 @@ Vitest cases, and an overlay in an existing view. About 4 to 5 hours.
 - 2026-12-10: Proposed (20:00 ET slot). Table from running the unchanged
   engine on `add-ai-factory-twins` 5a22ed8 with per-sled requests computed
   by the engine's own `fan_percent_for`. First item for DellPowerEdgeC6600.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

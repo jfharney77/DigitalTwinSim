@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -144,3 +144,6 @@ and frontend and catalog work.
 - 2026-12-10: Proposed (08:00 ET slot). Dell's US page and blog read from
   stored copies (retrieved 2026-12-09); draws computed from Dell's claims;
   the XPS 14 figure taken from the twin's README on `add-ai-factory-twins`.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -123,3 +123,6 @@ a small control. The time goes on reading SyncIQ's schedule behaviour.
 
 - 2026-12-10: Proposed (12:00 ET slot). Closed-form figures from the
   engine's own constants plus labelled estimates.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

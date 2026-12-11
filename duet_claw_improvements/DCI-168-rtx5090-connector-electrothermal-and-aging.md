@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-09
 
@@ -272,3 +272,6 @@ derive-and-check passes (~400k to 700k tokens).
   read on `5a22ed8`; every table from a scratch script under the stated
   estimates; Lemma 1 and the crowding table are closed forms; the aging
   dates are uncalibrated and flagged.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

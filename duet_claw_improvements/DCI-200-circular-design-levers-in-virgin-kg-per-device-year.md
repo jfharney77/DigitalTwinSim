@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -117,3 +117,6 @@ one panel. About 4 hours.
   the unchanged engine on `add-ai-factory-twins` 5a22ed8; table computed
   by hand and checked with a scratch script. First item for
   DellCircularDesign.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

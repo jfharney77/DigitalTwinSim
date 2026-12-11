@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -159,3 +159,6 @@ frontend change is one prop, one picker and a marker definition.
   read on `add-ai-factory-twins` (`5a22ed8`); link counts and the K8
   decompositions are standard graph facts; per-link figures are the
   twin's own.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.
