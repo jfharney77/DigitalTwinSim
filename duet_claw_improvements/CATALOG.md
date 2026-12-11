@@ -62,6 +62,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-186 | Draw what crosses the link on DellSafeID's VaultView: each step's messages as arrows on the one wire and a running tally (196 bytes of commands in, 36 bytes of handles and results out, 0 credential bytes) beside the 93,248 bytes of fingerprint data that never leave the chip | Visual | P1 | Approved | M | 2026-12-10 | [spec](DCI-186-safeid-vaultview-link-traffic.md) |
 | DCI-191 | Draw the move on DellPowerEdgeR9825's NodeView: 104 workload pips that leave the old row server by server, a 512-cell core grid on the two processors that fills to 416, and the empty old row drawn as the way back that still burns 3,250 W for 168 hours | Visual | P1 | Approved | M | 2026-12-10 | [spec](DCI-191-r9825-nodeview-workload-pips-and-the-way-back.md) |
 | DCI-196 | Draw the one thing a neighbour can move on DellPowerEdgeC6600's ChassisView: a tick per sled on the shared fan bar with the hottest ringed (sled 3, whose request alone costs 21 W of fan), the fault step where sleds 1, 2 and 4 lose 12 points of air while `neighboursDisturbed` stays 0, and a supply bar at 1,034 of one 2,400 W supply | Visual | P1 | Approved | M | 2026-12-10 | [spec](DCI-196-c6600-chassisview-fan-requests-and-supply-bar.md) |
+| DCI-201 | Draw the refusals on NvidiaBlueField3's DpuView: six arrows from root on the host that stop at the card (five management attempts refused at step 9, 5,000 forbidden packets dropped at step 10), a 16-cell Arm core gauge that fills to 5, and a slow-path tick showing 51 of 1,007,001 packets ever touched the Arm cores | Visual | P1 | Proposed | M | 2026-12-11 | [spec](DCI-201-bluefield3-dpuview-attempt-arrows-and-arm-gauge.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Approved | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
 | DCI-064 | Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-064-client-fan-noise-from-fan-laws.md) |
 | DCI-065 | PSU hot spare in the R760 thermal twin: one supply carries the light load, the other sleeps | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-065-r760-psu-hot-spare.md) |
@@ -174,6 +175,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-198 | Cap or count in NvidiaGraceCPU's 20 kW rack: a voltage-frequency power model and a roofline, where the right cap is the highest frequency at which the chosen count fits (a staircase), 48 capped nodes do 45 % more memory-bound work at lower cost per unit but only 7 % more compute-bound work at 28 % more, and whether compute and memory overlap flips the memory-bound verdict | Intelligence | P2 | Approved | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-10 | [spec](DCI-198-grace-cap-or-count-in-a-fixed-rack.md) |
 | DCI-199 | Pin once or pin per message in NvidiaConnectX8: an 8 ms pin beside a 10 ms 1 GB write leaves 444 of 800 Gb/s, an LRU registration cache whose hit rate Che's approximation gives (61 % for 64 of 192 buffers, checked by simulation), and pipelining that hides the pin while it is shorter than the transfer | Intelligence | P2 | Approved | M | 2026-12-10 | [spec](DCI-199-connectx8-registration-cache-and-the-pin-per-message.md) |
 | DCI-200 | Rank DellCircularDesign's levers by virgin kilograms per device-year: repair (4 to 7 years) cuts it 43 %, a three-year second life for 3,100 refurbished laptops 32 %, the recycled share 34 to 46 % 18 %, and the typed 46 % derived from the 3,350 reclaimed kilograms (it needs 54 % of them back as usable feedstock) | Intelligence | P2 | Approved | M | 2026-12-10 | [spec](DCI-200-circular-design-levers-in-virgin-kg-per-device-year.md) |
+| DCI-202 | Dell Pro Dock WD25 as DellThunderboltDock's USB-C sibling: DisplayPort Alt Mode on two lanes leaves about 12.8 Gb/s for every screen together, which reproduces Dell's table exactly (one 4K, two QHD, three FHD, four HD at 60 Hz without compression) and refuses each next step up, and a 130 W adapter gives a Dell laptop 100 W and any other 96 W | New product | P2 | Proposed | L | 2026-12-11 | [spec](DCI-202-dell-pro-dock-wd25-two-lanes-set-the-pixels.md) |
+| DCI-203 | Deadline or buffer in NvidiaJetsonAGXThor: with 3.1 ms of slack a 4 % spread in inference time misses about one 50 ms tick in 33 and the default 120W mode nine in ten if inference is GPU-bound, while the model's own 40-action chunks make the deadline a 38-tick buffer that never runs dry in any power mode when the robot re-plans every second tick, cutting average power from 101.5 to 72.8 W for 25 ms more observation age | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-11 | [spec](DCI-203-jetson-thor-deadline-or-chunk-buffer.md) |
+| DCI-204 | Which limit binds in DellPowerEdgeM9825, and by how much: slots set today's 36,864 cores with 17.5 % coolant and 22.2 % power to spare, the reported 600 W processor rating cuts the coolant margin to 7.7 %, coolant binds first at 646 W a socket or below 102.2 L/min, a second lost shelf strands 3,072 cores, and the 28.8 kW of air is not counted as a limit | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-204-m9825-which-limit-binds-and-by-how-much.md) |
+| DCI-205 | The starved switch the rack meter cannot see, in DellPowerSwitchSN6600: a branch at four times its normal resistance gets half its neighbours' flow and runs a 16.4 °C rise instead of 8.7 °C while the rack's flow meter still reads 45.6 L/min and its mixed return 8.7 °C, and a 15 °C limit is crossed at about 3.3 times the normal resistance | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-205-sn6600-the-starved-switch-the-rack-meter-cannot-see.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -230,10 +235,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved items ahead of the
 Proposed ones), then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 200 items in all: 52 Implemented, 3 In
-progress (DCI-035, DCI-033, DCI-008) and 145 Approved (DCI-056 to DCI-200
-apart from those three and the Implemented ones). Nothing is Proposed,
-Suspended or Declined.
+`add-ai-factory-twins`, in ID order. 205 items in all: 52 Implemented, 3 In
+progress (DCI-035, DCI-033, DCI-008), 145 Approved (DCI-056 to DCI-200
+apart from those three and the Implemented ones) and 5 Proposed (DCI-201
+to DCI-205). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -242,7 +247,8 @@ rest the same way, from that branch.
 
 John approved every item then marked Proposed on 2026-12-09, and again
 (DCI-161 to DCI-200) on 2026-12-10, so everything below is Approved unless
-it says In progress. Build DCI-106,
+it says In progress or Proposed (DCI-201 to DCI-205, added since and
+waiting on John). Build DCI-106,
 109, 110, 107 and 108 first, then the rest in this order.
 
 - **DCI-106 (Approved):** add `gray_link_key` and emit `gray_link` and `link_queue_mult` from PhysicsFabric's engine with the three tests and `latencyUs` unchanged, write `linkGlyphs.ts` with its Vitest cases, then draw the beads, the hatched FEC link and the flow ticks in `FabricView`.
@@ -393,6 +399,11 @@ it says In progress. Build DCI-106,
 - **DCI-198 (Approved):** read NVIDIA's Grace tuning and power-management guides for the real frequency range and capping interface, write `GraceCPU/spec_cap_or_count.md` with the three proofs and an independent `tools/grace_capcount_tables.py`, then `twinkit/capcount.py` with both tables pinned and the overlap model as a visible input.
 - **DCI-199 (Approved):** write `NvidiaConnectX8/backend/app/regcache.py` with Che's approximation checked against a seeded LRU simulation, the six-row table and the 1.2 GB break-even pinned, then `/api/regcache` and `CachePanel`.
 - **DCI-200 (Approved):** write `DellCircularDesign/backend/app/levers.py` with the six-row table pinned, derive `SECOND_PASS_RECYCLED_PERCENT` from `RECLAIMED_KG` at a labelled 0.543 yield (still 46, golden unchanged), then `/api/levers` and `LeversPanel`.
+- **DCI-201 (Proposed):** write `NvidiaBlueField3/frontend/src/attemptGlyphs.ts` (`channelTarget`, `attemptArrows`, `armCells`, `slowPathShare`) with Vitest cases on steps 8, 9, 10 and 13 (0, 5, 6 and 6 arrows, none crossing the link in Zero Trust), then the optional props on `DpuView` with today's SVG unchanged when none is passed.
+- **DCI-202 (Proposed):** read the WD25 user's guide's "Display bandwidth", resolution and power sections and its US dell.com page, move the SD25TB5 constants into `DellThunderboltDock/backend/app/docks.py` unchanged, then `display_fit` with the seven-row two-lane table pinned and a WD25 trace behind `/api/dock?model=wd25`.
+- **DCI-203 (Proposed):** read how GR00T N1.7 spaces and executes its 40 actions, write `NvidiaJetsonAGXThor/spec_chunking.md` with the three proofs and an independent `tools/thor_chunk_tables.py` (seed 203), then `chunking.py` with 3.07 % at σ = 0.04 and 101.54 / 72.80 W pinned, trace unchanged.
+- **DCI-204 (Proposed):** write `DellPowerEdgeM9825/backend/app/margins.py` over the engine's own functions with both tables pinned (84 / 88 nodes, 646 W, 102.2 L/min, 66 nodes at three usable shelves), then `/api/margins` and `MarginPanel`, the air row left unlimited until a rear-door figure is sourced.
+- **DCI-205 (Proposed):** write `DellPowerSwitchSN6600/backend/app/branches.py` with the five-row table for both pump modes and `tolerated_k` 2.04 / 3.31 pinned, then `/api/branches`, `BranchPanel` and the opt-in `starved-branch` scenario.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -400,6 +411,33 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-11 00:00 ET slot, forty-first batch (DCI-201 to DCI-205).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
+  (head `5a22ed8`) are unchanged since the last run, so no item was started,
+  finished or suspended, and DCI-008, DCI-033 and DCI-035 stay In progress.
+  The channel's only new message from John is "Approve all", already
+  recorded below (DCI-161 to DCI-200 Approved in `0c3c59e`). The five new
+  items are Proposed. DCI-201, DCI-203, DCI-204 and DCI-205 are the first
+  items for NvidiaBlueField3, NvidiaJetsonAGXThor, DellPowerEdgeM9825 and
+  DellPowerSwitchSN6600 beyond a mention (DCI-020, DCI-125). DCI-201:
+  per-step figures from running the unchanged engine; it leaves the ghost
+  DPU-mode and NIC-mode arrows to the planned `compare` adoption. DCI-202:
+  the Dell Pro Dock WD25 from Dell's Docking Solutions Family Brochure
+  (read 2026-12-11); the two-lane reading is this slot's inference from
+  Dell's own resolution table, to be checked against the user's guide,
+  whose sections did not load. DCI-203: stage times and watts from the
+  engine; the spread σ, the action spacing and the clock-scaled 120W time
+  are estimates; tables from a deterministic scratch script with a seeded
+  check (seed 203). DCI-204 and DCI-205: constants from the engines;
+  rise limits and pump behaviour in DCI-205 are estimates. Considered and
+  dropped: PowerEdge M7725 as a second sled (the M9825 twin already
+  carries its geometry), a BlueField-3 slow-path capacity item (one
+  BlueField-3 item per slot), an SN6600 optics-power item (close to the
+  Quantum-X Photonics and Z9964F twins), and PowerSwitch Z9864F-ON
+  (already a row in the Z9964F twin). None of the five duplicates an
+  existing item, `TWIN_IMPROVEMENTS.md` or `future_enhancements/`.
 
 - **2026-12-10, John's approval of DCI-161 to DCI-200.** John wrote
   "Approve all" in the channel at 03:25 UTC on 2026-12-11 (22:25 ET on
