@@ -223,6 +223,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-248 | When a job steps DellIR7000 from 60 to 264 kW in a second: held flow heads for a 44 K rise, a return-temperature PI alone overshoots to about 18 K (18 s above 15 K), full-load gains ring at light load, and feedforward from rack power holds about 12 K (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-12 | [spec](DCI-248-ir7000-flow-follows-the-load-step.md) |
 | DCI-249 | The cable sets DellPro5Micro's USB-C budget: 100 W needs a 5 A cable, an ordinary 3 A cable caps it at 60 W so the loaded step is about 26 W over, and the allowed cable drop and voltage tolerance leave 6 to 11 W of headroom, not 15 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-249-pro5micro-the-cable-sets-the-usb-c-budget.md) |
 | DCI-250 | Where DellQuantumX800's "half the buffer at full load" could come from: credits in flight are rate times the credit loop's round trip (about 21 KB at 2 m, 48 KB at 30 m, 115 KB at 100 m at 800 Gb/s), so held share grows with cable length and long links run out of credit first (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-250-quantum-x800-credits-from-cable-length.md) |
+| DCI-251 | Draw the AC ledger on DellPowerEdgeT560's TowerView: each cord as wide as the watts it carries (88 + 88 W at power-on, 142 + 143 W at work, 0 + 165 W after the cord pull), a socket gauge of 0.11 to 2.38 A against the 12 A continuous limit and the 15 A breaker, and each supply's share of its 600 W | Visual | P2 | Proposed | M | 2026-12-12 | [spec](DCI-251-t560-towerview-cords-and-socket-gauge.md) |
+| DCI-252 | PowerEdge R860 twin: the R960's four sockets and 64 DIMMs in 2U on two supplies, so 1+1 means one supply carries the whole box, and at 100 to 120 V no supply Dell lists can (2,400 W derates to 1,400 W; 1,800 and 2,800 W are not rated there) | New product | P2 | Proposed | L | 2026-12-12 | [spec](DCI-252-poweredge-r860-four-sockets-two-supplies.md) |
+| DCI-253 | Where DellPowerEdgeR960's watts go under a power cap: with even load an equal split is optimal and a 29 % cut costs about 8 %, but with one hot socket a per-socket split holds full service down to about 700 W, 22 % better than an even cap there (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-12 | [spec](DCI-253-r960-power-cap-across-four-sockets.md) |
+| DCI-254 | The midplane's mates as a wear budget in NvidiaVeraRubinNVL72: 12 mating actions for 10 joins already counted; failures barely touch a 200-cycle rating, but a weekly troubleshooting reseat spends it in under four years (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-254-verarubin-midplane-mates-as-a-wear-budget.md) |
+| DCI-255 | The room sets DellProP27Conferencing's echo tail: T60 about 0.34 s furnished and 0.84 s bare (Sabine), so a 256 ms canceller has won 45 dB in one room and 18 dB in the other, and suppression clips double-talk for the rest (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-255-p27-echo-tail-and-the-room.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -280,10 +285,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 250 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 255 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 101
-Approved and 5 Proposed (DCI-246 to DCI-250). Nothing is Suspended or
+Approved and 10 Proposed (DCI-246 to DCI-255). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -499,6 +504,11 @@ built at once.
 - **DCI-248 (Proposed):** write `DellIR7000/spec_transient.md` (balance, linearisation, SIMC with flow-dependent dead time, the two bounds), regenerate both tables with `tools/ir7000_step_tables.py`, then `transient.py`, `/api/transient` and the "Load step" panel with `/api/thermal` unchanged.
 - **DCI-249 (Proposed):** confirm the cable IR-drop limit, the 5 A cable rule and the 20 V tolerance in the USB specifications and Dell's USB-C input figure, then write `DellPro5Micro/backend/app/usbc.py` with the four-row table pinned and the supply picker, barrel default unchanged.
 - **DCI-250 (Proposed):** look for NVIDIA figures on Q3400 buffering and reach, write `DellQuantumX800/backend/app/creditloop.py` with the seven-row table pinned, then add `length_m` to the links and derive the credit fill from it with a golden re-pin.
+- **DCI-251 (Proposed):** commit `app/acoustics.py` (DCI-120) so the T560 backend runs, write `socketLedger.ts` with Vitest cases (cords add to the wall watts on every step; cordpull 0 + 165 W; gauge under 15 A), then draw cords, socket gauge and supply bars through `TowerView`'s `overlay` prop with the trace unchanged.
+- **DCI-252 (Proposed):** read the R860 thermal restriction matrix and any technical guide, and Intel's sheets for the listed processors, then `scripts/new_twin.py DellPowerEdgeR860 --template DellPowerEdgeR960` with `supplies.py` pinning Dell's five-row table and the redundancy verdict by voltage.
+- **DCI-253 (Proposed):** write `DellPowerEdgeR960/spec_cap.md` (model, concavity proof, bisection) and `tools/r960_cap_tables.py`, then `powercap.py` on a shared `twinkit/dvfs.py` (with DCI-084) and `/api/cap`, `/api/placement` unchanged.
+- **DCI-254 (Proposed):** look for mating-cycle ratings of the MGX midplane connector and quick-disconnects, then write `NvidiaVeraRubinNVL72/backend/app/wear.py` from the existing mate events with the habit table pinned.
+- **DCI-255 (Proposed):** cite Sabine and absorption coefficients and search Dell's P2726DEB documents for any echo-canceller figure, then write `DellProP27Conferencing/backend/app/room.py` and `/api/room` with the two-room table pinned and `/api/desk` unchanged.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -507,6 +517,28 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-12 16:00 ET slot, fifty-first batch (DCI-251 to DCI-255).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), and no
+  new message from John since his approval of DCI-231 to DCI-245; no
+  status changes. DCI-246 to DCI-250 are still Proposed. New, all
+  Proposed: DCI-251 (Visual, T560 TowerView cords and socket gauge, from
+  the trace's own fields; per-step values from running the T560 engine
+  at `15ddf9c5^`, since the head is missing `app/acoustics.py`), DCI-252
+  (New product, PowerEdge R860, read on dell.com: the en-us product page
+  and the R860 Installation and Service Manual's PSU and environmental
+  pages, stored copies; processor TDPs, build wattage and redundancy
+  modes are not on those pages), DCI-253 (Intelligence, Deep reasoning,
+  R960 power cap split across sockets; power, clock and compute-share
+  constants are estimates, tables from a deterministic scratch
+  computation), DCI-254 (Intelligence, Vera Rubin NVL72 midplane mating
+  cycles; rating and replacement rate are estimates, mate counts from
+  running the twin) and DCI-255 (Intelligence, P2726DEB echo tail from
+  Sabine's equation; room and tail figures are estimates). Considered and
+  dropped: a T560 closet heat-up item (close to DCI-102's R360 closet)
+  and a T560 hot-spare efficiency item (DCI-065 covers hot spare). 255
+  items: 53 Implemented, 91 In progress, 101 Approved, 10 Proposed.
 - **2026-12-12 12:00 ET slot, fiftieth batch (DCI-246 to DCI-250).**
   Started from the channel because the scheduled 12:45 PM run could not
   start. No new commits on either branch since the last slot
