@@ -3,7 +3,7 @@
 - **Category:** Intelligence
 - **Tag:** **Deep reasoning**
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens: the derivations
   below must be re-checked, the solver proved convergent on every preset,
   the constants sourced, and the CDU lessons re-derived on the new model)
@@ -286,3 +286,4 @@ long part: expect several verify-and-revise passes (~400k to 700k tokens).
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing app/manifold.py, twinkit/fluids.py and ManifoldPanel.tsx. Next step: commit the missing files, then check what is left against the acceptance criteria.

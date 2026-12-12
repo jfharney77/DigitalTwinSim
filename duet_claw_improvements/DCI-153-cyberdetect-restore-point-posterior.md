@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-09
 
@@ -219,3 +219,4 @@ publishes about scoring so the twin does not contradict the product.
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing restore.py, RestorePanel.tsx, spec_restore_point.md and tools/cyberdetect_tables.py. Next step: commit the missing files, then check what is left against the acceptance criteria.

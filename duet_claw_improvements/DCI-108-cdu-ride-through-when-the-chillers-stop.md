@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P1
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-08
 
@@ -357,3 +357,4 @@ reasoning and verification are the rest.
   simulation of the same equations.
 - 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
   the channel at 23:31 UTC; moved to P1 at the top of the build list.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing ridethrough.py and spec_ride_through.md. Next step: commit the missing files, then check what is left against the acceptance criteria.

@@ -1,8 +1,8 @@
 # DCI-035 A contrast check for text drawn on the diagrams' own fills
 
 - **Category:** Other
-- **Priority:** P1
-- **Status:** In progress
+- **Priority:** —
+- **Status:** Implemented (`15ddf9c5`)
 - **Effort:** M
 - **Added:** 2026-12-04
 
@@ -124,3 +124,4 @@ report across many twins once. Fixing what it finds is separate work.
 - 2026-12-04: Proposed. FactoryView ratios computed from its source colours
   while writing the spec.
 - 2026-12-06 00:00 ET check: **In progress** after John's `8a5be8a` on `add-ai-factory-twins`. `e2e/svg_contrast.ts` and `e2e/svg_contrast.json` exist and are enforced only for the listed components (118 per the commit); the rest report, and GPU still has dim labels. Next step: fix GPU's dim labels, add the remaining components to `svg_contrast.json`, then make enforcement repo-wide.
+- 2026-12-12 00:00 ET check: **Implemented** in John's `15ddf9c5` on `add-ai-factory-twins`: `svg_contrast.json` now covers the GPU view and the smoke test checks the contrast of every component, with a reasons list for the exceptions.
